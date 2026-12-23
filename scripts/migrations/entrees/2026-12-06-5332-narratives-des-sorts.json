@@ -3790,94 +3790,15 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Tête : la cible gagne 1 État Sonné, et doit réussir un Test Accessible (+20) de Résistance ou subir un État Inconscient qui dure le temps de la durée du Sort (sinon : Corps, Bras ou Jambe)",
-            "oui": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "sonne"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "resistance"
-                    },
-                    "difficulty": "accessible",
-                    "menace": "magie"
-                  },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "condition",
-                          "id": {
-                            "id": "inconscient"
-                          },
-                          "durationRounds": {
-                            "bonusOf": "force-mentale"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            },
-            "non": {
-              "kind": "choix",
-              "invite": "Corps : la cible souffre d'agonie, subit +1 État Exténué, et doit réussir un Test Difficile (-20) de Résistance ou subir l'État À Terre (sinon : Bras ou Jambe)",
-              "oui": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "condition",
-                          "id": {
-                            "id": "extenue"
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "resistance"
-                      },
-                      "difficulty": "difficile",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
+            "invite": "Quelle Localisation poignarder ?",
+            "options": [
+              {
+                "id": "tete",
+                "label": "Tête : la cible gagne 1 État Sonné, et doit réussir un Test Accessible (+20) de Résistance ou subir un État Inconscient qui dure le temps de la durée du Sort",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
                       "kind": "effet",
                       "effet": {
                         "type": "ops",
@@ -3886,19 +3807,104 @@
                           {
                             "op": "condition",
                             "id": {
-                              "id": "a-terre"
+                              "id": "sonne"
                             }
                           }
                         ]
                       }
+                    },
+                    {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "accessible",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
                     }
-                  }
-                ]
+                  ]
+                }
               },
-              "non": {
-                "kind": "choix",
-                "invite": "Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement (sinon : Jambe)",
-                "oui": {
+              {
+                "id": "corps",
+                "label": "Corps : la cible souffre d'agonie, subit +1 État Exténué, et doit réussir un Test Difficile (-20) de Résistance ou subir l'État À Terre",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "difficile",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "bras",
+                "label": "Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement",
+                "flow": {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
@@ -3913,8 +3919,12 @@
                       }
                     ]
                   }
-                },
-                "non": {
+                }
+              },
+              {
+                "id": "jambe",
+                "label": "Jambe : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180)",
+                "flow": {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
@@ -3928,7 +3938,7 @@
                   }
                 }
               }
-            }
+            ]
           },
           {
             "kind": "effet",
@@ -4020,77 +4030,87 @@
           },
           {
             "kind": "choix",
-            "invite": "Une nuée de rats géants (sinon : araignées géantes ou serpents)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "summon",
-                    "creature": {
-                      "id": "rat-geant"
-                    },
-                    "count": 1,
-                    "addTraits": [
+            "invite": "Quelle nuée invoquer ?",
+            "options": [
+              {
+                "id": "rat-geant",
+                "label": "Rats géants",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
                       {
-                        "id": "nuee"
+                        "op": "summon",
+                        "creature": {
+                          "id": "rat-geant"
+                        },
+                        "count": 1,
+                        "addTraits": [
+                          {
+                            "id": "nuee"
+                          }
+                        ],
+                        "allyOfCaster": true
                       }
-                    ],
-                    "allyOfCaster": true
+                    ]
                   }
-                ]
-              }
-            },
-            "non": {
-              "kind": "choix",
-              "invite": "Une nuée d'araignées géantes (sinon : serpents)",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "summon",
-                      "creature": {
-                        "id": "araignee-geante"
-                      },
-                      "count": 1,
-                      "addTraits": [
-                        {
-                          "id": "nuee"
-                        }
-                      ],
-                      "allyOfCaster": true
-                    }
-                  ]
                 }
               },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "summon",
-                      "creature": {
-                        "id": "serpent"
-                      },
-                      "count": 1,
-                      "addTraits": [
-                        {
-                          "id": "nuee"
-                        }
-                      ],
-                      "allyOfCaster": true
-                    }
-                  ]
+              {
+                "id": "araignee-geante",
+                "label": "Araignées géantes",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "araignee-geante"
+                        },
+                        "count": 1,
+                        "addTraits": [
+                          {
+                            "id": "nuee"
+                          }
+                        ],
+                        "allyOfCaster": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "serpent",
+                "label": "Serpents",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "serpent"
+                        },
+                        "count": 1,
+                        "addTraits": [
+                          {
+                            "id": "nuee"
+                          }
+                        ],
+                        "allyOfCaster": true
+                      }
+                    ]
+                  }
                 }
               }
-            }
+            ]
           }
         ]
       }
@@ -4152,48 +4172,54 @@
                 },
                 {
                   "kind": "choix",
-                  "invite": "Augmenter votre Force Mentale de +10 (sinon : Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
-                  "oui": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "charMod",
-                          "characteristic": "force-mentale",
-                          "mod": 10,
-                          "durationRounds": {
-                            "bonusOf": "force-mentale"
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "non": {
-                    "kind": "choix",
-                    "invite": "Augmenter votre Capacité de Combat de +10 (sinon : Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
-                    "oui": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "caster",
-                        "ops": [
-                          {
-                            "op": "charMod",
-                            "characteristic": "capacite-de-combat",
-                            "mod": 10,
-                            "durationRounds": {
-                              "bonusOf": "force-mentale"
+                  "invite": "Quelle Caractéristique augmenter de +10 ?",
+                  "options": [
+                    {
+                      "id": "force-mentale",
+                      "label": "Force Mentale",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "force-mentale",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
                             }
-                          }
-                        ]
+                          ]
+                        }
                       }
                     },
-                    "non": {
-                      "kind": "choix",
-                      "invite": "Augmenter votre Capacité de Tir de +10 (sinon : Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
-                      "oui": {
+                    {
+                      "id": "capacite-de-combat",
+                      "label": "Capacité de Combat",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "capacite-de-combat",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "capacite-de-tir",
+                      "label": "Capacité de Tir",
+                      "flow": {
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
@@ -4209,152 +4235,156 @@
                             }
                           ]
                         }
-                      },
-                      "non": {
-                        "kind": "choix",
-                        "invite": "Augmenter votre Force de +10 (sinon : Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
-                        "oui": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "caster",
-                            "ops": [
-                              {
-                                "op": "charMod",
-                                "characteristic": "force",
-                                "mod": 10,
-                                "durationRounds": {
-                                  "bonusOf": "force-mentale"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        "non": {
-                          "kind": "choix",
-                          "invite": "Augmenter votre Endurance de +10 (sinon : Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
-                          "oui": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "caster",
-                              "ops": [
-                                {
-                                  "op": "charMod",
-                                  "characteristic": "endurance",
-                                  "mod": 10,
-                                  "durationRounds": {
-                                    "bonusOf": "force-mentale"
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "non": {
-                            "kind": "choix",
-                            "invite": "Augmenter votre Initiative de +10 (sinon : Agilité, Dextérité, Intelligence ou Sociabilité)",
-                            "oui": {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "caster",
-                                "ops": [
-                                  {
-                                    "op": "charMod",
-                                    "characteristic": "initiative",
-                                    "mod": 10,
-                                    "durationRounds": {
-                                      "bonusOf": "force-mentale"
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            "non": {
-                              "kind": "choix",
-                              "invite": "Augmenter votre Agilité de +10 (sinon : Dextérité, Intelligence ou Sociabilité)",
-                              "oui": {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "caster",
-                                  "ops": [
-                                    {
-                                      "op": "charMod",
-                                      "characteristic": "agilite",
-                                      "mod": 10,
-                                      "durationRounds": {
-                                        "bonusOf": "force-mentale"
-                                      }
-                                    }
-                                  ]
-                                }
-                              },
-                              "non": {
-                                "kind": "choix",
-                                "invite": "Augmenter votre Dextérité de +10 (sinon : Intelligence ou Sociabilité)",
-                                "oui": {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "caster",
-                                    "ops": [
-                                      {
-                                        "op": "charMod",
-                                        "characteristic": "dexterite",
-                                        "mod": 10,
-                                        "durationRounds": {
-                                          "bonusOf": "force-mentale"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "non": {
-                                  "kind": "choix",
-                                  "invite": "Augmenter votre Intelligence de +10 (sinon : Sociabilité)",
-                                  "oui": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "caster",
-                                      "ops": [
-                                        {
-                                          "op": "charMod",
-                                          "characteristic": "intelligence",
-                                          "mod": 10,
-                                          "durationRounds": {
-                                            "bonusOf": "force-mentale"
-                                          }
-                                        }
-                                      ]
-                                    }
-                                  },
-                                  "non": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "caster",
-                                      "ops": [
-                                        {
-                                          "op": "charMod",
-                                          "characteristic": "sociabilite",
-                                          "mod": 10,
-                                          "durationRounds": {
-                                            "bonusOf": "force-mentale"
-                                          }
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
+                      }
+                    },
+                    {
+                      "id": "force",
+                      "label": "Force",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "force",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
                               }
                             }
-                          }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "endurance",
+                      "label": "Endurance",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "endurance",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "initiative",
+                      "label": "Initiative",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "initiative",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "agilite",
+                      "label": "Agilité",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "agilite",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "dexterite",
+                      "label": "Dextérité",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "dexterite",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "intelligence",
+                      "label": "Intelligence",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "intelligence",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "sociabilite",
+                      "label": "Sociabilité",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "sociabilite",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
                         }
                       }
                     }
-                  }
+                  ]
                 }
               ]
             }
@@ -6373,35 +6403,45 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Guérir (Bonus de Sociabilité) Blessures (sinon : traiter 1 maladie contractée naturellement)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "heal",
-                    "amount": {
-                      "bonusOf": "sociabilite"
-                    }
+            "invite": "Quel soin apporter ?",
+            "options": [
+              {
+                "id": "blessures",
+                "label": "Guérir (Bonus de Sociabilité) Blessures",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "heal",
+                        "amount": {
+                          "bonusOf": "sociabilite"
+                        }
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            "non": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "cureDisease",
-                    "count": 1
+                }
+              },
+              {
+                "id": "maladie",
+                "label": "Traiter 1 maladie contractée naturellement",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "cureDisease",
+                        "count": 1
+                      }
+                    ]
                   }
-                ]
+                }
               }
-            }
+            ]
           },
           {
             "kind": "effet",
@@ -6509,36 +6549,46 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Purger un poison (sinon : une maladie)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "removeCondition",
-                    "id": {
-                      "id": "empoisonne"
-                    },
-                    "all": true
+            "invite": "Que purger ?",
+            "options": [
+              {
+                "id": "poison",
+                "label": "Un poison",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "empoisonne"
+                        },
+                        "all": true
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            "non": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "cureDisease",
-                    "count": 1
+                }
+              },
+              {
+                "id": "maladie",
+                "label": "Une maladie",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "cureDisease",
+                        "count": 1
+                      }
+                    ]
                   }
-                ]
+                }
               }
-            }
+            ]
           },
           {
             "kind": "effet",
@@ -8176,47 +8226,57 @@
             },
             "alors": {
               "kind": "choix",
-              "invite": "Chaque +1 DR : ajouter un État Empêtré à la cible (sinon, la faire léviter de 2 mètres de plus, jusqu'à 10 mètres)",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "empetre"
-                      },
-                      "value": 0,
-                      "valuePerSL": {
-                        "every": 1,
-                        "amount": 1,
-                        "de": "option"
-                      },
-                      "escapeStrength": {
-                        "charOf": "force-mentale"
-                      },
-                      "durationRounds": {
-                        "bonusOf": "force-mentale"
-                      }
+              "invite": "Que faire de chaque +1 DR ?",
+              "options": [
+                {
+                  "id": "empetre",
+                  "label": "Ajouter un État Empêtré à la cible",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empetre"
+                          },
+                          "value": 0,
+                          "valuePerSL": {
+                            "every": 1,
+                            "amount": 1,
+                            "de": "option"
+                          },
+                          "escapeStrength": {
+                            "charOf": "force-mentale"
+                          },
+                          "durationRounds": {
+                            "bonusOf": "force-mentale"
+                          }
+                        }
+                      ]
                     }
-                  ]
-                }
-              },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
+                  }
+                },
+                {
+                  "id": "lever",
+                  "label": "Faire léviter la cible de 2 mètres de plus, jusqu'à 10 mètres",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
-              }
+              ]
             }
           },
           {
@@ -8499,36 +8559,46 @@
         },
         "alors": {
           "kind": "choix",
-          "invite": "Lancé sur vous : recevoir plutôt +2 DR à vos Tests de Charme, sous réserve de ne dire que la vérité (sinon : +2 DR aux Tests pour résister au Charme et à l'Intimidation) ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "skillDRBonus",
-                  "skill": {
-                    "id": "charme"
-                  },
-                  "bonus": 2
+          "invite": "Lancé sur vous : quel bonus recevoir ?",
+          "options": [
+            {
+              "id": "charme",
+              "label": "+2 DR à vos Tests de Charme, sous réserve de ne dire que la vérité",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "skillDRBonus",
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "bonus": 2
+                    }
+                  ]
                 }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Intention inspirée : Vous investissez de lucidité et de détermination une cible qui obtient +2 DR aux Tests pour résister au Charme et à l'Intimidation."
+              }
+            },
+            {
+              "id": "resistance",
+              "label": "+2 DR aux Tests pour résister au Charme et à l'Intimidation",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Intention inspirée : Vous investissez de lucidité et de détermination une cible qui obtient +2 DR aux Tests pour résister au Charme et à l'Intimidation."
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
+          ]
         },
         "sinon": {
           "kind": "effet",
@@ -8632,18 +8702,28 @@
                 {
                   "kind": "choix",
                   "invite": "Déclarer, au lancement, l'intention d'étouffer les cibles : les mains les entraînent sous terre (Suffocation)",
-                  "oui": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "suffocate"
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "suffocate"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
                     }
-                  }
+                  ]
                 }
               ]
             }
@@ -9036,21 +9116,31 @@
           {
             "kind": "choix",
             "invite": "Le Sort est-il lancé sur un objet magique que vous touchez ?",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "detection-d-artefact"
-                    }
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "detection-d-artefact"
+                        }
+                      }
+                    ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
               }
-            }
+            ]
           }
         ]
       }
@@ -9120,42 +9210,52 @@
     "apres": {
       "effects": {
         "kind": "choix",
-        "invite": "En cas d'urgence : projeter l'acide sur un ennemi qui porte une armure en métal (sinon : graver la surface) ?",
-        "oui": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "ap",
-                "amount": -1,
-                "atHitLocation": true
-              },
-              {
-                "op": "narrative",
-                "text": "Inscription : Le jet est un *Projectile magique* avec Dégâts +2."
-              },
-              {
-                "op": "narrative",
-                "text": "Inscription : Une attaque réussie détruit 1 Point d'Armure à la Localisation touchée si l'acide n'est pas enlevé au bout de 10 rounds."
+        "invite": "Que faire de l'acide ?",
+        "options": [
+          {
+            "id": "projeter",
+            "label": "En cas d'urgence : le projeter sur un ennemi qui porte une armure en métal",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "ap",
+                    "amount": -1,
+                    "atHitLocation": true
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Inscription : Le jet est un *Projectile magique* avec Dégâts +2."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Inscription : Une attaque réussie détruit 1 Point d'Armure à la Localisation touchée si l'acide n'est pas enlevé au bout de 10 rounds."
+                  }
+                ]
               }
-            ]
-          }
-        },
-        "non": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
+            }
+          },
+          {
+            "id": "graver",
+            "label": "Graver la surface",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
+                  }
+                ]
               }
-            ]
+            }
           }
-        }
+        ]
       }
     }
   },
@@ -10162,24 +10262,34 @@
             "alors": {
               "kind": "choix",
               "invite": "Lancer la variante Destin fatal (la cible perd définitivement un Point de Destin)",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "gainResource",
-                      "resource": "fate",
-                      "amount": -1
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Malédiction du Destin : Si votre cible n'a pas de Point de Destin, le prochain Coup Critique qu'elle reçoit pendant la Durée du Sort est considéré comme un résultat de *« 00 »* sur le tableau adéquat."
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "gainResource",
+                          "resource": "fate",
+                          "amount": -1
+                        },
+                        {
+                          "op": "narrative",
+                          "text": "Malédiction du Destin : Si votre cible n'a pas de Point de Destin, le prochain Coup Critique qu'elle reçoit pendant la Durée du Sort est considéré comme un résultat de *« 00 »* sur le tableau adéquat."
+                        }
+                      ]
                     }
-                  ]
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           },
           {
@@ -10408,50 +10518,60 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Connaître le moment le plus opportun pour une action future (sinon : localiser un objet ou modifier un prochain lancer de dés)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Prémonition : Connaître le moment le plus opportun pour une action future."
+            "invite": "Que demander à la prémonition ?",
+            "options": [
+              {
+                "id": "moment",
+                "label": "Connaître le moment le plus opportun pour une action future",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Prémonition : Connaître le moment le plus opportun pour une action future."
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            "non": {
-              "kind": "choix",
-              "invite": "Localiser un objet perdu ou volé (sinon : modifier un prochain lancer de dés de + ou − 10)",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Prémonition : Localiser un objet perdu ou volé. Vous devez avoir vu l'objet auparavant. Le Sort indique sa direction, mais pas sa distance."
-                    }
-                  ]
                 }
               },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Prémonition : Modifier un prochain lancer de dés de + ou − 10. Vous devez être très précis quant aux conditions : par exemple la prochaine attaque qu'une créature portera contre vous ou bien le prochain Test d'Esquive que vous effectuerez. Vous ne pouvez avoir qu'un seul effet de ce type à la fois."
-                    }
-                  ]
+              {
+                "id": "objet",
+                "label": "Localiser un objet perdu ou volé",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Prémonition : Localiser un objet perdu ou volé. Vous devez avoir vu l'objet auparavant. Le Sort indique sa direction, mais pas sa distance."
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "lancer",
+                "label": "Modifier un prochain lancer de dés de + ou − 10",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Prémonition : Modifier un prochain lancer de dés de + ou − 10. Vous devez être très précis quant aux conditions : par exemple la prochaine attaque qu'une créature portera contre vous ou bien le prochain Test d'Esquive que vous effectuerez. Vous ne pouvez avoir qu'un seul effet de ce type à la fois."
+                      }
+                    ]
+                  }
                 }
               }
-            }
+            ]
           }
         ]
       }
@@ -10657,50 +10777,60 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Aucun son ne s'échappe de la Zone d'Effet (sinon : aucun son n'entre dans la zone, ou aucun son n'y est produit)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Chut ! : Aucun son ne s'échappe de la Zone d'Effet, mais ils peuvent toujours y entrer."
+            "invite": "Quel silence imposer à la Zone d'Effet ?",
+            "options": [
+              {
+                "id": "sortie",
+                "label": "Aucun son ne s'en échappe",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Chut ! : Aucun son ne s'échappe de la Zone d'Effet, mais ils peuvent toujours y entrer."
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            "non": {
-              "kind": "choix",
-              "invite": "Aucun son n'entre dans la Zone d'Effet (sinon : aucun son n'est produit à l'intérieur)",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Chut ! : Aucun son n'entre dans la Zone d'Effet, mais ceux produits à l'intérieur peuvent être entendus."
-                    }
-                  ]
                 }
               },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Chut ! : Aucun son n'est produit à l'intérieur de la Zone d'Effet."
-                    }
-                  ]
+              {
+                "id": "entree",
+                "label": "Aucun son n'y entre",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Chut ! : Aucun son n'entre dans la Zone d'Effet, mais ceux produits à l'intérieur peuvent être entendus."
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "interieur",
+                "label": "Aucun son n'est produit à l'intérieur",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Chut ! : Aucun son n'est produit à l'intérieur de la Zone d'Effet."
+                      }
+                    ]
+                  }
                 }
               }
-            }
+            ]
           }
         ]
       }
@@ -11556,88 +11686,98 @@
     "apres": {
       "effects": {
         "kind": "choix",
-        "invite": "Contraindre les esprits : soumettre les esprits présents à vos ordres (sinon : arracher des fantômes au voile de la mort)",
-        "oui": {
-          "kind": "si",
-          "condition": {
-            "kind": "all",
-            "of": [
-              {
-                "kind": "has",
-                "who": "target",
-                "what": "trait",
-                "ref": {
-                  "id": "mort-vivant"
-                }
-              },
-              {
-                "kind": "has",
-                "who": "target",
-                "what": "trait",
-                "ref": {
-                  "id": "ethere"
-                }
-              }
-            ]
-          },
-          "alors": {
-            "kind": "test",
-            "test": {
-              "characteristic": "force-mentale",
-              "opposed": {
-                "attacker": "force-mentale"
-              },
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
+        "invite": "Quel usage faire du Sort ?",
+        "options": [
+          {
+            "id": "soumettre",
+            "label": "Soumettre les esprits présents à vos ordres",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
                   {
-                    "op": "narrative",
-                    "text": "Contraindre les esprits : Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer."
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "non": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "summon",
-                    "creature": {
-                      "id": "fantome"
-                    },
-                    "count": 0,
-                    "countPerSL": {
-                      "every": 1,
-                      "amount": 1
-                    },
-                    "allyOfCaster": false
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
                   },
                   {
-                    "op": "narrative",
-                    "text": "Contraindre les esprits : Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort."
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "ethere"
+                    }
                   }
                 ]
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force-mentale",
+                  "opposed": {
+                    "attacker": "force-mentale"
+                  },
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Contraindre les esprits : Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer."
+                      }
+                    ]
+                  }
+                }
               }
             }
-          ]
-        }
+          },
+          {
+            "id": "invoquer",
+            "label": "Arracher des fantômes au voile de la mort",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "fantome"
+                        },
+                        "count": 0,
+                        "countPerSL": {
+                          "every": 1,
+                          "amount": 1
+                        },
+                        "allyOfCaster": false
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Contraindre les esprits : Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   },
@@ -11781,34 +11921,40 @@
                 {
                   "kind": "choix",
                   "invite": "Destin de Bjuna : entourer cette cible d'énergie violette ?",
-                  "oui": {
-                    "kind": "test",
-                    "test": {
-                      "characteristic": "force-mentale",
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "suffocate"
+                  "options": [
+                    {
+                      "id": "oui",
+                      "label": "Oui",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "force-mentale",
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "suffocate"
+                              }
+                            ]
                           }
-                        ]
+                        }
                       }
+                    },
+                    {
+                      "id": "non",
+                      "label": "Non"
                     }
-                  },
-                  "non": {
-                    "kind": "sequence",
-                    "etapes": []
-                  }
+                  ]
                 }
               ]
             }
@@ -13139,109 +13285,119 @@
             },
             "alors": {
               "kind": "choix",
-              "invite": "Bête indomptée : soumettre un humain à la transformation répugnante (+4 DR) plutôt qu'un animal domestique ?",
-              "oui": {
-                "kind": "test",
-                "test": {
-                  "characteristic": "force-mentale",
-                  "difficulty": "complexe",
-                  "label": "Bête indomptée",
-                  "menace": "magie"
-                },
-                "reussite": {
-                  "kind": "sequence",
-                  "etapes": []
-                },
-                "echec": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
-                      },
-                      {
-                        "op": "muet"
-                      },
-                      {
-                        "op": "rollTable",
-                        "die": {
-                          "n": 1,
-                          "sides": 10
-                        },
-                        "entries": [
+              "invite": "Bête indomptée : que devient la cible ?",
+              "options": [
+                {
+                  "id": "humain",
+                  "label": "Un humain soumis à la transformation répugnante (+4 DR)",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "complexe",
+                      "label": "Bête indomptée",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
                           {
-                            "min": 1,
-                            "max": 3,
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
-                              }
-                            ]
+                            "op": "narrative",
+                            "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                           },
                           {
-                            "min": 4,
-                            "max": 6,
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
-                              }
-                            ]
+                            "op": "muet"
                           },
                           {
-                            "min": 7,
-                            "max": 9,
-                            "ops": [
+                            "op": "rollTable",
+                            "die": {
+                              "n": 1,
+                              "sides": 10
+                            },
+                            "entries": [
                               {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
-                              }
-                            ]
-                          },
-                          {
-                            "min": 10,
-                            "max": 10,
-                            "ops": [
-                              {
-                                "op": "grantTrait",
-                                "trait": {
-                                  "id": "peur",
-                                  "value": 1
-                                }
+                                "min": 1,
+                                "max": 3,
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
+                                  }
+                                ]
                               },
                               {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
+                                "min": 4,
+                                "max": 6,
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
+                                  }
+                                ]
+                              },
+                              {
+                                "min": 7,
+                                "max": 9,
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
+                                  }
+                                ]
+                              },
+                              {
+                                "min": 10,
+                                "max": 10,
+                                "ops": [
+                                  {
+                                    "op": "grantTrait",
+                                    "trait": {
+                                      "id": "peur",
+                                      "value": 1
+                                    }
+                                  },
+                                  {
+                                    "op": "narrative",
+                                    "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
+                                  }
+                                ]
                               }
                             ]
                           }
                         ]
                       }
-                    ]
+                    }
+                  }
+                },
+                {
+                  "id": "animal",
+                  "label": "Un animal domestique féroce et entêté",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "Bête indomptée : Vous forcez un animal domestique à devenir féroce et entêté."
+                        },
+                        {
+                          "op": "narrative",
+                          "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer. Un cavalier doit réussir un Test de **Chevaucher Difficile (−20)** pour éviter d'être jeté de sa monture."
+                        }
+                      ]
+                    }
                   }
                 }
-              },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Bête indomptée : Vous forcez un animal domestique à devenir féroce et entêté."
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer. Un cavalier doit réussir un Test de **Chevaucher Difficile (−20)** pour éviter d'être jeté de sa monture."
-                    }
-                  ]
-                }
-              }
+              ]
             },
             "sinon": {
               "kind": "effet",
@@ -13656,41 +13812,51 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Vaporisation de musc : asperger une cible, ou marquer un territoire ?",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Vaporisation de musc : Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+            "invite": "Que faire du musc ?",
+            "options": [
+              {
+                "id": "asperger",
+                "label": "Asperger une cible",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Vaporisation de musc : Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR."
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+                      }
+                    ]
                   }
-                ]
-              }
-            },
-            "non": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+                }
+              },
+              {
+                "id": "territoire",
+                "label": "Marquer un territoire",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+                      }
+                    ]
                   }
-                ]
+                }
               }
-            }
+            ]
           }
         ]
       }
@@ -15287,35 +15453,45 @@
           {
             "kind": "choix",
             "invite": "La cible ne s’attend pas à être la destinataire de ce Sort (sinon : alertée à l’avance, elle ne subit aucun effet défavorable)",
-            "oui": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "intermediaire",
-                "menace": "magie"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "brise"
-                      }
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
+              },
+              {
+                "id": "non",
+                "label": "Non"
               }
-            }
+            ]
           }
         ]
       }

@@ -628,21 +628,31 @@
                 "kind": "choix",
                 "invite": "Assaut féroce",
                 "icon": "action/attaque-gratuite",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantFreeAttack",
-                        "weapon": "held",
-                        "when": "immediate",
-                        "coutEnAvantage": 1
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantFreeAttack",
+                            "weapon": "held",
+                            "when": "immediate",
+                            "coutEnAvantage": 1
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             }
           }
@@ -3197,43 +3207,53 @@
               "alors": {
                 "kind": "choix",
                 "invite": "Déterminé",
-                "oui": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "intermediaire"
-                  },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "spendAdvantage"
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "spendAdvantage"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "spendAdvantage"
+                          }
+                        ]
+                      }
                     }
                   }
-                },
-                "non": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "spendAdvantage"
-                      }
-                    ]
-                  }
-                }
+                ]
               }
             }
           }
@@ -4837,21 +4857,31 @@
                 "kind": "choix",
                 "invite": "Entrer en Frénésie",
                 "icon": "drapeau/frenesie",
-                "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "beginPsych",
-                        "type": {
-                          "id": "frenesie"
-                        }
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "frenesie"
+                            }
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non"
                   }
-                }
+                ]
               }
             }
           }
@@ -5189,37 +5219,43 @@
           "kind": "choix",
           "invite": "Frappe réactive",
           "icon": "action/attaque-gratuite",
-          "oui": {
-            "kind": "test",
-            "test": {
-              "characteristic": "initiative",
-              "difficulty": "intermediaire",
-              "label": "Frappe réactive"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "grantFreeAttack",
-                    "weapon": "mainHand",
-                    "when": "immediate",
-                    "perChargerOncePerRound": true
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "initiative",
+                  "difficulty": "intermediaire",
+                  "label": "Frappe réactive"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantFreeAttack",
+                        "weapon": "mainHand",
+                        "when": "immediate",
+                        "perChargerOncePerRound": true
+                      }
+                    ]
                   }
-                ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
               }
             },
-            "echec": {
-              "kind": "sequence",
-              "etapes": []
+            {
+              "id": "non",
+              "label": "Non"
             }
-          },
-          "non": {
-            "kind": "sequence",
-            "etapes": []
-          }
+          ]
         }
       }
     ],
@@ -5258,36 +5294,42 @@
               "kind": "choix",
               "invite": "Frappe réactive",
               "icon": "action/attaque-gratuite",
-              "oui": {
-                "kind": "test",
-                "test": {
-                  "characteristic": "initiative",
-                  "difficulty": "intermediaire",
-                  "label": "Frappe réactive"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "grantFreeAttack",
-                        "weapon": "mainHand",
-                        "when": "immediate"
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "initiative",
+                      "difficulty": "intermediaire",
+                      "label": "Frappe réactive"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantFreeAttack",
+                            "weapon": "mainHand",
+                            "when": "immediate"
+                          }
+                        ]
                       }
-                    ]
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
                   }
                 },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              },
-              "non": {
-                "kind": "sequence",
-                "etapes": []
-              }
+              ]
             }
           }
         ]
@@ -6721,39 +6763,49 @@
         "flow": {
           "kind": "choix",
           "invite": "Mâchoires d'acier",
-          "oui": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "intermediaire"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "removeCondition",
-                    "id": {
-                      "id": "sonne"
-                    },
-                    "value": 1,
-                    "valuePerSL": {
-                      "every": 1,
-                      "amount": 1
-                    }
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "sonne"
+                        },
+                        "value": 1,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1
+                        }
+                      }
+                    ]
                   }
-                ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
               }
             },
-            "echec": {
-              "kind": "sequence",
-              "etapes": []
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],
@@ -10375,70 +10427,80 @@
             "on": "soi",
             "flow": {
               "kind": "choix",
-              "invite": "Se relever d’un bond (Athlétisme)",
-              "oui": {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "athletisme"
-                  },
-                  "difficulty": "intermediaire",
-                  "label": "Saut carpé"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "removeCondition",
-                        "id": {
-                          "id": "a-terre"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
-                }
-              },
-              "non": {
-                "kind": "choix",
-                "invite": "Se relever d’un bond (Acrobaties)",
-                "oui": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "representation",
-                      "spec": "acrobaties"
+              "invite": "Se relever d’un bond ?",
+              "options": [
+                {
+                  "id": "athletisme",
+                  "label": "Par un Test d’Athlétisme",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Saut carpé"
                     },
-                    "difficulty": "intermediaire",
-                    "label": "Saut carpé"
-                  },
-                  "reussite": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "removeCondition",
-                          "id": {
-                            "id": "a-terre"
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "removeCondition",
+                            "id": {
+                              "id": "a-terre"
+                            }
                           }
-                        }
-                      ]
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
                     }
-                  },
-                  "echec": {
-                    "kind": "sequence",
-                    "etapes": []
                   }
+                },
+                {
+                  "id": "acrobaties",
+                  "label": "Par un Test de Représentation (Acrobaties)",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "representation",
+                        "spec": "acrobaties"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Saut carpé"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "removeCondition",
+                            "id": {
+                              "id": "a-terre"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           }
         ]

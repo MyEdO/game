@@ -39,7 +39,6 @@ import {
   flowHasImpureOp,
   flowHasOpADe,
   flowPorteUneOp,
-  EMPTY_FLOW,
   type TriggeredEffect,
   type ActorView,
   evalCondition,
@@ -54,6 +53,7 @@ import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/con
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
 import { pushDie, surfaceOf } from './rollSeam';
+import { ouiOuNon } from './choixDeFlow';
 import { porterOpsCtx } from './combatEffects';
 import { porteurParId, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -394,7 +394,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     // Un `choix` n'est PAS une feuille : ses branches portent souvent LE Test (« Vous pouvez… » →
     // jet, Déstabilisante). Sans descendre, un `test` enfoui sous un `choix` serait rendu MUET par
     // `runPureFlowLines`, qui n'a aucun `case 'choix'`.
-    case 'choix': return flowHasChoiceSeulement(flow.oui) && (flow.non ? flowHasChoiceSeulement(flow.non) : true);
+    case 'choix': return flow.options.every((o) => !o.flow || flowHasChoiceSeulement(o.flow));
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
   }
@@ -557,7 +557,7 @@ export function ciblesDeLEffet(
  *  (Oui/Renoncer) — le « Vous pouvez » RAW devient une étape de choix. */
 export function flowOffert(eff: TriggeredEffect): Flow {
   return eff.optional
-    ? { kind: 'choix', invite: eff.flow.kind === 'test' ? (eff.flow.test.label ?? 'Réaction') : 'Réaction', oui: eff.flow, non: EMPTY_FLOW }
+    ? { kind: 'choix', invite: eff.flow.kind === 'test' ? (eff.flow.test.label ?? 'Réaction') : 'Réaction', options: ouiOuNon(eff.flow) }
     : eff.flow;
 }
 

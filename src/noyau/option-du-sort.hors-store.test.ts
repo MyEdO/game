@@ -54,7 +54,7 @@ const TEST_DURCI = sort('test-durci', {
 });
 const AU_CHOIX = sort('option-au-choix', {
   kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 2, de: 'option' },
-  alors: { kind: 'choix', invite: 'Aveugler ?', oui: ops('target', { ...AVEUGLE, value: 0 }), non: ops('caster', { op: 'narrative', text: 'Rien.' }) },
+  alors: { kind: 'choix', invite: 'Aveugler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { ...AVEUGLE, value: 0 }) }, { id: 'non', label: 'Non', flow: ops('caster', { op: 'narrative', text: 'Rien.' }) }] },
 });
 const SORTS = [AU_CHOIX, AVEUGLANT, AVEUGLANT_DURABLE, AVEUGLANT_NI_6, MIRACLE, SANS_OPTION, PROJECTILE, PROJECTILE_AVEUGLANT, MUR, DANS_L_ECHEC, TEST_DURCI];
 

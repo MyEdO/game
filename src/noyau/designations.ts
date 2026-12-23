@@ -47,7 +47,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente, optionsDuSortEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -101,6 +101,8 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
+/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.311 */
+export type IdDOptionDuSort = string;
 /** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
 export type IdDeCapDePoussee = string;
 /** Une option de Surincantation offerte au sort en attente, par sa clé (`CleDOption`). LDB 47 l.17 */
@@ -411,6 +413,11 @@ export const DESIGNATIONS = {
     mot: 'id de choix de cibles',
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
+  },
+  IdDOptionDuSort: {
+    mot: 'id d’option du sort',
+    lire: (s) => ids(optionsDuSortEnAttente(s)),
+    nom: (s) => parLabel(optionsDuSortEnAttente(s)),
   },
   IdDeCapDePoussee: {
     mot: 'id de cap de poussée',

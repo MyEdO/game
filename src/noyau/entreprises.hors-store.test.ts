@@ -122,30 +122,30 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
   ['faillite-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', expansee: true }, alors: auHeros({ op: 'niveauPerdu', suspenduSousDette: true }), sinon: auHeros({ op: 'niveauPerdu' }) }],
   ['recession-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }]],
   ['inflation-de-fixture', [{ op: 'interetMultiplie', facteur: 2 }]],
-  ['scission-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', expansee: true }, alors: { kind: 'choix', invite: 'Céder ?', oui: auHeros({ op: 'niveauPerdu' }, { op: 'detteReduite', pct: 100 }) } }],
+  ['scission-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', expansee: true }, alors: { kind: 'choix', invite: 'Céder ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'niveauPerdu' }, { op: 'detteReduite', pct: 100 }) }, { id: 'non', label: 'Non' }] } }],
   ['fusion-de-fixture', [{ op: 'activiteOfferte', activites: [DEVELOPPER], malgreLaDette: true }]],
   ['client-de-fixture', [{ op: 'statutDeSource', standing: 1, sourceVisee: 'auChoix', jusqua: 'cloture' }]],
   ['autonome-de-fixture', [{ op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'], parLEntreprise: true }]],
   ['innovation-de-fixture', [{ op: 'sourceInventee' }]],
   ['profits-de-fixture', [{ op: 'statutDeSource', standing: 1, sourceVisee: 'auChoix', jusqua: 'durable' }]],
   ['renovation-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'modDeGain', mod: 10 }]],
-  ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', oui: auHeros({ op: 'entrepriseRachetee' }) }],
+  ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'entrepriseRachetee' }) }, { id: 'non', label: 'Non' }] }],
   ['expansion-de-fixture', [{ op: 'niveauProvisoire', pourLaProchaineAventure: 'jusquALaFin' }]],
   ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', quand: 'interludeSuivant' }]],
   ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, uneFois: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', quand: 'interludeSuivant', duTireur: true }]],
   ['admirateur-de-fixture', [{ op: 'suiteDEvenement', rangee: 'mecene-suite-de-fixture', apres: { id: EVENEMENTS } }]],
-  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', prix: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' }, oui: { kind: 'sequence', etapes: [] }, non: auHeros({ op: 'activitesDIntermede', delta: -1 }) }],
-  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', prix: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, oui: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }],
+  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' } }, { id: 'non', label: 'Non', flow: auHeros({ op: 'activitesDIntermede', delta: -1 }) }] }],
+  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, flow: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }, { id: 'non', label: 'Non' }] }],
   ['maitre-absent-de-fixture', [{ op: 'sourceInventee', deNiveauSuivant: true, jusqua: 'cloture' }]],
   ['tournoi-de-fixture', [{ op: 'sourceInventee', source: { id: S_TOURNOI, label: 'Tournoi de fixture', tests: [{ skill: { id: 'corps-a-corps', spec: 'cavalerie' } }], statut: statut('or', 2) }, jusqua: 'aventure' }]],
-  ['client-exigeant-de-fixture', [], { kind: 'si', condition: { kind: 'not', of: { kind: 'devoirDIntermede' } }, alors: { kind: 'choix', invite: 'Accepter ?', oui: auHeros({ op: 'revenusObliges', toutes: true }, { op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'] }) } }],
-  ['riposte-de-fixture', [], { kind: 'choix', invite: 'Riposter ?', oui: auHeros({ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }), non: auHeros({ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }) }],
+  ['client-exigeant-de-fixture', [], { kind: 'si', condition: { kind: 'not', of: { kind: 'devoirDIntermede' } }, alors: { kind: 'choix', invite: 'Accepter ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'revenusObliges', toutes: true }, { op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'] }) }, { id: 'non', label: 'Non' }] } }],
+  ['riposte-de-fixture', [], { kind: 'choix', invite: 'Riposter ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }) }, { id: 'non', label: 'Non', flow: auHeros({ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }) }] }],
   ['dette-acquittee-de-fixture', [{ op: 'faveurRabaissee' }]],
   ['garde-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', sorte: { id: BANDE } }, alors: auHeros({ op: 'evenementDeLaSorte', rang: 1 }), sinon: auHeros({ op: 'activitesDIntermede', delta: -1 }) }],
 ];
 /** Les rangées que gardent les Entreprises (`suiteDEvenement`), sans dé propre. */
 const SUITES_D_ENTREPRISE = [
-  { id: 'approvisionnement-de-fixture', ops: [], consequence: { kind: 'choix', invite: 'Trouvé ?', oui: auHeros({ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true }) } },
+  { id: 'approvisionnement-de-fixture', ops: [], consequence: { kind: 'choix', invite: 'Trouvé ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true }) }, { id: 'non', label: 'Non' }] } },
   { id: 'oubli-de-fixture', ops: [{ op: 'revenusInterdits', parLEntreprise: true }] },
   { id: 'mecene-suite-de-fixture', ops: [{ op: 'tirageCommun', table: { id: MECENE }, cible: 'heros' }] },
 ];
@@ -212,7 +212,7 @@ const palier = (id: string, min: number, max: number | null, sanction: object, l
   consequence: {
     kind: 'si', condition: { kind: 'regle', regle: { id: CHOIX_DU_CREANCIER }, valeur: 'faveur' },
     alors: auPorteur({ op: 'faveurAuCreancier', level }),
-    sinon: { kind: 'choix', invite: id, oui: auPorteur(sanction), non: auPorteur({ op: 'faveurAuCreancier', level }) },
+    sinon: { kind: 'choix', invite: id, options: [{ id: 'oui', label: 'Oui', flow: auPorteur(sanction) }, { id: 'non', label: 'Non', flow: auPorteur({ op: 'faveurAuCreancier', level }) }] },
   },
 });
 const PALIERS = [

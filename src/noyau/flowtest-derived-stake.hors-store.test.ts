@@ -131,7 +131,7 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'sequence': return f.etapes.flatMap(noeudsTestDe);
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
-    case 'choix': return [...noeudsTestDe(f.oui), ...noeudsTestDe(f.non)];
+    case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
     case 'effet': return [];
   }
 }

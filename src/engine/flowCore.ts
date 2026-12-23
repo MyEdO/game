@@ -733,11 +733,11 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
  *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec` (forme Flow d'`Effect.test`) ;
- *  - `choix`    : DÉCISION du joueur opt-in (≠ `test` aléatoire, ≠ `si` état) → `oui` / `non`. Coût
- *    d'Avantage optionnel dépensé sur `oui`. Primitive FONDAMENTALE des réactions de combat
+ *  - `choix`    : DÉCISION du joueur (≠ `test` aléatoire, ≠ `si` état) → le `flow` de l'une de ses `options`,
+ *    nommées par id, son coût payé. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
- *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` oui/non + applier unique) — il n'invente pas de mécanisme.
+ *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme.
  */
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
@@ -749,6 +749,17 @@ export const ARG_TEMPLATE = '$arg';
 /** Le NŒUD `test` seul — la forme UNIQUE du jet en donnée (jet + conséquence des deux branches), telle
  *  qu'un porteur l'épingle hors d'un Flow complet (rangée de Critique, cycle de maladie). */
 export type FlowTestNode<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'test' }>;
+
+/** Une option d'un nœud `choix`. */
+export type OptionDeChoix<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'choix' }>['options'][number];
+
+/** L'option qui se joue sans décision quand les autres se ferment ou se refusent : la dernière, toujours ouverte
+ *  (`refuserLesOptions`, `grammaire/mecanique.ts`). */
+export const optionDOffice = <O>(options: readonly O[]): O => options[options.length - 1];
+
+/** Le même `choix`, le `flow` de chaque option réécrit par `f`. */
+export const parOption = <E, T, C, D>(noeud: Extract<ArbreDeFlow<E, T, C, D>, { kind: 'choix' }>, f: (flow: ArbreDeFlow<E, T, C, D>) => ArbreDeFlow<E, T, C, D>): ArbreDeFlow<E, T, C, D> =>
+  ({ ...noeud, options: noeud.options.map((o) => (o.flow ? { ...o, flow: f(o.flow) } : o)) });
 
 /** Flow vide (séquence sans étape) — neutre, sûr comme valeur par défaut d'un consommateur. Partagé
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
@@ -940,11 +951,12 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
   }
 }
 
-/** Un `si` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */
+/** Un `si` ou une option de `choix` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */
 export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition['kind']): boolean {
   let lu = false;
   walkFlow(flow, (n) => {
-    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === kind; });
+    for (const condition of n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : [])
+      walkConditionLeaves(condition, (c) => { lu ||= c.kind === kind; });
     return lu ? 'stop' : undefined;
   });
   return lu;
@@ -969,7 +981,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'sequence': return flow.etapes.some((s) => flowPorteUneOp(s, pred));
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
-    case 'choix': return flowPorteUneOp(flow.oui, pred) || (flow.non ? flowPorteUneOp(flow.non, pred) : false);
+    case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
   }
 }
 
@@ -1003,7 +1015,7 @@ export function testFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
 /** Champ COMPAGNON obligatoire de chaque forme de nœud (`Flow`) — le second critère de reconnaissance :
  *  un `kind` seul ne suffit pas (l'algèbre des `Condition` en porte un aussi, et rien n'interdit à une
  *  donnée future de nommer un champ `kind`). Un objet qui a LES DEUX est un nœud de Flow. */
-const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'oui' };
+const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'options' };
 
 /** Cette valeur EST-elle un nœud de Flow ? Reconnaissance par la FORME (kind + champ compagnon), jamais
  *  par l'endroit où on l'a trouvée. PURE. */
@@ -1089,7 +1101,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
   switch (flow.kind) {
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
-    case 'choix': return { ...flow, oui: avecLesParticipants(flow.oui, participants), ...(flow.non ? { non: avecLesParticipants(flow.non, participants) } : {}) };
+    case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
     case 'test': return flow;
     case 'effet': {
       const { effet } = flow;
@@ -1108,12 +1120,12 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
   chemin: CheminDeFlow = [],
   sousSonTest = false,
 ): CheminDeFlow[] {
-  const dans = (f: ArbreDeFlow<E, T, C, D> | undefined, cle: string, sous = sousSonTest): CheminDeFlow[] =>
-    f ? participantsHorsDeLeurTest(f, [...chemin, cle], sous) : [];
+  const dans = (f: ArbreDeFlow<E, T, C, D> | undefined, cle: string | CheminDeFlow, sous = sousSonTest): CheminDeFlow[] =>
+    f ? participantsHorsDeLeurTest(f, chemin.concat(cle), sous) : [];
   switch (flow.kind) {
     case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
-    case 'choix': return [...dans(flow.oui, 'oui'), ...dans(flow.non, 'non')];
+    case 'choix': return flow.options.flatMap((o, i) => dans(o.flow, ['options', i, 'flow']));
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
@@ -1132,7 +1144,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'sequence': return f({ ...flow, etapes: flow.etapes.map((s) => reecrireFlow(s, f)) });
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
-    case 'choix': return f({ ...flow, oui: reecrireFlow(flow.oui, f), ...(flow.non ? { non: reecrireFlow(flow.non, f) } : {}) });
+    case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
     case 'effet': return f(flow);
   }
 }
@@ -1185,7 +1197,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
   };
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
-    if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
+    if (f.kind === 'choix') return valeur === undefined ? f : { ...f, options: f.options.map((o) => (o.coutEnAvantage === INDICE_TEMPLATE ? { ...o, coutEnAvantage: valeur } : o)) };
     return f;
   };
   return reecrireLesOps(reecrireFlow(flow, visit), substOp);
@@ -1265,7 +1277,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
     case 'test':
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
-      return walkFlow(flow.oui, visit, [...chemin, 'oui']) && (!flow.non || walkFlow(flow.non, visit, [...chemin, 'non']));
+      return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
     case 'effet': return true;
     default:
       flow satisfies never;

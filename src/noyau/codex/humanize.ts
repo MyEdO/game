@@ -47,7 +47,7 @@ import {
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { optionDOffice, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,
@@ -617,12 +617,10 @@ export function coutAvantageTexte(cost: number | typeof INDICE_TEMPLATE | undefi
   return cost === INDICE_TEMPLATE ? 'X' : String(cost);
 }
 
-/** Un Flow VIDE (`sequence` sans étape, ici comme en donnée) ne se dit pas : « ; sinon » suivi de rien est du
- *  bruit. Prédicat PARTAGÉ par les deux lecteurs, sur la branche `non` d'un `choix` (renoncer = ne rien
- *  faire, la forme la plus courante en donnée). */
-export function flowMuet(f: Flow | undefined): boolean {
-  return !f || (f.kind === 'sequence' && f.etapes.length === 0);
-}
+/** Les options d'un `choix` qui se disent : la dernière se tait quand elle ne joue rien (renoncer). Prédicat PARTAGÉ par
+ *  les deux lecteurs. */
+export const optionsDites = <O extends { flow?: Flow }>(options: readonly O[]): readonly O[] =>
+  (optionDOffice(options).flow ? options : options.slice(0, -1));
 
 /** L'effet d'une pénalité d'incantation, phrase du Codex : SOURCE UNIQUE de l'op `castPenalty` et de la
  *  rangée du dialecte miscast (`registry.ts`). */
@@ -1212,14 +1210,16 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {
-      const cout = coutAvantageTexte(f.coutEnAvantage);
-      return t('codex.flow.choix', {
-        cout: cout ? t('codex.flow.choix.cout', { cout: libelleDElan('coutEnToutesLettres', { cout }, cat) }) : '',
-        invite: f.invite,
-        prix: f.prix ? prixLisible(f.prix, cat) : '',
-        oui: humanizeFlow(f.oui, etats, cat) || t('codex.flow.rien'),
-        non: flowMuet(f.non) ? '' : t('codex.flow.sinon', { sinon: humanizeFlow(f.non!, etats, cat) }),
-      });
+      return t('codex.flow.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
+        const cout = coutAvantageTexte(o.coutEnAvantage);
+        const effet = o.flow ? humanizeFlow(o.flow, etats, cat) : '';
+        return t(effet ? 'codex.flow.choix.option' : 'codex.flow.choix.option.muette', {
+          label: o.label, effet,
+          cout: cout ? t('codex.flow.choix.cout', { cout: libelleDElan('coutEnToutesLettres', { cout }, cat) }) : '',
+          prix: o.prix ? prixLisible(o.prix, cat) : '',
+          quand: o.quand ? t('codex.flow.choix.quand', { cond: humanizeCondition(o.quand, etats, false, cat) }) : '',
+        });
+      }).join(' ; ') });
     }
   }
   return assertNever(f);

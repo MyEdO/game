@@ -112,7 +112,7 @@ function feuilles(f: Flow | undefined): { on?: string; ops: GameOp[] }[] {
   if (f.kind === 'sequence') return f.etapes.flatMap(feuilles);
   if (f.kind === 'si') return [...feuilles(f.alors), ...feuilles(f.sinon)];
   if (f.kind === 'test') return [...feuilles(f.reussite), ...feuilles(f.echec)];
-  return [...feuilles(f.oui), ...feuilles(f.non)];
+  return f.options.flatMap((o) => feuilles(o.flow));
 }
 /** Tous les nœuds `test` d'un Flow, racine comprise. */
 function noeudsTest(f: unknown, out: NoeudTest[] = []): NoeudTest[] {
@@ -266,11 +266,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const node = {
       kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' },
       reussite: EMPTY_FLOW,
-      echec: {
-        kind: 'choix', invite: 'Choix de branche',
-        oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
-        non: EMPTY_FLOW,
-      },
+      echec: { kind: 'choix', invite: 'Choix de branche', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } }, { id: 'non', label: 'Non' }] },
     } as unknown as NoeudTest;
     const sujet = decor();
     routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort à choix' });
