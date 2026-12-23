@@ -169,7 +169,7 @@ function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: Context
  *  compagnie que commis au grand jour. DSLF 084 l.37-41 */
 function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
-  ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, o.gravite, o.flagrant));
+  ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, o));
   const lieu = lieuDeLaPlace(s, place);
   const acte = acteDuDelit(s, ctx);
   if (!s.tourDeCampagne || !acte || !lieu) return [];

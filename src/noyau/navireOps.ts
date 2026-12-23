@@ -25,10 +25,10 @@ import {
 } from '../engine/ops';
 import { entreeDeFait, faitDeChargement, faitDeJauge, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { faitsDeCargaison, nomDuNavire } from './carriers';
+import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { membreParId } from './compagnies';
+import { membreParId, porteurDuFlow } from './compagnies';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
@@ -109,15 +109,29 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
  *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
-export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | Combatant | undefined {
+export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | undefined {
   const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? porteursDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
-  return porteur && (referentDuNavire(s) ?? porteur);
+  return porteur && (referentDuNavire(s) ?? referentDuHeros(s, porteur));
 }
 
-const referentDeLaCoque = (lire: () => Pick<Jeu, 'vessel'>, coque: Combatant, cat: Catalogue): Referent => ({
+/** La valeur au prix de base des lots illicites du groupe (`lotsIllicites`). Salzenmund 69 l.46 */
+const valeurDesLotsIllicites = (s: Jeu, cat: Catalogue): number =>
+  valeurDeLaCargaison(lotsIllicites(s, cat).map(({ lot }) => lot));
+
+/** Le référent du combattant `heros` (`caracDuCombattant`), qui lit aussi la valeur des lots illicites du groupe ; aucune
+ *  pour le héros d'une autre compagnie (`porteurDuFlow`). PUR. MyEdO/game#7473 */
+export function referentDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Referent {
+  const cat = catalogueDu(s);
+  return {
+    ...caracDuCombattant(heros, cat),
+    valeurCargaison: (lots) => (lots === 'illicite' && !porteurDuFlow(s, heros.id) ? valeurDesLotsIllicites(s, cat) : 0),
+  };
+}
+
+const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): Referent => ({
   ...caracDuCombattant(coque, cat),
   tailleDuNavire: () => profilNavalDe(coque, cat)?.lengthM ?? 0,
-  valeurCargaison: () => valeurDeLaCargaison(lire().vessel?.cargo ?? []),
+  valeurCargaison: (lots) => (lots === 'illicite' ? valeurDesLotsIllicites(lire(), cat) : valeurDeLaCargaison(lire().vessel?.cargo ?? [])),
 });
 
 /** Résout UNE op de navire sur `coque` ; rend ses lignes. `ctx.label` = la source de l'état posé. */
@@ -198,12 +212,13 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
+      if (!enc) return [];
       const { catalogue, gameTime } = get();
       const season = currentSeason(gameTime, cat);
       const cargo = rollRandomCargo(season, ctx.rng, catalogue);
       const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, ctx.rng, catalogue) }];
       set({ vessel: { ...vessel, cargo: cale } });
-      return enc ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargo.id, enc }], cargoTotalEnc(cale), source) : [];
+      return faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargo.id, enc }], cargoTotalEnc(cale), source);
     }
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
