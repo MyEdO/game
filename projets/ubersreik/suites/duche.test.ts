@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { exporterLaSauvegarde, paquetDuJeu, type Jeu, type SaveGame } from '../../../src/noyau';
+import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
@@ -15,7 +15,7 @@ import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
-import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { mondeEnVue } from '../../../src/noyau/carteEnVue';
@@ -31,8 +31,7 @@ import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { contenu, ubersreik } from '../contenu';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
-import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { ouvrirLaRencontre } from '../../../src/hote/tour';
+import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
 
 const CARTE = paquetDuJeu(ubersreik).worldMap!;
 const VILLE = CARTE.regions!.find((r) => r.plan)!;
@@ -50,15 +49,6 @@ function ouvrir(carriere: string): Banc {
 const lui = (banc: Banc) => banc.getState().party[0];
 const seRendre = (banc: Banc, lieu: string) => banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest(lieu) }));
 const etablissement = (banc: Banc, lieu: string, sorte: string) => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((s) => s.kind.id === sorte);
-
-/** Un interlude de trois semaines au lieu `lieu`, ses Événements tirés sans effet. */
-function interlude(banc: Banc, lieu: string): void {
-  seRendre(banc, lieu);
-  banc.setState({ screen: 'interlude' });
-  banc.actions.ouvrirLInterlude(3);
-  tirerSansEffet(banc.getState);
-  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
-}
 
 describe('la carte du duché', () => {
   poserLEcranDeJsdom();
@@ -125,7 +115,7 @@ describe('les vies du duché', () => {
     banc.actions.fenetreChoisir('marchand', 'payer', true);
     banc.actions.fenetreValider('marchand');
     banc.actions.fenetreFermer('marchand');
-    const [porteur] = banc.getState().possessions;
+    const porteur = banc.getState().possessions.find((p) => p.nature === 'vehicule')!;
     expect(porteur, 'la charrette du colporteur').toMatchObject({ ownerId: lui(banc).id });
 
     const offreDuJour = () => banc.getState().landMarket?.offers.find((o) => o.enc >= minCargoEnc());
@@ -144,7 +134,7 @@ describe('les vies du duché', () => {
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
     draineCascade(banc.getState);
-    expect(refusDeVenteALaHalle(banc.getState(), offre.cargoId)).toBeNull();
+    expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));
     banc.actions.fenetreChoisir('marcheDeTerre', 'vendre', ref.lot.uid);
     trouverLAcheteur(banc.getState, () => banc.reprendreLesEnAttente(), 1, 10, 100);
@@ -155,7 +145,7 @@ describe('les vies du duché', () => {
 
   it('le hors-la-loi rejoint la bande des Buttes de Vongal', () => {
     const banc = ouvrir('hors-la-loi');
-    interlude(banc, 'buttes-de-vongal');
+    interludeAuLieu(banc, lieuDeTest('buttes-de-vongal'), 3);
     pratiquer(banc.getState, lui(banc).id, 'rejoindre-une-bande');
     confirmerLeTestDuFlow(banc, true, 3);
     draineCascade(banc.getState);
@@ -164,7 +154,7 @@ describe('les vies du duché', () => {
 
   it('le noble fonde son domaine à Grunwächt', () => {
     const banc = ouvrir('noble');
-    interlude(banc, 'grunwacht');
+    interludeAuLieu(banc, lieuDeTest('grunwacht'), 3);
     expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
     draineCascade(banc.getState);
@@ -192,32 +182,20 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, tour de graine `graine`, jouée par l'IA dans ses deux camps
-   *  jusqu'à la chute de la porte ou à la fin de la bataille. */
-  function assautDeLaTour(assaillante: string, graine: number) {
-    const neuve = ouvrirLaPartie(1);
-    const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
-    neuve.partie.fermer();
-    const garnison = save.data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!;
-    const bande = save.data.compagnies!.find((c) => c.faction === assaillante)!;
-    const lieu = { lieu: lieuDeTest('tour-hohewacht') };
-    save.data.compagnies = save.data.compagnies!.map((c) => (c === bande ? { ...c, position: lieu } : c));
-    save.data.tourDeCampagne = { ...save.data.tourDeCampagne!, graine, rencontres: [{ lieu, camps: [[bande.id], [garnison.id]], fait: 0 }] };
-    const o = recharger(save);
-    const derivee = ouvrirLaRencontre(o, partie.contenu);
-    try {
-      /** Les deux battants de l'enceinte ne sont plus tous debout, bataille en cours. */
-      const forcee = ({ battle }: Jeu) => !!battle && !battle.over && battle.combatants.filter((c) => c.bodyShape === 'structure').length < 2;
-      const arret = jouerLesGestesAttendus(derivee, [derivee.lancement], {}, (e) => (forcee(e) ? { issue: 'porteForcee' } : e.battle?.over ? { issue: e.battle.over } : null), forcee);
-      return { scene: derivee.partie.etat().scene!.id, effectifs: [bande, garnison].map((c) => c.reserve.length), issue: 'fin' in arret ? arret.fin.issue : arret };
-    } finally {
-      derivee.partie.fermer();
-      o.partie.fermer();
-    }
-  }
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
+  const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
+    lieu: lieuDeTest('tour-hohewacht'),
+    graine: 23_757,
+    camps: ({ data }) => {
+      if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
+      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
+    },
+  });
 
-  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte (MyEdO/game#7566)', () => {
-    expect(assautDeLaTour('gobelins-des-forets', 2)).toEqual({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
-    expect(assautDeLaTour('maison-jungfreud', 31_676)).toEqual({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
+  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
+    expect(assautDeLaTour('gobelins-des-forets')).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
+    const [avec, sans] = [true, false].map((machines) => assautDeLaTour('maison-jungfreud', machines));
+    for (const assaut of [avec, sans]) expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
+    expect(avec.porteAZero! + 5, 'le bélier gagne plus de cinq rounds sur la porte').toBeLessThan(sans.porteAZero!);
   }, 240_000);
 });

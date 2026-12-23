@@ -56,7 +56,7 @@ const LIVRE: Livre = {
     id: PRETIRE_A_VARIANTES, type: 'pregens', label: PRETIRE_A_VARIANTES, descRef: adresseDeTest(SOURCE.book), source: SOURCE,
     species: { id: ESPECE }, carrieres: { [CARRIERE_DE_LA_RECRUE]: 1 }, initiales: FICHE_DE_HEROS_DE_TEST.initiales, charAdvances: {},
     skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0,
-    xp: 0, motivation: 'Curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+    xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
   }],
 };
 

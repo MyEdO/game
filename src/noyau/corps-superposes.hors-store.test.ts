@@ -4,7 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { footprintN, footprintsOverlap } from './monde/footprint';
-import { moveEnv } from './monde/combatGeometry';
+import { moveEnv, seChevauchent } from './monde/combatGeometry';
 import { reachable } from './monde/path';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 
@@ -33,7 +33,15 @@ describe('à l’ouverture du combat, aucun corps ne tient les cases d’un autr
     expect(c0.pos).toEqual({ x: 4, y: 4 });
     expect(chevauchent(c0, c1)).toBe(false);
     const { battle, scene, catalogue } = banc.getState();
-    for (const c of [c0, c1]) expect(reachable(scene!, c.pos!, 4, moveEnv(battle!, c, catalogue)).size, c.id).toBeGreaterThan(1);
+    for (const c of [c0, c1]) expect(reachable(scene!, c.pos!, 4, moveEnv(scene!, battle!, c, catalogue)).size, c.id).toBeGreaterThan(1);
+  });
+
+  it('au déplacement libre aussi : leurs disques s’écartent, et chacun peut bouger', () => {
+    const [c0, c1] = ouvrir({ ...arene('geant', { x: 14, y: 14 }), deplacement: 'libre' }).filter((c) => c.kind === 'ennemi');
+    const { battle, scene, catalogue } = banc.getState();
+    expect(seChevauchent(scene!, c0, { ...c1, pos: { ...c0.pos!, x: c0.pos!.x + 1 } }, catalogue), 'une case les superpose').toBe(true);
+    expect(seChevauchent(scene!, c0, c1, catalogue)).toBe(false);
+    for (const c of [c0, c1]) expect(reachable(scene!, c.pos!, 4, moveEnv(scene!, battle!, c, catalogue)).size, c.id).toBeGreaterThan(1);
   });
 
   it('un Géant posé au bord, à moitié hors de la carte, y rentre tout entier', () => {

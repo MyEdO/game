@@ -5,7 +5,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { customTrapping, itemFromTrappingById } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
 import { armurierDuRelais } from './marchand.testkit';
-import { marchandEnVue } from './marchandEnVue';
+import { marchandEnVue, renvoiDeLArticle } from './marchandEnVue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** L'armurier `artisan` d'un relais, trois dagues en stock, ouvert par le héros `h` (bourse : 960 sous de cuivre),
  *  qui porte une dague et un bibelot hors catalogue (`customTrapping`). */
@@ -18,6 +19,15 @@ function echoppe(deTrop: ItemInstance[] = []) {
 }
 
 describe('l’échoppe en vue, en données (#4574)', () => {
+  it.each([
+    ['dague', 'trappings', 'dague'],
+    ['chat-doue|jeune', 'creatures', 'chat-doue'],
+    ['charrette', 'vehicles', 'charrette'],
+    ['belier-ade2', 'siegeEngines', 'belier-ade2'],
+  ])('l’article %s se lit au Compendium sous %s (#7632)', (article, categorie, id) => {
+    expect(renvoiDeLArticle(article, 'nom', catalogueDuProcessus()).renvoi).toMatchObject({ categorie, id });
+  });
+
   it('le marchand par son id, la bourse, le prix, l’unitaire, le sous-total et les totaux en Money ; l’objet d’une possession par son id, `null` hors catalogue', () => {
     const { get, dague, bibelot } = echoppe();
     get().fenetreChoisir('marchand', 'ajouterAuPanier', 'dague');
@@ -41,7 +51,7 @@ describe('l’échoppe en vue, en données (#4574)', () => {
 
   it('les possessions pareilles d’un héros se comptent ensemble, à part au lot ; chaque geste en met une ou en retire une (#7515)', () => {
     const pareilles = [itemFromTrappingById('dague', idsDeTest)!, itemFromTrappingById('dague', idsDeTest)!];
-    const autre = { ...itemFromTrappingById('dague', idsDeTest)!, label: 'Dague gravée' };
+    const autre = { ...itemFromTrappingById('dague', idsDeTest)!, qualities: [{ id: 'raffine', value: 1 }] };
     const { get } = echoppe([...pareilles, autre]);
     const dagues = () => marchandEnVue(get())!.vente.heros[0].possessions.filter((p) => p.objet === 'dague');
     const basculer = (auLot: boolean) => {
@@ -49,12 +59,12 @@ describe('l’échoppe en vue, en données (#4574)', () => {
       (get().fenetreChoisir as (...a: unknown[]) => void)(...args);
     };
     const vue = () => dagues().map((p) => [p.nom, p.nombre, p.auLot]);
-    expect(vue()).toEqual([['Dague', 3, false], ['Dague gravée', 1, false]]);
+    expect(vue()).toEqual([['Dague', 3, false], ['Dague', 1, false]]);
     basculer(false);
     basculer(false);
-    expect(vue()).toEqual([['Dague', 2, true], ['Dague', 1, false], ['Dague gravée', 1, false]]);
+    expect(vue()).toEqual([['Dague', 2, true], ['Dague', 1, false], ['Dague', 1, false]]);
     expect(marchandEnVue(get())!.vente.total).toEqual({ gold: 0, silver: 8, brass: 0 });
     basculer(true);
-    expect(vue()).toEqual([['Dague', 2, false], ['Dague', 1, true], ['Dague gravée', 1, false]]);
+    expect(vue()).toEqual([['Dague', 2, false], ['Dague', 1, true], ['Dague', 1, false]]);
   });
 });

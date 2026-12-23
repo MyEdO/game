@@ -1,0 +1,72 @@
+/** Les tableaux d'armures et de boucliers magiques, tirés sur l'objet en jeu. ADE II 04 l.300-396 */
+import { describe, expect, it } from 'vitest';
+import { effectTables, qualities } from './index';
+import { applyOps, type GameOp } from '../engine/ops';
+import { capacitesDeLObjet, encDeLObjet } from '../engine/qualities/dispatch';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import type { ItemInstance } from '../engine/types';
+
+type IdDeTable = NonNullable<Extract<GameOp, { op: 'rollTable' }>['table']>['id'];
+const ATOUTS = 'atouts-d-armure-magique';
+/** L'objet `id`, portant déjà `deja`, après le tirage de `table` sur les dés `des`. */
+function tirer(table: IdDeTable, id: string, des: number[], ...deja: string[]): ItemInstance {
+  const objet = { ...itemFromTrappingById(id, idsDeTest)!, qualities: deja.map((q) => ({ id: q })) };
+  const c = combattantDeTest({ id: 'trouveur', kind: 'heros', items: [objet] });
+  const op: GameOp = { op: 'rollTable', table: { id: table } };
+  applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(des), objet: objet.uid });
+  return c.items![0];
+}
+const poses = (table: IdDeTable, id: string, des: number[], ...deja: string[]) => tirer(table, id, des, ...deja).qualities.map((q) => q.id);
+const rangee = (id: string, jet: number) => effectTables.find((t) => t.id === id)!.entries.find((r) => jet >= r.min! && jet <= r.max!)!;
+
+describe('Atouts d’Armure magique (ADE II 04 l.358-371)', () => {
+  it.each([[32, ['armure-magique']], [33, ['armure-en-gromril']], [42, ['armure-en-ithilmar']], [43, ['armure-en-gromril', 'armure-offerte']], [51, ['armure-de-soulagement']],
+    [58, ['armure-sans-faille']], [65, ['armure-en-ecailles-de-dragon']], [76, ['armure-argentee-scintillante']], [88, ['armure-du-farceur']], [96, ['armure-de-resilience']], [99, ['armure-de-chance']],
+  ])('%i pose %j', (jet, ids) => expect(poses(ATOUTS, 'plastron', [jet])).toEqual(ids));
+
+  it('le cuir ne se fait ni en gromril ni en ithilmar : le dé se relance (l.351)', () => {
+    expect(poses(ATOUTS, 'plastron-de-cuir', [35, 40, 43, 90])).toEqual(['armure-de-resilience']);
+    expect(poses(ATOUTS, 'veste-de-cuir', [33, 97])).toEqual(['armure-de-chance']);
+  });
+  it('légendaire : deux autres lancers, les doublons perdus, jamais gromril et ithilmar ensemble (l.371)', () => {
+    expect(poses(ATOUTS, 'plastron', [100, 80, 90])).toEqual(['armure-du-farceur', 'armure-de-resilience']);
+    expect(poses(ATOUTS, 'plastron', [100, 80, 80])).toEqual(['armure-du-farceur']);
+    expect(poses(ATOUTS, 'plastron', [100, 33, 40, 97])).toEqual(['armure-en-gromril', 'armure-de-chance']);
+  });
+  it('légendaire en chaîne : cinq capacités au plus (l.371)', () => {
+    const objet = tirer(ATOUTS, 'plastron', [100, 100, 100, 100, 100, 33, 45, 52, 59, 77, 90]);
+    expect(objet.qualities.map((q) => q.id)).toEqual(['armure-en-gromril', 'armure-de-soulagement', 'armure-sans-faille', 'armure-en-ecailles-de-dragon', 'armure-du-farceur']);
+    expect(capacitesDeLObjet(objet, catalogueDuProcessus())).toHaveLength(5);
+  });
+  it('l’armure simplement magique, qu’une autre capacité confère, ne compte pas en plus', () => {
+    expect(capacitesDeLObjet({ ...itemFromTrappingById('plastron', idsDeTest)!, qualities: [{ id: 'armure-magique' }, { id: 'armure-de-chance' }] }, catalogueDuProcessus()).map((q) => q.id)).toEqual(['armure-de-chance']);
+  });
+});
+
+describe('Atouts de bouclier (ADE II 04 l.387-396)', () => {
+  it.each([[45, 'bouclier-magique'], [56, 'bouclier-en-ithilmar'], [68, 'bouclier-en-gromril'], [75, 'bouclier-de-ptolos'], [88, 'bouclier-de-sort'], [100, 'bouclier-enchante']])(
+    '%i pose %s', (jet, id) => expect(poses('atouts-de-bouclier-magique', 'bouclier', [jet])).toEqual([id]));
+});
+
+describe('les pièces, l’espèce et la taille (ADE II 04 l.306-337, l.378-383)', () => {
+  const donnes = (table: string, jet: number) => rangee(table, jet).ops.map((o) => (o.op === 'giveTrapping' ? o.objet?.id : o.op));
+  it.each([[3, ['chausses-de-mailles']], [35, ['cotte-de-mailles', 'chausses-de-mailles', 'coiffe-de-mailles']], [53, ['veste-de-cuir', 'jambieres-en-cuir', 'calotte-de-cuir', 'plastron-de-cuir']],
+    [70, ['plastron']], [100, ['plastron', 'brassards', 'jambieres-d-acier', 'heaume']]])('pièce %i : %j', (jet, ids) => expect(donnes('armures-magiques', jet)).toEqual(ids));
+  it.each([[64, 'bouclier'], [89, 'bouclier-grand'], [90, 'bouclier-targe']])('bouclier %i : %s', (jet, id) => expect(donnes('boucliers-magiques', jet)).toEqual([id]));
+  it('faite pour un halfling ou pour quelqu’un de petit, elle est de Taille Petite', () => {
+    expect(tirer('especes-d-armure-magique', 'plastron', [10]).sizeFor).toBe('petite');
+    expect(tirer('tailles-d-armure-magique', 'plastron', [3]).sizeFor).toBe('petite');
+    expect(tirer('especes-d-armure-magique', 'plastron', [8]).sizeFor).toBeUndefined();
+  });
+  it('faite pour quelqu’un de grand, elle coûte 1 Encombrement de plus', () => {
+    expect(encDeLObjet(tirer('tailles-d-armure-magique', 'plastron', [8]))).toBe(encDeLObjet(itemFromTrappingById('plastron', idsDeTest)!) + 1);
+  });
+  it('chaque capacité magique d’armure ou de bouclier est posée par une rangée', () => {
+    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : [])))));
+    expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'armure' || a === 'bouclier') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
+  });
+});

@@ -107,7 +107,7 @@ export interface CriticalResolved {
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée qu'un mode de touche désigne. CRB 021 l.191 */
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 10 l.397 */
   naturel?: number;
 }
 
@@ -369,6 +369,8 @@ export interface OptionsCritique {
   forcedRoll?: number;
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche?: ModeDeTouche;
+  /** La rangée que la règle nomme, appliquée sans dé. AA 10 l.397 */
+  entree?: string;
 }
 
 /** Lancer du tableau des Critiques de la `location` dans le `jeu`, au dé de sa table (`critiqueDie`).
@@ -414,15 +416,15 @@ export function resolveCritique(
   options: OptionsCritique = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const { overkill = 0, severite = 0, forcedRoll, modeDeTouche } = options;
+  const { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree } = options;
   const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
-  const designeeParLeMode = modeDeTouche && rangeeDuMode(jeu, table, modeDeTouche, cat);
-  const raw = designeeParLeMode ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = designeeParLeMode ? designeeParLeMode.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
-  const entry = structuredClone(designeeParLeMode ?? findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
+  const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree && garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques');
+  const raw = nommee ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
+  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
+  const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const localisationEffets = entry.membreAleatoire === 'bras' ? tirerLeBras(target, rng, cat) : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
   const ops: GameOp[] = (entry.ops ?? []).filter((o) => !entry.membreAleatoire || localisationEffets || o.op === 'wounds');

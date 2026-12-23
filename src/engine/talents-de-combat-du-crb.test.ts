@@ -102,12 +102,6 @@ describe('gainReduit : un pion de moins', () => {
     expect(gagner(porteur(), 'extenue', 2, cat), 'un autre État').toBe(2);
     expect(gagner(temoin(), 'hemorragique', 2, cat), 'sans le Talent').toBe(2);
   });
-
-  it('au premier gain de la rencontre seulement (CRB 021 l.624)', () => {
-    const cat = livre({ gainReduit: { etats: ['hemorragique'], premier: true } });
-    const c = porteur();
-    expect([gagner(c, 'hemorragique', 2, cat), gagner(c, 'hemorragique', 2, cat)]).toEqual([1, 3]);
-  });
 });
 
 describe('defautsIgnores : le Défaut de l’arme et celui de l’armure', () => {

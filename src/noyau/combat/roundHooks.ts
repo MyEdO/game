@@ -30,7 +30,7 @@ import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { zonesRoundTick } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
-import { applyTriggeredEffects, fireTriggers, sourcesDEtats } from '../triggeredEffects';
+import { applyTriggeredEffects, fireTriggers, jouerLIssueDuTest, sourcesDEtats, type IssueDuTest } from '../triggeredEffects';
 import { flowHasTest, flowPorteUneOp, reecrireLesOps } from '../../engine/flowCore';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../combatEffects';
@@ -40,6 +40,7 @@ import { inBattleId } from '../monde/combatants';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
+import { ouvrirLesTestsDuRound } from './turnHooks';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
@@ -61,8 +62,6 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
  *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
 const TEST_PROLONGATION = { characteristic: 'force-mentale' } as const satisfies RollRequest['test'];
-/** Point de reprise des Tests de Résistance (CRB 042 l.53-55). */
-export const ORDRE_MORTALITE = 77;
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
@@ -76,6 +75,7 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] {
   const { catalogue } = get();
   const ctx = { rng: battleRng(), set, deferInteractiveTest: true };
+  delete c.perteDeFinDeRound; // CRB 042 l.13
   if (!isOutOfAction(c, catalogue)) return fireTriggers(get, c, 'onRoundEnd', ctx);
   if (c.dead || c.outOfRencontre || c.wounds.current <= 0 || !c.conditions.some((e) => e.id === COND.inconscient)
     || regimeDesBlessures(catalogue).regime !== 'crb') return [];
@@ -102,16 +102,17 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
 }
 
 /** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque héros en action à
- *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun. LDB 46 l.179-190 */
-export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant }[] {
+ *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun et son issue. LDB 46 l.179-190 */
+export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant; issue: IssueDuTest }[] {
   const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
-  const jets: { entree: EntreeDuJournal; porteur: Combatant }[] = [];
+  const jets: ReturnType<typeof tirerLesVents> = [];
   let revealed = false;
   for (const c of battle.combatants) {
     if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
-    const res = rollTest({ porteur: c.id, teste: PERCEPTION }, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
+    const jet = { porteur: c.id, teste: PERCEPTION };
+    const res = rollTest(jet, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
     revealed ||= res.success;
-    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c });
+    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
   }
   battle.windsOfMagic = { roll, mod, revealed };
   return jets;
@@ -334,6 +335,7 @@ export const TABLES = {
           const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
+          for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
           // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
           if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
@@ -344,10 +346,13 @@ export const TABLES = {
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
-      run: ({ get, battle, sink }) => {
+      run: ({ get, set, battle, sink }) => {
         const { catalogue } = get();
         if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
-        for (const { entree, porteur } of tirerLesVents(battle, catalogue)) sink(entree, porteur);
+        for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
+          sink(entree, porteur);
+          for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);
+        }
       },
     },
     {
@@ -391,7 +396,7 @@ export const TABLES = {
     {
       id: 'bleed-death',
       phase: 'onRoundEnd',
-      order: ORDRE_MORTALITE,
+      order: 77,
       run: ({ get, battle, sink }) => {
         // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
         const { catalogue } = get();
@@ -414,6 +419,12 @@ export const TABLES = {
       },
     },
     {
+      id: 'perte-de-sang', // CRB 042 l.53-55
+      phase: 'onRoundEnd',
+      order: 76.9,
+      run: ouvrirLesTestsDuRound,
+    },
+    {
       // LDB 18 l.345-346
       id: 'suffocation-tick',
       phase: 'onRoundEnd',
@@ -421,7 +432,7 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
-        for (const c of battle.combatants) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
+        for (const c of battle.combatants.filter((x) => !x.outOfRencontre)) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
       },
     },
     {
@@ -429,9 +440,9 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 79,
       run: ({ get, battle, sink }) => {
-        const { forgerUnId, campaignNarratif, catalogue } = get();
+        const { forgerUnId, campaignNarratif, catalogue, scene } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime)
+        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, scene, get().gameTime)
           .forEach((t) => sink(t.entree, t.combatant));
       },
     },

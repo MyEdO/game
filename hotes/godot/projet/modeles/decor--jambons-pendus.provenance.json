@@ -1,0 +1,13 @@
+{
+  "model": "decor--jambons-pendus.glb",
+  "model_sha256": "162608ab44d803b4067297285dedad1577c75352289cfd819ed495753494a50c",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

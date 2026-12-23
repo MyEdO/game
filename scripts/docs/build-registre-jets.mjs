@@ -10,7 +10,7 @@
 //
 // Pourquoi ce fichier (#1066) : l'inventaire du 2026-08-04 a mesuré des Tests résolus HORS de tout
 // registre — un pending de jet monté à la main au call-site, et un helper de `src/engine` qui roule
-// pour le compte d'un flux (`resolveClash` → `rollMightTest` → `rollTest`). Ce registre FIGE la
+// pour le compte d'un flux (`resolveCrewTestByRoles` → `resolveCrewTest` → `rollTest`). Ce registre FIGE la
 // population avant que les lots de re-routage la fassent bouger.
 import { readFileSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'
@@ -264,8 +264,8 @@ function rendu() {
   out += `  confondent, et un homonyme local d'un rouleur peut faire entrer un export au titre de la transitivité.\n`
   out += `- **(D)** scanne \`src/noyau\` (les consommateurs de flux) ; **(F)** scanne tout \`src\`.\n`
   out += `- **Un tirage qui n'appelle ni \`rollTest\` ni \`d100\` n'est vu par AUCUN des trois scanners** — ex. le \`rollDice\` de\n`
-  out += `  \`massBattleFlow.ts\` (\`tirerLAlea\`, facteur environnemental du Round, \`ADE II 8 l.309\`) : un jet du\n`
-  out += `  RAW résolu en silence, hors de tout registre. Le surfaçage vit sur #1067, qui le nomme déjà.\n`
+  out += `  \`combatEffects.ts\` (\`scheduleDelayedOps\`, le délai d'une op différée que nulle étape n'a tiré) ; le scanner des dés\n`
+  out += `  hors porte (\`scanDesHorsPorte\`) le voit, et son stock (\`DES_HORS_PORTE_STOCK\`) en nomme le ticket.\n`
   out += `- Les formes **(S)** « position de spec » et **(M)** « dé de monde » restent des exclusions par FORME du garde\n`
   out += `  d'exclusivité (critères et angles morts : en-tête de \`scripts/guards/lib/rollSeamExclusivity.mjs\`).\n`
   out += `- La population authorée couvre les DEUX racines de donnée (\`src/data\`, \`src/scenes\`) et ne compte que le\n`
@@ -310,8 +310,8 @@ function rendu() {
   out += `population attendue VIDE) : un moteur qui LIT un nœud \`test\` le REND ou le DIFFÈRE. La table ci-dessous\n`
   out += `inventorie ce qui reste : des résolveurs qui roulent LEURS PROPRES dés, sans lire de nœud authoré.\n`
   out += `La liste des rouleurs est **dérivée** (corps appelant\n`
-  out += `\`rollTest\`/\`d100\`, puis clôture TRANSITIVE — sans elle, \`resolveClash\` (qui ne roule qu'à travers\n`
-  out += `\`rollMightTest\`) reste invisible), \`rollTest\`/\`d100\` eux-mêmes exclus (population du garde d'exclusivité).\n`
+  out += `\`rollTest\`/\`d100\`, puis clôture TRANSITIVE — sans elle, \`resolveCrewTestByRoles\` (qui ne roule qu'à travers\n`
+  out += `\`resolveCrewTest\`) reste invisible), \`rollTest\`/\`d100\` eux-mêmes exclus (population du garde d'exclusivité).\n`
   out += `La forme (S) « position de spec » garde son exclusion structurelle.\n\n`
   out += `| Fichier | Sites | Nature | Rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
   for (const [rel, dec] of ENGINE_DELEGATED_ROLL_STOCK) {
@@ -327,15 +327,15 @@ function rendu() {
   // --- (X) dés hors porte ---
   out += `## (X) Tout dé tiré HORS PORTE\n\n`
   out += `Les trois familles ci-dessus ne voient que le **forgeage d'un Test** (\`rollTest\`/\`d100\`/\`TestOutcome.seal\`).\n`
-  out += `Une magnitude (\`rollDice\`), une dispersion (\`d10\`), un tirage authoré (\`tirer\`, \`tirerSigne\`), le d100\n`
-  out += `d'environnement (\`deMonde\`) et une désignation (\`rng.int\`) leur sont invisibles PAR CONSTRUCTION.\n`
+  out += `Une magnitude (\`rollDice\`), une dispersion (\`d10\`), un tirage authoré (\`tirer\`, \`tirerSigne\`)\n`
+  out += `et une désignation (\`rng.int\`) leur sont invisibles PAR CONSTRUCTION.\n`
   out += `La doctrine ne laisse aucune classe de dé dehors : tout dé passe par le point d’entrée unique des jets\n`
   out += `(\`user-arbitrage-de-de-monde-affiche-comme-un-critique\`, #1508). Ce qui suit est donc une\n`
   out += `**dette à cible zéro**, pas un registre d'équilibre.\n\n`
   out += `Un SITE = un appel **où le dé tombe** : une primitive de \`engine/dice\` IMPORTÉE dans ce fichier, un\n`
   out += `\`.int(\` de RNG, ou un export de \`src/engine\` derrière lequel le dé tombe (\`engineDiceRollers\` : corps\n`
   out += `de l'export, helper module-local ou autre export du moteur qu'il appelle — \`rollStock\` → \`fullStock\` →\n`
-  out += `\`rollDice\`, \`tirerLesDetails\` → \`rollAge\` → \`rollDice\`). Le moteur n'est pas scanné : l'appel consommateur\n`
+  out += `\`rollDice\`, \`tirerLesDetails\` → \`rollAge\` → \`roll\`). Le moteur n'est pas scanné : l'appel consommateur\n`
   out += `de l'export qui compose est le seul site où ce dé se voit (#3725).\n`
   out += `Périmètre : hors \`src/engine/**\` et hors \`ROLL_SEAM_CORE\`.\n\n`
   out += `| Fichier | Sites | Nature | Primitives / rouleurs appelés | Justification |\n|---|---|---|---|---|\n`

@@ -229,8 +229,8 @@ jobs:
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run typecheck
       # `noyau:chargement` (#3058, scripts/guards/chargement-en-premier.mjs) : chaque module du noyau, du moteur, de la
-      # donnée, des feuilles, des hôtes (hotes/ compris) et des scénarios chargé EN PREMIER dans un graphe neuf de
-      # Vite.
+      # donnée, des feuilles, des hôtes (hotes/ compris) et des scénarios chargé dans un graphe commun de Vite, chaque
+      # cycle d'import par chacun de ses membres ; un échec s'y rejuge dans un graphe neuf. Le canari joue `--tous`.
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' noyau:chargement ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run noyau:chargement
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' pont:godot ') && !cancelled() && steps.prologue.outcome == 'success' }}

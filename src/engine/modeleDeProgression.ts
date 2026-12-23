@@ -40,7 +40,7 @@ export type TuteurDEntrainement = { des: number; faces: number };
 
 /** Champs du héros qui portent ses réserves (CRB 116 l.35). */
 export interface ChampsDesReserves {
-  /** Champ lu pour la Résilience. */
+  /** Champ de la Résilience : lu, et gagné. */
   resilience: 'resilience' | 'fate';
   /** Champ de la Détermination : lu, dépensé, regagné, et réserve que gonfle un `attrMod{resolve}`. */
   determination: 'resolve' | 'fortune';
@@ -81,24 +81,6 @@ export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOM
 
 /** Le terme de `Formula` qui lit un poste du barème sur le modèle du référent ; `valeur` choisit dans la fourchette. */
 export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
-
-/** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */
-export type AxeDuGroupe = 'ambitionCourte' | 'ambitionLongue';
-/** Les cases de chaque héros de la fin de séance (`ChoixDesFenetres.finDeSeance`, rangée du héros). */
-export type AxeDuHerosDeLaSeance = 'ambitionPersonnelleCourte' | 'ambitionPersonnelleProgres' | 'ambitionPersonnelleLongue' | 'motivation';
-
-/** Ce que rapporte une case cochée de la fin de séance : un poste fixe du barème, des Points de Destin, ou des Points
- *  de Détermination regagnés. LDB 05 l.795-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70 */
-export type RecompenseDeSeance = TermeDeBareme | { destin: number } | { determination: number };
-
-/** La case de la fin de séance que récompense chaque champ d'historique du héros : un champ n'est ouvert que si le
- *  modèle du héros porte sa case. LDB 05 l.795-799 ; LDB 17 l.81 ; CRB 017 l.13 ; CRB 116 l.35 */
-export const CASE_DU_CHAMP_D_HISTORIQUE = {
-  ambitionShort: 'ambitionPersonnelleCourte', ambitionLong: 'ambitionPersonnelleLongue', motivation: 'motivation',
-} as const satisfies Readonly<Record<string, AxeDuHerosDeLaSeance>>;
-
-/** Un champ d'historique du héros (`CASE_DU_CHAMP_D_HISTORIQUE`). */
-export type ChampDHistorique = keyof typeof CASE_DU_CHAMP_D_HISTORIQUE;
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
  *  même id (`especeDuModele`), ses langues à `pointsDesLangues` ; `variation`, la variation d'une Caractéristique de
@@ -142,14 +124,9 @@ export interface ModeleDeProgression {
   voyage: { tablesDuJour: Readonly<Partial<Record<LieuDuJour, readonly IdsParEspace['tables.json'][]>>>; cadence: PorteurDeDe & { regle?: RegleOptionnelleId } };
   /** Le barème de récompense en PX de l'édition. */
   recompenses: Readonly<Partial<Record<PosteDeRecompense, Recompense>>>;
-  /** Ce que rapporte l'Ambition accomplie, personnelle ou de groupe, au solde de sa dernière étape ; une partie de cette
-   *  édition passe alors ses séances sans fenêtre. Absent : la fin de séance la récompense, à sa fenêtre.
-   *  MyEdO/game#7315 */
-  accomplissement?: Readonly<{ personnelle: RecompenseDeSeance; groupe: RecompenseDeSeance }>;
-  /** Les cases que la fin de séance ouvre au héros, et ce que chacune lui rapporte ; une case absente est fermée. */
-  finDeSeance: Readonly<Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, RecompenseDeSeance>>>;
-  /** La case du groupe d'une Ambition de groupe, selon son terme (`Ambition.groupe`) : le groupe en porte une par case. */
-  caseDuTermeDeGroupe: Readonly<Record<AxeDuGroupe, AxeDuGroupe>>;
+  /** Le héros a-t-il une Motivation, dont les actes lui rendent sa Détermination ? LDB 05 l.431-443 ; LDB 17 l.81 ;
+   *  CRB 116 l.35 */
+  motivation: boolean;
 }
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
@@ -169,11 +146,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation' }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
     voyage: { tablesDuJour: { route: ['peripeties'] }, cadence: { die: { n: 1, sides: 10 } } }, // LDB 51 l.208
     recompenses: RECOMPENSES_4E,
-    finDeSeance: {
-      ambitionPersonnelleCourte: { bareme: 'ambition/courte' }, ambitionPersonnelleLongue: { bareme: 'ambition/longue' },
-      ambitionCourte: { bareme: 'ambition/courte' }, ambitionLongue: { bareme: 'ambition/longue' }, motivation: { determination: 1 },
-    }, // LDB 05 l.795, l.799, l.837, l.841 ; LDB 17 l.81
-    caseDuTermeDeGroupe: { ambitionCourte: 'ambitionCourte', ambitionLongue: 'ambitionLongue' }, // LDB 05 l.837, l.841
+    motivation: true, // LDB 05 l.431-443 ; LDB 17 l.81
   },
   '5e': {
     especes: { type: 'crb', pointsDesLangues: 30, variation: 'base' }, // CRB 006 l.5 ; CRB 008 l.55 ; CRB 014 l.5
@@ -191,9 +164,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206
     voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
     recompenses: RECOMPENSES_5E,
-    accomplissement: { personnelle: { bareme: 'ambition/accomplie' }, groupe: { destin: 1 } }, // CRB 017 l.25, l.70
-    finDeSeance: { ambitionPersonnelleProgres: { bareme: 'ambition/progres' } }, // CRB 017 l.23
-    caseDuTermeDeGroupe: { ambitionCourte: 'ambitionLongue', ambitionLongue: 'ambitionLongue' }, // CRB 017 l.68, l.70 ; MyEdO/game#7020
+    motivation: false, // CRB 116 l.35
   },
 };
 

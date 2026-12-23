@@ -34,6 +34,10 @@ export const effectivelyHostile = (a: Combatant, b: Combatant): boolean =>
 export const estUnHeros = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
   c.porteurDeFiche === undefined && !isInanimate(c);
 
+/** Ce combattant est-il le personnage d'un joueur : un héros du groupe, ni compagnon piloté, ni Homme de main. CRB 021 l.203 */
+export const estPersonnageJoueur = (h: Combatant): boolean =>
+  h.kind === 'heros' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
+
 /** Ce tireur tire-t-il la munition qu'il porte (chargée, décomptée, Salve) : tout combattant du camp des héros, et tout
  *  héros quel que soit son camp (`estUnHeros`). LDB 62 l.121, l.231 ; #126 */
 export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>

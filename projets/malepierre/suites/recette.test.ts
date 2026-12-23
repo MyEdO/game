@@ -72,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 47, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: false, sequelle: false },
-  { graine: 6, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: true, sequelle: true },
-  { graine: 23, chefTombe: false, pxDuSolde: [50, 0, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 42, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 38, chefTombe: true, pxDuSolde: [65, 32, 32, 0, 32], destinDepense: true, sequelle: true },
+  { graine: 13, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;

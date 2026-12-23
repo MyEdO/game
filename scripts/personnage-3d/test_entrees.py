@@ -40,6 +40,13 @@ class Decision(unittest.TestCase):
             with self.subTest(partage=partage):
                 self.assertEqual([a_reconstruire(s, SUJETS, change(partage)) for s in SUJETS], [True, True, True])
 
+    def test_la_donnee_d_une_famille_ne_reconstruit_qu_elle(self):
+        arbre = sujet('scripts/personnage-3d/decor/arbre/', {'decor--chene'})
+        sujets = [*SUJETS, arbre]
+        for donnee, attendus in (('src/data/vehicles.json', [CARAQUE]), ('src/data/props.json', [arbre]), ('src/data/structureAppearance.json', [])):
+            with self.subTest(donnee=donnee):
+                self.assertEqual([s for s in sujets if a_reconstruire(s, sujets, change(donnee))], attendus)
+
     def test_le_publie_contourne_reconstruit_qui_le_contourne(self):
         self.assertEqual([a_reconstruire(s, SUJETS, change(f'{M}humanoide--vetement--bure.manifeste.json')) for s in SUJETS], [True, True, False])
 
@@ -77,12 +84,12 @@ class Changements(unittest.TestCase):
             return entrees.changements()
 
     def test_les_chemins_et_la_base_sont_lus(self):
-        lu = self.lire('{"racines": ["a/"], "base": "b", "chemins": ["a/x"]}', {entrees.TOUT: ''})
-        self.assertEqual(lu, {'racines': ('a/',), 'base': 'b', 'motif': None, 'chemins': frozenset({'a/x'})})
+        lu = self.lire('{"racines": {"a/": null}, "base": "b", "chemins": ["a/x"]}', {entrees.TOUT: ''})
+        self.assertEqual(lu, {'racines': {'a/': None}, 'base': 'b', 'motif': None, 'chemins': frozenset({'a/x'})})
 
     def test_tout_reconstruire_garde_les_racines(self):
-        lu = self.lire('{"racines": ["a/"], "base": "b", "chemins": ["a/x"]}', {entrees.TOUT: '1'})
-        self.assertEqual((lu['racines'], lu['chemins'], lu['motif']), (('a/',), None, f'{entrees.TOUT}=1'))
+        lu = self.lire('{"racines": {"a/": null}, "base": "b", "chemins": ["a/x"]}', {entrees.TOUT: '1'})
+        self.assertEqual((lu['racines'], lu['chemins'], lu['motif']), ({'a/': None}, None, f'{entrees.TOUT}=1'))
 
     def test_une_panne_leve(self):
         with mock.patch.object(entrees.subprocess, 'run', return_value=mock.Mock(returncode=1, stdout='', stderr='git')):

@@ -12,7 +12,7 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { activityById, craftCatalog, learnableTalents } from '../engine/activities';
+import { activityById, cleDuTalentAApprendre, craftCatalog, learnableTalents } from '../engine/activities';
 import { learnableSpells } from '../engine/grimoire';
 import { soutienMod, testValue } from '../engine/skills';
 import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
@@ -22,7 +22,7 @@ import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -49,7 +49,7 @@ function vétéran(seed = 1601, instruit = false): Combatant {
   h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 8 } as never);
   h.xp = 1000;
   if (instruit) for (const [id, spec] of INSTRUCTION) h.skills.push({ id, ...(spec ? { spec } : {}), characteristic: skillCharacteristicById(id), advances: 5 } as never);
-  return h;
+  return outiller(h);
 }
 
 /** Un banc à Altdorf, dés d'Événement posés, sur `party`. */
@@ -66,7 +66,7 @@ const héros = (b: Banc, id: string): Combatant => b.getState().party.find((h) =
 /** Les cibles que chaque Activité lit, et ce qu'elle exige d'engager avant (ouvrage, dépôt). */
 const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   craft: (b, id) => { pratiquer(b.getState, id, 'craft', { ouvrage: craftCatalog()[0].id }); return {}; },
-  learn: (b, id) => ({ talentId: learnableTalents(héros(b, id))[0].id }),
+  learn: (b, id) => ({ talentId: cleDuTalentAApprendre(learnableTalents(héros(b, id))[0]) }),
   identify: () => ({ itemUid: 'art-1' }),
   'tester-objets-magiques': () => ({ itemUid: 'art-1' }),
   'entrainement-arme-inhabituelle': () => ({ itemUid: 'arme-1' }),
@@ -231,7 +231,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     b.actions.jetLancer('activite');
     b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
     b.actions.jetValider('activite');
-    const talentId = learnableTalents(h)[0].id;
+    const talentId = cleDuTalentAApprendre(learnableTalents(h)[0]);
     expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
     pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });

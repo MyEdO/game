@@ -37,15 +37,17 @@ import {
   type ActivityDef,
   craftSpecOf,
   craftCatalog,
+  cleDuTalentAApprendre,
   learnableTalents,
   learnOptionOf,
   orderBlockOf,
   orderCatalog,
-  metierOf,
+  metiersAppris,
 } from './activities';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
@@ -92,6 +94,8 @@ const cat = catalogueDeTest({
     talent('talent-deja-pris'),
     talent('talent-au-maxi', { max: 1 }),
     talent('talent-a-spec', { specs: [{ id: 'spec-a', label: 'Spec A' }] }),
+    talent('talent-hors-pool', { specs: [{ id: 'spec-c', label: 'Spec C', pool: false }] }),
+    talent('talent-de-magie', { combat: { castingKind: 'invocation' }, specs: [{ id: 'spec-b', label: 'Spec B' }] }),
     talent('destinee-4e', { max: 1, editionExclusive: true, source: { book: 'livre-4e', page: 1 } }),
     talent('destinee-5e', { max: 1, editionExclusive: true, source: { book: 'livre-5e', page: 1 } }),
   ],
@@ -137,6 +141,17 @@ describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
     expect(craftTarget('bronze', 'limitee', 0, 0).difficulty).toBe('intermediaire');
     expect(craftTarget('bronze', 'rare', 0, 0).difficulty).toBe('complexe');
     expect(craftTarget('bronze', 'exotique', 0, 0).difficulty).toBe('tresDifficile');
+  });
+});
+
+describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
+  it('écarte l’Atout d’objet magique', () => {
+    const qualite = (id: string, over: Partial<NonNullable<LivreDeTest['qualities.json']>[number]> = {}): NonNullable<LivreDeTest['qualities.json']>[number] =>
+      ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'objet', source, ...over });
+    const qualites = catalogueDeTest({ 'qualities.json': [
+      qualite('atout-d-objet'), qualite('atout-magique', { capabilities: { objetMagique: true } }), qualite('defaut-d-objet', { polarite: 'defaut' }),
+    ] });
+    expect(qualitesDArtisanat(qualites)).toEqual({ atouts: ['atout-d-objet'], defauts: ['defaut-d-objet'] });
   });
 });
 
@@ -228,8 +243,8 @@ describe('craftCatalog / orderCatalog', () => {
 describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.23 l.59)', () => {
   const hero = heros({ talents: [{ talentId: 'talent-deja-pris', times: 1 }, { talentId: 'talent-au-maxi', times: 1 }] });
 
-  it('offre exactement les Talents hors carrière, sans spécialisation, sous leur Maxi et de l’édition du héros', () => {
-    expect(learnableTalents(hero, cat).map((t) => t.id).sort()).toEqual(['destinee-4e', 'talent-deja-pris', 'talent-libre']);
+  it('offre exactement les Talents hors carrière, chaque spécialisation à part, sous leur Maxi, hors magie et de l’édition du héros', () => {
+    expect(learnableTalents(hero, cat).map(cleDuTalentAApprendre).sort()).toEqual(['destinee-4e', 'talent-a-spec|spec-a', 'talent-deja-pris', 'talent-hors-pool', 'talent-libre']);
   });
   it('coût PX de la prochaine acquisition', () => {
     const lt = learnableTalents(hero, cat);
@@ -239,7 +254,8 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
   });
   it('learnOptionOf : l’option d’UN Talent égale celle de la liste, apprenable ou non', () => {
     const liste = learnableTalents(hero, cat);
-    for (const { id } of collectionDuCatalogue('talents', cat)) expect(learnOptionOf(hero, id, cat), id).toEqual(liste.find((o) => o.id === id));
+    for (const { id } of collectionDuCatalogue('talents', cat)) expect(learnOptionOf(hero, id, cat), id).toEqual(liste.find((o) => cleDuTalentAApprendre(o) === id));
+    for (const o of liste) expect(learnOptionOf(hero, cleDuTalentAApprendre(o), cat)).toEqual(o);
     expect(learnOptionOf(hero, 'talent-inconnu', cat)).toBeUndefined();
   });
   it.each([
@@ -253,13 +269,13 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     expect(ids).toContain(offerte);
     expect(ids).not.toContain(refusee);
   });
-  it('metierOf : la Compétence avancée que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
+  it('metiersAppris : les Compétences avancées que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
     const h = heros();
     const artisanat = entreeDe('activities', 'artisanat', cat)!;
-    expect(metierOf(h, artisanat)).toBeUndefined();
+    expect(metiersAppris(h, artisanat)).toEqual([]);
     h.skills.push({ id: 'survie', characteristic: 'intelligence', advances: 3 }, { id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
-    expect(skillInstanceLabel(metierOf(h, artisanat)!, cat)).toBe('Métier (Forgeron)');
-    expect(metierOf(h, entreeDe('activities', 'artisanat-de-survie', cat)!)?.id, 'la Compétence vient de la donnée de l’Activité').toBe('survie');
+    expect(metiersAppris(h, artisanat).map((m) => skillInstanceLabel(m, cat))).toEqual(['Métier (Forgeron)']);
+    expect(metiersAppris(h, entreeDe('activities', 'artisanat-de-survie', cat)!).map((m) => m.id), 'la Compétence vient de la donnée de l’Activité').toEqual(['survie']);
   });
 });
 

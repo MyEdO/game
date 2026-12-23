@@ -93,7 +93,7 @@ export function piloterLePanorama(camera: PerspectiveCamera, toile: HTMLCanvasEl
   }, { passive: false, signal });
   window.addEventListener('blur', liberer, { signal });
   window.addEventListener('keydown', (e) => {
-    if (!toile.clientWidth || e.ctrlKey || e.metaKey || e.altKey || !touches.has(e.code)) return;
+    if (!toile.clientWidth || vue.rayonMin === vue.rayonMax || e.ctrlKey || e.metaKey || e.altKey || !touches.has(e.code)) return;
     if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     if (tenues.has(e.code)) return;
