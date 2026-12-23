@@ -1,6 +1,7 @@
 /** La page d'une immersion sous jsdom : WebGL, la toile, les images et les fichiers servis sont doublés, tout le reste est le
  *  code du jeu. */
 import { afterEach, beforeEach, vi } from 'vitest';
+import * as immersion from '../immersion/immersion';
 
 /** Un contexte WebGL 2 qui accepte tout et ne dessine rien : chaque constante y vaut son nom. */
 const gl: object = new Proxy({
@@ -49,4 +50,19 @@ export function poserLaPageDeLImmersion() {
     },
     image: (instant: number) => suivante(instant),
   };
+}
+
+/** Les immersions montées depuis le début de chaque test de la suite qui l'appelle, dans l'ordre. */
+export function suivreLesMontees() {
+  const montees: immersion.ImmersionMontee[] = [];
+  beforeEach(() => {
+    montees.length = 0;
+    const { monterLImmersion } = immersion;
+    vi.spyOn(immersion, 'monterLImmersion').mockImplementation(async (...a) => {
+      const montee = await monterLImmersion(...a);
+      montees.push(montee);
+      return montee;
+    });
+  });
+  return montees;
 }

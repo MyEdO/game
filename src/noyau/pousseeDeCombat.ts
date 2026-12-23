@@ -15,6 +15,7 @@ import { inBattleId } from './monde/combatants';
 import { tileKey, type Pt } from './monde/path';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
+import { distanceEnMots } from './codex/humanize';
 import { emettreLaFormation, posteDeLaBataille, translaterFormation } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
 import { pushCrewOk, pushEligible, pushReachable } from './siegePush';
@@ -52,7 +53,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   });
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
   const dist = distanceEntre(echelleDe(scene), delta, { x: 0, y: 0 });
-  const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()]);
+  const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), distance: distanceEnMots(dist, echelleDe(scene)) })), active.id), ...faits.flat()]);
   set({
     battle: {
       ...get().battle!,

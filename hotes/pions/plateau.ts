@@ -48,6 +48,8 @@ export interface SolDuCombat {
   montrer?(fenetre: Boite): void;
   /** Suit les pions posés en `places`, et l'étage de l'`actif` en vue. */
   suivre?(places: readonly PlaceEnVue[], actif: PlaceEnVue | null): void;
+  /** Reprend `terrain` à la place du sien, sans se redresser ; `false` : c'est un autre sol. */
+  reprendre?(terrain: TerrainEnVue): boolean;
   /** Un pion à l'étage `z` est-il dans le plan montré ? */
   auPlan?(z: number): boolean;
   demonter?(): void;
@@ -84,10 +86,11 @@ const VOILE_DE_L_EXPLORE = 0.45;
 export const PIED_DU_PION = [50, 130] as const;
 
 /** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
- *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle. */
-export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
+ *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle, celle
+ *  où son socle a le rayon `rayonM` de son corps sur un plan sans cases. */
+export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
   const [px, py] = plateau.centre(x, y, n, z);
-  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
 }
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;
@@ -913,9 +916,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   };
 }
 
-/** Les pixels d'un mètre de la ville vue de haut : le socle d'une figurine (`figurine`, 24 de rayon) y a le rayon d'un corps de
- *  Taille Moyenne (`sizes.json::rayonM`). */
-const PIXELS_D_UN_METRE = (24 * ECHELLE_DES_FIGURINES) / 0.36;
+/** Le rayon du socle d'une figurine (`figurine`), à l'échelle 1. */
+const RAYON_DU_SOCLE = 24;
+/** Les pixels d'un mètre de la ville vue de haut : ce socle y a le rayon d'un corps de Taille Moyenne (`sizes.json::rayonM`). */
+const PIXELS_D_UN_METRE = (RAYON_DU_SOCLE * ECHELLE_DES_FIGURINES) / 0.36;
 /** Ce que la fenêtre de la ville déborde les pions qu'elle vient de cadrer, et l'écart au bord qu'elle leur garde ensuite. */
 const ABORDS = 12 * PIXELS_D_UN_METRE;
 const BORD_GARDE = 4 * PIXELS_D_UN_METRE;
@@ -947,6 +951,7 @@ export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
       const montee = await ouvrirLaVilleDuCombat(racine, terrain.libre!, avancer);
       if (!racine) return montee.demonter();
       immersion = montee;
+      montee.accorderLesPortes({ flags: sol.terrain.drapeaux! });
       regarder();
       montee.dessiner();
     },
@@ -964,6 +969,12 @@ export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
       const ys = [...places.flatMap((p) => [p[1] * k - ABORDS, p[1] * k + ABORDS]), ...bords.map((b) => b[1])];
       const [gauche, haut] = [Math.min(...xs), Math.min(...ys)];
       sol.cadrage = { x: gauche, y: haut, largeur: Math.max(...xs) - gauche, hauteur: Math.max(...ys) - haut };
+    },
+    reprendre(suivant) {
+      if (suivant.libre !== terrain.libre) return false;
+      sol.terrain = suivant;
+      immersion?.accorderLesPortes({ flags: suivant.drapeaux! });
+      return true;
     },
     auPlan: (z) => Math.abs(z - (coupe?.[2] ?? 0)) < 1,
     demonter() {

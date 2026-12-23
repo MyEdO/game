@@ -30,7 +30,7 @@ import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -143,7 +143,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     placed.push(c);
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
+  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
   const name = nomDe(placed[0]);
   const tag = hostile ? t('summon.fragHostile') : kind === 'heros' ? t('summon.fragAllies') : '';
   return [ligneDeTexte(t('summon.summons', { name: nomDe(caster), n: placed.length, label: name, tag }))];

@@ -30,7 +30,7 @@ import { combatAutomatique } from './cadence';
 import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import type { CombattantProjete } from '../../src/hote/projection';
+import { portesDuTour, type CombattantProjete } from '../../src/hote/projection';
 import { esc, jauge, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
@@ -194,15 +194,30 @@ function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolD
 /** Ce dont un pion hors du plan montré passe derrière les autres. */
 const RANGS_DU_PLAN = 1e6;
 
+/** Pose le pion `el` à sa `place`, à l'étage `z`. */
+function poserALaPlace(el: HTMLElement, place: ReturnType<typeof placeDuPion>, z: number) {
+  Object.assign(el.dataset, { px: String(place.px), py: String(place.py), rang: String(place.rang), z: String(z) });
+  el.style.left = `${place.gauche}px`;
+  el.style.top = `${place.haut}px`;
+}
+
+/** Estompe le pion `el` derrière les autres si la coupe ne montre pas son étage (`SolDuCombat.auPlan`), et le range à sa
+ *  profondeur. */
+function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
+  const horsPlan = sol.auPlan?.(Number(el.dataset.z)) === false;
+  el.classList.toggle('hors-plan', horsPlan);
+  el.style.zIndex = String(Number(el.dataset.rang) - (horsPlan ? RANGS_DU_PLAN : 0));
+}
+
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
- *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
+ *  le terrain a changé (`SolDuCombat.reprendre`), puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
  *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas): SolDuCombat {
   let plateau = dessines.get(conteneur);
-  if (plateau?.terrain !== pas.terrain) {
+  if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
     plateau = poserLeSol(conteneur, pas.terrain, plateau);
     dessines.set(conteneur, plateau);
   }
@@ -221,17 +236,13 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): SolDuCombat {
     }
     poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
     const [x, y, z] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte, z);
-    el.dataset.px = String(place.px);
-    el.dataset.py = String(place.py);
-    el.style.left = `${place.gauche}px`;
-    el.style.top = `${place.haut}px`;
-    const horsPlan = plateau.auPlan?.(z) === false;
-    el.classList.toggle('hors-plan', horsPlan);
-    el.style.zIndex = String(place.rang - (horsPlan ? RANGS_DU_PLAN : 0));
+    const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM);
+    el.style.transition = '';
+    poserALaPlace(el, place, z);
+    poserAuPlan(plateau, el);
     el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     const tenue = pions.find((l) => l.id === c.lanceur);
-    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2]);
+    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM);
     poserLaCorde(el, c, mains ? [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle] : null);
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
@@ -650,7 +661,7 @@ function regler(reglage: Appel) {
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
   const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y || a.z !== q.z); });
-  const effets = dureeDesEffets(p.effets);
+  const effets = dureeDesEffets(p.effets, !!p.terrain.libre);
   const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / vitesseDuCombat();
 }
@@ -671,6 +682,26 @@ function planifier() {
   }, dureeDuPas(p, r.pas[r.i - 1] ?? null));
 }
 
+/** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
+const EPAISSEUR_DE_PORTE_M = 0.9;
+
+/** Offre au clic du plateau chaque porte du bâti que le mobile du tour touche (`portesDuTour`). */
+function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
+  for (const { libelle, geste: { verbe, args }, x, y, largeurM, angle } of portesDuTour(etat)) {
+    const sol = plateau!;
+    const [px, py] = sol.centre(x, y, 1, 0);
+    const auMetre = (sol.centre(x + 1, y, 1, 0)[0] - px) / sol.terrain.metresParCase;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'porte-du-tour';
+    el.dataset.jeu = JSON.stringify({ type: verbe, args });
+    el.title = libelle;
+    el.setAttribute('aria-label', libelle);
+    Object.assign(el.style, { left: `${px}px`, top: `${py}px`, width: `${largeurM * auMetre}px`, height: `${EPAISSEUR_DE_PORTE_M * auMetre}px`, rotate: `${angle}rad` });
+    $('.pions').append(el);
+  }
+}
+
 /** La file rattrapée : la source figée termine (`terminerLeCombat`) ; la vivante pose la main du joueur tant que la
  *  rencontre est ouverte, et close, cache l'écran et rend au projet l'issue du combat (`releveDuCombat`). */
 function rattraper() {
@@ -681,6 +712,7 @@ function rattraper() {
     $('.attente-du-tour').replaceChildren();
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
     v.aRetenir = aRetenir;
+    offrirLesPortes(v.partie.partie.etat());
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
     for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
       rang.classList.toggle('au-jet', jeteurs.includes(idDuRang(rang)));
@@ -779,16 +811,17 @@ const GLISSE_DU_PION_MS = 450;
 
 /** Les millisecondes des effets d'un pas, à la vitesse 1 : un créneau par coup, incantation ou zone, le vol des plus
  *  longs compris, et le battement des flottants seuls. */
-export const dureeDesEffets = (effets: readonly Effet[]): number => effets.reduce((t, e) => t + creneauDe(e), 0);
+export const dureeDesEffets = (effets: readonly Effet[], libre = false): number => effets.reduce((t, e) => t + creneauDe(e, libre), 0);
 
 /** Les millisecondes du vol d'un trajet, telles que le noyau les donne. */
 const dureeDuVol = (t: Trajet) => t.dureeS * 1000;
 
 /** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'un coup de son arrêt
- *  sur image, celui d'une incantation ou d'un geste, le battement d'un flottant seul ; rien pour un déplacement, que le
- *  plateau montre en posant le pas, sa traînée avec lui, ni pour un son, dont les reprises jouent sous les effets qui
+ *  sur image, celui d'une incantation ou d'un geste, le battement d'un flottant seul ; la marche d'un déplacement sur un
+ *  plan sans cases (`suivreLeChemin`), rien pour un autre, que le plateau montre en posant le pas, sa traînée avec lui, ni pour un son, dont les reprises jouent sous les effets qui
  *  le suivent. */
-function creneauDe(e: Effet): number {
+function creneauDe(e: Effet, libre: boolean): number {
+  if (e.quoi === 'deplacement' && libre) return dureeDeLaMarche(e);
   if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
   if (e.quoi === 'incantation' || e.quoi === 'geste') return CRENEAU_MS;
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
@@ -965,29 +998,66 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
 }
 
 /** La traînée d'un déplacement : son son à son départ, et son visuel peint le long des cases de son chemin, de pied en
- *  pied, le temps que son pion les parcourt ; aucun sans pion posé. */
-function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
+ *  pied, pendant `dureeMs`, le temps que son pion les parcourt ; aucun sans pion posé. */
+function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number, dureeMs: number) {
   sonner(e.trainee?.son, t0);
   const qui = figureDe(e.qui);
   const nom = e.trainee?.visuel;
   if (!qui || !nom) return;
   const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1, c.z ?? 0));
-  peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * vitesseDuCombat() }), t0);
+  peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs }), t0);
+}
+
+/** La marche d'un déplacement sur un plan sans cases, à la vitesse 1, au pas de `MS_PAR_METRE`. */
+const MS_PAR_METRE = 90;
+const metresDuChemin = (e: DuDeplacement) => e.cases.reduce((m, c) => m + c.metres, 0);
+const dureeDeLaMarche = (e: DuDeplacement) => Math.max(GLISSE_DU_PION_MS, metresDuChemin(e) * MS_PAR_METRE);
+
+/** Mène le pion d'un déplacement point par point le long de son chemin, à partir de `t0`, posé d'emblée à son départ s'il
+ *  est le premier du pas (`depuisLeDepart`) ; l'étage montré est celui que l'actif gagne. Sans effet sous
+ *  `prefers-reduced-motion`. */
+function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
+  const el = figureDe(e.qui);
+  if (!el || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const sol = plateau!;
+  const aller = ({ x, y, z = 0 }: CaseDEffet, ms: number) => {
+    el.style.transition = ms ? `left ${ms}ms linear, top ${ms}ms linear` : 'none';
+    poserALaPlace(el, placeDuPion(sol, x, y, 1, z), z);
+    if (el.classList.contains('actif') && Number.isInteger(z)) sol.suivre?.([], [x, y, z]);
+    for (const pion of figuresDuCalque($('.pions')).values()) poserAuPlan(sol, pion);
+  };
+  if (depuisLeDepart) {
+    aller(e.cases[0], 0);
+    void el.offsetWidth;
+  }
+  const duree = dureeDeLaMarche(e), metres = metresDuChemin(e) || 1;
+  let parcourus = 0;
+  for (const c of e.cases.slice(1)) {
+    const ms = duree * c.metres / metres;
+    plusTard(t0 + duree * parcourus / metres, () => aller(c, ms / vitesseDuCombat()));
+    parcourus += c.metres;
+  }
 }
 
 /** Joue les effets d'un pas, chacun dans son créneau, à la suite. */
 function jouerLesEffets(effets: readonly Effet[]) {
   let t = 0;
+  const libre = !!plateau!.terrain.libre;
+  const partis = new Set<string>();
   effets.forEach((e, i) => {
     const graine = (enCours!.i + 1) * 101 + i * 7;
     if (e.quoi === 'coup') jouerLeCoup(e, t, graine);
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
-    else if (e.quoi === 'deplacement') jouerLaTrainee(e, t, graine);
+    else if (e.quoi === 'deplacement') {
+      if (libre) suivreLeChemin(e, t, !partis.has(e.qui));
+      partis.add(e.qui);
+      jouerLaTrainee(e, t, graine, libre ? dureeDeLaMarche(e) : GLISSE_DU_PION_MS * vitesseDuCombat());
+    }
     else if (e.quoi === 'geste') jouerLeGeste(e, t, graine);
     else if (e.quoi === 'flottant') flottants(e.sur === null ? e.case : figureDe(e.sur), [e.flottant], t);
     else for (let n = 0; n < e.fois; n++) sonner(e.son, t + n * e.ecartS * 1000);
-    t += creneauDe(e);
+    t += creneauDe(e, libre);
   });
 }
 

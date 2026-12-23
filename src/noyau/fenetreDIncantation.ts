@@ -32,6 +32,7 @@ import {
 import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
 import type { ModLine } from '../engine/types';
+import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -257,7 +258,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
     ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
     surSoi: lanceur.id === cible.id,
-    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
+    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + (estContinue(echelleDe(s.scene)) ? 0 : 1) } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
       label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),

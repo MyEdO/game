@@ -70,6 +70,11 @@
 .visite-de-campagne .glose, .avis-du-sol .glose { color: var(--ivoire); }
 .avis-du-sol { z-index: 5; }
 .combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
+.porte-du-tour {
+  position: absolute; z-index: 1000000; translate: -50% -50%; padding: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--or-eclat) 22%, transparent); border: 3px solid var(--or-eclat); border-radius: 6px;
+}
+.porte-du-tour:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--or-eclat) 48%, transparent); }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;

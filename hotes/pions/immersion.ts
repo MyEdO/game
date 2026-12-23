@@ -6,7 +6,7 @@
  * qui ont des vues.
  */
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
-import { ouvrirLaPartieDuCommun, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import { ouvrirLaPartieDuCommun, portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
 import type {
@@ -119,6 +119,11 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     racine.append(rue);
   }
   const partie = donnees ? donnees.ouvrir() : partieDeLaVisite(id);
+  let immersion: ImmersionMontee | undefined;
+  function fermer() {
+    immersion?.demonter();
+    partie.fermer();
+  }
   try {
     const etat = partie.etat();
     await respirer();
@@ -126,27 +131,31 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const vues = trace ? vuesDuTrace(trace.cible, trace.repere, aspect)
       : cadrages ?? vuesDuPlan(etat.scene!, donnees!.depart, aspect);
     const vue = vues.find((v) => v.nom === nom) ?? vues[0];
+    const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
+    const projection = scene ? { ...etat, scene } : etat;
+    const actionner = portesDuVisiteur(partie, scene);
     const reglages: Reglages = {
       courbe, controle, apercu, finesse: finesseDeLImmersion,
+      actionnerLaPorte(porte, pied) {
+        const joue = actionner(porte, pied);
+        if ('refus' in joue) return joue.refus;
+        immersion!.accorderLesPortes(joue.scene);
+        return null;
+      },
     };
-    const projection = trace ? { ...etat, scene: { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments } } : etat;
     const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
     if (apercu && visite.ville && !autonome) ressources.releve = dossierDuReleve(visite.ville);
-    const immersion = await monterLImmersion(rue, projection, ressources, reglages,
+    const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
       ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service }, avancer);
-    try {
-      await respirer();
-      signal.throwIfAborted();
-      immersion.poser(vue);
-      signal.addEventListener('abort', () => immersion.demonter(), { once: true });
-      if (ville && ciel) ville.visiterLaVille({ racine, immersion, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
-      return { immersion, vues, repere: trace?.repere, selection: trace?.cible.id };
-    } catch (e) {
-      immersion.demonter();
-      throw e;
-    }
-  } finally {
-    partie.fermer();
+    await respirer();
+    signal.throwIfAborted();
+    montee.poser(vue);
+    if (ville && ciel) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
+    signal.addEventListener('abort', fermer, { once: true });
+    return { immersion: montee, vues, repere: trace?.repere, selection: trace?.cible.id };
+  } catch (e) {
+    fermer();
+    throw e;
   }
 }
 

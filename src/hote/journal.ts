@@ -58,6 +58,7 @@ import {
   humanizeLevee,
   humanizeOp,
   humanizeRefus,
+  distanceEnMots,
   humanizeSansObjet,
   libelleDeLEntite,
   MINUTES_PER_DAY,
@@ -236,7 +237,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'servirLaPiece': case 'quitterLaPiece': return t(`journal.geste.${g.verbe}`, { name, piece: g.piece.nom });
     case 'courir':
       if (g.cases === 0) return t('journal.geste.courir.trebuche', { name });
-      return t(g.court ? 'journal.geste.courir.court' : 'journal.geste.courir', { name, cases: g.cases });
+      return t(g.court ? 'journal.geste.courir.court' : 'journal.geste.courir', { name, distance: distanceEnMots(g.cases, g.echelle) });
     case 'seDesengager':
       if (g.voie === 'esquive') return t(g.reussi ? 'journal.geste.seDesengager.esquive.reussi' : 'journal.geste.seDesengager.esquive.rate', { name, cible: g.cible.nom });
       if (g.voie === 'fuite') return t('journal.geste.seDesengager.fuite', { name, cible: g.cible.nom });
@@ -250,7 +251,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
-    case 'avancer': return t('journal.geste.avancer', { name, cases: g.cases, s: pluriel(g.cases), cap: g.cap });
+    case 'avancer': return t('journal.geste.avancer', { name, distance: distanceEnMots(g.cases, g.echelle), cap: g.cap });
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });

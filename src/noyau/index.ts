@@ -78,7 +78,7 @@ export {
   type IssueDObjet,
 } from '../engine/faits';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
+export { distanceEnMots, fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -379,7 +379,7 @@ export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schema
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
-export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
+export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN, rayonDuCorps } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur, malusDAgiliteDEncombrement } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
@@ -645,19 +645,23 @@ export {
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
 export {
+  basculerLaPorteBatie,
   emptyScene,
   tileAt,
   heightAt,
   idDuCorps,
   plancherPresent,
   porteAuteur,
+  porteBatieOuverte,
   rectJouable,
   reposDeScene,
   secretAuteur,
   setDoorOpen,
   setStructureDown,
 } from './monde/scene';
-export { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+export { portesBatiesAuContact } from './monde/roomPortals';
+export { portesDuMobile } from './marcheDuGroupe';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
 export {

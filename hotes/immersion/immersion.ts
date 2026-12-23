@@ -6,14 +6,14 @@
  * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
  */
 import {
-  ACESFilmicToneMapping, AgXToneMapping, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, Path,
+  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, Path,
   type Object3D, PerspectiveCamera, Quaternion, Scene, Shape, ShapeGeometry, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
-  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, deposerLeBati, ENJAMBEE_M, espaceDeLaScene, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, pleinDe, posesDesDecors, RAYON_DE_L_OEIL_M, reperesDuReleve, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
-  type AreteDessinee, type Jeu, type JeuDuNoyau, type PoseDeDecor, type Pt, type RoleDAnimation,
+  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, deposerLeBati, ENJAMBEE_M, espaceDeLaScene, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, pleinDe, portesBatiesAuContact, posesDesDecors, RAYON_DE_L_OEIL_M, reperesDuReleve, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
+  type AreteDessinee, type Jeu, type JeuDuNoyau, type PorteDuBati, type PoseDeDecor, type Pt, type RoleDAnimation,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
@@ -32,7 +32,7 @@ import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEm
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
 import { maillageDuLot } from './lotDuBati';
 import { lens } from './optique';
-import { poserLesPortes, type Passant } from './portes';
+import { poserLesPortes, type EtatDesPortes, type Passant } from './portes';
 import { suivreLesEscaliers } from './escaliers';
 import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
 
@@ -70,8 +70,9 @@ export interface Servis {
 }
 
 /** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
- *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre). */
-export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; apercu?: boolean }
+ *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre) ;
+ *  `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
+export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; apercu?: boolean; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
@@ -84,6 +85,8 @@ export interface ImmersionMontee {
   /** Regarde à la verticale le point `centre` de la scène, sur `hauteurM` mètres de haut, la ville coupée au-dessus du sol où se
    *  tient `coupe` (`COUPE_M`). */
   plonger(centre: { x: number; y: number }, hauteurM: number, coupe: Pt): void;
+  /** Tient les portes de la ville dans l'état des drapeaux de `scene`, le battant de chacune qui change rejoué. */
+  accorderLesPortes(scene: EtatDesPortes): void;
   poserAdresse(arrivee: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil): void;
   dessiner(): void;
   poser(vue: VueDeLOeil): void;
@@ -94,7 +97,6 @@ export interface ImmersionMontee {
 const BORD_DU_SOL_M = 80;
 /** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
 const DETOUR = { facteur: 2, jeuM: 40 };
-const AUCUNE: ReadonlySet<string> = new Set();
 /** Où se coupe la ville vue de haut (m au-dessus d'un sol) : au-dessus des têtes et des meubles, sous le linteau des portes. */
 const COUPE_M = 2.1;
 /** La teinte des murs tranchés par la coupe. */
@@ -177,14 +179,16 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   await respirer();
   const { lots, cheminees, portes, escaliers, conduits, plans } = batiment;
   deposerLeBati(scene3d, cat, batiment);
-  let ouvertes = AUCUNE, espace = espaceDeLaScene(scene3d, cat, { portesOuvertes: ouvertes });
+  let jouee = scene3d, espace = espaceDeLaScene(jouee, cat);
   const eau = eauDuReleve && scene3d.fleuve && { ...eauDuReleve, fleuve: scene3d.fleuve };
   const { origine } = milieu;
   const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
     .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
   const ensemble = new Group();
   scene.add(ensemble);
-  const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide }));
+  const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide, depthFunc: AlwaysDepth }));
+  // Les murs vus par leur chant affleurent la coupe au-dessus de leur tranche.
+  tranche.renderOrder = 1;
   if (flotte) {
     flotte.position.set(-origine.x, 0, -origine.z);
     ensemble.add(flotte);
@@ -244,6 +248,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let oeil: ReturnType<typeof menerLOeil> | null = null;
   let etages: ReturnType<typeof suivreLesEscaliers> | undefined;
   let battants: Awaited<ReturnType<typeof poserLesPortes>> = null;
+  let oeilDuVisiteurM = plateau.oeilM;
   const visible = () => !demonte && racine.isConnected && racine.clientWidth > 0 && racine.clientHeight > 0;
   const taille = new ResizeObserver(ajuster);
   const demonter = () => {
@@ -296,7 +301,13 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let peindre: (() => void) | undefined;
   try {
     const passant: Passant = (zone) => habitants?.occupe(zone) ?? false;
-    battants = await poserLesPortes(racine, monde, camera, portes, milieu, matiere, passant);
+    /** Où l'œil se tient, au repère de la scène. */
+    const pied = () => espace.pointA({ x: camera.position.x / mpc, y: camera.position.z / mpc }, camera.position.y - oeilDuVisiteurM);
+    battants = await poserLesPortes(racine, monde, camera, portes, milieu, matiere, scene3d, {
+      auContact: () => new Set(portesBatiesAuContact(jouee, pied(), cat).map(({ id }) => id)),
+      actionner: reglages.actionnerLaPorte && ((porte) => reglages.actionnerLaPorte!(porte, pied())),
+      passant,
+    });
     ville?.signal.throwIfAborted();
     ville?.signal.addEventListener('abort', demonter, { once: true });
     racine.append(toile, indications);
@@ -312,14 +323,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     }
     const { enScene, enReleve } = reperesDuReleve(scene3d);
     const enCases = (x: number, z: number) => enScene({ x, y: z });
-    /** L'espace, les portes dans leur état. */
-    function lEspace() {
-      const actuelles = battants?.ouvertes() ?? AUCUNE;
-      if (actuelles !== ouvertes) espace = espaceDeLaScene(scene3d, cat, { portesOuvertes: ouvertes = actuelles });
-      return espace;
-    }
-    /** La marche d'un œil à `oeilM` du sol. */
-    const marche = (oeilM = plateau.oeilM) => lEspace().pour(RAYON_DE_L_OEIL_M, oeilM);
+    /** La marche d'un œil à `oeilM` du sol, les portes dans leur état. */
+    const marche = (oeilM = plateau.oeilM) => espace.pour(RAYON_DE_L_OEIL_M, oeilM);
     const hauteurSous = (oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
       const locale = hauteurDeLOeil(volume.hauteurs, { oeilM, oeilsSousPlafond: plateau.oeilsSousPlafond }, x, y, z);
       if (reglages.apercu && !z) return oeilM > plateau.oeilM ? oeilM : locale ?? oeilM;
@@ -397,6 +402,12 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       aDessiner = true;
       derniere = undefined;
     }
+    function accorderLesPortes({ flags }: EtatDesPortes) {
+      if (demonte || flags === jouee.flags) return;
+      jouee = { ...jouee, flags };
+      espace = espaceDeLaScene(jouee, cat);
+      battants?.accorder(jouee);
+    }
     /** La tranche des murs et des cloisons à la hauteur `y`, leurs portes et passages ouverts. */
     function trancher(y: number) {
       const points: number[] = [], indices: number[] = [];
@@ -426,7 +437,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       if (demonte) return;
       if (survol) survoler(null);
       const z = vue.etage ?? 0;
-      const oeilM = vue.oeilM ?? plateau.oeilM;
+      const oeilM = oeilDuVisiteurM = vue.oeilM ?? plateau.oeilM;
       const hauteur = hauteurSous(oeilM);
       const { position, rotation } = poseDeLaVue(vue, mpc, hauteur(vue.case.x, vue.case.y, z) ?? oeilM);
       camera.position.copy(position);
@@ -516,7 +527,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       /** Voit-on de `de` à `vers`, à `hauteurM` du sol ? */
       function vueDegagee(de: { x: number; z: number }, vers: { x: number; z: number }, hauteurM: number) {
         const cote = (p: { x: number; z: number }) => (hauteur(p.x, p.z) ?? 0) + hauteurM;
-        return !lEspace().regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
+        return !espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
       }
       void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
         cat, origine, adresses, minute: () => ville.climat().minute, service: ville.service,
@@ -550,7 +561,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ajuster();
     accueillirLesHabitants();
     rendu.setAnimationLoop(image);
-    return { rendu, scene, camera, adresses, dessiner, poser, poserAdresse, survoler, plonger, demonter };
+    return { rendu, scene, camera, adresses, dessiner, poser, poserAdresse, survoler, plonger, accorderLesPortes, demonter };
   } catch (erreur) {
     demonter();
     throw erreur;

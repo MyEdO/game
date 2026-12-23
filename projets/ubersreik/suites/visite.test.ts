@@ -96,6 +96,26 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(v.marcher()).toBe(true);
   });
 
+  // La porte de l’auberge est en z = 140, au milieu de sa façade sud.
+  it.each([
+    ['depuis la cour, une porte s’ouvre et laisse entrer', 142, 'E · Fermer la porte', true],
+    ['sur la course de son battant, elle se refuse et le dit', 138, 'Porte refusée : quelqu’un se tient sur la course du battant.', false],
+  ])('%s', async (_, z, dit, entre) => {
+    const v = await val();
+    v.immersion.poser({ nom: 'porte', regard: 'immersion', case: { x: 14, y: (z - 120) / 2 }, lacet: z > 140 ? 0 : 180, tangage: 0 } as never);
+    const presser = (code: string, images: number) => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+      v.passer(images);
+      document.body.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+    };
+    const aide = () => [...document.querySelectorAll('button')].find((b) => !b.hidden && /porte/i.test(b.textContent!))?.textContent;
+    v.passer(1);
+    presser('KeyE', 10);
+    expect(aide()).toBe(dit);
+    presser('KeyW', 20);
+    expect((v.position.z + 120 < 140) !== (z < 140)).toBe(entre);
+  });
+
   const ecart = (v: Awaited<ReturnType<typeof val>>) => {
     const { x, z } = v.immersion.scene.getObjectByName('habitant')!.position;
     return Math.hypot(v.position.x - x, v.position.z - z);
