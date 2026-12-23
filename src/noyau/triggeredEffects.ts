@@ -33,6 +33,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, type OpsCtx } from '../engine/ops';
+import type { PouvoirRechargeable } from '../engine/recharge';
 import { nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { magieDeFicheEndormie, resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
@@ -219,13 +220,16 @@ export function effetsDesTraits(traits: readonly TraitInstance[], cat: Catalogue
 }
 
 /** `porteur` vient d'utiliser l'objet `it`, qu'il le garde ou non : SEUL émetteur d'`onObjetUtilise`, aux effets de cet objet seul,
- *  sa fiche puis ses Qualités en vigueur ; rien quand sa magie dort. Rend le journal de ces effets. ADE II 04 l.162, l.169, l.212 */
-export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance): EntreeDuJournal[] {
+ *  sa fiche puis ses Qualités en vigueur, une Qualité à `recharge` pour le seul pouvoir `depense` ; rien quand sa magie dort. Rend le
+ *  journal de ces effets. ADE II 04 l.162, l.169, l.212 ; LSS 09 l.59 */
+export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance, depense?: PouvoirRechargeable | null): EntreeDuJournal[] {
   if (it.magieEndormie !== undefined) return [];
   const etat = get();
   const cat = catalogueDu(etat);
   const fiche = sourceDeFiche(porteur, it, objetDuNarratif(etat.campaignNarratif, cat), cat);
-  const qualites = qualitesEnVigueur(porteur, it, cat).map((q) => sourceDeQualite(q, q.data?.effects ?? [], cat));
+  const toutes = qualitesEnVigueur(porteur, it, cat);
+  const payee = depense?.src.kind === 'qualite' ? toutes.find((q) => q.id === depense.src.id) : undefined;
+  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.data?.effects ?? [], cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
   const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, rng: battleRng() });
   return [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)];
@@ -299,7 +303,7 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
     const center = on.near === 'soi' ? actor : victim;
     if (!center?.pos) return [];
     const mpt = sceneMetresPerTile(get().scene);
-    const radius = porteeEnCases(on.radiusMeters, mpt);
+    const radius = porteeEnCases(valeurSansTirage(on.radiusMeters, actor, cat), mpt);
     const inner = on.radiusInnerMeters === undefined ? undefined : porteeEnCases(on.radiusInnerMeters, mpt);
     const dist = (c: Combatant) => distanceDeCombat(get().scene, center, c, cat);
     const inclus = on.centreCompris ? center.id : undefined; // #4202
@@ -359,6 +363,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** ID de l'État qui vient d'être GAGNÉ (déclencheur `onGainCondition`) — filtre les effets dont
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
+  /** Le sort que le porteur vient de dissiper (`onSortDissipe`) : alimente `OpsCtx.sortDissipe`. DPG 34 l.225 */
+  sortDissipe?: string;
   /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
    *  la Condition `elanEnJeu`. CRB 021 l.518 */
   elanEnJeu?: boolean;
@@ -639,7 +645,7 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set), ...crochetDeLOccupant(get, ctx.set) } : {}),

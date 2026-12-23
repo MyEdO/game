@@ -8622,6 +8622,22 @@
         "op": "incomingSpellDRMod",
         "amount": -2
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "resistance-a-la-magie-dissipe"
+        },
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -2
+          },
+          {
+            "op": "dissipeParForceMentale"
+          }
+        ]
+      }
     ]
   },
   {

@@ -414,6 +414,8 @@ export type PendingAttack = {
   withhold?: boolean;
   /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
   feinte?: boolean;
+  /** Le dé que l'arme impose au tir, déclaré AVANT le jet (`tirImposeEnAttente`, `PendingBase.deImpose`). DPG 34 l.437 */
+  deImpose?: number;
   /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
@@ -1033,6 +1035,8 @@ export interface QueueDuCoup {
   /** La cible avait le Momentum avant la touche : l'événement `onToucheMalgreLaDefense` de l'après-coup le dit
    *  (`elanEnJeu`), après les États et Critiques du coup. CRB 021 l.522 */
   elanAvantLaTouche?: true;
+  /** Le choix d'annuler la Maladresse du temps `depuis` est fait (`maladresseAAnnuler`). DPG 34 l.383 */
+  maladresseDecidee?: true;
 }
 
 /** CE QUE LE DÉ D'UNE CASSE D'ARME RE-JOUE (#1508 T3b-4) — union par SITE DE REPRISE, patron
@@ -1330,8 +1334,9 @@ export interface PendingCast {
   counterspellRouted?: boolean;
 }
 
-/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
-export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
+/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, seul au dé que son objet impose (`imposeLeDe`), s'UNIR au Test
+ *  Soutenu, ou PASSER. LDB 46 l.162 ; DPG 34 l.219 */
+export type CounterDeclaration = 'solo' | 'imposer' | 'soutenu' | 'passer';
 
 /** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré. LDB 46 l.156,
  *  l.162 */

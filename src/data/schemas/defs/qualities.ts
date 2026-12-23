@@ -13,6 +13,7 @@ import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore'
 import {
   enumNomme,
   polariteSchema,
+  rechargeSchema,
   sangleDeBouclierSchema,
   specsSourceSchema,
 } from '../grammaire/valeurs';
@@ -242,6 +243,8 @@ const doc = document(
     agit: porteeDeLaQualiteSchema.optional(),
     /** La magie de l'objet ne s'éveille que sous cette Condition (`synchroniserLaMagieDesObjets`). ADE II 04 l.159-161, l.167 */
     magieSi: conditionDeMagieSchema.optional(),
+    /** `Recharge` (`src/engine/recharge.ts`), multipliée par les exemplaires de la Qualité sur l'objet. DPG 34 l.219, l.383, l.437 ; LSS 09 l.59 */
+    recharge: rechargeSchema.optional(),
     /** ADE II 04 l.172 */
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
@@ -268,6 +271,7 @@ const doc = document(
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },
     agit: { label: 'Agit', hint: 'Vide : l’objet porté ou tenu ; au fourreau : l’arme rangée comprise ; au sac : où que le porteur l’ait' },
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
+    recharge: { label: 'Recharge', hint: 'Usages du pouvoir de la Qualité par période ou par aventure, pour chacun de ses exemplaires sur l’objet' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },

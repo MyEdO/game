@@ -446,7 +446,7 @@ const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCasca
  *  que l'étape déclare (`CascadeStepCore.contexte`). */
 function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste }): ReverseQuery {
   const t = rangee.teste;
-  return { skill: t && 'skill' in t ? t.skill : undefined, ...(st.contexte ? { contexte: st.contexte } : {}) };
+  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...(st.contexte ? { contexte: st.contexte } : {}) };
 }
 
 // ── Les verbes de jet du noyau : un par verbe de `VERBES_DE_JET`, le flux en premier argument ──

@@ -372,7 +372,7 @@ export const FENETRE_DE_COMBAT = {
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
         localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'empoigner', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
       },
     },
 

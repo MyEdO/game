@@ -954,7 +954,7 @@ export const localisationDuCoup = (c: Combatant, weapon: Weapon, declaree: HitLo
 export function ligneDeLocalisationVisee(
   attacker: Combatant, target: Combatant | null, weapon: Weapon, location: HitLocation, solde: number | undefined, cat: Catalogue,
 ): LigneDeModificateur | null {
-  if (target && sizeGap(target.size, attacker.size, cat) >= 2) return null;
+  if (weapon.critiqueChoisi || (target && sizeGap(target.size, attacker.size, cat) >= 2)) return null;
   const l = ligneDeRegle('viser-une-localisation', 'localisation', {
     ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, location, weapon, circonstancesDe(attacker, solde), cat),
   }, cat);
@@ -2179,7 +2179,7 @@ function applyHit(
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.248). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).
   const empale = atkBd.success && testDArmeOuDeCorpsACorps(atkBd) && qualityCritTriggered(weapon, atkBd.roll, cat);
-  const isCritical = (critical || empale) && !withholding; // LDB 18 l.30 ; AA 07 l.59
+  const isCritical = (critical || empale || !!weapon.critiqueChoisi) && !withholding; // LDB 18 l.30 ; AA 07 l.59
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
   const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
@@ -2252,7 +2252,7 @@ function applyHit(
     ...detailDuJet(atkBd),
     netSL: dr,
     location: loc,
-    ...(relance ? { critLocation: derivation.fige ?? 'aTirer' } : {}),
+    ...(relance ? { critLocation: derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') } : {}),
     damage: sansDegats ? 0 : damage,
     woundsLost,
     ...(paExterne.length ? { paExterne } : {}),

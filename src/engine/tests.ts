@@ -218,6 +218,16 @@ export function avecLaSourceDuPorteur<T>(porteur: string, source: LigneDeSource,
   try { return fn(); } finally { sourceDuPorteur = avant; }
 }
 
+let deImpose: { readonly porteur: string; readonly de: number } | undefined;
+
+/** Joue `fn` avec le dé `de` imposé à chaque jet NEUF de `porteur` (`jeterLeDe`), et à nul autre, au patron
+ *  d'`avecLaSourceDuPorteur`. DPG 34 l.219, l.437 */
+export function avecLeDeImpose<T>(porteur: string, de: number, fn: () => T): T {
+  const avant = deImpose;
+  deImpose = { porteur, de };
+  try { return fn(); } finally { deImpose = avant; }
+}
+
 function observer(jet: JetDeTest, r: TestResult): TestResult {
   observateur?.(jet, r, { ...(enRelance ? { relance: true as const } : {}), ...(r.forcee ? { forcee: true as const } : {}) });
   return r;
@@ -238,15 +248,18 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
   return precedent;
 }
 
-/** Le dé `roll` jeté pour `jet` contre `cibleDuJet` : l'issue d'un jet NEUF, modulée par l'Avantage et le Désavantage du
- *  porteur (`ModulateurDesJets`), la source de sa portée comprise (`avecLaSourceDuPorteur`), dont le DR entre dans la
+/** Le dé `tire` jeté pour `jet` contre `cibleDuJet` : l'issue d'un jet NEUF, le dé imposé (`avecLeDeImpose`) tenant
+ *  lieu de dé, que rien n'inverse, modulée par l'Avantage et le Désavantage du porteur (`ModulateurDesJets`), la source de sa portée comprise (`avecLaSourceDuPorteur`), dont le DR entre dans la
  *  cible avant l'évaluation, que l'observateur reçoit ; le dé naturel et le solde pris y restent (`deNaturel`,
  *  `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
-  jet: JetDeTest, roll: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  jet: JetDeTest, tire: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
+  const impose = deImpose && jet.porteur === deImpose.porteur ? deImpose.de : undefined;
+  const roll = impose ?? tire;
   const cible = sourceDuPorteur && jet.porteur === sourceDuPorteur.porteur ? avecSource(cibleDuJet, sourceDuPorteur.source) : cibleDuJet;
-  const m = modulateur?.(jet, roll, cible);
+  const module = modulateur?.(jet, roll, cible);
+  const m = module && impose !== undefined ? { ...module, roll } : module;
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   const c = m?.sources ? fabriquerCible(cible.valeur, cible.dr, cible.combat, m.sources) : cible;
   // CRB 038 l.284+302. Même la bande de réussite automatique ne rend pas la parole.

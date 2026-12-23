@@ -325,6 +325,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   qualities: QualityInstance[];
   /** AA 08 l.69-77 */
   atoutOptionnel?: string;
+  /** Une touche de l'arme est un Coup Critique à la Localisation qu'elle vise, sans pénalité de visée. DPG 34 l.437 */
+  critiqueChoisi?: true;
   /** `id` du Groupe d'arme/famille de munition (`WeaponGroupData.id`) — réf, ≠ libellé. Pilote la
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
@@ -591,8 +593,9 @@ export interface CastPenalty {
   blocked?: boolean;
   /** « Pensez à vos actes » : tout Test de Prière réussi est plafonné à 0 DR. */
   maxZeroDR?: boolean;
-  /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 */
-  sort?: 'ouvert';
+  /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 ;
+   *  `id` : ne vaut qu'à ce sort, que l'auteur vient de dissiper. DPG 34 l.225 */
+  sort?: 'ouvert' | { id: string };
   /** Vaut pour la prochaine aventure, purgée à l'ouverture de l'intermède suivant (`purgeAdventureEffects`). */
   aventure?: true;
   roundsLeft?: number;

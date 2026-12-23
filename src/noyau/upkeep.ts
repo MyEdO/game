@@ -99,6 +99,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
+import { rechargerPourLAventure } from '../engine/recharge';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
@@ -336,7 +337,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** Purge, sur chaque héros placé (`herosPlaces`), les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+/** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`), et purge les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -350,12 +351,14 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   for (const h of herosPlaces(get())) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
+    for (const it of h.items ?? []) rechargerPourLAventure(it);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
     if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
     for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
-  if (expiredLog.length) { set(touchActors(get())); get().ecrireAuJournal(expiredLog); }
+  set(touchActors(get()));
+  if (expiredLog.length) get().ecrireAuJournal(expiredLog);
   return expiredLog;
 }
 

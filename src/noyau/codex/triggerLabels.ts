@@ -4,6 +4,7 @@ import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammair
 import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
 import { estPeriodeDHorloge } from '../../engine/clock';
 import { t } from '../../i18n';
+import { humanizeFormula } from './humanize';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
  *  (`{near, radiusMeters, radiusInnerMeters?, centreCompris?}`) ou sélection limitée d'un adversaire engagé (`{pick, sizeAtMost, max}`) :
@@ -12,7 +13,7 @@ export const onLabel = (on: TriggeredEffect['on']): string =>
   typeof on === 'object'
     ? 'pick' in on
       ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max })
-      : t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: on.radiusMeters })
+      : t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: humanizeFormula(on.radiusMeters) })
         + (on.radiusInnerMeters !== undefined ? t('codex.on.auDela', { m: on.radiusInnerMeters }) : '')
         + (on.centreCompris ? t(on.near === 'soi' ? 'codex.on.soiCompris' : 'codex.on.victimeComprise') : '')
     : libelleDeValeur(effectOnSchema, on);

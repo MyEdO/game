@@ -18,7 +18,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tirImposeEnAttente, defenseEnv, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -132,6 +132,8 @@ export interface FenetreDAttaque {
   retenirSesCoups: BasculeNommee | null;
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
+  /** Le dé imposé au tir, offert avant le jet (`tirImposeEnAttente`), `null` sinon. DPG 34 l.437 */
+  imposerLeDe: BasculeNommee | null;
   empoigner: BasculeNommee | null;
   /** Pourquoi aucun jet n'est possible (`refusDeLApercu` : ligne de vue, temps, portée), `null` sinon. */
   bloque: RaisonDuRefus | null;
@@ -229,6 +231,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: defenseAuTir?.parryWeapon?.uid }, cat));
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
+  const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const annonce = res
     ? undefined
     : tir
@@ -299,6 +302,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(NOTE_DE_RETENUE[regimeDesBlessures(cat).regime]) : null)
       : null,
     feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
+    imposerLeDe: impose ? bascule('imposerLeDe', pa.deImpose !== undefined, t('attaque.imposerLeDe.note', { de: String(impose.op.de).padStart(2, '0') })) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     bloque,
     jet: res

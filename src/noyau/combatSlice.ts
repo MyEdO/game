@@ -87,6 +87,7 @@ import {
   overcastTargetCandidates,
   overcastReset,
   attackWeaponOf,
+  tirImposeEnAttente,
   victimeDuCoup,
   applyWail,
   spellSightOf,
@@ -205,8 +206,7 @@ import {
   isMagicMissile,
   spellTargetCount,
   castAfterCrit,
-  incantationArcane,
-  knowsCastingSkill,
+  peutDissiper,
 } from '../engine/magic';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
@@ -2454,7 +2454,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
       }
       // LDB 46 l.160 ; LDB 09 l.30
-      if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
+      if (!peutDissiper(lanceur, s.catalogue, true)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
@@ -2640,7 +2640,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
-        if (pa) set({ pendingAttack: { ...pa, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        if (pa) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       atoutOptionnel: (id) => {
         const { pendingAttack: pa, battle, scene } = get();
@@ -2660,11 +2660,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
-        set({ pendingAttack: { ...pa, dualMode: on, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        set({ pendingAttack: { ...pa, dualMode: on, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       sansLaCorde: attaque('harpoonRopeCut'),
       retenirSesCoups: attaque('withhold'),
       feinte: attaque('feinte'),
+      imposerLeDe: (on) => {
+        const pa = get().pendingAttack;
+        const deImpose = on ? tirImposeEnAttente(get())?.op.de : undefined;
+        if (pa) set({ pendingAttack: { ...pa, deImpose } });
+      },
       empoigner: attaque('grapple'),
       localisationDuCritique: (loc) => {
         const s = get();

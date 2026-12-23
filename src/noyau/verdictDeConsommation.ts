@@ -4,7 +4,17 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
-import { cleDeDose, doseDejaPrise, refusDUsage, seDepece, ficheDUsage, usageBrutDe, usageDe, type PeriodeDeDose } from '../engine/consumables';
+import {
+  USAGE_D_UNE_QUALITE,
+  cleDeDose,
+  doseDejaPrise,
+  refusDUsage,
+  seDepece,
+  ficheDUsage,
+  usageBrutDe,
+  usageDe,
+  type PeriodeDeDose,
+} from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte, unitesDeLObjet } from '../engine/items';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -103,6 +113,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   const competence = competenceManquante(flow, cc);
   if (competence) return { motif: 'preparationSansCompetence', objet: dataLabel(item.label), competence: { id: competence.id, ...(competence.spec ? { spec: competence.spec } : {}) } };
   const joue = (test: FlowTest): boolean => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue;
+  if (flow === USAGE_D_UNE_QUALITE) return s.battle ? null : { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   if (opsAtteintes(flow, cc, 'toutes', joue)?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   const ops = opsAtteintes(flow, cc, 'reussite', joue);
   const source = sourceDeLUsage(item, preparation, catalogueDu(s));

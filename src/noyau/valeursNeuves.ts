@@ -154,6 +154,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
+    case 'dissipeParForceMentale': return { op: 'dissipeParForceMentale' };
+    case 'dissipationSansPortee': return { op: 'dissipationSansPortee' };
+    case 'imposeLeDe': return { op: 'imposeLeDe', de: 1, test: 'dissipation' };
+    case 'maladresseEvitable': return { op: 'maladresseEvitable' };
     case 'ventsSurLesSorts': return { op: 'ventsSurLesSorts', radiusMeters: 10 };
     case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
     case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };

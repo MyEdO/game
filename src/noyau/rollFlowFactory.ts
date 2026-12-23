@@ -57,6 +57,7 @@ import {
   relancer,
   jeterLeDe,
   avecLaSourceDuPorteur,
+  avecLeDeImpose,
   type CeQueTeste,
   type JetDeTest,
   type TestResult,
@@ -223,6 +224,9 @@ export interface PendingBase {
   /** Avantage acheté par la Chance avant le jet, posé par `gagnerUnAvantage` : il vaut pour chaque jet du porteur de ce
    *  Test, relances comprises (`avecLaSourceDuPorteur`), et meurt avec lui. CRB 025 l.9-10 ; CRB 024 l.52-54 */
   avantageAchete?: true;
+  /** Dé qu'un objet du porteur impose à ce Test, décidé avant le jet : il vaut pour chaque jet du porteur, relances comprises
+   *  (`avecLeDeImpose`). DPG 34 l.219, l.437 */
+  deImpose?: number;
   /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
   forcee?: true;
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
@@ -763,14 +767,17 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   // renversement entier. C'est la POSSESSION qui tranche, pas la seule présence du dé.
   const passive = (slot: Slot, s: Jeu, get: Get<Jeu>, p: P) =>
     !!spec.multi && spec.rolled(slot, s) && !surfaceOf(get, spec.actor(s, slot, p)?.id);
-  /** Joue `fn`, un jet du slot, sous l'Avantage que son porteur a acheté (`avantageAchete`), posé sur ses seuls jets.
-   *  CRB 025 l.9-10 ; CRB 024 l.52-54 */
-  const sousLAvantageAchete = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, fn: () => T): T => {
-    const porteur = slot.avantageAchete ? spec.actor(s, slot, p)?.id : undefined;
-    return porteur ? avecLaSourceDuPorteur(porteur, sourceDeLAvantageAchete(catalogueDu(s)), fn) : fn();
+  /** Joue `fn`, un jet du slot, sous ce que son porteur a décidé avant lui, posé sur ses seuls jets : l'Avantage acheté
+   *  (`avantageAchete`) et le dé imposé (`deImpose`). CRB 025 l.9-10 ; CRB 024 l.52-54 ; DPG 34 l.219, l.437 */
+  const sousLesDecisionsDAvant = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, fn: () => T): T => {
+    const { avantageAchete, deImpose } = slot;
+    const porteur = avantageAchete || deImpose !== undefined ? spec.actor(s, slot, p)?.id : undefined;
+    if (!porteur) return fn();
+    const jet = deImpose === undefined ? fn : () => avecLeDeImpose(porteur, deImpose, fn);
+    return avantageAchete ? avecLaSourceDuPorteur(porteur, sourceDeLAvantageAchete(catalogueDu(s)), jet) : jet();
   };
   const reresolveOf = (s: Jeu, slot: Slot, actor: Combatant, get: Get, p: P) =>
-    sousLAvantageAchete(s, slot, p, () => relancer(() => spec.reresolve ? spec.reresolve(s, slot, actor, get, p) : spec.resolve(s, slot, actor, get, undefined, p)));
+    sousLesDecisionsDAvant(s, slot, p, () => relancer(() => spec.reresolve ? spec.reresolve(s, slot, actor, get, p) : spec.resolve(s, slot, actor, get, undefined, p)));
   const L = spec.lens; // lentille de dérivation des verbes d'influence (Chance/Résilience/Résistance)
   // « Échec » (gating de la Chance/Pacte/Résistance) DÉRIVÉ de l'issue canonique, sans prédicat
   // `failed` séparé qui pourrait diverger de l'issue réelle du flux (`won`). `won` est lu sur un jet
@@ -975,10 +982,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     fixable,
     lancer(get, set, pid) {
       const s = get(); const p = pendingJouable(s); if (!p) return;
-      if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) sousLAvantageAchete(s, p as unknown as Slot, p, () => spec.onRoll!(get, set, p)); return; }
+      if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) sousLesDecisionsDAvant(s, p as unknown as Slot, p, () => spec.onRoll!(get, set, p)); return; }
       // PAS de garde `passive` : le jet INITIAL d'un témoin doit être résolu (auto-roll IA à l'ouverture).
       const loc = locate(set, get, p, pid); if (!loc) return;
-      opRoll(spec.rolled(loc.slot, s), () => sousLAvantageAchete(s, loc.slot, p, () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p)), loc.commit);
+      opRoll(spec.rolled(loc.slot, s), () => sousLesDecisionsDAvant(s, loc.slot, p, () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p)), loc.commit);
     },
     gagnerUnAvantage(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
@@ -1036,7 +1043,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const jet = jetDuDe(s, loc.slot, actor, p);
         const policy = spec.die?.policy?.(s, p);
         if (fixed) {
-          const tr = jet ? sousLAvantageAchete(s, loc.slot, p, () => jeterLeDe(jet, r, cur.cible, cur.base, policy)) : evaluateTest(r, cur.cible, cur.base, policy);
+          const tr = jet ? sousLesDecisionsDAvant(s, loc.slot, p, () => jeterLeDe(jet, r, cur.cible, cur.base, policy)) : evaluateTest(r, cur.cible, cur.base, policy);
           return dieWrite(s, loc.slot, actor, get, tr, p);
         }
         if (r > maxForcedRoll(cur.cible.valeur, policy)) return null;

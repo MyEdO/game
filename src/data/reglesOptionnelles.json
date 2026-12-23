@@ -1637,6 +1637,17 @@
     "hint": "Activez cette option pour qu’un lanceur skaven puisse apprendre les Sorts d’Arcane communs et la Magie mineure ordinaire. Par défaut, il choisit ses sorts dans les listes skavens. La Magie mineure skaven reste réservée aux skavens."
   },
   {
+    "id": "resistance-a-la-magie-dissipe",
+    "type": "reglesOptionnelles",
+    "label": "Dissiper par la Résistance à la Magie (maison)",
+    "ref": "DPG 21 l.139 / DPG 34 l.219",
+    "maison": "Le Guide des nains parle de Tests de Force Mentale pour user de sa Résistance à la Magie (DPG 21 l.139, DPG 34 l.219), mais ni lui ni le Livre de base (LDB 10) ne disent comment. Par défaut, qui a ce Talent tente le Contre-sort par un Test de Force Mentale au lieu de Langue (Magick), dans la portée et au rythme du livre (LDB 46 l.156), sans dissiper un Sort déjà persistant (MyEdO/game#7464).",
+    "group": "Magie",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Personnage qui a le Talent Résistance à la Magie peut tenter de dissiper un Sort lancé contre lui ou près de lui par un Test de Force Mentale, une fois par Round. Désactivez cette règle pour que seuls les lanceurs de sorts contrent, par Langue (Magick)."
+  },
+  {
     "id": "corruption-tables-edoc",
     "type": "reglesOptionnelles",
     "label": "Tables de Corruption étendues (EDOC)",

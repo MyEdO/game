@@ -34,13 +34,14 @@ import {
   type Cible,
   type DR,
   ECHEC_SANS_JET,
+  type CeQueTeste,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { effectiveSkillCharKey, possesses, skillBaseValue, testValue, type TestDesigne } from './skills';
+import { effectiveSkillCharKey, possesses, skillBaseValue, testValue, type SujetContextualise } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
@@ -88,6 +89,7 @@ import { degatsAttenues, typesDuSort } from './typesDeDegats';
 import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import { auDomaineDuLancement, casterTalents, domaineAssocie, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
+import { cannotDefend } from './conditions';
 import { passiveMods } from './trauma';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
@@ -244,22 +246,27 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   return [...(c.castPenalties ?? []), ...passiveCastPenalties(c, cat)];
 }
 
+/** Le contrecoup `p` de `c` vaut-il pour le sort `sort` : tout sort, le seul sort dissipé qu'il nomme (DPG 34 l.225), ou un sort
+ *  qu'un effet lui ouvre (Lustria 87 l.143) ? */
+const viseLeSort = (c: Combatant, p: CastPenalty, sort: string | undefined): boolean =>
+  p.sort === undefined || (p.sort === 'ouvert' ? sortsOuverts(c).some((o) => o.spell === sort) : p.sort.id === sort);
+
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
  *  `sortOuvert` l'ouvre, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
 export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
   const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);
   let m = 0;
-  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length)) m += p.mod;
+  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && viseLeSort(c, p, sort)) m += p.mod;
   if (sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort)) for (const o of ouverts) m += o.mod ?? 0;
   return m;
 }
 
-/** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ou null si rien ne bloque.
+/** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ceux du sort `sort` s'il est donné, ou null si rien ne bloque.
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
  *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort ni Prière. ZI 13 l.905 */
-export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): string | null {
-  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
+export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', cat: Catalogue = catalogueDuProcessus(), sort?: string): string | null {
+  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked && viseLeSort(c, p, sort))?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
 }
 
 /** « Pensez à vos actes » (Colère, LDB 40) : tout Test de Prière réussi plafonné à 0 DR. */
@@ -833,6 +840,8 @@ export interface CastTestModsContext {
   env?: MagicEnvironment;
   /** Le Sort que ce Test dissipe. */
   dissipe?: SpellLike;
+  /** Ce que teste la dissipation (`voieDuContreSort`) ; absent, Langue (Magick). */
+  teste?: CeQueTeste;
   difficulty?: Difficulty;
   /** Modificateur ponctuel du jet : LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 46 l.179-190. */
   extraMod?: number;
@@ -843,6 +852,7 @@ export interface CastTestModsContext {
 /** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : `castTestTalentDR` sur sa Compétence. LDB 10 l.19 ;
  *  LDB 46 l.22-24, l.130, l.156 ; LDB 40 l.13 */
 export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  if (ctx.teste && parLaResistance(ctx.teste)) return talentTestSLBonus(caster, RESISTANCE_A_LA_MAGIE, undefined, cat) + offTerrainTestDR(caster, cat);
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
   const info = kind === 'incantation' && spell ? castInfo(spell) : null;
   const skill: RefDesignee = info ? info.skill : kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? { id: 'langue', spec: 'magick' } : { id: 'langue' };
@@ -1100,8 +1110,37 @@ export function incantationCritique(res: Pick<CastResult, 'isCritical'>, sort: S
   return res.isCritical && !castInfoIsPrayer(sort);
 }
 
-/** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */
-export const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
+/** Le Test de dissipation par la Résistance à la Magie. DPG 34 l.219 */
+export const RESISTANCE_A_LA_MAGIE = { characteristic: 'force-mentale', contexte: 'dissipation' } as const;
+
+/** Le Test de dissipation `teste` est-il celui de la Résistance à la Magie ? DPG 34 l.219, l.225 */
+export const parLaResistance = (teste: CeQueTeste | SujetContextualise): boolean => teste.characteristic === RESISTANCE_A_LA_MAGIE.characteristic && !teste.skill;
+
+const donne = (c: Combatant, op: 'dissipeParForceMentale' | 'dissipationSansPortee', cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === op);
+
+/** `c` dissipe-t-il par sa Résistance à la Magie sans limite de portée ? DPG 34 l.361 */
+export const resisteSansPortee = (c: Combatant, cat: Catalogue): boolean => donne(c, 'dissipeParForceMentale', cat) && donne(c, 'dissipationSansPortee', cat);
+
+/** `c` peut-il dissiper par sa Résistance à la Magie, un Sort `persistant` compris ? DPG 34 l.219, l.361 */
+export const dissipeParResistance = (c: Combatant, cat: Catalogue, persistant = false): boolean => (persistant ? resisteSansPortee(c, cat) : donne(c, 'dissipeParForceMentale', cat));
+
+/** Qui peut jeter le Test de Contre-sort, ou de dissipation d'un Sort `persistant`. LDB 46 l.156, l.160 ; DPG 34 l.219, l.361 ;
+ *  https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717 */
+export const peutDissiper = (c: Combatant, cat: Catalogue, persistant = false): boolean =>
+  knowsCastingSkill(c, incantationArcane().skill, cat) || dissipeParResistance(c, cat, persistant);
+
+/** Le Test de Contre-sort de `c`, ou de dissipation d'un Sort `persistant` : Langue (Magick) sur sa Caractéristique
+ *  d'incantation, ou sa Résistance à la Magie quand elle vaut mieux ou qu'il ne peut tenter l'autre. LDB 46 l.156 ; ADE II 2 l.771 ;
+ *  DPG 34 l.219 */
+export function voieDuContreSort(c: Combatant, cat: Catalogue, persistant = false): SujetContextualise {
+  const test = incantationArcane();
+  const langue: SujetContextualise = { skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: 'dissipation' };
+  if (!dissipeParResistance(c, cat, persistant)) return langue;
+  if (!knowsCastingSkill(c, test.skill, cat) || castBlockedBy(c, 'langue', cat) !== null || cannotDefend(c, cat, test.skill)) return RESISTANCE_A_LA_MAGIE;
+  return testValue(c, langue, undefined, cat) + castPenaltyMod(c, 'langue', undefined, cat) >= testValue(c, RESISTANCE_A_LA_MAGIE, undefined, cat) ? langue : RESISTANCE_A_LA_MAGIE;
+}
+
+/** La Difficulté du Contre-sort. LDB 46 l.156 */
 export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
@@ -1112,12 +1151,14 @@ export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base' | 'sansT
   return { roll: res.roll, ...cibleMesuree(res), success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
-/** Issue d'un Contre-sort : le jet du contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà ajustés) opposé au Test
+/** Issue d'un Contre-sort : le jet du contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà ajustés) de son Test `teste` opposé au Test
  *  d'Incantation figé `castT`. Source UNIQUE de l'opposition et du journal, lue par l'applier de la bande du
- *  Contre-sort. La valeur NUE du contre-lanceur est RELUE ici (`castingBaseValue`), jamais héritée du `counterT`, dont
+ *  Contre-sort. La valeur NUE du contre-lanceur est RELUE ici, jamais héritée du `counterT`, dont
  *  la valeur testée porte le Soutien du groupe uni. LDB 46 l.156 ; LDB 12 l.160, l.189 */
-export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult, castT: TestResult, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
-  const nue = { ...counterT, base: castingBaseValue(counter, incantationArcane(), cat) };
+export function counterspellOutcomeFrom(
+  counter: Combatant, counterT: TestResult, castT: TestResult, cat: Catalogue = catalogueDuProcessus(), teste: CeQueTeste = { skill: incantationArcane().skill },
+): CounterspellOutcome {
+  const nue = { ...counterT, base: parLaResistance(teste) ? skillBaseValue(counter, teste, cat) : castingBaseValue(counter, incantationArcane(), cat) };
   const opp = resolveOpposed(castT, nue); // le lanceur tient le rôle « attaquant »
   const dispelled = opp.winner === 'defenseur';
   const net = castT.sl - counterT.sl;
@@ -1127,7 +1168,7 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
     casterNetSL: net,
     log: {
       sorte: 'jet',
-      camp: campDuJet(nomDe(counter), { teste: TEST_DU_CONTRE_SORT, difficulte: DIFFICULTE_DU_CONTRE_SORT }, counterT),
+      camp: campDuJet(nomDe(counter), { teste, difficulte: DIFFICULTE_DU_CONTRE_SORT }, counterT),
       reussi: dispelled,
       contexte: { id: 'contreSort', net },
     },

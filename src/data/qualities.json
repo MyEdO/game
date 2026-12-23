@@ -8625,6 +8625,16 @@
     ],
     "rune": {
       "dr": 10
+    },
+    "passive": [
+      {
+        "op": "imposeLeDe",
+        "de": 1,
+        "test": "dissipation"
+      }
+    ],
+    "recharge": {
+      "aventure": true
     }
   },
   {
@@ -8661,7 +8671,30 @@
     ],
     "rune": {
       "dr": 10
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onSortDissipe",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "sort": "dissipe",
+                "rounds": {
+                  "bonusOf": "force-mentale"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "rune-de-garde",
@@ -9682,7 +9715,12 @@
     "rune": {
       "dr": 22,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "dissipationSansPortee"
+      }
+    ]
   },
   {
     "id": "rune-de-precision",
@@ -9819,6 +9857,14 @@
     ],
     "rune": {
       "dr": 10
+    },
+    "passive": [
+      {
+        "op": "maladresseEvitable"
+      }
+    ],
+    "recharge": {
+      "aventure": true
     }
   },
   {
@@ -10149,6 +10195,16 @@
     "rune": {
       "dr": 22,
       "majeure": true
+    },
+    "passive": [
+      {
+        "op": "imposeLeDe",
+        "de": 1,
+        "test": "tirCritique"
+      }
+    ],
+    "recharge": {
+      "aventure": true
     }
   },
   {
@@ -10326,7 +10382,60 @@
     ],
     "rune": {
       "majeure": true
-    }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": {
+          "near": "soi",
+          "radiusMeters": {
+            "times": {
+              "of": {
+                "charOf": "endurance"
+              },
+              "factor": 2
+            }
+          }
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "adversaire"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "immunitePsychologique",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "rune-de-parade",
