@@ -747,8 +747,9 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
   };
 
-  it('la bataille s’ouvre dans l’écran de combat, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
+  it('la bataille s’ouvre dans l’écran de combat, la main posée, Au bourg inaccessible ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
     const { p, avant, combat, racine, remontes } = livree(GRAINE_COURTE);
+    expect(p.$('[data-geste="bourg"]')).toBeNull();
     vi.runAllTimers();
     expect([combat.hidden, mainPosee(racine)], 'l’écran de combat ouvert, la main posée').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
@@ -761,16 +762,6 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     const adverses = apres.compagnies.filter((c) => c.id !== apres.compagnieDuGroupe);
     expect(adverses.length, 'aucune bande adverse levée').toBeGreaterThan(0);
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
-  }, 60_000);
-
-  it('pendant la bataille, Au bourg est inaccessible : la bataille va à son issue et se solde', () => {
-    const { p, avant, combat, racine } = livree(GRAINE_COURTE);
-    expect(p.$('[data-geste="bourg"]')).toBeNull();
-    vi.runAllTimers();
-    expect([combat.hidden, mainPosee(racine)], 'l’écran de combat reste ouvert').toEqual([false, true]);
-    const compte = jouerAuClic(combat, () => combat.hidden === true);
-    expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
-    solde(avant, p.gardee());
   }, 60_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {

@@ -568,6 +568,16 @@
     "metalness": 0
   },
   {
+    "id": "malepierre",
+    "type": "materials",
+    "label": "Malepierre",
+    "domain": "prop",
+    "color": "#3fa83c",
+    "roughness": 0.2,
+    "metalness": 0,
+    "opacity": 0.85
+  },
+  {
     "id": "tuile",
     "type": "materials",
     "label": "Tuile",

@@ -500,6 +500,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
       'chitine', 'petale', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
       'cuivre', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
+      'malepierre',
     ]);
     for (const m of matieresDe('prop')) {
       expect(m.color, m.id).toMatch(/^#[0-9a-f]{6}$/);
@@ -513,7 +514,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   });
 
   it('ne laisse voir à travers elle que la matière qui porte une opacité, strictement entre 0 et 1', () => {
-    expect(matieresDe('prop').filter((m) => m.opacity !== undefined).map((m) => [m.id, m.opacity])).toEqual([['verre', 0.16]]);
+    expect(matieresDe('prop').filter((m) => m.opacity !== undefined).map((m) => [m.id, m.opacity])).toEqual([['verre', 0.16], ['malepierre', 0.85]]);
     const brut = JSON.parse(readFileSync(new URL('./materials.json', import.meta.url), 'utf8')) as { id: string; opacity?: number }[];
     const avec = (opacity: number | undefined) => parserSousCatalogue(materialsSchema, brut.map((e) => (e.id === 'verre' ? { ...e, opacity } : e)), catalogueDuProcessus()).success;
     for (const opacity of [0, 1, 1.2]) expect(avec(opacity), String(opacity)).toBe(false);
