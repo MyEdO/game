@@ -28,8 +28,8 @@ const estNomDOpABord = (op: string): boolean => op === 'jauge' || estNomDOpDuNav
 export type OpABord = OpDuNavire | Extract<GameOp, { op: 'jauge' }>;
 export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op);
 
-/** Une op lue par `opsJoueesEnPlace` : celle du moteur comme celle de l'auteur. */
-type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
+/** Une op dont se lisent les listes imbriquées (`opsJoueesEnPlace`) : celle du moteur comme celle de l'auteur. */
+export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly thresholds?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
 
 /** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
  *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`

@@ -60,6 +60,7 @@ import {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type OpParcourue,
   type NomDOpDuWalkerDeCombat,
 } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
@@ -3955,12 +3956,16 @@ const tablesJoueesSans = (refusee: (op: string) => ClasseRestreinte | undefined)
   };
 });
 
-/** Les ops des rangées de la table `id` (`tables.json`) et, à toute profondeur, de celles qu'elles tirent, chaque table une fois. */
+/** Les ops des rangées de la table `id` (`tables.json`) et, à toute profondeur, de celles qu'elles tirent ou portent en
+ *  ligne (rangées, seuils, lot différé), chaque table une fois. */
 function opsDeLaTable(id: string, cat: Catalogue, vues = new Set<string>()): readonly { readonly op: string }[] {
   if (vues.has(id)) return [];
   vues.add(id);
-  return (entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops)
-    .flatMap((o) => [o, ...(o.op === 'rollTable' && 'table' in o ? opsDeLaTable(o.table.id, cat, vues) : [])]);
+  const deployer = (ops: readonly OpParcourue[]): readonly OpParcourue[] => ops.flatMap((o) => [
+    o, ...deployer([...(o.entries ?? []), ...(o.thresholds ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
+    ...(o.op === 'rollTable' && o.table ? opsDeLaTable(o.table.id, cat, vues) : []),
+  ]);
+  return deployer((entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops));
 }
 
 /** L'union des ops de `charges` ; une op d'une classe à chemin restreint que `refusee` nomme n'y est ni offerte ni

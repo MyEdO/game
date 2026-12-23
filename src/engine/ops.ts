@@ -275,6 +275,7 @@ export {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type OpParcourue,
   type NomDOpDuTrajet,
   type NomDOpDuWalkerDeCombat,
   type OpABord,

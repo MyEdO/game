@@ -42,7 +42,7 @@ import { activitesNettes } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
-import { etablissementDeLaScene, lignee, regionDe } from './worldMap';
+import { etablissementDeLaScene, lieuDeLaScene, lignee, regionDe } from './worldMap';
 import { villeDe } from '../data/schemas/grammaire/region';
 import { detenteursDuGrief } from './griefs';
 import { valeurDeLaBande } from './valeurDuCombattant';
@@ -242,8 +242,9 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
  *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
- *  (`valeurDeLaBande`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
- *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
+ *  (`valeurDeLaBande`), les héros que leur devoir retient (`elfDuty`), l'Étape
+ *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`), et l'environnement et l'Échelon de sa scène,
+ *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
@@ -259,7 +260,8 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const cat = catalogueDu(s);
   const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
   const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
-  const scene = compagnie === s.compagnieDuGroupe ? s.scene : undefined;
+  const lieuDeSaScene = lieuDeLaScene(s.worldMap, s.scene?.id)?.id;
+  const scene = compagnie === s.compagnieDuGroupe && (lieuDeSaScene === undefined || lieuDeSaScene === position?.lieu) ? s.scene : undefined;
   const environnement = scene?.environment;
   const echelonDuLieu = etablissementDeLaScene(s.worldMap, scene?.id)?.echelon;
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
