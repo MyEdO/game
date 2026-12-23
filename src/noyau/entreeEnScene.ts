@@ -114,12 +114,12 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? []) : null;
-      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
         if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${JSON.stringify(refus)}`);
       }
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
+      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       const { reglageDuTour } = get();
       const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
@@ -228,11 +228,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
       if (close) resumeSuspendedCascade(get, set);
     },
-    poserLeDepart: (entree) => {
+    poserLeDepart: (entree, humaines) => {
       const { worldMap } = get();
       const lieu = placeOfScene(worldMap, entree)?.id ?? worldMap?.depart?.id;
       set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
-      if (!departPose(get())) get().poserLesCompagniesDeDepart();
+      if (!departPose(get())) get().poserLesCompagniesDeDepart(humaines);
     },
     entrerDansLaScene: (scene, combat) => {
       registerScene(scene, get().catalogue);

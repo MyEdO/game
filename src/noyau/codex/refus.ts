@@ -130,6 +130,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'dotationsDuNiveauSuivant': return { n: r.n, s: pluriel(r.n), actuel: r.actuel };
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
+    case 'leveeRecrueRefusee': return { faction: r.faction, raison: humanizeRefus(r.raison, cat) };
+    case 'departRecrueRefusee': return { lieu: r.lieu, compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
     case 'budgetDeLaRecrue': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), raison: humanizeRefus(r.raison, cat) };
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'preparationSansCompetence': return { objet: r.objet, competence: refLabel('skills', r.competence, undefined, cat) };
@@ -141,6 +143,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };
     case 'planHorsCarriere': return { plan: refLabel('plansDeCarriere', r.plan, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'especeSansCarriere': return { espece: refLabel('especes', r.espece, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'especeRefusee': return { faction: refLabel('factions', r.faction, undefined, cat), espece: refLabel('especes', r.espece, undefined, cat) };
+    case 'aucuneEspeceAdmise': return { faction: refLabel('factions', r.faction, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'effectifComplet': return { faction: refLabel('factions', r.faction, undefined, cat), max: r.max };
     case 'aucuneEspece': return { carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
     case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
@@ -166,7 +171,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
-    case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'poseurAbsent': case 'factionDejaPrise': case 'factionSansDepart': case 'factionSansEspece':
+      return { faction: refLabel('factions', r.faction, undefined, cat) };
     case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': return { role: refLabel('crewRoles', r.role, undefined, cat) };
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
     case 'sansNiveau': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };

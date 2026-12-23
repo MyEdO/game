@@ -583,6 +583,7 @@ function texteDuTour(f: FaitDuTour): string {
       return t('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), ntDuPerdant: nt(perdant) });
     }
     case 'contrat-offert': return t('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
+    case 'bande-partie': return t('tour.journal.bandePartie', { compagnie: f.compagnie.nom });
     case 'oubli': {
       const oubli = 'lieu' in f ? t('tour.journal.oubli', { compagnie: f.compagnie.nom, lieu: f.lieu.nom })
         : 'route' in f ? t('tour.journal.oubliEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom })

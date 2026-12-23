@@ -243,7 +243,7 @@ import {
   refusDEsquiveDeDesengagement,
 } from './combat/desengagement';
 import { adversairesEngages, bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
-import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
+import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, expositionDesDecors, footprintN, footprintChebyshev } from './monde/footprint';
 import {
   isUnbreakable,
   hasQuality,
@@ -414,7 +414,7 @@ import { applySummon } from './summonFlow';
 import { runConsumable } from './consumableFlow';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import { faitDuGainDeCorruption, gainCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
-import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
+import { corruptionGain, pireExposition, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/defs/criticals';
 import { critiqueDie, critiqueDoc, type JeuDeCritique } from '../data/schemas/catalogue/criticals';
@@ -1049,6 +1049,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
+import { avecLaMinuterie } from './tableAuMemeEcran';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
@@ -8550,7 +8551,7 @@ function programmerLaReconstitution(
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
     summon: { porteur, count: nombre, allyOfCaster: op.allyOfCaster },
   };
-  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
+  set((s: Jeu) => avecLaMinuterie(s, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }));
   return [ligneDeTexte(tr('cf.sourceReconstruite', { name: nomDe(actor), days: jours, s: jours > 1 ? 's' : '' }))];
 }
 
@@ -8577,14 +8578,15 @@ export function domainCastBonus(
 
 /** Le lanceur est-il « à proximité d'une Influence corruptrice » (LDB 46 l.89 / page 182) ? Data-driven :
  *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
- *  l'éditeur — décision D1), soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
+ *  l'éditeur — décision D1), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
+ *  soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
  *  id). Consommé par la Règle du 8 (`applyCast`). */
 export function castNearCorruption(get: Get): boolean {
-  if (get().flags['corruption']) return true;
-  const battle = get().battle;
-  if (battle && worstCorruptionExposure(battle.combatants, get().catalogue)) return true;
+  const { flags, scene, battle, catalogue } = get();
+  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, catalogue))) return true;
+  if (battle && worstCorruptionExposure(battle.combatants)) return true;
   const combatants = battle ? battle.combatants : get().party;
   return combatants.some((c) => !!malepierreItemOf(c));
 }
@@ -8655,14 +8657,14 @@ interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntr
 /**
  * DÉCIDE et CONSOMME les Tests de fin de combat DUS pour le porteur `c` retenu par `ouvrirLaFinDeRencontre`
  * (LDB 18 l.298 ; LDB 20 l.25, l.51, l.90 ; LDB 19 ; #143 ; #6306) — SOURCE UNIQUE de
- * la décision : les marqueurs (`tookCriticalThisFight`/`woundDressed`/`diseaseExposure`) sont purgés ICI
+ * la décision : les marqueurs (`tookCriticalThisFight`/`woundDressed`/`diseaseExposure`/`corruptionExposure`) sont purgés ICI
  * (idempotent). Retourne la LISTE des Tests de Contraction de maladie dus + le NIVEAU d'exposition à la
- * Corruption (worst des créatures affrontées) s'il la reçoit (`recoitLaCorruption`), ou `null`. PUR de RNG (aucun
+ * Corruption (le plus fort du pire des créatures affrontées et de son marqueur) s'il la reçoit (`recoitLaCorruption`), ou `null`. PUR de RNG (aucun
  * jet) : le jet vit dans l'étape de cascade (manuel) OU dans la résolution inline (non-interactif).
  */
 function decideCombatEndHeroTests(
-  c: Combatant, worstCorruption: import('../engine/corruption').ExposureLevel | null, jour: number, cat: Catalogue,
-): { diseases: CombatEndDiseaseTest[]; corruption: import('../engine/corruption').ExposureLevel | null } {
+  c: Combatant, worstCorruption: ExposureLevel | null, jour: number, cat: Catalogue,
+): { diseases: CombatEndDiseaseTest[]; corruption: ExposureLevel | null } {
   const dm = regle('maladie-mode', cat) as string;
   const diseases: CombatEndDiseaseTest[] = [];
   // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
@@ -8681,7 +8683,9 @@ function decideCombatEndHeroTests(
   // 'off' : aucune contraction.
   if (!c.dead) diseases.push(...contagionsDues(c, c.diseaseExposure ?? [], jour, battleRng(), cat));
   c.diseaseExposure = undefined;
-  return { diseases, corruption: !c.dead && recoitLaCorruption(c, cat) ? worstCorruption : null };
+  const corruption = pireExposition([worstCorruption, c.corruptionExposure]);
+  c.corruptionExposure = undefined;
+  return { diseases, corruption: !c.dead && recoitLaCorruption(c, cat) ? corruption : null };
 }
 
 /** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
@@ -8730,16 +8734,12 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
 }
 
 /** Pire Degré d'EXPOSITION à la Corruption que portent les non-héros parmi les `combattants` de la rencontre, quel que
- *  soit leur camp, désigné par l'id de son Trait, avec le libellé de son registre — `null` si aucun n'est corrompu.
+ *  soit leur camp, désigné par l'id de son Trait — `null` si aucun n'est corrompu.
  *  LDB 85 l.87 ; LDB 19 l.27, l.41 */
-function worstCorruptionExposure(combattants: readonly Combatant[], cat: Catalogue): { level: ExposureLevel; label: string } | null {
-  const rangs = combattants
+function worstCorruptionExposure(combattants: readonly Combatant[]): ExposureLevel | null {
+  return pireExposition(combattants
     .filter((c) => !estUnHeros(c))
-    .flatMap((c) => (c.traits ?? []).filter((t) => t.id === 'corruption').map((t) => EXPOSURE_LADDER.indexOf(t.arg as ExposureLevel)));
-  const pire = Math.max(-1, ...rangs);
-  if (pire < 0) return null;
-  const level = EXPOSURE_LADDER[pire];
-  return { level, label: libelleDeSpecSource('exposureLevels', level, cat) };
+    .flatMap((c) => (c.traits ?? []).filter((t) => t.id === 'corruption').map((t) => t.arg as ExposureLevel)));
 }
 
 /**
@@ -8793,15 +8793,15 @@ export function openCombatEndCascade(get: Get, set: SetFn): void {
  * « Une situation = une fenêtre » (#1117 L4) : les Tests dus sont bâtis pour TOUS les porteurs vivants
  * (`followsCharacterRules`, ou bête possédée : `possessionEnJeu`, #143, #6306), puis
  * REGROUPÉS par ENTRÉE DE RÈGLE (`combatEndBands`) — une bande par (Infection post-critique | Contagion
- * d'une maladie), UNE bande pour l'Exposition à la Corruption (le Degré est GLOBAL : le pire des
- * créatures affrontées). Chaque bande est ensuite SCINDÉE par pilote (`routeBandByPilot`) : rangées
+ * d'une maladie), une bande par Degré pour l'Exposition à la Corruption (le pire des créatures affrontées,
+ * ou celui du décor côtoyé s'il est plus fort). Chaque bande est ensuite SCINDÉE par pilote (`routeBandByPilot`) : rangées
  * pilotées à la main dans la cascade influençable (Chance/Résilience offertes, conséquence à la
  * validation), les autres résolues d'office.
  *
  * Les marqueurs sont consommés ici. La bataille donne sa borne de dénouement à la séquence ouverte.
  */
 function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Combatant[], borne?: 'combatEndBoundary'): void {
-  const corr = worstCorruptionExposure(combattants, get().catalogue);
+  const affrontee = worstCorruptionExposure(combattants);
   const steps: BuiltCascadeStep[] = [];
   const monos: BuiltCascadeStep[] = [];
   const inlineLines: EntreeDuJournal[] = [];
@@ -8827,7 +8827,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
   for (const c of combattants) {
     if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.206 ; #143 ; #6306
-    const decided = decideCombatEndHeroTests(c, corr?.level ?? null, dayIndex(get().gameTime), get().catalogue);
+    const decided = decideCombatEndHeroTests(c, affrontee, dayIndex(get().gameTime), get().catalogue);
     for (const d of decided.diseases) {
       // L'id porte l'ENTRÉE DE RÈGLE en plus de la maladie : l'Infection post-critique et la Contagion
       // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.90 vs l.25/l.51) — deux étapes de
@@ -8842,16 +8842,17 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       }, get().catalogue);
       pousseSi(monos, step);
     }
-    if (decided.corruption && corr) {
+    if (decided.corruption) {
+      const degre = libelleDeSpecSource('exposureLevels', decided.corruption, get().catalogue);
       const { test } = testDExposition('physique', undefined, get().catalogue);
       const step = monoStep({
         id: `corruptionDeFinDeCombat-${c.id}`, kind: 'corruptionDeFinDeCombat', actor: c, icon: 'navigation/mutation',
         difficulty: test.difficulty,
         ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
-        label: stepPrecision(tr('step.expoCorruption'), dataLabel(corr.label)), meta: { level: corr.level },
+        label: stepPrecision(tr('step.expoCorruption'), dataLabel(degre)), meta: { level: decided.corruption },
         // L'enjeu DIT le coût de l'échec, lu à l'applier : `corruptionGain(niveau, false, …)` est constant
         // par niveau (1/2/3) — la valeur interpolée vient donc du MÊME calcul que la conséquence.
-        stake: combatStakeRef('combat-fin-corruption', { values: { niveau: corr.label, gainEchec: corruptionGain(corr.level, false, 0) } }, get().catalogue),
+        stake: combatStakeRef('combat-fin-corruption', { values: { niveau: degre, gainEchec: corruptionGain(decided.corruption, false, 0) } }, get().catalogue),
         menace: 'corruption', // Test d'Exposition = « résister à la Corruption » (Résistance (Menace), LDB 10)
       }, get().catalogue);
       pousseSi(monos, step);

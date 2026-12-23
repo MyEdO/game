@@ -1,14 +1,12 @@
 /** LA BATAILLE de deux bandes (MyEdO/game#5203) : son entrée, sa partie jouée par le combat commun en cadence `auto`
- *  (`jouerLeCombat`, `src/hote/combat.ts`), et ses PX (MyEdO/game#5204). */
+ *  (`jouerLeCombat`, `src/hote/combat.ts`), et ses PX (MyEdO/game#5204) ; l'objectif principal est au réglage du tour
+ *  (`REGLAGE_DU_TOUR`, `contenu.ts`). */
 import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';
 import { flowFromEffects, placeDuHeros, type AdversaireDuCombat, type FlowDeScene, type ResultatDeLAppel } from '../../src/noyau';
 import { t } from '../../src/i18n';
 import { RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from './contenu';
-
-/** L'objectif principal, au groupe, à la victoire ; valeur de MyEdO/game#5201 § 7. CRB 076 l.137 */
-const PX_DE_LA_VICTOIRE: FlowDeScene = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: { bareme: 'objectifPrincipal', valeur: 50 } }] }]);
 
 /** Le solde de la bataille au groupe : la survie, puis l'antagoniste vaincu si le groupe a mis `chef` hors de combat ;
  *  valeurs de MyEdO/game#5201 § 7. CRB 076 l.129, l.132 */
@@ -27,10 +25,10 @@ function chefDe(o: PartieAuGroupe, adversaire: AdversaireDuCombat): string {
 export type IssueDeLaBataille = IssueDuCombat & { chefAdverse: string };
 
 /** Le groupe de `o` entre dans les ruines contre la bande `adversaire` : le résultat de l'entrée, et `chefAdverse`, le
- *  chef de la bande tel qu'il était à l'entrée ; la victoire rapportera l'objectif principal. */
+ *  chef de la bande tel qu'il était à l'entrée. */
 export function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat): { entree: ResultatDeLAppel; chefAdverse: string } {
   const chefAdverse = chefDe(o, adversaire);
-  return { entree: o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] }, onVictory: PX_DE_LA_VICTOIRE } }), chefAdverse };
+  return { entree: o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] } } }), chefAdverse };
 }
 
 /** Le groupe de `o` entre en bataille contre la bande `adversaire` (`entrerEnBataille`) et l'y affronte jusqu'à

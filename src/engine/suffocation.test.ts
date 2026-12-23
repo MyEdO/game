@@ -4,7 +4,15 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import type { Combatant } from './types';
 import { itemFromTrappingById } from './items';
-import { suffocationTick, prepareBreathHold, breathHoldSeconds, hasWaterContainer, isWaterSprayTarget, waterSprayCandidates } from './suffocation';
+import {
+  suffocationAuRound,
+  suffocationTick,
+  prepareBreathHold,
+  breathHoldSeconds,
+  hasWaterContainer,
+  isWaterSprayTarget,
+  waterSprayCandidates,
+} from './suffocation';
 import { inDeathCondition, hasCondition } from './conditions';
 import { applyOps } from './ops';
 import { desDuTest } from './dice.testkit';
@@ -30,6 +38,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => cat
   ],
   'traits.json': [
     { id: 'trait-amphibie-de-test', type: 'traits', label: 'Amphibie', source, passive: [{ op: 'offTerrainMod', terrain: { id: 'eau' }, suffocates: true }] },
+    { id: 'trait-sans-souffle-de-test', type: 'traits', label: 'Sans souffle', source, passive: [{ op: 'noBreath' }] },
     { id: 'trait-terrestre-de-test', type: 'traits', label: 'Terrestre', source },
   ],
   'trappings.json': [contenant('outre-de-test'), contenant('seau-de-test')],
@@ -87,6 +96,15 @@ describe('suffocationTick — Noyade et Suffocation (LDB 18 l.346)', () => {
     c.activeEffects!.push({ label: 'Bénédiction de Souffle', bonus: 0, duration: { scale: 'rounds', left: 6 }, noBreath: true });
     suffocationTick(c, cat);
     expect(c.wounds.current).toBe(2);
+  });
+  it('le passif d’un Trait porte `noBreath` : aucun effet, et le décompte ouvert se referme (LDB 85 l.241 ; CRB 115 l.358)', () => {
+    const c = mk({ traits: [{ id: 'trait-sans-souffle-de-test' }] });
+    expect(suffocationAuRound(c, cat)).toBe(false);
+    suffocationTick(c, cat);
+    expect(c.wounds.current).toBe(2);
+    c.suffocationCountdown = 1;
+    suffocationTick(c, cat);
+    expect([c.wounds.current, c.suffocationCountdown]).toEqual([2, undefined]);
   });
   it('la suffocation cesse (effet expiré) : le compte à rebours est annulé', () => {
     const c = mk({ wounds: blessuresDeBase(12, 1) });

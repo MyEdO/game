@@ -11,7 +11,7 @@ import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from 
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -227,7 +227,11 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'profilsDeCompagnie'>> & Partial<CatalogueDeLaPartie>;
+
+/** La compagnie `c` est-elle pilotée par un profil sans ordres (`ProfilDeCompagnie.ordres`), qui tient son lieu ? */
+const gardeSonLieu = (profils: Jeu['profilsDeCompagnie'] | undefined, c: Compagnie): boolean =>
+  c.pilotage !== undefined && profils?.[c.pilotage.profil] !== undefined && !profils[c.pilotage.profil].ordres;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
@@ -256,7 +260,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
   const monde: MondeEnLecture = {
-    worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
+    worldMap: s.worldMap ?? null, compagnies: s.compagnies.map((c) => ({ ...c, gardienne: gardeSonLieu(s.profilsDeCompagnie, c) })), tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     contenanceAFlot: position ? contenanceAFlot({ party: s.party, compagnies: s.compagnies, compagnieDuGroupe: s.compagnieDuGroupe, vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,

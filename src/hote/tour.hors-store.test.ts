@@ -44,6 +44,10 @@ import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
 import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne';
 import type { GameOp } from '../engine/ops';
+import { toBrass } from '../engine/money';
+import { flowFromEffects } from '../noyau/monde/flow';
+import { totalDesBourses } from '../noyau/bourseFlow';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
 import type { Scene } from '../noyau/monde/scene';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -174,6 +178,27 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       o.partie.fermer();
       autre.o.partie.fermer();
       rouverte?.partie.fermer();
+    }
+  });
+});
+
+describe('le tour franchit la mutation d’un membre que personne ne tient (#7452 ; MyEdO/game#5215)', () => {
+  it('le lieu tenu corrompt sa compagnie de l’IA : ses mutations se tirent et s’attachent, le tour se clôt', () => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const map = carte();
+    map.places = map.places.map((p) => (p.id === B ? { ...p, rapporte: flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'corruption', amount: 60 }] }]) } : p));
+    const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: map, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    const g1 = poser(o, 'Guilde 1', 'g', B, GUILDE);
+    try {
+      const { numero } = o.partie.etat().tourDeCampagne!;
+      const mutations = () => compagnieParId(o.partie.etat(), g1)!.reserve.flatMap((m) => m.heros.mutations ?? []).length;
+      for (let n = 1; n <= 4; n++) {
+        jouerLeTourDeCampagne(o, JEU);
+        expect([o.partie.etat().tourDeCampagne!.numero, o.partie.etat().pendingCascade], `le tour ${n} clos, aucune fenêtre`).toEqual([numero + n, null]);
+      }
+      expect(mutations(), 'témoin : au moins une mutation attachée').toBeGreaterThan(0);
+    } finally {
+      o.partie.fermer();
     }
   });
 });
@@ -529,8 +554,36 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(o.partie.envoyer({ type: 'ordonner', args: [anna, { verbe: 'tenir' }], siege: 1 } as never).issue).toBe('appliquee');
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      draineCascade(() => o.partie.etat());
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la bande d’Anna attend sa rencontre').toHaveLength(1);
       expect(() => ouvrirLaRencontre(o, JEU_DU_GROUPE)).toThrow(t('refus.siegeDistant', { sieges: 'Anna' }));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+describe('le lieu tenu qui paie le groupe, au tour joué par l’hôte (MyEdO/game#5215)', () => {
+  const PAIES: [string, Effect[]][] = [
+    ['de l’argent', [{ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 240 } }] }]],
+    ['un objet', [{ type: 'giveTrapping', objet: { id: 'dague' } }]],
+  ];
+  it.each(PAIES)('%s : le tour se clôt, la paie au groupe', (_quoi, effets) => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const map = carte();
+    map.places = map.places.map((p) => (p.id === A ? { ...p, tenant: { faction: { id: LIGUE } }, rapporte: flowFromEffects(effets) } : p));
+    const o = ouvrirLeLancement(ENTREES, JEU_DU_GROUPE, () => lancementDuProjet({ scenes, worldMap: map, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
+    try {
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'changerDeFaction', faction: { id: LIGUE } } as GameOp] } } });
+      o.partie.etat().ouvrirLeLieu();
+      const avoir = () => { const { party } = o.partie.etat(); return { bourse: toBrass(totalDesBourses(party)), dagues: party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === 'dague').length }; };
+      const avant = avoir();
+      const { numero } = o.partie.etat().tourDeCampagne!;
+      jouerLeTourDeCampagne(o, JEU_DU_GROUPE);
+      expect(o.partie.etat().tourDeCampagne!.numero, 'le tour est clos').toBe(numero + 1);
+      expect(o.partie.etat().pendingLoot, 'aucun butin en attente').toBeNull();
+      const apres = avoir();
+      expect(apres.bourse + apres.dagues - avant.bourse - avant.dagues, 'la paie, une fois').toBe(effets[0].type === 'ops' ? 240 : 1);
     } finally {
       o.partie.fermer();
     }

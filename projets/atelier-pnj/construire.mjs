@@ -19,5 +19,5 @@ if (import.meta.main) {
     titre: 'Atelier des PNJ',
     theme: 'atelier-classique',
   });
-  writeFileSync(join(SORTIE, 'paquets.json'), JSON.stringify(lireLesPaquets()));
+  writeFileSync(join(SORTIE, 'paquets.json'), JSON.stringify(await lireLesPaquets()));
 }

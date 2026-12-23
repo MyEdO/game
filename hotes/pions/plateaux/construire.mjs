@@ -14,5 +14,5 @@ const ici = dirname(fileURLToPath(import.meta.url));
 if (import.meta.main) {
   const sortie = join(ici, '../../../dist/plateaux');
   await construireUnePlanche({ racine: ici, sortie, entree: '../plateaux.ts', feuilles: ['../../kit/page.css', 'plateaux.css'] });
-  writeFileSync(join(sortie, 'paquets.json'), JSON.stringify(lireLesPaquets()));
+  writeFileSync(join(sortie, 'paquets.json'), JSON.stringify(await lireLesPaquets()));
 }

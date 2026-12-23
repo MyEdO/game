@@ -20,6 +20,8 @@ import { flowFromEffects } from './monde/flow';
 import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import { bandesDesJoueurs } from './sieges';
+import { quitterLaPartie } from './tableAuMemeEcran';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -78,8 +80,13 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       }
       cloturer(get, set, issue, [{ verbe: 'teardownDeVictoire', kills, batailleDeMasse: inMassBattleCombat }]);
     },
-    /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu. */
+    /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu ;
+     *  parmi d'autres bandes, la sienne quitte la partie (`quitterLaPartie`, MyEdO/game#5325). */
     aneantissement: () => {
+      if (bandesDesJoueurs(get()).length > 1) {
+        set({ partyWiped: false });
+        return quitterLaPartie(get, set);
+      }
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });
     },

@@ -4,21 +4,24 @@
  * récompense de sa période, un fait du monde (l'op `px`, `jouerLesOpsDuMonde`), puis son pilote joue par les seuls verbes
  * du joueur (`jouerPourLIA`) : il engage la première recrue manquante que le recrutement admet, puis fait suivre son plan à
  * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
- * (`engagerLEffectifDeDepart`).
+ * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offrirDesRecrues`).
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeProfil } from './designations';
 import type { TermeDeBareme } from '../engine/modeleDeProgression';
-import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { refusDeLaRecrue, type ProfilDeCompagnie, type RecrueDeCarriere, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
 import type { Combatant } from '../engine/types';
+import { catalogueDu } from '../engine/catalogueDu';
 import { hashSeed } from '../engine/dice';
-import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
+import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, positionDuGroupe, videeParLaMort } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { entreesDesOpsDuMonde } from './combatEffects';
@@ -42,6 +45,7 @@ import { planDe } from './monde/planDuNiveau';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
+import { creerLaCompagnie, refusComposition } from './partyFlow';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
 const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s);
@@ -59,11 +63,9 @@ const carriereDeLaRecrue = (r: RecrueDeCarriere<Livre>, cat: Catalogue): string 
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
   'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === carriereDeLaRecrue(r, cat);
 
-/** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles qu'aucun membre ne
- *  couvre, chaque membre vivant couvrant une recrue qui l'apparie (`appariement`) ; aucune si l'effectif est complet.
- *  MyEdO/game#5958 */
+/** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre, dans leur ordre, chaque vivant couvrant
+ *  une recrue qui l'apparie (`appariement`). MyEdO/game#5958 ; MyEdO/game#5215 */
 function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] {
-  if (vivants.length >= p.effectif) return [];
   const libres = [...vivants];
   return p.recrues.filter((r) => {
     const i = libres.findIndex(appariement(r, cat));
@@ -99,19 +101,19 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
   return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
 }
 
-/** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
+/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
- *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
+ *  celles que la faction admet et qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
  *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que
  *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
-function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number): HerosEngage | undefined {
+function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
   const cat = lire().catalogue;
-  const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {} };
+  const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {}, ...(faction === undefined ? {} : { faction }) };
   const carriere = carriereDeLaRecrue(r, cat);
   const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
@@ -123,23 +125,72 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la
  *  compagnie `compagnie`, sous la graine que l'état du tirage de la partie `graine`, lu sans tirer (`RNGAGraine.graine`,
- *  celui que la save garde), la compagnie, le marqueur `marque` et le rang de la recrue dérivent (`hashSeed`) ; rend si le
+ *  celui que la save garde), la compagnie, le marqueur `marque` et le rang de la recrue dérivent (`hashSeed`), par sa
+ *  faction, celle du groupe pour des candidats (`Compagnie.candidats`) ; rend si le
  *  recrutement l'admet. Un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
 function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string): boolean {
-  const engagement = engagementDeLaRecrue(lire, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`));
+  const s = lire();
+  const employeur = compagnieParId(s, compagnie)?.candidats ? s.compagnieDuGroupe : compagnie;
+  const engagement = engagementDeLaRecrue(lire, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), compagnieParId(s, employeur)?.faction);
   return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
 }
 
 /** Les membres vivants de la compagnie `compagnie` sur `s`. */
-const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeLaCompagnie(s, compagnie).filter((h) => !h.dead);
+const vivantsDe = (s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, compagnie: IdDeCompagnie): Combatant[] => effectifDeLaCompagnie(s, compagnie).filter((h) => !h.dead);
 
-/** Engage à la compagnie de départ `compagnie`, à sa pose, toutes les recrues manquantes de son profil `p`
- *  (`recruesManquantes`), dans l'ordre du profil, chacune par `engagerLaRecrue` sous le marqueur `pose`
- *  (`poserLesCompagniesDeDepart`). MyEdO/game#5906 */
-export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
+/** Engage à la compagnie `compagnie`, à sa pose, les recrues `recrues` de son profil `p`, toutes par défaut, dans leur
+ *  ordre, chacune par `engagerLaRecrue` sous le marqueur `pose` (`poserLesCompagniesDeDepart`, `offrirDesRecrues`).
+ *  MyEdO/game#5906 ; MyEdO/game#5215 */
+export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, recrues = p.recrues): void {
   const graine = battleRng().graine();
   const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
-  for (const r of recruesManquantes(p, vivantsDe(get(), compagnie), get().catalogue)) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
+  for (const r of recrues) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
+}
+
+/** Les recrues du profil `p` offertes au groupe de `s` : celles que sa compagnie n'a pas déjà parmi ses vivants
+ *  (`recruesManquantes`) et que sa faction engage (`refusDeLaRecrue`) ; ou le refus : elle n'en engage aucune, ou les a
+ *  toutes. MyEdO/game#5215 */
+function recruesPourLeGroupe(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, p: ProfilDeCompagnie<Livre>): { offertes: RecrueDuProfil<Livre>[] } | { refus: RaisonDuRefus } {
+  const cat = catalogueDu(s);
+  const admise = (r: RecrueDuProfil<Livre>) => refusDeLaRecrue(r, cat, compagnieParId(s, s.compagnieDuGroupe)?.faction) === null;
+  if (!p.recrues.some(admise)) return { refus: { motif: 'recruesNonAdmises' } };
+  const offertes = recruesManquantes(p, vivantsDe(s, s.compagnieDuGroupe), cat).filter(admise);
+  return offertes.length ? { offertes } : { refus: { motif: 'recruesDejaEngagees' } };
+}
+
+type EtatDeLOffre = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'profilsDeCompagnie'> & Partial<CatalogueDeLaPartie>;
+
+/** Les recrues du profil `profil` que `offrirDesRecrues` présente au groupe (`recruesPourLeGroupe`), ou le refus :
+ *  composition close, groupe hors de tout lieu, profil que le jeu ne déclare pas, candidats déjà présentés à ce lieu ce
+ *  tour-ci, engagés ou non (`Compagnie.candidats`), ou aucune recrue pour lui. PUR. MyEdO/game#5215 */
+function offreDeRecrues(s: EtatDeLOffre, profil: IdDeProfil): ReturnType<typeof recruesPourLeGroupe> {
+  const lieu = positionDuGroupe(s)?.lieu;
+  const refus = refusComposition(s)
+    ?? (lieu === undefined ? { motif: 'horsDesLieux' as const } : null)
+    ?? (Object.keys(s.profilsDeCompagnie).includes(profil) ? null : { motif: 'profilInconnu' as const })
+    ?? (s.compagnies.some((c) => c.candidats && c.position?.lieu === lieu) ? { motif: 'candidatsDejaLa' as const } : null);
+  return refus ? { refus } : recruesPourLeGroupe(s, s.profilsDeCompagnie[profil]);
+}
+
+/** Le refus d'offrir au groupe les recrues du profil `profil` (`offreDeRecrues`) ; `null` : elles se présentent. PUR.
+ *  MyEdO/game#5215 */
+export function refusDOffrirDesRecrues(s: EtatDeLOffre, profil: IdDeProfil): RaisonDuRefus | null {
+  const offre = offreDeRecrues(s, profil);
+  return 'refus' in offre ? offre.refus : null;
+}
+
+/** Présente au groupe, à son lieu, les recrues du profil `profil` qu'il n'a pas (`recruesPourLeGroupe`,
+ *  `engagerLEffectifDeDepart`) : des candidats
+ *  (`Compagnie.candidats`) réunis sous le nom `label`, sans faction, pilotage ni richesse de départ, que le groupe engage à
+ *  gages (`candidatsOfferts`) ; rien sous `refusDOffrirDesRecrues`. L'Effet `offrirDesRecrues`. MyEdO/game#5215 */
+export function offrirDesRecrues(get: Get, set: Set, profil: IdDeProfil, label: string): void {
+  const offre = offreDeRecrues(get(), profil);
+  if ('refus' in offre) return;
+  creerLaCompagnie(get, set, label, undefined, { sansRichesseDeDepart: true });
+  const { compagnies } = get();
+  const { id } = compagnies[compagnies.length - 1];
+  set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, candidats: true })) }));
+  engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil], offre.offertes);
 }
 
 /** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie
@@ -153,13 +204,16 @@ function leveUneRecrue(s: ReturnType<Get>, compagnie: IdDeCompagnie): boolean {
   return estUnLieuDeSaFaction(s, c, c.position.lieu);
 }
 
-/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : s'il lève une recrue
- *  (`leveUneRecrue`), il engage la première recrue manquante (`recruesManquantes`) que le recrutement admet
- *  (`engagerLaRecrue`, sous le marqueur du tour), puis fait suivre son plan à chaque membre vivant, à son siège. Il ne lit
+/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : sous l'effectif de
+ *  `p`, s'il lève une recrue (`leveUneRecrue`), il engage la première recrue manquante (`recruesManquantes`) que le
+ *  recrutement admet (`engagerLaRecrue`, sous le marqueur du tour), puis fait suivre son plan à chaque membre vivant, à son siège. Il ne lit
  *  que l'état (`lire`) et ne joue que les verbes du joueur (`jouer`). */
 function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
   const graine = battleRng().graine();
-  if (leveUneRecrue(lire(), compagnie)) recruesManquantes(p, vivantsDe(lire(), compagnie), lire().catalogue).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
+  const vivants = vivantsDe(lire(), compagnie);
+  if (vivants.length < p.effectif && leveUneRecrue(lire(), compagnie)) {
+    recruesManquantes(p, vivants, lire().catalogue).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
+  }
   for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
 }
 

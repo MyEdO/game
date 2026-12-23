@@ -2424,6 +2424,8 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
+      expect(o.partie.etat().pendingCascade, 'l’entretien de sa bande s’ouvre à l’écran (MyEdO/game#6356)').not.toBeNull();
+      draineCascade(() => o.partie.etat());
       expect(ou(o, anna)).toBe(B);
     } finally {
       o.partie.fermer();

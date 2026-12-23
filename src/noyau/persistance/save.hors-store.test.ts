@@ -356,13 +356,16 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 });
 
 describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () => {
-  it('en combat : `combat` ; le groupe anéanti : `aneanti` ; d’un autre siège que l’hôte : `invite` ; sinon rien', () => {
-    const enCombat = { battle: {} as BattleState, serieSubie: null, partyWiped: false };
-    expect(refusDeSauvegarde(enCombat, 0)).toBe('combat');
-    expect(refusDeSauvegarde(enCombat, 2)).toBe('combat');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, partyWiped: false }, 2)).toBe('invite');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, partyWiped: true }, 0), 'MyEdO/game#7404').toBe('aneanti');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, partyWiped: false }, 0)).toBeNull();
+  it('en combat : `combat` ; le groupe anéanti : `aneanti` ; chez un invité, quel que soit son siège : `invite` ; sinon rien', () => {
+    const net = initialNet();
+    const invite = { ...net, mode: 'invite' as const, mySeat: 2 };
+    const calme = { battle: null, serieSubie: null, partyWiped: false };
+    expect(refusDeSauvegarde({ ...calme, battle: {} as BattleState, net })).toBe('combat');
+    expect(refusDeSauvegarde({ ...calme, battle: {} as BattleState, net: invite })).toBe('combat');
+    expect(refusDeSauvegarde({ ...calme, net: invite })).toBe('invite');
+    expect(refusDeSauvegarde({ ...calme, partyWiped: true, net }), 'MyEdO/game#7404').toBe('aneanti');
+    expect(refusDeSauvegarde({ ...calme, net })).toBeNull();
+    expect(refusDeSauvegarde({ ...calme, net: { ...net, mode: 'hote', mySeat: 1 } }), 'la main au siège 1 d’une table au même écran (MyEdO/game#6355)').toBeNull();
   });
 });
 
@@ -376,12 +379,12 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
     const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, serieSubie: null, partyWiped: false };
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 0)).toBe(true);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 1), 'un invité').toBe(false);
-    expect(pointDeRepriseAGarder({ battle: {} as BattleState, serieSubie: null, partyWiped: false, campaignDoc: campagne }, 0), 'en combat').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, partyWiped: true, campaignDoc: campagne }, 0), 'le groupe anéanti').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }, 0), 'un scénario de test').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }, 0), 'aucun paquet').toBe(false);
+    const calme = { battle: null, serieSubie: null, partyWiped: false, net: initialNet() };
+    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne })).toBe(true);
+    expect(pointDeRepriseAGarder({ ...calme, net: { ...calme.net, mode: 'invite', mySeat: 1 }, campaignDoc: campagne }), 'un invité').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, battle: {} as BattleState, campaignDoc: campagne }), 'en combat').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, partyWiped: true, campaignDoc: campagne }), 'le groupe anéanti').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }), 'un scénario de test').toBe(false);
+    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }), 'aucun paquet').toBe(false);
   });
 });

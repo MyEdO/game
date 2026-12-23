@@ -31,7 +31,15 @@ import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { snapshotSave } from './persistance/save';
-import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante, type RencontreDuTour } from './tourDeCampagne';
+import {
+  ordresDuSiege,
+  partieDeLaRencontre,
+  rapportDeLaRencontre,
+  rencontreAuxDesDuMonde,
+  refusDeLaRencontreDistante,
+  siegeQuiDoitAgir,
+  type RencontreDuTour,
+} from './tourDeCampagne';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
@@ -117,6 +125,43 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       resoudreLeTour(o);
       const [rentree] = leFait(o, 'expedition-rentree');
       expect(rentree?.fait, 'au tour suivant, les Défricheurs se replient').toMatchObject({ compagnie: { id: c }, lieu: { id: COMPTOIR } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it.each([0, 1])('à une table au même écran, la visite que le héros du siège %i accompagne attend sa main, se fouille en son nom et lui revient (MyEdO/game#5325)', (siege) => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      defricheurs(o);
+      const origine = o.partie.etat().compagnieDuGroupe;
+      const releve = poserSous(o, 'Relève', ['v1'], COMPTOIR, GUILDE, undefined);
+      o.partie.etat().ouvrirLeLieu();
+      if (siege === 1) o.partie.etat().fenetreChoisir('ecranDuLieu', 'jouer', releve);
+      o.partie.etat().ouvrirLaTableAuMemeEcran(['Marc', 'Anna']);
+      o.partie.etat().affecterLaCompagnieAuSiege(siege === 1 ? origine : releve, 1);
+      for (const main of [1, 0]) {
+        o.partie.etat().passerLaMain(main);
+        for (const { compagnie, offre } of ordresDuSiege(o.partie.etat(), main)) if (offre.length) envoyerAuSiege(o, 'ordonner', compagnie, { verbe: 'tenir' });
+      }
+      resoudreLeTour(o);
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'la visite attend').toHaveLength(1);
+      o.partie.etat().passerLaMain(1 - siege);
+      expect([siegeQuiDoitAgir(o.partie.etat()), refusDeLaRencontreDistante(o.partie.etat())]).toEqual([siege, { motif: 'mainAPasser', siege: ['Marc', 'Anna'][siege] }]);
+      o.partie.etat().passerLaMain(siege);
+      const { derivee } = enScene(o, (d) => {
+        expect([d.partie.etat().net.mySeat, siegeDe(d.partie.etat(), 'r1')]).toEqual([siege, siege]);
+        expect(envoyerAuSiege(d, 'entrerAuSite').issue).toBe('appliquee');
+        expect(envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest).issue).toBe('appliquee');
+        draineCascade(() => d.partie.etat());
+        expect(envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.poursuite).issue).toBe('appliquee');
+        draineCascade(() => d.partie.etat(), 10, () => 1);
+        expect(envoyerAuSiege(d, 'quitterLeSite').issue).toBe('appliquee');
+      });
+      rendreLaRencontreJouee(o, derivee);
+      const s = o.partie.etat();
+      expect(objets(placeDuHeros(s, 'r1')!.heros), 'le butin au sac de son héros').toContain(OBJETS.or);
+      expect([s.tourDeCampagne!.rencontres, siegeDe(s, 'r1'), s.net.mySeat]).toEqual([[], siege, siege]);
     } finally {
       o.partie.fermer();
     }

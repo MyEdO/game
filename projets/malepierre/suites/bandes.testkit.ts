@@ -1,8 +1,9 @@
-/** Les deux bandes du projet malepierre levées par sa façade (`leverLaBande`, `leverLaBandeAdverse`) (MyEdO/game#5202,
- *  MyEdO/game#5203). */
-import type { AdversaireDuCombat, Jeu } from '../../../src/noyau';
+/** Les bandes du projet malepierre levées par sa façade (`leverLaBande`, `leverLaBandeAdverse`) (MyEdO/game#5202,
+ *  MyEdO/game#5203) : deux bandes hors carte, et la campagne dont l'IA mène toutes les bandes (MyEdO/game#5215). */
+import { entreeDe, flowFromEffects, type AdversaireDuCombat, type Jeu } from '../../../src/noyau';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { leverLaBande, leverLaBandeAdverse, ouvrir } from '../partie';
+import type { Bande } from '../livre';
+import { leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLaCampagne } from '../partie';
 
 /** Un fait du journal de la partie. */
 type FaitDuJournal = Extract<Jeu['journal'][number], { sorte: 'fait' }>['fait'];
@@ -22,4 +23,13 @@ export function deuxBandes(graine: number, [groupe, adverses]: readonly [number,
   } finally {
     desabonner();
   }
+}
+
+/** La campagne de la graine `graine` où l'IA mène les huit bandes, le groupe sans membre rallié à la faction `faction`, dont
+ *  il lit les fins, et la compagnie de cette faction, `bande`. MyEdO/game#5215 */
+export function campagneSansJoueur(graine: number, faction: Bande): { o: PartieDeLHote; bande: AdversaireDuCombat['compagnie'] } {
+  const o = ouvrirLaCampagne(graine, []);
+  const bande = o.partie.etat().compagnies.find((c) => c.faction === faction)!.id;
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', ops: [{ op: 'changerDeFaction', faction: { id: entreeDe('factions', faction, o.partie.etat().catalogue)!.id } }] }]) });
+  return { o, bande };
 }

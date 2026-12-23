@@ -102,6 +102,14 @@ describe('`membresVivants` et `lieuxTenus` lues sur la partie', () => {
     });
   });
 
+  it.each([['gardiens', false], ['conquerants', true], [undefined, true]] as const)('`rivales`, une compagnie d’une autre faction sous le profil %s : %s (MyEdO/game#5215)', (profil, attendu) => {
+    surUnePartie(REGLAGE, (o) => {
+      jouerLesOps(o, { op: 'changerDeFaction', faction: { id: GUILDE } } as never);
+      poserSous(o, 'Ligue', ['l1'], D, LIGUE, profil);
+      expect(vraie(o, { kind: 'membresVivants', rivales: true, min: 1 })).toBe(attendu);
+    });
+  });
+
   it('en tête à égalité de lieux : la bande de plus haute valeur, morts exclus ; à égalité de valeur, aucune', () => {
     surUnePartie(REGLAGE, (o) => {
       const enTete = () => [GUILDE, LIGUE].map((f) => vraie(o, { kind: 'lieuxTenus', faction: { id: f }, enTete: true }));

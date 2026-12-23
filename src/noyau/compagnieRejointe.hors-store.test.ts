@@ -9,9 +9,11 @@ import { auSiege } from '../hote/geste.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
 import { engage } from './creation/engagement.testkit';
 import { mondeEnVue } from './carteEnVue';
-import { compagnieParId, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
 import { lieuEnVue } from './lieuEnVue';
 import { RANGEES, carteAuSite } from './sites.testkit';
+import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { jouerLesOps } from './tourDeCampagne.testkit';
 
 poserLeBancDeLExpedition();
 
@@ -76,6 +78,45 @@ describe('la compagnie rejointe à l’écran du lieu', () => {
       } finally {
         o.partie.fermer();
       }
+    }
+  });
+});
+
+describe('la faction dont l’effectif est compté (MyEdO/game#5215)', () => {
+  poserLeBancDeLExpedition({}, {
+    changer: (documents) => ({ ...documents, 'factions.json': LIVRE_DES_FACTIONS['factions.json']!.map((f) => (f.id === GUILDE ? { ...f, effectifMax: 3 } : f)) }),
+  });
+  const COMPLET = { motif: 'effectifComplet', faction: { id: GUILDE }, max: 3 };
+  const effectif = (o: PartieAuGroupe, c: string) => effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id);
+
+  it('le groupe rejoint une compagnie en entier, ou pas du tout', () => {
+    const { o, c } = auComptoir(['r1', 'r2']);
+    try {
+      expect(auLieu(o)).toEqual([[c, 'rejoindre', null]]);
+      o.partie.etat().recruterLeHeros(engage('r3'));
+      expect(auLieu(o)).toEqual([[c, 'rejoindre', COMPLET]]);
+      choisir(o, 'rejoindre', c);
+      expect([o.partie.etat().party.map((h) => h.id), effectif(o, c)]).toEqual([['r1', 'r2', 'r3'], ['d1']]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('il la quitte en entier, ou pas du tout', () => {
+    const { o, c } = auComptoir(['r1', 'r2']);
+    try {
+      auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+      expect(jouerLesOps(o, { op: 'changerDeFaction', faction: { id: GUILDE } }).issue).toBe('appliquee');
+      auSiege(o, 'ouvrirLeLieu');
+      const sienne = o.partie.etat().compagnieDuGroupe;
+      choisir(o, 'rejoindre', c);
+      for (const id of ['r3', 'r4']) o.partie.etat().recruterLeHeros(engage(id));
+      for (const id of ['r3', 'r4']) o.partie.etat().mettreEnReserve(id);
+      expect(auLieu(o)).toEqual([[c, 'quitter', COMPLET]]);
+      choisir(o, 'quitter', c);
+      expect([effectif(o, sienne), effectif(o, c)]).toEqual([['r3', 'r4'], ['d1', 'r1', 'r2']]);
+    } finally {
+      o.partie.fermer();
     }
   });
 });

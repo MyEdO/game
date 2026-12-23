@@ -3,29 +3,34 @@
  *  sa page (`construire.mjs`). */
 import type { Jeu, Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
-import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
+import type { ContenuDUnJeu } from '../../src/hote/contenu';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde } from '../../src/hote/partie';
+import { jouerLesGestesAttendus } from '../../src/hote/rencontre';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
+  compagnieParId, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, isOutOfAction, refusDEngager, snapshotSave,
   type AdversaireDuCombat, type Coeur, type Combatant, type JeuDuNoyau, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
-  humanizeRefus,
+  humanizeRefus, campaignStart, paquetDuJeu, MINUTES_PER_DAY,
 } from '../../src/noyau';
+import { malepierre, ouverture, PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from './contenu';
+import { COMPOSITION, type Bande, type LIVRE } from './livre';
 
-/** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
- *  (MyEdO/game#5197, MyEdO/game#5250), aucun contenu de projet, la succession d'un patron mort, son meilleur Homme
+/** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, l'effectif de la plus grande bande
+ *  (`effectifMax`, MyEdO/game#5215), sa campagne sur la carte de Mordheim, ses profils, son réglage du tour et son livre
+ *  (MyEdO/game#5215), la succession d'un patron mort, son meilleur Homme
  *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
- *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7). Sa
- *  composition : le cœur de règles de la 5e, que le joueur change à la nouvelle partie (MyEdO/game#7000), et les espèces du livre fan
- *  Peuples du bestiaire, celles de ses bandes (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003). CRB 005 l.13 ;
- *  CRB 102 l.19 ; LDB 76 l.45 */
-export const JEU: JeuOuvert & JeuQuiSauvegarde = {
+ *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7), sous sa
+ *  composition (`COMPOSITION`). */
+export const JEU: ContenuDUnJeu<typeof LIVRE> = {
   id: 'malepierre',
-  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
-  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { coeur: '5e', regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true } },
+  tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
+  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
+  composition: COMPOSITION,
+  campagnes: [malepierre], scenarios: [], dossiers: [],
 };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
@@ -36,6 +41,27 @@ const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({
 /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), à la cadence et
  *  aux dés fixés des préférences (`entreesDuJeu`). */
 export const ouvrir = (graine: number, coeur?: Coeur): PartieDeLHote => tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
+
+/** Les jours du début du calendrier de campagne (`campaignStart`) au 6 Pflugzeit 2512. EDO 12 l.60-203 */
+const JOURS_AVANT_L_OUVERTURE = 7;
+
+/** La campagne neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu) : la carte de
+ *  Mordheim et ses compagnies de départ, au 6 Pflugzeit 2512. Chaque bande de `humaines` y est à un joueur, celle du groupe
+ *  pour la première, l'IA mène les autres (`ouvrirAuGroupe`) ; le groupe entre dans la scène de son lieu de départ, puis
+ *  joue l'ouverture (`ouverture`). MyEdO/game#5215 */
+export function ouvrirLaCampagne(graine: number, humaines: readonly Bande[], coeur?: Coeur): PartieDeLHote {
+  const { id, scenes, worldMap, narratif } = paquetDuJeu(malepierre);
+  const o = ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance, 0, {
+    campaignDoc: { scenes, startSceneId: scenes[0].id, narratif, projet: { id } }, worldMap, screen: 'campaign',
+    gameTime: campaignStart() + JOURS_AVANT_L_OUVERTURE * MINUTES_PER_DAY,
+  }, humaines);
+  jouerLesGestesAttendus(o, [], {}, () => null);
+  const s = o.partie.etat();
+  const depart = compagnieParId(s, s.compagnieDuGroupe)!.position!.lieu;
+  o.partie.entrer({ scene: sceneDuPaquet(s.worldMap!.places.find((p) => p.id === depart)!.scene.id) });
+  o.partie.jouerLeFlowDeScene({ flow: ouverture() });
+  return tenue(o);
+}
 
 /** La sauvegarde de la partie `o`, datée de `date`. */
 export const sauver = (o: PartieDeLHote, date: string): SaveGame => snapshotSave(o.partie.etat(), date);

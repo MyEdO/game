@@ -390,7 +390,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     expect(stacks(porteur(), 'a-terre')).toBe(1);
     expect(stacks(porteur(), 'sonne')).toBe(0);
 
-    if (horsCombat) expect(refusDeSauvegarde(banc.getState(), 0)).toBeNull();
+    if (horsCombat) expect(refusDeSauvegarde(banc.getState())).toBeNull();
     relireLaSauvegarde();
     const reprise = attendreLeTestDe('pied-ecrase');
     expect(reprise).toMatchObject({ id: plaie.id, label: plaie.label, stake: plaie.stake });

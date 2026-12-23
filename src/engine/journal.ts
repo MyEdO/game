@@ -245,7 +245,8 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  ses membres vivants au moment du fait (`membres`) et où elle se tenait (`OuDuFait`, absent hors de la carte).
  *  MyEdO/game#7022. Le bras de fer au lieu `lieu` entre deux camps (`camps`, l'initiateur au premier), le DR du Test de
  *  chacun (`dr`, dans leur ordre) et le camp qui l'emporte (`vainqueurs`, `null` : aucun ne cède). MyEdO/game#7191.
- *  Le lieu `lieu` tenu qui rapporte à la compagnie `compagnie`. MyEdO/game#7431 */
+ *  Le lieu `lieu` tenu qui rapporte à la compagnie `compagnie`. MyEdO/game#7431. La compagnie d'un joueur dont la bande
+ *  quitte la partie. MyEdO/game#5325 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -268,6 +269,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'bras-de-fer'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]]; dr: readonly [number, number]; vainqueurs: readonly Designe[] | null }
   | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
+  | { genre: 'bande-partie'; compagnie: Designe }
   | { genre: 'reponse-rentree'; compagnie: Designe; lieu: Designe }
   | { genre: 'rapport'; lieu: Designe; compagnie: Designe }
 );
@@ -307,6 +309,7 @@ type RefusPourLAuteur =
   | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
   | { motif: 'leveeFactionInconnue'; faction: string }
   | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
+  | { motif: 'leveeRecrueRefusee'; faction: string; raison: RaisonDuRefus }
   | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }
   | { motif: 'leveePlafondNonEntier'; faction: string; plafond: number }
   | { motif: 'reponseActiviteInconnue'; activite: string }
@@ -317,9 +320,12 @@ type RefusPourLAuteur =
   | { motif: 'sceneDeLieuAbsente'; lieu: NomDeDonnee; scene: string }
   | { motif: 'sceneSansRencontre'; lieu: NomDeDonnee; scene: string; rencontre: string }
   | { motif: 'departProfilInconnu'; lieu: NomDeDonnee; compagnie: NomDeDonnee; profil: string }
+  | { motif: 'departRecrueRefusee'; lieu: NomDeDonnee; compagnie: NomDeDonnee; raison: RaisonDuRefus }
+  | { motif: 'factionSansDepart' | 'factionSansEspece'; faction: { id: string } }
   | { motif: 'ambitionInconnue' | 'ambitionPersonnelle'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string }
   | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string }
   | { motif: 'especeSansCarriere'; espece: { id: string }; carriere: { id: string } }
+  | { motif: 'aucuneEspeceAdmise'; faction: { id: string }; carriere: { id: string } }
   | { motif: 'profilEffectif'; recrues: number; effectif: number }
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
@@ -343,7 +349,7 @@ export type RaisonDuRefus =
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
   | { motif: 'aucuneCible' | 'sansHerosVivant' | 'aucunDialogue' | 'aucuneSceneDOrigine' | 'atterrissageImpossible'
       | 'etablissementNonDesigne' | 'interludeDejaOuvert' | 'nuitARegler' | 'sansCarte' | 'niLieuNiRoute' | 'horsDesLieux'
-      | 'enRoute' }
+      | 'enRoute' | 'candidatsDejaLa' | 'recruesNonAdmises' | 'recruesDejaEngagees' }
   | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
       | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
@@ -359,6 +365,9 @@ export type RaisonDuRefus =
       | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
       | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees'; qui: NomDeDonnee }
+  | { motif: 'factionDejaPrise'; faction: { id: string } }
+  | { motif: 'especeRefusee'; faction: { id: string }; espece: { id: string } }
+  | { motif: 'effectifComplet'; faction: { id: string }; max: number }
   | RefusPourLAuteur
   | FauteDeDonnee
   | { motif: 'pointsManquants'; car: CharKey }
@@ -399,12 +408,13 @@ export type RaisonDuRefus =
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
   | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
-      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
+      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion'
+      | 'tableDejaOuverte' | 'nomsDeLaTable' | 'sansTableAuMemeEcran' | 'siegeSansCompagnie' }
   | { motif: 'partyFull'; max: number }
   | { motif: 'partyDuplicate' | 'prosthesisNotTrainable'; qui: NomDeDonnee }
   | { motif: 'prosthesisTrained'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'tenueParLIA'; compagnie: NomDeDonnee }
-  | { motif: 'decideParUnAutreSiege' | 'creationDejaOuverte'; siege: NomDeDonnee }
+  | { motif: 'decideParUnAutreSiege' | 'creationDejaOuverte' | 'mainAPasser' | 'bandeAuTerme'; siege: NomDeDonnee }
   | { motif: 'varianteDUnAutreSigne'; signe: NomDeDonnee }
   | { motif: 'budgetInvalide'; px: number; argent: Money }
   | { motif: 'editionHorsCoeur'; edition: Coeur; coeur: Coeur }

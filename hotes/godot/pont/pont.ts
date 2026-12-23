@@ -1249,7 +1249,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *  (`pointDeRepriseAGarder`). */
   const garderLePointDeReprise = (o: Tenue): void => {
     const etat = o.partie.etat();
-    if (pointDeRepriseAGarder(etat, etat.net.mySeat)) sauver(o, AUTO_SLOT);
+    if (pointDeRepriseAGarder(etat)) sauver(o, AUTO_SLOT);
   };
 
   /** Les avis de `o`, vidés, en lignes `avis/<n>` à la suite des précédentes. */
@@ -1498,7 +1498,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('sauvegarder', json, ['sauvegarder']);
       valider(SAVE_SLOTS.includes(e.sauvegarder as SaveSlot), `sauvegarder : sauvegarder, un emplacement manuel (${SAVE_SLOTS.join(', ')})`);
       const etat = o.partie.etat();
-      const refus = refusDeSauvegarde(etat, etat.net.mySeat);
+      const refus = refusDeSauvegarde(etat);
       if (refus) throw new ErreurDeGeste('regle', t(MESSAGE_DU_REFUS[refus]));
       if (!sauver(o, e.sauvegarder as SaveSlot)) throw new ErreurDeGeste('regle', t('store.saveKo'));
       return { zones: zonesDesSauvegardes(stockage, contenu, etat) };

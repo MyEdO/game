@@ -60,6 +60,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
 import type { CampaignVessel, RegistreDuBord } from './etat';
+import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import type {
   IdDActivite,
   IdDEntrainement,
@@ -114,13 +115,17 @@ export interface ScheduledRespawn {
 /** Entrée de la file d'effets PROGRAMMÉS (runtime, Lot 0), déclenchée quand l'horloge atteint `executeAt`
  *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Deux charges possibles : un
  *  `flow` (minuterie `delayedEffect` : exécuté via runFlow → branches/Test possibles) OU un `respawn`
- *  (reconstitution d'une créature à la mort — résolu par `applySummon`). */
+ *  (reconstitution d'une créature à la mort — résolu par `applySummon`). `participant` : le joueur d'une table au même écran
+ *  à qui elle est, posé par `avecLaMinuterie` ; absent, elle est à toute la partie. MyEdO/game#5325 */
 export interface ScheduledEffect {
+  participant?: IdParticipantDeCampagne;
   executeAt: number;
   flow?: Flow;
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
 }
+/** Les drapeaux du groupe et la file des minuteries avant une échéance commune à une table au même écran. MyEdO/game#5325 */
+export interface AvantLEcheance { flags: Record<string, boolean>; scheduledEffects: ScheduledEffect[] }
 /** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
 export interface PendingVictory {
@@ -1550,6 +1555,9 @@ export type Cloture =
   | { verbe: 'testRateDeLActeur'; actorId: string; sl: number }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
+  /** Ce qu'une échéance commune a posé, donné aux autres bandes de la table après son Test (`donnerAuxAutresBandes`).
+   *  MyEdO/game#5325 */
+  | { verbe: 'donnerAuxAutresBandes'; avant: AvantLEcheance }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */

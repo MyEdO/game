@@ -6,7 +6,7 @@ import { nommerChamps } from '../grammaire/meta';
  * (`src/data/schemas/props.types.ts`) ; l'ENTRÉE elle-même est rendue par `document()`.
  */
 import { z } from 'zod';
-import { cell2Schema, deckCoverSchema, dir8Schema } from '../grammaire/valeurs';
+import { cell2Schema, deckCoverSchema, dir8Schema, exposureLevelSchema } from '../grammaire/valeurs';
 import { idDe } from '../grammaire/ref';
 import { document } from '../grammaire/document';
 import { REPERES, refusDeSvg, type Repere } from '../grammaire/svg';
@@ -111,6 +111,7 @@ const doc = document(
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' } }).optional(),
+    corruptionExposure: exposureLevelSchema.optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
     svg: z.string().optional(),
@@ -122,6 +123,7 @@ const doc = document(
     opaque: { label: 'Bloque la vue', hint: 'Coupe la ligne de vue (LdV)' },
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
+    corruptionExposure: { label: 'Influence corruptrice', hint: 'Degré d’Exposition à la Corruption de qui commence son tour sur ce décor ou à son contact' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
     svg: {
@@ -142,13 +144,13 @@ const doc = document(
   {
     // `volume` : cap cardinal seul (`defs-scenes/scene.ts`, `porteLeMarqueur`).
     espace: { marqueurs: ['volume'] },
-    /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 */
+    /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 ; LDB 19 l.40 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown; svg?: string };
+        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; corruptionExposure?: unknown; source?: unknown; maison?: unknown; svg?: string };
         const refus = e.svg === undefined || REPERES_D_UN_DECOR.some((r) => refusDeSvg(e.svg!, r) === null) ? null : `${refusDeSvg(e.svg, 'decor')}, ou « ${Object.values(REPERES['decor-grand']).join(' ')} » pour un grand décor`;
         if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `${e.id} : le dessin ${refus}` });
-        const regles = (['light', 'cover', 'opaque'] as const).filter((k) => e[k] !== undefined);
+        const regles = (['light', 'cover', 'opaque', 'corruptionExposure'] as const).filter((k) => e[k] !== undefined);
         if (regles.length && e.source === undefined && (typeof e.maison !== 'string' || !e.maison))
           ctx.addIssue({
             code: 'custom',

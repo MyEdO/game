@@ -204,14 +204,14 @@ describe('mode PROJET — une carte authorée dans l\'éditeur se contrôle sans
     });
   }
 
-  function withTempDir<T>(fn: (dir: string) => T): T {
+  async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
     const dir = mkdtempSync(join(tmpdir(), 'map-projet-test-'));
-    try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+    try { await fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 
-  it('un CHEMIN de projet exporté rend une carte contrôlable, sans grille ASCII source (positions en coordonnées de case)', () => {
-    withTempDir((dir) => {
-      const entries = findMaps(writeProject(dir));
+  it('un CHEMIN de projet exporté rend une carte contrôlable, sans grille ASCII source (positions en coordonnées de case)', async () => {
+    await withTempDir(async (dir) => {
+      const entries = await findMaps(writeProject(dir));
       expect(entries).toHaveLength(1);
       expect(entries[0].source).toBeUndefined(); // aucune ASCII derrière un projet : le rapport le dit
       const scene = entries[0].build();
@@ -221,23 +221,23 @@ describe('mode PROJET — une carte authorée dans l\'éditeur se contrôle sans
     });
   });
 
-  it('CONTRE-PREUVE : une CLÉ du registre reste une carte codée, avec ses grilles ASCII source', () => {
-    expect(findMaps('opera')).toHaveLength(1);
-    expect(findMaps('opera')[0].source?.walledGrids.z0).toBeTruthy();
+  it('CONTRE-PREUVE : une CLÉ du registre reste une carte codée, avec ses grilles ASCII source', async () => {
+    expect(await findMaps('opera')).toHaveLength(1);
+    expect((await findMaps('opera'))[0].source?.walledGrids.z0).toBeTruthy();
   });
 
-  it('un appentis CONTIGU au corps bâti, posé sur la COUR (`route`), reste porté tant que son débord touche le bâti', () => {
-    withTempDir((dir) => {
+  it('un appentis CONTIGU au corps bâti, posé sur la COUR (`route`), reste porté tant que son débord touche le bâti', async () => {
+    await withTempDir(async (dir) => {
       // Corps bâti x0-x1, appentis x2 : une case de débord au contact du corps — un encorbellement.
-      const scene = findMaps(writeProject(dir, { w: 3 }))[0].build();
+      const scene = (await findMaps(writeProject(dir, { w: 3 })))[0].build();
       const [[aboveZ, belowZ]] = floorPairs(scene);
       expect(auditUnsupportedFloor(scene, aboveZ, belowZ, groundTerrains())).toEqual([]);
     });
   });
 
-  it('le MÊME appentis contigu, poussé plus loin au-dessus de la cour, devient un porte-à-faux signalé de bout en bout', () => {
-    withTempDir((dir) => {
-      const scene = findMaps(writeProject(dir, { w: 8 }))[0].build();
+  it('le MÊME appentis contigu, poussé plus loin au-dessus de la cour, devient un porte-à-faux signalé de bout en bout', async () => {
+    await withTempDir(async (dir) => {
+      const scene = (await findMaps(writeProject(dir, { w: 8 })))[0].build();
       const [[aboveZ, belowZ]] = floorPairs(scene);
       const unsupported = auditUnsupportedFloor(scene, aboveZ, belowZ, groundTerrains());
       // Appuis en x0-x1, et rien ne reprend la dalle à l'est : x3..x7 pendent derrière x2, qui tombe avec eux.
@@ -245,9 +245,9 @@ describe('mode PROJET — une carte authorée dans l\'éditeur se contrôle sans
     });
   });
 
-  it('un étage DÉTACHÉ posé sur la COUR (`route`) n’a aucun appui du tout — le sol nu est le complément des terrains bâtis, jamais une liste par carte', () => {
-    withTempDir((dir) => {
-      const scene = findMaps(writeProject(dir, { detache: true }))[0].build();
+  it('un étage DÉTACHÉ posé sur la COUR (`route`) n’a aucun appui du tout — le sol nu est le complément des terrains bâtis, jamais une liste par carte', async () => {
+    await withTempDir(async (dir) => {
+      const scene = (await findMaps(writeProject(dir, { detache: true })))[0].build();
       const [[aboveZ, belowZ]] = floorPairs(scene);
       const unsupported = auditUnsupportedFloor(scene, aboveZ, belowZ, groundTerrains());
       expect(unsupported.map((d) => `${d.x},${d.y}`)).toEqual(['2,0', '3,0', '2,1', '3,1', '2,2', '3,2']);
@@ -301,13 +301,13 @@ describe('RAPPORT — ce qui n\'a pas été mesuré ne se totalise pas', () => {
     return res.stdout;
   }
 
-  function withTempDir<T>(fn: (dir: string) => T): T {
+  async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
     const dir = mkdtempSync(join(tmpdir(), 'map-report-test-'));
-    try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+    try { await fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 
-  it('scène à un seul étage : SEULES les familles de paire d\'étages sont NON APPLICABLES, et AUCUN total (un zéro y certifierait un audit qui n\'a pas eu lieu)', () => {
-    withTempDir((dir) => {
+  it('scène à un seul étage : SEULES les familles de paire d\'étages sont NON APPLICABLES, et AUCUN total (un zéro y certifierait un audit qui n\'a pas eu lieu)', async () => {
+    await withTempDir(async (dir) => {
       const out = runCli(writeSingleFloorProject(dir));
       expect(out).toContain('NON APPLICABLES');
       expect(out).not.toContain('TOTAL défauts');
@@ -320,8 +320,8 @@ describe('RAPPORT — ce qui n\'a pas été mesuré ne se totalise pas', () => {
     });
   });
 
-  it('scène à un seul étage : une famille de GRILLE DE MURS y est réellement MESURÉE, pas seulement titrée', () => {
-    withTempDir((dir) => {
+  it('scène à un seul étage : une famille de GRILLE DE MURS y est réellement MESURÉE, pas seulement titrée', async () => {
+    await withTempDir(async (dir) => {
       const out = runCli(writeSingleFloorProject(dir));
       const i = PLAN_DEFECT_FAMILIES.findIndex((f) => f.id === 'mur-arrete-au-bord');
       expect(out).toContain(`${i + 1}. ${PLAN_DEFECT_FAMILIES[i].title} — 2`);
@@ -329,8 +329,8 @@ describe('RAPPORT — ce qui n\'a pas été mesuré ne se totalise pas', () => {
     });
   });
 
-  it('CONTRE-PREUVE : à deux étages, le rapport imprime CHAQUE rubrique du registre — les familles de paire comprises — et son TOTAL', () => {
-    withTempDir((dir) => {
+  it('CONTRE-PREUVE : à deux étages, le rapport imprime CHAQUE rubrique du registre — les familles de paire comprises — et son TOTAL', async () => {
+    await withTempDir(async (dir) => {
       const out = runCli(writeTwoFloorProject(dir));
       for (const titre of [...RUBRIQUES_PAIRE, ...RUBRIQUES_PLAIN_PIED]) {
         expect(out, `« ${titre} » doit être imprimé dès qu'un second étage donne son sujet à la famille`).toContain(titre);
@@ -376,8 +376,8 @@ describe('site d’un défaut de CALQUE — le calque est DÉRIVÉ, la correctio
     ]);
   };
 
-  it('cite la CASE et la GRAINE de la pièce que le calque y a posée', () => {
-    withTempDir((dir) => {
+  it('cite la CASE et la GRAINE de la pièce que le calque y a posée', async () => {
+    await withTempDir(async (dir) => {
       const sites = codedSites(fixtureSource(dir));
       const scene = fixtureScene();
       const d = calqueDefaut(scene, 2, 0);
@@ -386,8 +386,8 @@ describe('site d’un défaut de CALQUE — le calque est DÉRIVÉ, la correctio
     });
   });
 
-  it('CONTRE-ÉPREUVE : une case qu’aucune graine n’atteint le DIT, au lieu de citer une pièce au hasard', () => {
-    withTempDir((dir) => {
+  it('CONTRE-ÉPREUVE : une case qu’aucune graine n’atteint le DIT, au lieu de citer une pièce au hasard', async () => {
+    await withTempDir(async (dir) => {
       const sites = codedSites(fixtureSource(dir));
       const d = calqueDefaut(fixtureScene(), 2, 2);
       expect(sites.of(d!)?.where).toBe('calque z0 (2,2)  hors pièce : aucune graine n’atteint cette case');

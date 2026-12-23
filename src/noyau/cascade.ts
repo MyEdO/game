@@ -2648,6 +2648,24 @@ export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: Action
   return refus;
 }
 
+/**
+ * L'ÉTAPE RÉSOLUE QU'AUCUN SIÈGE NE TIENT, à la fin de chaque appel de la partie (`Partie`) : le curseur l'a tirée ou
+ * tranchée d'office (`poserLeCurseur`) à l'ouverture de sa séquence, et sa validation, celle de la fenêtre, la franchit
+ * hors combat jusqu'à l'étape qu'un siège tient (`surfaceDesEtapes`). Une révélation garde la loi de `pushReveal`.
+ * #7452 ; MyEdO/game#5215
+ */
+export function franchirLesEtapesSansSiege(get: Get): void {
+  jouerTantQueCaBouge(() => {
+    const avant = get();
+    const pc = !avant.battle && modaleActive(avant)?.key === 'cascade' ? avant.pendingCascade : null;
+    const st = pc?.participants[pc.cursor];
+    if (!st || st.reveal || (st.chosen ?? st.table?.result ?? st.de?.result ?? st.result) == null) return false;
+    if (!stepReady(st, avant) || surfaceDesEtapes(get, [st]) !== 'I') return false;
+    avant.jetValider('cascade');
+    return get().pendingCascade !== pc;
+  });
+}
+
 /** Rejoue `manche` tant qu'elle le demande, au plus `SEQUENCE_HARD_MAX_ROUNDS` fois : la boucle du jeu d'office. */
 function jouerTantQueCaBouge(manche: () => boolean): void {
   for (let i = 0; i < SEQUENCE_HARD_MAX_ROUNDS && manche(); i++);

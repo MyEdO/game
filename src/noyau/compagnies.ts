@@ -135,6 +135,9 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
+/** La compagnie `c`, les drapeaux `flags` déjà posés de la partie joints aux siens, qui l'emportent. MyEdO/game#5325 */
+export const avecLesDrapeauxDeLaPartie = (c: Compagnie, flags: Jeu['flags']): Compagnie => ({ ...c, flags: { ...flags, ...c.flags } });
+
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
@@ -315,10 +318,11 @@ export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNo
 export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
   c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
 
-/** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon la compagnie de
- *  tenue (`compagnieDeTenue`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 */
+/** La compagnie qu'aucun siège ne mène, tenue par l'IA (`Compagnie.pilotage`) ou de candidats (`Compagnie.candidats`), qui
+ *  tient `id` : la compagnie `id` elle-même, sinon la compagnie de tenue (`compagnieDeTenue`) du héros `id` ou du
+ *  propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 ; MyEdO/game#5215 */
 export function compagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'possessions'>, id: string): Compagnie | undefined {
-  const tenante = (c: Compagnie | undefined) => (c?.pilotage ? c : undefined);
+  const tenante = (c: Compagnie | undefined) => (c?.pilotage || c?.candidats ? c : undefined);
   const place = placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
   return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeTenue(s, place))));
 }
@@ -333,17 +337,22 @@ export function premiereCompagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'posse
 }
 
 /** Les sujets dont la tenue (`premiereCompagnieTenante`) juge le transfert du héros `heroId` à la compagnie `compagnie`
- *  (`changerDeCompagnie`) : le héros, sauf s'il rentre à la compagnie d'où il est détaché (`Combatant.gages`), la
+ *  (`changerDeCompagnie`) : le héros, sauf s'il rentre à la compagnie d'où il est détaché (`Combatant.gages`) ou si le
+ *  groupe engage à gages ce candidat (`Compagnie.candidats`), la
  *  compagnie, sauf pour l'engagement à gages d'un membre de la réserve de la compagnie du groupe, la place que toute
- *  compagnie au même lieu lui offre (`placesOffertes`), et la compagnie qui emploie un détaché, sauf s'il rentre à celle
- *  d'où il est détaché. Source unique de l'intention, du geste sur place et de l'offre. MyEdO/game#7018 ; MyEdO/game#7015 */
+ *  compagnie au même lieu, hors candidats, lui offre (`placesOffertes`), et la compagnie qui emploie un détaché, sauf s'il rentre à celle
+ *  d'où il est détaché. Source unique de l'intention, du geste sur place et de l'offre. MyEdO/game#7018 ; MyEdO/game#7015 ;
+ *  MyEdO/game#5215 */
 export function sujetsDuTransfert(
   s: EtatDesCompagnies, heroId: string | undefined, compagnie: IdDeCompagnie | undefined, options: { aGages?: true },
 ): (string | undefined)[] {
   const place = heroId === undefined ? undefined : placeDuHeros(s, heroId);
-  const offerte = options.aGages && place?.ou === 'reserve' && place.compagnie === s.compagnieDuGroupe;
+  const deCandidats = (id: IdDeCompagnie | undefined) => id !== undefined && !!compagnieParId(s, id)?.candidats;
+  const aGages = options.aGages && place?.ou === 'reserve' ? place : undefined;
+  const offerte = aGages?.compagnie === s.compagnieDuGroupe && !deCandidats(compagnie);
+  const engage = compagnie === s.compagnieDuGroupe && deCandidats(aGages?.compagnie);
   return [
-    compagnie !== undefined && place?.heros.gages?.detacheDe === compagnie ? undefined : heroId,
+    engage || (compagnie !== undefined && place?.heros.gages?.detacheDe === compagnie) ? undefined : heroId,
     offerte ? undefined : compagnie,
     place?.ou === 'reserve' && place.heros.gages?.detacheDe !== undefined && compagnie !== place.heros.gages.detacheDe ? place.compagnie : undefined,
   ];

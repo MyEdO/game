@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { longueurHorsDeLaMer, merDuDecor, type MerDuDecor } from '../../../src/noyau/decorDeCarte';
@@ -49,7 +50,7 @@ const horsDe = (trace: readonly Point[], mer: Pick<MerDuDecor, 'contours' | 'dan
   trace.slice(1).reduce((somme, b, i) => somme + longueurHorsDeLaMer(trace[i], b, mer, bouts), 0);
 
 const CARTES = listerProjetsLivres().flatMap((rel) => {
-  const carte = parseProject(lireProjetLivre(rel)).worldMap;
+  const carte = parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)).worldMap;
   return carte ? [[rel, carte] as const] : [];
 });
 /** Les routes tracées de chaque carte livrée (`routesTracees`), chacune avec son paquet ; à l'intérieur d'un test, où le banc s'ouvre. */

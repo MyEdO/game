@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu, type NetState } from './etat';
 import {
   attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, emplacementsDuGroupe, fermerLeSiege, poserLeSiegeMJ, rangDAjout,
-  refusDAttribuerLaCompagnie, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDeLaCompagnie, siegeDuHeros,
-  offreDuRoleDeMJ, siegesDeLaTable, siegesOfferts,
+  rattacherLeParticipant, refusDAttribuerLaCompagnie, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDeLaCompagnie, siegeDuHeros,
+  offreDuRoleDeMJ, siegesDeLaTable, siegesOfferts, worldSeat,
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
@@ -18,7 +18,7 @@ import { t } from '../i18n';
 import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { composerLeJeu } from '../hote/catalogue';
-import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { compagnieParId, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { inscrireLeNouveauParticipant, participantDuSiege } from './participantsDeCampagne';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
@@ -33,7 +33,7 @@ const solo = (): NetState => initialNet();
 const groupe = [{ id: 'soldat-de-test' }];
 /** Le groupe `party` de quatre emplacements, assis sur `net`. */
 const assis = <N extends Pick<NetState, 'rangs' | 'slots' | 'ownership'>, P extends { id: string } = { id: string }>(net: N, party: P[] = []) =>
-  ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [], compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, possessions: [] });
+  ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [], participantLocal: null, flags: {}, compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, possessions: [] });
 
 const SIEGE_INCONNU = { motif: 'siegeHorsDeLaTable' } as const;
 
@@ -69,13 +69,14 @@ describe('attribuerLaCompagnie (MyEdO/game#5221)', () => {
 
   it('l’hôte attribue une compagnie à un siège, la réattribue, puis la rend au siège du monde (`null`)', () => {
     const s = partie(hoteADeuxInvites());
-    const anna = attribuerLaCompagnie(s.net, s, 'bande', 1);
-    const bruno = attribuerLaCompagnie(anna, s, 'bande', 2);
-    const rendue = attribuerLaCompagnie(bruno, s, 'bande', null);
-    expect([anna, bruno, rendue].map((net) => [net.siegesDesCompagnies, siegeDeLaCompagnie({ net }, 'bande')])).toEqual([[{ bande: 1 }, 1], [{ bande: 2 }, 2], [{}, 0]]);
+    const anna = { ...s, ...attribuerLaCompagnie(s, 'bande', 1) };
+    const bruno = { ...anna, ...attribuerLaCompagnie(anna, 'bande', 2) };
+    const rendue = { ...bruno, ...attribuerLaCompagnie(bruno, 'bande', null) };
+    expect([anna, bruno, rendue].map((x) => [compagnieParId(x, 'bande')!.participant, siegeDeLaCompagnie(x, 'bande')])).toEqual([[1, 1], [2, 2], [undefined, 0]]);
+    expect(rendue.participantsDeCampagne, 'chaque siège tenant est inscrit une fois à la campagne').toEqual([{ id: 1, nom: 'Anna' }, { id: 2, nom: 'Bruno' }]);
   });
 
-  it('refusée pour une compagnie inconnue, celle du groupe, une compagnie de l’IA, le siège du monde ou un siège hors de la table : le réseau est rendu inchangé', () => {
+  it('refusée pour une compagnie inconnue, celle du groupe, une compagnie de l’IA, le siège du monde ou un siège hors de la table ou en reconnexion : rien ne change', () => {
     const s = partie(hoteADeuxInvites());
     const mj = partie(poserLeSiegeMJ(hoteADeuxInvites(), 2));
     const cas: [EtatDeJeu, string, number | null, RaisonDuRefus][] = [
@@ -85,21 +86,25 @@ describe('attribuerLaCompagnie (MyEdO/game#5221)', () => {
       [s, 'bande', 0, { motif: 'siegeDuMonde' }],
       [mj, 'bande', 2, { motif: 'siegeDuMonde' }],
       [s, 'bande', 5, SIEGE_INCONNU],
+      [partie({ ...hoteADeuxInvites(), presence: { 1: 'absent' } }), 'bande', 1, { motif: 'siegeEnReconnexion' }],
     ];
     for (const [etat, id, siege, refus] of cas) {
       expect(refusDAttribuerLaCompagnie(etat, id, siege), `${id} → ${siege}`).toEqual(refus);
-      expect(attribuerLaCompagnie(etat.net, etat, id, siege), `${id} → ${siege}`).toBe(etat.net);
+      expect(attribuerLaCompagnie(etat, id, siege), `${id} → ${siege}`).toEqual({});
     }
     expect(refusDAttribuerLaCompagnie(mj, 'bande', 0), 'le siège 0 n’est pas le monde quand le MJ siège').toBeNull();
   });
 
-  it('un invité ou une partie solo : le réseau est rendu inchangé', () => {
-    for (const net of [inviteAnna(), solo()]) expect(attribuerLaCompagnie(net, partie(net), 'bande', 1)).toBe(net);
+  it('un invité ou une partie solo : rien ne change', () => {
+    for (const net of [inviteAnna(), solo()]) expect(attribuerLaCompagnie(partie(net), 'bande', 1)).toEqual({});
   });
 
-  it('la fermeture d’un siège rend ses compagnies au siège du monde', () => {
-    const net = { ...hoteADeuxInvites(), siegesDesCompagnies: { bande: 1, autre: 2 } };
-    expect(fermerLeSiege(net, 1).siegesDesCompagnies).toEqual({ autre: 2 });
+  it('la fermeture d’un siège rend ses compagnies au siège du monde ; son participant rattaché à un siège les y retrouve (MyEdO/game#6355)', () => {
+    const s = partie(hoteADeuxInvites());
+    const tenue = { ...s, ...attribuerLaCompagnie(s, 'bande', 1) };
+    const fermee = { ...tenue, net: fermerLeSiege(tenue.net, 1) };
+    expect([siegeDeLaCompagnie(fermee, 'bande'), compagnieParId(fermee, 'bande')!.participant]).toEqual([0, 1]);
+    expect(siegeDeLaCompagnie({ ...fermee, net: rattacherLeParticipant(fermee, 1, 2) }, 'bande')).toBe(2);
   });
 });
 
@@ -208,13 +213,14 @@ describe('siegesOfferts (#3009)', () => {
   });
   const etatHote = (net: Partial<NetState>, party: Combatant[]): EtatDeJeu => ({ ...etatInitialDuJeu(), party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, net: { ...initialNet(), mode: 'hote', roomCode: 'ABC234', ...net } });
 
-  /** Ce que le choix `siege` de l'offre `id` annonce, lu dans `net`. */
-  const annonce = (net: NetState, id: string, siege: number | null): boolean => {
+  /** Ce que le choix `siege` de l'offre `id` annonce, lu dans `etat`. */
+  const annonce = (etat: EtatDeJeu, id: string, siege: number | null): boolean => {
+    const { net } = etat;
     const [genre, cle] = id.split('/');
     if (genre === 'heros') return siegeDuHeros(net, { id: cle }) === siege;
     if (genre === 'emplacement') return (net.slots[Number(cle)] ?? 0) === siege;
     if (genre === 'participant') return siege !== null && participantDuSiege({ net }, siege) === Number(cle);
-    if (genre === 'compagnie') return (net.siegesDesCompagnies[cle] ?? null) === siege;
+    if (genre === 'compagnie') return siegeDeLaCompagnie(etat, cle) === (siege ?? worldSeat(etat));
     return (net.gmSeat ?? null) === siege;
   };
 
@@ -228,10 +234,9 @@ describe('siegesOfferts (#3009)', () => {
         const partie = creerPartie(etat, ENTREES);
         try {
           const { journal } = partie.envoyer(choix.intention);
-          const net = partie.etat().net;
           const ici = `${cas} ${offre.id} → ${choix.siege}`;
           expect(journal, ici).toEqual([]);
-          expect(annonce(net, offre.id, choix.siege), ici).toBe(true);
+          expect(annonce(partie.etat(), offre.id, choix.siege), ici).toBe(true);
           if (choix.tenu) expect(siegesOfferts(partie.etat()), ici).toEqual(siegesOfferts(etat));
           expect(siegesOfferts(partie.etat()).find((o) => o.id === offre.id)?.choix.find((c) => c.siege === choix.siege)?.tenu, ici).toBe(true);
           joues++;

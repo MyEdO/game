@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { minuterieDeLaMain } from './tableAuMemeEcran';
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -1574,7 +1575,7 @@ function avantLeProchainMoisSansFrais(porteurs: ReturnType<typeof porteursABord>
 }
 
 function prochaineEcheance(s: Jeu, maximum: number): number {
-  return s.scheduledEffects.reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
+  return s.scheduledEffects.filter((effet) => minuterieDeLaMain(s, effet)).reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
 }
 
 /** LDB 20 l.12-13 ; EDOC 08 l.122 */

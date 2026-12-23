@@ -140,4 +140,4 @@ function report(entry: MapEntry): void {
   process.stderr.write(`[map:check] ${entry.key} ${JSON.stringify(counts)} · trémies=${allTremies.filter((t) => t.legitimate).length} · suspects=${allTremies.filter((t) => !t.legitimate).length}\n`);
 }
 
-for (const entry of findMaps(sceneArg)) report(entry);
+for (const entry of await findMaps(sceneArg)) report(entry);

@@ -181,7 +181,6 @@ import {
   jouerFlowEntier,
   MAIN_RENDUE,
   entityPickables,
-  cleFeuilleRamassee,
   applyEffects,
   openSkillTest,
   drainPendingLog,
@@ -395,7 +394,7 @@ import {
 } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import { actionsAuthorees } from './monde/usable';
+import { actionsAuthorees, cleFeuilleRamassee } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';

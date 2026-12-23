@@ -19341,12 +19341,13 @@
       "radiusM": 4,
       "tone": "malepierre"
     },
+    "corruptionExposure": "mineure",
     "source": {
       "book": "livre-de-base",
       "page": 233,
       "note": "LDB 45 l.115 « scintillent d'une lueur verte désagréable »"
     },
-    "maison": "rayon maison : le canon dit que la malepierre scintille d’une lueur verte (LDB 45 l.115) sans la chiffrer — une lueur, non une flamme : 4 m pour un bloc à hauteur d’homme, sous la moitié de l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "maison": "rayon maison : le canon dit que la malepierre scintille d’une lueur verte (LDB 45 l.115) sans la chiffrer — une lueur, non une flamme : 4 m pour un bloc à hauteur d’homme, sous la moitié de l’étalon de la bougie (LDB 74 l.43 : 10 m) ; proximité maison : LDB 19 l.40 dit « à proximité d'une malepierre » sans distance — commencer son tour sur sa case ou une case voisine, au même étage (MyEdO/game#5215)",
     "volume": {
       "capIdentite": "S",
       "primitives": [

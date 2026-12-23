@@ -10,6 +10,7 @@ import type * as structuresDef from '../data/schemas/defs/structures';
 import type * as vehiclesDef from '../data/schemas/defs/vehicles';
 import type { NonAffichable, PlayerText } from '../i18n/playerText';
 import type { Duration } from './duration';
+import type { ExposureLevel } from './corruption';
 import type { ConsumableDuration } from './consumables';
 import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
@@ -1851,6 +1852,9 @@ export interface Combatant {
    *  difficile + incubation « Instantanée ») → Tests de Contraction post-combat (LDB 85 l.187/225 /
    *  LDB 20 l.25/51). SOURCE UNIQUE (op `exposeDisease`). */
   diseaseExposure?: DiseaseExposure[];
+  /** Le plus fort Degré d'Exposition des décors près desquels ce combattant a commencé un tour de la rencontre,
+   *  Test à la fin de celle-ci. LDB 19 l.40 ; MyEdO/game#5215 */
+  corruptionExposure?: ExposureLevel;
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
   nextActionPenalty?: number;

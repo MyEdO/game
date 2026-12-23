@@ -115,6 +115,10 @@ persistance — chaque combat spawn une coque fraîche.
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
   la scène d'entrée n'est la scène d'aucun lieu ; les compagnies de départ s'y posent une fois (`poserLeDepart`).
+- La faction d'une compagnie de départ (`places[].compagnies`) dit qui elle engage : `especes`, ses races, et `effectifMax`,
+  ses vivants au plus (`refusDeLaBande`, `src/engine/factions.ts`), jugés à toute porte d'entrée et à l'ouverture. Un joueur
+  qui prend cette faction y remplace l'IA (`humaines`, `ouvrirAuGroupe`), et le groupe part de ce lieu. La Condition
+  `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
 - `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
@@ -377,6 +381,11 @@ Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` ave
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
 
+À une table au même écran, un `delayedEffect` programmé avant son ouverture est à toutes les bandes ; programmé à la
+table, il n'est qu'à la bande qui avait la main, et l'attend (`minuterieDeLaMain`, `src/noyau/tableAuMemeEcran.ts`).
+Une op `delayed` vise son héros et joue à son heure, quelle que soit la main (`scheduleDelayedOps`,
+`src/noyau/combatEffects.ts`).
+
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
 
 Un paquet de campagne porte un bloc `narratif` (frère de `scenes`/`worldMap`, au NIVEAU
@@ -544,7 +553,10 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   affiché par l'écran Godot `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
   (`projets/jeu-de-role/suites/bundled-projects.test.ts`, livre résolu par `books.json`), jamais à l'œil.
 - **`clotures`** (`ClotureBlock[]`) : les fins de la campagne, chacune `id`, `when` (`Condition`), `pendantJours?`,
-  `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`clotureDue`). À `pendantJours`, le `when`
+  `perdue?`, `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`termeDUneBande`).
+  À une table au même écran, chaque fin se juge pour chaque bande : une fin `perdue` fait quitter la partie à la sienne,
+  toute autre la ferme à tous, chaque bande gagnante ayant lu son récap. Elle se dit au point de vue de la bande par `lieuxTenus` et `membresVivants` sans
+  `faction`, `membresVivants` à `rivales` (sans les compagnies qui gardent leur lieu, au profil sans `ordres`), et le tenant `factionDuGroupe`. À `pendantJours`, le `when`
   reste vrai à chaque relecture tout ce temps, sinon sa tenue repart de zéro (`relireLaTenue`, la règle des objectifs).
   Une fin due ou consommée arrête la partie : résoudre un tour de campagne se refuse. Le `when` est ÉVALUÉ
   au contexte HORS COMBAT (`condCtx`, `src/noyau/bourseFlow.ts`) — même sous-ensemble borné qu'un

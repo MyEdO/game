@@ -171,7 +171,7 @@ export const COUCHES = Object.freeze({
   }),
   'jeu-de-role': ligneDeProjet('projets/jeu-de-role', {
     affichages: ['godot'],
-    outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
+    outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs'] },
   }),
   malepierre: ligneDeProjet('projets/malepierre', {
     affichages: ['pions'],

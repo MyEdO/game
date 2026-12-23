@@ -29,7 +29,7 @@ const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 const base = (over: Partial<Jeu>): Jeu =>
   ({
     net: { ...initialNet(), mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h2: 1 }, slots: [0, 0, 0, 0] },
-    tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST,
+    tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantLocal: null,
     // `kind` PORTÉ par le groupe (comme tout héros réel, `createHero`) : hors combat, `seatInfluences`
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
     party: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }],
@@ -84,7 +84,7 @@ describe('rolledLocally (#990) — « ce siège a-t-il produit CE jet ? », base
   it('COOP : l’ennemi conduit par le MJ est masqué pour l’invité, pas pour le MJ', () => {
     const gm = base({ net: { mode: 'hote', mySeat: 0, gmSeat: 0, seatNames: {}, ownership: { h2: 1 }, slots: [0, 0, 0, 0] } } as unknown as Partial<Jeu>);
     expect(rolledLocally(gm, 'e1'), 'le MJ a roulé ce jet lui-même').toBe(true);
-    const invite = { ...gm, net: { ...gm.net, mySeat: 1 } } as Jeu;
+    const invite = { ...gm, net: { ...gm.net, mode: 'invite', mySeat: 1 } } as Jeu;
     expect(rolledLocally(invite, 'e1'), 'l’invité n’a pas roulé le jet du MJ').toBe(false);
     expect(rolledLocally(invite, 'h2'), 'son propre héros, si').toBe(true);
     expect(rolledLocally(invite, 'h1'), 'le héros de l’hôte, non').toBe(false);
@@ -286,7 +286,7 @@ describe('les verbes de la barre (#3610) : la route du combattant actif', () => 
 
 describe('controlsActive — gating d’affichage : le tour d’un héros distant est inerte (comme un tour ennemi)', () => {
   const withSeat = (s: Jeu, mySeat: number): Jeu =>
-    ({ ...s, net: { ...s.net, mySeat } }) as Jeu;
+    ({ ...s, net: { ...s.net, mode: 'invite', mySeat } }) as Jeu;
 
   it('mode local / hors combat : toujours vrai', () => {
     expect(controlsActive(base({ net: { ...base({}).net, mode: 'local' } } as unknown as Partial<Jeu>))).toBe(true);

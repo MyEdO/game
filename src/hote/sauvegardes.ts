@@ -150,7 +150,7 @@ export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde
 /** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
   const catalogue = composerLeJeu(jeu.composition);
-  const refus = etat ? refusDeSauvegarde(etat, etat.net.mySeat) : null;
+  const refus = etat ? refusDeSauvegarde(etat) : null;
   const lues = [AUTO_SLOT, ...SAVE_SLOTS].map((slot) => ({ slot, save: lireLaSauvegarde(stockage, jeu, slot) }));
   const recente = lues.reduce<string | null>((max, { save }) => (save && (max === null || save.savedAt > max) ? save.savedAt : max), null);
   const emplacements = lues.map(({ slot, save }): Entite => {

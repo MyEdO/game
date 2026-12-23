@@ -41,6 +41,11 @@ export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
 
+/** Le plus fort des Degrés d'Exposition `degres` (`EXPOSURE_LADDER`), `null` s'il n'y en a aucun. PUR. */
+export function pireExposition(degres: readonly (ExposureLevel | null | undefined)[]): ExposureLevel | null {
+  return EXPOSURE_LADDER.filter((degre) => degres.includes(degre)).pop() ?? null;
+}
+
 /** Atténue une Influence corruptrice de `steps` CRANS sur l'échelle (VDM 05 — Bouclier en acier doré :
  *  « réduit de 2 crans une Influence corruptrice (une Exposition Majeure en devient une Mineure par
  *  exemple) »). Sous le premier cran, l'Influence ne s'applique plus : `null`. `steps` ≤ 0 = inchangé. PUR. */

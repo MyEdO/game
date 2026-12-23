@@ -8,7 +8,9 @@ import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { RaisonDuRefus } from './journal';
+import type { Combatant } from './types';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
 import type { VueDesFaveurs } from './favor';
 
@@ -29,9 +31,9 @@ export type TenantsPoses = Readonly<Partial<Record<string, Tenant | null>>>;
 /** Les attitudes que les ops `poserAttitude` ont posées en partie : par faction, puis par faction envers qui. */
 export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, Attitude>>>>>>;
 
-/** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte) et sa
- *  faction. */
-interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
+/** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte), sa
+ *  faction, et si elle ne fait que garder son lieu (`gardienne`, un profil sans `ordres`). */
+interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'>; readonly gardienne?: boolean }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
  *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
@@ -215,7 +217,7 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
  *  Lustria 86 l.100 ; Lustria 87 l.139 */
 export function tenuParLeGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
   if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id === monde.compagnieDuGroupe;
-  const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
+  const groupe = factionDuGroupe(monde);
   return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');
 }
 
@@ -228,14 +230,49 @@ export function memeTenant(a: Tenant | null, b: Tenant): boolean {
   return 'heros' in b && a.heros.id === b.heros.id;
 }
 
+/** La faction de la compagnie du groupe, celle dont le monde `monde` se lit (`compagnieDuGroupe`) ; `undefined` : aucune. */
+export const factionDuGroupe = (monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'>): Id<'faction'> | undefined =>
+  monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
+
+/** Les factions des compagnies du monde `monde` autres que celle de la compagnie du groupe, hors gardiennes, chacune une
+ *  fois. MyEdO/game#5325 ; MyEdO/game#5215 */
+export const factionsRivales = (monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'>): readonly Id<'faction'>[] => {
+  const sienne = factionDuGroupe(monde);
+  return [...new Set(monde.compagnies.flatMap((c) => (c.faction !== undefined && c.faction !== sienne && !c.gardienne ? [c.faction] : [])))];
+};
+
 /** Le tenant que désigne `d` : la faction, le héros posé à son état de campagne (`etats`), la compagnie du groupe
- *  (`compagnieDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé. */
-export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>>; readonly compagnieDuGroupe: string }): Tenant | undefined {
+ *  (`compagnieDuGroupe`) ou sa faction (`factionDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé, ou le groupe
+ *  n'a pas de faction. */
+export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>> } & Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe'>): Tenant | undefined {
   if ('faction' in d) return { faction: { id: d.faction.id } };
   if ('pnj' in d) return { pnj: { id: d.pnj.id } };
   if ('heros' in d) {
     const id = ctx.etats?.[d.heros.etat];
     return id === undefined ? undefined : { heros: { id } };
   }
+  if ('factionDuGroupe' in d) {
+    const id = factionDuGroupe(ctx);
+    return id === undefined ? undefined : { faction: { id } };
+  }
   return { compagnie: { id: ctx.compagnieDuGroupe } };
+}
+
+/** La faction `faction` admet-elle l'espèce `espece` (`species` ou `especesCrb`, lue à sa race) : sans faction, sans
+ *  `especes` déclarées ou sans espèce de création (une créature du bestiaire porte sa race), oui. MyEdO/game#5215 */
+export function admetLEspece(faction: string | undefined, espece: string | undefined, cat: Catalogue): boolean {
+  const admises = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.especes;
+  const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar;
+  return admises === undefined || race === undefined || admises.includes(race);
+}
+
+/** Le refus de la faction `faction` d'une compagnie faite des membres `membres` : le premier d'une espèce qu'elle n'admet
+ *  pas (`admetLEspece`), puis ses vivants au-delà de l'effectif maximal de la faction ; `null` : elle les admet.
+ *  MyEdO/game#5215 */
+export function refusDeLaBande(faction: string | undefined, membres: readonly Pick<Combatant, 'species' | 'dead'>[], cat: Catalogue): RaisonDuRefus | null {
+  if (faction === undefined) return null;
+  const etranger = membres.find((h) => !admetLEspece(faction, h.species, cat));
+  if (etranger) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: etranger.species! } };
+  const max = entreeDe('factions', faction, cat)?.effectifMax;
+  return max !== undefined && membres.filter((h) => !h.dead).length > max ? { motif: 'effectifComplet', faction: { id: faction }, max } : null;
 }

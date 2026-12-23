@@ -209,6 +209,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['fall', { type: 'fall', target: 'groupe', metres: 3, to: { x: 40, y: 40 } }, () => ({}), { motif: 'atterrissageImpossible' }],
     ['setObjective', { type: 'setObjective', id: 'contrat', titre: 'Contrat', desc: 'Livrer', poseur: { faction: { id: GUILDE } } }, () => ({ worldMap: null }), { motif: 'poseurAbsent', faction: { id: GUILDE } }],
     ['ouvrirLEtablissement', { type: 'ouvrirLEtablissement', ecran: 'repos' }, () => ({}), { motif: 'etablissementNonDesigne' }],
+    ['offrirDesRecrues', { type: 'offrirDesRecrues', profil: 'recrues', label: 'Candidats' }, () => ({ worldMap: null }), { motif: 'horsDesLieux' }],
     ['developper', { type: 'developper', cible: { lieu: { id: lieuDeTest('altdorf') } } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
     ['batir', { type: 'batir', sortes: [SANS_NIVEAU], sorte: { id: SANS_NIVEAU } }, () => ({}), { motif: 'sansNiveau', sorte: { id: SANS_NIVEAU } }],
     ['medicalAid', { type: 'medicalAid', entityId: { id: 'absent' }, acts: [{ act: 'blessures' }] }, () => ({}), { motif: 'medecinAbsent', id: 'absent' }],

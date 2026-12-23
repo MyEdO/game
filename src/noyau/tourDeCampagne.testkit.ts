@@ -30,6 +30,8 @@ export const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
   periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
 };
+/** Une compagnie qui garde son lieu : un profil sans ordres. */
+export const GARDIENS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: undefined };
 /** Les conquérants qui marchent à 8 h de route par jour (plan § 3.17). */
 export const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, heuresParJour: 8 } };
 /** Les conquérants à deux recrues, un soldat puis un chasseur. */
@@ -53,7 +55,7 @@ export const BATAILLE_DE_FIXTURE = {
 /** Le jeu du tour sous le réglage `reglageDuTour`, ses profils les conquérants, les marcheurs et les recruteurs. */
 export const jeu = (reglageDuTour: ReglageDuTour | null) => ({
   tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
-  profilsDeCompagnie: { conquerants: CONQUERANTS, marcheurs: MARCHEURS, recruteurs: RECRUTEURS }, reglageDuTour, composition: { regles: {} },
+  profilsDeCompagnie: { conquerants: CONQUERANTS, marcheurs: MARCHEURS, recruteurs: RECRUTEURS, gardiens: GARDIENS }, reglageDuTour, composition: { regles: {} },
 });
 export const JEU = jeu(REGLAGE);
 /** Le jeu dont le tour dure un jour (plan § 3.17, « La fatigue tombe à la fin de la marche »). */

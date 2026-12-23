@@ -164,9 +164,9 @@ describe('`memeTenant` et `tenantDesigne`', () => {
   });
 
   it('le héros d’un état de campagne posé, la compagnie du groupe ; rien sans état', () => {
-    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: { elu: 'hero-1' }, compagnieDuGroupe: 'compagnie-1' })).toEqual({ heros: { id: 'hero-1' } });
-    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: {}, compagnieDuGroupe: 'compagnie-1' })).toBeUndefined();
-    expect(tenantDesigne({ compagnie: 'groupe' }, { compagnieDuGroupe: 'compagnie-1' })).toEqual({ compagnie: { id: 'compagnie-1' } });
+    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: { elu: 'hero-1' }, compagnies: [], compagnieDuGroupe: 'compagnie-1' })).toEqual({ heros: { id: 'hero-1' } });
+    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: {}, compagnies: [], compagnieDuGroupe: 'compagnie-1' })).toBeUndefined();
+    expect(tenantDesigne({ compagnie: 'groupe' }, { compagnies: [], compagnieDuGroupe: 'compagnie-1' })).toEqual({ compagnie: { id: 'compagnie-1' } });
   });
 });
 
@@ -224,6 +224,31 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
     expect([{ min: 1 }, { enTete: true }].map((c) => admise({ kind: 'lieuxTenus', ...c }))).toEqual([true, true]);
     expect([{}, { min: 1, enTete: true }, { min: 0 }, { min: 1.5 }, { enTete: false }].map((c) => admise({ kind: 'lieuxTenus', ...c }))).toEqual([false, false, false, false, false]);
     expect([{ min: 1 }, {}, { min: 0 }].map((c) => admise({ kind: 'membresVivants', ...c }))).toEqual([true, false, false]);
+  });
+
+  it('sans `faction`, c’est celle de la compagnie dont le monde se lit ; `rivales`, toutes les autres ; sans faction, fausses (MyEdO/game#5325)', () => {
+    const compagnies = [{ id: 'a', position: null, faction: GUILDE }, { id: 'b', position: null, faction: LIGUE }, { id: 'c', position: null }];
+    const juge = (compagnieDuGroupe: string, c: object) => evalCondition(c as never, { ...ctx, monde: {
+      ...MONDE, compagnies, compagnieDuGroupe, tenants: { [cleDuNoeud({ lieu: BOURG })]: { faction: { id: GUILDE } } }, membresVivants: (f) => (f === GUILDE ? 2 : 3),
+    } }, MONDE.cat);
+    const deChacun = (c: object) => ['a', 'b', 'c'].map((id) => juge(id, c));
+    expect(deChacun({ kind: 'lieuxTenus', min: 1 })).toEqual([true, false, false]);
+    expect(deChacun({ kind: 'lieuxTenus', enTete: true })).toEqual([true, false, false]);
+    expect(deChacun({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: { factionDuGroupe: true } })).toEqual([true, false, false]);
+    expect(deChacun({ kind: 'membresVivants', min: 3 })).toEqual([false, true, false]);
+    expect(deChacun({ kind: 'membresVivants', rivales: true, min: 3 }), 'a compte b, b compte a, c compte les deux').toEqual([true, false, true]);
+    const admise = (c: object) => parserSousCatalogue(conditionCondCtxSchema, c, MONDE.cat).success;
+    expect([{ min: 1 }, { rivales: true, min: 1 }, { rivales: true, faction: { id: GUILDE }, min: 1 }].map((c) => admise({ kind: 'membresVivants', ...c }))).toEqual([true, true, false]);
+  });
+
+  it('`rivales` ne compte pas une compagnie qui ne fait que garder son lieu (`gardienne`) ; `factionDuGroupe` nomme la faction de la compagnie dont le monde se lit (MyEdO/game#5215)', () => {
+    const lu = (gardienne: boolean, c: Condition) => evalCondition(c, { flags: {}, gameTime: 0, monde: {
+      ...MONDE, compagnies: [{ id: 'a', position: null, faction: GUILDE }, { id: 'b', position: null, faction: LIGUE, gardienne }], compagnieDuGroupe: 'a', membresVivants: () => 2,
+    } });
+    const rivales = { kind: 'membresVivants', rivales: true, min: 1 } as const;
+    expect([lu(false, rivales), lu(true, rivales)]).toEqual([true, false]);
+    expect([GUILDE, LIGUE].map((id) => lu(true, { kind: 'factionDuGroupe', faction: { id } }))).toEqual([true, false]);
+    expect(evalCondition({ kind: 'factionDuGroupe', faction: { id: GUILDE } }, { flags: {}, gameTime: 0 }, MONDE.cat)).toBe(false);
   });
 
   it('sans vue du monde, elles sont fausses', () => {

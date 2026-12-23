@@ -159,8 +159,9 @@ function enMarche(porteur: Porteur, profil = AU_TIRAGE): { o: PartieAuGroupe; c:
   const releve = poserSous(o, 'Relève', ['v1'], COMPTOIR, GUILDE, undefined);
   o.partie.etat().ouvrirLeLieu();
   o.partie.etat().fenetreChoisir('ecranDuLieu', 'jouer', releve);
-  o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' }, ownership: { r1: 1 } });
+  o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, ownership: { r1: 1 } });
   o.partie.etat().affecterLaCompagnieAuSiege(origine, 1);
+  o.partie.etat().poserLeReseau({ ...o.partie.etat().net, presence: { 1: 'absent' } });
   return { o, c };
 }
 

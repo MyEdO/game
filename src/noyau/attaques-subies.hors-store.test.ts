@@ -766,7 +766,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('la sauvegarde est refusée pendant la série', () => {
     const { banc } = serieOuverte();
-    expect(refusDeSauvegarde(banc.getState(), 0)).toBe('combat');
+    expect(refusDeSauvegarde(banc.getState())).toBe('combat');
   });
 
   it('héros qui ne peut pas se défendre (Inconscient, mort-auto) : aucune fenêtre, le coup résolu hors bataille : LDB 16 l.113', () => {

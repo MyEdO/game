@@ -7,8 +7,7 @@ import { auditFacade, auditUnsupportedFloor, auditZoneCoverage, floorPairs, grou
 import { findMaps } from '../../../scripts/map/registry';
 import type { Scene, WallSeg } from '../../../src/noyau/monde/scene';
 
-const diligenceScene = (): Scene =>
-  findMaps(fileURLToPath(new URL('../campagnes/diligence/diligence-projet.json', import.meta.url)))[0].build();
+const [{ build: diligenceScene }] = await findMaps(fileURLToPath(new URL('../campagnes/diligence/diligence-projet.json', import.meta.url)));
 
 describe('le plan de La Diligence', () => {
 

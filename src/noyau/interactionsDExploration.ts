@@ -30,7 +30,7 @@ import { bus, EVT } from './bus';
 import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
-import { refusDAcces } from './worldMap';
+import { lieuDeLaScene, lieuDuGroupe, refusDAcces } from './worldMap';
 import { membreParId, placeDuHeros } from './compagnies';
 import { actionNommeeAuCatalogue, type Offre, type OffreDEtablissement, type TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -289,9 +289,11 @@ export function offresDExploration(s: JeuDExploration): OffresDExplorationParPor
   }));
 }
 
-/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires. */
+/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires ; aucune quand la scène
+ *  chargée se tient à un autre lieu (`lieuDeLaScene`) que celui du groupe. MyEdO/game#5215 */
 export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libelle: string; actionId: string }[] {
-  if (s.battle || s.mode !== 'exploration' || s.travelPlan) return [];
+  const lieu = lieuDeLaScene(s.worldMap, s.scene?.id);
+  if (s.battle || s.mode !== 'exploration' || s.travelPlan || (lieu && lieu.id !== lieuDuGroupe(s)?.id)) return [];
   return decouverteDesOffres(s).flatMap(({ ent, offres, connu, nom }) => {
     const commerce = connu ? offres.find(estLoffreDeCommerce) : undefined;
     return commerce ? [{ id: ent.id, libelle: nom ?? commerce.label, actionId: commerce.id }] : [];

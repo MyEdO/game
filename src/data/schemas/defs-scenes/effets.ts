@@ -282,6 +282,15 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   compagnie: compagnieDeLaPartieSchema.optional(),
 }), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
 
+/** Présente au groupe, au lieu où il se tient, les recrues du profil `profil` que le jeu déclare (`ProfilsDeCompagnie`),
+ *  réunies sous le nom `label`, qu'il engage à gages (`offrirDesRecrues`, `noyau/piloteDesCompagnies.ts`). LDB 75 l.5 ;
+ *  MyEdO/game#5215 */
+export const offrirDesRecruesSchema = nommerChamps(z.strictObject({
+  type: z.literal('offrirDesRecrues'),
+  profil: z.string(),
+  label: z.string(),
+}), { type: { label: "type"  }, profil: { label: "profil" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} } });
+
 /** Ce que des héros investissent dans l'Entreprise que bâtit ou développe un Effet : leurs apports, en sous de cuivre, par
  *  héros, et le créancier qui prête le reste du coût du niveau (`entrepriseInvestie`, `noyau/entreprises.ts`). Seule la
  *  composition de l'interlude le pose (`flowDeLActivite`), sur l'Effet qu'elle réécrit. ADE3 06 l.24 ; ADE3 08 l.7 */
@@ -721,6 +730,7 @@ export type Effect =
   | DelayedEffect
   | z.infer<typeof openMerchantSchema>
   | z.infer<typeof ouvrirLEtablissementSchema>
+  | z.infer<typeof offrirDesRecruesSchema>
   | z.infer<typeof developperSchema>
   | z.infer<typeof batirSchema>
   | z.infer<typeof recolterSchema>
@@ -796,6 +806,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     delayedEffectSchema,
     openMerchantSchema,
     ouvrirLEtablissementSchema,
+    offrirDesRecruesSchema,
     developperSchema,
     batirSchema,
     recolterSchema,
@@ -941,6 +952,7 @@ nommerEffet(startPursuitSchema, "Poursuite terrestre");
 nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
 nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
+nommerEffet(offrirDesRecruesSchema, "Offrir des recrues");
 nommerEffet(developperSchema, "Développer un établissement");
 nommerEffet(batirSchema, "Bâtir un établissement au lieu du groupe");
 nommerEffet(recolterSchema, "Récolter des herbes");

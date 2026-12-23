@@ -471,7 +471,7 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
   const proprietaire = new Map(etat.possessions.map((p) => [p.uid, p.ownerId]));
   const capacite = regle('animaux-par-soigneur', cat);
   const soins = new Map(party.filter((h) => !h.dead && peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as Combatant[]]));
-  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b, cat));
   for (const siennes of [true, false]) {
     for (const [soigneur, couvertes] of soins) {
       const prises = negligees.filter((b) => !siennes || proprietaire.get(b.id) === soigneur.id).slice(0, capacite - couvertes.length);

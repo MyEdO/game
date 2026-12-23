@@ -428,6 +428,14 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
     expect(abonnes).toEqual([]);
   });
 
+  it('une table au même écran s’ouvre en room : l’hébergement aboutit (MyEdO/game#6355)', async () => {
+    banc.getState().poserLeReseau({ ...banc.getState().net, mode: 'hote', seatNames: { 0: 'Marc', 1: 'Anna' } });
+    salon = creerLeSalon(ports(banc, roomOuverte).p);
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Marc', aviser)).toBeNull();
+    expect(banc.getState().net).toMatchObject({ mode: 'hote', mySeat: 0, seatNames: { 0: 'Marc' } });
+    expect(banc.getState().net.roomCode).not.toBeNull();
+  });
+
   it('héberger pendant une jonction, rejoindre pendant une jonction : refusés sans socket ; la jonction aboutit', async () => {
     salon = creerLeSalon(ports(banc, roomOuverte).p);
     const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser);

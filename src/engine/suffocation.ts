@@ -8,6 +8,7 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { bonus, effectiveChar } from './characteristics';
 import { offTerrainSuffocates } from './ops';
+import { porteLOp } from './trauma';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';
 import type { EntreeDuJournal } from './journal';
@@ -55,12 +56,12 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
   return (c.suffocationCountdown = be);
 }
 
-/** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath`, ou porte un décompte,
+/** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath` (`porteLOp`), ou porte un décompte,
  *  un souffle retenu ou un arrosage à solder. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationAuRound(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre) return false;
   return !!c.wateredThisRound || c.suffocationCountdown != null || c.breathHoldSeconds != null
-    || ((hasActiveFlag(c, 'suffocates') || offTerrainSuffocates(c, cat)) && !hasActiveFlag(c, 'noBreath'));
+    || ((hasActiveFlag(c, 'suffocates') || offTerrainSuffocates(c, cat)) && !porteLOp(c, 'noBreath', cat));
 }
 
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. LDB 18 l.344-346 ; MDG 16 l.19 */
@@ -69,7 +70,7 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
   const wateredThisRound = !!c.wateredThisRound; // drapeau maison, MDG 16 l.19 ; #497
   if (wateredThisRound) delete c.wateredThisRound;
   const marineSuffocating = offTerrainSuffocates(c, cat) && !wateredThisRound;
-  if ((!hasActiveFlag(c, 'suffocates') && !marineSuffocating) || hasActiveFlag(c, 'noBreath')) {
+  if ((!hasActiveFlag(c, 'suffocates') && !marineSuffocating) || porteLOp(c, 'noBreath', cat)) {
     if (c.suffocationCountdown != null) delete c.suffocationCountdown;
     if (c.breathHoldSeconds != null) delete c.breathHoldSeconds;
     return [];

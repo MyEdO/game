@@ -29,6 +29,7 @@ import {
   mangerLaCale,
   vivrePerissable,
   donnerLesRations,
+  joursDeVivres,
 } from './provisions';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isRation } from './items';
@@ -71,7 +72,7 @@ function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
       vivre(SOUPE, 'Soupe du banc', { isRations: true, scurvyGuard: true }),
       vivre(BISCUITS, 'Biscuits du banc', { isRations: !biscuitsPerissables }),
     ],
-    'traits.json': [{ id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
+    'traits.json': [{ id: 'sans-faim', type: 'traits', label: 'Sans faim du banc', passive: [{ op: 'noHunger' }], source }, { id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
     'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
     'etats.json': [
       {
@@ -179,6 +180,16 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(r.rationConsumed).toBe(false); // rien à consommer (sustentation magique)
     expect(r.damage).toBe(0);
     expect(isStarving(c)).toBe(false); // compteurs de faim purgés
+  });
+
+  it('un porteur dont le passif d’un Trait porte `noHunger` ne connaît ni la Faim ni la Soif, et ses vivres ne s’entament pas (LDB 85 l.241 ; CRB 115 l.358)', () => {
+    const c = hero({ rations: 1, traits: [{ id: 'sans-faim' }] });
+    c.hunger = { days: 3, tests: 2, failures: 1 };
+    c.thirst = { days: 1, tests: 1, failures: 1 };
+    expect(joursDeVivres(c, catalogue)).toBe(Infinity);
+    expect(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue)).toMatchObject({ ate: true, rationConsumed: false, damage: 0 });
+    expect(dailyWaterUpkeep(c, false, 30, 3, fixed(95), undefined, catalogue)).toMatchObject({ drank: true, damage: 0 });
+    expect([rationCount(c), isDeprived(c)]).toEqual([1, false]);
   });
 
   it('sans nourriture : Test de Résistance tous les 2 jours seulement', () => {

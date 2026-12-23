@@ -65,7 +65,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       return ciel.instant;
     },
     refusDuDepart: () => humanizeRefus(refusDeLancer(etat()), etat().catalogue),
-    sauvegardable: () => !refusDeSauvegarde(etat(), 0),
+    sauvegardable: () => !refusDeSauvegarde(etat()),
     commencer(poser: (coup: CoupJoue) => void) {
       const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;
       const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);

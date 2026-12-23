@@ -1,4 +1,4 @@
-import type { Jeu, NetState } from './etat';
+import { initialNet, type Jeu, type NetState } from './etat';
 import { t } from '../i18n';
 
 /** CRB 021 l.203 */
@@ -9,7 +9,23 @@ export interface ParticipantDeCampagne {
   nom: string;
 }
 
-const PARTICIPANT_LOCAL: IdParticipantDeCampagne = 0;
+export const PARTICIPANT_LOCAL: IdParticipantDeCampagne = 0;
+
+/** Le réseau d'une partie relue : la table au même écran quand elle en est une (`EtatDeJeu.participantLocal`), chaque joueur (`participantsDeLaTable`) à son siège, la main au siège de la compagnie du groupe ; sinon une
+ *  partie solo. MyEdO/game#6355 */
+export function tableRouverte(s: Pick<Jeu, 'participantsDeCampagne' | 'participantLocal' | 'participantsDeLaTable' | 'compagnies' | 'compagnieDuGroupe'>): NetState {
+  const solo = initialNet();
+  if (s.participantLocal === null) return solo;
+  const table = [PARTICIPANT_LOCAL, ...s.participantsDeLaTable];
+  const main = s.compagnies.find((c) => c.id === s.compagnieDuGroupe)?.participant;
+  const noms = new Map(s.participantsDeCampagne.map((p) => [p.id, p.nom]));
+  return {
+    ...solo, mode: 'hote',
+    mySeat: main === undefined ? 0 : table.indexOf(main),
+    seatNames: Object.fromEntries(table.map((id, siege) => [siege, noms.get(id) ?? s.participantLocal!])),
+    participantParSiege: Object.fromEntries(s.participantsDeLaTable.map((id, i) => [i + 1, id])),
+  };
+}
 
 type CampagneAssise = Pick<Jeu, 'net' | 'participantsDeCampagne'>;
 
@@ -22,6 +38,13 @@ export function participantDuSiege(s: Pick<Jeu, 'net'>, siege: number): IdPartic
   if (s.net.mode === 'local' || s.net.presence[siege] === 'absent') return undefined;
   const participant = s.net.participantParSiege[siege];
   return participant === PARTICIPANT_LOCAL ? undefined : participant;
+}
+
+/** Le siège qui porte le participant `id`, présent ou en reconnexion ; `undefined` : il n'est pas à la table. */
+export function siegeDuParticipant(net: Pick<NetState, 'participantParSiege'>, id: IdParticipantDeCampagne): number | undefined {
+  if (id === PARTICIPANT_LOCAL) return 0;
+  const place = Object.entries(net.participantParSiege).find(([, participant]) => participant === id);
+  return place && Number(place[0]);
 }
 
 export function sansParticipantDuSiege(net: NetState, siege: number): NetState {

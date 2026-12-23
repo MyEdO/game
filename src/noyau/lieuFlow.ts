@@ -325,6 +325,9 @@ function offresOuvertes(s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie | undef
  *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
 export const contratsOuverts = (s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, estUnContrat);
 
+/** La clé d'un contrat ouvert `c` dans la mémoire du groupe (`Jeu.contratsOffertsAuGroupe`). PUR. */
+export const cleDuContrat = (c: OffreOuverte): Jeu['contratsOffertsAuGroupe'][number] => ({ lieu: c.lieu, etablissement: c.etablissement.id, offre: c.offre.id });
+
 /** Les offres ouvertes au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`) qui donnent un des objets `objets`
  *  (`objetsDeLOffre`). Lu par le but `servir` et sa prise. PUR. MyEdO/game#7312 */
 export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie, objets: readonly string[]): OffreOuverte[] =>

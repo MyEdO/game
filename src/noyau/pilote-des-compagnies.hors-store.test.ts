@@ -47,10 +47,10 @@ const recrue = (carriere: Id<'career'>, plan: typeof PLAN_A | typeof PLAN_B): Re
 });
 const PROFIL: ProfilDeCompagnie<Livre> = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
 
-/** Le banc de graine `graine` sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
+/** Le banc de graine `graine` sous le profil `pillards`, d'effectif `effectif`, et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */
-function ouvrir(graine = 1) {
-  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+function ouvrir(graine = 1, effectif = PROFIL.effectif) {
+  const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { ...PROFIL, effectif } } } });
   const g = banc.getState;
   const journal = journalDuBanc(banc);
   g().creerLaCompagnie('Bande', 'pillards');
@@ -93,6 +93,12 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect([pxRecus(journal, a), pxRecus(journal, b)], 'A reçoit les récompenses des 2e et 3e tours, B celle du 3e').toEqual([2 * RECOMPENSE, RECOMPENSE]);
     expect([endurance(a) > enduranceDeA, endurance(b) > 0], 'chacun dépense ses PX par son plan').toEqual([true, true]);
     expect(dernierTour()).toBe(t0 + 3 * PERIODE);
+  });
+
+  it('à l’effectif visé, elle n’engage plus personne de sa liste', () => {
+    const { g, membres } = ouvrir(1, 1);
+    g().avancerLeTemps(3 * PERIODE);
+    expect(fiches(membres())).toEqual([['soldat', PLAN_A]]);
   });
 
   it('une période partielle reste due : le dernier tour avance de périodes entières', () => {

@@ -538,6 +538,20 @@ describe('conditions du marché pour la prochaine aventure', () => {
     }
   });
 
+  it.each([[LIEU, true], [AUTRE_BOURG, false]])('au lieu %s, les marchands de la scène du bourg s’offrent à l’interlude : %s', (lieu, offerts) => {
+    const partie = monterLeMarche('5e', [FORGE], undefined, false, lieu);
+    try {
+      partie.etat().ouvrirLInterlude(1);
+      draineCascade(partie.etat, 200, poseSansEffet);
+      expect(partie.etat().interlude?.phase).toBe('achats');
+      const achats = interludeEnVue(partie.etat())!.achats!.map((a) => a.id);
+      expect(achats, 'la forge du lieu').toContainEqual(expect.stringMatching(/^(?!scene\/)/));
+      expect([PREMIER, SECOND].map((id) => achats.includes(`scene/${id}`))).toEqual([offerts, offerts]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('garde la phase d’achats pendant le réassort du marchand de scène', () => {
     const partie = monterLeMarche('5e', [], undefined, true);
     try {

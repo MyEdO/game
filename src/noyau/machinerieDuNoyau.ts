@@ -62,14 +62,16 @@ export interface MachinerieDuNoyau {
   /** Enregistre plusieurs scènes (projet multi-scènes) puis démarre l'entrée. `worldMap` = carte du
    *  monde du projet (#T2, projet v2) — null/absent : pas de voyage dans ce projet. */
   chargerLeProjet: (paquet: PaquetALancer) => void;
-  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`), lu par `poserLeDepart`. MyEdO/game#5585 */
-  poserLesCompagniesDeDepart: () => void;
+  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`), lu par `poserLeDepart` : à celles des
+   *  factions `humaines`, une compagnie sans profil, celle du groupe pour la première. MyEdO/game#5585 ; MyEdO/game#5215 */
+  poserLesCompagniesDeDepart: (humaines?: readonly string[]) => void;
   /** Pose le départ de la carte de l'état, seule couture de toute ouverture d'une partie sur une carte (`ouvrirAuGroupe`,
    *  `chargerLeProjet`) : le groupe au lieu de la scène d'entrée `entree`, sinon au lieu de départ de la carte
    *  (`WorldMap.depart`), sinon sur aucun lieu, puis les compagnies de départ (`poserLesCompagniesDeDepart`) tant
-   *  qu'aucune n'est posée. MyEdO/game#7148 */
-  poserLeDepart: (entree?: string) => void;
-  /** Pose le groupe `p` en bloc, engagé entier : la taille du groupe monte à sa longueur, jamais ne descend (#5250). */
+   *  qu'aucune n'est posée, les factions `humaines` à des compagnies sans profil. MyEdO/game#7148 ; MyEdO/game#5215 */
+  poserLeDepart: (entree?: string, humaines?: readonly string[]) => void;
+  /** Pose le groupe `p` en bloc, engagé entier : la taille du groupe monte à sa longueur, jamais ne descend (#5250) ;
+   *  refusé si la faction de sa compagnie ne l'admet pas (`refusDeLaBande`). MyEdO/game#5215 */
   fixerLeGroupe: (p: Combatant[]) => void;
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
    *  appelé par les Effets de scène, l'arrivée d'un trajet, la mer et l'entrée à un point d'intérêt du lieu. */

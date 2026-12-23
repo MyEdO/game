@@ -44,6 +44,7 @@ import {
   pettySpellQuotaFor,
   applyStarOps,
 } from '../../engine/creation';
+import { admetLEspece } from '../../engine/factions';
 import {
   createHero,
   resolveSpeciesTalents,
@@ -160,6 +161,9 @@ export interface CreatorDraft
   /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
    *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
   especeParLaCarriere?: true;
+  /** La faction de la compagnie que le héros rejoint : seules les espèces qu'elle admet s'offrent (`especesAdmises`).
+   *  MyEdO/game#5215 */
+  faction?: string;
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
@@ -374,23 +378,35 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 
 // ── 1) Espèce ──
 
-/** Les espèces offertes au brouillon `d` (`especesOffertes`) qui offrent la carrière `carriere` (`carrieresOffertes`).
+/** Les espèces offertes au brouillon `d` (`especesOffertes`) que la faction qu'il rejoint admet (`admetLEspece`).
+ *  MyEdO/game#5215 */
+export const especesAdmises = (d: Pick<CreatorDraft, 'procedure' | 'faction'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] =>
+  especesOffertes(d, cat).filter((s) => admetLEspece(d.faction, s.id, cat));
+
+/** Les espèces admises du brouillon `d` (`especesAdmises`) qui offrent la carrière `carriere` (`carrieresOffertes`).
  *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
 export function especesQuiOffrent(d: CreatorDraft, carriere: string, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
-  return especesOffertes(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id), cat).some((c) => c.id === carriere));
+  return especesAdmises(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id), cat).some((c) => c.id === carriere));
 }
 
 /** `d`, la recrue de la carrière `carriere` : sa carrière posée d'abord, son espèce tirée parmi celles qui l'offrent
  *  (`rangeesDuTirageDEspece`). Le siège qui crée son héros tire le Tableau entier. LDB 04 l.91 ; CRB 013 l.7-9 */
 export const recrueDeLaCarriere = (d: CreatorDraft, carriere: string): CreatorDraft => ({ ...withCareer(d, carriere), especeParLaCarriere: true });
 
-/** Les rangées que tire l'espèce de `d` : le Tableau des Races aléatoires de ses espèces offertes ; la recrue d'une carrière
- *  (`especeParLaCarriere`), restreint aux espèces qui l'offrent (`rangeesAdmissibles`), vide si aucune.
+/** L'espèce de `d` se tire-t-elle sur le Tableau des Races aléatoires entier : ni recrue d'une carrière
+ *  (`especeParLaCarriere`), ni entrant d'une faction qui ferme une espèce offerte (`especesAdmises`). */
+export const tirageEntier = (d: CreatorDraft, cat: Catalogue): boolean =>
+  !d.especeParLaCarriere && especesAdmises(d, cat).length === especesOffertes(d, cat).length;
+
+/** Les rangées que tire l'espèce de `d` : le Tableau des Races aléatoires de ses espèces offertes ; hors du tirage entier
+ *  (`tirageEntier`), restreint aux espèces que sa faction admet, et qui offrent sa carrière à la recrue d'une carrière
+ *  (`rangeesAdmissibles`), vide si aucune.
  *  LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
 export function rangeesDuTirageDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RangeeDeRaces[] {
   const offertes = especesOffertes(d, cat);
-  if (!d.especeParLaCarriere) return randomSpeciesTable(offertes, cat).entries;
-  return rangeesAdmissibles(offertes, new Set(especesQuiOffrent(d, d.careerId, cat).map((s) => s.id)), cat);
+  if (tirageEntier(d, cat)) return randomSpeciesTable(offertes, cat).entries;
+  const admises = d.especeParLaCarriere ? especesQuiOffrent(d, d.careerId, cat) : especesAdmises(d, cat);
+  return rangeesAdmissibles(offertes, new Set(admises.map((s) => s.id)), cat);
 }
 
 /** `d` au jet `jet` du tirage de son espèce (`rangeesDuTirageDEspece`) : la rangée atteinte, figée (`speciesRoll`), et

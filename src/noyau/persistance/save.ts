@@ -16,7 +16,8 @@ import type { RuleValue } from '../../engine/policy';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import { rangeeDeRumeur } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
+import { tableRouverte } from '../participantsDeCampagne';
+import { etatInitialDuJeu, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
@@ -582,7 +583,7 @@ const tourDeCampagneSchema = z.strictObject({
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', rapport: 'rapport' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'bande-partie': 'bande-partie', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', rapport: 'rapport' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
@@ -639,13 +640,22 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
     || modeNonDesservi || allureRefuseeParLaCarte;
 }
 
+/** Ce que retrouve la compagnie que son siège a quittée (`Compagnie.enAttente`). MyEdO/game#5325 */
+const compagnieEnAttenteSchema = z.strictObject({
+  engages: z.array(z.string()),
+  contrats: z.array(z.strictObject({ lieu: z.string(), etablissement: z.string(), offre: z.string() })),
+  marche: z.strictObject({ day: z.int(), foot: z.number().nonnegative(), mount: z.number().nonnegative(), marched: z.boolean() }),
+  meneur: z.string().nullable(),
+}).optional();
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), son ravitaillement
  *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), le
  *  motif gardé de son pilotage (`Compagnie.pilotage.motif`) par sa forme ou par une cible hors de cette carte, sa
- *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, ses drapeaux (`Compagnie.flags`) hors de leur forme, une faction d'une compagnie, d'un
+ *  défaite (`Compagnie.vaincue`) ou sa marque de candidats (`Compagnie.candidats`) autre que `true` ou hors de toute position, ses drapeaux (`Compagnie.flags`) ou son attente (`Compagnie.enAttente`) hors de leur forme, un participant
+ *  (`Compagnie.participant`) inconnu de la campagne, une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
@@ -695,12 +705,21 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
-  if (!z.record(z.string(), z.number().max(data.gameTime)).safeParse(data.finsTenues).success) return true;
-  if (data.finAtteinte !== null && !paquet?.narratif.clotures.some(({ id }) => id === data.finAtteinte)) return true;
+  const participantSchema = z.int().min(0).max(data.participantsDeCampagne.length);
+  const parParticipant = <V extends z.ZodType>(valeur: V) => z.record(z.string(), valeur).refine((r) => Object.keys(r).every((id) => participantSchema.safeParse(Number(id)).success));
+  if (!parParticipant(z.record(z.string(), z.number().max(data.gameTime))).safeParse(data.finsTenues).success) return true;
+  if (!parParticipant(z.string().refine((fin) => !!paquet?.narratif.clotures.some(({ id }) => id === fin))).safeParse(data.finsAtteintes).success) return true;
+  if (!z.string().trim().min(1).nullable().safeParse(data.participantLocal).success) return true;
+  if (!data.scheduledEffects.every((effet) => participantSchema.optional().safeParse(effet.participant).success)) return true;
+  const participantsSchema = (min: number) => z.array(participantSchema.min(min)).refine((ids) => new Set(ids).size === ids.length);
+  if (!participantsSchema(1).safeParse(data.participantsDeLaTable).success || !participantsSchema(0).safeParse(data.victoiresLues).success) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;
+    if (compagnie.candidats !== undefined && (compagnie.candidats !== true || !compagnie.position)) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
+    if (!participantSchema.optional().safeParse(compagnie.participant).success) return true;
+    if (!compagnieEnAttenteSchema.safeParse(compagnie.enAttente).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
     const expedition = compagnie.pilotage?.expedition;
@@ -762,7 +781,7 @@ export interface SaveChargee {
 
 /**
  * Charge `lue` (au `FORMAT_SAVE`, `lireSave`), ses ids jugés sous `cat` : élaguée (#1463 LD.1), posée sur l'état initial
- * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save : `initialNet()`.
+ * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save (`tableRouverte`).
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
@@ -780,7 +799,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     vessel: data.vessel ?? null,
     pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',
-    net: initialNet(),
+    net: tableRouverte(data),
     ...narratifDuPaquet(data.campaignDoc),
   };
   return { etat, regles: save.rules, graine: save.tirage, retraits: rienDElague(retraits) ? null : retraits };
@@ -792,20 +811,19 @@ export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' 
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
  *  tactique suspendu n'est pas un point de reprise sûr —, le groupe anéanti hors combat (`partyWiped`, que la save ne
- *  porte pas), ou demandée par un autre siège que celui de l'hôte (0,
- *  `NetState`), chez qui la save vit. */
+ *  porte pas), ou chez un invité (`NetState.mode`) : la save vit chez l'hôte. */
 export type RefusDeSauvegarde = 'combat' | 'aneanti' | 'invite';
 
-/** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped'>, siege: number): RefusDeSauvegarde | null {
+/** La raison de ne pas écrire la save de `etat`, `null` si elle s'écrit. MyEdO/game#6355 */
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped' | 'net'>): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
   if (etat.partyWiped) return 'aneanti';
-  return siege === 0 ? null : 'invite';
+  return etat.net.mode === 'invite' ? 'invite' : null;
 }
 
-/** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
+/** Si le point de reprise de `etat` se garde : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped' | 'campaignDoc'>, siege: number): boolean {
-  return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped' | 'net' | 'campaignDoc'>): boolean {
+  return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat) === null;
 }

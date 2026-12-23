@@ -138,7 +138,7 @@ import {
   quaiDuGroupe,
   ouSeTient,
 } from './worldMap';
-import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
+import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { reporterALaProchaineAventure } from './opsDIntermede';
@@ -152,6 +152,7 @@ import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
 import { ouvrirLeRepos, placesOfKind, refusDuRepos, refusDuReposClos, sceneLieu } from './restFlow';
 import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
+import { offrirDesRecrues, refusDOffrirDesRecrues } from './piloteDesCompagnies';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
 import { refusDeLInterlude } from './interludeFlow';
@@ -184,7 +185,7 @@ import {
 } from './bourseFlow';
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
-import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
+import { marqueDuDeclencheur, triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import type { Pt } from './monde/path';
@@ -280,12 +281,12 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
-import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
+import { auMemeEcran, bandesDesJoueurs, drapeauxDeLaBande, estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
+import { actionsAuthorees, cleFeuilleRamassee, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -310,6 +311,7 @@ import {
   type CampsDeLaRencontre,
   type PlaceDuHeros,
 } from './compagnies';
+import { avecLaMinuterie, donnerAuxAutresBandes, minuterieDeLaMain } from './tableAuMemeEcran';
 import {
   campDuJet,
   entreeDeConsequencePerdue,
@@ -430,15 +432,6 @@ export function entityPickables(
 }
 
 /**
- * Clé du drapeau qui ferme UNE feuille donneuse d'une action authorée : en combat, on ramasse un objet
- * à la fois (`ramassage` de `actions.json`), et ce qui est pris ne se redonne pas — ni au ramassage suivant, ni
- * à la fouille en exploration. `index` = rang de la feuille dans `flowEffects(action.flow)`, STABLE
- * parce que le document de scène n'est jamais réécrit : l'état de jeu vit dans les drapeaux.
- */
-export const cleFeuilleRamassee = (entId: string, actionId: string, index: number): string =>
-  `__ramasse_${entId}_${actionId}_${index}`;
-
-/**
  * Le Flow d'une action authorée PRIVÉ des feuilles déjà ramassées — SOURCE UNIQUE de « ce qu'il reste
  * à donner », lue par l'exécuteur d'exploration (`jouerAction`) comme par le pool de combat.
  * L'original n'est pas touché : un `sequence` rend une copie sans ces pas, une feuille unique ramassée rend
@@ -459,13 +452,13 @@ export function flowRestant(entId: string, action: { id: string; flow: Flow }, f
 export function checkTriggers(get: Get, set: SetFn) {
   const { scene, partyPos, flags, catalogue } = get();
   if (!scene) return;
-  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[`__trigger_${trig.id}`]
+  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[marqueDuDeclencheur(trig.id)]
     && inRect(partyPos, trig.rect) && (trig.rect.z ?? 0) === (partyPos.z ?? 0));
   for (let i = 0; i < dansLaZone.length; i++) {
     const trig = dansLaZone[i];
     const etat = get();
     if (trig.when && !evalCondition(trig.when, conditionCtxDe(etat), etat.catalogue)) continue;
-    if (trig.once) flags[`__trigger_${trig.id}`] = true;
+    if (trig.once) flags[marqueDuDeclencheur(trig.id)] = true;
     set({ flags: { ...flags } });
     const issue = runFlow(get, set, trig.flow, t('eff.titreDeDecouverte'));
     // Le déclencheur a ouvert un dé (#1508) : les déclencheurs SUIVANTS de la même case sont AUTHORÉS
@@ -484,9 +477,9 @@ export function checkTriggers(get: Get, set: SetFn) {
  *  marquage `once` l'Effet `setFlag` — le tour de boucle, en donnée différable. */
 function enFlowDeDeclencheur(trig: TriggerEnJeu): Flow {
   const corps: Flow = trig.once
-    ? { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: `__trigger_${trig.id}`, value: true } as Effect }, trig.flow] }
+    ? { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: marqueDuDeclencheur(trig.id), value: true } as Effect }, trig.flow] }
     : trig.flow;
-  const pasDejaJoue: Condition = { kind: 'flag', expr: `!__trigger_${trig.id}` };
+  const pasDejaJoue: Condition = { kind: 'flag', expr: `!${marqueDuDeclencheur(trig.id)}` };
   const cond: Condition = trig.when ? { kind: 'all', of: [pasDejaJoue, trig.when] } : pasDejaJoue;
   return { kind: 'si', condition: cond, alors: corps };
 }
@@ -676,13 +669,14 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
  *  Tiré par `avancerLHorloge` à chaque avance d'horloge (le temps progresse par actions discrètes →
  *  un événement programmé entre deux pas se déclenche dès le pas qui le dépasse). Un effet dont le
  *  `cancelFlag` a été posé est CONSOMMÉ sans s'appliquer (désamorçage). Les entrées dues sont
- *  retirées AVANT application (pas de re-déclenchement). */
+ *  retirées AVANT application (pas de re-déclenchement) ; celle d'un autre joueur de la table attend sa main
+ *  (`minuterieDeLaMain`). */
 export function fireScheduledEffects(get: Get, set: SetFn) {
   const now = get().gameTime;
   const all = get().scheduledEffects;
-  const due = all.filter((s) => s.executeAt <= now);
+  const due = all.filter((s) => s.executeAt <= now && minuterieDeLaMain(get(), s));
   if (!due.length) return;
-  set({ scheduledEffects: all.filter((s) => s.executeAt > now) });
+  set({ scheduledEffects: all.filter((s) => !due.includes(s)) });
   jouerEffetsProgrammes(get, set, due);
 }
 
@@ -691,23 +685,31 @@ export function fireScheduledEffects(get: Get, set: SetFn) {
  * ouvre un dé (#1508), celles qui restent partent en CLÔTURE avec ce dé (`effetsProgrammes`) au lieu de
  * se jouer devant lui. Elles voyagent telles quelles, `respawn` compris — la file `scheduledEffects`
  * porte deux charges, et une seule est un `Flow` : d'où une clôture qui les transporte, et non un Flow.
+ * L'échéance sans participant est à toute la partie : ce qu'elle pose l'est à chaque bande (`donnerAuxAutresBandes`), un
+ * `cancelFlag` de l'une d'elles la désamorce ; celle d'un participant (`ScheduledEffect.participant`) n'est qu'à sa bande.
+ * MyEdO/game#5325
  */
 function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[]): void {
-  const flags = get().flags;
+  const { flags: siens } = get();
+  const deTous = bandesDesJoueurs(get()).map((b) => drapeauxDeLaBande(get(), b.compagnie));
   for (let i = 0; i < entrees.length; i++) {
     const s = entrees[i];
-    if (s.cancelFlag && flags[s.cancelFlag]) continue;
+    const commune = s.participant === undefined;
+    if ((commune ? deTous : [siens]).some((flags) => s.cancelFlag && flags[s.cancelFlag])) continue;
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
     if (s.respawn) { for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, { rng: battleRng() })) get().ecrireAuJournal(line); continue; }
     if (!s.flow) continue;
+    const { flags, scheduledEffects } = get();
+    const don: Suite = commune && auMemeEcran(get()) ? [{ verbe: 'donnerAuxAutresBandes', avant: { flags, scheduledEffects } }] : [];
     const issue = runFlow(get, set, s.flow, t('eff.titreDEvenement'));
     if (issue === MAIN_RENDUE) {
       const restants = entrees.slice(i + 1);
-      if (restants.length) confierLaSuite(set, [{ verbe: 'effetsProgrammes', restants }]);
+      confierLaSuite(set, [...don, ...(restants.length ? [{ verbe: 'effetsProgrammes' as const, restants }] : [])]);
       return;
     }
+    jouerLesClotures(get, set, don);
   }
 }
 
@@ -716,7 +718,8 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
  *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
- *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.258 */
+ *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). Il n'attend la main d'aucun joueur : sa cible est
+ *  désignée. MDG 15 l.258 ; MyEdO/game#5325 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
@@ -741,7 +744,7 @@ export function scheduleDelayedOps(
       ...(forMin > 0 ? { untilTime: executeAt + forMin } : {}),
     },
   };
-  set({ scheduledEffects: [...get().scheduledEffects, { executeAt, flow }] });
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow }] }));
 }
 
 /**
@@ -3156,7 +3159,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).
       const { gameTime, catalogue } = env.get();
       const executeAt = scheduleAt(gameTime, e, catalogue);
-      env.set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow: e.flow, cancelFlag: e.cancelFlag }] }));
+      env.set((s: Jeu) => avecLaMinuterie(s, { executeAt, flow: e.flow, cancelFlag: e.cancelFlag }));
     },
   },
 
@@ -3318,6 +3321,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
     refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : { motif: 'etablissementNonDesigne' }),
     apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
+  },
+  offrirDesRecrues: {
+    group: 'Combat & social', label: libelleEffet('offrirDesRecrues'), icon: 'interface/ajouter',
+    make: () => ({ type: 'offrirDesRecrues', profil: '', label: 'Candidats' }),
+    refusDOuverture: (e, s) => refusDOffrirDesRecrues(s, e.profil),
+    apply: (e, env) => { offrirDesRecrues(env.get, env.set, e.profil, e.label); },
   },
   developper: {
     group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
@@ -3665,7 +3674,7 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
 function annoncerLesContrats(get: Get, set: SetFn): void {
   const s = get();
   const ouverts = lieuxDesContrats(s).flatMap((lieu) => contratsOuverts(s, lieu));
-  const cles = ouverts.map((c) => ({ lieu: c.lieu, etablissement: c.etablissement.id, offre: c.offre.id }));
+  const cles = ouverts.map(cleDuContrat);
   const memeContrat = (a: Jeu['contratsOffertsAuGroupe'][number], b: Jeu['contratsOffertsAuGroupe'][number]) =>
     a.lieu === b.lieu && a.etablissement === b.etablissement && a.offre === b.offre;
   const neufs = ouverts.filter((_, i) => !s.contratsOffertsAuGroupe.some((m) => memeContrat(m, cles[i]!)));
@@ -3889,6 +3898,7 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
+    donnerAuxAutresBandes: (_get, set, c) => donnerAuxAutresBandes(set, c.avant),
     effetsProgrammes: (get, set, c) => jouerEffetsProgrammes(get, set, c.restants),
     reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.sl, c.porteur, c.maladresse)),
   },

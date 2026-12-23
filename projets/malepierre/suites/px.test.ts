@@ -1,12 +1,12 @@
-/** Les PX de la bataille des ruines (MyEdO/game#5204, conception MyEdO/game#5201 § 7) : la victoire rapporte l'objectif
- *  principal au groupe ; le solde, après l'issue, victoire comme défaite, la survie et l'antagoniste si sa bande a mis
- *  le chef adverse hors de combat ; chaque Homme de main en reçoit la moitié par son patron. CRB 076 l.129, l.132,
- *  l.137 ; CRB 101 l.17 */
+/** Les PX de la bataille des ruines (MyEdO/game#5204, conception MyEdO/game#5201 § 7) : le solde rapporte aux
+ *  vivants du groupe, victoire comme défaite, la survie, et l'antagoniste si l'un d'eux a mis le chef adverse hors de
+ *  combat ; chaque Homme de main en reçoit la moitié par son patron. CRB 076 l.129, l.132 ; CRB 101 l.17 */
 import { describe, expect, it } from 'vitest';
-import type { Combatant } from '../../../src/engine/types';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
-import { livrerBataille, solderLaBataille } from '../bataille';
-import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { effectifDeLaCompagnie } from '../../../src/noyau';
+import { solderLaBataille } from '../bataille';
+import { sceneDuPaquet } from '../contenu';
+import { recharger, sauver } from '../partie';
 import { deuxBandes } from './bandes.testkit';
 
 /** Les PX de chaque héros des deux bandes de `o`, par id. */
@@ -14,87 +14,35 @@ const pxDes = (o: PartieAuGroupe): Map<string, number> => {
   const s = o.partie.etat();
   return new Map([...s.party, ...s.compagnies.flatMap((c) => c.reserve.map((m) => m.heros))].map((h) => [h.id, h.xp ?? 0]));
 };
-/** Les PX gagnés par chaque héros depuis `avant`. */
-const gainsDepuis = (o: PartieAuGroupe, avant: Map<string, number>) => new Map([...pxDes(o)].map(([id, xp]) => [id, xp - avant.get(id)!]));
-
-/** Les effectifs des deux bandes : quatre au groupe, trois en face. */
-const EFFECTIFS = [4, 3] as const;
-/** Les graines où chaque test cherche son cas, chacune jouée une fois pour toute la suite, mesurées de 1 à 40 : 1 et 3,
- *  la victoire puis la défaite où le groupe ne met jamais le chef adverse hors de combat ; 10, la première victoire où un
- *  Homme de main l'y met, tous vivants. */
-const GRAINES = [1, 3, 10];
-
-/** La bataille de la graine `graine` entre deux bandes de `EFFECTIFS`, `avantLeSolde` joué sur son groupe, puis son
- *  solde : l'issue, le groupe et les auteurs de la mise hors de combat du chef adverse, la bande adverse, les gains
- *  après l'issue puis après le solde. */
-function bataille(graine: number, avantLeSolde: (groupe: Combatant[], chefAdverse: string) => void = () => {}) {
-  const { o, adversaire } = deuxBandes(graine, EFFECTIFS);
+/** Les PX que le solde donne à chacun des quatre membres du groupe, le chef en tête, puis des trois de la bande adverse :
+ *  `auteur`, le rang au groupe de celui qui a mis le chef adverse hors de combat ; `mort`, le rang d'un membre mort. */
+function gainsDuSolde({ auteur, mort }: { auteur?: number; mort?: number }): number[][] {
+  const { o: neuve, adversaire } = deuxBandes(1, [4, 3]);
+  const save = structuredClone(sauver(neuve, '2026-01-01T00:00:00.000Z'));
+  const [chefAdverse] = effectifDeLaCompagnie(neuve.partie.etat(), adversaire.compagnie).filter((h) => h.patron === undefined);
+  neuve.partie.fermer();
+  const { party } = save.data;
+  if (auteur !== undefined) party[auteur]!.misHorsDeCombat = [chefAdverse!.id];
+  if (mort !== undefined) party[mort]!.dead = true;
+  const o = recharger(save);
+  o.partie.entrer({ scene: sceneDuPaquet('ruines') });
   try {
     const avant = pxDes(o);
-    const { issue, chefAdverse } = livrerBataille(o, adversaire);
-    const groupe: Combatant[] = o.partie.etat().party;
-    avantLeSolde(groupe, chefAdverse);
-    const auteurs = groupe.filter((h) => h.misHorsDeCombat?.includes(chefAdverse));
-    const apresLIssue = gainsDepuis(o, avant);
-    expect(solderLaBataille(o, chefAdverse).issue).toBe('appliquee');
-    return { graine, issue, groupe, auteurs, adversaire: adversaire.membres, apresLIssue, apresLeSolde: gainsDepuis(o, avant) };
+    expect(solderLaBataille(o, chefAdverse!.id).issue).toBe('appliquee');
+    const apres = pxDes(o);
+    return [party.map((h) => h.id), adversaire.membres].map((ids) => ids.map((id) => apres.get(id)! - avant.get(id)!));
   } finally {
     o.partie.fermer();
   }
 }
 
-type Bataille = ReturnType<typeof bataille>;
-/** Les batailles déjà jouées, par graine. */
-const jouees = new Map<number, Bataille>();
-
-/** La bataille de la première graine de `GRAINES` qui tombe dans le cas `cas` ; le test échoue si aucune. */
-function batailleDuCas(cas: (b: Bataille) => boolean): Bataille {
-  for (const graine of GRAINES) {
-    if (!jouees.has(graine)) jouees.set(graine, bataille(graine));
-    if (cas(jouees.get(graine)!)) return jouees.get(graine)!;
-  }
-  throw new Error(`aucune des graines ${GRAINES[0]} à ${GRAINES[GRAINES.length - 1]} ne donne ce cas`);
-}
-
-/** Le seul auteur de la mise hors de combat du chef adverse est un Homme de main du chef du groupe. */
-const parUnHommeDeMain = (b: Bataille) => b.auteurs.length === 1 && b.auteurs[0]!.patron === b.groupe[0]!.id;
-const tousVivants = (b: Bataille) => b.groupe.every((h) => !h.dead);
-
 describe('les PX de la bataille des ruines', () => {
-  sousLaCadence('auto');
-
-  it('victoire, le chef adverse mis hors de combat par un Homme de main : 50 au chef du groupe, puis la survie et 15 ; la moitié à ses Hommes de main ; rien à la bande vaincue', () => {
-    const { groupe, adversaire, apresLIssue, apresLeSolde } = batailleDuCas((b) => b.issue === 'victoire' && parUnHommeDeMain(b) && tousVivants(b));
-    expect(groupe.map((h) => apresLIssue.get(h.id))).toEqual([50, 25, 25, 25]);
-    expect(groupe.map((h) => apresLeSolde.get(h.id))).toEqual([115, 57, 57, 57]);
-    expect(adversaire.map((id) => apresLeSolde.get(id))).toEqual([0, 0, 0]);
-  }, 60_000);
-
-  it('victoire, le chef adverse jamais mis hors de combat par le groupe : 50, puis la survie', () => {
-    const { groupe, adversaire, apresLIssue, apresLeSolde } = batailleDuCas((b) => b.issue === 'victoire' && !b.auteurs.length && tousVivants(b));
-    expect(groupe.map((h) => apresLIssue.get(h.id))).toEqual([50, 25, 25, 25]);
-    expect(groupe.map((h) => apresLeSolde.get(h.id))).toEqual([100, 50, 50, 50]);
-    expect(adversaire.map((id) => apresLeSolde.get(id))).toEqual([0, 0, 0]);
-  }, 60_000);
-
-  it('défaite, le chef adverse jamais mis hors de combat par le groupe : la survie seule, aux membres vivants du groupe', () => {
-    const { groupe, adversaire, apresLIssue, apresLeSolde } = batailleDuCas((b) => b.issue === 'defaite' && !b.auteurs.length && tousVivants(b));
-    expect(groupe.map((h) => apresLIssue.get(h.id))).toEqual([0, 0, 0, 0]);
-    expect(groupe.map((h) => apresLeSolde.get(h.id))).toEqual([50, 25, 25, 25]);
-    expect(adversaire.map((id) => apresLeSolde.get(id))).toEqual([0, 0, 0]);
-  }, 60_000);
-
-  it('défaite, le chef adverse mis hors de combat par un Homme de main : la survie et 15 au chef du groupe, la moitié à ses Hommes de main', () => {
-    // Rare aux dés : la chute du chef adverse sous un Homme de main du chef du groupe se pose sur une défaite rejouée.
-    const { graine } = batailleDuCas((b) => b.issue === 'defaite' && !b.auteurs.length && tousVivants(b));
-    const cas = bataille(graine, (g, chef) => {
-      const homme = g.find((h) => h.patron === g[0]!.id)!;
-      homme.misHorsDeCombat = [...(homme.misHorsDeCombat ?? []), chef];
-    });
-    expect(cas.issue === 'defaite' && parUnHommeDeMain(cas) && tousVivants(cas), 'chemin : le cas posé').toBe(true);
-    const { groupe, adversaire, apresLIssue, apresLeSolde } = cas;
-    expect(groupe.map((h) => apresLIssue.get(h.id))).toEqual([0, 0, 0, 0]);
-    expect(groupe.map((h) => apresLeSolde.get(h.id))).toEqual([65, 32, 32, 32]);
-    expect(adversaire.map((id) => apresLeSolde.get(id))).toEqual([0, 0, 0]);
-  }, 60_000);
+  it.each([
+    ['le chef adverse jamais mis hors de combat par le groupe : la survie, la moitié aux Hommes de main', {}, [50, 25, 25, 25]],
+    ['le chef adverse mis hors de combat par un Homme de main : la survie et 15 au chef du groupe, la moitié à ses Hommes de main', { auteur: 2 }, [65, 32, 32, 32]],
+    ['le chef adverse mis hors de combat par le chef du groupe : la même part', { auteur: 0 }, [65, 32, 32, 32]],
+    ['un Homme de main mort ne reçoit rien', { mort: 1 }, [50, 0, 25, 25]],
+  ])('%s ; rien à la bande adverse', (_, cas, attendus) => {
+    expect(gainsDuSolde(cas)).toEqual([attendus, [0, 0, 0]]);
+  });
 });

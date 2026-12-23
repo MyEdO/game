@@ -286,13 +286,13 @@ describe('validatePropCatalog — invariants de données du décor', () => {
 
   /**
    * PROVENANCE PAR CHAMP (#1680 ligne 5) — `props.json` est exempté de provenance au DATASET
-   * (`SANS_LIVRE_DEFINITIF` : c'est de l'art), mais trois de ses champs portent des concepts que le canon
-   * chiffre : `light` (LDB 74 l.43/56/58), `cover` et `opaque` (LDB 14 l.72/81/86). Ce que ces
+   * (`SANS_LIVRE_DEFINITIF` : c'est de l'art), mais quatre de ses champs portent des concepts que le canon
+   * chiffre : `light` (LDB 74 l.43/56/58), `cover` et `opaque` (LDB 14 l.72/81/86), `corruptionExposure` (LDB 19 l.40). Ce que ces
    * sondes mordent est l'ANGLE MORT que l'exemption ouvrait : une valeur de règle écrite sans dire
    * d'où elle vient, invisible de tout lecteur de provenance.
    */
-  it.each(['light', 'cover', 'opaque'] as const)('refuse une entrée qui porte `%s` SANS provenance', (champ) => {
-    const valeur = { light: { radiusM: 4 }, cover: 'moyenne', opaque: true }[champ];
+  it.each(['light', 'cover', 'opaque', 'corruptionExposure'] as const)('refuse une entrée qui porte `%s` SANS provenance', (champ) => {
+    const valeur = { light: { radiusM: 4 }, cover: 'moyenne', opaque: true, corruptionExposure: 'mineure' }[champ];
     const nu = { id: 'x', type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE, [champ]: valeur, ...(champ === 'opaque' ? { cover: 'totale' } : {}) };
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([nu]))).toThrow(/sans provenance/);
     // Les DEUX régimes passent : le folio quand il en existe un, l'arbitrage sinon.

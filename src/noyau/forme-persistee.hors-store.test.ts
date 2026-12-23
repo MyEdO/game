@@ -177,7 +177,7 @@ describe('FORMAT — une save d’un autre format est jetée, jamais migrée', (
 
   it('chargerLaSave : une save que le registre reconnaît entière ne perd rien, et ne dit rien', () => {
     const r = OPTIONAL_RULES[0];
-    const entiere = { ...save(FORMAT_SAVE), rules: { [r.id]: r.default }, data: { party: [combattantDeTest({ id: 'h', conditions: [{ id: conditionIds()[0], value: 1 }] })] } } as unknown as SaveGame;
+    const entiere = { ...save(FORMAT_SAVE), rules: { [r.id]: r.default }, data: { party: [combattantDeTest({ id: 'h', conditions: [{ id: conditionIds()[0], value: 1 }] })], participantLocal: null } } as unknown as SaveGame;
     const chargee = chargerLaSave(entiere);
     expect(chargee.retraits).toBeNull();
     expect(chargee.regles).toEqual(entiere.rules);

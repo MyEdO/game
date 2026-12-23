@@ -18,6 +18,7 @@ import { employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import type { PendingCascade } from './pendings';
+import { bandesDesJoueurs } from './sieges';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
@@ -49,9 +50,11 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
 }
 
 /** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, et aucune compagnie n'emploie un vivant
- *  des siens (`employeurDuGroupe`). MyEdO/game#7024 */
+ *  des siens (`employeurDuGroupe`). Parmi d'autres bandes, le tour continue et l'anéantissement se lit à son terme
+ *  (`termeDUneBande`). MyEdO/game#7024 ; MyEdO/game#5325 */
 function groupeNonViable(get: Get): boolean {
   const s = get();
+  if (bandesDesJoueurs(s).length > 1) return false;
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
   return siens && s.party.every((h) => isOutOfAction(h)) && !employeurDuGroupe(s);
 }

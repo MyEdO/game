@@ -69,7 +69,7 @@ function poser(racine: HTMLElement, nom: string, [x, y]: readonly [number, numbe
 const PLATEAU = { w: 8, h: 6 };
 const paquetDeTest = () => {
   const scene = { ...emptyScene('plateau-de-l-atelier', PLATEAU.w, PLATEAU.h, cat), label: 'Plateau de l’atelier', entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
-  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene], { narratif: emptyNarratif() }) }];
+  return [{ fichier: 'projets/de-test/paquet-projet.json', livre: {}, paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene], { narratif: emptyNarratif() }) }];
 };
 /** L'observateur du navigateur, réduit à ce que la page des plateaux en lit : chaque vue observée paraît aussitôt. */
 class ObservateurImmediat {

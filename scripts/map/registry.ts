@@ -14,6 +14,7 @@ import type { Scene } from '../../src/noyau/monde/scene';
 import type { ZoneSeed } from '../../src/noyau/monde/asciiMap';
 import { parseProject } from '../../src/noyau/worldMap';
 import { materialiserLeDocument } from '../source/porteDuSource.mjs';
+import { lireLeLivre } from '../source/projetLivre.mjs';
 import { buildOperaFloorplan, operaZoneLayers, OPERA_ZONE_SEEDS } from '../../src/scenes/opera/floorplan';
 import { REZ_ASCII, ETAGE_ASCII } from '../../src/scenes/opera/floorplan.ascii';
 import { composerLeJeu } from '../../src/hote/catalogue';
@@ -80,10 +81,10 @@ export function findMap(key: string): MapEntry {
 
 /** Scènes d'un PROJET (`.json` exporté par l'éditeur, ou paquet commité), une entrée par scène du document.
  *  La Scène est relue par `parseProject` (migrations de schéma + `normalizeScene`, le MÊME chemin que le
- *  jeu) : elle est déjà compilée dans le document, rien n'est rebâti. Le document est lu en forme servie
+ *  jeu), sous le livre de son projet (`lireLeLivre`) : elle est déjà compilée dans le document, rien n'est rebâti. Le document est lu en forme servie
  *  par la porte du Source (`materialiserLeDocument`), qui laisse tel quel un export sans prose adressée. */
-export function loadProjectMaps(path: string): MapEntry[] {
-  const doc = parseProject(materialiserLeDocument(path).racine);
+export async function loadProjectMaps(path: string): Promise<MapEntry[]> {
+  const doc = parseProject(materialiserLeDocument(path).racine, composerLeJeu({ regles: {}, livre: await lireLeLivre(path) }));
   const file = basename(path);
   return doc.scenes.map((scene) => ({
     key: `${path}#${scene.id}`,
@@ -94,6 +95,6 @@ export function loadProjectMaps(path: string): MapEntry[] {
 
 /** Cartes désignées par l'argument de ligne de commande : soit une clé du registre, soit le CHEMIN
  *  d'un projet exporté (`.json`) — dans ce cas TOUTES ses scènes, une par une. */
-export function findMaps(arg: string): MapEntry[] {
+export async function findMaps(arg: string): Promise<MapEntry[]> {
   return arg.toLowerCase().endsWith('.json') ? loadProjectMaps(arg) : [findMap(arg)];
 }

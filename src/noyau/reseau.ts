@@ -15,6 +15,8 @@ import {
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
+import { passerLaMain, refusDePasserLaMain, refusDOuvrirLaTable, tableAuMemeEcran } from './tableAuMemeEcran';
+import { bornerLesNouvellesBandes } from './chapitreRecap';
 import type { RaisonDuRefus } from '../engine/journal';
 
 /**
@@ -61,8 +63,10 @@ export function sanitizeIntentArgs(args: unknown[]): unknown[] {
 
 export function creerActionsDuReseau(get: Get, set: Set) {
   let originaux: PatchDeFlux | null = null;
+  /** Pose le réseau `net` ; une session en ligne n'est plus une table au même écran (`EtatDeJeu.participantLocal`,
+   *  `participantsDeLaTable`), et les victoires qu'elle a lues s'y relisent (`victoiresLues`). */
   const poserLeReseau = (net: NetState) => {
-    if (net !== get().net) set({ net });
+    if (net !== get().net) set({ net, ...(net.roomCode === null ? {} : { participantLocal: null, participantsDeLaTable: [], victoiresLues: [] }) });
   };
   /** Pose le réseau `apres(net)`, sauf si `refus` tombe : il se dit alors au siège qui décide (`refuserGesteDuSiege`)
    *  et `net` reste inchangé. */
@@ -90,7 +94,20 @@ export function creerActionsDuReseau(get: Get, set: Set) {
     affecterLeSiegeMJ: (siege) => affecter(refusDuSiegeMJ(get().net, siege), (n) => poserLeSiegeMJ(n, siege)),
     affecterLaCompagnieAuSiege: (compagnie, siege) => {
       const s = get();
-      affecter(refusDAttribuerLaCompagnie(s, compagnie, siege), (net) => attribuerLaCompagnie(net, s, compagnie, siege));
+      const refus = refusDAttribuerLaCompagnie(s, compagnie, siege);
+      if (refus) return refuserGesteDuSiege(get, set, refus);
+      set(attribuerLaCompagnie(s, compagnie, siege));
+      bornerLesNouvellesBandes(set);
+    },
+    ouvrirLaTableAuMemeEcran: (noms) => {
+      const refus = refusDOuvrirLaTable(get(), noms);
+      if (refus) refuserGesteDuSiege(get, set, refus);
+      else set(tableAuMemeEcran(get(), noms));
+    },
+    passerLaMain: (siege) => {
+      const refus = refusDePasserLaMain(get(), siege);
+      if (refus) refuserGesteDuSiege(get, set, refus);
+      else passerLaMain(get, set, siege);
     },
     transmettreLesIntentions: (envoyer) => {
       if (originaux) return;

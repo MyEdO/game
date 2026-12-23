@@ -30,7 +30,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import { campDuJet, type ContexteDuJet, type EntreeDuJournal, type SourceDuFait, type SujetDuCamp } from './journal';
-import { passiveMods } from './trauma';
+import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from './items';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
@@ -280,7 +280,7 @@ export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => me
 /** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
  *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
-  if (hasActiveFlag(c, 'noHunger')) return Infinity;
+  if (porteLOp(c, 'noHunger', cat)) return Infinity;
   return Math.floor(rationCount(c) / traitConsumptionFactor(c, cat)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
 
@@ -302,7 +302,7 @@ export function dailyFoodUpkeep(
   const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [], vivres: [] };
   if (c.dead) return res;
   // LDB 48 l.762
-  if (hasActiveFlag(c, 'noHunger')) {
+  if (porteLOp(c, 'noHunger', cat)) {
     res.ate = true;
     c.hunger = undefined;
     noterLeRepas(c, undefined, cat);
@@ -355,9 +355,7 @@ export function dailyWaterUpkeep(
 ): WaterUpkeepResult {
   const res: WaterUpkeepResult = { drank: false, damage: 0, log: [] };
   if (c.dead) return res;
-  // Sustentation magique (Graisse de la terre, LDB 48 : « n'a pas besoin de manger ou de BOIRE ») :
-  // la Soif est suspendue au même titre que la Faim (drapeau `noHunger`), compteurs purgés.
-  if (hasWater || hasActiveFlag(c, 'noHunger')) {
+  if (hasWater || porteLOp(c, 'noHunger', cat)) {
     res.drank = true;
     if (c.thirst && (c.thirst.days > 0 || c.thirst.failures > 0)) res.log.push(entreeDeFait(c, faitDePrivation(c, 'soif', { valeur: -1 })));
     c.thirst = undefined;

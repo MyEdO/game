@@ -501,7 +501,7 @@ export interface CampaignVessel {
 }
 
 /** État réseau SÉRIALISABLE (dans l'état du jeu). `ownership` : heroId → siège (0 = hôte).
- *  `slots` : siège attribué à chaque emplacement de l'écran d'équipe, par rang (`slots[rang] ?? 0`, 0 = hôte).
+ *  `slots` : siège attribué à chaque emplacement de l'écran d'équipe, par rang (`emplacementsDuGroupe`, l’hôte par défaut).
  *  `rangs` : heroId → emplacement qu'il occupe, lu par `emplacementsDuGroupe` (`sieges.ts`). */
 export interface NetState {
   mode: 'local' | 'hote' | 'invite';
@@ -523,13 +523,10 @@ export interface NetState {
    *  rencontres. `undefined` = IA (défaut, solo ET coop). UNIQUE (zéro ou un siège). Sérialisable (voyage
    *  dans les snapshots coop). Cf. `pilotedByHuman`/`aiDriven`/`controlsCombatant` (netOwnership). */
   gmSeat?: number;
-  /** Le siège qui tient chaque compagnie autre que celle du groupe, posé par `attribuerLaCompagnie` (`sieges.ts`) ; une
-   *  compagnie absente est au siège du monde (`siegeDeLaCompagnie`). MyEdO/game#5221 */
-  siegesDesCompagnies: Partial<Record<IdDeCompagnie, number>>;
 }
 export const initialNet = (): NetState => ({
   mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, participantParSiege: {}, presence: {},
-  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {}, siegesDesCompagnies: {},
+  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
 /** Une valeur JSON : ce qu'une donnée persistée porte sans forme connue du noyau. */
@@ -600,6 +597,18 @@ export interface Compagnie {
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
   readonly flags?: Record<string, boolean>;
+  /** Absent : une compagnie comme une autre. Les candidats que l'offre d'un lieu présente au groupe, posés par
+   *  `offrirDesRecrues` : personne ne les mène (`compagnieTenante`), le groupe les engage à gages, et ils quittent la
+   *  partie à la résolution du tour (`renvoyerLesCandidats`). MyEdO/game#5215 */
+  readonly candidats?: true;
+  /** Le participant de la campagne qui tient la compagnie (`participantsDeCampagne`), posé par `attribuerLaCompagnie` et
+   *  `ouvrirLaTableAuMemeEcran` ; son siège se lit par `siegeDeLaCompagnie`. Absent : elle est au siège du monde.
+   *  MyEdO/game#6355 */
+  readonly participant?: IdParticipantDeCampagne;
+  /** Ce que la compagnie que son siège a quittée en passant la main (`passerLaMain`) retrouve à son retour : ses héros
+   *  engagés, dans l'ordre du groupe, ses contrats annoncés (`EtatDeJeu.contratsOffertsAuGroupe`), sa marche du jour
+   *  (`EtatDeJeu.travelDayHours`) et son meneur désigné (`EtatDeJeu.meneurChoisi`) ; absent : elle n'attend pas la main. MyEdO/game#5325 */
+  readonly enAttente?: { readonly engages: readonly string[]; readonly contrats: EtatDeJeu['contratsOffertsAuGroupe']; readonly marche: EtatDeJeu['travelDayHours']; readonly meneur: EtatDeJeu['meneurChoisi'] };
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -614,6 +623,13 @@ export interface EtatDeJeu {
   party: Combatant[];
   /** CRB 021 l.203 */
   participantsDeCampagne: ParticipantDeCampagne[];
+  /** Le nom du participant local (`PARTICIPANT_LOCAL`) d'une table au même écran, posé à son ouverture
+   *  (`ouvrirLaTableAuMemeEcran`), qui la rouvre à la relecture (`tableRouverte`) ; `null` : la partie n'en est pas une.
+   *  MyEdO/game#6355 */
+  participantLocal: string | null;
+  /** Les participants d'une table au même écran, du siège 1 au dernier, dans l'ordre des sièges (`ouvrirLaTableAuMemeEcran`,
+   *  `tableRouverte`) ; vide hors d'elle. MyEdO/game#5325 */
+  participantsDeLaTable: IdParticipantDeCampagne[];
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
@@ -732,17 +748,22 @@ export interface EtatDeJeu {
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
   /** La clôture authorée du paquet courant a été CONSOMMÉE (#717) — posé par `fenetreValider('finDeChapitre')`, lu par
-   *  `armChapterRecapIfDue`. Une fin atteinte le RESTE (`finAtteinte`) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
-   *  Un seul booléen suffit : la première fin atteinte de `narratif.clotures` ferme le paquet, plus aucun tour de campagne
+   *  `armChapterRecapIfDue`. Une fin atteinte le RESTE (`finsAtteintes`) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
+   *  Un seul booléen suffit : la première fin atteinte de `narratif.clotures` que ne perd pas une bande parmi d'autres ferme le paquet, plus aucun tour de campagne
    *  ne s'y résout (`refusDeResoudreLeTour`), et le fait meurt avec la partie
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;
-  /** La minute de la première relecture vraie de chaque fin de `narratif.clotures` vraie à la dernière, par son id
-   *  (`relireLaTenue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
-  finsTenues: Record<string, number>;
-  /** L'id de la fin de `narratif.clotures` dont le récap s'est armé, `null` avant elle : elle reste due, sa Condition
-   *  retombée (`clotureDue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
-  finAtteinte: string | null;
+  /** Pour chaque participant à bande (`bandesDesJoueurs`), la minute de la première relecture vraie de chaque fin de
+   *  `narratif.clotures` vraie à la dernière, par son id (`relireLaTenue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée
+   *  en nouvelle partie. MyEdO/game#7432 ; MyEdO/game#5325 */
+  finsTenues: Record<IdParticipantDeCampagne, Record<string, number>>;
+  /** Pour chaque participant à bande, l'id de sa fin de `narratif.clotures` atteinte, absent avant elle : elle reste due,
+   *  sa Condition retombée (`termeDUneBande`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie.
+   *  MyEdO/game#7432 ; MyEdO/game#5325 */
+  finsAtteintes: Record<IdParticipantDeCampagne, string>;
+  /** Les participants dont la bande a lu le récap de sa victoire, tant qu'une autre bande gagnante n'a pas lu le sien
+   *  (`termeDUneBande`) ; seul écrivain, `fenetreValider('finDeChapitre')`. Vidée en nouvelle partie. MyEdO/game#5325 */
+  victoiresLues: IdParticipantDeCampagne[];
   /** Ouverture cérémonielle EN ATTENTE (#717) — posée par `chargerLeProjet` APRÈS `lancerLaScene` (qui remet
    *  l'état à l'init), tenue par la fenêtre `ouverture` (`modalArbiter.ts`). */
   pendingOuverture: OuvertureBlock | null;
@@ -1139,6 +1160,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     travelRecap: null,
     party: [],
     participantsDeCampagne: [],
+    participantLocal: null,
+    participantsDeLaTable: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
@@ -1180,7 +1203,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     chapitreDepuis: null,
     clotureConsommee: false,
     finsTenues: {},
-    finAtteinte: null,
+    finsAtteintes: {},
+    victoiresLues: [],
     recapAjourne: false,
     clues: {},
     explored: {},

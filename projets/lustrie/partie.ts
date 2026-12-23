@@ -92,7 +92,7 @@ export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
 
 export function garder(o: PartieDeLHote, stockage: Stockage | null, date: string, slot: AnySlot = AUTO_SLOT): boolean {
   const etat = o.partie.etat();
-  return refusDeSauvegarde(etat, 0) === null && ecrireLaSauvegarde(stockage, JEU, slot, snapshotSave(etat, date));
+  return refusDeSauvegarde(etat) === null && ecrireLaSauvegarde(stockage, JEU, slot, snapshotSave(etat, date));
 }
 
 export function reprendre(stockage: Stockage | null, slot: AnySlot = AUTO_SLOT): PartieDeLHote | null {

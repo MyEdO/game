@@ -186,16 +186,17 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte, les profils, le catalogue et les scènes de la partie : un profil ou un
  *  réglage refusé ferme la partie. Une partie neuve (aucune compagnie remise par `etat`) pose le départ de sa carte
  *  (`poserLeDepart`) : le groupe au lieu de départ, et les compagnies de départ, chacune d'un profil que le jeu déclare
- *  (`refusDesCompagniesDeDepart`), sans quoi la partie se ferme. Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)
+ *  (`refusDesCompagniesDeDepart`), sans quoi la partie se ferme ; les factions `humaines` y ont une compagnie sans profil,
+ *  celle du groupe pour la première, à la place de celle de l'IA (MyEdO/game#5215). Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)
  *  d'un jeu qui déclare un réglage s'ouvre au tour 1 (`premierTour`). Son catalogue est la bibliothèque sous les règles
  *  des entrées, sous leur cœur de règles, les modifications et le livre de la composition du jeu (`compositionDeLaPartie`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
-export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
-  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu(compositionDeLaPartie(jeu, entrees)), persisterLeHeros, premierJeton, etat);
+export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>, humaines?: readonly string[]): PartieAuGroupe {
+  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu(compositionDeLaPartie(jeu, entrees)), persisterLeHeros, premierJeton, etat, humaines);
 }
 
 /** Ouvre ce qu'ouvre `ouvrirAuGroupe`, sous le catalogue `catalogue` déjà composé. */
-function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
+function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>, humaines?: readonly string[]): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
@@ -222,12 +223,12 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
   }
   const { worldMap } = partie.etat();
   if (etat?.compagnies === undefined && worldMap) {
-    const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie, partie.etat().campaignNarratif?.ambitions ?? []);
+    const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie, partie.etat().campaignNarratif?.ambitions ?? [], catalogue, humaines);
     if (refus) {
       partie.fermer();
       throw new ErreurDeGeste('validation', `compagnies de départ refusées : ${humanizeRefus(refus, catalogue)}`);
     }
-    partie.etat().poserLeDepart();
+    partie.etat().poserLeDepart(undefined, humaines);
   }
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }

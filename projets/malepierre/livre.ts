@@ -1,0 +1,137 @@
+/** LE LIVRE DU PROJET MALEPIERRE (MyEdO/game#5215) : ce que la campagne ajoute à la base et ce qu'elle en change, la
+ *  table des ruines et ses fouilles, les factions, les plans des recrues et le prix de la malepierre, tout en donnée (`Livre`, `src/data/schemas/catalogue/composition.ts`). */
+import type { JeuOuvert } from '../../src/hote/partie';
+import type { Id } from '../../src/noyau';
+
+/** Un éclat de malepierre ramassé, et l'Exposition de la main qui le prend. LDB 19 l.51 ; CRB 043 l.35 */
+const ECLAT = { op: 'giveTrapping', objet: { id: 'malepierre-brute' } } as const;
+const EXPOSITION = { op: 'corruptionExposure', level: 'moderee', nature: 'physique' } as const;
+/** `n` dés à dix faces de pistoles d'argent. */
+const bourse = (n: number) => ({ op: 'money', montant: { brass: { times: { of: { dice: { n, sides: 10 } }, factor: 12 } } } }) as const;
+
+/** Chaque rangée de la table des ruines : ses bornes au dé de cent, son nom et sa phrase, et la fouille qui la solde, son
+ *  Test, ses gains et leur texte. Le gros lot est l'éclat (DSLF 027 l.58), les lots courants la bourse et le joyau (Lustria 85
+ *  l.31). Valeur d'adaptation MyEdO/game#5215 */
+const RUINES = [
+  ['pierres-nues', 1, 10, 'Pierres nues', 'D’autres sont passés avant vous.', 'retourner-les-pierres', 'Retourner les pierres', { skill: { id: 'perception' }, difficulty: 'difficile' }, [bourse(1)], '1d10 pistoles d’argent.'],
+  ['demeure-effondree', 11, 35, 'Demeure effondrée', 'Le toit a cédé, les coffres sont restés.', 'fouiller-la-demeure', 'Fouiller la demeure', { skill: { id: 'perception' }, difficulty: 'intermediaire' }, [bourse(3)], '3d10 pistoles d’argent.'],
+  ['echoppe-abandonnee', 36, 60, 'Échoppe abandonnée', 'Le marchand a fui sans fermer sa caisse.', 'vider-l-echoppe', 'Vider l’échoppe', { skill: { id: 'perception' }, difficulty: 'intermediaire' }, [bourse(5)], '5d10 pistoles d’argent.'],
+  ['cave-muree', 61, 75, 'Cave murée', 'On a muré cette porte de l’intérieur.', 'ouvrir-la-cave', 'Ouvrir la cave', { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, [bourse(5), { op: 'giveTrapping', objet: { id: 'ration' }, count: 10 }], '5d10 pistoles d’argent et dix jours de vivres.'],
+  ['maison-noble', 76, 90, 'Maison noble', 'Les tapisseries pourrissent, les bijoux non.', 'fouiller-la-maison-noble', 'Fouiller la maison noble', { skill: { id: 'perception' }, difficulty: 'intermediaire' }, [{ op: 'giveTrapping', objet: { id: 'joyau' } }], 'Un joyau de 3 couronnes d’or.'],
+  ['lueur-verte', 91, 97, 'Lueur verte', 'Quelque chose luit sous les gravats.', 'ramasser-l-eclat', 'Ramasser l’éclat', undefined, [ECLAT, EXPOSITION], 'Un éclat de malepierre et une Exposition modérée à la Corruption.'],
+  ['filon', 98, 100, 'Filon', 'La rue entière luit sous la suie.', 'vider-le-filon', 'Vider le filon', undefined, [{ ...ECLAT, count: 3 }, EXPOSITION], 'Trois éclats de malepierre et une Exposition modérée à la Corruption.'],
+] as const;
+
+/** Le Test d'une fouille et la valeur d'un éclat, aux livres. */
+const FOUILLE = { book: 'lustria', page: 208, note: 'Lustria 84 l.44' } as const;
+const MALEPIERRE = { book: 'deft-steps-light-fingers', page: 28, note: 'DSLF 027 l.58' } as const;
+const MAISON_DES_RUINES = 'Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.';
+
+/** Les vivres d'une recrue, en tête de son équipement de niveau 1. Valeur d'adaptation MyEdO/game#5215 */
+const RATIONS = Array.from({ length: 8 }, () => ({ id: 'ration' }) as const);
+
+/** L'arme et l'armure d'une recrue dont la base n'a pas le plan, et la Caractéristique de son niveau 1. Valeur
+ *  d'adaptation MyEdO/game#5215 */
+const PLANS = [
+  ['hors-la-loi', 'Hors-la-loi', 'capacite-de-combat', ['arme-simple', 'justaucorps-de-cuir']],
+  ['gladiateur', 'Gladiateur', 'capacite-de-combat', ['arme-simple', 'bouclier']],
+  ['spadassin', 'Spadassin', 'capacite-de-combat', ['arme-simple', 'plastron-de-cuir']],
+  ['flagellant', 'Flagellant', 'capacite-de-combat', ['fleau']],
+  ['arquebusier', 'Arquebusier', 'capacite-de-tir', ['arquebuse', 'balle-et-poudre', 'arme-simple']],
+] as const;
+
+/** Les factions de Mordheim, leur nom, leur couleur et leur source : les bandes hors les répurgateurs, de la base, puis les
+ *  menaces et les camps. Valeurs d'adaptation MyEdO/game#5215 */
+const CAMP = { book: 'altdorf-couronne-de-l-empire', page: 114, note: 'ACE 05 l.1714' } as const;
+const FACTIONS = [
+  ['bande-de-mordheim', 'La bande de Mordheim', '#d8a93a', CAMP],
+  ['soeurs-de-sigmar', 'Les Sœurs de Sigmar', '#b03a3a', { book: 'altdorf-couronne-de-l-empire', page: 114, note: 'ACE 05 l.1712' }],
+  ['culte-des-possedes', 'Le Culte des Possédés', '#7a2f8f', { book: 'livre-de-base', page: 333 }],
+  ['clan-eshin', 'Le clan Eshin', '#4f6b3a', { book: 'rat-cornu-compagnon', page: 17, note: 'LRCC 14 l.5' }],
+  ['mercenaires-de-marienburg', 'Les mercenaires de Marienburg', '#2f6f9f', { book: 'livre-de-base', page: 74 }],
+  ['morts-vivants', 'Les Morts-Vivants', '#5a5a6a', { book: 'livre-de-base', page: 328 }],
+  ['peaux-vertes', 'Les Peaux-vertes', '#7fb02e', { book: 'livre-de-base', page: 325 }],
+  ['choses-du-bois-mort', 'Les choses du Bois mort', '#8a5a2a', { book: 'zoo-imperial', page: 37 }],
+  ['morts-sans-repos', 'Les morts sans repos', '#8a5a2a', { book: 'livre-de-base', page: 329 }],
+  ['courtisans-mutes', 'Les courtisans mutés', '#8a5a2a', { book: 'livre-de-base', page: 333 }],
+  ['forcats-evades', 'Les forçats', '#8a5a2a', { book: 'livre-de-base', page: 103 }],
+  ['gladiateurs-mutes', 'Les gladiateurs mutés', '#8a5a2a', { book: 'livre-de-base', page: 72 }],
+  ['la-bete', 'La Bête', '#8a5a2a', { book: 'livre-de-base', page: 324 }],
+  ['camp-d-essen', 'Essen', '#9a9a8a', CAMP],
+  ['camp-du-havre', 'Le Havre de Sigmar', '#9a9a8a', CAMP],
+  ['camp-des-coupe-gorges', 'Le Bourg des Coupe-gorges', '#9a9a8a', CAMP],
+  ['camp-de-brigandsburg', 'Brigandsburg', '#9a9a8a', CAMP],
+] as const;
+
+/** Les races qu'engagent la bande libre et les mercenaires de Marienburg. Valeur d'adaptation MyEdO/game#5215 */
+const RACES_LIBRES = ['humain', 'nain', 'halfling', 'haut-elfe', 'elfe-sylvain'] as const;
+
+/** Les bandes, dont un joueur fonde l'une et l'IA mène les autres : les races que chacune engage (`especes`) et ses membres
+ *  vivants au plus (`effectifMax`). Valeurs d'adaptation MyEdO/game#5215 */
+const BANDES = {
+  'bande-de-mordheim': { especes: RACES_LIBRES, effectifMax: 15 },
+  'mercenaires-de-marienburg': { especes: RACES_LIBRES, effectifMax: 15 },
+  'soeurs-de-sigmar': { especes: ['humain'], effectifMax: 15 },
+  repurgateurs: { especes: ['humain'], effectifMax: 12 },
+  'culte-des-possedes': { especes: ['humain', 'homme-bete'], effectifMax: 15 },
+  'clan-eshin': { especes: ['skaven'], effectifMax: 20 },
+  'morts-vivants': { especes: ['humain', 'goule'], effectifMax: 15 },
+  'peaux-vertes': { especes: ['orc', 'gobelin'], effectifMax: 20 },
+} as const;
+/** L'id d'une bande de Mordheim. */
+export type Bande = keyof typeof BANDES;
+export const IDS_DES_BANDES = Object.keys(BANDES) as Bande[];
+
+/** Les menaces, dont chacune tient un quartier. */
+const MENACES = ['choses-du-bois-mort', 'morts-sans-repos', 'courtisans-mutes', 'forcats-evades', 'gladiateurs-mutes', 'la-bete'] as const;
+/** Les bandes neutres entre elles au départ, une paire par ligne ; toute autre faction des bandes et des menaces est
+ *  hostile à chacune. Valeur d'adaptation MyEdO/game#5215 */
+const PAIRES_NEUTRES: readonly (readonly [Bande, Bande])[] = [
+  ['bande-de-mordheim', 'soeurs-de-sigmar'], ['bande-de-mordheim', 'repurgateurs'],
+  ['mercenaires-de-marienburg', 'soeurs-de-sigmar'], ['mercenaires-de-marienburg', 'repurgateurs'],
+  ['soeurs-de-sigmar', 'repurgateurs'],
+];
+const hostilesA = (id: string) => [...IDS_DES_BANDES, ...MENACES]
+  .filter((h) => h !== id && !PAIRES_NEUTRES.some((p) => p.some((x) => x === h) && p.some((x) => x === id)))
+  .map((h) => ({ faction: { id: h as Id<'faction'> }, attitude: 'hostile' as const }));
+/** Ce que la campagne pose à la faction de la bande `id` : ses races, son effectif et ses relations. */
+const deLaBande = (id: Bande) => ({ especes: [...BANDES[id].especes], effectifMax: BANDES[id].effectifMax, relations: hostilesA(id) });
+
+/** La table des ruines, que tire la fouille de chaque quartier. MyEdO/game#5274 */
+const TABLE_DES_RUINES = 'ruines-de-mordheim';
+
+export const LIVRE = {
+  'sites.json': [{
+    id: TABLE_DES_RUINES, type: 'sites', label: 'Ruines de Mordheim', maison: MAISON_DES_RUINES, die: { n: 1, sides: 100 },
+    entries: RUINES.map(([id, min, max, label, desc, fouille]) => ({ id, min, max, label, desc, fouilles: [fouille] })),
+  }],
+  'activities.json': RUINES.map(([, , , , , id, label, test, onSuccess, effet]) => ({
+    id, type: 'activities', label, icon: 'interface/rechercher', contexts: [], source: test ? FOUILLE : MALEPIERRE, maison: MAISON_DES_RUINES,
+    ...(test ? { tests: [test] } : {}), onSuccess,
+    stake: [{ genre: 'reussite', titre: 'Réussite', effet }], stakeForm: 'descripteur',
+  })),
+  'factions.json': FACTIONS.map(([id, label, couleur, source]) => ({
+    id, type: 'factions', label, source, maison: 'Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.', couleur,
+    ...(id in BANDES ? deLaBande(id as Bande) : id.startsWith('camp-') ? {} : { relations: hostilesA(id) }),
+  } as const)),
+  'plans-de-carriere.json': PLANS.map(([id, label, carac, equipement]) => ({
+    id, type: 'plans-de-carriere', label, maison: `Plan de la recrue ${id} de la campagne de Mordheim, MyEdO/game#5215`, carriere: { id },
+    talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: [...RATIONS, ...equipement.map((x) => ({ id: x }))] },
+  } as const)),
+} as const;
+
+/** L'éclat de malepierre vaut 3 CO et se revend à sa valeur (DSLF 027 l.58) ; le raffiné, au même prix. Valeur
+ *  d'adaptation MyEdO/game#5215 */
+const ECLAT_VENDU = { price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: true } as const;
+
+const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {
+  factions: { repurgateurs: deLaBande('repurgateurs') },
+  trappings: { 'malepierre-brute': ECLAT_VENDU, 'malepierre-raffinee': ECLAT_VENDU },
+};
+
+/** La composition du jeu, sous laquelle sa partie se joue et son paquet se juge : le cœur de règles de la 5e, que le joueur
+ *  change à la nouvelle partie (MyEdO/game#7000), et les espèces du livre fan Peuples du bestiaire, celles de ses bandes
+ *  (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003). CRB 005 l.13 ; CRB 102 l.19 ; LDB 76 l.45 */
+export const COMPOSITION = {
+  coeur: '5e', regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true }, modifications: MODIFICATIONS, livre: LIVRE,
+} as const;

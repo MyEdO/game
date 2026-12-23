@@ -99,7 +99,7 @@ rencontre. Le noyau ne porte aucune valeur du projet : durée, rencontre, compag
 Une compagnie pilotée (`Compagnie.pilotage`) est tenue par l'IA : un siège qui joue `ordonner` sur elle est refusé par
 la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:850`), la route d'`ordonner` nommant
 la compagnie en sujet. Toute autre compagnie est tenue par un siège, `siegeDeLaCompagnie` (`src/noyau/sieges.ts:176`) :
-celui que lui attribue `net.siegesDesCompagnies` (`attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
+celui de son participant (`Compagnie.participant`, `attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
 le siège du monde (`worldSeat`). La compagnie du groupe n'est jamais attribuée : elle est au siège du monde. `ordonner`
 est un verbe de classe `invité`, dont la route (`src/noyau/netOwnership.ts:752`) n'admet que ce siège. Le tour ne se
 résout pas tant qu'un siège autre que celui du monde doit l'ordre d'une compagnie qu'il tient (`siegesEnAttente`,

@@ -464,7 +464,9 @@ describe('le pont rejoint un salon', () => {
 
   it('M4 — la room fermée par l’hôte : « aucune partie », `quittee` une fois avec la raison, emplacement et règles intacts', async () => {
     const { instantanes, dernier } = await tramesDeLHote();
-    expect(pointDeRepriseAGarder(appliquerLInstantane(dernier, etatInitialDuJeu()).etat, 0), 'témoin : le miroir au siège 0 serait à garder').toBe(true);
+    const miroir = appliquerLInstantane(dernier, etatInitialDuJeu()).etat;
+    expect(pointDeRepriseAGarder({ ...miroir, net: { ...miroir.net, mode: 'hote' } }), 'témoin : la même partie chez l’hôte serait à garder').toBe(true);
+    expect(pointDeRepriseAGarder(miroir), 'le miroir d’un invité').toBe(false);
     const { appel, stockage } = invite();
     const ws = await assis(appel);
     await recevoir(ws, instantanes[instantanes.length - 1]);

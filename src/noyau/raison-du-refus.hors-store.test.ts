@@ -227,6 +227,9 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],
   especeInconnue: [{ id: 'absente' }],
+  especeRefusee: [{ faction: { id: 'main-pourpre' }, espece: { id: 'halflings' } }],
+  aucuneEspeceAdmise: [{ faction: { id: 'main-pourpre' }, carriere: { id: 'alchimiste' } }],
+  effectifComplet: [{ faction: { id: 'main-pourpre' }, max: 12 }],
   especeSansCarriere: [{ espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
   ordresPoids: [{ but: 'chasser', poids: -0.5 }],
   sansApprenti: [{ sort: { id: 'drain' } }],
@@ -314,6 +317,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   rangeeInconnue: [{ id: 'absent' }],
   indiceInconnu: [{ id: 'absent' }],
   leveeFactionInconnue: [{ faction: 'absente' }],
+  leveeRecrueRefusee: [{ faction: 'main-pourpre', raison: { motif: 'aucuneEspeceAdmise', faction: { id: 'main-pourpre' }, carriere: { id: 'alchimiste' } } }],
   leveeProfilInconnu: [{ faction: 'main-pourpre', profil: 'absent' }],
   leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],
   paliersDeVictoireNonCroissants: [{ rapports: [0, 0] }],
@@ -326,6 +330,10 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
   sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
   sceneSansRencontre: [{ lieu: MULE, scene: 'absente', rencontre: 'absente' }],
+  departRecrueRefusee: [{ lieu: MULE, compagnie: HILDA, raison: { motif: 'especeRefusee', faction: { id: 'main-pourpre' }, espece: { id: 'halflings' } } }],
+  factionDejaPrise: [{ faction: { id: 'main-pourpre' } }],
+  factionSansDepart: [{ faction: { id: 'main-pourpre' } }],
+  factionSansEspece: [{ faction: { id: 'main-pourpre' } }],
   departProfilInconnu: [{ lieu: MULE, compagnie: HILDA, profil: 'absent' }],
   ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
@@ -538,7 +546,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
     const net = { ...initialNet(), mode: 'hote' as const, seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] };
     banc.setState({ net });
     expect([
-      refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mySeat: 1 } }),
+      refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mode: 'invite', mySeat: 1 } }),
       refusAttribution(net),
       refusDuSiegeMJ(net, 7),
     ]).toEqual([{ motif: 'decideParUnAutreSiege', siege: nomDuSiege(net, 0) }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);

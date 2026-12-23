@@ -19,7 +19,7 @@ class ObservateurAveugle {
   unobserve() {}
 }
 
-const paquets = lireLesPaquets();
+const paquets = await lireLesPaquets();
 const projets = plateauxDesProjets(paquets);
 
 const { window } = new JSDOM();

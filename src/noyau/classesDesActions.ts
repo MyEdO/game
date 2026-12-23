@@ -147,6 +147,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ── Sièges de la coop : l'attribution des héros, des emplacements, du rôle MJ et des compagnies (`noyau/sieges.ts`) ─
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte', affecterLeParticipantAuSiege: 'hôte',
   affecterLaCompagnieAuSiege: 'hôte',
+  // La table au même écran (`noyau/tableAuMemeEcran.ts`).
+  ouvrirLaTableAuMemeEcran: 'hôte', passerLaMain: 'hôte',
   // L'état propre du projet, que la save de l'hôte garde (`noyau/contenuDuProjet.ts`).
   poserLeContenuDuProjet: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.

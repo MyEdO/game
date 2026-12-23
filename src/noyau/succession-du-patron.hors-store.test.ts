@@ -52,6 +52,15 @@ describe('la succession d’un patron mort', () => {
     expect(patrons(banc.getState())).toEqual(['a', 'a', 'a', 'a']);
   });
 
+  it.each([['bestial'], ['fabrique'], ['stupide'], ['dresse-dompte']])('un Homme de main au Trait %s, que rien n’entend commander, ne succède pas, fût-il le meilleur (LDB 85 l.59, l.142, l.335 ; LDB 09 l.535)', (trait) => {
+    const banc = bande(SOCIABILITE);
+    banc.setState((s) => ecrireActeur(s, 'e', (h) => ({ ...h, traits: [...(h.traits ?? []), { id: trait }] })));
+    tuerEnPlace(banc, ['a']);
+    expect(patrons(banc.getState())).toEqual(['c', undefined, 'c', 'c']);
+    tuerEnPlace(banc, ['b', 'c', 'd']);
+    expect(patrons(banc.getState()), 'lui seul vivant, la bande reste sans chef').toEqual(['c', undefined, 'c', 'c']);
+  });
+
   it('deux patrons morts, un Homme de main mort et un patron parti dans la même écriture : chaque bande se règle, au siège de son mort, et l’état reste stable', () => {
     const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 10, successionDuPatron: SOCIABILITE } });
     for (const id of ['a', 'b', 'c', 'f', 'g', 'h', 'i', 'j']) banc.getState().recruterLeHeros(engage(id));

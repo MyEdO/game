@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
@@ -22,7 +23,7 @@ function fautesDesPlans(carte: WorldMap): string[] {
 describe('chaque lieu d’un cadre est nommé sans recouvrement — paquets livrés (MyEdO/game#7024)', () => {
   it('sur chaque carte livrée, à chaque niveau de zoom de chaque cadre, aucun nom ne coupe un autre nom ni un symbole ; au plus fort, chaque lieu du cadre et chaque sortie est nommé', () => {
     const fautes = listerProjetsLivres().flatMap((rel) => {
-      const carte = parseProject(lireProjetLivre(rel)).worldMap;
+      const carte = parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)).worldMap;
       return carte ? fautesDesPlans(carte).map((f) => `${rel} : ${f}`) : [];
     });
     expect(fautes, fautes.join('\n')).toEqual([]);
