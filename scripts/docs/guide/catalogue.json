@@ -7,7 +7,7 @@
       { "titre": "Carrières", "de": ["careers"], "nom": "Carrière" },
       { "titre": "Compétences", "de": ["skills"], "nom": "Compétence" },
       { "titre": "Talents", "de": ["talents"], "nom": "Talent" },
-      { "titre": "Races", "de": ["especes", "especesCrb"], "nom": "Race" },
+      { "titre": "Races", "de": ["especes"], "en5e": "especesCrb", "sans5e": ["Destin", "Résilience"], "nom": "Race" },
       { "titre": "Armes, armures et objets", "de": ["trappings", "siegeEngines"], "parSousTitre": true, "nom": "Objet" },
       { "titre": "Atouts et Défauts des objets", "de": ["qualities"], "nom": "Atout ou Défaut" },
       { "titre": "États", "de": ["etats"], "nom": "État" },
@@ -41,7 +41,7 @@
       },
       { "titre": "Maladresses et incidents", "nom": "Table", "tables": { "Oups !": ["oups"], "Raté d’une pièce d’artillerie": ["artilleryMisfire"], "Accident de conduite": ["drivingMishap"], "Panne de vapeur": ["steamBreakdowns"], "Ivresse": ["drunkenness"] } },
       { "titre": "Corruption et mutations", "nom": "Table", "de": ["mutationTables", "mutationNature"] },
-      { "titre": "Création de personnage", "nom": "Table", "de": ["especesAleatoires", "carrieresAleatoires", "talentsAleatoires"] },
+      { "titre": "Création de personnage", "nom": "Table", "coeurDeSonEdition": true, "de": ["especesAleatoires", "carrieresAleatoires", "talentsAleatoires"] },
       {
         "titre": "En mer et sur les fleuves",
         "nom": "Table",

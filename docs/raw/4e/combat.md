@@ -301,6 +301,65 @@ Pour votre **Action**, vous pouvez vous mettre **Sur la Défensive** : choisisse
 
 ## Résolution d'une attaque : les 4 étapes
 
+### Règle
+
+#### L'attaque › Toucher au corps à corps
+
+**Il te faut.** Une arme prête, et être Engagé avec la cible ou pouvoir la Charger. (LDB 13 l.114)
+
+**Attaquer.** Test opposé : ton Corps à corps contre son Corps à corps ou son Esquive. Le plus haut DR l'emporte ; à égalité, la plus haute Compétence. Le vainqueur gagne +1 Avantage. (LDB 13 l.123, LDB 13 l.167, LDB 12 l.160)
+
+**Te défendre autrement.** Si le MJ l'accepte, avec Intimidation, Charme, Commandement ou une autre Compétence, mais sans pouvoir porter de Coup critique. (LDB 13 l.167)
+
+**Engagé.** Tu l'es avec qui tu attaques ou qui t'attaque au corps à corps. Un Round complet sans vous attaquer, et vous ne l'êtes plus. (LDB 13 l.171)
+
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
+
+#### L'attaque › Toucher à distance
+
+**Il te faut.** Une cible à portée de ton arme, et que tu vois. (LDB 13 l.114)
+
+**Tirer.** Test de Projectiles. Réussi, tu touches et gagnes +1 Avantage ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, avec un bouclier assez large, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (LDB 13 l.125, LDB 14 l.40, LDB 14 l.44)
+
+**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (LDB 14 l.41)
+
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
+
+#### Quand ça touche › Où ça touche
+
+Inverse les chiffres de ton jet : 23 devient 32, le bras droit. (LDB 13 l.133)
+
+| 1d100 | Résultat |
+|---|---|
+| 01-09 | tête |
+| 10-24 | bras gauche |
+| 25-44 | bras droit |
+| 45-79 | corps |
+| 80-89 | jambe gauche |
+| 90-00 | jambe droite |
+
+(LDB 13 l.133)
+
+Un adversaire en selle ou une créature d'une autre forme a son propre tableau. (LDB 13 l.135)
+
+#### Quand ça touche › Dégâts
+
+**Blessures perdues.** Dégâts de l'arme + DR − Bonus d'Endurance − armure à cet endroit. Toujours 1 au minimum. Au corps à corps, le DR est l'écart entre les deux jets ; à distance, celui de ton tir. (LDB 13 l.151, LDB 13 l.159)
+
+**Plus de Blessures qu'il n'en reste.** La cible subit une Blessure critique et tombe À Terre. (LDB 13 l.161)
+
+#### Quand ça touche › Un double aux dés
+
+**Double réussi.** Coup critique : une Blessure critique tout de suite, en plus des Dégâts. Vaut aussi pour le défenseur. (LDB 14 l.3)
+
+**Double raté.** Maladresse : lance 1d100 sur le Tableau des Oups ! (LDB 14 l.19)
+
+#### L'attaque › Cas particuliers
+
+**Cible endormie ou inconsciente.** Au corps à corps, tu touches sans lancer. (LDB 14 l.102)
+
+### Preuves
+
 Attaquer est l'une des Actions les plus fréquentes en combat. **Pour une attaque à distance**, l'arme doit être à la bonne portée et la cible dans la Ligne de Vue. **Pour une attaque de Corps à corps**, il faut pouvoir charger ou être déjà *Engagé* avec la cible, une arme prête en main (`LDB 13 l.113-114`). En l'absence d'indication contraire, toute Difficulté de Combat est supposée **Intermédiaire (+0)** (`LDB 13 l.117-118`).
 
 La résolution se fait en **quatre étapes**.
@@ -899,6 +958,62 @@ Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d1
 
 ## Difficultés de combat, Taille et Supériorité numérique
 
+### Règle
+
+#### Bonus et malus › Au corps à corps
+
+Sans rien de tout cela, le Test est Intermédiaire (+0). Tout s'additionne, entre −30 et +60. (LDB 13 l.118, LDB 14 l.95, LDB 14 l.96)
+
+- **+40** : vous êtes trois contre un. (LDB 14 l.56)
+- **+20** : vous êtes deux contre un. (LDB 14 l.63)
+- **+20** : tu l'attaques de dos ou de côté. (LDB 14 l.62)
+- **+20** : il est À Terre. (LDB 14 l.64)
+- **−10** : tu es À Terre ou en contrebas. (LDB 14 l.67)
+- **−10** : boue, forte pluie ou terrain difficile. (LDB 14 l.68)
+- **−20** : arme en main secondaire. (LDB 14 l.78)
+- **−20** : endroit étroit, avec une arme plus longue que Moyenne. (LDB 14 l.74)
+- **−20** : tu vises une localisation précise. (LDB 14 l.73)
+- **−20** : noir. (LDB 14 l.79)
+- **−20** : tempête. (LDB 14 l.76)
+- **−30** : neige épaisse ou eau. (LDB 14 l.82)
+
+**En sous-nombre.** À la fin de chaque Round, chaque adversaire en sous-nombre perd 1 Avantage. (LDB 14 l.110)
+
+#### Bonus et malus › À distance
+
+Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
+
+- **+60** : cible Monstrueuse (géant). (LDB 14 l.52)
+- **+60** : foule de treize ou plus. (LDB 14 l.53)
+- **+40** : bout portant. (LDB 14 l.54)
+- **+40** : cible Énorme (griffon). (LDB 14 l.55)
+- **+40** : groupe de sept à douze. (LDB 14 l.57)
+- **+20** : portée Courte (moins de la moitié de la portée). (LDB 14 l.59)
+- **+20** : cible Grande (ogre, cheval). (LDB 14 l.58)
+- **+20** : groupe de trois à six. (LDB 14 l.60)
+- **+20** : ton Action précédente a servi à viser. (LDB 14 l.61)
+- **−10** : portée Longue (jusqu'au double). (LDB 14 l.69)
+- **−10** : petite cible (enfant). (LDB 14 l.71)
+- **−10** : derrière une haie. (LDB 14 l.72)
+- **−10** : tu te déplaces dans le même Round. (LDB 14 l.70)
+- **−20** : cible Très Petite (chat). (LDB 14 l.80)
+- **−20** : derrière une barrière en bois. (LDB 14 l.81)
+- **−20** : cachée par le brouillard ou l'obscurité. (LDB 14 l.75)
+- **−20** : tempête. (LDB 14 l.76)
+- **−20** : tu vises une localisation précise. (LDB 14 l.73)
+- **−30** : portée Extrême (jusqu'au triple). (LDB 14 l.84)
+- **−30** : cible Minuscule (souris). (LDB 14 l.83)
+- **−30** : derrière un mur. (LDB 14 l.86)
+- **−30** : tu tires dans l'obscurité. (LDB 14 l.85)
+
+**Tirer dans un groupe.** Le MJ tire au hasard qui est touché. (LDB 14 l.106)
+
+**Touché grâce au seul bonus.** Si seul le bonus de groupe ou de Taille change ton échec en réussite, tu touches avec 0 DR. (LDB 14 l.106, LDB 14 l.120)
+
+**Tirer dans la mêlée, règle optionnelle.** −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116)
+
+### Preuves
+
 Comme tous les Tests, les **Tests de Combat** (Corps à corps et Projectiles) peuvent être modifiés pour refléter le terrain, la météo et une foule d'autres facteurs. La **Difficulté par défaut d'un Combat est Intermédiaire (+0)** : si rien n'est précisé, on utilise Intermédiaire. Le MJ décide en dernier ressort de la Difficulté d'un Test ; les exemples ci-dessous servent de guide quand une situation n'est pas listée.
 
 ### Tableau des Difficultés de Combat
@@ -1206,6 +1321,62 @@ L'Empoignade fonctionne entièrement via l'État _Empêtré_ infligé. Sa défin
 ---
 
 ## Combat Monté (règles de base)
+
+### Règle
+
+#### À ton tour › Se déplacer en selle
+
+**Te déplacer.** Tu utilises le Mouvement de ta monture. (LDB 14 l.179)
+
+**Courir ou sauter.** Test de Chevaucher. Avec le Mouvement de ta monture. (LDB 14 l.179)
+
+#### À ton tour › Attaquer en selle
+
+- **+20** : ta cible est plus petite que ta monture. (LDB 14 l.180)
+
+**Tu Charges.** Compte les Dégâts avec la Force et la Taille de ta monture. Si elle est plus grande que ta cible d'une catégorie, ton arme est Dévastatrice ; de deux catégories, elle est aussi Percutante et les Dégâts doublent ; de trois, ils triplent. (LDB 14 l.183, LDB 85 l.360, LDB 85 l.361)
+
+#### À ton tour › Faire agir la monture
+
+**Elle attaque.** Si elle n'est pas Nerveuse, elle a sa propre Action pour attaquer un ennemi Engagé. (LDB 14 l.182) <!-- id: monture-sans-nerveux -->
+
+**Elle piétine.** Contre un ennemi plus petit qu'elle, une attaque en Action gratuite, pour 1 Avantage : Corps à corps (Bagarre), avec son Bonus de Force en Dégâts. (LDB 85 l.387)
+
+**Elle quitte le combat.** Elle n'a pas à se Désengager d'ennemis plus petits qu'elle. (LDB 85 l.374)
+
+**Tu lui commandes une Action.** Test de Chevaucher. Sans Test avec le Talent Cavalier émérite. (LDB 10 l.154) <!-- id: ordre-4e -->
+
+#### Quand on attaque › Se défendre en selle
+
+- **−20** : tu Esquives, sauf avec le Talent Acrobaties équestres. (LDB 14 l.184)
+
+#### Quand on attaque › Attaquer un cavalier
+
+**Choisis ta cible.** Le cavalier ou sa monture, à chaque attaque. (LDB 14 l.181)
+
+- **−10** : tu vises le cavalier au corps à corps, et tu es plus petit que sa monture. (LDB 14 l.181)
+
+#### Quand on attaque › Se défendre contre une monture
+
+**Elle est plus grande que toi.** Au Corps à corps, tu te défends à −2 DR par catégorie de Taille d'écart. L'Esquive n'a pas ce malus. (LDB 85 l.370)
+
+**Test opposé de Force contre elle.** Plus grande que toi d'une catégorie, elle gagne, sauf si tu obtiens un Critique : comparez alors vos DR. De deux catégories, elle gagne toujours. (LDB 85 l.378)
+
+**Elle est agressive.** Elle te fait Peur si elle est plus grande que toi d'une catégorie, Terreur à partir de deux. (LDB 85 l.383)
+
+#### Quand ça tourne mal › La monture prend peur
+
+**Elle est Nerveuse.** Au premier bruit fort, ou devant la magie, elle gagne 3 États Brisé. (LDB 85 l.250)
+
+#### Quand ça tourne mal › Tomber de selle
+
+**Dégâts de la chute.** 1d10 + 3 par mètre − Bonus d'Endurance. L'armure ne protège pas. S'il perd plus de Blessures que son Bonus d'Endurance, il est À Terre. (LDB 15 l.80, LDB 15 l.84)
+
+#### Ta monture › Dressée ou pas
+
+**Elle est Dressée (Guerre).** Elle a +10 en Capacité de Combat et ne craint pas les bruits forts. (LDB 85 l.110)
+
+### Preuves
 
 Le **Combat monté** est un sous-système qui s'ajoute aux règles normales de Combat sans les remplacer : *« Le Combat monté utilise les mêmes règles que tout autre Combat, avec ces ajouts »* (LDB 14 l.177). Un cavalier et sa monture forment un **couple de deux combattants distincts** ; la monture est *« un autre combattant à part entière »* (l.182). Six ajouts s'appliquent. Tous les renvois de Taille ci-dessous utilisent les sept catégories du jeu (Minuscule → Monstrueuse, cf. ci-dessous), et la notion de « plus petit/plus grand » se mesure par écart de catégorie.
 
@@ -4525,6 +4696,98 @@ C'est une **extension de la règle de Maladresse** : la Maladresse standard d'un
 ---
 
 ## AA : Combat Monté étendu et dressage
+
+### Règle
+
+#### À ton tour › Se déplacer en selle
+
+**Se faire porter.** Diriger ses déplacements te coûte ton Mouvement. Il lui faut le Trait Dressé (Monture) ; une créature intelligente peut accepter un cavalier sans lui, mais comprend mal où il veut aller. (AA 09 l.23, AA 09 l.27)
+
+#### À ton tour › Attaquer en selle
+
+**Tu tires.** Arme à deux mains : vers l'avant seulement. Arme à une main : vers l'avant, ou du côté où tu la tiens. Avec le Talent Acrobaties équestres, dans toutes les directions. (AA 09 l.40)
+
+#### À ton tour › Charger à travers les rangs
+
+**La monture est Dressée (Cavalerie de choc).** En Chargeant, elle renverse les créatures plus petites qu'elle sur son chemin. Une créature aussi grande qu'elle l'arrête. (AA 09 l.86, AA 09 l.88)
+
+**Chaque créature renversée.** Test d'Esquive Intermédiaire (+0). Raté, elle subit 4 + le Bonus de Force de la monture en Dégâts. Si elle est blessée, la monture perd 2 mètres de Mouvement. (AA 09 l.86, AA 09 l.88)
+
+**Riposter au lieu d'esquiver.** Si elle n'a pas encore agi ce Round, la créature peut porter une attaque au cavalier ou à la monture. La Charge continue, sauf si la monture est tuée ou mise hors de combat. (AA 09 l.90)
+
+**Au bout de la Charge.** Tout ennemi à portée de corps à corps est Engagé, et la Charge frappe l'un d'eux. (AA 09 l.88)
+
+#### À ton tour › Faire agir la monture
+
+**Elle attaque, Dressée (Guerre).** Elle frappe les ennemis que tu veux. Si elle n'est pas Nerveuse, elle le fait avec sa propre Action. (AA 09 l.44, AA 09 l.52) <!-- remplace: monture-sans-nerveux -->
+
+**Elle attaque, sans être Dressée (Guerre).** Trop occupée à suivre tes ordres, elle ne fait rien d'autre sans être guidée. C'est le MJ qui choisit sa cible. Nerveuse, elle ne s'en prend guère qu'à ceux qui l'ont attaquée. (AA 09 l.46, AA 09 l.53) <!-- 4e -->
+
+**Tu lui commandes une Action.** Cela te coûte ton Action, et peut demander un Test si elle n'est pas dressée. Avec le Talent Cavalier émérite, ni Action ni Test. (AA 09 l.27, AA 09 l.30) <!-- remplace: ordre-4e ordre-5e -->
+
+#### Quand on attaque › Attaquer un cavalier
+
+**Ton arme a une Allonge Longue ou plus, ou tu montes toi-même une bête de même taille.** Tu vises le cavalier sans ce malus. (AA 09 l.36) <!-- 4e -->
+
+**Tu montes toi-même une bête de même taille.** Tu vises le cavalier sans ce Désavantage. (AA 09 l.36) <!-- 5e -->
+
+#### Quand on attaque › Localisation sur la monture
+
+Table : AA 09 l.100-105
+
+#### Quand ça tourne mal › La monture prend peur
+
+**Elle est Brisée et s'enfuit.** À ton tour, Test de Chevaucher Intermédiaire (+0). Réussi, elle perd un État Brisé, et un de plus par DR supplémentaire. À son tour, elle tente aussi son Test de Calme. (AA 09 l.63)
+
+#### Quand ça tourne mal › Tomber de selle
+
+**Le cavalier ou la monture est À Terre, Inconscient ou mort.** Le cavalier tombe, sans jet, sauf avec un équipement fait pour l'en empêcher. (AA 09 l.124)
+
+**Le cavalier est Surpris.** Test de Chevaucher Facile (+40). Raté, il tombe. (AA 09 l.128)
+
+**Le cavalier est Sonné.** Test de Chevaucher Intermédiaire (+0). Raté, il tombe. (AA 09 l.128)
+
+**La monture est Surprise, et Nerveuse.** Test de Chevaucher Facile (+40). Raté, le cavalier tombe. (AA 09 l.130)
+
+**La monture est Empêtrée, et Nerveuse.** Test de Chevaucher Intermédiaire (+0). Raté, le cavalier tombe. (AA 09 l.136)
+
+**Un lasso ou un fouet retient le cavalier.** Test de Chevaucher Intermédiaire (+0). Réussi, il se cramponne : au Test opposé de Force, il compte comme s'il avait la Taille de sa monture. (AA 09 l.134)
+
+**Hauteur de la chute.** 2 mètres, plus 1 mètre par catégorie de Taille à partir de Grande : 3 mètres depuis un cheval. (AA 09 l.114)
+
+**Et la monture ?** Le MJ peut lui donner un Test de Perception Accessible (+20) pour remarquer la chute. D'ordinaire, elle s'arrête quelques minutes plus tard. (AA 09 l.116)
+
+#### Ta monture › Avantages en commun
+
+**Vos Avantages.** Si elle est Dressée (Guerre) et que tu as une Augmentation dans la bonne Compétence Chevaucher, vous les mettez en commun. Un coup qui les ferait perdre n'en retire que la moitié. Sans Dressé (Guerre), elle n'en gagne pas. (AA 09 l.57, AA 09 l.59) <!-- 4e -->
+
+#### Ta monture › Dresser sa monture
+
+**Savoir ce qu'elle sait faire.** Test de Dressage Intermédiaire (+0), plus difficile si la bête est droguée ou sous influence. Il dit quels Traits Dressé elle a. (AA 09 l.67)
+
+**Lui en apprendre un.** L'Activité *Dressage*, avec la Compétence Dressage. (AA 09 l.70)
+
+- **Dressé (Guerre) :** +10 en Capacité de Combat, et le Trait Nerveux ne joue plus pour les bruits forts. (AA 09 l.76)
+- **Dressé (Magie) :** le Trait Nerveux ne joue plus pour la magie. (AA 09 l.80)
+- **Dressé (Cavalerie de choc) :** elle charge à travers les rangs. Il lui faut d'abord Dressé (Guerre). (AA 09 l.84)
+
+#### Ta monture › Soigner sa monture
+
+Il faut au moins une Augmentation en Soin aux animaux pour la nourrir, l'étriller et la harnacher. Une personne s'occupe de six bêtes dans de mauvaises conditions, de douze avec une bonne écurie. (AA 09 l.13, AA 09 l.15)
+
+**Longue campagne, mauvais pâturage.** Le MJ peut demander chaque jour un Test de Soin aux animaux Accessible (+20) ou Intermédiaire (+0). (AA 09 l.13)
+
+**Un jour sans soins.** La monture fait un Test de Résistance Intermédiaire (+0). Raté, elle gagne un État Exténué ; ensuite viennent la maladie, un fer perdu, les parasites, ou la fuite. (AA 09 l.15)
+
+#### Ta monture › Chevaucher un demigriffon
+
+**Le dompter.** Il faut rester sur son dos un jour et une nuit, malgré tout ce qu'il fait pour te jeter à terre. Il gagne alors Dressé (Dompté), et n'accepte que toi. (AA 09 l.157)
+
+**Adulte et dressé.** Il a aussi Dressé (Monture, Guerre, Magie et Cavalerie de choc). (AA 09 l.157)
+
+**L'entretenir.** Il mange pour 2 CO de viande fraîche par semaine et doit pouvoir chasser au moins une fois par mois. Sa selle et son harnais se font sur mesure, au double du prix de ceux d'un cheval. (AA 09 l.163, AA 09 l.165, AA 09 l.167)
+
+### Preuves
 
 *Aux Armes* (chapitre « Le Combat Monté ») **complète** les règles de Combat monté du Livre de base (LDB 14 p.163) sans les remplacer : entretien d'une monture en campagne, mouvement/initiative du couple cavalier↔monture, modificateurs d'attaque et de ciblage, restrictions de tir, comportement de la monture selon son dressage, Avantages partagés, Peur/Terreur, le Dressage proprement dit (identification + apprentissage), trois Traits Dressé (Guerre, Magie, et le **nouveau** Cavalerie de Choc), la chute de monture, les États d'un personnage monté, et le profil de la monture demigriffon. Toutes ces règles « s'ajoutent à ces règles de base et peuvent être utiles pour une aventure ou un groupe avec lequel le combat monté est fréquent ».
 

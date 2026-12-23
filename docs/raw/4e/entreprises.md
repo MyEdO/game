@@ -66,6 +66,18 @@ Ce que l'Entreprise apporte en plus des gains : ses propres Compétences de gain
 
 **Source :** ADE3 06 l.5-24
 
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Une entreprise se fonde à la création du personnage, avec son argent de départ ; entre deux aventures, pour une Activité ; ou pendant une aventure, si l'occasion se présente. (ADE3 06 l.20)
+
+Il faut payer le coût de départ. S'il manque de l'argent, un **créancier** prête le reste, à condition que les personnages paient eux-mêmes au moins 10 %. Ce qu'il prête est la **dette** de l'entreprise. (ADE3 06 l.24, ADE3 07 l.13)
+
+N'importe quelle Carrière convient. Plusieurs personnages peuvent partager une entreprise, ou en fonder chacun une. Un personnage n'en dirige jamais deux. (ADE3 06 l.22)
+
+### Preuves
+
 **Gabarit.** Le Personnage choisit l'un des dix gabarits d'Entreprise du supplément (ADE3 06 l.5) : Courier Service, Crafting Workshop, Criminal Gang, Holy Temple, Knightly Order, Tavern, Market Parlour, Noble Estate, Performance Troupe, Publishing House (ADE3 06 l.9-18). Les joueurs sont encouragés à inventer leur propre affaire et à l'adapter au gabarit le plus proche (ADE3 06 l.7).
 
 **Trois voies d'acquisition** (ADE3 06 l.20) :
@@ -95,6 +107,28 @@ Exception au minimum de 10 % : le Gang criminel (ADE3 12 l.9 ; ADE3 12 l.19 — 
 ## Format d'une fiche d'Entreprise
 
 **Source :** ADE3 06 l.26-52
+
+### Règle
+
+#### La faire tourner › Revenus
+
+Avec l'Activité *Revenus*, ou en gagnant sa vie pendant une aventure, un personnage peut se servir d'une source de revenu de l'entreprise : il lance sa Compétence et compte son Statut au lieu du sien. L'entreprise doit encore avoir les biens que cette source demande. Le MJ peut accepter une autre Compétence. (ADE3 06 l.40)
+
+Le Test est Accessible (+20). Raté, le gain est divisé par deux ; avec −6 DR ou pire, il est nul. (LDB 08 l.110)
+
+| Statut | Gain, par point de Statut |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(LDB 08 l.114-118)
+
+#### La faire tourner › Avantages
+
+Les personnages se servent des locaux, des outils, des bêtes et des employés tant que l'entreprise fonctionne. S'ils en perdent souvent en aventure, le MJ peut baisser le Statut des revenus. (ADE3 06 l.42)
+
+### Preuves
 
 Chaque gabarit suit la même disposition (ADE3 06 l.28). Rubriques indicatives, sans portée mécanique : *Examples* (ADE3 06 l.30), *Suggested Careers* (ADE3 06 l.32), *Creditors* (ADE3 06 l.38), *Adventure Hooks* (ADE3 06 l.50).
 
@@ -134,6 +168,14 @@ Activité de l'Atlas 4e qui correspond à l'*Income Endeavour* : [Revenus](activ
 
 **Source :** ADE3 07 l.5-9
 
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Le créancier est un personnage du MJ, avec un nom, un métier et un caractère. Il a ses gardes, et des confrères qui récupéreront la dette s'il meurt. (ADE3 07 l.7, ADE3 07 l.9)
+
+### Preuves
+
 Les Créanciers sont des PNJ qui aident à payer les Coûts de fondation ; tant que l'Entreprise est en Dette, ils perçoivent les Paiements d'intérêts (ADE3 07 l.5) :
 
 > « They do so not out of kindness, but out of greed, for as long as the Characters remain in Debt, their Creditors continue to collect income in the form of Interest Payments. » — ADE3 07 l.5
@@ -151,6 +193,14 @@ Un Créancier détaillé sert d'exemple au topic Créancier d’exemple, Grafina
 ## Rembourser la Dette
 
 **Source :** ADE3 07 l.11-15
+
+### Règle
+
+#### La faire grandir › Rembourser
+
+Une Activité, pour tout ou partie de la dette, sans date limite. Tant qu'il reste une dette, l'entreprise ne peut pas s'agrandir et doit payer ses intérêts. (ADE3 07 l.15)
+
+### Preuves
 
 La Dette de l'Entreprise est le reste des Coûts que les Personnages n'ont pas payé eux-mêmes (ADE3 07 l.13) :
 
@@ -170,6 +220,17 @@ Exceptions de la table des Événements d'Entreprise : 45–48, rembourser sans 
 
 **Source :** ADE3 07 l.17-19 ; ADE3 06 l.36
 
+### Règle
+
+#### La faire tourner › À chaque intermède
+
+1. **Événement.** Un des associés peut lancer sur les Événements d'Entreprise au lieu de son événement personnel. Une seule fois pour toute l'entreprise. (ADE3 09 l.5)
+2. **Activités.** Chacun fait les siennes, dont *Revenus* avec l'entreprise s'il le souhaite. (ADE3 07 l.19, ADE3 06 l.40)
+3. **Intérêts.** Tant qu'il reste une dette, les associés paient les intérêts. Cela ne coûte pas d'Activité et ne fait pas baisser la dette. (ADE3 07 l.19, ADE3 06 l.36)
+4. **Argent restant.** Celui qui n'est ni placé ni dépensé est perdu. (ADE3 07 l.19)
+
+### Preuves
+
 À chaque période entre deux aventures, les Personnages paient au Créancier le montant du gabarit ; ce paiement se règle après les Événements et les Activités, avant la perte de l'argent restant ; il ne réduit pas la Dette et ne coûte pas d'Activité (ADE3 07 l.19) :
 
 > « Whenever Characters have a period of downtime between adventures, they must pay their Creditor the amount listed in the Enterprise template's Interest Payments section. This occurs after Events and Endeavours, but before the Characters lose any outstanding cash. Interest Payments do not reduce the Debt owed to a Creditor. Unlike repaying Debt, Interest Payments do not cost an Endeavour (many Creditors deliberately make themselves less available to those trying to break free of the debt cycle). » — ADE3 07 l.19
@@ -185,6 +246,24 @@ Modificateurs de la table des Événements d'Entreprise : doublement jusqu'à ex
 ## Paiements d'intérêts manqués
 
 **Source :** ADE3 07 l.21-29
+
+### Règle
+
+#### La faire grandir › Ne pas payer les intérêts
+
+Ne payer qu'une partie des intérêts compte comme ne pas payer. (ADE3 07 l.23)
+
+| Fois | Ce que fait le créancier | Ou ce qu'il exige |
+|---|---|---|
+| 1 | Il demande des comptes, et peut passer l'éponge si le prochain paiement est triplé. | une Faveur Mineure |
+| 2 | Il fait saisir les biens les plus précieux, bloque les aventures des personnages par ses relations, ou leur fait casser les jambes, tout de suite ou pendant la prochaine aventure. | une Faveur Majeure |
+| 3 | Prison pour dettes, vie de fugitif ou tueurs. L'entreprise est saisie ou brûlée. | une Faveur Importante |
+
+(ADE3 07 l.27, ADE3 07 l.28, ADE3 07 l.29)
+
+Refuser pour de bon de payer compte comme la troisième fois. (ADE3 07 l.29)
+
+### Preuves
 
 Ne pas payer, faute de moyens ou par choix, attire le mécontentement immédiat du Créancier, d'une gravité croissante avec le nombre de paiements manqués (ADE3 07 l.23). Les Faveurs renvoient au livre de base : « Rules for Favours can be found on **WFRP** page 198. » (ADE3 07 l.25) — entrée de l'Atlas 4e : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-), où « Les Faveurs se répartissent en trois niveaux : Mineure, Majeure et Importante » (LDB 23 l.145).
 
@@ -203,6 +282,14 @@ Synthèse : 1er manquement, *A Conversation* — paiement suivant triplé, ou Fa
 ## Expansion d'une Entreprise
 
 **Source :** ADE3 08 l.3-9 ; ADE3 06 l.46
+
+### Règle
+
+#### La faire grandir › Agrandir
+
+Une Activité, pour le personnage qui mène l'affaire. Un niveau à la fois, trois en tout, et jamais avec une dette. Un créancier peut prêter, si les personnages paient au moins la part indiquée, 10 % du coût. (ADE3 08 l.5, ADE3 08 l.7, ADE3 08 l.9)
+
+### Preuves
 
 Une fois les Créanciers remboursés, l'Entreprise peut s'agrandir : capacités spéciales, meilleur Statut pour gagner ou percevoir un Revenu, Possessions supplémentaires ; le coût se paie comme des Coûts de fondation et remet le plus souvent en Dette ; l'Expansion coûte une Activité au Personnage qui la mène (ADE3 08 l.5) :
 
@@ -235,6 +322,14 @@ Effets de la table des Événements d'Entreprise sur l'Expansion : perte du dern
 ## Événements d'Entreprise (table d100)
 
 **Source :** ADE3 09 l.5-139 ; ADE3 06 l.48
+
+### Règle
+
+#### La faire tourner › Événements
+
+Table : effectTables/evenements-d-entreprise
+
+### Preuves
 
 Entre deux aventures, avant le choix des Activités, un Personnage investi dans une Entreprise peut tirer sur la table des Événements d'Entreprise au lieu de la table des Événements du livre de base ; une même Entreprise ne subit qu'un Événement par phase d'interlude (ADE3 09 l.5) :
 
@@ -292,6 +387,56 @@ Il porte aussi le tiret simple de « 73-75: Desperate Customer » (ADE3 09 l.105
 
 **Source :** ADE3 10 l.5-43
 
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **10 CO**, dont au moins 1 CO à soi. Intérêts : 10 pistoles par intermède. (ADE3 10 l.9, ADE3 10 l.11)
+
+Le service a un dépôt, des cartes, des colis, et un moyen de transport au choix : un cheval de selle ; une barque ; un cheval de trait et un vieux chariot *Peu fiable* ; ou un bateau fluvial qui prend l'eau, *Peu fiable* aussi. (ADE3 10 l.19)
+
+#### La faire tourner › Revenus
+
+| Livraisons | Compétence | Statut |
+|---|---|---|
+| À pied | Résistance | Bronze 4 |
+| À cheval | Chevaucher (Cheval) | Argent 1 |
+| En chariot | Conduite d'attelage | Argent 2 |
+| En barque | Ramer | Argent 2 |
+| En bateau fluvial | Voile | Argent 3 |
+
+(ADE3 10 l.15)
+
+Un seul personnage par semaine pour chaque cheval, chariot, barque ou bateau. (ADE3 10 l.17)
+
+#### La faire tourner › Avantages
+
+Un personnage qui a pris *Revenus* avec la messagerie a +20 aux Tests pour voyager et s'orienter sur son territoire, en général une province, pendant l'aventure suivante, ou +40 si ce territoire est petit, une ville ou quelques villages. (ADE3 10 l.21)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 100 CO | 10 CO | 5 CO |
+| 2 | 100 CO | 10 CO | 5 CO |
+| 3 | 300 CO | 30 CO | 15 CO |
+
+(ADE3 10 l.23, ADE3 10 l.25, ADE3 10 l.27)
+
+**Niveau 1.** Quelques coursiers, et au choix : un cheval de selle par associé, une barque par associé, un cheval de trait et un chariot, ou un bateau fluvial. (ADE3 10 l.23)
+
+**Niveau 2.** Un revenu au choix passe à Argent 5. Des écuries, un entrepôt ou un quai, des employés, et des colis délicats à porter. (ADE3 10 l.25)
+
+**Niveau 3.** Le territoire peut couvrir une grande province : +20 pour y voyager après *Revenus*, +40 si la messagerie se limite à une province, +60 à une ville ou quelques villages. Une boutique, nouvelle source de revenu (Marchandage, Argent 1). Un chariot ou un bateau de plus. (ADE3 10 l.27)
+
+#### La faire tourner › Événements
+
+**Colis volé.** Des bandits volent un colis important. Le client veut le triple des intérêts actuels, en plus de ceux du créancier, à moins qu'on ne lui rapporte son colis pendant la prochaine aventure. (ADE3 10 l.31) <!-- jet: 55-57 -->
+
+**La guerre.** L'armée est en campagne : *Revenus* rapporte 50 % de plus jusqu'à la prochaine aventure. Pendant celle-ci, des agents ennemis prennent le personnage pour cible. (ADE3 10 l.35) <!-- jet: 58-60 -->
+
+### Preuves
+
 Exemples, Carrières suggérées et Créanciers : ADE3 10 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
 > « **Start-Up Costs:** 10 gold crowns (minimum 1 gold crown) » — ADE3 10 l.9
@@ -335,6 +480,51 @@ Accroches et exemple à vendre (Feiläufer Ferries, Créancier Captain Rudolph) 
 ## Type : Atelier d'artisan (Crafting Workshop)
 
 **Source :** ADE3 11 l.5-44
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **15 CO**, dont au moins 1 CO et 10 pistoles à soi. Intérêts : 15 pistoles par intermède. (ADE3 11 l.9, ADE3 11 l.11)
+
+L'atelier a les outils d'un métier, des matières premières, une licence de guilde vraie ou fausse, des livres techniques et une signature. (ADE3 11 l.17)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Objets courants, vendus à un marchand | Métier | Bronze 5 |
+| Pièce unique, sur commande | Art ou Métier | Argent 2 |
+
+(ADE3 11 l.15)
+
+#### La faire tourner › Avantages
+
+Choisir une spécialité d'Art ou de Métier : +20 à ses Tests dans l'atelier. Pour un Métier, l'Activité *Artisanat* ne coûte pas de matières premières, sauf pour inventer. (ADE3 11 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 5 CO | 10 pistoles | 15 pistoles |
+| 2 | 100 CO | 10 CO | 5 CO |
+| 3 | 200 CO | 20 CO | 10 CO |
+
+(ADE3 11 l.21, ADE3 11 l.23, ADE3 11 l.25)
+
+**Niveau 1.** Un apprenti par associé. Ils aident aux Tests de Métier (+10), livrent et gardent l'atelier, mais usent deux fois plus d'outils. (ADE3 11 l.21)
+
+**Niveau 2.** Leur aide donne +20. Au choix : louer des places de travail (Marchandage, Argent 1) ; un second atelier, pour un nouveau Métier qui profite lui aussi des avantages de l'atelier ; une boutique, et les objets courants passent à Argent 2 ; ou des outils fins, et les pièces uniques passent à Argent 4. (ADE3 11 l.23)
+
+**Niveau 3.** Un autre choix du niveau 2. L'atelier devient une maison de guilde et touche des cotisations (Commandement, Or 1). (ADE3 11 l.25)
+
+#### La faire tourner › Événements
+
+**Pénurie.** Une matière indispensable manque. Pas de *Revenus* avec l'atelier pendant cet intermède. Si les personnages en trouvent une nouvelle source pendant la prochaine aventure, *Revenus* rapporte le double ensuite. (ADE3 11 l.27) <!-- jet: 55-57 -->
+
+**Commande pressée.** Une grosse commande, très pressée. Si le personnage consacre toutes ses Activités à *Revenus*, il touche une fois *Revenus* de plus. Sinon, rien. (ADE3 11 l.29) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 11 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
@@ -384,6 +574,61 @@ Accroches et exemple à vendre (Giselmund's Arsenal) : ADE3 11 l.31-37, narratif
 
 **Source :** ADE3 12 l.5-45
 
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Fonder un gang coûte **5 CO**. Par exception, un créancier peut avancer toute la somme. Intérêts : 10 pistoles par intermède. (ADE3 12 l.9, ADE3 12 l.11, ADE3 12 l.19)
+
+Le gang a un repaire, un territoire de quelques rues, d'un village ou d'un bout de route ou de rivière, et un signe de reconnaissance. (ADE3 12 l.17)
+
+#### La faire tourner › Revenus
+
+| Métier | Compétence | Statut |
+|---|---|---|
+| Vol | Discrétion | Bronze 4 |
+| Trafic de sorcières ou de hors-la-loi | Discrétion | Bronze 4 |
+| Racket, recouvrement de dettes | Intimidation | Bronze 5 |
+| Contrebande, faux | Charme | Bronze 5 |
+| Meurtre sur commande | Corps à corps | Bronze 5 |
+
+(ADE3 12 l.15)
+
+#### La faire tourner › Avantages
+
+Un personnage qui a mis au moins 1 CO dans le gang peut gagner le Talent *Criminel*, une seule fois. (ADE3 12 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 10 CO | 1 CO | 2 CO |
+| 2 | 100 CO | 10 CO | 20 CO |
+| 3 | 400 CO | 40 CO | 80 CO |
+
+(ADE3 12 l.23, ADE3 12 l.27, ADE3 12 l.31)
+
+**Niveau 1.** Une douzaine de recrues peu sûres, qui parlent un langage codé et peuvent aider. Le territoire double. Un revenu au choix passe à Argent 2. (ADE3 12 l.21, ADE3 12 l.23)
+
+**Niveau 2.** Les recrues deviennent des membres, d'autres arrivent sans cesse. Le territoire double encore. Un revenu au choix passe à Argent 4. Une amélioration du repaire. (ADE3 12 l.25, ADE3 12 l.27)
+
+**Niveau 3.** Une province ou une grande ville, où personne ne commet un crime sans traiter avec le gang. Des lieutenants, et des informateurs pour les surveiller. Un personnage peut gagner le Talent *Caïd*. Une nouvelle source de revenu, le tribut des autres gangs (Intimidation, Or 1). Une deuxième amélioration du repaire. (ADE3 12 l.29, ADE3 12 l.31)
+
+**Améliorations du repaire,** au choix : (ADE3 12 l.27)
+
+- Il change sans cesse d'endroit, et ne peut être ni découvert ni infiltré. (ADE3 12 l.27)
+- Un coffre : aux *Opérations bancaires*, le magot n'est découvert que sur un 1. (ADE3 12 l.27)
+- Une façade légale, qui blanchit l'argent et devient une source de revenu (Marchandage, Argent 1). (ADE3 12 l.27)
+- Une armurerie bien garnie et deux gardes, qui défendent le repaire en l'absence des personnages. (ADE3 12 l.27)
+
+#### La faire tourner › Événements
+
+**Un gang rival.** Un autre gang empiète sur le territoire. **Céder :** pas de *Revenus* avec le gang pendant cet intermède. **Se battre :** le personnage commence la prochaine aventure *Exténué*, mais avec +20 pour traiter avec les criminels du coin. (ADE3 12 l.35) <!-- jet: 55-57 -->
+
+**Le gros coup.** Un gros coup, et le Guet qui cherche. *Revenus* rapporte 50 % de plus, une seule fois pendant cet intermède, puis le gang ne peut pas servir à *Revenus* pendant l'intermède d'après. (ADE3 12 l.39) <!-- jet: 58-60 -->
+
+### Preuves
+
 Exemples, Carrières suggérées et Créanciers : ADE3 12 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
 > « **Start-Up Costs:** 5 gold crowns (minimum 0 — see Special Rules below) » — ADE3 12 l.9
@@ -427,6 +672,18 @@ Accroches et exemple à vendre (repaire des brigands de Kemperbad) : ADE3 12 l.4
 
 **Source :** ADE3 12 l.47-65
 
+### Règle
+
+#### La faire tourner › Événements
+
+**Guerre de territoire.** Un gang rival attaque. Elle se joue comme un 55 à 57, ou devient le sujet des prochaines aventures. (ADE3 12 l.53, ADE3 12 l.55, ADE3 12 l.57, ADE3 12 l.59) <!-- jet: 21-23 27-30 70-72 98-100 -->
+
+#### La faire tourner › Les gangs en place
+
+Altdorf a les Hooks et les Fish, Middenheim les Low Kings, Marienburg la Ligue des Gentlemen Entrepreneurs, Salzenmund les agents de la Reine des contrebandiers. S'installer chez eux demande d'être très discret, de leur laisser une grande part des gains, ou de leur faire la guerre. (ADE3 12 l.61, ADE3 12 l.63, ADE3 12 l.65)
+
+### Preuves
+
 Pour une Entreprise criminelle, quatre Événements n'ont pas lieu et déclenchent à la place un conflit avec une Entreprise criminelle rivale (ADE3 12 l.53-55) :
 
 > « When determining Events for a criminal enterprise the following events do not take place: A Visit from the Auditors, I Need a Holiday, Merger Opportunity, and Offer to Buy Out. » — ADE3 12 l.53
@@ -456,6 +713,52 @@ Le livre ne chiffre ni la résolution d'une guerre de territoire menée en avent
 ## Type : Temple (Holy Temple)
 
 **Source :** ADE3 13 l.5-37
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **5 CO**, dont au moins 10 pistoles à soi. Intérêts : 6 sous par intermède. (ADE3 13 l.9, ADE3 13 l.11)
+
+Un lieu de culte modeste, un grand symbole religieux, des vêtements sacerdotaux et des textes saints. Le temple est consacré à un dieu, choisi à la fondation. (ADE3 13 l.17, ADE3 13 l.19)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Dons des fidèles | Charme | Bronze 3 |
+| Cérémonies, mariages et funérailles | Savoir (Théologie) | Argent 1 |
+| Traductions et travaux d'érudit | Langue ou Savoir | Argent 1 |
+
+(ADE3 13 l.15)
+
+#### La faire tourner › Avantages
+
+Sur place, les Tests de Prière adressés à ce dieu ont +20, et la Prière compte comme une Compétence de base. Les associés y ont aussi le Talent *Visions sacrées*. (ADE3 13 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 10 CO | 1 CO | 10 pistoles |
+| 2 | 100 CO | 10 CO | 5 CO |
+| 3 | 400 CO | 40 CO | 20 CO |
+
+(ADE3 13 l.21, ADE3 13 l.25, ADE3 13 l.27)
+
+**Niveau 1.** Les dons passent à Argent 1. Le culte confie au temple une relique à protéger. (ADE3 13 l.21)
+
+**Niveau 2.** Le temple devient le centre du culte dans la province, avec des prêtres. Les dons passent à Argent 3. Au choix : une bibliothèque, un atelier ou des fortifications. Choisir une Bénédiction du culte : tout personnage peut l'accomplir dans le temple, sauf s'il a les Bénédictions ou les Miracles d'un autre dieu. (ADE3 13 l.23, ADE3 13 l.25)
+
+**Niveau 3.** Une cathédrale et un lieu de pèlerinage, avec une voix dans la direction du culte. Les dons passent à Or 2. Des fidèles défendent le temple. Choisir un Miracle du dieu, aux mêmes conditions que la Bénédiction. (ADE3 13 l.27)
+
+#### La faire tourner › Événements
+
+**Sacrilège.** Un fidèle viole un commandement dans le temple. Au choix : appeler sur lui la punition du dieu, dure ou même mortelle ; ou prendre la faute sur soi, gagner 1 Point de Péché, et avoir +20 aux Tests sociaux envers cette personne pendant la prochaine aventure. (ADE3 13 l.29) <!-- jet: 55-57 -->
+
+**La faveur du dieu.** Le dieu récompense la piété du personnage. Pendant la prochaine aventure, la Prière est pour lui une Compétence de base, et il a le Talent *Béni* de ce dieu. S'il l'avait déjà, il a un Miracle du dieu. S'il est Béni d'un autre dieu, rien. (ADE3 13 l.31) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 13 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
@@ -498,6 +801,29 @@ Accroches et exemple à vendre (Shrine of the Blue Stag, Créancier le hiérarqu
 
 **Source :** ADE3 13 l.39-54
 
+### Règle
+
+#### La faire tourner › Avantages
+
+Selon le dieu du temple, les associés qui le vénèrent ont aussi un autre Talent sur place, ou un niveau de plus s'ils l'ont déjà : (ADE3 13 l.41, ADE3 13 l.54)
+
+| Dieu | Talent |
+|---|---|
+| Manann | *Commandant émérite* |
+| Morr | *Sans peur (Morts-vivants)* |
+| Myrmidia | *Seigneur de guerre* |
+| Ranald | *Tricheur* |
+| Rhya | *Affinité avec les animaux*, domestiques seulement |
+| Shallya | *Chirurgie* |
+| Sigmar | *Volonté de fer* |
+| Taal | *Affinité avec les animaux*, sauvages seulement |
+| Ulric | *Assaut féroce* |
+| Verena | *Tour des souvenirs* |
+
+(ADE3 13 l.43-52)
+
+### Preuves
+
 En plus de *Holy Visions* (règle spéciale, ADE3 13 l.19), les fidèles des grands dieux du Vieux Monde peuvent bénéficier d'autres Talents sur le terrain du Temple où ils ont investi (ADE3 13 l.41) :
 
 > « In addition, followers of the gods from the major Old World pantheon may benefit from other Talents whilst on the grounds of the temple they have invested in. » — ADE3 13 l.41
@@ -528,6 +854,52 @@ Liste recopiée verbatim (ADE3 13 l.43-52) :
 ## Type : Ordre de chevalerie (Knightly Order)
 
 **Source :** ADE3 14 l.5-45
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **50 CO**, dont au moins 5 CO à soi. Intérêts : 2 CO et 10 pistoles par intermède. (ADE3 14 l.9, ADE3 14 l.11)
+
+Une maison fortifiée avec salle d'assemblée, chapelle, armurerie et écurie, une charte, un étendard, et une salle du trésor presque vide. L'ordre est séculier, ou templier et consacré à un dieu. (ADE3 14 l.17, ADE3 14 l.21)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Gérer les biens des chevaliers en campagne | Évaluation | Argent 5 |
+| Dons de l'armée, des cultes ou des puissants | Charme | Argent 4 |
+| Butin de campagne | Corps à corps | Argent 4 |
+
+(ADE3 14 l.15)
+
+#### La faire tourner › Avantages
+
+Un personnage qui a mis au moins 1 CO dans l'ordre a +20 en Commandement envers les citoyens loyaux de l'Empire. Sa Carrière lui ouvre un Talent de plus : *Guerrier né* dans un ordre séculier, *Visions sacrées* dans un ordre templier. (ADE3 14 l.19, ADE3 14 l.21)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 100 CO | 10 CO | 5 CO |
+| 2 | 300 CO | 30 CO | 15 CO |
+| 3 | 400 CO | 40 CO | 20 CO |
+
+(ADE3 14 l.25, ADE3 14 l.27, ADE3 14 l.29)
+
+**Niveau 1.** Trois chevaliers et leur suite, deux destriers harnachés et bardés. Les cotisations deviennent une source de revenu (Commandement, Argent 5). (ADE3 14 l.23, ADE3 14 l.25)
+
+**Niveau 2.** Une demi-douzaine de chevaliers ; l'un d'eux garde toujours la maison et peut aider. Un revenu au choix passe à Or 2. Au choix : une bibliothèque, un atelier, des défenses ou une troupe d'hommes d'armes. (ADE3 14 l.27)
+
+**Niveau 3.** Une douzaine de chevaliers de plus, et les premiers entrent au cercle intérieur. Un revenu au choix passe à Or 4. Un objet magique rejoint le trésor, et la maison gagne une enceinte. (ADE3 14 l.29)
+
+#### La faire tourner › Événements
+
+**Appel à la croisade.** Un chevalier part en croisade loin de l'Empire et ne reviendra peut-être pas. Ses exploits peuvent servir la renommée de l'ordre. Sans chevalier du MJ dans l'ordre, rien. (ADE3 14 l.33) <!-- jet: 55-57 -->
+
+**Le tournoi.** Un tournoi de joute. Jusqu'à la fin de la prochaine aventure, il compte comme une source de revenu (Corps à corps (Cavalerie), Or 2). (ADE3 14 l.37) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 14 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
@@ -567,6 +939,22 @@ Accroches et exemple à vendre (tour d'Ironcast, Créancier Sir Baluin) : ADE3 1
 
 **Source :** ADE3 14 l.47-75
 
+### Règle
+
+#### Monter l'affaire › Un chapitre d'un ordre existant
+
+Un ordre connu amène des créanciers influents, ses propres chevaliers. En échange, les personnages se conduisent comme il l'exige et soutiennent sa prochaine campagne. (ADE3 14 l.49)
+
+| Ordre | Lien | Ce qu'il exige | Talent |
+|---|---|---|---|
+| Soleil Flamboyant | Culte de Myrmidia | Être instruit, suivre les commandements de Myrmidia | *Seigneur de guerre* |
+| Chevaliers Griffons | Culte de Sigmar | Être instruit, suivre les commandements de Myrmidia | *Affinité avec les animaux*, demigriffons et chevaux |
+| Loups Blancs | Culte d'Ulric | Garder parfois le grand temple de Middenheim, suivre les commandements d'Ulric | *Assaut féroce* |
+
+(ADE3 14 l.53-75)
+
+### Preuves
+
 Fonder un nouveau chapitre d'un ordre existant apporte l'appui de Créanciers influents (chevaliers de l'ordre), mais impose la conduite attendue d'un chevalier de l'ordre et le soutien à sa prochaine campagne (ADE3 14 l.49). Un ordre existant peut donner accès à un autre Talent que *Warrior Born* ou *Holy Visions* (ADE3 14 l.51) :
 
 > « Existing orders may instead facilitate access to other Talents. Three examples are given here: » — ADE3 14 l.51
@@ -586,6 +974,54 @@ Cellules recopiées verbatim. Pour les Knights Griffon, la limitation nomme le c
 ## Type : Taverne (Tavern)
 
 **Source :** ADE3 15 l.5-35
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **5 CO**, dont au moins 10 pistoles à soi. Intérêts : 5 pistoles par intermède. (ADE3 15 l.9, ADE3 15 l.11)
+
+Un bar, des tables, une cuisine, une cave, des chambres meublées, et de quoi les fournir en nourriture et en bière. (ADE3 15 l.17)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Servir à manger et à boire | Métier (Cuisinier) | Bronze 4 |
+| Tenir les chambres | Résistance | Bronze 4 |
+| Acheter et vendre des rumeurs | Ragot | Bronze 4 |
+
+(ADE3 15 l.15)
+
+#### La faire tourner › Avantages
+
+Un habitué peut ajouter Résistance à l'alcool aux Compétences de sa Carrière. (ADE3 15 l.19)
+
+Un personnage qui commence une aventure à la taverne peut la commencer *ivre mort* : 1d10 sur la table de l'ivresse, et 1 Point de Chance gratuit, même au-delà de son maximum. Sa Chance revient à son maximum au début de la séance suivante. (ADE3 15 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 50 CO | 5 CO | 2 CO et 10 pistoles |
+| 2 | 100 CO | 10 CO | 5 CO |
+| 3 | 200 CO | 20 CO | 10 CO |
+
+(ADE3 15 l.21, ADE3 15 l.23, ADE3 15 l.25)
+
+**Niveau 1.** Deux serveurs et un videur, une petite écurie avec son palefrenier, un cheval de selle et sa selle. Si les associés le veulent, un revenu au choix passe à Argent 1, mais la clientèle change. (ADE3 15 l.21)
+
+**Niveau 2.** Un revenu au choix passe à Argent 3. De quoi se barricader, et un tromblon derrière le bar. (ADE3 15 l.23)
+
+**Niveau 3.** Tout le monde y passe, et le personnel rapporte ce qu'il entend. Louer la salle pour une fête devient une source de revenu (Marchandage, Argent 4). Une diligence et son cocher. (ADE3 15 l.25)
+
+#### La faire tourner › Événements
+
+**La bière augmente.** La bière augmente et il faut la couper. Sans fournisseur moins cher à la fin de la prochaine aventure, le Statut de « Servir à manger et à boire » baisse. (ADE3 15 l.27) <!-- jet: 55-57 -->
+
+**Jour de fête.** Une fête locale : *Revenus* avec la taverne rapporte 50 % de plus jusqu'à la prochaine aventure. Si personne ne le prend, un concurrent en profite et devient un rival. (ADE3 15 l.29) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 15 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
@@ -625,6 +1061,53 @@ Accroches et exemple à vendre (The Cups Inn, Créancier Brandt Kolter) : ADE3 1
 
 **Source :** ADE3 16 l.5-39
 
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **5 CO**, dont au moins 10 pistoles à soi. Intérêts : 5 pistoles par intermède. (ADE3 16 l.9, ADE3 16 l.11)
+
+Un étal couvert qui se démonte, des marchandises, un boulier et une caisse, et une licence de guilde s'il en faut une. (ADE3 16 l.17)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Marchandises courantes | Marchandage | Bronze 5 |
+| Marchandises spéciales, sur commande | Marchandage | Bronze 5 |
+
+(ADE3 16 l.15)
+
+#### La faire tourner › Avantages
+
+**Après *Revenus* avec les marchandises courantes :** +20 en Marchandage jusqu'à la fin de la prochaine aventure. Le MJ peut plutôt accorder la réussite automatique d'un Marchandage contre une Faveur, rendue d'ordinaire par des Activités à l'intermède suivant. (ADE3 16 l.19)
+
+**Après *Revenus* avec les marchandises spéciales :** +20 aux Tests de Disponibilité jusqu'à la fin de la prochaine aventure. (ADE3 16 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 50 CO | 5 CO | 2 CO et 10 pistoles |
+| 2 | 100 CO | 10 CO | 5 CO |
+| 3 | 200 CO | 20 CO | 10 CO |
+
+(ADE3 16 l.23, ADE3 16 l.25, ADE3 16 l.27)
+
+**Niveau 1.** Une vraie boutique, ouverte tous les jours, et deux vendeurs. Un revenu au choix passe à Argent 1. La pièce voisine sert de logis, ou se loue (Marchandage, Argent 1). (ADE3 16 l.21, ADE3 16 l.23)
+
+**Niveau 2.** D'autres vendeurs, et du temps libre à volonté. Un revenu au choix passe à Argent 3. Au choix : un atelier ; un cheval de trait, un chariot et leur écurie ; ou un entrepôt et son garde. (ADE3 16 l.25)
+
+**Niveau 3.** La boutique est au centre d'un marché, dont les emplacements se louent (Marchandage, Argent 5). Les vendeurs rapportent ce qu'ils entendent. Un autre choix du niveau 2, des gardes et des barricades. (ADE3 16 l.27)
+
+#### La faire tourner › Événements
+
+**Marché fermé.** Le conseil ferme le marché pour un mois. Pas de *Revenus* avec la boutique jusqu'à la prochaine aventure ; à l'intermède d'après, ils rapportent 50 % de plus. (ADE3 16 l.29) <!-- jet: 55-57 -->
+
+**Un surplus bienvenu.** Un surplus de marchandises règle une vieille obligation. Une Faveur due par le personnage ou l'entreprise baisse d'un niveau ; une Faveur Mineure est rendue. (ADE3 16 l.31) <!-- jet: 58-60 -->
+
+### Preuves
+
 Exemples, Carrières suggérées et Créanciers : ADE3 16 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
 > « **Start-Up Costs:** 5 gold crowns (minimum 10 silver shillings) » — ADE3 16 l.9
@@ -662,6 +1145,53 @@ Accroches et exemple à vendre (House of Clockwork Delights, Harald Tinkerfinger
 ## Type : Domaine noble (Noble Estate)
 
 **Source :** ADE3 17 l.5-43
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **5 CO**, dont au moins 10 pistoles à soi. Intérêts : 5 pistoles par intermède. (ADE3 17 l.9, ADE3 17 l.11)
+
+Les personnages ne tiennent d'abord qu'une petite partie du domaine, une ferme, un jardin, un pavillon ou une aile du manoir, avec les outils de leur poste. (ADE3 17 l.5, ADE3 17 l.17)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Travail de maison | Résistance | Bronze 4 |
+| Travail des champs | Résistance | Bronze 3 |
+
+(ADE3 17 l.15)
+
+#### La faire tourner › Avantages
+
+Pour un personnage qui a mis au moins 6 sous dans le domaine, les bonus et les malus dus au Statut sont doublés. (ADE3 17 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 50 CO | 5 CO | 2 CO et 10 pistoles |
+| 2 | 300 CO | 30 CO | 3 CO |
+| 3 | 500 CO | 50 CO | 25 CO |
+
+(ADE3 17 l.23, ADE3 17 l.27, ADE3 17 l.29)
+
+**Niveau 1.** Les personnages surveillent les terres voisines, nouvelle source de revenu (Perception, Argent 2). Les voisins doivent les aider, parfois à contrecœur. Un cheval de selle harnaché. (ADE3 17 l.21, ADE3 17 l.23)
+
+**Niveau 2.** Tout le domaine, comme seigneur ou régent, avec deux cents paysans. L'impôt devient une source de revenu (Commandement, Or 3). Le comte électeur peut exiger des soldats. Trois biens de la liste. (ADE3 17 l.25, ADE3 17 l.27)
+
+**Niveau 3.** Une des grandes figures politiques de la province. L'impôt passe à Or 5. Deux autres biens de la liste, ou un bien extravagant à proposer au MJ. (ADE3 17 l.29)
+
+**La liste des biens :** une bibliothèque ; un atelier ; une garde-robe luxueuse et son tailleur ; une écurie de six chevaux de selle harnachés ; deux carrosses, leurs chevaux et leurs cochers ; un hangar à bateaux et un yacht ; une caserne, ses hommes d'armes et leur capitaine. (ADE3 17 l.27)
+
+#### La faire tourner › Événements
+
+**La charité.** Les plus pauvres du domaine demandent la charité. Donner autant que les intérêts actuels permet d'ignorer les malus dus au Statut jusqu'à la fin de la prochaine aventure. (ADE3 17 l.33) <!-- jet: 55-57 -->
+
+**Le maître est en voyage.** Le maître est en voyage. Jusqu'à la prochaine aventure, les personnages peuvent se servir d'un revenu du niveau suivant. Au niveau 3, rien. (ADE3 17 l.37) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 17 l.5-13 (indicatifs, ADE3 06 l.30-32). Avant toute Expansion, les Personnages ne gèrent qu'une petite partie du Domaine : « Characters only run a small part of the Estate, until the Enterprise Expands. » (ADE3 17 l.5)
 
@@ -702,6 +1232,16 @@ Accroches et exemple à vendre (Mankroft House, Créancier Gisbert Franc) : ADE3
 
 **Source :** ADE3 17 l.45-53
 
+### Règle
+
+#### Monter l'affaire › Qui peut avoir un domaine
+
+Là où la noblesse tient ses terres, comme au Reikland, il faut le Talent *Sang noble*, ou recevoir le domaine d'un puissant en remerciement de services rendus. (ADE3 17 l.49, ADE3 17 l.51)
+
+Dans les marches du nord et de l'est, c'est plus facile. En Bretonnie, aucun roturier ne possède de terres. Dans les Principautés frontalières, chacun peut se tailler un fief. (ADE3 17 l.53)
+
+### Preuves
+
 L'encadré reconnaît que les règles du type laissent n'importe qui fonder un Domaine noble pour une petite mise (ADE3 17 l.47), puis restreint l'accès selon la région :
 
 > « In provinces of the Old World where land is held securely, and a respect for aristocratic tradition is strong, there is no chance for an adventurer to be granted the opportunity to set up an estate of their own. A Character either must have the Noble Blood Talent, or to have won the appreciation of very important people and have been granted tenure of an estate in recognition of such services. » — ADE3 17 l.49
@@ -717,6 +1257,54 @@ Hors l'exemple du Reikland, le livre ne dresse pas la liste des provinces qui re
 ## Type : Troupe de spectacle (Performance Troupe)
 
 **Source :** ADE3 18 l.5-37
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **5 CO**, dont au moins 10 pistoles à soi. Intérêts : 5 pistoles par intermède. (ADE3 18 l.9, ADE3 18 l.11)
+
+Un cheval de trait et un chariot, des costumes, des accessoires, des instruments et des textes, souvent en mauvais état. (ADE3 18 l.17)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Dons après un spectacle public | Divertissement, Représentation ou Musicien | Bronze 4 |
+| Spectacle privé | Divertissement, Représentation ou Musicien | Argent 1 |
+| Vente de souvenirs | Marchandage | Bronze 5 |
+
+(ADE3 18 l.15)
+
+#### La faire tourner › Avantages
+
+Un personnage qui a mis au moins 6 sous dans la troupe choisit : toutes les Compétences de Représentation et de Musicien deviennent pour lui des Compétences de base ; ou une spécialité de Divertissement, de Représentation ou de Musicien entre dans sa Carrière. (ADE3 18 l.19)
+
+**Nouveau spectacle.** Une Activité pour l'écrire. Les trois prochains *Revenus* de la troupe avec ce spectacle rapportent 50 % de plus. (ADE3 18 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 50 CO | 5 CO | 2 CO et 10 pistoles |
+| 2 | 200 CO | 20 CO | 10 CO |
+| 3 | 300 CO | 30 CO | 3 CO |
+
+(ADE3 18 l.23, ADE3 18 l.25, ADE3 18 l.27)
+
+**Niveau 1.** Cinq artistes de plus, qui peuvent aider, pour de plus grands spectacles, ou deux à la fois. Un revenu au choix passe à Argent 3. Le chariot se déplie en scène. (ADE3 18 l.21, ADE3 18 l.23)
+
+**Niveau 2.** Une salle à soi, qui se loue aussi (Marchandage, Argent 3), des coulisses mieux garnies, et une doublure pour chaque artiste. (ADE3 18 l.25)
+
+**Niveau 3.** La troupe attire des célébrités, nouvelle source de revenu un intermède sur deux (Divertissement, Représentation ou Musicien, Or 2). Au choix : une scène spectaculaire, de plus grandes coulisses, un atelier, ou trois animaux dressés. (ADE3 18 l.27)
+
+#### La faire tourner › Événements
+
+**Spectacles interdits.** Un seigneur en deuil interdit les spectacles. Gagner de l'argent avec la troupe, c'est braver l'interdit, avec des suites possibles pendant la prochaine aventure. (ADE3 18 l.29) <!-- jet: 55-57 -->
+
+**Un riche admirateur.** Un riche admirateur. À partir de là, chaque jet d'Événement d'Entreprise s'accompagne d'un 1d10. **8 à 10 :** la troupe gagne le double jusqu'à la fin de la prochaine aventure, mais il demande un service. **1 ou 2 :** il se lasse et disparaît. (ADE3 18 l.31) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 18 l.5-13 (indicatifs, ADE3 06 l.30-32).
 
@@ -757,6 +1345,54 @@ Accroches et exemple à vendre (Wenger's Warrior Entertainment) : ADE3 18 l.33-3
 ## Type : Maison d'édition (Publishing House)
 
 **Source :** ADE3 19 l.5-39
+
+### Règle
+
+#### Monter l'affaire › Fonder
+
+Départ : **10 CO**, dont au moins 1 CO à soi. Intérêts : 10 pistoles par intermède. (ADE3 19 l.9, ADE3 19 l.11)
+
+Une presse et ses fournitures, un bureau, une petite bibliothèque. (ADE3 19 l.17)
+
+#### La faire tourner › Revenus
+
+| Source | Compétence | Statut |
+|---|---|---|
+| Grands tirages | Métier (Imprimeur) | Bronze 4 |
+| Éditions limitées, à la main ou sur commande | Métier (Imprimeur) | Bronze 5 |
+| Publicités | Marchandage | Bronze 4 |
+
+(ADE3 19 l.15)
+
+#### La faire tourner › Avantages
+
+La première fois qu'un personnage y prend *Revenus*, il gagne le Talent *Lire/Écrire*, ou *Lecture rapide* s'il l'avait déjà. (ADE3 19 l.19)
+
+Un personnage qui a mis au moins 1 pistole dans la maison a +20 aux Tests de l'Activité *Recherche de Savoir*. (ADE3 19 l.19)
+
+#### La faire grandir › Agrandir
+
+| Niveau | Coût | Part à soi | Intérêts |
+|---|---|---|---|
+| 1 | 50 CO | 5 CO | 2 CO et 10 pistoles |
+| 2 | 100 CO | 10 CO | 5 CO |
+| 3 | 100 CO | 10 CO | 5 CO |
+
+(ADE3 19 l.21, ADE3 19 l.23, ADE3 19 l.25)
+
+**Niveau 1.** Trois clercs, qui font des recherches ou aident. Un revenu au choix passe à Argent 2, les autres à Argent 1. Un cheval de selle harnaché. (ADE3 19 l.21)
+
+**Niveau 2.** Un réseau d'informateurs, et des enquêtes sur commande (Perception ou Recherche, Argent 4). Un cheval de trait et un chariot. (ADE3 19 l.23)
+
+**Niveau 3.** Une douzaine d'écrivains. Les auteurs célèbres deviennent une source de revenu un intermède sur deux (Art (Écriture), Or 2). Un autre revenu passe à Argent 5. (ADE3 19 l.25)
+
+#### La faire tourner › Événements
+
+**Publicité scandaleuse.** Une publicité scandalise les lecteurs. **La retirer :** les publicités rapportent la moitié jusqu'à la prochaine aventure. **La garder :** c'est tout le reste qui rapporte la moitié. Les deux choix peuvent avoir des suites pendant la prochaine aventure. (ADE3 19 l.29) <!-- jet: 55-57 -->
+
+**Un livre à succès.** Un livre s'arrache. Dépenser une Activité avant la prochaine aventure pour le réimprimer double les *Revenus* de l'intermède d'après. (ADE3 19 l.33) <!-- jet: 58-60 -->
+
+### Preuves
 
 Exemples, Carrières suggérées et Créanciers : ADE3 19 l.5-13 (indicatifs, ADE3 06 l.30-32).
 

@@ -4,8 +4,8 @@ import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide, passagesDe } from './construire.mjs'
 import { familiesDuCatalogue } from './catalogue.mjs'
 import { blocsDeRegle, pourHumain, sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
-import { jetDe } from './html.mjs'
-import { blocsDuSujet, FICHIER, sujetsDeRegles } from './regles.mjs'
+import { jetDe, tableATirer } from './html.mjs'
+import { blocsDuSujet, chapitreDe } from './regles.mjs'
 import { convertiEn5e, enFrancais, motsAnglais } from './traduction.mjs'
 
 test("un bloc de l'agent ne passe pas, une citation annoncée passe", () => {
@@ -40,52 +40,69 @@ test('la page ne porte aucune balise ouverte par ses données', () => {
   assert.doesNotMatch(pageDuGuide('__DONNEES__', { chapitres: chapitresDe(sections, []), familles: [], jour: '2026-01-01' }), /</)
 })
 
+test('les parties se rangent par rubrique, et un titre ne vit que sous une seule', () => {
+  const sous = (titre, id) => ({ id, regle: `#### ${titre}\n\nA. (LDB 14 l.179)` })
+  const blocs = blocsDuSujet([sous('Un › A', 'a'), sous('Deux › B', 'b'), sous('Un › C', 'c')], (t) => t)
+  assert.deepEqual(blocs.map(({ g, t }) => [g, t]), [['Un', 'A'], ['Un', 'C'], ['Deux', 'B']])
+  assert.throws(() => blocsDuSujet([sous('Un › A', 'a'), sous('Deux › A', 'b')], (t) => t), /deux rubriques/)
+})
+
 test("chaque passage du sommaire se lit seul et en français, sur l'Atlas du dépôt", () => {
   const sections = sectionsDeLAtlas()
-  assert.ok(chapitresDe(sections, SOMMAIRE, sujetsDeRegles()).length > SOMMAIRE.length)
+  assert.ok(chapitresDe(sections, SOMMAIRE).length > SOMMAIRE.length)
   const parId = new Map(sections.map((s) => [s.id, s]))
   const fautes = SOMMAIRE.flatMap(({ sujets }) => sujets).flatMap(({ sections: ids }) => ids.flatMap((entree) => {
     const id = [entree].flat()[0]
-    return passagesDe(parId.get(id)).filter(({ texte }) => motsAnglais(texte) > 1
+    return parId.get(id).regle ? [] : passagesDe(parId.get(id)).filter(({ texte }) => motsAnglais(texte) > 1
       || /`|\]\(|\bSL\b|\baire `|\btopics?\b|\(\s*\)|porté par\.|(?<!\p{L})(?:de|à) les? \**\p{Lu}/u.test(texte)).map(({ texte }) => `${id} : ${texte.slice(0, 200)}`)
   }))
   assert.deepEqual(fautes, [])
 })
 
 const telle = (t) => t
-const unBloc = (...regles) => ({ x: FICHIER.parse({ blocs: [{ titre: 'Bloc', regles }] }) })
+const section = (regle, id = '4e/x#y') => ({ id, regle: `#### Partie\n\n${regle}` })
 
-test('une règle mal remplie est refusée : sans réf, sans page, de deux livres, ou en remplaçant une absente', () => {
-  assert.throws(() => unBloc({ quand: 'A', effet: 'B' }))
-  assert.throws(() => unBloc({ quand: 'A', effet: 'B', valeur: 10, refs: ['LDB 14 l.180'] }))
-  assert.throws(() => blocsDuSujet(unBloc({ effet: 'B', refs: ['LDB 999 l.1'] }), 'x', telle), /n'a pas de page/)
-  assert.throws(() => blocsDuSujet(unBloc({ effet: 'B', refs: ['LDB 14 l.180', 'AA 09 l.34'] }), 'x', telle), /pas des deux/)
-  assert.throws(() => blocsDuSujet(unBloc({ effet: 'B', refs: ['AA 09 l.34'], remplace: ['rien'] }), 'x', telle), /règle absente, rien/)
+test('une règle mal écrite est refusée : hors d’une partie, sans réf, sans page, de deux livres, en anglais, ou en remplaçant une absente', () => {
+  const refus = (regle, motif) => assert.throws(() => blocsDuSujet([section(regle)], telle), motif)
+  assert.throws(() => chapitreDe('Sans titre. (LDB 14 l.180)', 'x'), /commence par un titre/)
+  refus('Sans réf.', /ne finit pas par ses réfs/)
+  refus('| a | b |\n|---|---|\n| 1 | 2 |', /finit sans ses réfs/)
+  refus('B. (LDB 999 l.1)', /n'a pas de page/)
+  refus('B. (LDB 14 l.180, AA 09 l.34)', /pas des deux/)
+  refus('You must roll with the dice. (LDB 14 l.180)', /en anglais/)
+  refus('B. (AA 09 l.34) <!-- remplace: rien -->', /passage absent, rien/)
+  refus('B. (AA 09 l.34) <!-- note -->', /balise inconnue/)
 })
 
 test('les réfs donnent les éditions et les pages ; un supplément se convertit en 5e', () => {
-  const [{ r: [commune, malus, jet] }] = blocsDuSujet(unBloc(
-    { quand: 'A', effet: 'B', refs: ['LDB 14 l.179', 'CRB 036 l.239'] },
-    { quand: 'viser', valeur: -10, refs: ['AA 09 l.36'] },
-    { quand: 'Surpris', jet: 'Test de Chevaucher Facile (+40)', effet: 'Raté, il tombe.', refs: ['AA 09 l.128'], seulement: '5e' },
-  ), 'x', telle)
+  const [{ r: [commune, malus, jet] }] = blocsDuSujet([section(`A. (LDB 14 l.179, CRB 036 l.239)
+
+- **−10** : viser. (AA 09 l.36)
+
+Test de Chevaucher Facile (+40). (AA 09 l.128) <!-- 5e -->`)], telle)
   assert.deepEqual([Object.keys(commune.h), commune.l, commune.p], [['4', '5'], undefined, [['4e', 163], ['5e', 168]]])
-  assert.deepEqual([malus.l, malus.v], ['AA', { 4: -10, 5: -1 }])
+  assert.deepEqual([malus.l, malus.h[4], malus.h[5]], ['AA', '**−10** : viser.', '**−1 DR** : viser.'])
   assert.deepEqual(Object.keys(jet.h), ['5'])
   assert.match(jet.h[5], /Facile \(\+4 DR\)/)
 })
 
-test('chaque sujet au format se rend, et le sommaire le cite', () => {
-  const sujets = sujetsDeRegles()
-  for (const nom of Object.keys(sujets)) assert.ok(blocsDuSujet(sujets, nom, telle).every(({ r }) => r.length), nom)
-  const repris = Object.values(sujets).flatMap(({ blocs }) => blocs.flatMap(({ de }) => de ?? []))
-  assert.deepEqual([...new Set([...SOMMAIRE.flatMap(({ sujets: s }) => s).flatMap(({ regles }) => regles ?? []), ...repris])].sort(), Object.keys(sujets).sort())
+test('les parties de même titre se réunissent, et un passage dit les rangées de table qu’il réécrit', () => {
+  const blocs = blocsDuSujet([section('A. (LDB 14 l.179)'), section('B. (AA 09 l.34) <!-- jet: 21-23 98-100 -->', '4e/x#z')], telle)
+  assert.equal(blocs.length, 1)
+  assert.deepEqual(blocs[0].r[1].j, [[21, 23], [98, 100]])
 })
 
-test("un sujet reprend les blocs d'un autre ; un fichier absent arrête la construction", () => {
-  const commun = unBloc({ effet: 'B', refs: ['LDB 14 l.180'] }).x
-  assert.equal(blocsDuSujet({ x: { blocs: [{ de: 'commun' }] }, commun }, 'x', telle)[0].t, 'Bloc')
-  assert.throws(() => blocsDuSujet({ x: { blocs: [{ de: 'commun' }] } }, 'x', telle), /commun\.json n'existe pas/)
+test('une section qui a sa partie « Règle » ne donne qu’elle', () => {
+  const [s] = sectionsDe({ coeur: '4e', domaine: 'x', texte: '# Atlas RAW — X\n\n## Sujet\n\n### Règle\n\n#### Partie\n\nA. (LDB 14 l.179)\n\n### Preuves\n\nPour l’outil.' })
+  assert.match(s.regle, /^\s*#### Partie\n\nA\. \(LDB 14 l\.179\)\s*$/)
+  assert.deepEqual(s.blocs, [])
+})
+
+test('chaque partie « Règle » de l’Atlas se lit, et le sommaire la cite', () => {
+  const ecrites = sectionsDeLAtlas().filter((s) => s.regle)
+  for (const s of ecrites) assert.ok(chapitreDe(s.regle, s.id).every(({ passages }) => passages.length), s.id)
+  const cites = new Set(SOMMAIRE.flatMap(({ sujets }) => sujets).flatMap(({ sections: ids }) => ids.map((e) => [e].flat()[0])))
+  assert.deepEqual(ecrites.map((s) => s.id).filter((id) => !cites.has(id)), [])
 })
 
 test('une cellule de jet donne sa fourchette, une cellule de texte aucune', () => {
@@ -101,4 +118,37 @@ test("la 5e lit la règle réécrite et son livre, la 4e garde les siens", () =>
   assert.match(fiche[5], /Avantage/)
   assert.match(fiche[6], /Élan/)
   assert.throws(() => familiesDuCatalogue(compendium, declaration, { traits: { absent: 'X' } }), /traits\/absent/)
+})
+
+test('un chapitre est écrit en entier : une section sans « Règle » arrête la construction, sauf si le chapitre la dit déjà', () => {
+  const sections = sectionsDe({ coeur: '4e', domaine: 'x', texte: '# Atlas RAW — X\n\n## Écrite\n\n### Règle\n\n#### Partie\n\nA. (LDB 14 l.179)\n\n### Preuves\n\nB.\n\n## Résumé\n\nLe résumé.' })
+  const [ecrite, resume] = sections.map((s) => s.id)
+  const sommaire = (sujet) => [{ titre: 'A', sujets: [{ titre: 'B', ...sujet }] }]
+  assert.throws(() => chapitresDe(sections, sommaire({ sections: [ecrite, resume] })), /n'ont pas leur « ### Règle »/)
+  const lus = chapitresDe(sections, sommaire({ sections: [ecrite], dites: [resume] }))
+  assert.equal(lus.length, 1)
+  assert.deepEqual(lus[0][1][0][1], [])
+})
+
+test('les livres de base se lisent avant les suppléments et le renvoi à une liste, qui doit exister', () => {
+  const chapitre = blocsDuSujet([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)\n\nListe : Races'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
+  assert.deepEqual(chapitre[0].r.map((r) => r.v ?? r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.', 'Races'])
+  assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', [], chapitre]]]], familles: [], jour: '' }), /liste absente du catalogue, Races/)
+})
+
+test('une table à tirer garde ses titres à partir de trois colonnes', () => {
+  const rangees = Array.from({ length: 10 }, (_, i) => [String(i + 1), 'a', 'b'])
+  assert.match(tableATirer(rangees, ['1d10', 'Début', 'Fin']), /<tr><th>1d10<\/th>/)
+  assert.doesNotMatch(tableATirer(rangees.map((r) => r.slice(0, 2)), ['1d10', 'Début']), /<th>/)
+})
+
+test('en 5e, la version de la 5e remplace l’entrée, et une Race se lit sans note de l’atelier', () => {
+  const race = (id, book, extra) => ({ id, label: id, source: { book, page: 24 }, meta: [{ label: 'Destin', value: '2' }], sections: [{ title: 'Talents', layout: 'chips', rows: [{ t: 'chip', label: 'Petit' }, { t: 'nb', text: 'plus tard' }] }], ...extra })
+  const especes = [race('nains', 'LDB'), race('gnomes', 'NADJ')]
+  const compendium = { '4e': { especes, especesCrb: [] }, '5e': { especes, especesCrb: [race('nains', 'CRB')] } }
+  const [[, [[, , lues]]]] = familiesDuCatalogue(compendium, [{ titre: 'Noms', listes: [{ titre: 'Races', de: ['especes'], en5e: 'especesCrb', sans5e: ['Destin'], nom: 'Race' }] }])
+  assert.deepEqual(lues.map(([cle, , , , , en4e, en5e]) => [cle, Boolean(en4e), Boolean(en5e)]), [['especes/nains', true, false], ['especes/gnomes', true, true], ['especesCrb/nains', false, true]])
+  assert.match(lues[1][5], /Destin/)
+  assert.doesNotMatch(lues[1][6], /Destin/)
+  assert.doesNotMatch(lues[0][5], /plus tard/)
 })

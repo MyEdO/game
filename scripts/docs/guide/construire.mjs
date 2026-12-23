@@ -11,7 +11,7 @@ import { familiesDuCatalogue } from './catalogue.mjs'
 import { compendiumParEdition } from './compendium.mjs'
 import { phrase, tableHtml } from './html.mjs'
 import { convertiEn5e, enFrancais, majuscule, titreEnFrancais } from './traduction.mjs'
-import { blocsDuSujet, sujetsDeRegles } from './regles.mjs'
+import { blocsDuSujet } from './regles.mjs'
 import CATALOGUE from './catalogue.json' with { type: 'json' }
 import VF from './vf.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
@@ -70,24 +70,38 @@ function sectionDePage(section, titre = titreDe(section)) {
   return passages.length ? [['H', titre, Number.parseInt(section.coeur, 10)], ...passages] : []
 }
 
-/** Les chapitres de la page, `[titre, sujets, où il se range]` : ceux du sommaire, puis le reste de l'Atlas par aire. PURE. */
-export function chapitresDe(sections, sommaire, regles = {}) {
+/** Un sujet pour la page, `[titre, passages, chapitre]` : le chapitre réunit les parties « Règle » ; un sujet sans elles, ses passages. */
+const sujetDePage = (titre, sections, noms = []) => {
+  const ecrites = sections.filter((s) => s.regle)
+  if (!ecrites.length) return [titre, sections.flatMap((s, i) => sectionDePage(s, noms[i]))]
+  const manquent = sections.filter((s) => !s.regle).map((s) => s.id)
+  if (manquent.length) throw new Error(`sommaire.json : « ${titre} » est un chapitre, et ces sections n'ont pas leur « ### Règle », ${manquent.join(', ')}`)
+  return [titre, [], blocsDuSujet(ecrites, phrase)]
+}
+
+/** Les chapitres de la page, `[titre, sujets, où il se range]` : ceux du sommaire, puis le reste de l'Atlas par aire. `dites` nomme
+ *  les sections que le chapitre du sujet dit déjà : la page ne les répète pas. PURE. */
+export function chapitresDe(sections, sommaire) {
   const parId = new Map(sections.map((s) => [s.id, s]))
   const pris = new Set()
-  const choisis = sommaire.map(({ titre, moment, listes = [], sujets }) => [titre, sujets.map((sujet) => [sujet.titre, sujet.sections.flatMap((entree) => {
-    const [id, nom] = [entree].flat()
-    const section = parId.get(id)
-    if (!section) throw new Error(`sommaire.json : « ${sujet.titre} » cite une section absente de l'Atlas, ${id}`)
-    pris.add(id)
-    return sectionDePage(section, nom)
-  }), ...(sujet.regles ? [blocsDuSujet(regles, sujet.regles, phrase)] : [])]), { moment, listes }])
+  const choisis = sommaire.map(({ titre, moment, listes = [], sujets }) => [titre, sujets.map((sujet) => {
+    const entrees = sujet.sections.map((entree) => [entree].flat())
+    const prendre = (id) => {
+      const section = parId.get(id)
+      if (!section) throw new Error(`sommaire.json : « ${sujet.titre} » cite une section absente de l'Atlas, ${id}`)
+      pris.add(id)
+      return section
+    }
+    sujet.dites?.forEach(prendre)
+    return sujetDePage(sujet.titre, entrees.map(([id]) => prendre(id)), entrees.map(([, nom]) => nom))
+  }), { moment, listes }])
   const entames = new Set(sections.filter((s) => pris.has(s.id)).map((s) => s.domaine))
   const reste = new Map()
   for (const section of sections.filter((s) => !pris.has(s.id))) {
-    const passages = sectionDePage(section)
-    if (!passages.length) continue
+    const sujet = sujetDePage(titreDe(section), [section])
+    if (!sujet[1].length && !sujet[2]) continue
     if (!reste.has(section.domaine)) reste.set(section.domaine, [entames.has(section.domaine) ? `${section.aire} : le reste` : section.aire, []])
-    reste.get(section.domaine)[1].push([titreDe(section), passages])
+    reste.get(section.domaine)[1].push(sujet)
   }
   return [...choisis, ...[...reste.values()].sort((a, b) => parLibelle(a[0], b[0]))]
 }
@@ -96,16 +110,22 @@ export function chapitresDe(sections, sommaire, regles = {}) {
 export function pageDuGuide(squelette, { chapitres, familles, jour }) {
   const sigles = new Set(chapitres.flatMap(([, sujets]) => sujets.flatMap(([, passages, blocs = []]) => [...passages.map(([livre]) => livre), ...blocs.flatMap((b) => b.r.flatMap((r) => r.l ?? []))])))
   for (const [, listes] of familles) for (const [, , fiches] of listes) for (const [, , , livre] of fiches) sigles.add(livre)
+  const connues = new Set(familles.flatMap(([, listes]) => listes.flatMap(([, , fiches]) => fiches.map(([id]) => id))))
+  const absentes = chapitres.flatMap(([, sujets]) => sujets.flatMap(([, , blocs = []]) => blocs.flatMap(({ r }) => r.flatMap(({ t }) => (t && !connues.has(t) ? [t] : [])))))
+  if (absentes.length) throw new Error(`un chapitre cite une table absente du Compendium, ${absentes.join(', ')}`)
+  const listes = new Set(familles.flatMap(([, siennes]) => siennes.map(([titre]) => titre)))
+  const sansListe = chapitres.flatMap(([, sujets]) => sujets.flatMap(([, , blocs = []]) => blocs.flatMap(({ r }) => r.flatMap(({ v }) => (v && !listes.has(v) ? [v] : [])))))
+  if (sansListe.length) throw new Error(`un chapitre cite une liste absente du catalogue, ${sansListe.join(', ')}`)
   sigles.delete('H')
   sigles.delete('')
   const noms = tableTotale([...sigles], (sigle) => livreDuSigle(sigle)?.label ?? sigle)
-  const donnees = JSON.stringify({ chapitres, familles, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) /g, '\u00a0')
+  const donnees = JSON.stringify({ chapitres, familles, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0')
   return squelette.replace('__DONNEES__', () => donnees)
 }
 
 if (import.meta.main) {
   const familles = familiesDuCatalogue(await compendiumParEdition(), CATALOGUE, VF)
-  const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, sujetsDeRegles())
+  const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE)
   mkdirSync(dirname(CIBLE), { recursive: true })
   writeFileSync(CIBLE, pageDuGuide(readFileSync(SQUELETTE, 'utf8'), { chapitres, familles, jour: new Date().toISOString().slice(0, 10) }))
   console.log(`${CIBLE} : ${chapitres.reduce((n, [, sujets]) => n + sujets.length, 0)} sujets, ${familles.reduce((n, [, listes]) => n + listes.reduce((m, [, , fiches]) => m + fiches.length, 0), 0)} fiches`)

@@ -113,6 +113,70 @@ Chaque Collège étudie un seul Lore. La couleur est celle du chapitre 069 ; le 
 
 ## CASTING TEST — le Test d'incantation
 
+### Règle
+
+#### Le sort › Lancer
+
+**Lancer un sort.** Test de Langue (Magick). Réussi avec un DR au moins égal au Niveau d'Incantation (NI) du sort, il part. Sinon, rien ne se passe. (CRB 070 l.7, CRB 070 l.9)
+
+**Il te faut.** Pouvoir parler ou chanter, et voir ta cible, sauf si le sort dit le contraire. Si ta voix est gênée, le Test est plus difficile d'un cran. (CRB 070 l.49, CRB 070 l.53)
+
+**Sort lu dans un grimoire.** Il te faut tes deux mains, il doit venir d'un Domaine que tu possèdes, et pas de Surincantation. (CRB 070 l.123)
+
+**Projectile magique.** Dégâts du sort + Bonus de Force Mentale − Bonus d'Endurance − armure. Inverse les chiffres de ton jet pour savoir où il touche. Le DR ne compte pas : c'est la Surincantation qui augmente les Dégâts. (CRB 070 l.31, CRB 070 l.77)
+
+**Sort de contact, sur une cible qui refuse.** Puis Test opposé : ton Corps à corps (Bagarre) ou ton Escamotage contre son Corps à corps ou son Esquive. Gagné, tu la touches. Un Projectile magique frappe à l'endroit que donne ce Test, chiffres inversés. (CRB 070 l.35)
+
+**Bâton enchanté.** Il touche à ta place, avec son Allonge : prends la Compétence de Corps à corps qui lui va, comme Armes d'hast. Il ne fait pas de Dégâts de plus. (CRB 070 l.37)
+
+**Il dure.** Tu ne peux pas l'arrêter avant la fin de sa Durée, sauf en le dissipant. Pour qu'il dure moins, dis-le en le lançant. (CRB 070 l.27)
+
+**Plusieurs sorts sur la même cible.** Leurs effets ne s'additionnent pas : seuls comptent le meilleur bonus et le pire malus. (CRB 070 l.51)
+
+#### Ce qui aide ou gêne › Ta tenue
+
+**Une armure en métal ou en cuir.** −1 DR à l'Incantation et à la Focalisation par Point d'Armure, sur ta localisation la mieux protégée. Le Domaine du Métal ignore le métal, celui des Bêtes ignore le cuir. L'armure que donne un sort ne gêne pas son propre Vent. (CRB 070 l.143)
+
+**Sorcier du Chaos.** Il porte une armure du Chaos sans malus. (CRB 070 l.145)
+
+#### Ce qui aide ou gêne › Un composant
+
+**Le sacrifier.** Annonce-le avant le Test. Une Imparfaite Majeure devient Mineure, une Mineure n'a pas d'effet. Il est consumé dans tous les cas. (CRB 070 l.43, CRB 070 l.45)
+
+**L'acheter.** La moitié du NI en pistoles, et pour un seul sort ; 10 sous pour un sort de NI 0. (CRB 070 l.45)
+
+#### Ce qui aide ou gêne › La malepierre
+
+**S'en servir pour lancer ou focaliser.** Ton DR est doublé, mais elle compte comme une Influence corruptrice. (CRB 070 l.133)
+
+**Elle s'use.** Un gramme disparaît pour 20 DR donnés. (CRB 070 l.135)
+
+**Les skavens.** −4 DR à l'Incantation et à la Focalisation s'ils n'en ont pas. Pour les plus grands prophètes gris, elle n'est pas une Influence corruptrice. (CRB 070 l.139)
+
+#### Ce qui aide ou gêne › Où souffle ton Vent
+
+**Tu focalises là où il se rassemble.** Avantage au Test de Focalisation. (CRB 070 l.71)
+
+| Vent | Domaine | Où il se rassemble |
+|---|---|---|
+| Aqshy | Feu | Lieux chauds, grands feux, lieux de colère |
+| Azyr | Cieux | Hauteurs, sommets, hautes tours |
+| Chamon | Métal | Riches mines, cratères de météorite, grandes forges |
+| Ghur | Bêtes | Lieux sauvages, tanières |
+| Ghyran | Vie | Nature sauvage, jungles, rivières rapides |
+| Hysh | Lumière | Plaines venteuses pleines de lumière, sommets |
+| Shyish | Mort | Champs de bataille, cimetières, tertres |
+| Ulgu | Ombres | Landes brumeuses, forêts sombres, grottes |
+| Dhar | Magie noire | Champs de bataille récents, ruines, lieux profanés |
+| Qhaysh | Haute magie elfique | Là où les huit Vents se mêlent |
+| Magick | Sorcellerie, magie naturelle | Partout, rassemblé nulle part |
+| Skaven | Magie skaven | La malepierre et ce qu'elle corrompt |
+| Waaagh! | Chamans orques et gobelins | Là où assez de peaux-vertes s'assemblent |
+
+(CRB 070 l.97-109)
+
+### Preuves
+
 > « You can cast Spells you have memorised or those you can read from a grimoire (see page 237). To cast a Spell, make a **Challenging (+0 SL) Language (Magick)** Test. » — `CRB 070 l.7`
 
 > « If the Casting Test is successful, compare the SL to the Casting Number (CN) of the Spell. If the SL is equal to or greater than the CN, you cast the Spell as explained in the Spell description. If not, the Spell fails. » — `CRB 070 l.9`
@@ -122,6 +186,18 @@ On lance un Sort mémorisé ou lu dans un [grimoire](#grimoires--lancer-depuis-l
 **Implémente :** [État calculé](../implemente.generated.md#5emagiecasting-test-le-test-d-incantation)
 
 ## Critical Casting — le double réussi
+
+### Règle
+
+#### Quand ça tourne mal › Un double aux dés
+
+**Double réussi.** Incantation critique : lance sur les Imparfaites Mineures. Puis choisis : une Blessure critique en plus des Dégâts, là où le sort touche, ou au corps ; ou le sort part, et le chiffre des dizaines de ton jet s'ajoute à ton DR pour la Surincantation ; ou il ne peut pas être Dissipé. Rien de tout cela pour un Sort mineur. (CRB 070 l.13, CRB 070 l.15-17, CRB 070 l.19)
+
+**Double raté.** Lance sur les Imparfaites Mineures. Les DR de ta Focalisation n'y changent rien. (CRB 070 l.23)
+
+**Près d'une Influence corruptrice.** Chaque fois que tu devrais lancer sur les Imparfaites Mineures, lance sur les Majeures. Tu n'es jamais une Influence corruptrice pour toi-même. (CRB 070 l.127, CRB 070 l.129)
+
+### Preuves
 
 > « If you roll doubles on a successful Casting Test, you cause a Critical Casting. Roll on the **Minor Miscast Table** (page 238). Note that the *Instinctive Diction* Talent may help mitigate the risk of Miscasts. If you Critically Cast, you may choose one of the three extra effects: » — `CRB 070 l.13`
 
@@ -205,6 +281,20 @@ L'ingrédient se déclare avant le Casting Test, vaut pour un seul Sort et se co
 
 ## Channelling — la réserve de SL
 
+### Règle
+
+#### Le sort › Accumuler avant de lancer : la Focalisation
+
+**Focaliser.** Action : Test de Focalisation. Mets les DR de côté. Ils s'ajoutent au DR de ton prochain lancer dans ce Domaine, puis tout est perdu. Si tu fais une pause : Test de Résistance Accessible (+2 DR) à chaque Tour pour les garder. (CRB 070 l.57, CRB 070 l.59)
+
+**Double réussi.** Ajoute ton Bonus de Force Mentale à tes DR. (CRB 070 l.63)
+
+**Double raté.** Tu perds 1d10 DR, puis tu lances sur les Imparfaites Mineures avec +10 par DR perdu. (CRB 070 l.63)
+
+**Tu es blessé, ou tu subis un État.** Test de Calme Difficile (−2 DR). Raté, tu perds 1d10 DR et tu lances sur les Imparfaites Mineures avec +10 par DR perdu. (CRB 070 l.65)
+
+### Preuves
+
 > « You can gather the magical energy needed to cast powerful Spells by channelling. To channel magic, you must decide which Wind of Magic you wish to channel and use your Action to make a **Challenging (+0 SL) Channelling** Test. » — `CRB 070 l.57`
 
 > « Each SL gathered through channelling adds to a pool of power. When you make a Casting Test for a spell of the appropriate Lore, you may add the SL gathered through channelling to the SL of your Casting Test. After making a Casting Test, all gathered power is lost. If you pause Channelling for any reason, you may make an **Average (+2 SL) Endurance** Test each Turn to retain the power — if you fail, the power is lost. » — `CRB 070 l.59`
@@ -254,6 +344,26 @@ Le Talent *Second Sight* aide aux Tests où des traces de magie renseignent, et 
 **Implémente :** [État calculé](../implemente.generated.md#5emagiesecond-sight-et-types-of-magic-in-the-old-world-ou-les-vents-se-rassemblent)
 
 ## Overcasting — dépenser le surplus de SL
+
+### Règle
+
+#### Le sort › Des DR en trop : la Surincantation
+
+**Dépense les DR au-delà du NI.** Au plus ton Bonus d'Intelligence + ton Bonus de Force Mentale. Un sort sur « Vous » ne vise que toi. La portée Contact et les durées Instantanée ou Spéciale ne s'allongent pas, un sort sans Zone n'en gagne pas, et un Sort mineur ne se surincante pas. Les Dégâts ne montent que pour un Projectile magique. (CRB 070 l.75, CRB 070 l.77, CRB 070 l.78, CRB 070 l.79)
+
+| DR | Cibles | Dégâts | Portée | Zone | Durée |
+|---|---|---|---|---|---|
+| 1 | +1 | +1 | ×2 |  |  |
+| 2 | +1 | +2 | ×2 |  | ×2 |
+| 3 | +1 | +3 | ×2 | ×2 | ×2 |
+| 5 | +2 | +4 | ×3 | ×2 | ×2 |
+| 8 | +2 | +5 | ×3 | ×2 | ×3 |
+| 13 | +2 | +6 | ×3 | ×2 | ×3 |
+| 18 et plus | +3 | +7 | ×4 | ×3 | ×3 |
+
+(CRB 070 l.83-91)
+
+### Preuves
 
 > « If a Casting Test generates SL beyond those required to cast a spell, you can spend the remaining SL on Overcasting. You can spend a number of SL equal to your Intelligence Bonus plus Willpower Bonus in this way. » — `CRB 070 l.75`
 
@@ -340,6 +450,18 @@ Soumis à une Corrupting Influence, tout jet de Minor Miscast Table se fait sur 
 
 ## Dispelling — contre-sort et Sorts durables
 
+### Règle
+
+#### Le sort › Contrer un sort
+
+**Pendant qu'on le lance.** Test opposé de Langue (Magick). Gagné, le sort est dissipé. Perdu, il part avec le DR du Test opposé. Une fois par Round, contre tout sort qui vise une créature ou un point que tu vois, à autant de mètres que ta Force Mentale. (CRB 070 l.149)
+
+**Un sort déjà en place.** Action : Test étendu de Langue (Magick). Il prend fin quand le total de tes DR atteint son NI. À plusieurs, chacun fait son Test, ou aide un autre si vous avez le même Domaine. (CRB 070 l.153, CRB 070 l.155)
+
+**Ton propre sort.** +1 DR à ce Test. (CRB 070 l.155)
+
+### Preuves
+
 > « Once per Round, you may attempt to dispel any Spell that targets a creature or point you can see within Willpower yards. Make an Opposed Language (Magick) Test against the spellcaster attempting to cast the Spell. If you win, the Spell is dispelled and has no effect. If the casting spellcaster wins the Opposed Test, use the SL for the Casting Test. » — `CRB 070 l.149`
 
 > « You may attempt to dispel a Spell with a lasting effect as an Action. Make an **Extended Challenging (+0 SL) Language (Magick)** Test. When your SL reaches the CN of the ongoing Spell, it is dispelled. » — `CRB 070 l.153`
@@ -362,6 +484,37 @@ Un elfe apprend jusqu'à Willpower Bonus Arcane Lores, chacun après 8 Sorts du 
 **Implémente :** [État calculé](../implemente.generated.md#5emagiemultiple-arcane-lores-plusieurs-lores)
 
 ## MINOR MISCAST TABLE — table d100
+
+### Règle
+
+#### Quand ça tourne mal › Incantations Imparfaites Mineures
+
+| 1d100 | Résultat |
+|---|---|
+| 05 ou moins | Langue pâteuse : −1 DR à tous tes Tests de Langue, Incantation comprise, pendant 1d10 Rounds. |
+| 06-10 | Signe de sorcière : la prochaine créature à naître à moins de 1,5 kilomètre est mutante. |
+| 11-15 | Distraction : en combat, tu es Surpris. Sinon, tu sursautes et perds ta concentration un instant. |
+| 16-20 | Révolte des entrailles : tu te souilles. État Souillé. |
+| 21-25 | Tout se défait : boucles et lacets s'ouvrent. Ceinture, bourse, sac et armure peuvent tomber. |
+| 26-30 | Vêtements rebelles : 1 État Empêtré, de Force 1d10 × 5. |
+| 31-35 | Visions impies : 1 État Aveuglé, et un second si tu rates un Test de Calme Intermédiaire (+0 DR). |
+| 36-40 | Lait caillé : tout le lait tourne à 1d100 mètres. |
+| 41-45 | Souffle glacé : à moins de ton Bonus de Force Mentale en mètres, Test de Résistance Intermédiaire (+0 DR), ou −1 DR aux Tests de Capacité de Tir, d'Agilité et de Dextérité jusqu'à se réchauffer. |
+| 46-50 | Rupture : tu saignes du nez, des yeux et des oreilles. 1 État Hémorragique. |
+| 51-55 | Malédiction de sobriété : tout l'alcool à 1d100 mètres devient imbuvable. |
+| 56-60 | L'horreur : Test de Psychologie Difficile (−2 DR), ou 1 État Brisé. |
+| 61-65 | Vue obscurcie : pendant 1d10 heures, plus de Seconde vue, et −2 DR à la Focalisation. |
+| 66-70 | Hurlement : 1 État Assourdi, pendant 1d10 Rounds. |
+| 71-75 | Vomissements : État Souillé, et 1 État Sonné pendant 1d10 Rounds. |
+| 76-80 | Murmures : Test de Calme Accessible (+2 DR), ou 1 Point de Corruption. |
+| 81-85 | Malédiction de corruption : 1 Point de Corruption. |
+| 86-90 | Marqué par la magie : ton Vent laisse une marque permanente, le plus souvent dans tes yeux. |
+| 91-95 | Malheurs en série : lance deux fois ici, sans tenir compte des bonus ; relance tout résultat de 91 à 00. |
+| 96-00 | Chaos en cascade : lance sur les Majeures. Un bonus qui dépasse 00 se reporte sur ce jet. |
+
+(CRB 070 l.165-184)
+
+### Preuves
 
 Folio 238, `CRB 070 l.161-184`.
 
@@ -395,6 +548,37 @@ Folio 238, `CRB 070 l.161-184`.
 **Implémente :** [État calculé](../implemente.generated.md#5emagieminor-miscast-table-table-d100)
 
 ## MAJOR MISCAST TABLE — table d100
+
+### Règle
+
+#### Quand ça tourne mal › Incantations Imparfaites Majeures
+
+| 1d100 | Résultat |
+|---|---|
+| 05 ou moins | Charabia : pendant 1d10 Rounds, impossible de parler ou d'utiliser la Compétence Langue. |
+| 06-10 | Puanteur infernale : tu gagnes le Trait Distrayant pendant 1d10 heures. |
+| 11-15 | Pantin : tu voles à 1d10 mètres dans une direction au hasard. 1d10 Dégâts sans compter l'armure, et État À Terre. |
+| 16-20 | Perte de pouvoir : pendant 1d10 minutes, tu ne peux plus utiliser le Talent qui te donne ce sort. |
+| 21-25 | Lévitation : tu flottes à 1d10 mètres du sol pendant 1d10 minutes, puis tu tombes. |
+| 26-30 | Choc aethyrique : 1d10 Blessures, sans Endurance ni armure. Test de Résistance Accessible (+2 DR), ou 1 État Sonné. |
+| 31-35 | Séisme : à 1d100 mètres, Test d'Athlétisme Accessible (+2 DR), ou État À Terre. |
+| 36-40 | Yeux maudits : pendant 1d10 heures, 1 État Aveuglé que rien ne retire, et plus de Seconde vue. |
+| 41-45 | Membre figé : un membre au hasard est inutilisable pendant 1d10 heures. |
+| 46-50 | Marcheur de mort : pendant 1d10 heures, les plantes meurent sous tes pas. |
+| 51-55 | Répulsion aethyrique : −3 DR à l'Incantation et à la Focalisation pendant 2d10 heures. |
+| 56-60 | Feu magique : 1 État En Flammes. |
+| 61-65 | Nuée : une nuée de rats ou d'araignées aethyriques t'Engage pendant 1d10 Rounds, au plus. |
+| 66-70 | Prescience du Chaos : 1 Point de Chance en plus pour la partie, mais chaque Point de Chance dépensé donne 1 Point de Corruption. |
+| 71-75 | Fléau : les récoltes pourrissent dans la nuit autour de toi. |
+| 76-80 | Affaiblissement : 1 Point de Corruption, États Exténué et À Terre. |
+| 81-85 | Cœur de traître : plus de Points de Chance regagnés avant le prochain intermède, ou avant d'avoir trahi un compagnon. |
+| 86-90 | Voix fantomatiques : toi et ceux qui sont à moins de ton Bonus de Force Mentale en mètres, Test de Calme Accessible (+2 DR), ou 1 Point de Corruption. |
+| 91-95 | Trou de mémoire : tu oublies ce sort, et tu dois le réapprendre. |
+| 96 et plus | Retour aethyrique : amis comme ennemis, à moins de ton Bonus de Force Mentale en mètres, 1d10 Blessures sans Endurance ni armure, et État À Terre. S'il n'y a personne, ta tête explose et tu meurs. |
+
+(CRB 070 l.190-209)
+
+### Preuves
 
 Folio 239, `CRB 070 l.186-209`.
 

@@ -284,24 +284,6 @@ Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitat
 
 **[au MJ]** Difficulté du second Charm (`l.133`, fixée par l'impopularité, sans barème hors exemples) ; « The GM sets the Difficulty according to the circumstances » (`l.135`) ; les suites « may spark » et « may alert » (`l.135`).
 
-### Income
-
-Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau de la carrière ; le gain dépend du **Status** du niveau courant (`CRB 048 l.143`).
-
-**Lacune de procédure** : CRB 021 l.236 (« When Earning during play or performing an *Income* Endeavour ») et CRB 021 l.736 (« either during play or performing an *Income* Endeavour ») nomment un gain pendant le jeu sans en donner la procédure. Valeur maison (MyEdO/game#7129) : au tour de campagne, l'ordre `travailler` joue ce Test d'*Income* une fois par semaine travaillée, hors de tout Downtime (ni plafond d'Endeavours, ni *Money to Burn*, ni *Burdens of Power*, ni *Hardly Working*).
-
-| Status Tier | Income |
-|---|---|
-| Brass | 2d10 brass pennies per Standing Level |
-| Silver | 1d10 silver shillings per Standing Level |
-| Gold | 1 gold crown per Standing Level |
-
-— `CRB 048 l.145-151`
-
-> « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
-
-Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
-
 ### Invent!
 
 Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).
@@ -351,6 +333,40 @@ Coût : 1. Une Skill ou une Characteristic hors carrière : coût en XP, plus un
 ### Unusual Learning
 
 Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau supplémentaire (`CRB 048 l.224`). Tuteur à 4d10 silver shillings, en plus du coût habituel en PX (`CRB 048 l.226`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Unusual Mercenaries : −20 % pour les Talents martiaux (`CRB 046 l.13`).
+
+## Income
+
+### Règle
+
+#### La faire tourner › Revenus
+
+Le Test est Accessible (+2 DR). Raté, le gain est divisé par deux, arrondi à l'inférieur. (CRB 048 l.143, CRB 048 l.153)
+
+| Statut | Gain, par point de Statut |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(CRB 048 l.147-151)
+
+### Preuves
+
+Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau de la carrière ; le gain dépend du **Status** du niveau courant (`CRB 048 l.143`).
+
+**Lacune de procédure** : CRB 021 l.236 (« When Earning during play or performing an *Income* Endeavour ») et CRB 021 l.736 (« either during play or performing an *Income* Endeavour ») nomment un gain pendant le jeu sans en donner la procédure. Valeur maison (MyEdO/game#7129) : au tour de campagne, l'ordre `travailler` joue ce Test d'*Income* une fois par semaine travaillée, hors de tout Downtime (ni plafond d'Endeavours, ni *Money to Burn*, ni *Burdens of Power*, ni *Hardly Working*).
+
+| Status Tier | Income |
+|---|---|
+| Brass | 2d10 brass pennies per Standing Level |
+| Silver | 1d10 silver shillings per Standing Level |
+| Gold | 1 gold crown per Standing Level |
+
+— `CRB 048 l.145-151`
+
+> « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
+
+Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
 
 ## Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!
 

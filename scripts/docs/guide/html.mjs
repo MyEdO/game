@@ -23,11 +23,11 @@ export function jetDe(cellule) {
   return { de, plage, min: m[1] || m[4] ? -9999 : nombre(m[2]), max: m[5] ? 9999 : nombre(m[3] ?? m[2]) }
 }
 
-/** Une table dont chaque rangée commence par son jet, sous un champ qui n'en garde que la rangée du jet. Une cellule est déjà en HTML. */
-export function tableATirer(rangees) {
+/** Une table dont chaque rangée commence par son jet, sous un champ qui n'en garde que la rangée du jet. Une cellule est déjà en HTML ; un titre de colonne ne sert qu'à partir de trois. */
+export function tableATirer(rangees, titres = []) {
   const jets = rangees.map(([cellule]) => jetDe(cellule))
   if (!rangees.length || jets.some((j) => !j)) return null
   const de = jets.find((j) => j.de)?.de
-  return `<input class="tirage" type="text" inputmode="numeric" placeholder="Ton jet${de ? ` (${de})` : ''}" aria-label="Ton jet"><div class="tw"><table>${rangees.map(([, ...cellules], i) =>
+  return `<input class="tirage" type="text" inputmode="numeric" placeholder="Ton jet${de ? ` (${de})` : ''}" aria-label="Ton jet"><div class="tw"><table>${titres.length > 2 ? `<tr>${titres.map((t) => `<th>${t}</th>`).join('')}</tr>` : ''}${rangees.map(([, ...cellules], i) =>
     `<tr data-de="${jets[i].min}" data-a="${jets[i].max}"><td><b>${echappe(jets[i].plage)}</b></td>${cellules.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`
 }

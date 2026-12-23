@@ -19,7 +19,7 @@ const LECTURE_REVISABLE = /lectures? [^.:]*révisables?/i
 const PUCE = /^\s*([-*] |\d+\. )/
 
 /** @typedef {{ genre: 'titre' | 'table' | 'puce' | 'texte' | 'citation', md: string, marque: 'redite' | 'reecrit' | null }} Bloc */
-/** @typedef {{ id: string, coeur: string, domaine: string, aire: string, titre: string, blocs: Bloc[] }} Section */
+/** @typedef {{ id: string, coeur: string, domaine: string, aire: string, titre: string, regle?: string, blocs: Bloc[] }} Section */
 
 const genreDe = (md) => (/^#{3,5} /.test(md) ? 'titre' : md.startsWith('|') ? 'table' : PUCE.test(md) ? 'puce' : 'texte')
 
@@ -66,6 +66,9 @@ export function blocsDeRegle(corps) {
   return blocs.filter((b, i) => b.genre !== 'titre' || (blocs[i + 1] && blocs[i + 1].genre !== 'titre'))
 }
 
+/** La partie écrite pour un lecteur, au format de `regles.mjs` : elle seule passe quand la section en a une. */
+const PARTIE_REGLE = /^### Règle\n(.*?)(?=^#{2,3} |^---$|(?![^]))/ms
+
 /** Les sections d'une fiche. PURE. @param {{ coeur: string, domaine: string, texte: string }} fiche @returns {Section[]} */
 export function sectionsDe({ coeur, domaine, texte }) {
   const lignes = texte.split('\n')
@@ -73,7 +76,10 @@ export function sectionsDe({ coeur, domaine, texte }) {
   const aire = lignes[0].replace(/^# Atlas RAW — /, '').replace(/ \(.*$/, '')
   return titres.flatMap(({ ancre, titre, ligne }, i) => {
     if (TITRE_D_AGENT.test(titre)) return []
-    const blocs = blocsDeRegle(lignes.slice(ligne, (titres[i + 1]?.ligne ?? lignes.length + 1) - 1).join('\n'))
+    const corps = lignes.slice(ligne, (titres[i + 1]?.ligne ?? lignes.length + 1) - 1).join('\n')
+    const regle = PARTIE_REGLE.exec(corps)?.[1]
+    if (regle) return [{ id: `${coeur}/${domaine}#${ancre}`, coeur, domaine, aire, titre, regle, blocs: [] }]
+    const blocs = blocsDeRegle(corps)
       .filter((b) => b.genre !== 'citation' || LIVRE_DE_COEUR[coeur].language === 'VF')
     return blocs.length ? [{ id: `${coeur}/${domaine}#${ancre}`, coeur, domaine, aire, titre, blocs }] : []
   })

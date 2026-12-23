@@ -421,6 +421,57 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 
 ## ATTACKING — les quatre étapes de l'attaque
 
+### Règle
+
+#### L'attaque › Toucher au corps à corps
+
+**Il te faut.** Une arme prête, et une cible à son Allonge. (CRB 036 l.5)
+
+**Attaquer.** Test opposé : ton Corps à corps contre son Corps à corps ou son Esquive. Le plus haut DR l'emporte, même si les deux jets sont ratés. À égalité, l'attaquant touche. (CRB 036 l.9, CRB 024 l.83)
+
+**Tu as l'Élan.** Avantage à tes Tests de Corps à corps : tu peux inverser les dés si c'est mieux (71 devient 17). (CRB 037 l.13, CRB 024 l.52)
+
+#### L'attaque › Toucher à distance
+
+**Il te faut.** Une cible à portée de ton arme, et que tu vois. (CRB 036 l.5)
+
+**Tirer.** Test de Projectiles. Réussi, tu touches ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (CRB 036 l.11, CRB 036 l.115, CRB 036 l.117)
+
+**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (CRB 036 l.116)
+
+#### Quand ça touche › Où ça touche
+
+Inverse les chiffres de ton jet : 23 devient 32, le bras droit. Avec un Avantage, inverse le résultat que tu as gardé. (CRB 036 l.19)
+
+| 1d100 | Résultat |
+|---|---|
+| 01-09 | tête |
+| 10-24 | bras gauche |
+| 25-44 | bras droit |
+| 45-79 | corps |
+| 80-89 | jambe gauche |
+| 90-00 | jambe droite |
+
+(CRB 036 l.19)
+
+Une créature d'une autre forme peut avoir son propre tableau. (CRB 036 l.21)
+
+#### Quand ça touche › Dégâts
+
+**Blessures perdues.** Dégâts de l'arme + DR − Bonus d'Endurance − armure à cet endroit. Toujours 1 au minimum. Au corps à corps, le DR est l'écart entre les deux jets ; à distance, celui de ton tir. (CRB 036 l.40, CRB 036 l.46, CRB 036 l.48)
+
+**Plus de Blessures qu'il n'en reste.** La cible tombe à 0 et subit une Blessure critique. (CRB 036 l.50)
+
+#### Quand ça touche › Un double aux dés
+
+**Double réussi.** Coup critique : une Blessure critique tout de suite, en plus des Dégâts. Vaut aussi pour le défenseur, même s'il perd l'échange. (CRB 036 l.72, CRB 036 l.74)
+
+**Double raté.** Maladresse : tu lâches ton arme, et ta prochaine Action sert à la ramasser. Le MJ peut préférer lancer sur le Tableau des Oups ! (CRB 036 l.78, CRB 036 l.80)
+
+**Double raté, mais plus haut DR.** Dans un Test opposé, tu gagnes l'échange et tu subis quand même ta Maladresse. (CRB 036 l.96)
+
+### Preuves
+
 **Prérequis** (`CRB 036 l.5`) :
 
 - **Ranged Attack** : la cible doit être **dans la portée** de l'arme (aire `equipement`, `CRB 086 l.120-128`) et **en ligne de vue** ;
@@ -862,6 +913,53 @@ Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme emp
 
 ## Combat Modifiers — tables de modificateurs, Aimed Shots et Called Shots
 
+### Règle
+
+#### Bonus et malus › Au corps à corps
+
+Sans rien de tout cela, le Test est Intermédiaire (+0 DR). Tout s'additionne au DR de l'attaquant, jamais à celui du défenseur. (CRB 036 l.149, CRB 036 l.151)
+
+- **+2 DR** : cible encerclée. (CRB 036 l.167)
+- **+1 DR** : cible en sous-nombre : au moins deux Engagés contre un. (CRB 036 l.167, CRB 036 l.191)
+- **+1 DR** : cible Surprise. (CRB 036 l.168)
+- **+1 DR** : cible Empêtrée. (CRB 036 l.170)
+- **+1 DR** : tu es en hauteur. (CRB 036 l.169)
+- **−1 DR** : tu es À Terre. (CRB 036 l.169)
+- **−1 DR** : la cible est en hauteur. (CRB 036 l.171)
+- **−1 DR** : tu es dans la boue, l'eau ou un terrain difficile. (CRB 036 l.167)
+- **−1 DR** : endroit étroit, avec une arme d'Allonge Moyenne. (CRB 036 l.168)
+- **−2 DR** : endroit étroit, avec une arme plus longue. (CRB 036 l.168)
+- **−2 DR** : arme en main secondaire. (CRB 036 l.170)
+- **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
+
+**Son arme est plus longue que la tienne.** Il a +1 DR à sa défense. (CRB 036 l.144)
+
+#### Bonus et malus › À distance
+
+Tout s'additionne au DR de ton tir. (CRB 036 l.151)
+
+- **+2 DR** : bout portant (4 mètres au plus). (CRB 036 l.158)
+- **+2 DR** : cible Monstrueuse. (CRB 036 l.157)
+- **+1 DR** : portée Courte (jusqu'à la moitié de la portée). (CRB 036 l.158)
+- **+1 DR** : cible plus grande que toi. (CRB 036 l.157)
+- **+1 DR** : cible Surprise. (CRB 036 l.159)
+- **+1 DR** : ton Action précédente a servi à la viser, arme en main. Perdu si tu fais autre chose avant de tirer, comme bouger ou te défendre. (CRB 036 l.160, CRB 036 l.175)
+- **−1 DR** : portée Longue (jusqu'au double). (CRB 036 l.158)
+- **−1 DR** : cible plus petite que toi. (CRB 036 l.157)
+- **−1 DR** : cible à couvert ou À Terre. (CRB 036 l.159)
+- **−1 DR** : brouillard ou faible lumière. (CRB 036 l.160)
+- **−1 DR** : tu as bougé avant de tirer. (CRB 036 l.161)
+- **−2 DR** : portée Extrême (jusqu'au triple). (CRB 036 l.158)
+- **−2 DR** : pluie et vent. (CRB 036 l.160)
+- **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
+- **−3 DR** : temps extrême ou noir complet. (CRB 036 l.160)
+
+**Tirer dans la mêlée.** Désavantage. Si c'est lui qui te fait manquer, tu touches un combattant de la mêlée au hasard. Si peu t'importe qui tu touches, tire comme dans un groupe. (CRB 036 l.203, CRB 036 l.205)
+
+**Tirer dans un groupe de six ou plus.** Avantage, mais c'est le MJ qui tire au hasard qui est touché. (CRB 036 l.199)
+
+### Preuves
+
 Les Combat Tests sont **en général Challenging (+0 SL)** ; les circonstances peuvent accorder un modificateur de SL positif ou négatif aux Ranged ou Melee Tests (`CRB 036 l.149`). **Ces modificateurs ne s'appliquent qu'aux Attack Tests**, jamais aux Tests faits pour s'opposer à une attaque : le +1 SL qu'un attaquant tire de l'outnumbering n'inflige pas automatiquement –1 SL au Melee Test du défenseur qui pare le coup (`CRB 036 l.151`). Modificateurs de SL et moment d'application : [SL Modifiers](tests.md#sl-modifiers--origine-moment-dapplication-et-marge-du-gm).
 
 **Modificateurs d'une Ranged Attack** : on additionne tous ceux qui s'appliquent (`CRB 036 l.153-161`).
@@ -960,6 +1058,14 @@ Le livre ne dit pas si les lignes de table qui nomment une Condition (*Surprised
 
 ## Helpless Targets — les cibles sans défense
 
+### Règle
+
+#### L'attaque › Cas particuliers
+
+**Cible endormie, inconsciente, ou qui choisit de ne pas se défendre.** Au corps à corps ou à bout portant, tu ne lances pas : tu touches et tu choisis ton résultat. Si tu choisis un Coup critique, tu choisis aussi l'endroit. Pour un jeu plus mortel, le MJ peut décider qu'une telle attaque tue. (CRB 036 l.183, CRB 036 l.185, CRB 036 l.187)
+
+### Preuves
+
 Contre une cible **endormie, inconsciente ou autrement Helpless**, une **Melee Attack** (ou une **Ranged Attack à Point Blank Range**) ne se lance pas : on **choisit le résultat** du jet d'attaque. On **touche automatiquement**, et l'on peut **choisir la localisation** si l'on obtient un **Critical Hit** (`CRB 036 l.183`). Si le GM préfère un jeu plus létal, une telle attaque **tue simplement** la cible (`CRB 036 l.185`) — option de table explicite. Enfin, qui **peut** s'opposer à une attaque mais **choisit de ne pas le faire** compte comme Helpless (`CRB 036 l.187`).
 
 La Condition *Unconscious* rend Helpless en renvoyant à cette règle (aire `etats`, `CRB 042 l.131`).
@@ -993,6 +1099,16 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 ---
 
 ## Outnumbering — Outnumbering et Surrounded
+
+### Règle
+
+#### Bonus et malus › Au corps à corps
+
+**En sous-nombre.** Votre camp a au moins deux fois plus d'Engagés que le sien dans cette mêlée. Une créature Grande compte pour deux, Énorme pour trois, Monstrueuse pour quatre ; mais pour une seule quand c'est elle qui est en surnombre. (CRB 036 l.191, CRB 115 l.246, CRB 115 l.250-252, CRB 115 l.256)
+
+**Encerclé.** La cible n'a aucune issue. Il y faut en général trois attaquants, ou deux dans un endroit étroit. (CRB 036 l.195)
+
+### Preuves
 
 **Outnumbering.** On surpasse en nombre un adversaire **seulement si son camp compte au moins deux fois plus de combattants Engaged** que le sien ; **seuls les combattants Engaged les uns avec les autres** comptent ; au doute, **le GM décide** (`CRB 036 l.191`). Le Talent *Combat Master* fait compter son porteur pour deux (aire `talents`, `CRB 021 l.137`) ; une créature compte selon sa Taille **quand on cherche si elle est surpassée en nombre** (`CRB 115 l.246`), et l'exemple compte aussi selon leur Taille les créatures du camp qui surpasse (`CRB 115 l.254`) ; seule exception, une créature qui en surpasse de **plus petites** qu'elle compte pour une (`CRB 115 l.256`) (aire `bestiaire`, `CRB 115 l.244-256`).
 
@@ -1169,6 +1285,68 @@ L'option de dégâts lit la localisation « using your Strength Test roll » (`C
 ---
 
 ## Mounted Combat — le combat monté
+
+### Règle
+
+#### À ton tour › Se déplacer en selle
+
+**Te déplacer.** Tu utilises le Mouvement de ta monture. (CRB 036 l.239)
+
+**Sprinter, sauter ou Charger.** Test de Chevaucher, en Action gratuite. Avec le Mouvement de ta monture, si l'action demande un Test. (CRB 036 l.239)
+
+**Terrain difficile, gué, monture qui prend peur.** Un Test, en général avec tes Compétences et non celles de la monture. Ailleurs, aucun Test pour avancer. (CRB 032 l.53)
+
+**Acrobatie en selle.** Sauter sur un chariot, hisser un allié au galop : la Compétence qui convient ou Chevaucher, la plus basse des deux. Raté, c'est le plus souvent une chute de 2 mètres. (CRB 032 l.53)
+
+#### À ton tour › Attaquer en selle
+
+**Ta cible est plus petite que ta monture.** Avec une arme de Cavalerie, Avantage à ton Test de Corps à corps : tu peux inverser les dés si c'est mieux. (CRB 036 l.240)
+
+**Tu Charges.** Compte les Dégâts de ton arme avec le Bonus de Force de ta monture. (CRB 036 l.243)
+
+#### À ton tour › Faire agir la monture
+
+**Tu lui commandes une Action.** Test de Chevaucher. Sans Test avec le Talent Cavalier émérite. (CRB 021 l.538) <!-- id: ordre-5e -->
+
+**Le Talent Cavalier émérite.** Avantage aux Tests de Chevaucher qui restent à faire, et +1 au Mouvement de la monture dans une Poursuite. (CRB 021 l.538)
+
+**Elle piétine.** Contre un ennemi plus petit qu'elle, une attaque gratuite, en perdant l'Élan : Corps à corps (Bagarre), avec son Bonus de Force en Dégâts. (CRB 115 l.260)
+
+**Elle quitte le combat.** Elle n'a pas à se Désengager d'ennemis plus petits qu'elle. (CRB 115 l.238)
+
+#### Quand on attaque › Se défendre en selle
+
+**Tu Esquives.** Désavantage à ton Test, sauf avec le Talent Acrobaties équestres. (CRB 036 l.244)
+
+#### Quand on attaque › Attaquer un cavalier
+
+**Choisis ta cible.** Le cavalier ou sa monture, à chaque attaque. (CRB 036 l.241)
+
+**Tu vises le cavalier au corps à corps.** Désavantage si tu es plus petit que sa monture, sauf avec une arme d'Allonge Longue ou plus. (CRB 036 l.241)
+
+#### Quand on attaque › Se défendre contre une monture
+
+**Elle est plus grande que toi.** Au Corps à corps, tu te défends à −2 DR. L'Esquive n'a pas ce malus. (CRB 115 l.230)
+
+**Test opposé de Force contre elle.** Plus grande que toi d'une catégorie, elle gagne, sauf si tu obtiens un Critique : comparez alors vos DR. De deux catégories, elle gagne toujours. (CRB 115 l.242)
+
+**Elle est agressive.** Elle te fait Peur si elle est plus grande que toi. (CRB 115 l.234, CRB 036 l.246)
+
+#### Quand ça tourne mal › La monture prend peur
+
+**Elle est Nerveuse.** Au premier bruit fort, ou devant la magie, elle gagne 3 États Brisé. (CRB 105 l.201)
+
+#### Quand ça tourne mal › Tomber de selle
+
+**Dégâts de la chute.** 3 par mètre − Bonus d'Endurance. L'armure ne protège pas. S'il perd plus de Blessures que son Bonus d'Endurance : Test de Résistance Intermédiaire (+0 DR) ; raté, il est À Terre avec une Blessure critique à la jambe. (CRB 037 l.45)
+
+#### Ta monture › Dressée ou pas
+
+**Elle est Dressée (Guerre).** Elle a +10 en Capacité de Combat et ne craint pas les bruits forts. (CRB 115 l.354)
+
+**Elle n'est pas Dressée (Guerre).** Désavantage à tous les Tests qui la concernent, et elle s'enfuira très probablement, quoi que tu veuilles. (CRB 032 l.55, CRB 036 l.242)
+
+### Preuves
 
 Le combat monté suit les règles ordinaires, **avec ces ajouts** (`CRB 036 l.237-244`) :
 

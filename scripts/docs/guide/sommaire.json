@@ -47,7 +47,6 @@
       },
       {
         "titre": "Attaquer",
-        "regles": "attaquer",
         "sections": [
           "4e/combat#résolution-dune-attaque--les-4-étapes",
           "5e/combat#attacking--les-quatre-étapes-de-lattaque",
@@ -96,7 +95,6 @@
       },
       {
         "titre": "Combat monté",
-        "regles": "combat-monte",
         "sections": [
           "4e/combat#combat-monté-règles-de-base",
           "5e/combat#mounted-combat--le-combat-monté",
@@ -145,6 +143,9 @@
   {
     "titre": "Les États",
     "moment": "Pendant la partie",
+    "listes": [
+      "États"
+    ],
     "sujets": [
       {
         "titre": "Règles communes aux États",
@@ -290,21 +291,50 @@
     "sujets": [
       {
         "titre": "Lancer un sort",
-        "regles": "lancer-un-sort",
         "sections": [
           "4e/magie#test-dincantation",
+          "4e/magie#restrictions-dincantation-parole-unicité-ligne-de-vue",
+          "5e/magie#casting-test--le-test-dincantation",
           "4e/magie#grimoires-lancer-depuis-le-livre",
           "4e/magie#projectiles-magiques",
+          "4e/magie#projectiles-magiques-révision-vdm",
           "4e/magie#sorts-de-contact-en-combat",
-          "4e/magie#composants--ingrédients",
-          "4e/magie#restrictions-dincantation-parole-unicité-ligne-de-vue",
+          "4e/magie#sorts-de-contact--bâton-enchanté-ajout-vdm",
           "4e/magie#durée-des-sorts",
           "4e/magie#avantages-et-magie",
+          "4e/magie#surincantation",
+          "4e/magie#surincantation-révisée--tableau-de-surincantation-vdm",
+          "5e/magie#overcasting--dépenser-le-surplus-de-sl",
+          "4e/magie#incantation-critique",
+          "4e/magie#incantation-critique-révisée-puissance-totale",
+          "4e/magie#maladresse-dincantation--incantation-imparfaite",
+          "4e/magie#influences-malfaisantes-le--8-",
+          "4e/magie#influences-malveillantes-révision-vdm",
+          "5e/magie#critical-casting--le-double-réussi",
+          "4e/magie#focalisation-test-étendu",
+          "4e/magie#test-de-focalisation-révisé-réserve-dénergie",
+          "4e/magie#focalisation-critique",
+          "4e/magie#focalisation-critique-révisée-vdm",
+          "4e/magie#maladresse-de-focalisation",
+          "4e/magie#maladresse-de-focalisation-révisée-vdm",
+          "4e/magie#interruptions-de-focalisation",
+          "5e/magie#channelling--la-réserve-de-sl",
+          "4e/magie#dissipation--contre-sort",
+          "4e/magie#dissipation-ajouts-vdm",
+          "4e/magie#dissiper-des-sorts-permanents",
+          "5e/magie#dispelling--contre-sort-et-sorts-durables",
           "4e/magie#repousser-les-vents-armure-et-tenue",
           "4e/magie#repousser-les-vents-ajouts-vdm",
-          "4e/magie#vortex-aléatoires-nouveau--vdm",
+          "4e/magie#composants--ingrédients",
           "4e/magie#malepierre",
-          "4e/magie#malepierre-révision-vdm--consommation"
+          "4e/magie#malepierre-révision-vdm--consommation",
+          "4e/magie#vortex-aléatoires-nouveau--vdm",
+          "4e/magie#tableau-des-incantations-imparfaites-mineures-d100-verbatim",
+          "4e/magie#tableau-des-incantations-imparfaites-majeures-d100-verbatim",
+          "4e/magie#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim",
+          "4e/magie#tableau-des-incantations-imparfaites-majeures--révision-vdm-d100-verbatim",
+          "5e/magie#minor-miscast-table--table-d100",
+          "5e/magie#major-miscast-table--table-d100"
         ]
       }
     ]
@@ -315,25 +345,221 @@
     "sujets": [
       {
         "titre": "Créer un personnage",
-        "regles": "creer-un-personnage",
         "sections": [
+          "4e/creation#étape-1--race-espèce",
           "4e/creation#étape-2--classe-et-carrière",
           "4e/creation#étape-3--attributs",
           "4e/creation#étape-4--compétences-et-talents",
           "4e/creation#étape-5--possessions-de-départ",
           "4e/creation#étape-6--détails-supplémentaires",
-          "4e/creation#étape-9--progression"
+          "4e/creation#étape-7--groupe",
+          "4e/creation#étape-8--insuffler-la-vie",
+          "4e/creation#étape-9--progression",
+          "4e/creation#supplément-middenheim--3-origines-humaines",
+          "4e/creation#supplément-ade-i--nouvelles-carrières-de-départ",
+          "4e/creation#suppléments-aa-et-vdm--seconds-jets-de-carrière",
+          "5e/creation#1-espèce--choix-ou-tirage",
+          "5e/creation#random-talents--table-verbatim",
+          "5e/creation#humains-reiklanders",
+          "5e/creation#nains",
+          "5e/creation#halflings",
+          "5e/creation#hauts-elfes",
+          "5e/creation#elfes-sylvains",
+          "5e/creation#2-classe-et-carrière",
+          "5e/creation#random-class-and-career-table--table-verbatim",
+          "5e/creation#3-caractéristiques--méthodes-a-b-c",
+          "5e/creation#characteristic-table--table-verbatim",
+          "5e/creation#caractéristiques-dune-espèce-du-bestiaire",
+          "5e/creation#4-compétences--augmentations-de-départ",
+          "5e/creation#types-de-compétences",
+          "5e/creation#5-talent-de-carrière-et-dotations",
+          "5e/creation#beginning-trappings--table-verbatim",
+          "5e/creation#starting-wealth--table-verbatim",
+          "5e/creation#blessures-wounds",
+          "5e/creation#mouvement-movement",
+          "5e/creation#encombrement-maximal",
+          "5e/creation#oh-fickle-fate--1-fate",
+          "5e/creation#6-personnalité-et-histoire",
+          "5e/creation#créer-un-magicien-ou-un-prêtre"
+        ],
+        "dites": [
+          "4e/creation#résumé-des-9-étapes",
+          "4e/creation#option-100-points",
+          "4e/creation#noms-nains--suffixes-patronymiques",
+          "4e/creation#noms-gnomes--prénoms-clans-et-pseudonymes",
+          "4e/creation#noms-ogres--nom-traditionnel-ou-reiklander",
+          "5e/creation#les-six-étapes",
+          "5e/creation#report-de-lespèce-sur-la-feuille"
         ]
       }
     ]
   },
   {
-    "titre": "Tenir dans la durée",
+    "titre": "Entreprises",
     "moment": "Entre deux aventures",
-    "listes": ["Activités"],
     "sujets": [
-      { "titre": "Diriger un gang", "regles": "diriger-un-gang", "sections": [] },
-      { "titre": "Tenir une entreprise", "regles": "tenir-une-entreprise", "sections": [] }
+      {
+        "titre": "Atelier d'artisan",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--atelier-dartisan-crafting-workshop"
+        ]
+      },
+      {
+        "titre": "Échoppe de marché",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--échoppe-de-marché-market-parlour"
+        ]
+      },
+      {
+        "titre": "Domaine noble",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--domaine-noble-noble-estate",
+          "4e/entreprises#domaine-noble--conditions-daccès-the-reality-of-noble-estates"
+        ]
+      },
+      {
+        "titre": "Diriger un gang",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--gang-criminel-criminal-gang",
+          "4e/entreprises#gang-criminel--guerres-de-territoire"
+        ]
+      },
+      {
+        "titre": "Maison d'édition",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--maison-dédition-publishing-house"
+        ]
+      },
+      {
+        "titre": "Messagerie",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--service-de-messagerie-courier-service"
+        ]
+      },
+      {
+        "titre": "Ordre de chevalerie",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--ordre-de-chevalerie-knightly-order",
+          "4e/entreprises#ordre-de-chevalerie--chapitres-dordres-existants"
+        ]
+      },
+      {
+        "titre": "Taverne",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--taverne-tavern"
+        ]
+      },
+      {
+        "titre": "Temple",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--temple-holy-temple",
+          "4e/entreprises#temple--talents-par-dieu-religious-alternatives"
+        ]
+      },
+      {
+        "titre": "Troupe de spectacle",
+        "sections": [
+          "4e/entreprises#fonder-une-entreprise",
+          "4e/entreprises#créanciers",
+          "4e/entreprises#format-dune-fiche-dentreprise",
+          "5e/activites#income",
+          "4e/entreprises#paiements-dintérêts",
+          "4e/entreprises#expansion-dune-entreprise",
+          "4e/entreprises#rembourser-la-dette",
+          "4e/entreprises#paiements-dintérêts-manqués",
+          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#type--troupe-de-spectacle-performance-troupe"
+        ]
+      }
     ]
+  },
+  {
+    "titre": "Activités",
+    "moment": "Entre deux aventures",
+    "listes": [
+      "Activités"
+    ],
+    "sujets": []
   }
 ]

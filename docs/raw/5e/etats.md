@@ -282,7 +282,7 @@ Texte verbatim complet :
 
 Hors du chapitre :
 - l'encadré **THE HEAL SKILL AND BLEEDING CONDITIONS** : le Heal ne soigne des Wounds qu'une fois par incident, mais on peut encore l'employer pour retirer des *Bleeding*, un par Wound qui aurait été récupérée (`CRB 038 l.21-23`, aire `traumatisme`) ;
-- le trapping **Bandage** : « Removes 1 *Bleeding* Condition. This uses up the bandage. » (`CRB 100 l.44`, fiche [`equipement`](equipement.md)) ;
+- le trapping **Bandage** retire 1 État *Hémorragique* ; il est alors usé (`CRB 100 l.44`, fiche [`equipement`](equipement.md)) ;
 - *Bleeding* est l'une des sources d'*Unconscious* qui, au-delà de Toughness Bonus Critical Wounds, enclenchent la mort du chapitre **Death** (`CRB 038 l.92`, aire `traumatisme`) ;
 - les tables de Critical Wounds sont la source principale de *Bleeding* (`CRB 038 l.100-197`, aire `traumatisme`).
 
