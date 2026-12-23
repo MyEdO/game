@@ -8,7 +8,15 @@ import { buildHero, desDesDotations, draftLevel, draftStatus, draftWealth, newDr
 import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
-import { auxDesDuPlan, carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage, type RemplacantEngage } from './engagement';
+import {
+  auxDesDuPlan,
+  carriereDeLEngagement,
+  herosDeLEngagement,
+  intentionDEngagement,
+  niveauDeLEngagement,
+  type HerosEngage,
+  type RemplacantEngage,
+} from './engagement';
 import { prixDAchat } from '../merchantFlow';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';

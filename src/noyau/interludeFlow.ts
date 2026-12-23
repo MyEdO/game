@@ -258,7 +258,18 @@ import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openSequence, pushDie, sourceAuxFaces, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
+import {
+  bandRowOfStep,
+  choiceStep,
+  idDansLaSequence,
+  monoStep,
+  openSequence,
+  pushDie,
+  sourceAuxFaces,
+  stepDetail,
+  worldStep,
+  type DieStepSpec,
+} from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import {
