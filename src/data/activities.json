@@ -15064,6 +15064,35 @@
             "kind": "sequence",
             "etapes": [
               {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              },
+              {
                 "kind": "si",
                 "condition": {
                   "kind": "slThreshold",
@@ -15071,23 +15100,36 @@
                   "value": -6
                 },
                 "alors": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "athletisme"
-                    },
-                    "difficulty": "intermediaire"
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -8
                   },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
+                  "alors": {
                     "kind": "effet",
                     "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
+                      "type": "startPursuit",
+                      "partyRole": "fleeing",
+                      "distance": 4,
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "foes": [
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        }
+                      ],
+                      "rattrapes": [
                         {
                           "op": "wounds",
                           "amount": {
@@ -15100,6 +15142,90 @@
                           "ignoreAP": true
                         }
                       ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -7
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "startPursuit",
+                        "partyRole": "fleeing",
+                        "distance": 4,
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "foes": [
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          }
+                        ],
+                        "rattrapes": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "startPursuit",
+                        "partyRole": "fleeing",
+                        "distance": 4,
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "foes": [
+                          {
+                            "id": "ungor"
+                          },
+                          {
+                            "id": "gor"
+                          },
+                          {
+                            "id": "ungor"
+                          },
+                          {
+                            "id": "gor"
+                          }
+                        ],
+                        "rattrapes": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -15169,35 +15295,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-geologie"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-savoir-local"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-ragot"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-seconde-vue"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-temps"
-                    }
-                  ]
-                }
               }
             ]
           }
@@ -15233,7 +15330,7 @@
     "refus": {
       "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
     },
-    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). À −6 DR ou moins (l.66), le groupe fuit quatre poursuivants (LDB 15 l.88-108 ; CRB 032 l.79-126) : Hommes-bêtes à −6 DR, Gobelins à −7, Nains à −8 et moins ; Distance de départ 4, 1d10 Blessures à qui est rejoint. La chute est de 1d10 mètres.",
     "stake": [
       {
         "genre": "reussite",
