@@ -301,7 +301,14 @@ export {
   type ChoixDeDotation,
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
-export { encombrementDePorte, fichierEnseigneSchema, MODELES_DE_PORTAIL, MODELES_DE_PORTE, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+export {
+  encombrementDHabillage,
+  estHabillageDeMur,
+  fichierEnseigneSchema,
+  MODELES_DE_PORTAIL,
+  MODELES_DE_PORTE,
+  PENTE_TOIT_DEG,
+} from '../data/schemas/grammaire/bati';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
@@ -481,7 +488,7 @@ export { atelierDuMonde, decorsDuBati, sceneDuVolume } from './monde/bati/atelie
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
-  completerParallelogramme, creerEmprise, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit,
+  completerParallelogramme, couperEmprise, creerEmprise, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit,
   trajetDeVis, verifierLargeurDesPortes,
 } from './monde/bati/tracerEmprise';
 export { combleHabitable, MARGE_SOUS_TOIT_M } from './monde/bati/combleHabitable';
