@@ -31,13 +31,14 @@ export function baseWithTalents(
 }
 
 /** Ce que lit la porte de possession `effectiveTalents` : les Talents acquis, les Traits portés (octrois),
- *  les effets actifs (octrois, suspensions) et les maladies (suspensions passives des symptômes). `T` = la forme
+ *  les effets actifs (octrois, suspensions), les auras reçues (octrois) et les maladies (suspensions passives des symptômes). `T` = la forme
  *  des Talents acquis du porteur. */
 export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance> {
   talents?: readonly T[];
   traits?: readonly Pick<TraitInstance, 'id'>[];
   activeEffects?: readonly ActiveEffect[];
   diseases?: readonly Disease[];
+  auraMods?: readonly PassiveMod[];
 }
 
 /** Talents qu'un symptôme déclaré suspend tant qu'il dure (`suppressTalents` passif, lu par `diseasePassiveOps`) :
@@ -80,7 +81,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté
  *  (`traitGrantedTalents`, ex. Marque de Khorne → Savoir-vivre (Suivants de Khorne), MDG 07 l.250) + ceux
- *  octroyés par un effet ACTIF (`effectGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
+ *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue (`auraMods`, ADE3 71 l.15), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
  *  suspend (`suppressTalents` passif, CRB 039 l.187) —
  *  PORTE UNIQUE de la POSSESSION effective : tout lecteur qui demande « le porteur a-t-il ce Talent, à
@@ -95,7 +96,8 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 ): (T | TalentInstance)[] {
   const own = c.talents ?? [];
   const granted: RefDesignee[] = [];
-  for (const g of [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c)]) {
+  const parLesAuras = (c.auraMods ?? []).flatMap(({ op }): RefDesignee[] => (op.op === 'grantTalent' ? [op.talent] : []));
+  for (const g of [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c), ...parLesAuras]) {
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);

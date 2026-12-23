@@ -6,12 +6,17 @@ import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
+import type { Combatant } from '../engine/types';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
-import { ecrireActeur } from './monde/combatants';
+import { catalogueDu } from '../engine/catalogueDu';
+import { partageLaVie } from '../engine/possession';
+import { apresLeReport, ecrireActeur } from './monde/combatants';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { tablesPosees } from './tablesPosees';
 import { siegeDuHeros } from './sieges';
 
 /**
@@ -19,7 +24,7 @@ import { siegeDuHeros } from './sieges';
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les auras de combat (`aurasSuivies`), projetées sur le combat que ces écritures rendent,
+ * Blessures réconciliées), les auras (`aurasSuivies`), projetées sur le combat et les héros que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -33,26 +38,46 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
   return Object.keys(ecriture).length ? ecriture : null;
 }
 
+/** Ce que lit la projection des auras (`aurasSuivies`). */
+const ENTREES_DES_AURAS = ['party', 'compagnies', 'possessions', 'battle', 'scene'] as const satisfies readonly (keyof EtatDeJeu)[];
+
 /**
- * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace le combat ou la scène reprojette
- * les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace une de ses entrées
+ * (`ENTREES_DES_AURAS`) reprojette les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round). Les `auraMods` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
+ * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
+ * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15
  */
-function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
-  const battle = s.battle;
-  if (!battle || (battle === prev.battle && s.scene === prev.scene)) return {};
-  const auras = aurasDuCombat(s.scene, battle.combatants);
+function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+  if (ENTREES_DES_AURAS.every((k) => s[k] === prev[k])) return {};
+  const { battle, possessions } = s;
+  const memes = (c: Combatant, voulu: Combatant['auraMods']) => JSON.stringify(voulu) === JSON.stringify(c.auraMods);
   let change = false;
-  for (const c of battle.combatants) {
-    const voulu = auras.get(c.id);
-    if (JSON.stringify(voulu) === JSON.stringify(c.auraMods)) continue;
-    c.auraMods = voulu;
-    change = true;
+  if (battle) {
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
+    for (const c of battle.combatants) {
+      const voulu = auras.get(c.id);
+      if (memes(c, voulu)) continue;
+      c.auraMods = voulu;
+      change = true;
+    }
   }
-  return change ? { battle: { ...battle } } : {};
+  const cat = catalogueDu(s);
+  const enFile = new Set(apresLeReport(s) ? [] : battle?.combatants.map((c) => c.id));
+  const libres = new Map(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => [h.id, h]));
+  const betes = possessions.flatMap((p) =>
+    (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && partageLaVie(p, cat)
+      ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
+  const horsRencontre = aurasDuCombat(null, [...libres.values(), ...betes].map((c) => ({ ...c, pos: undefined })), possessions);
+  const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
+    if (!libres.has(c.id)) return c;
+    const voulu = horsRencontre.get(c.id);
+    return memes(c, voulu) ? c : { ...c, auraMods: voulu };
+  });
+  return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 
 /**

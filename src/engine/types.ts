@@ -1927,9 +1927,10 @@ export interface Combatant {
   /** Le mode de touche armé : la prochaine Melee Attack qui le porte le consomme, réussie ou non ; touchée, elle renonce
    *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 */
   modeDeTouche?: ModeDeTouche;
-  /** `passive` des AURAS de combat à portée desquelles ce combattant se trouve (LDB 85 l.262 ; LRCC 23 l.411),
+  /** `passive` des AURAS à portée desquelles ce combattant se trouve (LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15),
    *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`) depuis les `TraitData.aura` et `ActiveEffect.aura` voisines, lu par `combatTestPenaltyParts` (pool des auras,
-   *  LDB 85 l.262) et par `skillDRBonus`/`charDRBonusOf`. Générique (toute aura). Chaque op voyage
+   *  LDB 85 l.262) et par `skillDRBonus`/`charDRBonusOf`, ses Talents octroyés par `effectiveTalents`. Dérivés, jamais
+   *  persistés (`snapshotSave`). Générique (toute aura). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait ou l'effet émetteur, ce qui NOMME la chip du jet. */
   auraMods?: import('./ops').PassiveMod[];
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)

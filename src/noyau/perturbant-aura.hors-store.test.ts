@@ -38,7 +38,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5 } as never }); // BE 3 → 3 m
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 6, y: 5 } as never }); // 1 case = 2 m ≤ 3 m
     recompute([p, hero]);
-    expect(lu(hero).auraMods).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]);
+    expect(lu(hero).auraMods).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' }, de: 'p' }]);
     expect(combatTestPenalty(lu(hero))).toBe(-20);
   });
   it('hors de portée → aucune aura', () => {
@@ -52,7 +52,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5 } as never });
     const ally = mk({ id: 'a', kind: 'ennemi', pos: { x: 6, y: 5 } as never });
     recompute([p, ally]);
-    expect(lu(ally).auraMods).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]);
+    expect(lu(ally).auraMods).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' }, de: 'p' }]);
     expect(combatTestPenalty(lu(ally))).toBe(-20);
   });
   it('la créature Perturbante elle-même n’est JAMAIS touchée par son aura', () => {
@@ -94,7 +94,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5, h: 3 } as never });
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 6, y: 5, h: 3 } as never });
     recompute([p, hero]);
-    expect(lu(hero).auraMods).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]);
+    expect(lu(hero).auraMods).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' }, de: 'p' }]);
   });
   it('recalcul intégral : sorti de portée au Round suivant → aura effacée', () => {
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5 } as never });

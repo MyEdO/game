@@ -34,7 +34,7 @@ import {
   ECHEC_SANS_JET,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
@@ -527,6 +527,7 @@ function matchApplies(
  * « Tests » du Talent, #563/#564) correspond au Test (`SujetDuJet`) ; aucun match par libellé.
  * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
  * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat).
+ * Un Talent acquis (`c.talents`) qu'une aura octroie aussi vaut +1, une fois. ADE3 71 l.15
  */
 export function talentTestSLBonus(
   c: Combatant,
@@ -537,7 +538,9 @@ export function talentTestSLBonus(
   let n = 0;
   for (const inst of effectiveTalents(c, cat)) {
     const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
-    if (matches?.some((m) => matchApplies(m, inst, q, whenHolds))) n += inst.times;
+    if (!matches?.some((m) => matchApplies(m, inst, q, whenHolds))) continue;
+    const octroye = c.auraMods?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === inst.talentId && memeSpecialisation(op.talent.spec, inst.spec));
+    n += inst.times + (octroye && c.talents.includes(inst) ? 1 : 0);
   }
   return n;
 }
