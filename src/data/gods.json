@@ -1200,7 +1200,8 @@
     },
     "label": "Verena",
     "grantGroups": [
-      "religion"
+      "religion",
+      "verenien"
     ],
     "title": "Déesse de la sagesse",
     "blessings": [

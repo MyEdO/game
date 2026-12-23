@@ -2497,7 +2497,7 @@ ADE II fournit, en plus de la taxonomie d'Atouts ordinaires, un **tableau d100 d
 | **De crocs et de griffes** (73–75) | « Les créatures avec le Trait de créature **Bestial** reconnaissent une part d'elles-mêmes dans cette arme. Elles doivent réussir un Test de **Force Mentale Complexe (–10)** avant d'attaquer l'utilisateur. » |
 | **Du bannissement le plus profond** (76–78) | « Cette arme dégage des énergies qui **repoussent les démons et les morts-vivants éthérés**. L'utilisateur compte toujours comme ayant **trois points d'Avantage supplémentaires** lors de la détermination des effets du **Trait Instable**. » |
 | **De mort languissante** (82–84) | « Toutes les Blessures infligées par cette arme sont des ***Blessures Purulentes*** (WFJDR, page 186). » |
-| **De féau** (88–90) | « Si elle inflige des Dégâts à un **type de créature précis**, le **nombre de Blessures est doublé**. Effectuez un lancer sur le *Tableau Créature aléatoire* (voir page 55) pour déterminer la créature affectée. » |
+| **De fléau** (88–90) | « Si elle inflige des Dégâts à un **type de créature précis**, le **nombre de Blessures est doublé**. Effectuez un lancer sur le *Tableau Créature aléatoire* (voir page 55) pour déterminer la créature affectée. » |
 | **De coupure infinie** (91–92) | « Si un coup de cette arme inflige des Dégâts, la victime reçoit **deux Blessures supplémentaires**. » |
 | **De blessure grave** (95–96) | « Lorsque l'utilisateur effectue un lancer sur le *Tableau des Blessures Critiques* (WFJDR, page 174), il peut **inverser les chiffres du résultat** et appliquer le plus dévastateur. » |
 | **Lame du givre** (99) | « Si un coup inflige des Dégâts, le nombre de points de Blessures est **doublé et quatre points de Blessures supplémentaires** sont appliqués. Il n'existe aucune méthode pour fabriquer des armes à distance qui confèrent un tel effet à leurs munitions. Si vous obtenez ce résultat pour une arme à distance, il représente **1d10 munitions** imprégnées de la capacité ci-dessus. Si vous avez déjà obtenu *Arme légendaire* pour une arme à distance, ignorez ce résultat. » |
@@ -2553,6 +2553,53 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 **Voir aussi** : Tests et Degrés de Réussite (DR) ; Combat (localisation, dé inversé, Critiques) ; Maladresses ; États (Brisé, Sonné, Empêtré, À Terre, Hémorragique, En flammes, Empoisonné, Surpris, Exténué) ; Psychologie (Peur, Terreur, Frénésie) ; Traits — défense, résilience, créatures (Éthéré, Instable, Bestial) ; Talents (Coup puissant, Frappe assommante, Frappe blessante, Tireur d'élite, Tireur embusqué, Tir rapide) ; Armes (stats : Allonge, Dégâts, Groupes) ; Armures (PA, Dégâts d'armure) ; Qualités et Défauts d'objet (Solide, Incassable, Pratique, Peu Fiable) ; Objets magiques / Enchantements (génération ADE II 4).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatatouts-des-munitions-magiques-ade-ii-4)
+
+---
+
+## Type et histoire d'une arme magique — ADE II 04
+
+**Source :** ADE II 04 l.187-203, l.253-273.
+
+> « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
+
+Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
+
+| d100 | Résultat |
+|---|---|
+| 01–50 | Arme simple |
+| 51–60 | Dague |
+| 61–65 | Rapière |
+| 66–68 | Hallebarde |
+| 69–72 | Lance |
+| 73–75 | Épée bâtarde |
+| 76–78 | Grande hache |
+| 79–83 | Marteau de guerre |
+| 84–85 | Zweihänder |
+| 86–90 | Hache de lancer |
+| 91–98 | Arc |
+| 99–00 | Arbalète |
+
+> « Les armes magiques ont souvent une histoire riche, avec leurs propres nom et influence. Si les Personnages trouvent une arme magique, le MJ doit effectuer un lancer sur le tableau suivant pour voir si elle a une réputation. Le Personnage qui est en possession de la lame n'en saura rien à moins de réussir un Test de **Savoir (Histoire) Difficile (–20)** ou consacrer du temps à faire des recherches sur son histoire. Certains effets psychologiques peuvent découler de ce tableau. Ces effets ne s'appliquent qu'à ceux qui reconnaissent l'arme, mais ne connaissent pas le porteur, ou s'en méfient déjà. » — `ADE II 04 l.256`
+
+Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
+
+| d100 | Historique de l'arme | Réf |
+|---|---|---|
+| 01–17 | « L'arme n'a aucune importance historique particulière. » | `ADE II 04 l.263` |
+| 18–29 | « Usée : l'arme a été émoussée et abîmée après de longues années d'utilisation et de mauvais traitements. Choisissez un Défaut dans la liste suivante et appliquez-le à l'arme : Bâclé, Laid ou Peu fiable. » | `ADE II 04 l.264` |
+| 30–37 | « Forgée de main de maître : cette arme a été fabriquée par un artisan mage de renom, comme Volans, l'homme qui a aidé Teclis à fonder les Collèges de Magie, ou le grand Hagmar Wyrmschlager. Choisissez un Atout dans la liste suivante et appliquez-le à l'arme : Léger, Pratique, Raffiné ou Solide. » | `ADE II 04 l.265` |
+| 38–44 | « Brandie par un tyran : cette arme était autrefois utilisée par un régent cruel et vil du Vieux Monde. Les Agitateurs, Vérénéens et autres champions du peuple peuvent se souvenir de cet objet comme d'un symbole d'horrible injustice. Si tel est le cas, ils ont un Préjugé envers le porteur (WFJDR, page 190). » | `ADE II 04 l.266` |
+| 45–51 | « Hérétique : cette arme est désormais associée à une faction précise de l'Ère des guerres et symbolise la séparation entre les Sigmarites et les Ulricains. Choisissez si l'arme représente un affront pour les Sigmarites ou les Ulricains. Ces individus ressentent de l'Animosité pour le porteur (WFJDR, page 190). » | `ADE II 04 l.267` |
+| 52–56 | « Ensorcelée : un nécromancien ou un sorcier impie a autrefois brandi cette arme. Même si celle-ci n'est pas véritablement corrompue, elle pourrait être perçue comme telle. Lancez 1d10 pour déterminer l'effet. 1 : cette arme compte comme une source de Corruption mineure. 2–5 : générez une Particularité ou une Malédiction supplémentaire en effectuant un lancer sur le Tableau Particularités et Malédictions (voir page 56) et en ajoutant +40 au résultat. 6–10 : ceux qui reconnaissent l'arme ressentent de l'Animosité à l'encontre du porteur. » | `ADE II 04 l.268` |
+| 57–73 | « Prête au combat : cette arme s'est distinguée au cours d'une illustre bataille contre l'un des nombreux ennemis de l'Empire. Peut-être a-t-elle fait tomber des têtes de skavens à la bataille des Collines hurlantes, fait voler des squelettes en mille morceaux pendant les Guerres des Vampires ou vaincu des nuées de gobelins à la suite de Grom la Panse. Ceux qui reconnaissent et respectent l'origine de l'arme traitent son porteur comme s'il avait un Échelon de Statut (WFJDR, page 49) supérieur au leur (Or au maximum) pour les Tests d'Intimidation, de Commandement et de Charme. » | `ADE II 04 l.269` |
+| 74–80 | « Tristement célèbre : cette arme a autrefois vaincu le puissant champion d'une espèce hostile connue pour sa rancune et qui se rappelle encore parfaitement cet événement. Certains membres de l'espèce qui reconnaissent l'arme deviennent sujets à la Haine envers le porteur (WFJDR, page 190). Lancez un d10 pour déterminer qui déteste l'arme : 1 : fimir, 2 : elfes noirs, 3 : dragons, 4 : démons, 5–6 : les fidèles mortels d'un dieu du Chaos à déterminer, 7-8 : vampires et nécromanciens, 9-10 : nains. Les autres membres de cette espèce n'y prêtent pas attention, ou gardent une rancœur envers leur champion vaincu. » | `ADE II 04 l.270` |
+| 81–89 | « Héritage : cette arme appartenait autrefois à une famille riche et puissante. Celle-ci se montrerait sûrement très généreuse pour la récupérer, mais pourrait tout aussi bien ne pas apprécier qu'on refuse de la lui vendre. » | `ADE II 04 l.271` |
+| 90–96 | « Recherchée : l'ancien propriétaire de cette arme fait partie d'un groupe d'aventuriers mercenaires. Tout juste revenus de leur dernière mission, ils sont désormais à la recherche de l'arme perdue. » | `ADE II 04 l.272` |
+| 97–00 | « Chargée d'histoire : faites deux jets sur ce tableau. » | `ADE II 04 l.273` |
+
+**Voir aussi** : [Trouver un artefact magique](activites.md#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](activites.md#particularités-et-malédictions--ade-ii-04), [Tableau de créature aléatoire](activites.md#tableau-de-créature-aléatoire--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattype-et-histoire-d-une-arme-magique-ade-ii-04)
 
 ---
 
@@ -2679,6 +2726,48 @@ Lectures de conversion des armures possédées (#4208) :
 - Si une partie de votre armure est **complètement brisée**, la réparer coûte **30 % du prix de base** de l'armure, et vous attendrez probablement un certain temps avant que la réparation soit terminée.
 - Vous pouvez aussi **réparer votre propre armure** si vous possédez la **Compétence Métier appropriée**, les **Outils de profession** et **un atelier** (pour une Armure de Plate).
 
+### Armures et boucliers magiques (ADE II 4)
+
+Une pièce trouvée se tire en trois lancers : la pièce (`ADE II 04 l.308-320`), l'espèce et la taille de son premier porteur (`ADE II 04 l.322-337`), puis sa capacité. Un bouclier se tire en deux : son type (`ADE II 04 l.378-383`), puis sa capacité.
+
+> « L'armure de mailles offre une certaine marge de manœuvre, mais l'armure de plates peut uniquement être portée par un individu de la bonne taille. Une armure fabriquée pour quelqu'un de grand pourrait éventuellement être portée par un individu plus petit au prix d'un Encombrement +1 pour chaque pièce de l'armure, pour représenter l'inconfort engendré. Un forgeron compétent, idéalement instruit en magie, pourrait rajuster l'armure sur mesure sans interférer avec les enchantements. » — `ADE II 04 l.306`
+
+> « L'ensemble d'une armure magique est imprégné d'enchantements servant à la rendre plus résistante aux dégâts. Chaque fois qu'une pièce d'armure magique reçoit des dégâts pour la première fois de la journée, par exemple infligés par l'Atout Taille ou une Déviation critique (**WFJDR**, voir p. 299), ignorez-les. L'armure magique protège également des attaques qui ignorent les protections des armures non magiques. » — `ADE II 04 l.349`
+
+> « Une armure en cuir ne peut pas être en gromril ou en ithilmar. Effectuez un nouveau lancer si le jet impliquait une pièce d'armure en cuir. » — `ADE II 04 l.351`
+
+> « certains effets requièrent que l'armure soit complète pour s'activer, tandis que d'autres s'appliquent à une seule pièce, comme un casque ou des chausses. L'effet magique d'une pièce ne s'applique que si le coup frappe à l'endroit où la pièce est portée. » — `ADE II 04 l.353`
+
+> Gromril : « L'armure de plates en gromril confère 3 PA au lieu de 2, et immunise le porteur contre les Blessures critiques, sauf si le Personnage a déjà été réduit à 0 Blessure. » — `ADE II 04 l.343`
+
+> Ithilmar : « Réduisez l'Encombrement de toutes les pièces d'ithilmar de 2 jusqu'à un minimum de 0. » — `ADE II 04 l.347`
+
+| Capacité d'armure (plage d100) | Règle (verbatim ADE II) |
+|---|---|
+| **Armure magique** (01–32) | « l'armure est enchantée, mais ne possède pas de capacité inhabituelle. » — `ADE II 04 l.360` |
+| **Armure en gromril** (33–38) | « cette armure est fabriquée en gromril et est enchantée. Elle est ornée de runes identifiant la forteresse naine à laquelle elle revient de droit, et un message en khazalid exige que les honnêtes nains qui la retrouvent veillent immédiatement à son retour. » — `ADE II 04 l.361` |
+| **Armure en ithilmar** (39–42) | « cette armure est fabriquée en ithilmar et est enchantée. Une inscription sous forme d'une série de distiques en elthárin identifie son propriétaire original. » — `ADE II 04 l.362` |
+| **Armure offerte** (43–44) | « cette armure est l'une des très rares armures en gromril ou en ithilmar fabriquées pour être offertes. Sa taille est adaptée à son destinataire, généralement un humain qui a rendu un grand service aux nains, mais il existe des récits de halflings et même d'un ogre ayant mérité un tel honneur. Elle est ornée de runes en khazalid informant les nains que le gromril était un présent, et les conditions de sa restitution éventuelle à leur peuple. » — `ADE II 04 l.363` |
+| **Armure de soulagement** (45–51) | « ce genre d'armure est souvent fabriqué en collaboration avec des sorciers de Jade ou des prêtres de Shallya. Cette armure est empreinte d'énergies de guérison. Dès que le porteur souffre d'une Blessure Critique, l'attaquant doit effectuer deux lancers sur le Tableau des Blessures Critiques approprié et appliquer le résultat le plus bas. » — `ADE II 04 l.364` |
+| **Armure sans faille** (52–58) | « la compétence ayant servi à forger cette armure est telle que même les lames les plus fines ne parviennent pas à atteindre de point faible. Si l'armure est en maille, elle obtient l'Atout Impénétrable. Si elle est en plates, elle perd le Défaut Points faibles. L'armure complète doit être portée. » — `ADE II 04 l.365` |
+| **Armure en écailles de dragon** (59–65) | « cette armure est en partie constituée d'écailles de dragons et résiste incroyablement bien à la chaleur. Si une attaque qui inflige des Dégâts de feu ou de chaleur touche une zone protégée par cette armure, les Dégâts infligés sont divisés par 2. Si une attaque censée infliger l'État En flammes frappe une zone protégée par cette armure, le porteur ignore l'État. » — `ADE II 04 l.366` |
+| **Armure argentée scintillante** (66–76) | « l'éclat de cette armure est tel qu'elle peut éblouir les ennemis. Si le porteur se bat à la lumière du soleil (ou à proximité d'une autre source de lumière vive), ses adversaires au corps à corps doivent réussir un Test d'Agilité Accessible (+20) au début de chaque Round ou subir un État Aveuglé. L'armure complète doit être portée. » — `ADE II 04 l.367` |
+| **Armure du farceur** (77–88) | « on raconte que les artisans de cette armure ont collaboré avec des fidèles de Ranald pour imprégner l'armure de charmes de protection. Si une attaque touche une zone protégée par cette armure, lancez 1d10. Si vous obtenez 10, le porteur ignore le coup. » — `ADE II 04 l.368` |
+| **Armure de résilience** (89–96) | « de puissants enchantements des pratiquants de Chamon rendent la chair du porteur aussi résistante que l'acier. Le porteur gagne +5 en Endurance. L'armure complète doit être portée. » — `ADE II 04 l.369` |
+| **Armure de chance** (97–99) | « l'Armure de chance ne protège pas vraiment son porteur directement ; elle détourne des coups qui auraient dû atteindre leur cible. Si une attaque touche une zone protégée par cette armure, lancez 1d10. Si vous obtenez 9 ou 10, le porteur ignore le coup. » — `ADE II 04 l.370` |
+| **Armure légendaire** (00) | « effectuez deux autres lancers sur ce tableau. Si vous obtenez ce résultat plusieurs fois, une pièce d'armure magique possède un maximum de cinq capacités, et les capacités en double ne peuvent pas être cumulées. Il est impossible pour une armure d'être à la fois en gromril et en ithilmar. » — `ADE II 04 l.371` |
+
+> « Comme l'armure magique, tous les boucliers magiques protègent également des attaques qui ignorent l'armure non magique. » — `ADE II 04 l.385`
+
+| Capacité de bouclier (plage d100) | Règle (verbatim ADE II) |
+|---|---|
+| **Bouclier magique** (01–45) | « le bouclier est magique, mais ne possède pas d'autre capacité. » — `ADE II 04 l.391` |
+| **Bouclier en ithilmar** (46–56) | « ces boucliers sont très légers. L'Encombrement est réduit de 1, jusqu'à un minimum de 0. » — `ADE II 04 l.392` |
+| **Bouclier en gromril** (57–68) | « les boucliers en gromril accordent +1 à l'Atout Protectrice. Un grand bouclier en gromril compte donc comme ayant l'Atout Protectrice 4. » — `ADE II 04 l.393` |
+| **Bouclier de Ptolos** (69–75) | « l'apparence de ces boucliers est inspirée d'un motif découvert sur des tombes tout au sud du Vieux Monde. Ces boucliers comportent des enchantements pour dévier les projectiles. Les Boucliers de Ptolos offrent un bonus de +2 à l'Atout Protectrice pour se défendre contre une arme à projectiles. Un grand Bouclier de Ptolos possède donc l'Atout Protectrice 3 contre les attaques au corps à corps et Protectrice 5 contre les attaques de projectiles. » — `ADE II 04 l.394` |
+| **Bouclier de sort** (76–88) | « ces boucliers sont enchantés pour dévier les Projectiles magiques. Si un tel sort cible le porteur, lancez un d100 ; si le résultat est inférieur ou égal à 30, le sort échoue. Si un lanceur de sorts tente de dissiper un Projectile magique en tenant ce bouclier, il bénéficie de +3 DR. » — `ADE II 04 l.395` |
+| **Bouclier enchanté** (89–00) | « ce bouclier est imprégné d'enchantements lui permettant de mieux dévier les attaques. L'Atout Défensive d'un bouclier enchanté est amélioré, offrant un bonus de +3 DR à son porteur pour les Tests de Corps à corps face aux attaques. » — `ADE II 04 l.396` |
+
 ### PA naturels et Déviation (consolidation EDO — mutation Écailles Épineuses)
 
 Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Critique**. La mutation **Écailles Épineuses** (EDO 11) en est l'exemple canon : *« Gagnez +1 PA sur tous les emplacements. Ce PA ne peut pas être utilisé pour la Déviation Critique. »* (En contrepartie : perdez 10 de Dextérité et de Sociabilité.) Autrement dit, ces PA protègent normalement, mais comme ce ne sont pas des pièces d'armure « endommageables », ils ne fournissent pas le « 1 PA à sacrifier » qu'exige la Déviation Critique.
@@ -2695,6 +2784,9 @@ Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Crit
 - `LDB 63 l.89-90` — Défaut Points Faibles : arme Empaleuse + Critique → PA ignorés.
 - `LDB 63 l.95-103` — Option Armure, règles rapides : Armures légère, moyenne et lourde à tous les Emplacements (1, 2, 3 PA).
 - `LDB 62 l.307` — Atout d'arme Taille : une touche endommage de 1 Point une pièce d'armure ou un Bouclier frappé (autre source de Dégâts d'Armure).
+- `ADE II 04 l.306-353` — Armures magiques : pièce, espèce et taille, gromril, ithilmar, premier dégât du jour, armure complète.
+- `ADE II 04 l.358-371` — tableau d100 des Atouts d'Armure magique.
+- `ADE II 04 l.376-396` — Boucliers magiques : type et tableau d100 des atouts de bouclier.
 - `EDO 11 l.192-196` — Mutation Écailles Épineuses : +1 PA sur tous les emplacements, mais ce PA n'est pas utilisable pour la Déviation Critique ; -10 Dextérité et -10 Sociabilité.
 
 > « Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. […] Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » — `LDB 63 l.19-21`

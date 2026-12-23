@@ -4,17 +4,28 @@
  * `RAYON_DE_L_OEIL_M`, et, pour chaque case, sa PART PRINCIPALE : la plus grande composante 4-connexe de ses points
  * libres. Le pas local de la sonde `regles-de-grille.mjs` / `cases-couvertes.mjs`. Lu par les cases couvertes. PUR.
  */
-import { enveloppeConvexe } from '../../decorDeCarte';
+import { RAYON_DE_L_OEIL_M } from '../relief';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment, contourDuNiveau, contourRecule, dansLeContour, seCoupent } from '../../../geometry/contour';
+import {
+  carreDeLaDistanceAuSegment,
+  contourDuNiveau,
+  contourRecule,
+  dansLeContour,
+  enveloppeConvexe,
+  seCoupent,
+} from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
+import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../../geometry/indexDeBoites';
 import { battantDePorte, vantauxDePorte } from '../bati/charniere';
 import type { Conduit } from '../bati/cheminees';
 import type { EscalierDuBati } from '../bati/escaliersDuBati';
 import type { PorteDuBati } from '../bati/portesDuBati';
+import { reperesDuReleve } from '../reperesDuReleve';
 import { memoByRefDeps } from '../sceneMemo';
 import type { Emprise, Scene } from '../scene';
+import { type SceneEntity } from '../scene';
+import type { PropData } from '../../../data/schemas/props.types';
 import { aUnCorpsSolide } from '../sceneRules';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor, solDEtage, solDuDecor } from '../poseDuDecor';
@@ -22,8 +33,6 @@ import { buildPropVolumes, decorEnVolume } from './propVolumes';
 
 /** Le pas du raster, en mètres. */
 const PAS_M = 0.25;
-/** La marge dont chaque emprise est dilatée, en mètres : le rayon de l'œil. */
-export const RAYON_DE_L_OEIL_M = 0.36;
 
 /** Le raster de l'œil sur la boîte des emprises d'une scène. Les cases de la boîte se rangent rangée par rangée depuis
  *  (`x0`, `y0`) ; les points de même, `largeur · parCote` par rangée, le point (0, 0) au coin nord-ouest de la case
@@ -55,6 +64,8 @@ type Point = Emprise['contour'][number];
 
 /** Disque à l'arrêt, capsule sur le trajet. Chaque sommet est le début d'un côté du contour fermé. */
 export function toucheLeBati(contour: readonly Point[], r2: number, depart: Point, arrivee?: Point): boolean {
+  const { x0, y0, x1, y1 } = boiteDe(contour, Math.sqrt(r2)), vers = arrivee ?? depart;
+  if (Math.max(depart.x, vers.x) < x0 || Math.min(depart.x, vers.x) > x1 || Math.max(depart.y, vers.y) < y0 || Math.min(depart.y, vers.y) > y1) return false;
   if (dansLeContour(depart, contour)) return true;
   return contour.some((a, i) => {
     const b = contour[(i + 1) % contour.length];
@@ -64,43 +75,63 @@ export function toucheLeBati(contour: readonly Point[], r2: number, depart: Poin
   });
 }
 
+/** Ce qu'un corps s'approche du limon d'une vis (m) en deçà de son rayon. */
+export const FROLEMENT_DE_LA_VIS_M = 0.06;
 /** Le corps d'une vis, en mètres du relevé. */
-export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point) =>
-  carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + 0.3) ** 2;
+export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) =>
+  carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + rayonM - FROLEMENT_DE_LA_VIS_M) ** 2;
 
-/** Le contour (cases) d'un décor, son sommet compté depuis le sol `solM` qui le porte. */
-export type ContourDeDecor = Point[] & { solM: number; sommetM: number };
+/** Le contour d'un départ de fumée ou d'un décor, son sommet compté depuis le sol `solM` qui le porte. */
+type ContourDeDecor = Point[] & { solM: number; sommetM: number };
+/** Une primitive du décor `pose`, entre deux cotes. */
+interface PrismeDeDecor { pose: string; prop: PropData; contour: Point[]; bas: number; haut: number }
 /** Ceux que contournent portes et âtres, et les départs de fumée que relient les cheminées. */
-export interface DecorsDuBati { auSol: readonly ContourDeDecor[]; foyers: readonly ContourDeDecor[] }
+export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeDecor[] }
 
-/** Les faces de chaque primitive des décors solides posés au niveau `z`, sur une couche de la scène ou un étage de maison. */
-function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number) {
+/** Les faces de chaque primitive des décors que `retenu` garde au niveau `z`, sur une couche de la scène ou un étage de
+ *  maison ; les solides par défaut. */
+function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = (e: SceneEntity, _prop: PropData) => aUnCorpsSolide(scene, e, cat)) {
   const mpc = sceneMetresPerTile(scene), enCouche = scene.layers.some((l) => l.z === z);
   for (const e of scene.entities) {
-    if (e.kind !== 'prop' || (e.z ?? 0) !== z || !aUnCorpsSolide(scene, e, cat)) continue;
-    if (!enCouche && solDEtage(scene, e, cat) === undefined) continue;
+    if (e.kind !== 'prop' || (e.z ?? 0) !== z || (!enCouche && solDEtage(scene, e, cat) === undefined)) continue;
     const decor = decorEnVolume(e.decor?.id, e.facing, cat);
-    if (!decor) continue;
+    if (!decor || !retenu(e, decor.prop)) continue;
     const { prop, cap } = decor;
     const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, biaisDeg: e.biaisDeg, baseHeightM: piedDuDecor(scene, e, cat) };
     yield {
-      prop, sol: solDuDecor(scene, e, cat),
+      pose: e.id, prop, sol: solDuDecor(scene, e, cat),
       primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),
     };
   }
 }
 
-/** Le départ de fumée de chaque foyer à conduit posé au sol (`PropData.conduit`) : le contour et la cote de sa primitive la plus haute. */
+/** Le départ de fumée de chaque foyer à conduit (`PropData.conduit`), au sol et aux étages des maisons : le contour et la cote de sa primitive la plus haute. */
 export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
-  return [...primitivesDesDecors(scene, cat, 0)].filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
+  return etagesDesDecors(scene, cat).flatMap((z) => [...primitivesDesDecors(scene, cat, z)]).filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
     return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { solM: sol, sommetM: haut - sol });
   });
 }
 
-/** Contours de la vue au sol, préparés une seule fois. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
-export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
+const contoursRetenus = memoByRefDeps<Scene, ContourDeDecor[]>();
+/** Contours de la vue au sol, retenus par scène. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
+export const contoursDesDecors = (scene: Scene, cat: Catalogue, z: number, oeilM: number) =>
+  contoursRetenus(scene, [cat, z, oeilM], () => projeterLesDecors(scene, cat, z, oeilM));
+
+/** Le rez et les étages de maison où un décor est posé (`solDEtage`). */
+const etagesDesDecors = (scene: Scene, cat: Catalogue): number[] => [...new Set([0, ...scene.entities.flatMap((e) => solDEtage(scene, e, cat) === undefined ? [] : [e.z!])])];
+
+/** Les décors du rez et des étages de maison qui couvrent ou cachent (`PropData.cover`, `PropData.opaque`), primitive par
+ *  primitive, sur toute leur hauteur. */
+export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => etagesDesDecors(scene, cat)
+  .flatMap((z) => [...primitivesDesDecors(scene, cat, z, (_, prop) => !!prop.opaque || !!prop.cover)])
+  .flatMap(({ pose, prop, primitives }) => primitives.map((faces) => {
+    const points = faces.flatMap(({ poly }) => poly), cotes = points.map((p) => p.h);
+    return { pose, prop, contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
+  }));
+
+function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
   const contours: ContourDeDecor[] = [];
   for (const { sol, primitives } of primitivesDesDecors(scene, cat, z)) {
     const haut = sol + oeilM;
@@ -126,10 +157,9 @@ export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM
 /** Les corps des décors solides, au sol et aux étages des maisons (`solDEtage`), en mètres du relevé : ce qu'un pas contourne
  *  (`espaceLibre`). */
 export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { bas: number; haut: number; contour: Point[] }[] {
-  const o = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
-  const etages = new Set([0, ...scene.entities.flatMap((e) => solDEtage(scene, e, cat) === undefined ? [] : [e.z!])]);
-  return [...etages].flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
-    { bas: c.solM, haut: c.solM + c.sommetM, contour: c.map((p) => ({ x: p.x * mpc + o.x, y: p.y * mpc + o.z })) }));
+  const { enReleve } = reperesDuReleve(scene);
+  return etagesDesDecors(scene, cat).flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
+    { bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) }));
 }
 
 /** Découpe chaque parement sur les deux montants du seuil, y compris côté mitoyen. */
@@ -161,8 +191,8 @@ function mursDeLaMaison(e: Emprise, seuils: readonly PorteDuBati[], enCases: (p:
 }
 
 /** Trajet et contours en mètres du relevé, entre le sol du palier et la hauteur d'œil. */
-export function passageEntreConduits(conduits: readonly Conduit[], sol: number, oeilM: number, de: Point, vers: Point) {
-  return !conduits.some((c) => c.haut > sol && c.bas < sol + oeilM && toucheLeBati(c.contour, RAYON_DE_L_OEIL_M ** 2, de, vers));
+export function passageEntreConduits(conduits: readonly Conduit[], sol: number, oeilM: number, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) {
+  return !conduits.some((c) => c.haut > sol && c.bas < sol + oeilM && toucheLeBati(c.contour, rayonM ** 2, de, vers));
 }
 
 type Battant = { p: PorteDuBati; ferme: Point[]; ouvert: Point[] };
@@ -188,106 +218,52 @@ const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], 
     return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits: conduits.filter((c) => c.emprise === e.id) } };
   }));
 
-/** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, et les murs de celles dont un plan les porte (`espaceLibre`). */
-export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string> }
+/** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, les murs de celles dont un plan les porte (`espaceLibre`), et les décors. */
+export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string>; decors?: true }
 
-/** Décors pleins, murs ajourés au rez-de-chaussée et vantaux dans leur position courante. */
-export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: number,
-  portes: readonly PorteDuBati[], estOuverte: (porte: PorteDuBati) => boolean,
-  voisins?: (arrivee: Point) => readonly Point[][], conduits: readonly Conduit[] = [], escaliers: readonly EscalierDuBati[] = [],
-): (depart: Point, arrivee: Point, hors?: HorsDuTrajet, hauteurDeVueM?: number) => boolean {
-  const mpc = sceneMetresPerTile(scene), rayon = RAYON_DE_L_OEIL_M / mpc, r2 = rayon ** 2;
-  const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
-  const enCases = (p: { x: number; z: number }) => ({ x: (p.x - origine.x) / mpc, y: (p.z - origine.z) / mpc });
-  type Maison = {
-    emprise: string;
-    murs: Point[][];
-    conduits: Conduit[];
-    cage?: EscalierDuBati;
-    battants: Battant[];
-  };
-  type Obstacle = {
-    corps: Point[] | Maison;
-    /** La maison pleine de ce contour. */
-    emprise?: string;
-    sommetDecorM?: number;
-    x0: number; x1: number; y0: number; y1: number;
-    i0: number; j0: number;
-  };
-  const pas = 16 / mpc, cellule = (v: number) => Math.floor(v / pas);
-  const grille = new Map<number, Map<number, Obstacle[]>>();
-  let gauche = Infinity, haut = Infinity, droite = -Infinity, bas = -Infinity;
-  function indexer(points: Point[], corps: Point[] | Maison = points, { sommetDecorM, emprise }: Pick<Obstacle, 'sommetDecorM' | 'emprise'> = {}) {
-    if (!points.length) return;
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const p of points) {
-      x0 = Math.min(x0, p.x - rayon); x1 = Math.max(x1, p.x + rayon);
-      y0 = Math.min(y0, p.y - rayon); y1 = Math.max(y1, p.y + rayon);
-    }
-    const i0 = cellule(x0), i1 = cellule(x1), j0 = cellule(y0), j1 = cellule(y1);
-    const obstacle = { corps, sommetDecorM, emprise, x0, x1, y0, y1, i0, j0 };
-    gauche = Math.min(gauche, i0); droite = Math.max(droite, i1);
-    haut = Math.min(haut, j0); bas = Math.max(bas, j1);
-    for (let j = j0; j <= j1; j++) {
-      let ligne = grille.get(j);
-      if (!ligne) grille.set(j, ligne = new Map());
-      for (let i = i0; i <= i1; i++) {
-        const bloc = ligne.get(i);
-        if (bloc) bloc.push(obstacle);
-        else ligne.set(i, [obstacle]);
-      }
+type EstOuverte = (porte: PorteDuBati) => boolean;
+type Passage = (depart: Point, arrivee: Point, hors?: HorsDuTrajet) => boolean;
+/** Ce que le bâti met sur la route d'un corps de rayon `rayonM`, haut de `oeilM`. */
+interface SurLaRoute { portes: readonly PorteDuBati[]; courtines: readonly (readonly Point[])[]; conduits: readonly Conduit[]; escaliers: readonly EscalierDuBati[]; rayonM: number }
+
+/** Le passage de l'œil sur la couche `z`, ses battants dans l'état de `estOuverte`. */
+export const passageDeLOeil = (scene: Scene, cat: Catalogue, z: number, oeilM: number, portes: readonly PorteDuBati[], estOuverte: EstOuverte): Passage =>
+  passagesDuCorps(scene, cat, z, oeilM, { portes, courtines: [], conduits: [], escaliers: [], rayonM: RAYON_DE_L_OEIL_M })(estOuverte);
+
+/** Décors pleins, murs ajourés au rez-de-chaussée et vantaux dans leur position courante, au passage d'un corps : son
+ *  passage selon l'état des battants. */
+export function passagesDuCorps(scene: Scene, cat: Catalogue, z: number, oeilM: number,
+  { portes, courtines, conduits, escaliers, rayonM }: SurLaRoute): (estOuverte: EstOuverte) => Passage {
+  const mpc = sceneMetresPerTile(scene), rayon = rayonM / mpc, r2 = rayon ** 2;
+  const { enScene, enReleve } = reperesDuReleve(scene);
+  const enCases = (p: { x: number; z: number }) => enScene({ x: p.x, y: p.z });
+  type Maison = Omit<NonNullable<MaisonAuPied['ouverte']>, 'points'> & { emprise: string; cage?: EscalierDuBati };
+  /** Un contour plein, celui de la maison `emprise` ou d'un décor, ou une maison où l'on entre. */
+  type Obstacle = { plein: readonly Point[]; emprise?: string; decor?: true } | { plein?: undefined; maison: Maison };
+  const cages = new Map<string, EscalierDuBati>();
+  if (z === 0) for (const c of escaliers) if (!c.baseM) cages.set(c.emprise, c);
+  function* obstacles(): Generator<readonly [BoiteDuPlan, Obstacle]> {
+    for (const contour of contoursDesDecors(scene, cat, z, oeilM)) yield [boiteDe(contour, rayon), { plein: contour, decor: true }];
+    for (const courtine of courtines) yield [boiteDe(courtine, rayon), { plein: courtine }];
+    for (const { emprise, plein, ouverte } of maisonsAuPied(scene, z, portes, conduits, enCases, mpc)) {
+      if (plein) yield [boiteDe(plein, rayon), { plein, emprise }];
+      if (ouverte) yield [boiteDe(ouverte.points, rayon), { maison: { ...ouverte, emprise, cage: cages.get(emprise) } }];
     }
   }
-  const cages = new Map<string, Maison['cage']>();
-  if (z === 0) for (const c of escaliers) {
-    if (!c.baseM) cages.set(c.emprise, c);
-  }
-  for (const contour of contoursDesDecors(scene, cat, z, oeilM)) indexer(contour, contour, { sommetDecorM: contour.sommetM });
-  for (const { emprise, plein, ouverte } of maisonsAuPied(scene, z, portes, conduits, enCases, mpc)) {
-    if (plein) indexer(plein, plein, { emprise });
-    if (ouverte) indexer(ouverte.points, { ...ouverte, emprise, cage: cages.get(emprise) });
-  }
-  const de = { x: 0, y: 0 }, vers = { x: 0, y: 0 };
-  return (depart, arrivee, hors, hauteurDeVueM) => {
-    if (voisins?.(arrivee).some((contour) => toucheLeBati(contour, r2, depart, arrivee))) return false;
-    const x0 = Math.min(depart.x, arrivee.x), x1 = Math.max(depart.x, arrivee.x);
-    const y0 = Math.min(depart.y, arrivee.y), y1 = Math.max(depart.y, arrivee.y);
-    const i0 = Math.max(gauche, cellule(x0)), i1 = Math.min(droite, cellule(x1));
-    const j0 = Math.max(haut, cellule(y0)), j1 = Math.min(bas, cellule(y1));
-    if (i0 > i1) return true;
-    for (let j = j0; j <= j1; j++) {
-      const ligne = grille.get(j);
-      if (!ligne) continue;
-      for (let i = i0; i <= i1; i++) {
-        const bloc = ligne.get(i);
-        if (!bloc) continue;
-        for (const o of bloc) {
-          // Une seule visite, dans la première cellule commune aux deux boîtes.
-          if (i !== Math.max(i0, o.i0) || j !== Math.max(j0, o.j0)) continue;
-          if (o.x0 > x1 || o.x1 < x0 || o.y0 > y1 || o.y1 < y0) continue;
-          if (hauteurDeVueM !== undefined && o.sommetDecorM !== undefined && o.sommetDecorM < hauteurDeVueM) continue;
-          const m = o.corps;
-          if (Array.isArray(m)) {
-            if (!(o.emprise && hors?.murs?.has(o.emprise)) && toucheLeBati(m, r2, depart, arrivee)) return false;
-            continue;
-          }
-          if (!hors?.murs?.has(m.emprise)) for (const mur of m.murs) if (toucheLeBati(mur, r2, depart, arrivee)) return false;
-          for (const { p, ouvert, ferme } of m.battants) {
-            const leve = estOuverte(p);
-            if (leve && p.leveeM) continue;
-            if (toucheLeBati(leve ? ouvert : ferme, r2, depart, arrivee)) return false;
-          }
-          if (m.conduits.length || m.cage) {
-            de.x = origine.x + depart.x * mpc; de.y = origine.z + depart.y * mpc;
-            vers.x = origine.x + arrivee.x * mpc; vers.y = origine.z + arrivee.y * mpc;
-            if (m.cage && m.cage.emprise !== hors?.cage && toucheLaVis(m.cage, de, vers)) return false;
-            if (m.conduits.length && !passageEntreConduits(m.conduits, 0, oeilM, de, vers)) return false;
-          }
-        }
-      }
-    }
-    return true;
-  };
+  const unObstacle = indexDeBoites(obstacles(), 16 / mpc);
+  return (estOuverte) => (depart, arrivee, hors) => !unObstacle(depart, arrivee, (o) => {
+    if (o.plein) return !(o.decor && hors?.decors) && !(o.emprise && hors?.murs?.has(o.emprise)) && toucheLeBati(o.plein, r2, depart, arrivee);
+    const m = o.maison;
+    if (!hors?.murs?.has(m.emprise) && m.murs.some((mur) => toucheLeBati(mur, r2, depart, arrivee))) return true;
+    if (m.battants.some(({ p, ouvert, ferme }) => {
+      const leve = estOuverte(p);
+      return !(leve && p.leveeM) && toucheLeBati(leve ? ouvert : ferme, r2, depart, arrivee);
+    })) return true;
+    if (!m.conduits.length && !m.cage) return false;
+    const de = enReleve(depart), vers = enReleve(arrivee);
+    return !!m.cage && m.cage.emprise !== hors?.cage && toucheLaVis(m.cage, de, vers, rayonM)
+      || !passageEntreConduits(m.conduits, 0, oeilM, de, vers, rayonM);
+  });
 }
 
 const AUCUNE_EMPRISE: readonly EmpriseAuSol[] = [];

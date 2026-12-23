@@ -114,6 +114,14 @@ export const origineDuReleveSchema = nommerChamps(repereDEmpriseSchema.pick({ x:
   x: { label: "abscisse" }, z: { label: "profondeur au plan" },
 });
 
+/** Le lit d'un fleuve qui coule d'ouest en est : ses deux rives, en mètres du relevé, à chaque abscisse, droites de l'une à l'autre. */
+export const fleuveSchema = z.array(nommerChamps(z.strictObject({ x: z.number(), nord: z.number(), sud: z.number() }), {
+  x: { label: 'abscisse du relevé en mètres' }, nord: { label: 'rive nord en mètres' }, sud: { label: 'rive sud en mètres', neuve: 10 },
+})).min(2).superRefine((sections, ctx) => sections.forEach(({ x, nord, sud }, i) => {
+  if (nord >= sud) ctx.addIssue({ code: 'custom', path: [i, 'sud'], message: 'La rive sud du fleuve est au nord de l’autre.' });
+  if (i && x <= sections[i - 1].x) ctx.addIssue({ code: 'custom', path: [i, 'x'], message: 'Les sections du fleuve vont d’ouest en est.' });
+}));
+
 /** Un quai du relevé : son bord côté fleuve et son arrière côté terre, qui ferment un contour simple. */
 export const quaiSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),

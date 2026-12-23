@@ -55,7 +55,9 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
-import type { CascadeStep } from './pendings';
+import type { GameOp } from '../engine/ops';
+import type { CascadeStep, Cloture } from './pendings';
+import { applyEffects, jouerFlowEntier } from './combatEffects';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -80,6 +82,8 @@ export interface PursuitSpec {
   foes: LivingRef[];
   /** Rencontre ouverte au RATTRAPAGE (Distance ≤ 0) — combat. Absente : la poursuite se dénoue au récit. */
   encounter?: string;
+  /** Les ops que subit chaque héros rejoint, sans rencontre. Salzenmund 65 l.66 */
+  rattrapes?: GameOp[];
   /** Politique du camp PNJ pour les trois décisions de l.94 — valeurs maison, éditables par scène. */
   policy?: PursuitPolicy;
 }
@@ -230,8 +234,15 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void 
   const [fuyards, poursuivants] = spec.partyRole === 'pursuing' ? [adversaires, groupe] : [groupe, adversaires];
   ouvrirLaPoursuite(get, set, {
     fuyards, poursuivants, fiches, distance: spec.distance, escapeAt: spec.escapeAt, skill: spec.skill, policy: spec.policy,
-    ...(spec.encounter ? { suite: { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } } : {}),
+    ...(spec.encounter ? { suite: { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } } : spec.rattrapes ? { suite: { verbe: 'subirLeRattrapage', ops: spec.rattrapes } } : {}),
   });
+}
+
+/** Fait subir `ops` à chaque héros que ses poursuivants rejoignent : les poursuivis rejoints, et ceux qu'un poursuivant
+ *  s'est arrêté pour affronter. LDB 15 l.94 ; CRB 032 l.118-126 */
+function subirLeRattrapage(get: Get, set: Set, { ops, verdict }: Extract<Cloture, { verbe: 'subirLeRattrapage' }>): void {
+  const pris = [...(verdict.rejoints ? verdict.fuyards : []), ...verdict.abandonnes.filter((a) => a.face !== undefined).map((a) => a.id)];
+  for (const heroId of pris) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId, ops }], undefined, undefined, { heroId }));
 }
 
 /** Ouvre la poursuite entre deux camps de coureurs : par ses Obstacles sous la règle qui en porte la table
@@ -571,6 +582,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (verdict.rejoints || verdict.abandonnes.some((x) => x.face !== undefined)) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
+    subirLeRattrapage,
   },
   sequences: {
     [PURSUIT_SEQUENCE]: {

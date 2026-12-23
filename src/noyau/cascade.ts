@@ -31,7 +31,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
-import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
+import { roll, d100, plageNaturelle, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
@@ -377,13 +377,6 @@ function tableDuTirage(decl: CascadeTableDecl, cat: Catalogue): TableStepDef {
  *  de saisie. */
 export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuProcessus()): DeDeTable {
   return tableDuTirage(decl, cat).die;
-}
-
-/** PLAGE des dés NATURELS que ce `DiceSpec` peut sortir : `n` dés de `sides` faces, totalisés — de `n`
- *  à `n × sides`. C'est elle qui borne toute SAISIE de dé posé : les faces seules mentiraient dès
- *  qu'un tirage en compte plusieurs (un 2d10 sort 17, aucun d10 ne le fait). PURE. */
-export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
-  return { min: spec.n, max: spec.n * spec.sides };
 }
 
 /**
@@ -886,7 +879,9 @@ type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
 /**
  * TRACES des jets d'une étape qu'AUCUNE SURFACE n'a montrés — une entrée par jet, que l'hôte rédige :
  * porteur — libellé : dé/cible → issue (DR). Deux formes :
- *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`) ;
+ *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`), et sous un pilote
+ *    SANS fenêtre (`unwitnessed`) celles nées roulées (`surfaceRow`) d'un porteur de la partie ou de la scène : un
+ *    figurant sans fiche se compte dans son flux ;
  *  - MONO : l'étape à jet résolue par un pilote SANS fenêtre — le pilote le DÉCLARE (`unwitnessed`,
  *    `runCascadeImmediate` ; `advanceCascade` le RE-DÉRIVE de `surfaceOf(porteurDe)` pour le dé que le
  *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde).
@@ -904,7 +899,7 @@ type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
 function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): TraceDeJet[] {
   const out: TraceDeJet[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
-    if (!row.meta?.autoResolved || !row.result) continue;
+    if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
     const trace = traceDeLaRangee(get, row, step.label);
     if (trace) out.push({ entree: trace, porteur: row.id });
   }
@@ -2530,6 +2525,7 @@ function piloteImmediat(
   const slotALEntree = get().pendingCascade; // un slot DÉJÀ vivant n'est pas une interruption de CE pilote
   const combatALEntree = get().battle; // un combat DÉJÀ ouvert n'est pas une interruption de CE pilote
   const gesteALEntree = gesteOuvert(get()); // un geste hors cascade DÉJÀ ouvert non plus
+  const aneantiALEntree = get().partyWiped; // un groupe DÉJÀ anéanti non plus : la levée d'une recrue de secours va au bout
 
   for (let i = depuis; i < cur.length; i++) {
     const st = cur[i];
@@ -2538,8 +2534,9 @@ function piloteImmediat(
       return undefined;
     }
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
-    // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas.
-    let unwitnessed = false;
+    // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
+    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
+    let unwitnessed = !!st.participants;
     if (st.target != null && !st.result) {
       const result = roulerDeEtape(st, battleRng());
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
@@ -2592,7 +2589,7 @@ function piloteImmediat(
       if (ctx) parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
       return undefined;
     }
-    if (get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
+    if (!aneantiALEntree && get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
     // Un geste hors cascade (document, désignation) que l'étape a ouvert tient la main : la séquence, curseur derrière
     // cette étape, se confie à sa fermeture, qui la rend à CE pilote (`reprendreLePilote`). Sans contexte, la reprise ne
     // lit pas le titre (`piloterDepuisLeCurseur`). #6173

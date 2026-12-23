@@ -15,7 +15,7 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { sousLesChamps } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { advanceTurn, casesDeLaFuite, checkBattleOver, completeFlee, fuirDevant, tientSonCamp } from './combatFlow';
@@ -27,9 +27,9 @@ import { plateauAQuitter, surUneIssue } from './combat/sortieDuCombat';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
-import { occupied } from './monde/combatGeometry';
-import { distanceDeCombat, footprintN, footprintTiles } from './monde/footprint';
-import { tileFromKey, tileKey } from './monde/path';
+import { corpsEnPlace, occupied, placesEnCercles } from './monde/combatGeometry';
+import { auContact, distanceDeCombat, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
+import { tileFromKey, tileKey, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { isMount, mountOf, mouvementDeMarche, movementRemaining } from './mount';
 import { tenuParUnSiege } from './coureurs';
@@ -124,7 +124,7 @@ export function offrirDeRenoncerAuCoup(get: Get, set: Set, mover: Combatant, foe
   if (!battle || !jetSurfaced(s, foe) || s.massBattle || !plateauAQuitter(scene) || tableDesObstacles(cat)
     || battle.combatants.some((c) => c.id !== mover.id && tientSonCamp(s, c, campOf(mover), cat))) return false;
   const corps = mountOf(battle, mover) ?? mover;
-  const reste = movementRemaining(battle, mover, sceneMetresPerTile(scene));
+  const reste = movementRemaining(battle, mover, echelleDe(scene));
   if (![...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, { ...corps, pos: tileFromKey(k) }, cat))) return false;
   const avance = (sansCoup: boolean) => (regleDeLaCourse(cat)
     ? t(sansCoup ? 'opt.poursuite.avanceTestee' : 'opt.poursuite.avanceDuCoup', { dr: DR_DU_COUP_RECU })
@@ -161,12 +161,17 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cl
   get().jetRegler('desengagement', 'fuir', true);
 }
 
-/** Pose `c`, et sa monture sous lui, à la case libre la plus proche de `centre`, `centre` même quand elle est libre. */
+/** Pose `c`, et sa monture sous lui, à la case libre la plus proche de `centre`, `centre` même quand elle est libre ; au
+ *  déplacement libre, `placesEnCercles`. */
 function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
   const corps = mountOf(battle, c) ?? c;
-  const prises = occupied(battle, corps.id, cat);
-  const libre = footprintTiles(centre, footprintN(corps, cat)).every((t) => !prises.has(tileKey(t.x, t.y, centre.z ?? 0)));
-  const pos = libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
+  const place = (): Pt | undefined => {
+    if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, (o) => o !== c && o !== corps, cat), cat)[0];
+    const prises = occupied(scene, battle, corps.id, cat);
+    const libre = footprintTiles(centre, footprintN(corps, cat)).every((t) => !prises.has(tileKey(t.x, t.y, centre.z ?? 0)));
+    return libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
+  };
+  const pos = place();
   if (pos) for (const x of [c, corps]) x.pos = { ...pos };
 }
 
@@ -242,11 +247,11 @@ function reprendreLeCombat(get: Get, set: Set, { rejoints, fuyards, poursuivants
   }
   if (!rejoints && revenants.length) for (const c of enJeu(poursuivants)) for (const x of [c, mountOf(battle, c)]) if (x) sortirDeLaRencontre(x, 'poursuite', null, a, cat);
   const proies = rejoints ? enJeu(fuyards) : [];
-  for (const [i, id] of (rejoints ? poursuivants : []).entries()) auContact(id, proies[i % proies.length]);
-  for (const x of arretes) auContact(x.face!, inBattleId(battle, x.id));
-  function auContact(id: string, proie: Combatant | undefined): void {
+  for (const [i, id] of (rejoints ? poursuivants : []).entries()) rejoindre(id, proies[i % proies.length]);
+  for (const x of arretes) rejoindre(x.face!, inBattleId(battle, x.id));
+  function rejoindre(id: string, proie: Combatant | undefined): void {
     const chasseur = inBattleId(battle, id);
-    if (chasseur && proie?.pos && distanceDeCombat(scene, chasseur, proie, cat) > 1) poserPresDe(scene!, battle!, chasseur, proie.pos, cat);
+    if (chasseur && proie?.pos && !auContact(scene, chasseur, proie, cat)) poserPresDe(scene!, battle!, chasseur, proie.pos, cat);
   }
   const semes = [...(rejoints ? [] : fuyards), ...abandonnes.filter((x) => x.face === undefined).map((x) => x.id)];
   const bandes = { ...battle.bandes };

@@ -1,11 +1,16 @@
 /** Le dedans d'un bâtiment en trois dimensions, bâti sur son plan (`plan.ts`) : planchers percés, cloisons, garde-corps, volées et cave. MyEdO/game#7260 */
 import earcut from 'earcut';
-import { carreDeLaDistanceAuSegment, carreDeLEcart, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
+import {
+  carreDeLaDistanceAuSegment,
+  dansLeContour,
+  resteSansConvexes,
+  carreDeLEcart,
+} from '../../../geometry/contour';
 import type { AtelierDeBati, PointDeBati, UvDeBati } from '../bati/atelier';
 import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
 import type { PorteDuBati } from '../bati/portesDuBati';
-import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
+import { RAYON_DE_L_OEIL_M } from '../relief';
 import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
 
 export const TEINTES = { mortar: 0xe7d5b9, worn: 0xa87f58, stone: 0xb9afa1 } as const;

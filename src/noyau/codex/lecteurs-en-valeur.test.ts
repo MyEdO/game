@@ -59,9 +59,9 @@ it('associe la maladie au sujet de contraction déclaré ou au sujet de repli', 
   const a = catalogueDeTest({ 'maladies.json': [{ ...maladie, symptoms: [], testDeContraction: { characteristic: 'endurance' } }] });
   const b = catalogueDeTest({ 'maladies.json': [{ ...maladie, symptoms: [] }] });
 
-  expect(sujetDeContraction(id, a)).toEqual({ characteristic: 'endurance', disease: id });
-  expect(sujetDeContraction(id, b)).toEqual({ skill: { id: 'resistance' }, characteristic: 'endurance', disease: id });
-  expect(sujetDeContraction(id, a)).toEqual({ characteristic: 'endurance', disease: id });
+  expect(sujetDeContraction(id, a)).toEqual({ characteristic: 'endurance', disease: id, contexte: 'contraction' });
+  expect(sujetDeContraction(id, b)).toEqual({ skill: { id: 'resistance' }, characteristic: 'endurance', disease: id, contexte: 'contraction' });
+  expect(sujetDeContraction(id, a)).toEqual({ characteristic: 'endurance', disease: id, contexte: 'contraction' });
 });
 
 it('compose le libellé avec le nom de compétence propre au catalogue de chaque appel', () => {

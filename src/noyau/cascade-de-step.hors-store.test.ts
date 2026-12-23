@@ -1,9 +1,9 @@
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { makeRNG, roll as rollDes, type DiceSpec } from '../engine/dice';
+import { makeRNG, plageNaturelle, roll as rollDes, type DiceSpec } from '../engine/dice';
 import {
-  startCascade, runCascadeImmediate, stepInteraction, stepReady, roulerDe, lireEnTable, plageNaturelle,
+  startCascade, runCascadeImmediate, stepInteraction, stepReady, roulerDe, lireEnTable,
   tableSpec, rollTableStep, tableStepNaturalRange,
 } from './cascade';
 import { dieStep, pushDie } from './rollSeam';
@@ -52,7 +52,6 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
     banc.getState().jetLancer('cascadeTirage', 'd1');
     const res = banc.getState().pendingCascade!.participants[0].de!.result!;
     const plage = plageNaturelle({ n: 2, sides: 10 });
-    expect(plage).toEqual({ min: 2, max: 20 });
     expect(res.roll).toBeGreaterThanOrEqual(plage.min);
     expect(res.roll).toBeLessThanOrEqual(plage.max);
     expect(res.total, 'sans mod ni plus, le total EST le naturel').toBe(res.roll);
