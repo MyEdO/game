@@ -107,6 +107,7 @@ import {
   nomEnVue,
   porteurEnVue,
   refusDuSiege,
+  renvoiDeLArticle,
   renvoyable,
   distanceEnMots,
   echelleDe,
@@ -1289,26 +1290,26 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
   const m = p.marchand;
   if (!m) return [];
   const cat = catalogueDu(etat);
-  const apercu = (nom: string, id: string | null) => apercuDuRenvoyable(renvoyable('trappings', id ?? undefined, nom, cat), cat);
+  const apercuDeLArticle = (nom: string, id: string) => apercuDuRenvoyable(renvoiDeLArticle(id, nom, cat), cat);
   return [
     puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
     ...m.etal.map((f): Entite => ({
       type: 'entite', id: `etal/${f.id}`, ton: 'neutre', nom: f.nom,
       elements: f.articles.map((a) => {
         const nom = a.recoursDeGuilde ? t('mf.guildeArticleARechercher', { article: a.nom }) : a.nom;
-        return { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercu(a.nom, a.id) };
+        return { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercuDeLArticle(a.nom, a.id) };
       }),
     })),
     {
       type: 'entite', id: 'panier', ton: 'neutre', nom: t('ecran.echoppe.panier'),
       elements: [
-        ...m.panier.lignes.map((l) => ({ ...boutonDeGeste(l.id, avecCout(t('ecran.echoppe.ligne', { nom: l.nom, qty: l.qty }), l.sousTotal && { prix: l.sousTotal }), l.oter, null), apercu: apercu(l.nom, l.id) })),
+        ...m.panier.lignes.map((l) => ({ ...boutonDeGeste(l.id, avecCout(t('ecran.echoppe.ligne', { nom: l.nom, qty: l.qty }), l.sousTotal && { prix: l.sousTotal }), l.oter, null), apercu: apercuDeLArticle(l.nom, l.id) })),
         boutonDeGeste('payer', t('ecran.echoppe.payer', { total: formatMoney(m.panier.total) }), m.panier.payer.geste, humanizeRefus(m.panier.payer.refus, cat)),
       ],
     },
     ...m.vente.heros.map((h): Entite => ({
       type: 'entite', id: `vente/${h.id}`, ton: 'neutre', nom: h.nom,
-      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: formatMoney(o.gain) }) : avecCout(o.nom, { prix: o.gain }), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercu(o.nom, o.objet) })),
+      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: formatMoney(o.gain) }) : avecCout(o.nom, { prix: o.gain }), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercuDuRenvoyable(renvoyable('trappings', o.objet ?? undefined, o.nom, cat), cat) })),
     })),
     boutonDeGeste('vendre', t('ecran.echoppe.vendre', { total: formatMoney(m.vente.total) }), m.vente.vendre.geste, humanizeRefus(m.vente.vendre.refus, cat)),
   ];

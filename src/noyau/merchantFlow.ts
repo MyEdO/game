@@ -131,6 +131,7 @@ import {
 import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
+import type { PossessionInput } from '../engine/possession';
 import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
@@ -1015,9 +1016,14 @@ function quitterLeMarchand(get: Get, set: Set): void {
  *  appris sans dé. ADE3 69 l.13 */
 export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
   const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
-  const uid = ajouterLaPossession(get, set, unit.kind === 'bete'
-    ? { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true as const } : {}), ...commun }
-    : { nature: 'vehicule', vehicleId: unit.id, ...commun });
+  const livree = ((): PossessionInput => {
+    switch (unit.kind) {
+      case 'bete': return { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true } : {}), ...commun };
+      case 'vehicule-terrestre': return { nature: 'vehicule', vehicleId: unit.id, ...commun };
+      case 'engin': return { nature: 'engin', trappingId: unit.id, ...commun };
+    }
+  })();
+  const uid = ajouterLaPossession(get, set, livree);
   const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
   const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
   return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };
