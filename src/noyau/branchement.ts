@@ -69,10 +69,11 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (!c && !cible.sources.length) return undefined;
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
-  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
-  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
+  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: { sl: usage.reussite.sl, emporte: true } };
+  const { cible: cibleM, q, dr, echec, reussite } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
+  if (reussite !== null) return { roll, dr: 0, solde: 0, reussite: { sl: reussite, emporte: false }, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...changee };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));

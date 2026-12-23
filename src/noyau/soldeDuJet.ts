@@ -5,7 +5,7 @@ import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/fl
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
-import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
+import { effectiveSkillCharKey, reussiteDOfficeDe, type TestDesigne } from '../engine/skills';
 import {
   avecSource,
   probabiliteDeReussite,
@@ -45,10 +45,12 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
  *  `sourcesDAvantage`), le Test que lisent ses jetons (`q`, entre deux aventures tant qu'un intermède est ouvert), et les
  *  DR que sa composition ne range pas : séquelles, bras, et hors attaque et parade États et passifs (`drDuPorteur`). Lue par le dé
  *  (`modulerLeJet`) et par ses chances (`chancesDuJet`). CRB 024 l.50-54, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ;
- *  CRB 087 l.85 ; CRB 021 l.5 ; `malus` : la part négative de ces DR, que la levée ôte (`drCompte`), CRB 021 l.652 */
-export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean } {
+ *  CRB 087 l.85 ; CRB 021 l.5 ; `malus` : la part négative de ces DR, que la levée ôte (`drCompte`), CRB 021 l.652 ;
+ *  `echec` : une séquelle l'impose, CRB 038 l.302 ; `reussite` : le DR de sa réussite d'office (`reussiteDOfficeDe`), `null`
+ *  sans elle ou sous un échec imposé */
+export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean; reussite: number | null } {
   const cat = catalogueDu(s);
-  if (!c) return { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false };
+  if (!c) return { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false, reussite: null };
   const { teste, contexte, psych, menace } = jet;
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
@@ -61,17 +63,17 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
     bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0,
     ...(cible.combat ? [] : drDuPorteur(c, { teste, contexte, psych }, cat).map((l) => l.dr))];
   return {
-    cible: sources.reduce(avecSource, cible), q, echec: !!effets?.echec,
+    cible: sources.reduce(avecSource, cible), q, echec: !!effets?.echec, reussite: effets?.echec ? null : reussiteDOfficeDe(c, teste, cat),
     dr: drs.reduce((n, dr) => n + drCompte(cible, dr), 0), malus: drs.reduce((n, dr) => n + Math.min(0, dr), 0),
   };
 }
 
 /** Le jet neuf `jet` contre `cible`, ce que son porteur y apporte compris (`apportsDuPorteur`) : sa cible et sa
  *  modulation. CRB 024 l.50-54 */
-function jetModule(s: PartieLue, jet: JetDUneFiche, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean } {
+function jetModule(s: PartieLue, jet: JetDUneFiche, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean; reussite: number | null } {
   const c = porteurDuJet(s, jet);
   const a = apportsDuPorteur(s, jet, c, cible);
-  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr }, echec: a.echec };
+  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr }, echec: a.echec, reussite: a.reussite };
 }
 
 /** Le solde net d'Avantage du jet neuf `jet` contre `cible` (`jetModule`), avant son dé. CRB 024 l.50-54 */
@@ -81,11 +83,12 @@ export const soldeAttendu = (s: PartieLue, jet: JetDUneFiche, cible: Cible): num
  *  CRB 024 l.50-54 */
 export function chancesDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
   const j = jetModule(s, jet, cible);
-  return j.echec ? 0 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation);
+  if (j.echec) return 0;
+  return j.reussite !== null ? 1 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation);
 }
 
 /** Le seuil que le jet neuf `jet` contre `cible` (`jetModule`) annoncera : son plus haut dé qui réussit. CRB 024 l.24-27, l.50-54 */
 export function seuilDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
   const j = jetModule(s, jet, cible);
-  return seuilModule(j.cible, j.modulation, undefined, catalogueDu(s));
+  return j.reussite !== null ? 100 : seuilModule(j.cible, j.modulation, undefined, catalogueDu(s));
 }

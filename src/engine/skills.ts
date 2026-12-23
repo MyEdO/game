@@ -54,7 +54,8 @@ import { nomDe } from './nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
-import { caracteristiqueSubstituee } from './traits/dispatch';
+import { caracteristiqueSubstituee, traitALaCapacite } from './traits/dispatch';
+import { profilDuPorteur } from './statblock';
 import { effetsAgissants } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
@@ -96,6 +97,20 @@ export function effectiveSkillCharKey(
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
+}
+
+/** Le DR auquel un Trait de `c` réussit d'office le Test `sujet` (`reussiteDOffice`), `null` quand son dé se jette : la
+ *  Caractéristique effective du Test n'est pas des siennes, ou le profil dont `c` est l'instance porte ce Trait et
+ *  l'imprime. LDB 85 l.142 ; CRB 115 l.70 ; CRB 106 l.183 ; MyEdO/game#7422 */
+export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogue): number | null {
+  const trait = traitALaCapacite(c.traits, 'reussiteDOffice', cat)?.id;
+  const reussite = entreeDe('traits', trait, cat)?.capabilities?.reussiteDOffice;
+  if (!reussite) return null;
+  const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
+  if (!reussite.caracteristiques.includes(ck)) return null;
+  const profil = profilDuPorteur(c.porteurDeFiche, cat);
+  if (profil?.traits?.some((t) => t.id === trait) && (profil.char[ck] ?? 0) > 0) return null;
+  return reussite.dr ?? 0;
 }
 
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en

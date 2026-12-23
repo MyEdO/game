@@ -236,10 +236,10 @@ function observer(jet: JetDeTest, r: TestResult): TestResult {
 }
 
 /** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu, les
- *  DR ajoutés, la cible que ses sources ont changée (`cible`), ou la réussite d'office que le porteur prend à ce DR
- *  (`reussite`, CRB 021 l.514), `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
+ *  DR ajoutés, la cible que ses sources ont changée (`cible`), ou sa réussite d'office au DR `reussite.sl`, qui `emporte`
+ *  un Test opposé (CRB 021 l.514) ou s'y compare au DR (LDB 85 l.142 ; LDB 12 l.160), `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
-export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number; sequelles?: number; echec?: true; reussite?: number; cible?: Cible } | undefined;
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number; sequelles?: number; echec?: true; reussite?: { sl: number; emporte: boolean }; cible?: Cible } | undefined;
 
 let modulateur: ModulateurDesJets | undefined;
 
@@ -264,7 +264,7 @@ export function jeterLeDe(
   const m = modulateur?.(jet, roll, cible);
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   const c = m?.cible ?? cible;
-  if (m?.reussite !== undefined) return observer(jet, { ...reussiteForcee(1, c, m.reussite, base, policy, cat), dOffice: true });
+  if (m?.reussite) return observer(jet, { ...reussiteForcee(1, c, m.reussite.sl, base, policy, cat), ...(m.reussite.emporte ? { dOffice: true as const } : {}) });
   // CRB 038 l.284+302. Même la bande de réussite automatique ne rend pas la parole.
   if (m?.echec) {
     const t = evaluateTest(roll, c, base, policy, cat);

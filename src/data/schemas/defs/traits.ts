@@ -28,6 +28,7 @@ import {
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
+  reussiteDOfficeSchema,
   substitutionDeCaracteristiqueSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
@@ -88,6 +89,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychIndice: z.number().optional(),
   /** CRB 115 l.70 */
   substitueLaCaracteristique: substitutionDeCaracteristiqueSchema.optional(),
+  /** LDB 85 l.142 ; CRB 115 l.70 */
+  reussiteDOffice: reussiteDOfficeSchema.optional(),
   /** LDB 85 l.381-383 ; CRB 115 l.234 */
   psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
@@ -165,6 +168,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychImmune: { label: 'Immunité psychologique' },
   psychIndice: { label: 'Indice psychologique' },
   substitueLaCaracteristique: { label: 'Caractéristique substituée', hint: 'Tout Test fondé sur une Caractéristique se fait sur une autre, Compétences comprises' },
+  reussiteDOffice: { label: 'Tests réussis d’office', hint: 'Sauf une Caractéristique que le profil porteur du Trait imprime : son Test se jette' },
   psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
   psychReciproque: { label: 'Psychologie réciproque', hint: 'Les membres de la Cible psychologique portent le même type envers les Groupes accordés, perçus' },

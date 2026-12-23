@@ -2072,10 +2072,19 @@
       "book": "livre-de-base",
       "page": 339
     },
+    "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422",
     "capabilities": {
       "mindless": true,
       "woundsUseForce": true,
-      "psychImmune": true
+      "psychImmune": true,
+      "reussiteDOffice": {
+        "caracteristiques": [
+          "intelligence",
+          "force-mentale",
+          "sociabilite"
+        ],
+        "dr": 1
+      }
     },
     "passive": [
       {
@@ -2113,6 +2122,12 @@
           "substitueLaCaracteristique": {
             "de": "force-mentale",
             "par": "endurance"
+          },
+          "reussiteDOffice": {
+            "caracteristiques": [
+              "intelligence",
+              "sociabilite"
+            ]
           },
           "damageImmunity": [
             "poison"

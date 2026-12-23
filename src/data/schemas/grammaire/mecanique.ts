@@ -357,6 +357,15 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
   de: { label: 'Caractéristique remplacée' },
   par: { label: 'Caractéristique testée' },
 }), { raison: 'la Caractéristique substituée aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 6165 });
+/** Les Caractéristiques dont le porteur réussit d'office tout Test, Compétences comprises (`reussiteDOfficeDe`), au DR `dr`
+ *  (absent : +0). LDB 85 l.142 ; CRB 115 l.70 */
+export const reussiteDOfficeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  caracteristiques: listeSansCle(z.array(charKeySchema).min(1)),
+  dr: z.number().int().min(0).optional(),
+}), {
+  caracteristiques: { label: 'Caractéristiques réussies d’office' },
+  dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR' },
+}), { raison: 'la réussite d’office aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 7422 });
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema, de: drLuSchema.optional() }), { de: { label: "DR lu" }, every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
