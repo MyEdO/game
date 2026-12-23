@@ -2,7 +2,7 @@
    fins. Il se choisit (`hotes/kit/themes.ts`) et se pose à la racine du document ; il ne place rien. Les jetons changent dans
    chaque matière, jamais à la racine : ce qui s'écrit sur la scène garde ses teintes. */
 @media screen {
-  :root[data-theme-du-kit="clair"] {
+  [data-theme-du-kit="clair"] {
     --page-claire: #ecebe6; --papier-clair: #f8f7f3; --blanc: #fff; --accent: #7d2318; --sur-accent: #fff8f0;
     --encre-claire: #24211d; --encre-pale: #6b645b; --ligne-claire: #d6d1c7; --ligne-vive: #b9b2a5;
     --texte-clair: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
