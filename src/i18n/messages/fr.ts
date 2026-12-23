@@ -4759,7 +4759,7 @@ export const fr = {
   'tp.modWeather': 'Météo : {weather}',
   'tp.modStranding': 'Encombrement du navire et de sa cargaison',
   'tp.modPhysical': 'Tests physiques',
-  'tp.campChoice': 'Monter un camp · {name} · {n} DR à répartir',
+  'tp.campChoice': 'Monter un camp · {n} DR à répartir',
   'tp.campRemoveFatigue': 'Retirer un Exténué à {name}',
   'tp.campHeal': 'Rendre {n} PB à {name}',
   'tp.campPass': 'Renoncer aux DR restants',

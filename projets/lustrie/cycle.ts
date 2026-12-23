@@ -194,7 +194,8 @@ export function cycle(o: PartieDeLHote): Cycle {
     aide: (comptoir?.colonie?.ruine ? 'La colonie sera détruite au prochain interlude si la menace subsiste. ' : '') + aide,
     issue: etablie ? 'victoire' : null, commandes: actions,
   });
-  if (s.partyWiped && !ici) return etape('Déroute sur la route', 'La compagnie ne peut plus avancer. Continuez pour rapatrier les colons au comptoir.');
+  if (s.partyWiped) return ici ? etape('Déroute', 'Plus personne ne tient debout. Continuez pour reprendre sur place.')
+    : etape('Déroute sur la route', 'La compagnie ne peut plus avancer. Continuez pour rapatrier les colons au comptoir.');
   if (s.interlude) return etape(...queteDeSemaine(s));
   if (s.travelRecap?.status === 'arrived') return etape('Arrivée à destination', s.travelRecap.arrivee === COLONIE
     ? 'Lisez le récit du retour puis continuez pour ouvrir une semaine au comptoir.'

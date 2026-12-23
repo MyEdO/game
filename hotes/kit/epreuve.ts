@@ -8,7 +8,7 @@ import type { DessinsDeLHote } from './elements';
 import { fenetreDeCombat } from './tour';
 
 /** Ce que le kit écrit lui-même à l'épreuve. */
-const MOTS = { enjeu: 'Ce que le Test décide', suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste',
+const MOTS = { enjeu: 'Ce que le Test décide', suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', decision: 'Décision',
   suiteDetail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
@@ -84,15 +84,18 @@ export function epreuveDuGroupe(z: Zones, d: DessinsDeLHote): string {
   return corps.some(auDe) ? fenetreHorsDuCombat(z, d) : '';
 }
 
+/** Les lignes `ls` posent-elles une question, trop longue pour un ruban ? Elle se lit alors en consigne. */
+export const estUneQuestion = (ls: readonly Ligne[]): boolean => ls.some((l) => l.texte.length > 40);
+
 /** La fenêtre qui tient la main hors d'un combat, sur les places de l'hôte (`fenetreDuCombat`) quand un jet la porte ; sinon
- *  ses choix en cartes et ce qu'elle dit en consigne. */
+ *  ses choix en cartes, et en consigne la question qu'elle pose (`fenetre.etape`, ou son titre s'il en est une, `estUneQuestion`) et ce qu'elle dit. */
 export function fenetreHorsDuCombat(z: Zones, d: DessinsDeLHote): string {
   const [titre, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   if (corps.some(auDe)) return fenetreDeCombat({ 'fenetre.titre': titre, 'fenetre.etape': etape, 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }, d);
-  const choix = choixDe([...reglages, ...gestes]);
+  const choix = choixDe([...reglages, ...gestes]), question = estUneQuestion(titre);
   return fenetreDeCombat({
-    'fenetre.titre': titre, 'fenetre.etape': etape.map((e) => ({ ...e, id: 'etape' })),
-    'fenetre.corps': corps.map((e, k) => (e.type === 'ligne' ? { ...e, id: `consigne/${k}` } : e)),
+    'fenetre.titre': question ? [ligneDit('titre', MOTS.decision)] : titre,
+    'fenetre.corps': [...(question ? titre : []), ...etape, ...corps].map((e, k) => (e.type === 'ligne' ? { ...e, id: `consigne/${k}` } : e)),
     // La fenêtre nomme déjà son seul choix.
     'fenetre.reglages': [...reglages.filter((e) => e.type !== 'choix'), ...(choix.length === 1 ? [{ ...choix[0], libelle: '' }] : choix)],
     'fenetre.gestes': gestes.filter((e) => e.type !== 'choix'),

@@ -735,7 +735,7 @@ function issueDuJet(j: Element | undefined, { sous, tranche, consequences: suite
   });
 }
 
-/** Un choix sans dé, aux places de la fenêtre : ce qui l'ouvre ou le héros à gauche (`gauche`), ce qu'il vise à la place
+/** Un choix sans dé, aux places de la fenêtre : ce qui l'ouvre, le héros ou la question posée à gauche (`gauche`), ce qu'il vise à la place
  *  de la troisième carte, chaque valeur de ses choix une carte (`cartes`, dans leur ordre), le libellé de chaque choix en
  *  rubrique au-dessus de sa première. */
 function choixEnCartes(gauche: string, droite: readonly Element[], choisis: readonly Element[], cartes: readonly string[], d: DessinsDeLHote): AuxPlaces {
@@ -779,7 +779,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   const places = pagine?.type === 'choix' ? {
     gauche: html('gauche') + restes,
     large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
-  } : choisis.length ? choixEnCartes(html('gauche') + restes, de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
+  } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
     gauche: html('gauche'), droite, large: html('large'), testeurs: html('testeurs'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }

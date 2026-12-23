@@ -14,7 +14,7 @@ import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES, type EauDuTrajet } from './dessinsDuTrajet';
 import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
-import { choixDe, courantDe, de, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
+import { choixDe, courantDe, de, estUneQuestion, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
@@ -289,7 +289,7 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
       arret || enFenetre ? '' : course ? friseDeLaCourse(course) : friseDuTrajet(corps),
       arret ? cartonDeLArret(arret, z, avis, aJouer, d) : '',
       duJet && aJouer && testeurs.every((t) => t.h === null) && testeurs.some((t) => t.jet.cible === null || t.jet.id.endsWith('/fige')) ? fenetreHorsDuCombat(sansAbandon(duJet), d)
-        : aJouer ? fenetreDuTest(courant, testeurs, sansAbandon(z), arret, d) : duSort ? fenetreAuRole(duSort, 'decision-en-scene') : aChoisir ? fenetreHorsDuCombat({ ...sansAbandon(z), 'fenetre.titre': z['fenetre.etape']?.length ? z['fenetre.etape'] : z['fenetre.titre'], 'fenetre.etape': [], 'fenetre.corps': corps.filter((e) => e.id.startsWith('heros/')) }, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
+        : aJouer ? fenetreDuTest(courant, testeurs, sansAbandon(z), arret, d) : duSort ? fenetreAuRole(duSort, 'decision-en-scene') : aChoisir ? fenetreHorsDuCombat({ ...sansAbandon(z), ...(z['fenetre.etape']?.length && !estUneQuestion(z['fenetre.etape']) ? { 'fenetre.titre': z['fenetre.etape'], 'fenetre.etape': [] } : {}), 'fenetre.corps': corps.filter((e) => e.id.startsWith('heros/')) }, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
     ].join(''),
   })}</div>`;
 }

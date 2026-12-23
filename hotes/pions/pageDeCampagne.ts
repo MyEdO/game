@@ -201,12 +201,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
+  const vues = survol ? [{ libelle: 'Panoramas de la ville en 3D', attrs: 'data-panorama', icone: dessinDeLIcone('interface/oeil') }] : [];
   const modele = (): EcranDeLaCarte => interrompue ? {
-    ...dernier,
+    ...dernier, vues,
     avertissement: gardee ? 'La partie a été interrompue. Elle reprend à sa dernière sauvegarde.' : 'La partie a été interrompue, et le navigateur n’a pas pu la sauvegarder.',
     appel: { ...dernier.appel, libelle: 'Revenir au titre', attrs: 'data-accueil', fermee: false },
   } : {
-    ...dernier, appel: { ...dernier.appel, fermee: enCours },
+    ...dernier, vues, appel: { ...dernier.appel, fermee: enCours },
     avertissement: dernier.avertissement ?? (gardee ? null : 'Le navigateur n’a plus de place : cette partie ne se sauvegarde pas.'),
   };
   const rendre = (rendu: RenduDeLaPartie): void => {
@@ -226,14 +227,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if (!ecran) {
       ecran = ouvrirLEcranDeLaCarte(racine, modele);
       if (survol) {
-        racine.insertAdjacentHTML('beforeend', plaque('Panoramas', 'data-panorama title="Voir la ville en 3D"', { taille: 'petite' }));
         const survoler = () => {
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
           racine.hidden = true;
           const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
           explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
         };
-        racine.querySelector('[data-panorama]')!.addEventListener('click', survoler);
+        racine.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-panorama]')) survoler(); });
         const depuisLeLien = () => {
           if (survol.vues.some((id) => location.hash === '#' + id)) survoler();
         };

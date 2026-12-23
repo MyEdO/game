@@ -4,7 +4,7 @@ import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -58,6 +58,8 @@ export interface GestionDeCompagnie {
   apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
 }
 
+/** Le dessin du rond qui ouvre chaque page de la compagnie. */
+const DESSINS_DES_PAGES = { partie: 'repos/campement', bande: 'nautique/equipage' } as const;
 /** Les deux réponses à l'avis d'une partie gardée (`avisDeRemplacement`), sous l'id de leur bouton : `accepte`, la partie
  *  neuve s'ouvre ; sinon l'écran titre revient. */
 const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', accepte: false }] as const;
@@ -162,10 +164,10 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     afficher({
       type: 'onglets', refus, menu, ...(onglet === 'bande' ? { bande } : { zones }),
       campement: {
-        onglet, formation, bataille: geste(config.bataille), gestes: config.gestes.map(geste),
+        formation, bataille: geste(config.bataille), gestes: config.gestes.map(geste),
         ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
-        onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)] as const),
       },
+      pages: (['partie', 'bande'] as const).map((id) => ({ id, libelle: t(config.onglets[id]), icone: DESSINS_DES_PAGES[id], ouvert: id === onglet })),
     });
   };
   const poser = (coup: CoupJoue): void => {
@@ -236,7 +238,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if ('charger' in jeu) return tenter(() => {
       const chargee = config.reprendre(stockage, jeu.charger);
       if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
-      remplacer(chargee, []);
+      remplacer(chargee, journalRelu(chargee));
       engagee = true;
     });
     if ('coeur' in jeu) return tenter(() => {

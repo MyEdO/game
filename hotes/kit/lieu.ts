@@ -11,7 +11,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from 
 import { rang } from './figures';
 import type { Gabarit } from './gabarits';
 import { rangDePas, sceau } from './marques';
-import { cadre, coins, esc, medaillon, retour, rond } from './kit';
+import { cadre, coins, esc, gesteEnRond, medaillon, retour, rond, type GesteEnRond } from './kit';
 import { auxSeparateurs, separateur } from './listes';
 import { nom, sousTitre, titre } from './textes';
 import type { DomaineEnVue } from '../../src/hote/domaines';
@@ -78,8 +78,8 @@ const enRangs = (as: readonly Bouton[], d: DessinsDeLHote) =>
   as.map((b) => `<button type="button" class="activite" ${aMener(b)}>${activite(d, b.dessin ?? SANS_LIEU.icone, b.libelle, b.apercu?.faits, undefined)}</button>`).join('');
 
 /** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. `sortie`, ce
- *  qui quitte la partie, au journal comme à la carte ; `jet`, la fenêtre qui tient la main, prend le bas de la scène. */
-export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, { avis = '', sortie = '', jet = '' }: { avis?: string; sortie?: string; jet?: string } = {}): string {
+ *  qui quitte la partie, au coin de l'écran ; `jet`, la fenêtre qui tient la main, prend le bas de la scène. */
+export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, { avis = '', sortie, jet = '' }: { avis?: string; sortie?: GesteEnRond; jet?: string } = {}): string {
   const [gauche, plan, droite, note] = LIEU.cadres;
   const elements = (es: readonly Element[]) => dessinerLesElements([...es], d);
   const corps = z[droite.zones[0]] ?? [];
@@ -112,7 +112,6 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
   duGroupe(ECHOPPES, corps.filter((x) => x.type === 'bouton'));
   corps.forEach((x) => { if (x.type === 'entite' && x.lieu) duGroupe(x.lieu, [x]); });
   duGroupe(DOMAINES, corps.filter((x) => x.id.startsWith('domaine/')));
-  if (sortie) a(JOURNAL);
   duGroupe(JOURNAL, z[droite.zones[2]] ?? []);
 
   const tous = [...enseignes.values()], journal = enseignes.get(JOURNAL.id), auPlan = tous.filter((e) => e !== journal);
@@ -172,7 +171,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
     }).join('');
     return cadre(colonneAuxPlaces(droite.role, {
       tete: titre({ texte: esc(e.lieu.nom), cle: 'lieu' }) + (sous ? `<div class="forces rubrique">${auxSeparateurs(sous)}</div>` : visiteur),
-      corps: avis + (e === journal ? sortie : '') + (hote ? `<div class="pnj">${hote.portrait ? d.portrait(hote.portrait, 'moyen') : ''}<div>${hote.nom ? `<b>${esc(hote.nom)}</b>` : ''}<p>${esc(hote.dit)}</p></div></div>` : '')
+      corps: avis + (hote ? `<div class="pnj">${hote.portrait ? d.portrait(hote.portrait, 'moyen') : ''}<div>${hote.nom ? `<b>${esc(hote.nom)}</b>` : ''}<p>${esc(hote.dit)}</p></div></div>` : '')
         + elements(z[droite.zones[1]] ?? [])
         + (priseIci ? `<div class="activite prise">${activite(d, icone(priseIci), priseIci.nom, pressee?.apercu?.faits, parmi(priseIci.elements, 'ligne', 'enjeu')?.texte)}</div>${enMedaillons(e.activites.filter((b) => b !== pressee), d)}` : enRangs(e.activites, d))
         + autres,
@@ -203,7 +202,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
     + suite
     + (nouvelles ? `<div id="avis" class="nouvelles" data-piece="${note.role}" ${place(CADRES[note.role])}>${nouvelles}</div>` : '')
     + ville + (ouverte ? panneau(ouverte) : '')
-    + (journal && !jet ? coins(rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }), place(CADRES.coins)) : '')
+    + ((journal || sortie) && !jet ? coins((journal ? rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }) : '') + (sortie ? gesteEnRond(sortie) : ''), place(CADRES.coins)) : '')
     + (jet || (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`);
   return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres })}</div>`;
 }

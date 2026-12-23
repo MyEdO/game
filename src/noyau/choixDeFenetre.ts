@@ -14,7 +14,7 @@ import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, me
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
-import { FACTEUR_DE_LA_RELACHE, findMoraleFactor, moraleBand, payChoices } from '../engine/crewMorale';
+import { FACTEUR_DE_LA_RELACHE, findMoraleFactor, moraleBand, payChoiceCostBrass, payChoices, type PayChoice } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -27,7 +27,7 @@ import { plaiesNommees } from './medicFlow';
 import { conversationRepond, reponsesDuNoeud } from './dialogue';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { Reglage, ValeurDuReglage } from './reglages';
-import { refusDeChoixDePaie } from './shipCrew';
+import { refusDeChoixDePaie, semainesDuConseil } from './shipCrew';
 import { corruptionTarget } from './corruptionFlow';
 import {
   activityById,
@@ -45,7 +45,7 @@ import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
-import { fromBrass, toBrass, type Money } from '../engine/money';
+import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
@@ -166,6 +166,14 @@ function deLaRelache(s: Jeu, accordee: boolean, cat: Catalogue): ValeurDuReglage
   const seuil = accordee ? moraleBand(s.vessel.morale.score, cat).desertionRoll : 0;
   const { effect } = garanti(findMoraleFactor(FACTEUR_DE_LA_RELACHE[accordee ? 'accordee' : 'refusee'], cat), libelle, 'facteur de Moral');
   return { ...ouverte(accordee, libelle), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(seuil ? [t('relache.desertion', { seuil })] : [])].join(t('ecran.separateur')) };
+}
+
+/** Un choix de paie du Conseil de bord, et ce qu'il engage : le Moral du prochain recalcul, la solde de tout le bloc.
+ *  MDG 14 l.151-177 */
+function deLaPaie(s: Jeu, { factorId }: PayChoice, cat: Catalogue): ValeurDuReglage {
+  const { label, effect } = garanti(findMoraleFactor(factorId, cat), factorId, 'choix de paie');
+  const solde = semainesDuConseil(s) * payChoiceCostBrass(s.pendingCouncil?.wageBrass ?? 0, factorId, cat);
+  return { ...ouverte(factorId, label, refusDeChoixDePaie(s, factorId)), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(solde ? [formatMoney(fromBrass(solde))] : [])].join(t('ecran.separateur')) };
 }
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.268). */
@@ -511,7 +519,7 @@ export const OUVERTS_DU_CHOIX = {
   },
   conseil: {
     paie: reglage('conseil', 'paie', (s, _pid, cat) => (s.pendingCouncil?.phase === 'choix'
-      ? payChoices(cat).map(({ factorId }) => ouverte(factorId, garanti(findMoraleFactor(factorId, cat), factorId, 'choix de paie').label, refusDeChoixDePaie(s, factorId)))
+      ? payChoices(cat).map((choix) => deLaPaie(s, choix, cat))
       : [])),
   },
   relacheATerre: { accorder: reglage('relacheATerre', 'accorder', (s, _pid, cat) => (s.pendingShoreLeave ? [true, false].map((v) => deLaRelache(s, v, cat)) : [])) },

@@ -46,7 +46,7 @@
   .trajet .scene-fixe>*{flex:none;min-width:0;max-width:100%}
   .trajet :is(#recit,#trajet,#navire,#evenement){position:relative;margin-inline:16px}
   #trajet{height:200px!important}
-  .trajet .scene-fixe>#frise{order:4;height:64px!important;margin-inline:16px;padding-top:20px}
+  .trajet .scene-fixe>#frise{order:4;height:auto!important;margin-inline:16px;padding-top:20px}
   #frise>svg{display:block;width:100%;height:44px}
   #frise .reste{position:static;width:auto}
   #evenement .vignette{width:96px;height:96px;margin-bottom:8px}
@@ -54,4 +54,5 @@
   #evenement .choix{flex-direction:column;height:auto;margin-block:8px}
   #evenement .plaque.carte{display:flex;height:auto;min-height:76px;max-width:none;flex:none}
   #evenement .plaque.carte>div{flex:1;height:auto}
+  #evenement .choix.paies .plaque.carte :is(.n,.c){white-space:normal;-webkit-line-clamp:none}
 }

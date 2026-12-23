@@ -64,9 +64,9 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
-  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: string; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
-  | ({ type: 'onglets'; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
+  | ({ type: 'onglets'; pages: readonly { id: string; libelle: string; icone: string; ouvert: boolean }[]; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
 );
 
 const texteDeLaConsigne = ({ objectif, aide }: Consigne) => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
@@ -325,7 +325,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
     menu = v.menu;
-    const coin = menu ? rondDuMenu(menu.zones, dessins) : '';
+    const coin = menu ? rondDuMenu(menu.zones, dessins, v.type === 'onglets' ? v.pages.map((o) => ({ libelle: o.libelle, attrs: `data-a="onglet" data-k="${o.id}" aria-pressed="${o.ouvert}"`, icone: dessins.icone(o.icone), ouvert: o.ouvert })) : []) : '';
     if (!pause.hidden) poserLaPause(true);
     if (!menu) options = undefined;
     if (options && menu) {

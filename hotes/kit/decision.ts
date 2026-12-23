@@ -21,7 +21,7 @@ type Zones = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.co
 
 const dispositions: ReadonlyMap<string, string> = new Map([
   ['butin', 'butin'],
-  ['corruption', 'consequence'], ['destin', 'consequence'], ['cascade', 'epreuve'],
+  ['corruption', 'consequence'], ['destin', 'consequence'],
 ]);
 
 export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: string) {

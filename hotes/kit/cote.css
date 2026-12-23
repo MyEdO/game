@@ -37,8 +37,9 @@
   }
   .vue-cotiere .paysage { grid-column:1 / -1; margin-bottom:6px; }
   .vue-cotiere .comptoir-dessine .paysage { margin-bottom:calc((var(--hauteur) - 540) / 9.6 * 1cqw + 6px); }
+  .vue-cotiere .comptoir-dessine [data-batiment] { position:static; width:100%; min-height:36px; transform:none; font-size:14px; }
   .vue-cotiere .comptoir-dessine [data-batiment] svg {
     position:absolute; left:var(--abscisse); top:var(--ordonnee); width:17.2%; transform:translate(-50%, -12.15cqw); pointer-events:auto;
   }
-  .vue-cotiere .comptoir-dessine [data-batiment] span { width:100%; margin-top:0; height:100%; }
+  .vue-cotiere .comptoir-dessine [data-batiment] span { display:grid; place-content:center; width:100%; margin-top:0; height:100%; }
 }

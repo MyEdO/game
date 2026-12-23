@@ -37,7 +37,7 @@
 .combat-tete { position: absolute; z-index: 6; inset: max(12px, env(safe-area-inset-top,0px)) var(--bord) auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .combat-tete button { pointer-events: auto; }
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
-.coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
+.coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; display:flex; gap:10px; }
 .combat-tete .coin-de-partie { top: 0; right: 0; }
 .plateau-cadre { position: relative; flex: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
@@ -76,8 +76,8 @@
 @media (max-width: 899px) {
   /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
   .chrome-du-combat { inset: 56px 0 auto; max-height: 38%; overflow-y: auto; pointer-events: auto; }
-  /* les ronds du zoom en rangée, au coin haut-gauche, sur le rang du menu */
-  .zoom-du-combat { inset: 0 auto auto 0; }
+  /* les ronds du zoom en rangée, sur le rang du menu, à sa gauche */
+  .zoom-du-combat { inset: 0 60px auto auto; }
   .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
   .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; pointer-events: auto; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
@@ -159,7 +159,8 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 /* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
 .carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
-.ecran-de-la-carte .ronds-du-zoom { position: absolute; justify-content: flex-end; }
+.ecran-de-la-carte :is(.ronds-du-zoom, .vues-de-la-carte) { position: absolute; justify-content: flex-end; }
+.vues-de-la-carte { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }

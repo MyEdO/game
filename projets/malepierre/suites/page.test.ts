@@ -364,7 +364,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(adverses.filter((n) => groupe.has(n)), 'aucun adverse ne porte le nom d’un membre du groupe (#5717)').toEqual([]);
     const etat = p.gardee();
     const lignes = () => [...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].map((l) => l.textContent ?? '');
-    expect(lignes().filter((l) => /^Combat (gagné|perdu|rompu) contre /.test(l)).length, 'le bilan de la bataille au journal de la page (MyEdO/game#7558)').toBe(1);
+    expect(lignes().filter((l) => /^Combat (gagné|perdu|rompu) contre /.test(l)).length, 'le bilan des deux batailles au journal de la page, le premier relu de la sauvegarde (MyEdO/game#7558)').toBe(2);
     const deja = lignes().length;
     p.geste('interlude');
     expect(p.gardee().interlude, 'l’interlude ouvert').not.toBeNull();
@@ -529,6 +529,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     q.cliquer(q.$('.vue [data-id="charger/2"]'));
     expect(q.gardee().party.map((h) => h.id)).toEqual([chef!.id, ...suite.map((h) => h.id)]);
     expect(q.$('.preparation [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
+    expect(q.racine.querySelector('[data-zone="journal.lignes"]')?.textContent, 'la chronique relue de la sauvegarde').toContain(chef!.label);
   }, 60_000);
 
   it('le chef créé puis quatre candidats engagés : leurs gages versés par la bande à chacun, lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {

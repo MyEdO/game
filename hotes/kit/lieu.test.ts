@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, LieuDuGeste } from '../../src/hote/elements';
 import { appelDuFormulaire, type DessinsDeLHote } from './elements';
+import type { GesteEnRond } from './kit';
 import { lieu } from './lieu';
 
 const dessins: DessinsDeLHote = {
@@ -70,7 +71,7 @@ const carteDuHeros = (id: string, nom: string, carriere: string): Entite => ({
 const ligne = (id: string, texte: string, detail: string | null = null): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail, touche: null });
 
 /** L'interlude : Bjorn compose une Activité, Mira n'en compose aucune. */
-const interlude = (selection = {}, { restantes = 1, ...o }: { restantes?: number; sortie?: string } = {}) => {
+const interlude = (selection = {}, { restantes = 1, ...o }: { restantes?: number; sortie?: GesteEnRond } = {}) => {
   const page = document.createElement('main');
   page.innerHTML = lieu({
     'fenetre.titre': [{ type: 'ligne', id: 'titre', ton: 'neutre', texte: 'Entre deux aventures', detail: null, touche: null }],
@@ -162,11 +163,10 @@ describe('l’interlude sur la maquette validée', () => {
     expect([dit(1), dit(0)]).toEqual([['À envoyer en ville', 1], [undefined, 0]]);
   });
 
-  it('ce qui quitte la partie se tient au journal, jamais au milieu des services', () => {
-    const sortie = '<button data-observer>Écran titre</button>';
-    expect(interlude({}, { sortie }).querySelector('[data-observer]')).toBeNull();
-    expect(interlude({}, { sortie }).querySelector('[data-service="journal"]')).not.toBeNull();
-    expect(auRole(interlude({ service: 'journal' }, { sortie }), 'colonne-droite').querySelector('[data-observer]')).not.toBeNull();
+  it('ce qui quitte la partie se tient au coin de l’écran, jamais au milieu des services', () => {
+    const sortie = { libelle: 'Écran titre', attrs: 'data-observer', icone: dessins.icone('interface/revenir') }, page = interlude({}, { sortie });
+    expect(page.querySelector('[data-primitive="coins"] [data-observer]')?.getAttribute('aria-label')).toBe('Écran titre');
+    expect(auRole(page, 'colonne-droite').querySelector('[data-observer]')).toBeNull();
   });
 
   it('le titre nomme l’écran, puis sa durée', () => {

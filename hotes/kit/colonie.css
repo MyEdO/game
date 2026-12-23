@@ -23,7 +23,7 @@
 /* l'étape : ses décisions d'abord, sur la largeur de la page (la fenêtre du tour y tient ses 960), le décor du comptoir dessous */
 .etape-comptoir { display:grid; grid-template-columns:minmax(0,1fr); gap:30px; margin-bottom:24px; }
 .etape-comptoir > .cadre { grid-row:2; width:100%; max-width:760px; justify-self:center; }
-.decision { display:grid; gap:34px; min-width:0; }
+.decision { display:grid; grid-template-columns:minmax(0,1fr); gap:34px; min-width:0; }
 .decision > .cadre > .fond { min-width:0; overflow-wrap:anywhere; }
 /* l'aide de l'étape en tête de ses décisions, à un interligne du ruban qui la suit (la fenêtre du tour porte déjà la
    marge de son ruban) */
@@ -31,7 +31,7 @@
 .paysage-colonie .rub:has(>.plaque) { margin-bottom:8px; }
 /* l'épreuve dans la page : la fenêtre du bas y tient ses 960, à sa place dans le flux */
 .epreuve-du-groupe { justify-self:center; max-width:100%; }
-.epreuve-du-groupe > #jet { position:relative; inset:auto !important; max-width:100%; }
+.epreuve-du-groupe > #jet { position:relative; inset:auto !important; max-width:100%; margin-inline:0; }
 .decision [data-zone="fenetre.gestes"] { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .decision .plaque, .choix-du-groupe .plaque { height:auto; max-width:100%; }
 .decision .plaque > div, .choix-du-groupe .plaque > div { min-height:32px; white-space:normal; }

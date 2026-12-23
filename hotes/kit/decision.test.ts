@@ -8,7 +8,7 @@ const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
-it.each(['butin', 'destin', 'corruption', 'cascade/competence'])(
+it.each(['butin', 'destin', 'corruption'])(
   'préserve les choix et les refus de %s', (disposition) => {
     const action = bouton('valider', 'Valider', { type: 'fenetreValider', args: [disposition] });
     const page = document.createElement('div');
@@ -20,6 +20,19 @@ it.each(['butin', 'destin', 'corruption', 'cascade/competence'])(
     expect(page.textContent).toContain('Détail');
     expect(page.querySelector('[data-id="refus"]:disabled')?.getAttribute('data-bulle')).toBe('Indisponible');
     expect(jeuDuClic(page.querySelector('[data-id="valider"]'))).toEqual(action.jeu);
+  },
+);
+
+it.each([
+  ['Accepter le colis', 'Accepter le colis', 'Mira'],
+  ['Le prédateur bondit. Encaisser son attaque plutôt que de le laisser faire ?', 'Décision', 'Le prédateur bondit. Encaisser son attaque plutôt que de le laisser faire ?Mira'],
+])('le choix d’une cascade sans dé dit sa question et le prix de chaque carte, son titre au ruban s’il est court : %s', (titre, ruban, consigne) => {
+    const page = document.createElement('div'), oui = { ...bouton('oui', 'Oui', { type: 'fenetreChoisir', args: ['cascade', 'choix', 'oui'] }), detail: 'Bourse : +200 CO' };
+    page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': [ligne('etape', 'Mira')],
+      'fenetre.reglages': [{ type: 'choix', id: 'choix', libelle: 'Réponse', ton: 'neutre', focus: false, refus: null, valeurs: [oui, { ...oui, id: 'non', libelle: 'Non', detail: null }] }] }, dessins, { disposition: 'cascade/choix' });
+    expect(page.querySelector('#jet > .ruban')?.textContent).toBe(ruban);
+    expect(page.querySelector('#jet [data-place="fenetre/gauche"]')?.textContent).toBe(consigne);
+    expect([...page.querySelectorAll('#jet [data-place^="fenetre/carte-"]')].map((c) => c.textContent)).toEqual(['OuiBourse : +200 CO', 'Non']);
   },
 );
 
