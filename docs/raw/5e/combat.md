@@ -280,8 +280,7 @@ La formule *Run movement + SL* (`CRB 035 l.37`) n'a pas de plancher écrit : un 
 **Lectures maison révisables** (#6790) :
 
 - le Move se **court** : la distance d'un Turn est la Run movement, sans Test (`CRB 035 l.7`, `CRB 035 l.9`) ; elle revient à la Walk pour qui rampe (*Prone*, `CRB 042 l.109`) ou porte un Trait qui interdit la course ;
-- *Sprinter* (`CRB 115 l.284`) multiplie toute distance courue, le Move, le Sprint, la Charge et la fuite ; *Bounce* (`CRB 115 l.37`) multiplie la Charge et le Sprint, pas le Move ni la fuite, qui se fait « you may Flee as your Move » (`CRB 035 l.55`) ;
-- « Walk 4 squares or Run 8 squares » (`CRB 035 l.7`) n'a pas de pendant au LDB, qui ne donne que 4 cases pour Movement 4 (`LDB 15 l.12`) : le Mouvement du cœur 4e reste la Marche.
+- *Sprinter* (`CRB 115 l.284`) multiplie toute distance courue, le Move, le Sprint, la Charge et la fuite ; *Bounce* (`CRB 115 l.37`) multiplie la Charge et le Sprint, pas le Move ni la fuite, qui se fait « you may Flee as your Move » (`CRB 035 l.55`).
 
 Données : `src/data/regles.json › mouvement` (champ `allure`) et `› course`, variantes du cœur 5e.
 
