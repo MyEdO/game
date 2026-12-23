@@ -136,7 +136,7 @@ describe('l’ouverture (AA 10 l.306-329)', () => {
   });
 });
 
-describe('le Round de course (AA 10 l.331-346)', () => {
+describe('le Round de course (AA 10 l.328-346)', () => {
   it.each([[4, 2], [0, 1], [-1, 0], [-3, 0]] as const)('à %i DR, un coureur au Mouvement 4 avance de %i point', (dr, points) => {
     ouvrir('fleeing', [heros('a')], { champs: { positions: { a: 5, x: 0 } } });
     round({ dr: () => dr, adverse: () => -3 });
@@ -370,7 +370,7 @@ describe('l’épuisement (AA 10 l.379-421)', () => {
   });
 });
 
-describe('en selle (AA 10 l.331, l.384 ; EDOC 07 l.176-182, l.253)', () => {
+describe('en selle (AA 10 l.328, l.383 ; EDOC 07 l.176-182, l.253)', () => {
   const cheval = (ownerId: string): Possession => ({ uid: 'pos-cheval', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'cheval-de-monte' } });
   const bete = () => garanti(porteurParId(banc.getState(), 'pos-cheval'), 'pos-cheval', 'monture');
   const cavalier = (champs: Partial<CourseEnPoints> = {}) => {
@@ -403,7 +403,7 @@ describe('en selle (AA 10 l.331, l.384 ; EDOC 07 l.176-182, l.253)', () => {
   });
 });
 
-describe('à l’attelage (AA 10 l.331 ; EDOC 07 l.253-286)', () => {
+describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
   const cocher = (vehicule = true) => {
     const diligence = garanti(entreeDe('vehicles', 'diligence', catalogue), 'diligence', 'véhicule');
     banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, kind: 'heros' } } : {}) } } as never);

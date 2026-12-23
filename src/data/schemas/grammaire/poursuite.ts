@@ -79,7 +79,7 @@ const obstacleSchema = structureDuDomaine(nommerChamps(z.strictObject({
   laisse: { label: 'Laisse à l’échec', hint: 'L’Obstacle laissé derrière le coureur' },
 }), DE_LA_POURSUITE);
 
-/** Un milieu de course : la Distance qui sème, et le Test qui y trouve de quoi faire un Obstacle. AA 10 l.314-322, l.370 */
+/** Un milieu de course : la Distance qui sème, et le Test qui y trouve de quoi faire un Obstacle. AA 10 l.314-322, l.369-371 */
 const environnementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   evasion: z.number().int().positive(),
   milieux: refs('milieu', { min: 1 }),
@@ -106,7 +106,7 @@ const epuisementSchema = z.array(structureDuDomaine(nommerChamps(z.strictObject(
   round: { label: 'Round' }, difficulty: { label: 'Difficulté' }, mod: { label: 'Modificateur', hint: 'Ce que le livre ajoute à la plus dure des Difficultés' },
 }), DE_LA_POURSUITE)).min(1);
 
-/** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 10 l.376 */
+/** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 10 l.373 */
 const deployerSchema = structureDuDomaine(nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema, recul: z.number().int().positive(), pireEchec: executeesDe() }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' }, recul: { label: 'Points perdus à l’échec' }, pireEchec: { label: 'À l’Échec Impressionnant' },
 }), DE_LA_POURSUITE);

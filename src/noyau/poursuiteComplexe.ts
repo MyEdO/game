@@ -92,7 +92,7 @@ export interface CourseEnPoints extends CampsDePoursuite, PositionsDeCourse {
   arretes: string[];
   /** Les Rounds courus d'affilée. AA 10 l.390-392 */
   foulees: Record<string, number>;
-  /** Ceux dont la bête ou le véhicule est tenu au pas. AA 10 l.384 ; EDOC 07 l.274 */
+  /** Ceux dont la bête ou le véhicule est tenu au pas. AA 10 l.383 ; EDOC 07 l.274 */
   auPas: string[];
   /** Ceux que leur véhicule brisé laisse à pied. EDOC 07 l.268 */
   aPied: string[];
@@ -102,7 +102,7 @@ export interface CourseEnPoints extends CampsDePoursuite, PositionsDeCourse {
   etrier: Record<string, number>;
   /** Les poursuivis que chaque poursuivant a dépassés. AA 10 l.346 */
   depasses: Record<string, string[]>;
-  /** Le coureur qui mène le véhicule du trajet, la fiche de ses bêtes, et ceux qu'il transporte. AA 10 l.331 */
+  /** Le coureur qui mène le véhicule du trajet, la fiche de ses bêtes, et ceux qu'il transporte. AA 10 l.328 */
   attelage?: { cocher: string; betes: string; passagers: string[] };
   /** Les fiches hébergées qui ne courent pas : bêtes de trait et passants. */
   figurants: string[];
@@ -157,7 +157,7 @@ const sans = <T>(r: Readonly<Record<string, T>>, id: string): Record<string, T> 
 // ── LES COUREURS ─────────────────────────────────────────────────────────────────────────────────
 
 /** Un coureur de la course : son rôle, sa Compétence de Mouvement, et le corps qui porte la course : sa monture, les bêtes
- *  de son attelage, sinon lui. AA 10 l.331, l.408-421 */
+ *  de son attelage, sinon lui. AA 10 l.328, l.408-421 */
 interface Coureur { h: Combatant; role: RoleDansLaPoursuite; allure: 'aPied' | 'enSelle' | 'attele'; skill: string; corps: Combatant; teste?: TestDesigne }
 
 function coureurDe(s: JeuLu, p: CourseEnPoints, h: Combatant): Coureur {
@@ -248,7 +248,7 @@ const impressionnant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.
 // ── L'OUVERTURE ──────────────────────────────────────────────────────────────────────────────────
 
 /** Le véhicule que mène le groupe en route : ses bêtes entrent dans la course, le meilleur cocher y court pour tous.
- *  AA 10 l.331, l.418 */
+ *  AA 10 l.328, l.418 */
 function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'fiches' | 'attelage' | 'figurants'> {
   const cat = catalogueDu(s);
   const role = roleDansLaPoursuite(s, camps) === 'fleeing' ? 'fuyards' : 'poursuivants';
@@ -328,7 +328,7 @@ const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta
 /** L'enjeu d'un Test que la règle de la poursuite exige. */
 const enjeu = (cat: Catalogue) => derivedStake(REGLE, cat);
 
-/** La Difficulté de course de `c` : celle de la règle, à pied celle de son Mouvement quand il est lent. AA 10 l.331-333 */
+/** La Difficulté de course de `c` : celle de la règle, à pied celle de son Mouvement quand il est lent. AA 10 l.328-330 */
 function difficulteDeCourse(s: JeuLu, c: Coureur, mouvement: number): Difficulty {
   const regle = regleLue(s);
   const lent = c.allure === 'aPied' ? [...regle.allures].sort((a, b) => a.mouvement - b.mouvement).find((a) => mouvement <= a.mouvement) : undefined;
@@ -350,7 +350,7 @@ function etapeDeLEntrave(get: Get, p: CourseEnPoints, c: Coureur): BuiltCascadeS
     : displayStep({ ...carte(get, 'courseRelevement', c.h.id), label: t('step.course.releve', { nom }), actorId: c.h.id });
 }
 
-/** La course du Round, par ordre d'Initiative : les entravés d'abord, puis le Test de tous les autres. AA 10 l.331-353 */
+/** La course du Round, par ordre d'Initiative : les entravés d'abord, puis le Test de tous les autres. AA 10 l.328-352 */
 function etapesDeLaCourse(get: Get, p: CourseEnPoints): (BuiltCascadeStep | undefined)[] {
   const s = get();
   const cat = catalogueDu(s);
@@ -715,7 +715,7 @@ function defaire(get: Get, set: Set, id: string, pose: ObstaclePose, o: Obstacle
   arreter(get, set, id);
 }
 
-/** Le Test qui déploie l'Obstacle `rangee`. AA 10 l.376 */
+/** Le Test qui déploie l'Obstacle `rangee`. AA 10 l.373 */
 function etapeQuiDeploie(get: Get, step: CascadeStep, id: string, rangee: string): BuiltCascadeStep | undefined {
   const cat = catalogueDu(get());
   const { deployer } = regleLue(get());
@@ -960,13 +960,13 @@ export const TABLES = {
         spec: { n: 1, sides: possibles.length }, stake: enjeu(catalogueDu(s)),
       })) };
     }),
-    /** AA 10 l.370 */
+    /** AA 10 l.369-371 */
     courseTrouver: (get, _set, step) => {
       const s = get();
       const trouve = obstaclesPossibles(regleLue(s), milieux(s, laCourse(get)), catalogueDu(s))[garanti(step.de?.result, step.id, 'dé de la trouvaille').total - 1];
       return { insert: inserer(etapeQuiDeploie(get, step, idDuCoureur(step), trouve.id)) };
     },
-    /** AA 10 l.376 */
+    /** AA 10 l.373 */
     coursePoser: auTest((get, set, step, r, id) => {
       const s = get();
       const p = laCourse(get);
@@ -976,7 +976,7 @@ export const TABLES = {
       changer(get, set, () => ({ positions: { ...p.positions, [id]: position - deployer.recul } }));
       return { applique: impressionnant(r, catalogueDu(s)) ? infliger(get, set, coureur(get, id).h, deployer.pireEchec) : [] };
     }),
-    /** AA 10 l.384 ; EDOC 07 l.253 */
+    /** AA 10 l.383 ; EDOC 07 l.253 */
     courseEpuisement: auTest((get, set, step, r, id) => {
       if (r.success) return {};
       const s = get();
@@ -995,7 +995,7 @@ export const TABLES = {
       }, cat);
       return { applique, insert: inserer(persuader) };
     }),
-    /** AA 10 l.384 */
+    /** AA 10 l.383 */
     courseRelancer: auTest((get, set, _step, r, id) => {
       if (r.success) return {};
       changer(get, set, (p) => ({ auPas: [...p.auPas, id] }));

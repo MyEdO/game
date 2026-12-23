@@ -103,7 +103,7 @@ const mouvementDuVehicule = (s: JeuLu, h: Combatant, skill: string): number | un
   (s.travelPlan && campOf(h) === 'groupe' && skill === competenceDe(s, 'a-l-attelage') ? vehicleTravel(s.travelPlan.mode, catalogueDu(s))?.movement : undefined);
 
 /** La Compétence dont `h` court : celle de sa monture en selle, celle d'une course à pied pour qui n'est pas du véhicule que
- *  mène le groupe, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 ; AA 10 l.331 */
+ *  mène le groupe, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 ; AA 10 l.328 */
 export function mouvementPar(s: JeuLu, h: Combatant, skill: string): string {
   if (monture(s, h, skill)) return competenceDe(s, 'en-selle');
   return skill === competenceDe(s, 'a-l-attelage') && campOf(h) !== 'groupe' ? competenceDe(s, 'a-pied') : skill;
