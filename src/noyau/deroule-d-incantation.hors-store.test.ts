@@ -64,7 +64,7 @@ const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
-  sort(id, { range: { kind: 'distance', value: 20, unit: 'm' }, duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
+  sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, combat }) as never;
 const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
@@ -106,7 +106,7 @@ const CAT = catalogueDeTest({
   'spells.json': [
     sort(S),
     sort(S4, { cn: 4 }),
-    sort(SO, { opposed: { kind: 'resist', characteristic: 'force-mentale' } }),
+    sort(SO, { opposed: { characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
       effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },

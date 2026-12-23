@@ -20,6 +20,7 @@ import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import { d100, type RNG } from './dice';
 import {
   rollTest,
+  jeterLeTest,
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
@@ -35,6 +36,7 @@ import {
   reverseRoll,
   type Cible,
   type DR,
+  type JetDeTest,
   ECHEC_SANS_JET,
   drCompte,
 } from './tests';
@@ -42,6 +44,7 @@ import { getTestPolicy } from './testPolicy';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
+import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import {
   effectiveSkillCharKey,
@@ -55,6 +58,9 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
+import {
+  drDesEffets,
+} from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
 import { modulationDeLaFiche } from './apportsDeLaFiche';
@@ -131,6 +137,7 @@ import { degatsAttenues, typesDuSort } from './typesDeDegats';
 import { matchApplies, niveauxAuDR, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
 import {
   auDomaineDuLancement,
+  domaineDuLancement,
   casterTalents, domaineAssocie,
   ritualReduction,
   canCastFromGrimoire,
@@ -141,6 +148,7 @@ import { passiveMods } from './trauma';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
+import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -233,6 +241,16 @@ export function castInfo(spell: SpellLike): CastInfo {
   return castInfoIsPrayer(spell) ? { skill: { id: 'priere' }, requireNI: false, ...sort } : { ...incantationArcane(), ...sort };
 }
 
+/** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
+ *  (`domaineDuLancement`). SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
+ *  LDB 40 l.13 ; HEPG 16 l.42 */
+export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine'> & { teste: { skill: CastInfo['skill'] } } {
+  const teste = { skill: castInfo(spell).skill };
+  if (castInfoIsPrayer(spell)) return { teste };
+  const domaine = domaineDuLancement(caster, spell, cat);
+  return { teste, contexte: 'incantation', ...(domaine ? { domaine } : {}) };
+}
+
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {
   return spell.family === 'arcane' || spell.family === 'chaos';
@@ -309,9 +327,9 @@ export function castPenaltyMod(c: Combatant, skill: CompetenceDeMagie, sort?: st
 
 /** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ou null si rien ne bloque.
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
- *  PASSIVES durent tant que leur porteur l'est.) */
+ *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort ni Prière. ZI 13 l.905 */
 export function castBlockedBy(c: Combatant, skill: CompetenceDeMagie, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? null;
+  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
 }
 
 /** Une interdiction qui nomme la Compétence `skill` ferme-t-elle ses Tests à `c`, hors incantation ? Une Compétence à
@@ -707,19 +725,19 @@ export function formeDeLaZdE(
  *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
  *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
 export function porteeDeLaVisee(
-  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
+  forme: FormeDeZdE | null, spell: Pick<SortDeContact, 'range' | 'family' | 'contactALaMain'> & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
   cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell, caster, pasDePortee, echelle, cat);
 }
 
 /**
- * Portée d'un sort en CASES à l'échelle `echelle` depuis la portée STRUCTURÉE : `self` → 0, `touch` → 1,
+ * Portée d'un sort en CASES à l'échelle `echelle` depuis la portée STRUCTURÉE : `self` → 0, `touch` → `porteeDuContact`,
  * `distance` → `casesDansLaPortee` (km ×1000). Null = non chiffrable (`special`/absente). Zéro parsing.
  */
-export function spellRangeTiles(spell: { range?: SpellRange | null; family?: string }, caster: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function spellRangeTiles(spell: Pick<SortDeContact, 'range' | 'family' | 'contactALaMain'>, caster: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (spell.range?.kind === 'self') return 0;
-  if (spell.range?.kind === 'touch') return 1;
+  if (spell.range?.kind === 'touch') return porteeDuContact(caster, spell, echelle);
   const metres = metresDeLaPortee(spell, spell.range, caster, cat);
   return metres === undefined ? null : casesDansLaPortee(metres, echelle);
 }
@@ -730,7 +748,7 @@ export function spellRangeTiles(spell: { range?: SpellRange | null; family?: str
  *  Miracle, ne s'étendent pas (LDB 47 « Contact ne peut pas être étendu » ; LDB 42 « Vous » non augmentable).
  *  `initiales.range` : la Portée imprimée quand une option la change (`valeurSurincantee`). */
 export function effectiveSpellRangeTiles(
-  spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, steps: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(),
+  spell: Pick<SortDeContact, 'range' | 'family' | 'contactALaMain'> & AuxValeursInitiales, caster: Combatant, steps: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   const source = overcastSourceOf(spell);
   const baseM = spell.range?.kind === 'touch' && source === 'blessing' ? 0 : metresDeLaPortee(spell, spell.range, caster, cat);
@@ -1041,15 +1059,12 @@ export function resolveCasting(
   niMods: readonly CastingNumberMod[] = [],
   cat: Catalogue = catalogueDuProcessus(),
 ): CastResult {
-  const info = castInfo(spell);
-  if (info.sansTest) {
+  if (castInfo(spell).sansTest) {
     return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
-  if (!knowsCastingSkill(caster, info.skill, cat)) {
-    return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
-  }
-  const value = castingValue(caster, info, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
+  const cible = castTestTarget(caster, spell, difficulty, extraMod, cat);
+  if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
+  const jet = jeterLeTest({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, cible, rng, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
@@ -1061,11 +1076,9 @@ export function resolveCasting(
 }
 
 /**
- * CIBLE d'un Test d'Incantation / de Prière SANS jeter de dé — MIROIR de `resolveCasting` : même
- * `castingValue`, même modificateur ponctuel (`extraMod` : ward + Vents), même Difficulté, même
- * plafonnement de policy, et même issue quand la Compétence n'est pas maîtrisée (cible 0).
- * Sert la fenêtre PRÉ-JET du dé choisi (`LDB 17 l.68`), qui doit s'évaluer contre la cible que le
- * jet naturel aurait employée — jamais contre une cible re-dérivée à la main.
+ * CIBLE d'un Test d'Incantation / de Prière : `castingValue`, le modificateur ponctuel (`extraMod` : ward + Vents), la
+ * Difficulté et les DR des effets actifs (`drDesEffets`) ; `null` quand la Compétence n'est pas maîtrisée. Celle que
+ * `resolveCasting` jette, et contre laquelle s'évalue le dé choisi (`LDB 17 l.68`).
  */
 export function castTestTarget(
   caster: Combatant,
@@ -1076,18 +1089,20 @@ export function castTestTarget(
 ): Cible | null {
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
-  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat));
+  const dr = sommeDesModificateursDR(drDesEffets(caster, testDuLancement(caster, spell, cat), cat));
+  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat), dr);
 }
+
 
 /**
  * Énumère les 100 jets possibles sans RNG — AUCUN effet de bord. Miroir exact de `resolveCasting` sous le même
- * contexte `ctx` : même cible (`castTestTarget`), mêmes modificateurs propres (`withCastTestDRMods`), même doublement de
- * malepierre portée (`malepierreDR`), même issue (`evaluateCasting`). `modulation` : ce que le jet reçoit de son porteur,
+ * contexte `ctx` : même cible (`castTestTarget`), mêmes modificateurs propres (`withCastTestDRMods`), même doublement de malepierre portée (`malepierreDR`), même issue
+ * (`evaluateCasting`). `modulation` : ce que le jet reçoit de son porteur,
  * que l'état connaît (`modulationDuJet`), à défaut de sa fiche (`modulationDeLaFiche`), `null` si elle l'impose raté.
  */
 export function castLandProbability(
   caster: Combatant, spell: SpellLike, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
-  modulation: ModulationDuJet | null = modulationDeLaFiche(caster, { teste: { skill: castInfo(spell).skill } }, cibleDuTest(0), cat),
+  modulation: ModulationDuJet | null = modulationDeLaFiche(caster, testDuLancement(caster, spell, cat), cibleDuTest(0), cat),
 ): number {
   const info = castInfo(spell);
   if (info.sansTest) return 1;
@@ -1572,7 +1587,7 @@ export function resolveFocus(
     return { dr: 0, success: false, isCritical: false, isFumble: false, roll: 0 };
   }
   const value = focalisationValue(caster, skill, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
+  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat), cat, [], sommeDesModificateursDR(drDesEffets(caster, {}, cat)));
   const { adj, dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
   return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(caster, spell, cat), atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }

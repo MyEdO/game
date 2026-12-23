@@ -93,7 +93,7 @@ const NOMMES = [
   'compagnie',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
   'dense|ouvert',
-  'dr|desavantage|avantage',
+  'dr|desavantage|avantage|cran',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'fleeing|pursuing',
   'planned|scouted',
@@ -106,7 +106,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|sang-frais|gros-bras|vents-defavorables-ignores|menace-sur-la-route|paleur-cadaverique|poudre-de-veine|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|paleur-cadaverique|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -157,12 +157,13 @@ const NOMMES = [
   'dos|torse|jambes|epaules|tete',
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',
+  'mineure',
   'mineure|arcane|chaos',
   'mineure|majeure|importante',
-  // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
+  // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420, #7658) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
   'mineur|modere|grave|odieux',
   'ignore|coupable|acquitte',
-  'poste|prison',
+  'poste|prison|maitre',
   'mineure|moderee|majeure',
   // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
   'minime|normal|impressionnant|stupefiant',
@@ -233,12 +234,12 @@ const NOMMES = [
   'fixe|variable|tout',
   // `apFromSchema`, `ressourceDeDestinSchema`, `arrondiSchema` (#3606 M2a) : les vocabulaires des ops `wounds`,
   // `gainResource` et `lifeSteal`.
-  'corps|least|membreAttaquant',
+  'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'fortune|fate',
+  'fortune|fate|determination|resilience',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
-  'fortune|fate|determination|perteDeResilience',
+  'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
   // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29 ;
@@ -256,13 +257,16 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.402-405), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.388-405), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
   'inoffensive|inquietante|menacante|mortelle',
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
+  'frais|conserve|faisande|pourri|perdu',
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 13 l.388-394
+  'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.
   'village|ville|cite',
@@ -328,7 +332,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
-  'ailleurs|perdu',
+  'ailleurs|perdu|mort',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
@@ -356,7 +360,7 @@ const NOMMES = [
   'presenceDuGuet',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
@@ -377,24 +381,29 @@ const NOMMES = [
   'repousse|battement|desarmement|coupBas',
   // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
   'charge|visee|avantage',
+  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 10 l.397
+  'cheville-tordue',
   'visee|avantage',
+  'testsSociaux|interlude',
   'test|combat|threat|hold|rally',
-  'any|all',
+  'any|majorite|all',
   // `capabilities` d'un objet magique (#740) : `sauvegarde`, `protectriceMajoree`, `critiquesIgnores`. ADE II 04 l.343, l.368, l.394-395
   'auMoins|auPlus',
   'projectileMagique',
   'distance',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest',
   'attaque|defense',
   'available|immediate',
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
   'a|b|c',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
-  // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard|plusLourds',
+  // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
+  'plusPrecieux|auHasard|plusLourds|reclames',
+  // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
+  'adversaire|adversaireBlesse',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
@@ -412,6 +421,8 @@ const NOMMES = [
   // `marques[].duree.borne` d'une sorte d'établissement (#7472). DSLF 060 ; Salzenmund 65 l.111
   'cloture|aventure|semaine|mois',
   'cout|interet|dernierCout',
+  // `jauges.revueA` : HEPG 16 l.15.
+  'aventure',
   // `condition.pourLaProchaineAventure`, `suiteDEvenement.quand`, `tirageCommun.cible` (#5481) : l'État posé au début de
   // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du héros visé ou d'un autre (ADE3 12 l.35 ;
   // ADE3 11 l.27 ; ADE3 18 l.31 ; DSLF 060 l.27).
@@ -431,9 +442,9 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|terrainsDElection|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|terrainsDElection|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
   'soi|victime|engages|empoigne|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -445,9 +456,11 @@ const NOMMES = [
   'melee|distance|all',
   'action|movement',
   // `armourBypassCategorieSchema` (`grammaire/valeurs.ts`) : l'armure qu'une frappe ignore.
-  'all|metal|nonMagic|nonMetal',
+  'all|metal|nonMagic|nonMetal|pointsFaibles',
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
   'metal|leather|chaos|peau',
+  // `coucheDArmureSchema` (#7468) : la couche d'une armure portée (`weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`).
+  'souple|flexible|rigide',
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema` (#5628, #5630) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, nommés par `libellesDesMotifs`.
@@ -458,6 +471,8 @@ const NOMMES = [
   'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
   'all|random',
+  // `porteeDeLaQualiteSchema` (#738) : d'où une Qualité agit encore (`qualities.agit`). ADE II 04 l.171, l.212
+  'fourreau|sac',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
@@ -512,7 +527,7 @@ const NOMMES = [
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|participants|target|caster',
+  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
@@ -539,9 +554,10 @@ const NOMMES = [
   'ouvert',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
-  // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
+  // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.
   'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
-  'ambitionCourte|ambitionLongue',
+  // `sortesDAmbition.json` (#7318) : qui porte une sorte d'Ambition.
+  'heros|groupe',
   // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.58 ; LDB 40 l.54.
   'mineure|majeure|colere',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
@@ -576,6 +592,9 @@ const NOMMES = [
   'echelon|statut',
   // `environnementDeSceneSchema` : la classification écologique d'une scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; CRB 028 l.80 ; ADE II 04 l.504
   'rural|urbain|sauvage',
+  // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
+  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
+  'lames|croix|panneaux|ferree',
 ].sort();
 
 /**
@@ -599,7 +618,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre',
+  'bete|vehicule-terrestre|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'cargaison|greement|coque|avirons|equipements|gouvernail|superstructure',

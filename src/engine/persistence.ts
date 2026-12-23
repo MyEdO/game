@@ -84,7 +84,7 @@ export const REPORT_DE_COMBATTANT = {
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
-  spells: PERSISTE, sinPoints: PERSISTE, masteredWeapons: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
+  spells: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, expertConnu: PERSISTE, ambitionsDePlus: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; LDB 22 l.60 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.93, CRB 070 l.27
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
@@ -97,9 +97,9 @@ export const REPORT_DE_COMBATTANT = {
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
-  traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
+  traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
-  cadences: PERSISTE,
+  cadences: PERSISTE, actesReconnus: PERSISTE,
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 08 l.176
@@ -137,7 +137,7 @@ export const REPORT_DE_COMBATTANT = {
   modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   jauges: PERSISTE,
-  xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
+  xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
@@ -188,8 +188,8 @@ function champsQuiSortent(c: Combatant): Partial<Combatant> {
   return out as Partial<Combatant>;
 }
 
-/** `h` sous les champs `champs`, ses armes re-dérivées de ses objets (`recomputeLoadout`) ou de son profil. */
-function sousLesChamps(h: Combatant, champs: Partial<Combatant>, cat: Catalogue): Combatant {
+/** `h` sous les champs `champs` (`carryOverState`), ses armes re-dérivées de ses objets (`recomputeLoadout`) ou de son profil. */
+export function sousLesChamps(h: Combatant, champs: Partial<Combatant>, cat: Catalogue): Combatant {
   const sorti = { ...h, ...champs };
   if (sorti.loadouts?.length || sorti.items?.length || h.loadouts?.length || h.items?.length) recomputeLoadout(sorti, cat);
   else synchroniserArmesDuProfil(sorti, h.traits, cat);

@@ -23,14 +23,16 @@ import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focalisationTestee, focusCriticalDR, focusDROf, focusValueOf, niSansFocalisation,
+  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR, focusDROf,
+  niSansFocalisation,
   type CastTestModsContext, type FocusResult, type SpellLike,
 } from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
-import type { Combatant, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
+import { drDesEffets } from '../engine/conditions';
 
 /** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
 export function rangeesDuRound(p: Pick<PendingExtendedTest, 'aidants'>, n: number): ExtendedTestRound[] {
@@ -117,18 +119,17 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet : les cent dés de chaque Round (`focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
+ *  jet : les cent dés de chaque Round (`issueModulee`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
  *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
  *  réserve atteinte ne mène jamais au NI. `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
 export function roundsDeFocalisationAttendus(
   lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'>, cat: Catalogue = catalogueDuProcessus(),
   modulation?: ModulationDuJet | null,
 ): number | null {
-  const valeur = focusValueOf(lanceur, sort, cat);
   const skill = focalisationTestee(lanceur, sort, cat);
-  if (valeur == null || !skill) return null;
+  if (!skill) return null;
   const policy = getTestPolicy(cat);
-  const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
+  const cible = cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, ctx.extraMod, policy, sommeDesModificateursDR(drDesEffets(lanceur, {}, cat)));
   const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill } }, cible, cat) : modulation;
   if (!recue) return null;
   const ni = niSansFocalisation(sort, lanceur, ctx.env, cat);

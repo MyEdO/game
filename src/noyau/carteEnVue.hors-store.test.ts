@@ -191,7 +191,7 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
     const { id } = carte().places.find((p) => p.id === BOURG)!.services![0];
     const nu = monde()!.lieux.find((l) => l.id === BOURG)!.etablissements[0];
     const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, kind: 'heros' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, geole: 'poste', gravite: 'mineur', depuis: 0 });
-    expect(monde([detenu('Ulla'), detenu('Rolf')])?.lieux.find((l) => l.id === BOURG)?.etablissements[0]).toBe(`${nu} (en cellule : Ulla, Rolf)`);
+    expect(monde([detenu('Ulla'), detenu('Rolf')])?.lieux.find((l) => l.id === BOURG)?.etablissements[0]).toBe(`${nu} (en captivité : Ulla, Rolf)`);
   });
 });
 

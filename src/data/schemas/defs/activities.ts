@@ -15,6 +15,7 @@ import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../grammaire/
 import { CLES_ENVELOPPE, document } from '../grammaire/document';
 import {
   blocageDeLivraison,
+  coeurSchema,
   difficultySchema,
   enumNomme,
   equipeSchema,
@@ -55,9 +56,9 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -118,7 +119,7 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Interlude — Test étendu ouvert à part (DSLF 095)
@@ -168,6 +169,8 @@ const doc = document(
   famille,
   {
     contexts: z.array(activityContextSchema),
+    /** HEPG 16 l.21 */
+    gatedByRule: ref('regleOptionnelle').optional(),
     /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
     service: ref('serviceDeLieu').optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
@@ -230,6 +233,8 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    /** ADE3 24 l.26-30 */
+    coeur: coeurSchema.optional(),
     /** Lustria 84 l.44 */
     defense: z.number().int().positive().optional(),
     poursuite: poursuiteDuPillageSchema.optional(),
@@ -260,7 +265,11 @@ const doc = document(
      *  l'Activité elle-même (sa `desc` verbatim, catégorie Codex `activities`). */
     rule: foyerDeRegleSchema.optional(),
     enGeole: activiteEnGeoleSchema.optional(),
+    /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
+    pasApresLaBanque: z.literal(true).optional(),
     evasion: evasionSchema.optional(),
+    /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 04 l.291 */
+    armeAuChoix: z.literal(true).optional(),
     // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
     flow: sceneFlowSchema.optional(),
     temps: tempsDActiviteSchema.optional(),
@@ -268,6 +277,7 @@ const doc = document(
     prix: prixDActiviteSchema.optional(),
   },
   {
+    gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Activité n’est proposée que si cette règle optionnelle est active' },
     contexts: {
       label: 'Contextes d’offre',
       hint: 'Situations (interlude, voyage, mer, bataille…) où l’Activité est proposée',
@@ -329,6 +339,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    coeur: { label: 'Cœur de règles', hint: 'Le cœur de règles sous lequel l’Activité est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
     defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
     poursuite: { label: 'Poursuite après un pillage' },
     adversaires: { label: 'Adversaires', hint: 'La garde ou les poursuivants que le groupe peut combattre au lieu de tenter le Test' },
@@ -356,8 +367,10 @@ const doc = document(
       label: 'Règle associée',
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
+    pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
     evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
+    armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
     prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },

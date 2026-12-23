@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 46 ; VDM 02 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73. */
+/** LDB 46 ; VDM 02 ; CRB 070 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';

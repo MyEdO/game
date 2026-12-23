@@ -4434,7 +4434,7 @@
       "activites": 2
     },
     "expert": "requis",
-    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil)."
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 04 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges."
   },
   {
     "id": "equipement-sur-mesure",
@@ -4463,7 +4463,7 @@
       "page": 197,
       "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
     },
-    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil).",
+    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 04 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges.",
     "flow": {
       "kind": "sequence",
       "etapes": [
@@ -7944,7 +7944,7 @@
   {
     "id": "marche-noir",
     "type": "activities",
-    "label": "Marché noir",
+    "label": "Marché noir : acheter",
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "040",
@@ -7980,8 +7980,19 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "aComposer": {
+                "foisSonPrix": 3
+              }
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -7995,13 +8006,130 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "l’objet recherché est trouvé, à son prix augmenté du double de sa valeur ; vendu par un receleur ou un entremetteur, l’objet illicite part à la moitié de sa valeur, +10 % tous les 2 DR supplémentaires."
+        "effet": "l’objet cherché est trouvé et payé à la remise, trois fois son prix."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’objet reste introuvable, et rien n’est dépensé."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "marche-noir-vente",
+    "type": "activities",
+    "label": "Marché noir : vendre",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "040",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-market",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a65525c20c7f86a3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 43,
+      "note": "DSLF 040 l.9"
+    },
+    "icon": "marchand/marchander",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "marche"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "marchandage"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "ecouler",
+              "pourcent": {
+                "sum": [
+                  50,
+                  {
+                    "times": {
+                      "of": {
+                        "parTranche": 2,
+                        "of": {
+                          "sl": true
+                        }
+                      },
+                      "factor": 10
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’objet part à la moitié de sa valeur, et 10 % de sa valeur de plus tous les 2 DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’objet ne trouve pas preneur."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "career",
+          "id": "receleur"
+        },
+        {
+          "kind": "career",
+          "id": "receleur-5e"
+        },
+        {
+          "kind": "career",
+          "id": "entremetteur"
+        },
+        {
+          "kind": "career",
+          "id": "entremetteur-5e"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seuls un receleur et un entremetteur écoulent au marché noir.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 43
+      }
     }
   },
   {
@@ -8043,12 +8171,63 @@
         "difficulty": "difficile"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "money",
+              "montant": {
+                "brass": {
+                  "times": {
+                    "of": {
+                      "mise": true
+                    },
+                    "factor": {
+                      "sum": [
+                        1,
+                        {
+                          "sl": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       },
       "echec": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "dette",
+              "montant": {
+                "times": {
+                  "of": {
+                    "mise": true
+                  },
+                  "factor": {
+                    "minimum": 0,
+                    "of": {
+                      "times": {
+                        "of": {
+                          "sl": true
+                        },
+                        "factor": -1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     "temps": {
@@ -8058,19 +8237,16 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "la mise est rendue, plus une mise par DR."
+        "effet": "la mise est rendue, et une fois la mise de plus par DR."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "la mise est perdue, et une dette envers la maison égale à la mise par DR négatif."
+        "effet": "la mise est perdue, et la maison réclame une fois la mise par DR négatif ; ce que la bourse ne couvre pas reste une dette, réclamée à la fin de chaque interlude."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
-    }
+    "pasApresLaBanque": true
   },
   {
     "id": "identite-d-emprunt",
@@ -8112,8 +8288,33 @@
         "difficulty": "complexe"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "identiteDEmprunt",
+              "pourLaProchaineAventure": "pendant"
+            },
+            {
+              "op": "skillDRBonus",
+              "skill": {
+                "id": "charme"
+              },
+              "bonus": 2,
+              "pourLaProchaineAventure": "pendant"
+            },
+            {
+              "op": "skillDRBonus",
+              "skill": {
+                "id": "representation"
+              },
+              "bonus": 2,
+              "pourLaProchaineAventure": "pendant"
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -8127,14 +8328,15 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "+2 DR aux Tests de Charme et de Représentation sous cette identité à l’aventure suivante, et le Talent Identité secrète dans la même région."
+        "effet": "à la prochaine aventure, +2 DR en Charme et en Représentation, et, dans la même région, l’Identité secrète : aux Tests sociaux compte le Statut de l’identité quand il vaut mieux que le tien."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne croit à ce personnage."
       }
     ],
-    "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
-    }
+    "stakeForm": "descripteur"
   },
   {
     "id": "campagne-de-rumeurs",
@@ -8175,12 +8377,79 @@
         "difficulty": "difficile"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "statusMod",
+              "amount": 1,
+              "durationDays": 7,
+              "pourLaProchaineAventure": "pendant",
+              "aComposer": true
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
-        "etapes": []
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 0,
+                  "perSL": {
+                    "every": 2,
+                    "amount": -1,
+                    "onFailure": true
+                  },
+                  "durationDays": 7,
+                  "pourLaProchaineAventure": "pendant",
+                  "aComposer": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -4
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "skillMod",
+                    "skill": {
+                      "id": "charme"
+                    },
+                    "mod": -10,
+                    "pourLaProchaineAventure": "pendant"
+                  },
+                  {
+                    "op": "skillMod",
+                    "skill": {
+                      "id": "ragot"
+                    },
+                    "mod": -10,
+                    "pourLaProchaineAventure": "pendant"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "temps": {
@@ -8190,19 +8459,15 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le Statut de la cible monte ou baisse d’un niveau pendant une semaine, un détail de plus tous les 2 DR."
+        "effet": "le Statut du héros visé monte ou baisse d’un Standing pendant la première semaine de la prochaine aventure."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "tous les 2 DR négatifs, la rumeur produit l’effet inverse."
+        "effet": "la rumeur produit l’effet inverse, d’un Standing tous les 2 DR négatifs ; à −4 DR ou pire, ta réputation de colporteur te vaut −10 en Charme et en Ragot à la prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
-    }
+    "stakeForm": "descripteur"
   },
   {
     "id": "etablir-un-contact",
@@ -8536,12 +8801,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
   },
   {
     "id": "extorsion",
@@ -8745,12 +9018,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
   },
   {
     "id": "cambriolage",
@@ -8902,12 +9183,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
   },
   {
     "id": "grand-larcin",
@@ -9059,12 +9348,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
   },
   {
     "id": "payer-l-amende",
@@ -14061,6 +14358,50 @@
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
   },
   {
+    "id": "reparer-une-armure",
+    "type": "activities",
+    "label": "Réparer une armure",
+    "icon": "objet/armure",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.26-30"
+    },
+    "difficulty": "accessible",
+    "resolver": "reparationDArmure",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "1 PA par DR : rendu à l’armure abîmée, ou gagné sur l’ajustement d’une armure mal ajustée."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’ouvrage n’avance pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "regle",
+      "regle": {
+        "id": "armures-ade3"
+      },
+      "valeur": true
+    },
+    "refus": {
+      "texte": "Cette Activité demande la règle optionnelle des armures d’Archives de l’Empire III."
+    },
+    "rule": {
+      "id": "reparer-une-armure-en-activite",
+      "type": "regle"
+    },
+    "coeur": "4e"
+  },
+  {
     "id": "defendre-la-forteresse",
     "type": "activities",
     "label": "Défendre la forteresse",
@@ -15677,5 +16018,357 @@
       "id": "creation-d-artefact",
       "type": "regle"
     }
+  },
+  {
+    "id": "rajuster-une-armure",
+    "type": "activities",
+    "label": "Faire rajuster son armure",
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures-m-agiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1aea574ae2495f43"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.306"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "armures": true,
+            "retire": [
+              "armure-trop-grande"
+            ]
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "prix": {
+      "montant": {
+        "brass": 720
+      },
+      "payeur": "heros"
+    },
+    "expert": "requis",
+    "maison": "Le livre ne dit ni le prix ni la durée du rajustement (ADE II 04 l.306) : une Activité, et 3 CO, le dixième d’un harnois de plates complet (LDB 63 l.64 : une réparation se paie au dixième du prix par PA). Le forgeron compétent est l’expert que le héros a consulté, sans Test, et il reprend ensemble toutes les armures du héros."
+  },
+  {
+    "id": "passer-une-arme-a-la-flamme-eternelle",
+    "type": "activities",
+    "label": "Passer une arme à la Flamme éternelle",
+    "icon": "feu/flamme",
+    "contexts": [
+      "interlude"
+    ],
+    "where": [
+      "middenheim"
+    ],
+    "service": {
+      "id": "temple"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchantements-temporaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "33ffb2210febe22e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.291-297"
+    },
+    "armeAuChoix": true,
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "pendantJours": {
+          "dice": {
+            "n": 1,
+            "sides": 100
+          }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            },
+            "diviseur": 2
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "prix": {
+      "montant": {
+        "brass": 960
+      },
+      "payeur": "heros"
+    },
+    "maison": "Le livre laisse l’occasion au MJ et ne dit ni le prix ni la durée : l’arme passe la nuit dans la Flamme éternelle du Grand Temple d’Ulric (ADE II 04 l.291, l.295), soit une Activité, et les clercs demandent 4 CO, ce que coûte une incinération à cette Flamme (Middenheim 02 l.1889)."
+  },
+  {
+    "id": "s-abandonner-aux-plaisirs",
+    "type": "activities",
+    "label": "S’abandonner aux plaisirs",
+    "icon": "action/consommer",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "factors-influencing-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd2b491c09bbf8e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.17-26"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "exces-de-plaisirs"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "species",
+          "id": "hauts-elfes"
+        },
+        {
+          "kind": "species",
+          "id": "elfes-sylvains"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un elfe tient son yenlui.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 46
+      }
+    },
+    "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "s-abstenir-des-plaisirs",
+    "type": "activities",
+    "label": "S’abstenir des plaisirs",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "factors-influencing-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd2b491c09bbf8e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.17-26"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "abstinence"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "species",
+          "id": "hauts-elfes"
+        },
+        {
+          "kind": "species",
+          "id": "elfes-sylvains"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un elfe tient son yenlui.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 46
+      }
+    },
+    "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "mediter-avec-un-eclat",
+    "type": "activities",
+    "label": "Méditer avec un éclat de pierre gardienne",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "factors-influencing-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd2b491c09bbf8e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.26 ; HEPG 09 l.188"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "meditation"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "species",
+              "id": "hauts-elfes"
+            },
+            {
+              "kind": "species",
+              "id": "elfes-sylvains"
+            }
+          ]
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "eclat-de-pierre-gardienne"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un elfe qui a un éclat de pierre gardienne peut méditer ainsi.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 46
+      }
+    },
+    "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
   }
 ]

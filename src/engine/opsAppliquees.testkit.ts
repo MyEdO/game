@@ -36,7 +36,7 @@ export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant 
 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
-  const porteur = porteurDeLaMatrice(cas.porteur);
+  const porteur = porteurDeLaMatrice(structuredClone(cas.porteur));
   const sortie = applyOps(porteur, cas.ops, {
     rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
   });
@@ -71,6 +71,8 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'corruptionExposure (abri)', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'corruptionExposure', easeSteps: 2 }], attendus: () => unique({ op: 'corruptionExposure', easeSteps: 2 }, { rounds: 3 }) },
   { nom: 'castPenalty', ops: [{ op: 'castPenalty', mod: -10, rounds: 4 }], attendus: () => unique({ op: 'castPenalty', mod: -10 }, { rounds: 4 }) },
   { nom: 'statusMod', ops: [{ op: 'statusMod', amount: -1 }], attendus: () => unique({ op: 'statusMod', amount: -1 }) },
+  { nom: 'dette', ops: [{ op: 'dette', montant: 30 }], attendus: () => unique({ op: 'dette', montant: 30 }) },
+  { nom: 'identiteDEmprunt', ops: [{ op: 'identiteDEmprunt', statut: { tier: 'or', standing: 1 } } as never], attendus: () => unique({ op: 'identiteDEmprunt', statut: { tier: 'or', standing: 1 } } as never) },
   { nom: 'grantReverseToken', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }], attendus: () => unique({ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }) },
   { nom: 'indiceMod', porteur: { traits: [{ id: 'demoniaque', value: 8 }] }, ops: [{ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 }], attendus: () => unique({ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: 1, max: 10 }, { rounds: 1 }) },
   { nom: 'grantTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: 7 }], attendus: () => unique({ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { rounds: 7 }) },
@@ -136,6 +138,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: (c) => deitySkills(priestCult(c)).map((id) => ({ op: { op: 'skillMod', skill: { id }, mod: -10 }, duree: { minutes: 60 } })),
   },
   { nom: 'skillDRBonus (Compétence)', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }) },
+  { nom: 'skillDRBonus à durée propre', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1, durationHours: 2 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }, { minutes: 120 }) },
   { nom: 'skillDRBonus (type de Test)', ops: [{ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: 4 }) },
   { nom: 'crewTestMod', ops: [{ op: 'crewTestMod', mod: 10 }], attendus: () => unique({ op: 'crewTestMod', mod: 10 }) },
   { nom: 'light', ctx: { defaultUntilTime: 10 }, ops: [{ op: 'light', radiusM: 10 }], attendus: () => unique({ op: 'light', radiusM: 10 }, { minutes: 10 }) },
@@ -158,6 +161,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => [{ op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' } }, { op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, valeur: -1 }],
   },
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
+  { nom: 'ambitionDePlus', ops: [{ op: 'ambitionDePlus' }], attendus: () => unique({ op: 'ambitionDePlus' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
   {
     nom: 'poserDesQualites', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }],

@@ -96,18 +96,17 @@ const champs = {
   localisationAuChoix: z.literal(true).optional(),
   /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
   cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
-  /** CRB 071 l.87 */
-  mainExigee: z.literal(true).optional(),
   impactDiffere: impactDiffereSchema.optional(),
   breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
   breathType: ref('breathType').optional(),
   opposed: nommerChamps(z.strictObject({
-    kind: z.literal('resist'),
     ...sujetDuJetSchema.shape,
     /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
     garde: conditionSchema.optional(),
-  }), { kind: { label: 'Type' }, skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
+  }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
+  /** CRB 071 l.87 */
+  contactALaMain: z.literal(true).optional(),
   /** #3666 */
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
@@ -118,7 +117,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'mainExigee', 'impactDiffere', 'breathAttack', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -154,11 +153,11 @@ const doc = document(
     voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
     cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
-    mainExigee: { label: 'De la main', hint: 'Le Test de contact se fait de la main, jamais avec un bâton enchanté' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
-    opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance ou de contact de la cible' },
+    opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance de la cible' },
+    contactALaMain: { label: 'Contact de la main', hint: 'Le Sort ne se transmet que par la main, jamais par un objet tenu' },
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },

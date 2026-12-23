@@ -14,6 +14,7 @@
  * garde son échéance quel que soit l'exécuteur qui la reprend (`applyLeafOps`/`leafOpsCtx`). Les ops
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   flowDUsage,
@@ -22,8 +23,10 @@ import {
   pouvoirDeLObjet,
   compterLaDose,
   prendreLaDose,
+  usageBrutDe,
   usageConsommeLObjet,
-  usageDe,
+  usageDeLObjet,
+  type UsageVise,
 } from '../engine/consumables';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
@@ -31,15 +34,15 @@ import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
-import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
-import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
+import { utiliserLObjetPorte } from './triggeredEffects';
 import {
   openSkillTest,
   runFlow,
@@ -120,44 +123,45 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend sous sa préparation `preparation`, quand cet usage en porte une. LDB 72 l.22-30 ;
+/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 ;
  *  MSRC 04 l.148, l.171, l.241 */
-export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, preparation?: PreparationId): void {
-  const dose = doseDe(s, item, preparation);
+export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
+  const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
-  else if (item.trappingId && usageDe(ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s))), preparation)?.dose === 'comptee') compterLaDose(hero, item.trappingId);
+  else if (item.trappingId && usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s), vise)?.usage.dose === 'comptee') compterLaDose(hero, item.trappingId);
 }
 
-/** PAIE l'usage de `item` par `hero` sous sa préparation `preparation`, PORTE UNIQUE de l'usage d'un objet à `consumable` :
- *  l'objet quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), son pouvoir entre en recharge et la dose de cet
- *  usage se consigne. Rend ce que le porteur perd.
- *  LDB 72 l.22-30 ; ADE II 04 l.465-468 */
-export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, preparation?: PreparationId): Applique {
+/** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
+ *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
+ *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
+ *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.459-462 */
+export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
+  const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
   if (usageConsommeLObjet(item, resoudre)) {
-    retirerLesUnites(hero, { [item.uid]: unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
-  consignerLaDose(s, hero, item, preparation);
-  return perdu;
+  consignerLaDose(s, hero, item, vise);
+  return { perdu, suites: utiliserLObjetPorte(get, set, hero, item) };
 }
 
-/** Exécute le Flow d'un consommable, sous sa préparation `preparation`, sur son buveur (durée résolue + bake, puis la voie du
+/** Exécute le Flow d'un consommable, dans son usage `vise`, sur son buveur (durée résolue + bake, puis la voie du
  *  contexte) ; sous l'issue `soin` du Test de soin qui l'ouvre (`testDeSoinDe`), sa seule branche, au DR de ce Test. */
 export function runConsumable(
   get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
-  { preparation, soin, flow: impose }: { preparation?: PreparationId; soin?: IssueDeTest; flow?: FlowDuMoteur } = {},
+  { vise, soin, flow: impose }: { vise?: UsageVise; soin?: IssueDeTest; flow?: FlowDuMoteur } = {},
 ): void {
-  const usage = impose ?? flowDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation);
+  const usage = impose ?? flowDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
   const test = soin && usage && testDeSoinDe(usage);
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
   const now = get().gameTime;
-  const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
-  const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);
-  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation), ...(soin ? { issue: soin } : {}) });
+  const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
+  const untilTime = consumableUntilTime(vu?.usage ?? item, now, hero, battleRng(), get().catalogue);
+  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, vise, get().catalogue), ...(soin ? { issue: soin } : {}) });
 }
 
 /** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce
@@ -179,11 +183,13 @@ function jouerSurSonPorteur(
 }
 
 /** `hero` joue le rachat `rachat` (`refusDeRachat` l'admet) : ce que son Test pose tient ses minutes, sans survivre à l'effet
- *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`). MSRC 04 l.211 */
+ *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`) ; sans minutes, il se rejoue aussitôt.
+ *  MSRC 04 l.211 ; ZI 13 l.972 */
 export function jouerLeRachat(get: Get, set: SetFn, hero: Combatant, { effet, until }: RachatPorte): void {
-  const untilTime = Math.min(get().gameTime + effet.rachat.minutes, until);
-  const test = effet.rachat.flow;
+  const { flow: test, minutes } = effet.rachat;
   if (test.kind !== 'test') throw new Error('jouerLeRachat : le rachat ne s’ouvre pas par un Test');
+  if (minutes === undefined) return jouerSurSonPorteur(get, set, hero, test, { untilTime: undefined, label: effet.label, source: effet.source });
+  const untilTime = Math.min(get().gameTime + minutes, until);
   const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fermerLeRachat' }] } }, suite] });
   jouerSurSonPorteur(get, set, hero, { ...test, reussite: resolu(test.reussite), echec: resolu(test.echec) }, { untilTime, label: effet.label, source: effet.source });
 }

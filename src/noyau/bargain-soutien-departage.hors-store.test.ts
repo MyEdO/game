@@ -130,7 +130,7 @@ const convoiPossession = (ownerId: string): Possession =>
 /** Marché terrestre ouvert, un convoi porteur, un meneur à `nue` en Marchandage + 2 soutiens éligibles. */
 function setupLand(nue: number): Combatant {
   const mk = (id: string, fel: number): Combatant => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: id, motivation: 'x', seed: 11, id });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: id, seed: 11, id });
     h.characteristics = { ...h.characteristics, Fel: fel } as Combatant['characteristics'];
     return h;
   };

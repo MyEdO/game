@@ -9,18 +9,20 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
 import type { BattleState } from './etat';
 import { applyCast, finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
-import type { SpellData } from '../data';
+import { findSpellById, type SpellData } from '../data';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 
 /** Trait de sauvegarde de fixture « 1d10 ≥ Indice » ; un Indice de 11 ne sauve jamais. LDB 85 l.98 */
 const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-du-destin');
@@ -36,6 +38,19 @@ const PROJECTILE = sortDeTest('projectile-du-destin', { label: 'Projectile du de
 const CHAINE = sortDeTest('chaine-du-destin', {
   label: 'Chaîne du destin', missile: true, damage: 8,
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopMeters: 3 }] } }] },
+} as Partial<SpellData>) as SpellData;
+
+/** Projectile de fixture dont l'effet impose un Test à sa cible. */
+const ETOURDISSANT = sortDeTest('etourdissant-du-destin', {
+  label: 'Projectile étourdissant', missile: true, damage: 8,
+  effects: { kind: 'sequence', etapes: [{ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: combatStakeRef('piege-lame-force', undefined, catalogueDuProcessus()) }, reussite: { kind: 'sequence', etapes: [] },
+    echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } }] },
+} as Partial<SpellData>) as SpellData;
+
+/** Projectile de fixture dont l'effet expose sa cible à la Corruption. */
+const CORRUPTEUR = sortDeTest('corrupteur-du-destin', {
+  label: 'Projectile corrupteur', missile: true, damage: 0,
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } }] },
 } as Partial<SpellData>) as SpellData;
 
 const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
@@ -143,6 +158,45 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     lancer(banc, mage, [H1]);
     expect(banc.getState().pendingFateSave).toBeNull();
     expect(vivant(banc, 'h1').wounds.current).toBeLessThan(12);
+  });
+
+  it('le coup évité emporte le Test que le Projectile létal a imposé : LDB 17 l.32', () => {
+    const H1 = heros('h1', 3, { wounds: { max: 12, current: 1 } as Combatant['wounds'] });
+    const { banc, mage } = combat('4e', [H1]);
+    lancer(banc, mage, [H1], ETOURDISSANT);
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100))).toBe('deviation');
+    expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: 'h1', source: 'hit' });
+    expect(banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'testDeclenche'), 'chemin : le Test du Projectile en attente').toHaveLength(1);
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    draineCascade(banc.getState, 50, poseSurDeNonTombe(100));
+    const h = vivant(banc, 'h1');
+    expect([h.wounds.current, h.conditions, h.criticalWounds ?? 0, h.fate, banc.getState().critiquesSuspendus]).toEqual([1, [], 0, 0, []]);
+  });
+
+  it('le coup évité emporte l’Exposition à la Corruption du Projectile létal (Brûlure) : LDB 17 l.32 ; LDB 19 l.29', () => {
+    const H1 = heros('h1', 3, { wounds: { max: 12, current: 1 } as Combatant['wounds'] });
+    const { banc, mage } = combat('4e', [H1]);
+    lancer(banc, mage, [H1], { ...findSpellById('brulure')!, damage: 8 });
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100))).toBe('deviation');
+    expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: 'h1', source: 'hit' });
+    expect(banc.getState().pendingCorruption, 'chemin : l’Exposition du Projectile due').toMatchObject({ heroId: 'h1', level: 'mineure' });
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    expect([banc.getState().pendingCorruption, banc.getState().corruptionQueue, vivant(banc, 'h1').conditions, vivant(banc, 'h1').corruption ?? 0]).toEqual([null, [], [], 0]);
+  });
+
+  it('l’Exposition d’un premier Projectile, sa Blessure soignée, reste quand le suivant est évité : LDB 17 l.32', () => {
+    const { banc, mage } = combat('4e', [heros('h1', 3, { armour: { tete: 9, brasG: 9, brasD: 9, corps: 9, jambeG: 9, jambeD: 9 } })]);
+    const h = vivant(banc, 'h1');
+    lancer(banc, mage, [h], CORRUPTEUR);
+    const premier = banc.getState().pendingCorruption;
+    expect([premier?.level, banc.getState().pendingCascade], 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure', null]);
+    h.wounds.current = 12;
+    lancer(banc, mage, [h], { ...CORRUPTEUR, damage: 40 });
+    avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
+    expect(banc.getState().pendingFateSave, 'chemin : les deux instantanés égaux').toMatchObject({ source: 'hit', avantLeCoup: premier!.avantLeCoup });
+    expect(banc.getState().corruptionQueue, 'chemin : celle du second due').toHaveLength(1);
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    expect([banc.getState().pendingCorruption?.level, banc.getState().corruptionQueue]).toEqual(['mineure', []]);
   });
 
   it('deux héros qui tombent dans la même résolution ont chacun leur fenêtre, sans écrasement', () => {

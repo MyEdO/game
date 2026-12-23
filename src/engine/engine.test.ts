@@ -194,7 +194,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const d = fighter(30);
     const rate = { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false };
     const melee = rederivePassiveAttack(a, d, a.weapons[0], rate, 'melee', {});
-    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', {});
+    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', { deFace: false });
     expect({ advantageTo: melee.advantageTo, netSL: melee.netSL, hit: melee.hit }).toEqual({ advantageTo: tir.advantageTo, netSL: tir.netSL, hit: tir.hit });
   });
 });

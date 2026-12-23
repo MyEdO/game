@@ -14,7 +14,9 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema, testDeContactSchema } from '../grammaire/incantation';
+import { composantSchema, perteDeFocalisationSchema } from '../grammaire/incantation';
+import { gainDActeReconnuSchema } from '../grammaire/motivation';
+import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   castingNumberModSchema,
   difficultySchema,
@@ -32,6 +34,7 @@ import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
+import { preparationsSchema } from '../grammaire/fabrication';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
@@ -130,9 +133,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'testDeContact', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
 const doc = document(
   'regles',
@@ -180,6 +183,7 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
     creationDArtefact: creationDArtefactSchema.optional(),
+    preparations: preparationsSchema.optional(),
     /** ADE II 04 l.278 */
     recuperationDeMunition: recuperationDeMunitionSchema.optional(),
     /** `null` : une variante qui n'en admet pas. LDB 08 l.46, l.59 */
@@ -202,8 +206,6 @@ const doc = document(
     niDuGrimoire: z.array(castingNumberModSchema).optional(),
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
-    /** LDB 46 l.103-105 ; CRB 067 l.11-13 ; CRB 070 l.35 */
-    testDeContact: testDeContactSchema.optional(),
     /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
     influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
     /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
@@ -224,8 +226,14 @@ const doc = document(
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LDB 17 l.81-83 */
+    acteReconnu: gainDActeReconnuSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
+    /** AA 10 l.306-421 */
+    courseComplexe: courseComplexeSchema.optional(),
+    /** LDB 15 l.119 */
+    epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
     /** CRB 035 l.9 */
@@ -238,6 +246,10 @@ const doc = document(
     cibleRetenue: z.literal(true).optional(),
     /** CRB 036 l.187 */
     defenseRenoncable: z.literal(true).optional(),
+    /** LDB 46 l.105 */
+    contactDeLAllie: z.boolean().optional(),
+    /** CRB 070 l.35 */
+    contactPar: refs('skill', { min: 1 }).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -264,8 +276,11 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
+    preparations: { label: 'Métiers des préparations', hint: 'Par forme de préparation, les Métiers qui la fabriquent et le modificateur de leur Test' },
     recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
     obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },
+    courseComplexe: { label: 'Poursuite complexe', hint: 'Les tableaux de la poursuite où chaque coureur compte sa Distance ; absents : la poursuite court par manches de Distance' },
+    epreuvesDePoursuite: { label: 'Épreuves de la poursuite', hint: 'Ce que chaque manche fait tester selon le lieu ; absentes : chaque manche se court' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
     puissanceTotale: { label: 'Puissance totale', hint: 'Ce que donne cet effet d’une Incantation Critique' },
     forceIneluctableExigeLeNi: { label: 'Force inéluctable au NI', hint: 'Vrai : la Force inéluctable ne protège qu’un Sort dont le DR atteint le NI ; faux : le choix suffit' },
@@ -276,7 +291,6 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
-    testDeContact: { label: 'Test de contact', hint: 'Au combat, le Test opposé par lequel un sort de Contact touche un adversaire ; son dé inversé donne la Localisation d’un Projectile magique' },
     influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
     plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
@@ -285,6 +299,9 @@ const doc = document(
     etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
+    contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
     allure: { label: 'Allure du Mouvement', hint: 'Course : le Mouvement du tour couvre sans Test la distance de Course de la table ; vide : celle de la Marche' },
     avantLeTir: { label: 'Seulement avant le tir', hint: 'Vrai : seul un déplacement parcouru avant le tir le gêne ; vide : tout déplacement du même Round' },
@@ -294,7 +311,7 @@ const doc = document(
   },
   {
     codex: { keys: ['regles'] },
-    edit: { none: 'exposé au Codex en LECTURE seule — aucune clé de `CodexEdit.CATEGORY_DATASET` ne le route vers un formulaire d’atelier', dataset: 'regles' },
+    edit: { dataset: 'regles' },
   },
   {
     exiges: ['desc', 'source'],

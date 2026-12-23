@@ -2,8 +2,7 @@
  *  LDB 46 l.113 ; VDM 02 l.198-215 ; CRB 070 l.45-91 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { castingKindSchema, diceSpecSchema, palierSchema } from './valeurs';
-import { sujetDuJetSchema } from './mecanique';
+import { diceSpecSchema, palierSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le composant d'un Sort : son prix en sous de cuivre quand le NI est 0, la part du NI qu'il coûte au-delà en pistoles
@@ -23,16 +22,6 @@ export const perteDeFocalisationSchema = structureDuDomaine(nommerChamps(z.stric
   de: { label: 'dé de la perte' },
   modParDR: { label: 'ajout au jet par DR perdu' },
 }), { raison: 'la perte de Focalisation : seul le def des règles la compose', ticket: 7377 });
-
-/** Le Test opposé par lequel un sort de Contact touche un adversaire : les familles de sorts qui le demandent, et les Tests
- *  au choix du lanceur. LDB 46 l.103-105 ; CRB 067 l.11-13 ; CRB 070 l.35 */
-export const testDeContactSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  familles: z.array(castingKindSchema).min(1),
-  voies: z.array(sujetDuJetSchema).min(1),
-}), {
-  familles: { label: 'Familles de sorts' },
-  voies: { label: 'Tests au choix' },
-}), { raison: 'le Test de contact d’un sort, que seul le def des règles compose', ticket: 7377 });
 
 /** Un palier (`palierSchema`) : `seuil` = DR dépensés sur UNE colonne. */
 export const rangeeDeSurincantationSchema = structureDuDomaine(nommerChamps(z.strictObject({

@@ -12,6 +12,7 @@ import type { AtelierDeBati, PointDeBati } from './atelier';
 import { C, couleur, F, G, lotDe, N, type Plan, W } from './lot';
 import { joinery, type Menuiserie, type Onglet } from './menuiserie';
 import { poserMascaron } from './mascaron';
+import { porteAPoser } from './modelesDePorte';
 import { poserBanniere } from './bannieres';
 import { poserPortail } from './portail';
 
@@ -216,7 +217,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     };
     const acces = (sens: number) => {
       boards(sens * 2.825, 1.625, 5.003, 3.436, 3.217, 15, 0x885738);
-      detail.archedDoor(X(sens * 2.729), Z(5.076), 0.568, 1.76, 0xcbbc9e, sens < 0 ? 0x604231 : 0x42554b);
+      detail.porteDeFacade('coupee', { x: X(sens * 2.729), z: Z(5.076), largeur: 1.136, hauteur: 2.1, pierre: 0xcbbc9e, bois: sens < 0 ? 0x604231 : 0x42554b });
       poteau(sens * 4.381);
     };
     for (const partie of parties) {
@@ -276,7 +277,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     for (const ajout of ajouts) {
       placer?.('y' in ajout ? ajout.y : 0, ajout.type === 'boite' ? ajout.acces?.niveau : undefined);
       if (ajout.type === 'boite') box(ajout.x, ajout.y, ajout.z, ajout.w, ajout.h, ajout.d, ajout.matiere, couleur(ajout.couleur));
-      else if (ajout.type === 'porteCintree') detail.archedDoor(ajout.x, ajout.z, ajout.r, ajout.naissance, couleur(ajout.couleur), couleur(ajout.teinte));
+      else if (ajout.type === 'porteDeFacade') detail.porteDeFacade(ajout.modele, porteAPoser(ajout));
       else if (ajout.type === 'portail') poserPortail(atelier, ajout, h);
       else if (ajout.type === 'mascaron') poserMascaron(atelier, ajout);
       else if (ajout.type === 'fenetre') {
@@ -366,7 +367,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         continue;
       }
       // G1 : un côté composé ne garde que sa rive ; G1' : un côté à `auvent` n'a pas d'autre auvent (§ 3.5)
-      const compose = ajouts.some((ajout) => ajout.type === 'porteCintree' || ajout.type === 'portail' || ajout.type === 'partiesDuChantier');
+      const compose = ajouts.some((ajout) => ajout.type === 'porteDeFacade' || ajout.type === 'portail' || ajout.type === 'partiesDuChantier');
       const toile = !ajouts.some((ajout) => ajout.type === 'auvent');
       const O = 0x8a674e;
       const story = niveaux ? maison.story : (h - 0.32) / floors;
@@ -476,7 +477,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     const { x, z, a } = repere;
     const { h, genre: type, floors, story } = maison;
     const id = emprise.graine;
-    const { rod } = atelier, { windowAt, archedDoor } = detail;
+    const { rod } = atelier, { windowAt, porteDeFacade: poserPorte } = detail;
     const bois = 0x5c3927, chene = 0x916441, bronze = 0xbd8b42, fer = 0x4c423b;
     function vantaux(u: number, y: number, b: number, h: number, c: number) {
       box(u, y + h / 2, 0.046, b + 0.19, h + 0.14, 0.147, 'ash', bois);
@@ -540,7 +541,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
                 box(b, 2.087, 0.13, w + 0.488, 0.181, 0.355, 'stone', pierre);
                 box(b, 2.091, 0.319, 0.364, 0.088, 0.028, 'iron', bronze);
               }
-            } else archedDoor(b, -0.021, 0.565, 1.72, pierre, teinte);
+            } else poserPorte(riche ? 'panneaux' : (['linteau', 'cintree', 'coupee'] as const)[id % 3], { x: b, z: -0.021, largeur: 1.13, hauteur: 2.1, pierre, bois: teinte });
           } else if ((quai || nain) && pas > 1.87) {
             const largeur = Math.min(1.71, pas - 0.67);
             box(b, 1.61, 0.043, largeur, 0.872, 0.128, 'oak', 0x2d251e);

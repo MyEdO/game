@@ -5,6 +5,7 @@
  */
 import type { Emprise, Scene } from '../scene';
 import earcut from 'earcut';
+import { encombrementDePorte } from '../../../data/schemas/grammaire/bati';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
 import { appliquer } from './angles';
@@ -23,7 +24,7 @@ function croixDeSaintAndre({ box, rod }: AtelierDeBati, { floors, story }: Maiso
   const bois = 0x4a3728, ep = 0.2, demi = ep / 2;
   const ouvertures = ajouts.flatMap((o) => {
     const [large, bas, haut] = o.type === 'fenetre' ? [o.w / 2 + 0.2, o.y - o.h / 2 - 0.2, o.y + o.h / 2 + 0.15]
-      : o.type === 'porteCintree' ? [o.r + 0.25, 0, o.naissance + o.r + 0.36]
+      : o.type === 'porteDeFacade' ? [encombrementDePorte(o).demi, 0, encombrementDePorte(o).haut]
       : o.type === 'portail' ? [o.largeur / 2 + 0.21, 0, o.hauteur + 0.21]
       : o.type === 'enseignePeinte' ? [o.w / 2 + 0.1, o.y, o.y + o.h] : [0, 0, 0];
     return large ? [{ g: longueur / 2 - o.x - large, d: longueur / 2 - o.x + large, bas, haut }] : [];
@@ -88,9 +89,9 @@ export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longu
   for (const ajout of ajouts) {
     if (tranche && 'y' in ajout && (ajout.y < bas || ajout.y >= h)) continue;
     if (ajout.type === 'portail' && ajout.hauteur + 0.21 <= pied) continue;
-    if (ajout.type === 'porteCintree' && ajout.naissance + ajout.r + 0.36 <= pied) continue;
+    if (ajout.type === 'porteDeFacade' && encombrementDePorte(ajout).haut <= pied) continue;
     if (soubassementM !== undefined && ajout.type === 'enseignePeinte' && ajout.y + ajout.h <= pied) continue;
-    const demi = ajout.type === 'portail' ? ajout.largeur / 2 + 0.21 : ajout.type === 'porteCintree' ? ajout.r + 0.25
+    const demi = ajout.type === 'portail' ? ajout.largeur / 2 + 0.21 : ajout.type === 'porteDeFacade' ? encombrementDePorte(ajout).demi
       : ajout.type === 'enseignePeinte' ? ajout.w / 2 + 0.095 : 0;
     if (demi) reserves.push([longueur / 2 - ajout.x - demi, longueur / 2 - ajout.x + demi]);
   }
@@ -134,7 +135,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   // sur les murs et les pignons ; les lucarnes de `finishRoof` ne suivent que `sansFenetres`
   const fenetresGenerees = !maison.sansFenetres && !maison.fenetresManuelles;
   const aveugles = new Set(emprise.cotesAveugles);
-  const portes = emprise.ajouts?.filter((p) => p.type === 'porteCintree' || p.type === 'portail') ?? [];
+  const portes = emprise.ajouts?.filter((p) => p.type === 'porteDeFacade' || p.type === 'portail') ?? [];
   const { face, box } = atelier;
 
   atelier.base(x, z, a);
@@ -266,7 +267,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         const demi = Math.min(0.47, span * 0.18);
         for (let f = 0; f < floors && span > 1.52; f++) {
           // Réserve du seuil de rue, des vantaux de chargement et des deux poteaux de streetFront.
-          if (f === 0 && (seuils.some((p) => Math.abs(milieu - p.x) < (p.type === 'portail' ? p.largeur / 2 : p.r) + demi + 0.5)
+          if (f === 0 && (seuils.some((p) => Math.abs(milieu - p.x) < p.largeur / 2 + demi + 0.5)
             || (!portes.length && Math.abs(milieu) < demi + 1))) continue;
           if (store && !small && !seuils.length && len >= 4.2) {
             if (f <= 1 && Math.abs(milieu) < 1.55 + demi) continue;

@@ -4,6 +4,7 @@ import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { reconcilierLesBlessures } from './conditions';
 import { objetAgissant } from './passifsDObjet';
+import { magieDeFicheEndormie } from './qualities/dispatch';
 import { effetAgissant, effetAgit } from './suspension';
 
 /** CRB 047 l.41 */
@@ -29,7 +30,7 @@ const EFFET_VENTS_IGNORES = 'vents-defavorables-ignores';
 export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 'items' | 'weapons'>): boolean {
   const effet = effetAgissant(c, EFFET_VENTS_IGNORES);
   const src = effet?.source;
-  return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it)));
+  return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it) && !magieDeFicheEndormie(it)));
 }
 
 /** LDB 46 l.119 */

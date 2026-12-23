@@ -156,7 +156,7 @@ describe('Retenir ses coups — gardes RAW (mêlée seule, jamais En flammes / p
   });
 
   it('projectile : Retenir n’a aucun effet (l.61) → Critique du double conservé', () => {
-    const ranged = rederivePassiveAttack(att(), mk(), bow, dbl, 'distance', {}, undefined, true);
+    const ranged = rederivePassiveAttack(att(), mk(), bow, dbl, 'distance', { deFace: false }, undefined, true);
     expect(ranged.critical).toBe(true); // AA 07 l.61
   });
 });
@@ -172,7 +172,7 @@ describe("Retenir ses coups en 'ldb' — tout Coup Critique ignoré, rien d'autr
   });
 
   it('au tir comme avec une arme En flammes, le Coup Critique est ignoré', () => {
-    expect(rederivePassiveAttack(att(), mk(), bow, dbl, 'distance', {}, undefined, true).critical).toBe(false);
+    expect(rederivePassiveAttack(att(), mk(), bow, dbl, 'distance', { deFace: false }, undefined, true).critical).toBe(false);
     expect(resolveMeleePassive(att(), mk(), flameSword, dbl, {}, undefined, [], undefined, true).critical).toBe(false);
   });
 });
@@ -182,8 +182,8 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
   const bowCrit = { ...bow, damage: { plusBF: false, flat: 4 } };
 
   it('tir non défendu (`resolveRanged`) : Coup Critique ignoré, Blessures inchangées, comme en mêlée', () => {
-    const normal = resolveRanged(findTrappingById, att(), mk(), bowCrit, rngOf(33), 10, undefined, [], undefined, 2, false);
-    const withheld = resolveRanged(findTrappingById, att(), mk(), bowCrit, rngOf(33), 10, undefined, [], undefined, 2, true);
+    const normal = resolveRanged(findTrappingById, att(), mk(), bowCrit, rngOf(33), 10, undefined, [], undefined, 2, false, undefined, undefined, false);
+    const withheld = resolveRanged(findTrappingById, att(), mk(), bowCrit, rngOf(33), 10, undefined, [], undefined, 2, true, undefined, undefined, false);
     const melee = resolveMeleePassive(att(), mk(), plainSword, dbl, {}, undefined, [], undefined, true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(melee.critical);
@@ -193,16 +193,16 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
 
   it('tir défendu (`finishRanged`) : Coup Critique ignoré', () => {
     const rate = evaluateTest(95, cibleDuTest(40));
-    const normal = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', {}, 10, undefined, [], undefined, undefined, 2, undefined, false);
-    const withheld = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', {}, 10, undefined, [], undefined, undefined, 2, undefined, true);
+    const normal = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { deFace: false }, 10, undefined, [], undefined, undefined, 2, undefined, false);
+    const withheld = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { deFace: false }, 10, undefined, [], undefined, undefined, 2, undefined, true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(false);
     expect(withheld.woundsLost).toBe(normal.woundsLost);
   });
 
   it('tir dévié (`resolveStrayRangedHit`) : Coup Critique ignoré sur l’allié touché', () => {
-    const normal = resolveStrayRangedHit(att(), mk(), bowCrit, evaluateTest(33, cibleDuJetDeCombat(60)), {}, tirDOrigine(33, 60), false);
-    const withheld = resolveStrayRangedHit(att(), mk(), bowCrit, evaluateTest(33, cibleDuJetDeCombat(60)), {}, tirDOrigine(33, 60), true);
+    const normal = resolveStrayRangedHit(att(), mk(), bowCrit, evaluateTest(33, cibleDuJetDeCombat(60)), { deFace: false }, tirDOrigine(33, 60), false);
+    const withheld = resolveStrayRangedHit(att(), mk(), bowCrit, evaluateTest(33, cibleDuJetDeCombat(60)), { deFace: false }, tirDOrigine(33, 60), true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(false);
     expect(withheld.woundsLost).toBe(normal.woundsLost);

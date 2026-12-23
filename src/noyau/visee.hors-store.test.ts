@@ -38,7 +38,7 @@ const REGARD_DE_TEST: NonNullable<LivreDeTest['maneuvers.json']>[number] = {
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }],
 };
 const SORT_DE_TEST = sortDeTest('sort-de-fixture', {
-  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unit: 'm' }, opposed: { kind: 'resist', characteristic: 'force-mentale' },
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unit: 'm' }, opposed: { characteristic: 'force-mentale' },
 });
 const LIVRE = {
   ...BIBLIOTHEQUE,
@@ -312,7 +312,7 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
     const [a, d] = [C('ennemi', 'e', 6), C('heros', 'h', 5)];
     const jet = { roll: 95, target: 40, base: 40, ...issue(-5, false), isDouble: false };
     const coup = (portee: Parameters<typeof attaqueSansOpposition>[4]) =>
-      attaqueSansOpposition(a, d, portee === 'melee' ? EPEE : ARC, jet, portee, { catalogue: CATALOGUES['5e'] });
+      attaqueSansOpposition(a, d, portee === 'melee' ? EPEE : ARC, jet, portee, { deFace: false, catalogue: CATALOGUES['5e'] });
     expect([coup('melee').hit, coup('bout-portant').hit, coup('distance').hit]).toEqual([true, true, false]);
     expect(coup('distance').attackerDetail?.roll).toBe(95);
   });

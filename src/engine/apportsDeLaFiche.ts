@@ -34,11 +34,11 @@ function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, comb
  *  effets (`drDesEffetsDuTest`), bras, et, hors attaque et parade (`combat`), États et passifs. Seule lecture du dé
  *  (`apportsDeLaFiche`) et de son annonce (`surLeDR`). CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
-  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'menace'>, combat: boolean, { whenHolds = () => false, milieux = () => [] }: Pick<PartieDuPorteur, 'whenHolds' | 'milieux'>, cat: Catalogue,
+  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace'>, combat: boolean, { whenHolds = () => false, milieux = () => [] }: Pick<PartieDuPorteur, 'whenHolds' | 'milieux'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): LigneDeDR[] {
-  const { teste, contexte, psych, menace } = jet;
-  const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych };
+  const { teste, contexte, psych, domaine, menace } = jet;
+  const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace };
   return [
     ...drDesTestsBruts(c, teste), ...(sequelles?.drs ?? []), ...drDesEffetsDuTest(c, { ...teste, contexte, menace }, carac, combat, whenHolds, milieux, cat),
     ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),

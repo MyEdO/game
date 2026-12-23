@@ -296,6 +296,7 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation'>> = {
     'achever-la-magie': { skill: 'savoir', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
     'achever-l-ouvrage': { skill: 'metier', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
   },
+  'sort-de-contact': { toucher: { skill: 'corps-a-corps', difficulty: 'intermediaire', ref: 'LDB 46 l.105' } },
 };
 
 const CRB_TESTS: TestsDuCoeur = {

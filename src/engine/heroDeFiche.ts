@@ -51,7 +51,7 @@ export interface FicheDeHeros {
   resilience: number;
   /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
   xp?: number;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
   /** La variante d'espèce (`poseDeLaVariante`), seule source de ce qu'elle apporte. #6003 */

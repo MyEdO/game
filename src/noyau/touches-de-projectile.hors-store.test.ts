@@ -17,8 +17,6 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { poserLEtat } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, objetsDeMetal, recomputeLoadout } from '../engine/items';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
-import { reverseRoll } from '../engine/tests';
 import { drFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
@@ -45,7 +43,7 @@ const BRASIER_ESQUIVE = projectile('brasier-esquive', {
 });
 const LANCE = projectile('lance', { localisationAuChoix: true });
 const CREUSET = projectile('creuset', { damage: 6, bypass: 'all', ignoreBE: true, cibleObjet: 'metalNonMagique', variants: [{ when: { coeur: '5e' }, ignoreBE: false, cibleObjet: 'metalNonMagiqueDUnePartie' }] } as never);
-const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, mainExigee: true, effects: suite(
+const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
   ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, factor: -1 } } }),
   ops('caster', { op: 'gainFocus', amount: { parTranche: 2, of: { woundsDealt: true } } })) });
 const TOUCHER = projectile('toucher', { range: { kind: 'touch' } });
@@ -273,51 +271,6 @@ describe('`cibleObjet` : LDB 48 l.423 ; CRB 071 l.444', () => {
   it('une cible sans métal est refusée, avec sa raison', () => {
     const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 2)]);
     expect(castTargetBlock(banc.getState, relu(banc, 'mage'), sort(banc, CREUSET), relu(banc, 'a'))).toMatchObject({ refus: { motif: 'sansObjetVise' } });
-  });
-});
-
-describe('contact d’un sort : LDB 46 l.103-105 ; CRB 067 l.11-13 ; CRB 070 l.35-37', () => {
-  const duel = (coeur: Coeur) => combat(coeur, [pion('mage', 'heros', 4), pion('a', 'ennemi', 5)]);
-  it.each(COEURS)('le contact réussi frappe à la Localisation du Test de contact inversé, cœur %s', (coeur) => {
-    const banc = duel(coeur);
-    expect(valider(banc, 'a', TOUCHER, {}, (e) => (e.kind === 'contactDuSort' ? 5 : null))).toContain('contactDuSort');
-    const lieu = hitLocationByShape(reverseRoll(5), 'humanoide', banc.getState().catalogue);
-    expect(lieu).not.toBe(hitLocationByShape(reverseRoll(jet().roll), 'humanoide', banc.getState().catalogue));
-    expect(banc.getState().battle!.log.map((e) => e.entree).find((e) => e.sorte === 'coup')).toMatchObject({ issue: { id: 'touche' }, chiffres: { lieu } });
-  });
-  it.each(COEURS)('le contact raté laisse la cible intacte, cœur %s', (coeur) => {
-    const banc = duel(coeur);
-    valider(banc, 'a', TOUCHER, {}, (e) => (e.kind === 'contactDuSort' ? 99 : null));
-    expect(perdues(banc, 'a')).toBe(0);
-  });
-  it('au 4e, Bagarre seule ; au 5e, Bagarre ou Escamotage', () => {
-    const voies = (coeur: Coeur): number => {
-      const mage = pion('mage', 'heros', 4, { skills: [{ id: 'escamotage', characteristic: 'dexterite', advances: 60 }, { id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 1 }] as never });
-      const banc = combat(coeur, [mage, pion('a', 'ennemi', 5)]);
-      const s = sort(banc, TOUCHER);
-      banc.setState({ pendingCast: { casterId: 'mage', targetId: 'a', spellId: s.id, missile: true, result: evaluateMissile(relu(banc, 'mage'), relu(banc, 'a'), s, jet(), undefined, 0, banc.getState().catalogue) } });
-      banc.getState().jetValider('incantation');
-      const etape = banc.getState().pendingCascade!.participants.find((e) => e.kind === 'contactDuSort')!;
-      return JSON.stringify(etape).split('escamotage').length - 1;
-    };
-    expect(voies('4e')).toBe(0);
-    expect(voies('5e')).toBeGreaterThan(0);
-  });
-  it.each([['4e', MIRACLE, false], ['5e', MIRACLE, true], ['4e', BENEDICTION, false], ['5e', BENEDICTION, false]] as const)('Prière de Contact, cœur %s : seul le Miracle du 5e demande ce Test', (coeur, priere, demande) => {
-    expect(valider(duel(coeur), 'a', priere).includes('contactDuSort')).toBe(demande);
-  });
-  it.each(COEURS)('un bâton enchanté tenu porte le contact à son Allonge, sauf d’un Sort qui exige la main ou d’une Prière, cœur %s', (coeur) => {
-    const mage = pion('mage', 'heros', 2);
-    const banc = combat(coeur, [mage, pion('a', 'ennemi', 5)]);
-    const bloque = (s: { id: string }) => castTargetBlock(banc.getState, relu(banc, 'mage'), sort(banc, s), relu(banc, 'a'))?.refus;
-    expect(bloque(TOUCHER)).toMatchObject({ motif: 'sortHorsDePortee', portee: 1 });
-    const m = relu(banc, 'mage');
-    m.items = [{ ...itemFromTrappingById('baton-enchante', idsDeTest)!, equipped: true }];
-    recomputeLoadout(m, banc.getState().catalogue);
-    const portee = (bloque(TOUCHER) as { portee?: number } | undefined)?.portee ?? 3;
-    expect(portee).toBeGreaterThan(1);
-    expect(bloque(CARESSE)).toMatchObject({ motif: 'sortHorsDePortee', portee: 1 });
-    if (coeur === '5e') expect(bloque(MIRACLE)).toMatchObject({ motif: 'sortHorsDePortee', portee: 1 });
   });
 });
 

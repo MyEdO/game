@@ -4733,6 +4733,18 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.16"
+        },
+        "qualities": []
       }
     ]
   },
@@ -4958,6 +4970,18 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.18"
+        },
+        "qualities": []
       }
     ]
   },
@@ -5009,6 +5033,19 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.21"
+        },
+        "enc": 3,
+        "qualities": []
       }
     ]
   },
@@ -5072,6 +5109,18 @@
         },
         "enc": 1,
         "penalitesDePort": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.20"
+        },
+        "qualities": []
       }
     ]
   },
@@ -5123,6 +5172,19 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.19"
+        },
+        "enc": 4,
+        "qualities": []
       }
     ]
   },
@@ -5177,6 +5239,29 @@
           "brass": 0
         },
         "enc": 2
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.26"
+        },
+        "pa": 3,
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "doublure-requise"
+          },
+          {
+            "id": "points-faibles"
+          }
+        ]
       }
     ]
   },
@@ -5246,6 +5331,23 @@
             "dr": -2
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.30"
+        },
+        "pa": 3,
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
       }
     ]
   },
@@ -5305,6 +5407,18 @@
           "brass": 0
         },
         "penalitesDePort": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.28"
+        },
+        "pa": 3
       }
     ]
   },
@@ -5367,6 +5481,30 @@
           "brass": 0
         },
         "penalitesDePort": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.29"
+        },
+        "pa": 3,
+        "penalitesDePort": [],
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "doublure-requise"
+          },
+          {
+            "id": "points-faibles"
+          }
+        ]
       }
     ]
   },
@@ -5420,8 +5558,486 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.27"
+        },
+        "pa": 3,
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "pardessus"
+          },
+          {
+            "id": "points-faibles"
+          }
+        ]
       }
     ]
+  },
+  {
+    "id": "doublure",
+    "type": "trappings",
+    "label": "Doublure",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Bras, Corps, Jambes",
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 18,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.8"
+    },
+    "shape": {
+      "id": "veste"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "doublure-renforcee",
+    "type": "trappings",
+    "label": "Doublure renforcée",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Bras, Corps, Jambes",
+    "pa": 1,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "renforcee"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.9"
+    },
+    "shape": {
+      "id": "veste"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "cale",
+    "type": "trappings",
+    "label": "Cale matelassée",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Tête",
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.10"
+    },
+    "shape": {
+      "id": "calotte"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "camail",
+    "type": "trappings",
+    "label": "Camail",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 1,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "renforcee"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 12,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.11"
+    },
+    "shape": {
+      "id": "coiffe"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "veste-de-brigandine",
+    "type": "trappings",
+    "label": "Veste de brigandine",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "brigandine"
+    },
+    "enc": 3,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Bras, Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "pardessus"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.23"
+    },
+    "shape": {
+      "id": "veste"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "justaucorps-de-brigandine",
+    "type": "trappings",
+    "label": "Justaucorps de brigandine",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "brigandine"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "pardessus"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.24"
+    },
+    "shape": {
+      "id": "justaucorps"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "bassinet",
+    "type": "trappings",
+    "label": "Bassinet",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "visiere"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bascinet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "458e48a0f82d6a3f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.11-15 ; ADE3 26 l.31"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    },
+    "avantagesDuModele": {
+      "paDeFaceAuTir": 1
+    }
+  },
+  {
+    "id": "armet",
+    "type": "trappings",
+    "label": "Armet",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "visiere"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "316db2f22075187b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.19-28 ; ADE3 26 l.32"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    },
+    "avantagesDuModele": {
+      "usure": {
+        "table": {
+          "id": "degats-de-l-armet"
+        },
+        "deblocage": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "difficulte": "difficile",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer ce mécanisme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "salade",
+    "type": "trappings",
+    "label": "Salade",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "visiere"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sallet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "1ad3fc931ec35b62"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.32-34 ; ADE3 26 l.33"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    },
+    "avantagesDuModele": {
+      "blessuresDeCritiqueEnMoins": 1
+    }
   },
   {
     "id": "armure-legere",
@@ -5460,6 +6076,7 @@
       "id": "armure-regles-rapides"
     },
     "remplace": [
+      "doublure",
       "cuir-souple",
       "cuir-bouilli"
     ],
@@ -5539,7 +6156,8 @@
       "id": "armure-regles-rapides"
     },
     "remplace": [
-      "mailles"
+      "mailles",
+      "brigandine"
     ],
     "variants": [
       {
@@ -22667,8 +23285,16 @@
         ]
       }
     },
+    "maison": "ZI 13 l.474 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "onguent",
-    "maison": "ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "vouivre"
+        ],
+        "unites": 2
+      }
+    }
   },
   {
     "id": "boursoufleur",
@@ -22744,6 +23370,7 @@
         }
       }
     },
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -22812,9 +23439,19 @@
         "consumableDuration": {
           "hours": 1
         }
+      },
+      {
+        "id": "cru"
       }
     ],
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "arachnarok"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "long-sommeil",
@@ -22927,8 +23564,16 @@
     "consumableDuration": {
       "hours": 8
     },
+    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
-    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "mangeuse-d-hommes-de-la-drakwald-araignee-geante"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "sibilance",
@@ -23337,8 +23982,16 @@
         }
       }
     },
+    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
-    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "rhinox"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "potion-a-deux-tetes",
@@ -23360,10 +24013,40 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Préparée à partir du sang d'amphisbaena (dont chaque tête mord l'autre, rendant son sang un puissant antidote). Une préparation de sang d'amphisbaena confère un bonus de +40 pour résister aux effets de n'importe quel poison.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-a-deux-tetes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "51d0a70c8cd7435b"
+        }
+      ]
+    },
     "qualities": [],
     "shape": {
       "id": "fiole"
+    },
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amphisbaena"
+        ],
+        "unites": 1
+      }
     }
   },
   {
@@ -23386,8 +24069,31 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Boisson immonde préparée à base de plantes des marais et de parties de créatures (sang de rhinox ou de loup), qui force l'organisme à évacuer l'alcool. Dans la minute, elle annule les pénalités de Caractéristique dues à des Tests de Résistance à l'alcool échoués ou à l'État Ivre. Le buveur subit alors un État Exténué pendant (10 − Bonus d'Endurance) heures.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remede-de-lurek",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "65d968efa0403f46"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "rhinox",
+          "loup"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "solvant-a-bezoard",
@@ -23410,7 +24116,6 @@
       "page": 106,
       "note": "ZI 13 l.548-550"
     },
-    "desc": "Mélange d'alcool conservé une nuit dans un estomac de chèvre. Inutile en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance précise. L'antidote n'est efficace que contre exactement le même poison issu de la même préparation.",
     "qualities": [],
     "specsSource": "poisons",
     "consumable": {
@@ -23485,7 +24190,22 @@
         },
         "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
-    ]
+    ],
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "solvant-a-bezoard",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "fd20eb5605894895"
+        }
+      ]
+    },
+    "preparation": "potion"
   },
   {
     "id": "acide-de-troll",
@@ -23507,8 +24227,35 @@
       "book": "zoo-imperial",
       "page": 106
     },
-    "desc": "Sécrétions caustiques du système digestif d'un troll (bile pure), vendues en fioles renforcées. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Utilisé comme arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "acide-de-troll",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "602ec7cdc80e3fac"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "troll"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "bouclier-de-la-forge",
@@ -23530,7 +24277,20 @@
       "book": "zoo-imperial",
       "page": 106
     },
-    "desc": "Onguent dérivé de la bave de gueule d'effroi, utilisé par les nains pour manipuler des matériaux brûlants. Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques) et immunise contre l'État En flammes, mais inflige -20 à l'Agilité et l'Initiative. Agit une heure (ou éliminé avant en frottant avec de l'alcool).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouclier-de-la-forge",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6286e3e48fbfafe7"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "effet",
@@ -23562,6 +24322,15 @@
     },
     "consumableDuration": {
       "hours": 1
+    },
+    "preparation": "onguent",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "gueule-d-effroi"
+        ],
+        "unites": 1
+      }
     }
   },
   {
@@ -23584,8 +24353,30 @@
       "book": "zoo-imperial",
       "page": 107
     },
-    "desc": "Onguent des elfes sylvains à base de chair de sangsue caméléon : étalé sur la peau, il prend lentement l'aspect de l'environnement. Recouvert entièrement, l'utilisateur bénéficie d'un bonus de +40 à tous les Tests de Discrétion basés sur la vue (+10 pour visage et mains seuls, un quart de dose). Son odeur nauséabonde le réserve aux proies à l'odorat peu développé.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "camouflarbre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "a9e30278ec6414a7"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "onguent",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "sangsue-cameleon"
+        ],
+        "unites": 2
+      }
+    }
   },
   {
     "id": "dernier-souffle",
@@ -23607,8 +24398,30 @@
       "book": "zoo-imperial",
       "page": 107
     },
-    "desc": "Potion à base d'os de revenant, versée dans la gorge d'un cadavre frais (moins d'un jour) pour le ramener brièvement à la vie. Il peut répondre à trois questions sans pouvoir mentir (comme le sort Dernières paroles), puis retrouve le repos. Si on lui pose une quatrième question, le cadavre se transforme en une chose du Bois mort et attaque tout le monde.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dernier-souffle",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4c635d9e38fe4101"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chevalier-mort-vivant-revenant"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "esprit-clair",
@@ -23628,10 +24441,32 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 107
+      "page": 108
     },
-    "desc": "Potion rare à base de sang de cornu qui renforce l'esprit. Le consommateur gagne le Trait À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État Surpris, il n'est pas perdu lors de la première occasion.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "esprit-clair-preparation-potion",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "f3424c09af2c591a"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "cornu"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "feu-de-carroburg",
@@ -23653,8 +24488,30 @@
       "book": "zoo-imperial",
       "page": 108
     },
-    "desc": "Potion à base de gelée d'amibe permettant de cracher du feu. L'utilisateur gagne le Trait Souffle +10 (Feu) qu'il peut activer une fois sans dépenser d'Avantage, après quoi les effets se dissipent. Immédiatement après, il doit faire un Test de Résistance Difficile (-20) ou subir un État En flammes.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feu-de-carroburg",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "326aa1f7adf5a026"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amibe"
+        ],
+        "unites": 2
+      }
+    }
   },
   {
     "id": "feu-liquide",
@@ -23676,8 +24533,30 @@
       "book": "zoo-imperial",
       "page": 108
     },
-    "desc": "Sang de grand taurus traité, mis en fioles. Déversé, il prend feu et brûle sur n'importe quelle surface (même gelée ou marécageuse). Utilisé comme arme, il compte comme une bombe incendiaire, mais les États En flammes qui en résultent ne peuvent pas être annulés pendant 3 Rounds, même immergé.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feu-liquide",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "871f804e734530bd"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-taurus"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "fleau-de-la-sorciere",
@@ -23699,8 +24578,30 @@
       "book": "zoo-imperial",
       "page": 108
     },
-    "desc": "Potion de dents de gueule d'effroi broyées. L'utilisateur gagne le Trait Résistance à la Magie 3 (réduit de 3 le DR de tout sort l'affectant) pendant une heure. Chaque dose supplémentaire augmente de 1 la valeur et prolonge d'une heure, mais exige un Test de Résistance Intermédiaire (+0) ; un échec fait sécréter une bave toxique (1 État Empoisonné par Round, et à quiconque le touche) pendant dix Rounds.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-de-la-sorciere",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "e156a759c87c7762"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "gueule-d-effroi"
+        ],
+        "unites": 2
+      }
+    }
   },
   {
     "id": "furie-du-preyton",
@@ -23720,10 +24621,40 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 108
+      "page": 109
     },
-    "desc": "Potion de bile de preyton. Quand une personne la boit, elle entre immédiatement dans un État de Frénésie qui dure 1d10 Rounds et ne peut pas être calmé avant ce délai.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-de-la-sorciere",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "978d1cdb084167b2"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "preyton"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "liqueur-de-serpent-du-prophete",
@@ -23745,8 +24676,38 @@
       "book": "zoo-imperial",
       "page": 109
     },
-    "desc": "Breuvage distillé avec un peu de venin d'amphisbaena, donnant des visions de passé et de futur (à la discrétion du MJ). L'utilisateur fait un Test de Résistance à l'alcool ; en cas de succès, il peut dépenser un point de Chance dans l'heure pour inverser les dés de n'importe quel Test échoué.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "liqueur-de-serpent-du-prophete",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ec666f6a482db821"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amphisbaena"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "malveillance",
@@ -23768,8 +24729,30 @@
       "book": "zoo-imperial",
       "page": 109
     },
-    "desc": "Sang de chimère mélangé d'ingrédients exotiques et de bière naine. Le buveur fait un Test de Résistance Complexe (-10) : en cas de succès, il obtient le Trait Sang corrosif pendant 3+DR Rounds ; en cas d'échec, il subit deux États Empoisonné. Toute créature Bestiale qui le mord et reçoit des Dégâts ne le mordra plus de ce combat.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malveillance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7c8b4d444253a253"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chimere"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "poudre-de-veine",
@@ -23862,6 +24845,20 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-de-veine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "99a7197d13ef6d28"
         }
       ]
     },
@@ -23965,19 +24962,13 @@
         }
       }
     ],
-    "descRef": {
-      "book": "zoo-imperial",
-      "ch": "13",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "poudre-de-veine",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "99a7197d13ef6d28"
-        }
-      ]
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "volee-de-noctecorbes"
+        ],
+        "unites": 1
+      }
     }
   },
   {
@@ -24000,7 +24991,20 @@
       "book": "zoo-imperial",
       "page": 110
     },
-    "desc": "Potion préparée à partir des organes (rein ou foie) d'un grand cerf. Bue AVANT toute exposition à un poison, elle immunise pendant une heure contre tous les États Empoisonné et tout autre effet d'un poison naturel ou surnaturel. Inutile contre un poison déjà ingéré. Sa préparation est punie de mort par les elfes sylvains.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection-du-cerf",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "7681c9606abc8bb1"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "effet",
@@ -24025,6 +25029,15 @@
     },
     "consumableDuration": {
       "hours": 1
+    },
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-cerf"
+        ],
+        "unites": 1
+      }
     }
   },
   {
@@ -24047,8 +25060,35 @@
       "book": "zoo-imperial",
       "page": 110
     },
-    "desc": "Naphte corrompu produit à partir de bile de razorgor. Les bombes incendiaires créées avec produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. En onguent étalé sur une arme puis enflammé, l'arme inflige un État En flammes à chaque coup et compte comme Magique pendant 1d10 Rounds. Possession passible du bûcher dans certaines provinces.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorflamme",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "7045d5e7238ad56c"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "razorgor"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "sang-douleur",
@@ -24070,8 +25110,35 @@
       "book": "zoo-imperial",
       "page": 110
     },
-    "desc": "Préparation crue de bile de squig. Confère le Trait Insensible à la douleur et permet d'ignorer les effets de la plupart des Blessures Critiques (sauf amputation) pendant une heure. Passé ce délai, toutes les blessures subies se font soudain sentir. N'empêche pas de subir une Blessure Critique ou d'en mourir, seulement d'en ignorer les effets.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sang-douleur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "13422780d4253ea3"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "squig-des-cavernes"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "sang-de-la-mer",
@@ -24091,10 +25158,32 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 110
+      "page": 111
     },
-    "desc": "« Remède » tristement célèbre à base de sang extrait du foie d'un wyrm des mers. L'utilisateur subit immédiatement 3 États Empoisonné irrésistibles, récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait Régénération. Le MJ choisit si la régénération agit plus vite que le poison ; quand tous les États Empoisonné sont dissipés, la Régénération disparaît.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sang-de-la-mer-preparation-potion",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "525a55cb9fbc4544"
+        }
+      ]
+    },
+    "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "wyrm-des-mers"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "dague-funeste",
@@ -24115,7 +25204,20 @@
       "book": "zoo-imperial",
       "page": 112
     },
-    "desc": "Dague fabriquée à partir d'une serre de cockatrice, fragile mais suintant un poison mortel. Une victime qui subit au moins 1 Blessure reçoit immédiatement un État Empoisonné (Test de Résistance Complexe (-10) pour résister). À chaque utilisation, le MJ lance un d10 en secret : sur un 1, le poison s'épuise et la dague se brisera à la prochaine utilisation. Illégale dans toutes les provinces de l'Empire.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dague-funeste",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "9959a03c8c435f59"
+        }
+      ]
+    },
     "reach": "Très courte",
     "loc": null,
     "pa": null,
@@ -24132,39 +25234,14 @@
       "id": "ceinture_avant"
     },
     "bladed": true,
-    "matiere": "metal"
-  },
-  {
-    "id": "armure-de-plates-du-leviathan",
-    "type": "trappings",
-    "label": "Armure de Plates du Léviathan",
-    "accord": "feminin",
-    "categorie": "armor",
-    "subType": {
-      "id": "plate"
-    },
-    "availability": "rare",
-    "price": null,
-    "source": {
-      "book": "zoo-imperial",
-      "page": 112
-    },
-    "desc": "Armure de plates forgée à partir des écailles ou de la carapace d'un léviathan. Très volumineuse mais étonnamment légère : elle pèse 1 point d'Encombrement de moins que l'armure de plates en métal classique. Fonctionne comme une armure de plates pour le reste.",
-    "reach": null,
-    "loc": "Bras, Corps, Jambes",
-    "pa": 2,
-    "damage": null,
-    "qualities": [
-      {
-        "id": "impenetrable"
-      },
-      {
-        "id": "points-faibles"
+    "matiere": "metal",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "cockatrice"
+        ],
+        "unites": 1
       }
-    ],
-    "enc": 8,
-    "shape": {
-      "id": "armure-complete"
     }
   },
   {
@@ -24186,7 +25263,20 @@
       "book": "zoo-imperial",
       "page": 113
     },
-    "desc": "Arme simple montée sur une poignée en ramure de grand cerf. Une telle épée ne se brisera jamais pendant la bataille tant que son utilisateur la manie. Si la ramure a été obtenue par la violence, l'épée inflige toujours un État Hémorragique à la fois à son utilisateur et à sa victime chaque fois qu'elle inflige une Blessure Critique.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lame-a-poignee-en-bois-de-cerf",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "6cbed61233b26cb1"
+        }
+      ]
+    },
     "reach": "Moyenne",
     "loc": null,
     "pa": null,
@@ -24194,7 +25284,11 @@
       "plusBF": true,
       "flat": 4
     },
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "incassable"
+      }
+    ],
     "enc": 1,
     "shape": {
       "id": "lame_bois_cerf"
@@ -24203,29 +25297,19 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
-  },
-  {
-    "id": "trempe-au-sang-de-dragon",
-    "type": "trappings",
-    "label": "Trempe au Sang de Dragon",
-    "accord": "feminin",
-    "categorie": "trapping",
-    "subType": {
-      "id": "possessions-diverses"
+    "matiere": "metal",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-cerf"
+        ],
+        "unites": 1,
+        "prisDeForce": [
+          "ramure-prise-de-force"
+        ]
+      }
     },
-    "availability": "exotique",
-    "price": {
-      "gold": 20,
-      "silver": 0,
-      "brass": 0
-    },
-    "source": {
-      "book": "zoo-imperial",
-      "page": 113
-    },
-    "desc": "Non une arme, mais du sang de dragon (1 Enc par point d'Enc de l'arme ; 20 CO/Enc) utilisé pour tremper une arme en métal pendant sa fabrication. L'arme gagne alors l'Atout Solide sans nécessiter de DR additionnel pendant sa création, car sa lame ne perdra jamais son tranchant.",
-    "qualities": []
+    "maison": "ZI 13 l.802 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -24246,7 +25330,20 @@
       "book": "zoo-imperial",
       "page": 113
     },
-    "desc": "Dague façonnée par les forgerons nains à partir de la serre d'un grand aigle majestueux. Ces lames sont exceptionnelles ; leur principal intérêt secondaire est de contrarier les elfes sylvains d'Athel Loren.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surin-de-l-aigle",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4a8b8d006e95e815"
+        }
+      ]
+    },
     "reach": "Très courte",
     "loc": null,
     "pa": null,
@@ -24263,7 +25360,15 @@
       "id": "ceinture_avant"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-aigle"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "seve-de-tregara",
@@ -24285,7 +25390,20 @@
       "book": "zoo-imperial",
       "page": 114
     },
-    "desc": "Munitions (6 par 1 Enc de composant). La sève durcissante d'un trégara couvre jusqu'à 6 carreaux ou flèches, qui doivent être tirés dans la journée. Les projectiles ainsi traités gagnent l'Atout Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "seve-de-tregara",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "500e7c53026178d6"
+        }
+      ]
+    },
     "reach": null,
     "loc": null,
     "pa": null,
@@ -24298,7 +25416,15 @@
         "id": "perforante"
       }
     ],
-    "enc": 0
+    "enc": 0,
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "tregara"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "empennage-de-griffon",
@@ -24320,7 +25446,20 @@
       "book": "zoo-imperial",
       "page": 114
     },
-    "desc": "Munitions (12 par 1 Enc de composant). Flèches ou carreaux empennés de plumes de griffon par les maîtres-fléchiers d'Ostermark ; ils agissent comme des flèches elfiques.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empennage-de-griffon",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "80d2e2976a646b62"
+        }
+      ]
+    },
     "reach": null,
     "ammoRangeMod": {
       "add": 50
@@ -24342,7 +25481,15 @@
         "id": "pointue"
       }
     ],
-    "enc": 0
+    "enc": 0,
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "griffon"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "pointes-barbelees",
@@ -24364,7 +25511,20 @@
       "book": "zoo-imperial",
       "page": 114
     },
-    "desc": "Munitions (12 par 1 Enc de composant). Pointes faites d'écailles de dragon barbelé, incroyablement aiguisées (le tranchant se renouvelle quand il s'émousse). Les attaques avec ces munitions qui infligent au moins une Blessure appliquent également un État Hémorragique.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pointes-barbelees",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fa1d3563afdf9056"
+        }
+      ]
+    },
     "reach": null,
     "loc": null,
     "pa": null,
@@ -24374,7 +25534,15 @@
         "id": "empaleuse"
       }
     ],
-    "enc": 0
+    "enc": 0,
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "dragon-barbele"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "broyeur-d-os",
@@ -24386,7 +25554,7 @@
     "subType": {
       "id": "deux-mains"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -24433,6 +25601,80 @@
     },
     "rangement": {
       "id": "dos"
+    },
+    "effects": [
+      {
+        "trigger": "onKill",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 10
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    }
+                  },
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "artefact": {
+      "id": "arme"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "stegadon"
+        ],
+        "unites": 3
+      },
+      "dr": 18,
+      "modele": {
+        "id": "marteau-de-guerre"
+      }
     }
   },
   {
@@ -24444,7 +25686,7 @@
     "subType": {
       "id": "base"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -24487,7 +25729,58 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "passive": [
+      {
+        "op": "sansVoix"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "sansVoix",
+                  "finDeRencontre": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "artefact": {
+      "id": "arme"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "sirene"
+        ],
+        "unites": 1,
+        "prisDeForce": [
+          "meche-prise-de-force"
+        ]
+      },
+      "dr": 15,
+      "modele": {
+        "id": "arme-simple"
+      }
+    },
+    "maison": "ZI 13 l.897 : une épée ou une dague ; la fiche est une épée. ZI 13 l.905 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
   },
   {
     "id": "vision-de-vie",
@@ -24499,7 +25792,7 @@
       "id": "base"
     },
     "shield": true,
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -24547,7 +25840,34 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psych": [
+          "peur"
+        ],
+        "groupe": {
+          "id": "mort-vivant"
+        }
+      }
+    ],
+    "artefact": {
+      "id": "bouclier"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chevalier-mort-vivant-revenant"
+        ],
+        "unites": 2
+      },
+      "dr": 14,
+      "modele": {
+        "id": "bouclier"
+      }
+    },
+    "maison": "ZI 13 l.915 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
   },
   {
     "id": "cape-du-loup",
@@ -24558,14 +25878,56 @@
     "subType": {
       "id": "vetements-et-accessoires"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
     },
-    "desc": "Cape magique cousue dans la dépouille d'une chimère, d'apparence de peau de loup avec des écailles nacrées sous la fourrure. Son porteur provoque Peur 2 chez les loups, les lions, les chèvres et les chimères. Si d'autres exemplaires sont créés, l'effet porte sur les animaux composant la chimère en question.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cape-du-loup",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "520ce00c40deadc1"
+        }
+      ]
+    },
+    "qualities": [],
+    "passive": [
+      {
+        "op": "peurInspiree",
+        "indice": 2,
+        "creatures": [
+          "loup",
+          "loup-geant",
+          "loup-funeste",
+          "lion-de-guerre-de-chrace",
+          "chimere"
+        ]
+      }
+    ],
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chimere"
+        ],
+        "unites": 2
+      },
+      "dr": 15,
+      "modele": {
+        "id": "cape"
+      }
+    },
+    "maison": "ZI 13 l.933 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
   },
   {
     "id": "gants-de-l-etrangleur",
@@ -24576,14 +25938,48 @@
     "subType": {
       "id": "vetements-et-accessoires"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
     },
-    "desc": "Gants magiques cousus à partir des ligaments d'un géant. Pour les Tests opposés de Force et jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. En contrepartie, ils compliquent l'identification des alliés dans le feu de l'action.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gants-de-l-etrangleur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e85056e07fcbc7fd"
+        }
+      ]
+    },
+    "qualities": [],
+    "passive": [
+      {
+        "op": "tailleEnForceOpposee",
+        "crans": 1
+      }
+    ],
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "geant"
+        ],
+        "unites": 1
+      },
+      "dr": 19,
+      "modele": {
+        "id": "gants"
+      }
+    }
   },
   {
     "id": "derniere-gorgee",
@@ -24594,14 +25990,57 @@
     "subType": {
       "id": "possessions-diverses"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117
     },
-    "desc": "Tasse magique créée en liant Shyish au crâne d'une chose du Bois mort. En y buvant n'importe quel liquide, l'utilisateur perçoit, entend et peut communiquer avec les esprits et entités éthérées (qui le prennent pour un esprit) pendant une minute, prolongeable par d'autres gorgées. Risque : être hanté par des esprits de plus en plus malveillants.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "derniere-gorgee",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "0a3688a454b34e4f"
+        }
+      ]
+    },
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "parmi-les-esprits",
+            "durationMinutes": 1
+          }
+        ]
+      }
+    },
+    "reutilisable": true,
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "choses-du-bois-mort"
+        ],
+        "unites": 1
+      },
+      "dr": 18,
+      "modele": {
+        "id": "tasse"
+      }
+    }
   },
   {
     "id": "pierre-assoiffee",
@@ -24612,14 +26051,137 @@
     "subType": {
       "id": "possessions-diverses"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117
     },
-    "desc": "Rubis magique (souvent enchâssé dans une bague ou amulette) prélevé sur un grand dragon barbelé, qui absorbe le sang versé dessus. En échange, il confère le Trait Protection 9+ pendant 1d10 Tours. Mais s'il est insatiable : si le porteur subit un État Hémorragique, un Test de Résistance (+0) raté fait s'agripper le rubis à sa peau comme une sangsue (l'État Hémorragique ne se lève qu'en arrachant la pierre par un Test de Force (+20)).",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierre-assoiffee",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d06732eced0fcdd5"
+        }
+      ]
+    },
+    "qualities": [],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "condition": "hemorragique",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "etatRetenu",
+                  "etat": {
+                    "id": "hemorragique"
+                  }
+                },
+                {
+                  "op": "rachat",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "force",
+                      "difficulty": "accessible"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "origine": {
+                              "id": "pierre-assoiffee"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "protection",
+              "value": 9
+            },
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      }
+    },
+    "reutilisable": true,
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "le-fantasma"
+        ],
+        "unites": 2
+      },
+      "dr": 19,
+      "modele": {
+        "id": "amulette"
+      }
+    },
+    "maison": "ZI 13 l.972 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
   },
   {
     "id": "carreau-de-baliste",
@@ -25522,7 +27084,28 @@
     },
     "shape": {
       "id": "plastron"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.26, l.64"
+        },
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "pardessus"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sel-sacre",
@@ -36718,7 +38301,7 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.497) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée en compte quatre.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.497) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée, ou créée, en compte quatre.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
@@ -36737,6 +38320,9 @@
           "sum": "dbde378864edd229"
         }
       ]
+    },
+    "fabrication": {
+      "unites": 4
     }
   },
   {
@@ -39147,6 +40733,369 @@
           }
         ]
       }
+    }
+  },
+  {
+    "id": "egorgeuse",
+    "type": "trappings",
+    "label": "Égorgeuse",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "escrime"
+    },
+    "artefact": {
+      "id": "arme"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.139) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.139"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artefacts-magiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "05108ab53ff3ff18"
+        }
+      ]
+    },
+    "shape": {
+      "id": "rapiere"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "passifDArme": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "pointsFaibles"
+      }
+    ]
+  },
+  {
+    "id": "massue-brise-tibias",
+    "type": "trappings",
+    "label": "Massue brise-tibias",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "artefact": {
+      "id": "arme"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "brise-tibias"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.147) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.147"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massue-brise-tibias",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff3d60f2358e495b"
+        }
+      ]
+    },
+    "shape": {
+      "id": "masse"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.62"
+        },
+        "qualities": [
+          {
+            "id": "desequilibree"
+          },
+          {
+            "id": "brise-tibias"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chausses-de-maille-silencieuse",
+    "type": "trappings",
+    "label": "Chausses de maille silencieuse",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "artefact": {
+      "id": "armure"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "maille-silencieuse"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "shape": {
+      "id": "jambieres"
+    }
+  },
+  {
+    "id": "cotte-de-maille-silencieuse",
+    "type": "trappings",
+    "label": "Cotte de maille silencieuse",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "artefact": {
+      "id": "armure"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": null,
+    "loc": "Bras, Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "maille-silencieuse"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "shape": {
+      "id": "veste"
+    }
+  },
+  {
+    "id": "coiffe-de-maille-silencieuse",
+    "type": "trappings",
+    "label": "Coiffe de maille silencieuse",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "artefact": {
+      "id": "armure"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "maille-silencieuse"
+      },
+      {
+        "id": "coiffe-chuchotante"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "shape": {
+      "id": "coiffe"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.74"
+        },
+        "enc": 1,
+        "penalitesDePort": []
+      }
+    ]
+  },
+  {
+    "id": "eclat-de-pierre-gardienne",
+    "type": "trappings",
+    "label": "Éclat de pierre gardienne",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 700,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.174, l.188"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b4fd3cbf74eab6a2"
+        }
+      ]
     }
   }
 ]

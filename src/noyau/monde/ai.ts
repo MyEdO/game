@@ -105,12 +105,16 @@ let _lastRanking: AiCandTrace[] = [];
 /** Récupère ET vide le classement du dernier choix (consommateur UNIQUE = `runEnemyAI`). */
 export function consumeAiRanking(): AiCandTrace[] { const r = _lastRanking; _lastRanking = []; return r; }
 
-/** UN sort connu de l'ennemi, RÉSOLU + enrichi de ses métadonnées impures (données, portée en cases,
+/** UN sort connu de l'ennemi, ou lu sur l'un de ses objets (`supportUid`), RÉSOLU + enrichi de ses métadonnées impures (données, portée en cases,
  *  forme, fiabilité d'incantation, état de Focalisation, Unicité) par la couche impure (`buildAiInput`,
  *  combatFlow). L'énumération PURE en dérive des candidats `cast`/`castArea`/`focus` scorés par
  *  `spellActionValue`. `data` porte les `effects`/`opposed`/`range`/`target` lus par l'évaluateur. */
 export interface CastableSpell {
   id: string;
+  /** L'objet du lanceur où il le lit (`parcheminsDe`). ADE II 04 l.420, l.465 */
+  supportUid?: string;
+  /** Ce que l'usage réussi de cet objet coûte à son lecteur, en Blessures-équivalent (`effetsDeLaLecture`). ADE II 04 l.418 */
+  prixDeLaLecture?: number;
   data: SpellData;
   /** Niveau d'Incantation (0 pour une Prière). */
   cn: number;
@@ -147,16 +151,21 @@ export interface PlanDeFocalisation {
 /** Le lanceur peut focaliser le sort : candidat `focalisation`, à côté de son incantation d'un jet. */
 export const focalisable = (sp: CastableSpell): sp is CastableSpell & { focusState: PlanDeFocalisation } => typeof sp.focusState === 'object';
 
-/** `c` garde sa distance : un sort offensif sans effet en cours (`CastableSpell.active`), ou une arme à distance hors de
+/** L'arsenal de `spells` porte-t-il un sort offensif sans effet en cours (`CastableSpell.active`), hors de ceux qu'un objet lui
+ *  prête (`supportUid`) ? */
+const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'active' | 'data' | 'supportUid'>[], cat?: Catalogue): boolean =>
+  spells.some((sp) => !sp.active && sp.supportUid === undefined && spellIsOffensive(sp.data, cat));
+
+/** `c` garde sa distance : un sort offensif de son arsenal (`aUnSortOffensif`), ou une arme à distance hors de
  *  la restriction de la rencontre (`banRanged`, NADJ 06 l.181). Lu par la décision de l'IA et par l'ouverture de
  *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.161 */
-export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data'>[], banRanged = false, cat?: Catalogue): boolean {
-  return spells.some((sp) => !sp.active && spellIsOffensive(sp.data, cat)) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
+export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data' | 'supportUid'>[], banRanged = false, cat?: Catalogue): boolean {
+  return aUnSortOffensif(spells, cat) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
 
 export type EnemyAction =
-  | { kind: 'incantation'; targetId: string; spell: string } // incantation offensive sur la cible
-  | { kind: 'incantationDeZone'; spell: string; center: Pt } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
+  | { kind: 'incantation'; targetId: string; spell: string; supportUid?: string } // incantation offensive sur la cible
+  | { kind: 'incantationDeZone'; spell: string; supportUid?: string; center: Pt } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
   | { kind: 'focalisation'; spell: string } // Focalisation (LDB 46) d'un sort offensif infaisable en un seul jet
   | { kind: 'tir'; targetId: string; weaponUid?: string; deuxArmes?: true } // tir depuis la position courante, avec l'arme évaluée (`pickAttackWeaponList`) ; `deuxArmes` : des deux armes (LDB 10 l.767-773)
   | { kind: 'rechargement' } // LDB 62 l.335 ; CRB 086 l.296
@@ -219,7 +228,7 @@ export interface EnemyTurnInput {
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
    *  Fuite (`completeFlee`) ou d'un Désengagement. ABSENT = la portée se calcule au Mouvement. LDB 15 l.68 ; #6793 */
   zonePosee?: ReadonlyMap<string, number>;
-  /** TOUS les sorts connus de l'ennemi, RÉSOLUS + enrichis par l'appelant (couche impure qui a les
+  /** TOUS les sorts de l'ennemi, connus ou lus sur ses objets, RÉSOLUS + enrichis par l'appelant (couche impure qui a les
    *  données + le `battle`) : portée/forme/fiabilité/Focalisation/Unicité. L'énumération PURE en dérive
    *  des candidats `cast`/`castArea`/`focus` scorés par `spellActionValue`. Vide = aucun sort → aucun
    *  candidat de sort (comportement strictement inchangé pour les fixtures sans sort). */
@@ -240,7 +249,7 @@ export interface EnemyTurnInput {
   squad?: Combatant[];
   /** Les combattants de la bataille, y compris ceux hors de la perception de l'IA. LDB 14 l.110 */
   combatants?: readonly Combatant[];
-  /** Postes de siège NON servis à portée de SERVICE (emplacement/coque adjacent), surfacés par l'appelant
+  /** Postes de siège à portée de SERVICE (emplacement/coque adjacent) dont l'équipe est incomplète, surfacés par l'appelant
    *  impur (`servablePostes`, qui a la liste COMPLÈTE des combattants). Donnent un candidat `manPoste`
    *  KIND-AGNOSTIQUE. ABSENT/vide (toute fixture sans emplacement) → aucun candidat (parité golden). */
   servablePostes?: { hullId: string; posteUid: string }[];
@@ -258,6 +267,8 @@ export interface EnemyTurnInput {
     combattants: Combatant[];
     profils: (cible: Combatant) => Weapon[];
     poussee?: { coque: Combatant; arrivees: ReadonlyMap<string, number> };
+    /** Une machine de son camp gagne la structure (`machineEnMarche`) : il n'en approche pas à pied. MyEdO/game#7632 */
+    laisseLaPlace?: true;
   };
   /** Cet ennemi sert un poste d'engin ACTIF (`crewPosteOf`, #196 : bélier, batterie de siège — le naval lie
    *  déjà son équipage autrement, `shipOfCrew`) — il TIENT SA FORMATION plutôt que de charger : c'est le
@@ -602,13 +613,17 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, gratuite);
 }
 
+/** Le sort de `spells` que lance `a`, lu sur le même objet. */
+export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: string; supportUid?: string }): CastableSpell | undefined =>
+  spells.find((s) => s.id === a.spell && s.supportUid === a.supportUid);
+
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
  *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution) et la
  *  Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
 function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[]): boolean {
   if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
   if (a.kind !== 'incantation' && a.kind !== 'incantationDeZone') return false;
-  const sp = spells.find((s) => s.id === a.spell);
+  const sp = sortDeLAction(spells, a);
   return !!sp && castInfoIsPrayer(sp.data);
 }
 
@@ -637,7 +652,10 @@ function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, a
 }
 
 /** Choisit l'action d'un ennemi pour son tour. Pure et déterministe. */
-export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
+export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisionNotee(input).action;
+
+/** L'action choisie (`chooseEnemyAction`) et sa note, l'utilité de l'argmax ; 0 pour une action forcée ou faute de candidat. */
+export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; utilite: number } {
   const resolveTrapping = input.resolveTrapping ?? findTrappingById;
   const cat = input.catalogue ?? catalogueDuProcessus();
   const { enemy, scene, smoke, flying, facing, env: envDeMarche } = input;
@@ -665,7 +683,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   };
   const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || h.id === input.cibleDeFrenesie?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
-  const forced = (a: EnemyAction): EnemyAction => { if (AI_TRACE) _lastRanking = []; return a; };
+  const forced = (action: EnemyAction): { action: EnemyAction; utilite: number } => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0 }; };
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
   if (input.heroes.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
@@ -698,7 +716,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
-  const hasAnyOffensiveSpell = spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue));
+  const hasAnyOffensiveSpell = aUnSortOffensif(spells, input.catalogue);
   // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
   const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
   const hasMeleeWeapon = enemy.weapons.some((w) => w.type === 'melee');
@@ -777,15 +795,17 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const armes = (meleeDeStructure?.profils(cible) ?? enemy.weapons)
       .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible));
     const combattants = meleeDeStructure?.combattants ?? [];
-    const attaque = !priereImposee && !input.sansAction
-      ? meleeWeaponInRangeList(scene, combattants, enemy, cible, armes, cat) : undefined;
     const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
+    const enPortee = (liste: Weapon[]) => (!priereImposee && !input.sansAction ? meleeWeaponInRangeList(scene, combattants, enemy, cible, liste, cat) : undefined);
+    const parLaPiece = armeServie && enPortee([armeServie]);
     const poussee = meleeDeStructure?.poussee;
-    const vers = !attaque && armeServie && poussee && input.movement > 0
+    const vers = !parLaPiece && armeServie && poussee && input.movement > 0
       ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible), armeServie, poussee, cat) : null;
+    // Sa pièce avant son arme : au contact, le chef frappe avec elle ; hors de portée, il la pousse d'abord. MyEdO/game#7632
+    const attaque = parLaPiece ?? (vers ? undefined : enPortee(armes));
     return {
       cible, attaque,
-      approche: armes.find((arme) => !posteUid || arme.uid !== posteUid),
+      approche: meleeDeStructure?.laisseLaPlace ? undefined : armes.find((arme) => !posteUid || arme.uid !== posteUid),
       poussee: vers && armeServie ? { to: vers.to, arme: armeServie } : null,
     };
   });
@@ -1190,8 +1210,10 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // ni d'une catégorie. Un FRÉNÉTIQUE ne lance AUCUN sort (Frénésie LDB 21 l.33) → on saute le bloc.
   if (!frenzied) {
     for (const sp of spells) {
+      const sort = { spell: sp.id, ...(sp.supportUid !== undefined ? { supportUid: sp.supportUid } : {}) };
       if (sp.active) continue; // Unicité : un effet/une invocation de CE sort est déjà actif → on ne le relance pas
       const ctx = (cible: Combatant | null) => ({ landProb: sp.landProb(cible), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+      const prix = (chance: number): number => (sp.prixDeLaLecture ?? 0) * chance;
       if (focalisable(sp) && sp.shape !== 'self' && spellIsOffensive(sp.data, input.catalogue)) {
         // Focalisation (LDB 46 l.128-132) : le sort se lance au NI 0 après `rounds` Rounds. Son utilité (valeur et
         // menace de la cible, comme un coup) se répartit sur ces Rounds et celui de l'incantation, escomptée par la
@@ -1211,8 +1233,9 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       }
       if (sp.shape === 'self') {
         // Sur soi (auto-buff / invocation centrée / auto-soin) : gardé par valeur > 0 (anti-spam naturel).
-        const v = spellActionValue(enemy, sp.data, { kind: 'self' }, ctx(enemy));
-        if (v > 0 && !priereFeraitPecher(enemy, sp.id, enemy.id)) candidates.push({ action: { kind: 'incantation', targetId: enemy.id, spell: sp.id }, kind: 'incantation', utility: v, targetId: enemy.id, coord: pos });
+        const surSoi = ctx(enemy);
+        const v = spellActionValue(enemy, sp.data, { kind: 'self' }, surSoi) - prix(surSoi.landProb);
+        if (v > 0 && !priereFeraitPecher(enemy, sp.id, enemy.id)) candidates.push({ action: { kind: 'incantation', targetId: enemy.id, ...sort }, kind: 'incantation', utility: v, targetId: enemy.id, coord: pos });
       } else if (typeof sp.shape === 'object') {
         // ZdE : on choisit la VISÉE au meilleur NET (une ligne garde la direction qui le maximise). Une AoE pleut
         // sur TOUS dans ses cases (indiscriminée, RAW) → un sort OFFENSIF marque `Σ dégâts ENNEMIS − Σ TIR AMI`
@@ -1230,19 +1253,19 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
-          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible);
+          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible) - prix(sansCible.landProb);
           if (!best || net > best.net) best = { center, net };
         }
-        if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
+        if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
       } else if (spellIsOffensive(sp.data, input.catalogue)) {
         // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
         // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée) ; gardé par valeur > 0.
         for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && !priereFeraitPecher(enemy, sp.id, h.id))) {
           const contre = ctx(t);
           if (contre.landProb <= 0) continue;
-          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, contre);
+          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, contre) - prix(contre.landProb);
           if (v <= 0) continue;
-          candidates.push({ action: { kind: 'incantation', targetId: t.id, spell: sp.id }, kind: 'incantation', utility: attackUtility(t, { kind: 'spell', value: v }), targetId: t.id, coord: t.pos ?? null });
+          candidates.push({ action: { kind: 'incantation', targetId: t.id, ...sort }, kind: 'incantation', utility: attackUtility(t, { kind: 'spell', value: v }), targetId: t.id, coord: t.pos ?? null });
         }
       } else {
         // BÉNÉFIQUE mono-cible (soin/buff sur un allié) : soi + escouade en portée + LdV ; gardé par valeur > 0.
@@ -1250,8 +1273,9 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         for (const f of [enemy, ...squad]) {
           if (!f.pos || priereFeraitPecher(enemy, sp.id, f.id)) continue;
           if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !cibleDegagee(scene, pos, f, los.clear))) continue;
-          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, ctx(f));
-          if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, spell: sp.id }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });
+          const sur = ctx(f);
+          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, sur) - prix(sur.landProb);
+          if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, ...sort }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });
         }
       }
     }
@@ -1403,10 +1427,10 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells)) : jouables);
-  if (chosen) return chosen.action;
+  if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
-  if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { kind: 'liberation', state: 'empetre' };
-  return { kind: 'fin' };
+  if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
+  return { action: { kind: 'fin' }, utilite: 0 };
 }

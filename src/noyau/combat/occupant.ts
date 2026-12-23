@@ -1,0 +1,93 @@
+/**
+ * L'OCCUPANT D'UN OBJET (ops `empriseDeLOccupant`, `sortDeLOccupant`) : une créature enfermée dans l'objet, jamais un
+ * combattant, qui en prend la main (`ItemInstance.emprise`) et essaie ses Sorts depuis son porteur. ADE II 04 l.179
+ */
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { effectiveChar } from '../../engine/characteristics';
+import { isOutOfAction } from '../../engine/conditions';
+import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
+import {
+  applyFullPower, castInfo, entreeDIncantation, evaluateCasting, incantationCritique, issueDuJetDIncantation, sousLeNi, spellSLFor,
+} from '../../engine/magic';
+import type { OpDeLOccupant } from '../../engine/ops';
+import { qualitesQuiServent } from '../../engine/pieceDArmure';
+import { effectivelyHostile } from '../../engine/relations';
+import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../../engine/types';
+import type { NomDeDonnee } from '../../i18n/playerText';
+import { tableTotale } from '../../lib/tableTotale';
+import { battleRng } from '../battleRng';
+import { castTargetBlock, jouerLeSortLance } from '../combatFlow';
+import type { Get, Set } from '../flowTypes';
+import { distanceDeCombat } from '../monde/footprint';
+import { rollSansPilote } from '../rollSeam';
+
+type SortDeLOccupant = Extract<OpDeLOccupant, { op: 'sortDeLOccupant' }>;
+
+/** L'occupant tel que ses Sorts lisent leur lanceur : la place et les Caractéristiques de `porteur`, sous son nom et sa Force
+ *  Mentale. Un opérande, jamais posé au plateau. */
+const occupantEnLanceur = (porteur: Combatant, label: string, valeur: number, cat: Catalogue): Combatant => ({
+  ...porteur, label, characteristics: tableTotale(CHAR_KEYS, (k) => (k === 'force-mentale' ? valeur : effectiveChar(porteur, k, cat))),
+  items: [], traits: [], talents: [], activeEffects: [], conditions: [],
+});
+
+/** Le premier Sort de `parmi` qui a une cible, et cette cible : l'adversaire admis le plus blessé, à défaut le plus proche. */
+function sortEtCible(get: Get, lanceur: Combatant, parmi: SortDeLOccupant['parmi'], cat: Catalogue): { sort: EntreeDuDataset<'spells'>; cible: Combatant } | undefined {
+  const { battle, scene } = get();
+  for (const { sort: { id }, cible: genre } of parmi) {
+    const sort = entreeDe('spells', id, cat);
+    if (!sort) continue;
+    const manque = (c: Combatant): number => c.wounds.max - c.wounds.current;
+    const [cible] = (battle?.combatants ?? []).filter((c) => effectivelyHostile(lanceur, c) && !isOutOfAction(c, cat)
+      && (genre === 'adversaire' || manque(c) > 0)
+      && !c.activeEffects?.some((e) => e.sourceSpellId === id) && castTargetBlock(get, lanceur, sort, c) === null)
+      .sort((a, b) => manque(b) - manque(a) || distanceDeCombat(scene, lanceur, a, cat) - distanceDeCombat(scene, lanceur, b, cat));
+    if (cible) return { sort, cible };
+  }
+  return undefined;
+}
+
+/** L'occupant de `it` tente de prendre la main à la minute `now`. */
+function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeDonnee, op: Extract<OpDeLOccupant, { op: 'empriseDeLOccupant' }>, now: number): EntreeDuJournal[] {
+  const teste = { skill: { id: op.skill.id } };
+  const jet = rollSansPilote(get, undefined, teste, op.valeur, op.difficulty, battleRng());
+  if (jet.success) it.emprise = { jusquA: now + op.heures * 60, sorts: op.sorts };
+  else if (it.emprise && it.emprise.jusquA <= now) delete it.emprise;
+  return [
+    { sorte: 'jet', camp: campDuJet(nom, { teste, difficulte: op.difficulty }, jet), reussi: jet.success },
+    ...(jet.success ? [entreeDeDonnee({ category: 'qualities', id: qualite }, { nature: 'occupantEnMain', bruit: op.bruit })] : []),
+  ];
+}
+
+/** L'occupant de `it` essaie un Sort s'il a la main et une cible ; le Sort essayé est dépensé, réussi ou non. */
+function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance, nom: NomDeDonnee, op: SortDeLOccupant, now: number, cat: Catalogue): EntreeDuJournal[] {
+  const { emprise } = it;
+  if (!emprise || emprise.jusquA <= now) return [];
+  const lanceur = occupantEnLanceur(porteur, nom, op.valeur, cat);
+  const choisi = sortEtCible(get, lanceur, op.parmi, cat);
+  if (!choisi) return [];
+  if (emprise.sorts > 1) emprise.sorts -= 1;
+  else delete it.emprise;
+  const { sort, cible } = choisi;
+  const jet = rollSansPilote(get, undefined, { skill: castInfo(sort).skill }, op.valeur, DIFFICULTE_PAR_DEFAUT, battleRng());
+  const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.valeur };
+  if (!res.cast && incantationCritique(res, sort)) {
+    const total = applyFullPower(res);
+    return [entreeDIncantation(lanceur, sort, { id: 'puissanceTotale' }), ...jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(total.sl, cible, undefined, cat))];
+  }
+  const resiste = res.cast ? sousLeNi(res, cible, undefined, cat) : null;
+  return [
+    entreeDIncantation(lanceur, sort, resiste ? { id: 'sousLeNi', ...resiste } : issueDuJetDIncantation(sort, res, undefined, cat)),
+    ...(res.cast && !resiste ? jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(res.sl, cible, undefined, cat)) : []),
+  ];
+}
+
+/** Joue `op` pour l'occupant de chaque objet de `porteur` dont la Qualité `qualite` agit sur lui (`qualitesQuiServent`), à la minute `now`. */
+export function jouerLOccupant(get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  return (porteur.items ?? []).flatMap((it) => {
+    if (!qualitesQuiServent(porteur, it, cat).some((q) => q.id === qualite)) return [];
+    const nom = dataLabel(entreeDe('qualities', qualite, cat)?.label, qualite);
+    return op.op === 'empriseDeLOccupant' ? tenterLEmprise(get, it, qualite, nom, op, now) : essayerUnSort(get, set, porteur, it, nom, op, now, cat);
+  });
+}

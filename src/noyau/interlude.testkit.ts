@@ -6,6 +6,8 @@
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
  * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
@@ -23,10 +25,12 @@ import type {
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
+import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -54,7 +58,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
-  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; vise?: IdDeHeros; sens?: SensDuStatut; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
   apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
 };
 
@@ -70,6 +74,9 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.contact === undefined ? [] : [['interlude', 'contact', c.contact, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
@@ -134,6 +141,14 @@ export function tirerSansEffet(get: () => Jeu): void {
   sousDesFixes(() => draineCascade(get, 200, poseSansEffet));
 }
 
+/** Un interlude de `semaines` semaines au lieu `ici`, ses Événements tirés sans effet, ses achats clos. */
+export function interludeAuLieu(banc: Banc, ici: IdDeLieu, semaines: number): void {
+  banc.setState((s) => ({ ...avecLaPosition(s, { lieu: ici }), screen: 'interlude' }));
+  banc.actions.ouvrirLInterlude(semaines);
+  tirerSansEffet(banc.getState);
+  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
+}
+
 /** Joue `geste` l'option « Dés fixés » allumée, puis la rend à son état. */
 function sousDesFixes(geste: () => void): void {
   const avant = desFixes();
@@ -164,6 +179,22 @@ export function clore(banc: Banc, choisir?: ChoisitCle): string[] {
   const etapes = draineCascade(banc.getState, 200, poseSansEffet, choisir);
   if (banc.getState().interlude) throw new Error('interlude non clos');
   return etapes;
+}
+
+/** Les pièces de créature que porte le héros `id`. */
+export const piecesDe = (get: Banc['getState'], id: string): ItemInstance[] =>
+  (get().party.find((h) => h.id === id)?.items ?? []).filter((i) => entreeDe('trappings', i.trappingId, get().catalogue)?.specsSource === 'creatures');
+
+/** Le héros `pour` reçoit les pièces fraîches de `creature`, dépecée à l'écran de victoire. */
+export function depecer(banc: Banc, creature: string, pour: string): void {
+  banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: creature, count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
+  banc.actions.fenetreChoisir('victoire', 'depecer', creature);
+  banc.actions.jetLancer('test');
+  if (!banc.getState().pendingTest?.success) throw new Error(`Dépeçage de ${creature} raté`);
+  banc.actions.jetValider('test');
+  const [ligne] = banc.getState().pendingLoot!.gear!;
+  banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
+  banc.setState({ pendingVictory: null, pendingLoot: null });
 }
 
 /** Le mercenaire de scène de `auMercenaire`, son prix et la bourse de chaque héros, en sous. */

@@ -79,7 +79,7 @@ const jeuDuSite = (oubli: DureeEnJours): JeuOuvert => {
 };
 
 /** L'Ambition de groupe à une étape qui ne se solde pas. */
-const AMBITION: Ambition = { id: 'tenir-bon', titre: 'Tenir bon.', desc: 'Le récit.', groupe: 'ambitionLongue', etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', quand: { kind: 'flag', expr: 'jamais' } }] };
+const AMBITION: Ambition = { id: 'tenir-bon', titre: 'Tenir bon.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' }, etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', quand: { kind: 'flag', expr: 'jamais' } }] };
 /** Le contrat que pose la guilde au lieu du groupe, porté par la partie. */
 const CONTRAT = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } } } } as const;
 

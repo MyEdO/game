@@ -91,7 +91,8 @@ describe('Codex — les tables d’Incantations Imparfaites et de Colère des di
   it('chaque rangée a sa fiche, groupée par sa table, dite avec son livre', () => {
     const { items } = categoryByKey('imparfaiteRows')!;
     const groupes = ['Incantations Imparfaites Mineures (LDB)', 'Incantations Imparfaites Majeures (LDB)',
-      'Incantations Imparfaites Mineures (VDM)', 'Incantations Imparfaites Majeures (VDM)', 'MINOR MISCAST TABLE (CRB)', 'MAJOR MISCAST TABLE (CRB)', 'Colère des dieux (LDB)'];
+      'Incantations Imparfaites Mineures (VDM)', 'Incantations Imparfaites Majeures (VDM)',
+      'Incantations Imparfaites Mineures (CRB)', 'Incantations Imparfaites Majeures (CRB)', 'Colère des dieux (LDB)'];
     const attendu = catalogueDuProcessus()['miscast.json'].flatMap((t, k) => t.entries.map((r) => `${groupes[k]} › ${r.id}`));
     expect(items.map((i) => `${i.group} › ${i.id}`)).toEqual(attendu);
   });

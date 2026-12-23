@@ -20,7 +20,7 @@ import {
 } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, identiteDuBrouillon, lireLeDocument, type PnjGarde } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
-import { cat, choisir, garderEnTroupe, gardes, page, POS, presser, recharger } from './page.testkit';
+import { cat, choisir, garder, garderEnTroupe, gardes, ouvrir, page, POS, presser, recharger } from './page.testkit';
 
 const ESPECES = especesOffertes(newDraft(0), cat).filter((sp) => careersForSpecies(sp, false, cat).length);
 const COUPLES = ESPECES.flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => [sp.id, c.id] as const));
@@ -76,10 +76,11 @@ describe('l’importance', () => {
   it('elle part avec la fiche quand le PNJ quitte la façon PJ', () => {
     const racine = page();
     presser(racine, 'mode', 'heros');
-    presser(racine, 'garder');
+    garder(racine);
+    const importance = () => gardes().map((p) => p.entite.important);
+    const avant = importance();
     presser(racine, 'mode', 'profil');
-    presser(racine, 'garder');
-    expect(gardes().map((p) => p.entite.important)).toEqual([true, undefined]);
+    expect([avant, importance()]).toEqual([[true], [undefined]]);
   });
 });
 
@@ -187,17 +188,17 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
 
 describe('l’identité du brouillon', () => {
   const NEUF: CreatorDraft = {
-    ...D, label: 'Nom du brouillon', apparence: { ...D.apparence, sex: 'F' }, age: 31, height: 170, motivation: 'Savoir', ambitionShort: 'Manger', ambitionLong: '',
+    ...D, label: 'Nom du brouillon', apparence: { ...D.apparence, sex: 'F' }, age: 31, height: 170, motivation: 'connaissance',
   };
 
-  it('neuf : sexe, nom, physique, bourse tirée, motivation et ambitions, une vide n’écrit aucune ligne', () => {
+  it('neuf : sexe, nom, physique, bourse tirée, motivation', () => {
     const p = identiteDuBrouillon(auNiveau1(NEUF), {}, undefined, NEUF);
     expect([p.entite.label, p.entite.appearance?.sex, p.apparence, p.apparenceDansLEncadre, p.bourseDansLEncadre]).toEqual(['Nom du brouillon', 'F', physiqueEnUneLigne(NEUF), true, true]);
     expect(p.apparence).toContain('31 ans');
     const { ecrite } = bourseDuPersonnage(p.entite);
     expect(ecrite).toEqual(etatCivilDuBrouillon(NEUF, cat).bourse);
     expect(toBrass(ecrite!)).toBeGreaterThan(0);
-    expect(p.notes).toBe('Motivation : Savoir\nAmbition à court terme : Manger');
+    expect(p.notes).toBe('Motivation : Connaissance');
   });
 
   it('repris : seuls les traits changés remplacent ceux de l’atelier, le reste des notes et le nom de l’auteur intacts', () => {
@@ -206,8 +207,8 @@ describe('l’identité du brouillon', () => {
     const notes = `En tête\n\n${enveloppe.notes}\nEn pied`;
     const inchange = identiteDuBrouillon(tenu, { ...enveloppe, notes, apparence: 'Balafré' }, NEUF, NEUF);
     expect(inchange).toEqual({ ...enveloppe, entite: tenu, notes, apparence: 'Balafré' });
-    const repris = identiteDuBrouillon(tenu, { ...enveloppe, notes, apparence: 'Balafré' }, NEUF, { ...NEUF, apparence: { ...NEUF.apparence, sex: 'M' }, motivation: 'Vengeance' });
-    expect(repris).toEqual({ ...inchange, entite: { ...tenu, appearance: { ...tenu.appearance, sex: 'M' } }, notes: notes.replace('Savoir', 'Vengeance') });
+    const repris = identiteDuBrouillon(tenu, { ...enveloppe, notes, apparence: 'Balafré' }, NEUF, { ...NEUF, apparence: { ...NEUF.apparence, sex: 'M' }, motivation: 'vengeance' });
+    expect(repris).toEqual({ ...inchange, entite: { ...tenu, appearance: { ...tenu.appearance, sex: 'M' } }, notes: notes.replace('Connaissance', 'Vengeance') });
   });
 
   it('repris : le nom montré est le nom gardé, le sexe seul changé', () => {
@@ -248,22 +249,22 @@ describe('la page et le brouillon tenu', () => {
   function rouverte(d: CreatorDraft): HTMLElement {
     const suivi = suiviALaDivinite(d, undefined);
     const racine = page(ecrireLeDocument([{ entite: { ...faconPJ(VIDE, suivi, { [d.careerId]: 1 }), id: 'pnj-tenu', label: 'Tenu' }, ...suivi }], []));
-    presser(racine, 'ouvrir');
+    ouvrir(racine);
     return racine;
   }
   const dernier = (racine: HTMLElement) => {
-    presser(racine, 'garder');
+    garder(racine);
     const tous = gardes();
     return tous[tous.length - 1];
   };
   const ORDINAIRE = brouillonDuPJ(ESPECE, CARRIERE, GRAINE_TENUE, {});
 
-  it('un PNJ façon PJ gardé, rechargé puis rouvert de Mes PNJ, retrouve le brouillon que sa fiche suit', () => {
+  it('un PNJ façon PJ gardé, rechargé puis rouvert de sa ligne, retrouve le brouillon que sa fiche suit', () => {
     presser(page(), 'mode', 'heros');
-    presser(document.querySelector('main')!, 'garder');
+    garder(document.querySelector('main')!);
     const [garde] = gardes();
     const racine = recharger();
-    presser(racine, 'ouvrir');
+    ouvrir(racine);
     expect([garde.brouillon === undefined, dernier(racine), gardes().length]).toEqual([false, garde, 1]);
   });
 
@@ -290,7 +291,7 @@ describe('la page et le brouillon tenu', () => {
 
   it('changer d’espèce ou retirer tire un brouillon neuf, au même genre de personnage', () => {
     const autre = ESPECES.find((sp) => sp.id !== ESPECE)!.id;
-    for (const geste of [(r: HTMLElement) => choisir(r, 'espece', autre), (r: HTMLElement) => presser(r, 'retirer'), (r: HTMLElement) => presser(r, 'auHasard')]) {
+    for (const geste of [(r: HTMLElement) => choisir(r, 'espece', autre), (r: HTMLElement) => presser(r, 'retirer')]) {
       const racine = rouverte(ORDINAIRE);
       geste(racine);
       const p = dernier(racine);
@@ -336,7 +337,7 @@ describe('la reprise engagée à la page', () => {
     expect(gardes()[0].entite.heros!.talents.some((t) => t.id === talent.id)).toBe(true);
     reprendre(p, (rouvert) => ({ ...apres, label: rouvert.label }));
     const relu = projetDeLAtelier(() => 1).donnees();
-    expect([relu.pnj, relu.message]).toEqual([1, '']);
+    expect([relu.personnages, relu.message]).toEqual([1, '']);
     expect(gardes()[0].entite.heros!.talents.filter((t) => t.id === talent.id).map((t) => t.times ?? 1)).toEqual([1]);
   });
 
@@ -349,7 +350,7 @@ describe('la reprise engagée à la page', () => {
     })[0];
     const p = atelier(D, { [CARRIERE]: 1, [fermee]: 1 });
     const dit = reprendre(p, (d) => ({ ...brouillonDuPJ(espece, premiere, 1, IMPORTANT), label: d.label }));
-    expect(dit).toBe(`Tenu est gardé dans Mes PNJ. Sa fiche est refaite pour sa nouvelle espèce et sa nouvelle carrière. ${libelleDe('careers', fermee)} retirée : carrière fermée à son Espèce.`);
+    expect(dit).toBe(`Tenu est gardé. Sa fiche est refaite pour sa nouvelle espèce et sa nouvelle carrière. ${libelleDe('careers', fermee)} retirée : carrière fermée à son Espèce.`);
     const { heros } = chargerLePnjEnCours().pnj!.entite;
     expect([heros!.species.id, heros!.carrieres, gardes().length]).toEqual([espece, { [premiere]: 1 }, 1]);
   });
@@ -360,7 +361,7 @@ describe('la reprise engagée à la page', () => {
     const avant = JSON.stringify(gardes());
     expect(reprendre(p, (d) => ({ ...d, careerId: 'inconnue' }))).toBe('Fiche refusée : ces choix ne font pas un personnage complet.');
     expect(JSON.stringify(gardes())).toBe(avant);
-    expect(reprendre(p, (d) => ({ ...brouillonDuPJ(ESPECE, autre, 1, IMPORTANT), label: d.label }))).toBe('Tenu est gardé dans Mes PNJ. Sa fiche est refaite pour sa nouvelle carrière.');
+    expect(reprendre(p, (d) => ({ ...brouillonDuPJ(ESPECE, autre, 1, IMPORTANT), label: d.label }))).toBe('Tenu est gardé. Sa fiche est refaite pour sa nouvelle carrière.');
   });
 
   it('une carrière suivante fermée à l’espèce, ajoutée malgré les restrictions, se refuse en français de jeu', () => {

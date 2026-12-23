@@ -1131,7 +1131,7 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 - le Sprint monté est une Free Action (`CRB 036 l.239`) : sa distance s'ajoute au Move sans l'entamer, elle se court avant ou après l'Action, et la Charge reste ouverte tant que le Move est intact (#6790) ;
 - **un seul Sprint monté par Turn** : le livre ne borne pas les Free Actions et s'en remet au bon sens (`CRB 034 l.39`). Donnée : `src/data/actions.json › course`, champ `coutDuCavalier` (#6790).
 
-**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715.
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) passe par le Test opposé de toucher (`CRB 070 l.35`, règle `sort-de-contact`), qui lit le même Disadvantage ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715.
 
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts

@@ -18,7 +18,12 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { coeurDeLaPartie, entreeDe, entreeDeLEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  entreeDe,
+  entreeDeLEdition,
+  type Catalogue,
+} from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
 import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique';
