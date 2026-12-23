@@ -43,6 +43,7 @@ import {
   intentionDeRenvoi,
   partieEnCours,
   refusDeRenvoyer,
+  refusDOuvrirLaCreation,
   fenetreDuJeu,
   bandeCourante,
   cleDuGeste,
@@ -387,7 +388,8 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    *  pressé quand elle est ouverte, qui la ferme alors, ses États, chacun pressé qui ouvre le Compendium sur lui (la
    *  puce d'un terme de la fiche, `fiche.porteur`), puis ce que la fenêtre dit de lui : le jet qu'il jette
    *  en route et les gestes qui le désignent, sa nuit à la halte ; avant le lancement et hors du repos, « Renvoyer », dont le `jeu` est
-   *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`). */
+   *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`), puis, quand
+   *  l'hôte a un roster, « Modifier », qui ouvre la création sur lui, refusé avec sa raison (`refusDOuvrirLaCreation`). */
   'groupe.heros': Entite[];
   /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
    *  ouvert. */
@@ -521,20 +523,22 @@ function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['for
 }
 
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
- *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée), les pas de Surincantation qui restent, les cibles
+ *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, les cibles
  *  supplémentaires à désigner sur la carte, l'issue. */
-function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeTest | undefined): Element[] {
+function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeJet | undefined): Element[] {
   const cible = f.surSoi ? t('ecran.incantation.surSoi') : garanti(nomEnVue(etat, f.cibleId), f.cibleId, 'cible de l’incantation');
   const avantLeJet = l?.etat === 'aJouer';
-  const revele = l?.etat === 'revele';
+  const revele = l ? l.etat === 'revele' : f.jete;
   const s = revele ? f.surincantation : null;
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
     f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), dimensionsDeLaZone(f.zone.forme, echelleDe(etat.scene)), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
-    l ? {
+    f.ligne ? null : ligne('sansTest', t('cf.libelleSansTest')),
+    l && l.genre !== 'test' ? jetDeLaLigne(etat, 'jet', l) : null,
+    l?.genre === 'test' ? {
       ...jetDeLaLigne(etat, 'jet', l),
-      libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
+      libelle: !f.priere && l.reference?.genre === 'competence' ? refLabel('skills', l.reference) : l.test,
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
@@ -710,7 +714,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const attaque = jetDeLEtape === 'attaque' ? fenetreDAttaque(etat) : null;
   if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'attaque'));
   const incantation = jetDeLEtape === 'incantation' ? fenetreDIncantation(etat) : null;
-  if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes.find((l) => l.genre === 'test'));
+  if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes[0]);
   const defense = jetDeLEtape === 'defense' ? fenetreDeDefense(etat) : null;
   const defenseVisible = jets.find((j) => j.flux === 'defense')?.lignes.every((l) => l.etat === 'revele');
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'combattant de la Défense');
@@ -2137,8 +2141,9 @@ function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | For
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
- *  refusé par `refusDeRenvoyer` ; `bourses`, chacun porte la sienne. */
-function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
+ *  refusé par `refusDeRenvoyer`, puis, sous le roster `roster` de l'hôte (`null` : sans), celui qui ouvre la création
+ *  sur lui, refusé par `refusDOuvrirLaCreation` ; `bourses`, chacun porte la sienne. */
+function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: RosterMontre | null, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
@@ -2157,6 +2162,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: 
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),
         ...(partieEnCours(etat) || etat.pendingRest ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),
+        ...(partieEnCours(etat) || etat.pendingRest || !roster ? [] : [{ type: 'bouton', id: `modifier/${h.id}`, libelle: t('party.hero.edit'), jeu: { creation: { geste: 'ouvrir', args: [h.id] } }, presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDOuvrirLaCreation(etat, { heroId: h.id }), catalogueDu(etat)) } satisfies Bouton]),
       ],
     };
   });
@@ -2314,7 +2320,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...zonesDuCarnet(etat),
     ...zonesDeLaSeance(etat),
     ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
-    'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
+    'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
     ...(panneau && 'compendium' in panneau ? {

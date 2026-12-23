@@ -44,7 +44,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
-import { compagnieParId, employeurDuGroupe } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, employeurDuGroupe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -465,6 +465,13 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
   return lieu && s.worldMap ? placeById(s.worldMap, lieu) : undefined;
 }
 
+/** Le lieu où se tient le héros `heroId`, du groupe ou d'une réserve : celui de la compagnie de sa place (`lieuDuGroupe`) ;
+ *  `undefined` en route, hors carte ou sans place. */
+export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'detenus'>, heroId: string): MapPlace | undefined {
+  const place = placeDuHeros(s, heroId);
+  return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
+}
+
 /** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
 export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
@@ -489,7 +496,7 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
 }
 
 /** L'id de la ville du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
-export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): string | undefined =>
+export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
   villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */

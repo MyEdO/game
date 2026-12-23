@@ -609,6 +609,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         } else if (node.kind === 'test' && !enjeuParleSousCatalogue(node.test.stake, cat)) {
           add('error', scope, refId, `Jet « ${node.test.label ?? node.test.skill ?? node.test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
         }
+        if (node.kind === 'test' && node.test.interlocuteur && scope !== 'dialogue') add('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
       });
     };
 

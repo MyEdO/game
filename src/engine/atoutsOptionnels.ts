@@ -22,7 +22,7 @@ export function appliquerAtoutOptionnel(arme: Weapon, choix: string | undefined 
   const options = atoutsOptionnelsDe(arme, cat);
   if (!options.length) return arme;
   const indices = options.map((atout) => arme.qualities.findIndex((q) =>
-    q.id === atout.id && q.value === atout.value && q.majoration === atout.majoration));
+    q.id === atout.id && q.arg === atout.arg && q.value === atout.value && q.majoration === atout.majoration));
   if (indices.includes(-1)) return arme;
   const rang = options.findIndex((atout) => atout.id === choix);
   const retenu = rang < 0 ? 0 : rang;

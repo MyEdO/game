@@ -58,7 +58,7 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     ['Allonge ordinaire (LDB 62 l.163-164)', enMetres(reachTiles(melee('Moyenne'), ATYPIQUE), M_ATYPIQUE), 2],
     ['Allonge très longue (LDB 62 l.163-164)', enMetres(reachTiles(melee('Très longue'), ATYPIQUE), M_ATYPIQUE), 4],
     ['Allonge considérable (LDB 62 l.163-164)', enMetres(reachTiles(melee('Considérable'), ATYPIQUE), M_ATYPIQUE), 6],
-    ['portée d’un sort de 13 m (LDB 47 l.28)', enMetres(spellRangeTiles({ kind: 'distance', value: 13, unit: 'm' }, marcheur(3), LIBRE)), 13],
+    ['portée d’un sort de 13 m (LDB 47 l.28)', enMetres(spellRangeTiles({ range: { kind: 'distance', value: 13, unit: 'm' } }, marcheur(3), LIBRE)), 13],
     ['rayon d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'radius', meters: 3 })), 3],
     ['diamètre d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'diameter', meters: 3 })), 1.5],
     ['largeur d’une ligne de 3 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.largeur : null), 3],

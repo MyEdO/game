@@ -1,6 +1,7 @@
 import type { ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
 import { objetAuProfilEffectif } from './items';
+import { paDeLaPiece } from './pieceDArmure';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -21,10 +22,10 @@ export function remettreEnEtat(item: ItemInstance): void {
 }
 
 /** Coût de réparation d’une armure, en sous de cuivre. LDB 63 l.21, l.64 ; #4973 */
-export function repairCostBrass(item: Pick<ItemInstance, 'pa' | 'usure'>, basePriceBrass: number): number {
+export function repairCostBrass(item: Pick<ItemInstance, 'pa' | 'usure' | 'qualities' | 'subType'>, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus()): number {
   const lost = degatsSubis({ kind: 'armor', usure: item.usure });
   if (lost <= 0) return 0;
-  const brisee = Object.values(item.usure ?? {}).some((v) => (item.pa ?? 0) - (v ?? 0) < 0);
+  const brisee = Object.values(item.usure ?? {}).some((v) => paDeLaPiece(item, cat) - (v ?? 0) < 0);
   return Math.round(basePriceBrass * Math.max(brisee ? 0.30 : 0, 0.10 * lost));
 }
 
@@ -56,5 +57,5 @@ export function isRepairable(item: ObjetAReparer, cat: Catalogue = catalogueDuPr
 export function itemRepairCostBrass(item: ObjetAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus()): number {
   return item.kind === 'melee' || item.kind === 'distance'
     ? repairWeaponCostBrass(item, basePriceBrass, cat)
-    : repairCostBrass(item, basePriceBrass);
+    : repairCostBrass(item, basePriceBrass, cat);
 }

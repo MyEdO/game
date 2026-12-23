@@ -137,7 +137,7 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
-export { makeRNG, type RNG } from '../engine/dice';
+export { makeRNG, rollDice, type RNG } from '../engine/dice';
 export {
   COND,
   hasCondition,
@@ -179,9 +179,11 @@ export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engi
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
+export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
+export { fluxDeCreation } from '../engine/character';
+export { tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -250,7 +252,9 @@ export {
   type DotationResolue,
   type ObjetDAuteur,
   type GabaritDObjet,
+  seMetEnUsage,
 } from '../engine/items';
+export { paDeLaPiece } from '../engine/pieceDArmure';
 export { favorRequiredActivities } from '../engine/favor';
 export {
   carriereActuelle,
@@ -933,10 +937,13 @@ export {
   ID_D_APERCU,
   buildHero,
   carrieresOffertes,
+  draftFromHero,
   especesOffertes,
+  ilManqueUnDe,
   newDraft,
   rangeesDuTirageDEspece,
   recrueDeLaCarriere,
+  tiragesDeTalentAFaire,
   withCareer,
   withSpecies,
   type CreatorDraft,
@@ -959,6 +966,7 @@ export {
   PARTS_DU_GAIN,
   refusDeLaPage,
   rubriquesDeLaPage,
+  tirerLaBourse,
   type GesteDuBrouillon,
   type PageDeCreation,
   type RubriqueDeCreation,

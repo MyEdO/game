@@ -21,6 +21,9 @@
         }
       ]
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "source": {
       "book": "livre-de-base",
       "page": 53
@@ -326,7 +329,20 @@
     "class": {
       "id": "courtisans"
     },
-    "desc": "*Vous êtes les yeux et les oreilles d'un autre, révélant secrets et mensonges.*\n\nLes Espions sont des personnes courageuses (ou imprudentes) qui, en secret, partent à la pêche aux informations pour leurs clients. Un espion bien infiltré devient un atout considérable pour quiconque cherche à obtenir des informations sur les activités d'un adversaire. Ils passent des mois, voire des années, à se façonner une identité des plus banales et à établir des liens avec un ou plusieurs groupes d'individus. Chacune de leurs actions est risquée. Même s'ils sont capturés, il est rare que les Espions soient immédiatement exécutés ; le plus souvent, ils sont longuement torturés. De nombreux Informateurs sont contraints, par chantage ou autre forme de menace, à pratiquer l'espionnage. Un espion talentueux va bien gagner sa vie, mais il s'avère encore plus difficile de mettre fin à ce genre d'activités que d'en poursuivre la pratique. Du fait que les Espions vont tout faire pour éviter d'attirer l'attention, ils sont très rarement précédés par leur réputation, à moins que cette dernière ne se révèle aussi anonyme qu'eux-mêmes.\n\n« Trahison ? C'est tout ? Pour l'amour de... ne suis-je pas inculpé de haute trahison ? J'ai accompli tout un tas de choses terribles. Dois- je vous en faire une liste ? Ça n'a rien de personnel ? Eh bien ça l'est maintenant, espèce de crétin moralisateur »\n\n– Sieben Dietmund, accusé de trahison et de mépris.\n\nOn trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisations connues. Au cours de leurs enquêtes, les Espions se retrouvent impliqués dans des intrigues qui peuvent être sans risques, ou beaucoup plus sinistres. Ils sont souvent contraints à la fuite lorsque leur identité, ou leurs allégeances sont mises au jour. Ces individus utilisent leurs talents de déguisement pour cacher leur vraie nature et éviter de se faire capturer. Plus d'un Espion s'est retrouvé à partir à l'aventure après avoir rejoint un groupe de héros qui l'auront pris dans leur groupe bien malgré eux lors d'une tentative d'évasion.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambassadeur-or-5",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 6,
+          "sum": "1f5ac2269498aabf"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 65
@@ -2494,7 +2510,20 @@
     "especesALaPlaceDe": [
       "humains-tileens"
     ],
-    "desc": "*La discipline et l'entraînement. Si vous gardez votre sang-froid et faites face à l'ennemi, aucune force sur un champ de bataille, pas même les chevaliers impériaux les plus lourds, ne peut arrêter une phalange de piquiers.*\n\nToutes les villes et villages du Vieux Monde ont leur milice, un effectif d'habitants armés qui peut être rassemblé rapidement pour défendre les maisons et les champs ou se battre au service de son seigneur pendant quelques semaines. Cependant, leur manque de discipline et leur désir de rentrer chez eux, où ils ont une famille et un métier civil, limite l'utilité de ces hommes lors des longues campagnes ou face à des cavaliers avec armes et armure lourdes.\n\n« Non, ils n'avaient pas l'air dangereux, on aurait plutôt dit un groupe de gosses de riches sortis parader dans leurs nouvelles armures. Ils étaient très tape-à-l'œil avec leurs joyaux et leur soie. On s'est dit qu'on allait s'amuser un peu, que c'était des cibles faciles. Oui ben, tout le monde peut faire une erreur. Pauvre capitaine Malvino, c'est la dernière qu'il a faite. »\n\n– Entendu au Vieux Cochon flûtier, à Marienburg",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "un-conte-au-coin-du-feu",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 8,
+          "sum": "6b63b53f56507a34"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 46
@@ -3327,6 +3356,9 @@
     "class": {
       "id": "citadins"
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "races": [
       "nain",
       "halfling",
@@ -5712,7 +5744,7 @@
           "secOcc": 1,
           "b0": 2,
           "b1": 6,
-          "sum": "518fe1f59482452e"
+          "sum": "1f5ac2269498aabf"
         }
       ]
     },

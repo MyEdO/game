@@ -330,16 +330,21 @@ export function combatantLights(c: {
   return rM > 0 ? [{ pos: c.pos, z: c.pos.z, radiusTiles: rayonEnCases(rM, mpt), srcId: c.id, carried: true, tone }] : [];
 }
 
+/** La case `c` est-elle en pleine lumière sous le champ `light`, quel que soit le regard : dans le rayon d'une source
+ *  (`sourceLit`), ou sous un ambiant au seuil. PUR. `ADE II 04 l.367` ; `CRB 024 l.31` */
+export const enPleineLumiere = (c: Pt, light: LightField, cat: Catalogue): boolean =>
+  !!light.sourceLit?.has(`${c.x},${c.y},${c.z ?? 0}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat);
+
 /**
  * L'éclairage de la case `c` pour `spectateur` sous le champ `light` (celui de ses sources étendues, `extensionTiles`) :
- * `plein` dans le rayon d'une source (`sourceLit`), sous un ambiant au seuil de pleine lumière, pour qui voit dans
+ * `plein` en pleine lumière (`enPleineLumiere`), pour qui voit dans
  * l'obscurité, ou dans la portée claire de sa Vision nocturne sous une lumière non nulle ; `penombre` sous un ambiant non
  * nul ; `noir` sinon. Le rayon de vue n'y entre pas. PUR. `LDB 74 l.58` ; `LDB 11 l.176` ; `LDB 85 l.191` ;
  * `CRB 024 l.31` ; `CRB 036 l.160` ; `CRB 021 l.432`
  */
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer, cat: Catalogue, echelle: Echelle = 1): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
-  if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur.seesInDark) return 'plein';
+  if (enPleineLumiere(c, light, cat) || spectateur.seesInDark) return 'plein';
   if (distanceEntre(echelle, spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
 }

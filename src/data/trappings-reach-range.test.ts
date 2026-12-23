@@ -246,7 +246,7 @@ describe('trappings — Enc : aucune valeur inventée pour une entrée hors tabl
  * dans cette entrée par `improvisedProfile` (`engine/weaponDamage.ts`), qui l'applique à l'arme portée :
  * la donnée décide, le code dérive. Les marques « Variable » (Enc, Allonge) n'appartiennent qu'à elle.
  */
-describe('trappings — l’Arme improvisée est une entrée, et la seule « Variable »', () => {
+describe('trappings — l’Arme improvisée est une entrée, et la seule arme « Variable »', () => {
   it('l’entrée existe et porte la ligne du livre', () => {
     const t = rows.find((x) => x.id === 'arme-improvisee');
     expect(t).toBeDefined();
@@ -255,7 +255,7 @@ describe('trappings — l’Arme improvisée est une entrée, et la seule « Var
     });
   });
 
-  it('elle est la SEULE entrée à porter « Variable » en Enc ou en Allonge', () => {
-    expect(rows.filter((t) => t.enc === 'Variable' || t.reach === REACH_VARIABLE).map((t) => t.id).sort()).toEqual(['arme-improvisee']);
+  it('elle est la SEULE entrée hors artefact à porter « Variable » en Enc ou en Allonge', () => {
+    expect(rows.filter((t) => !t.artefact).filter((t) => t.enc === 'Variable' || t.reach === REACH_VARIABLE).map((t) => t.id).sort()).toEqual(['arme-improvisee']);
   });
 });
