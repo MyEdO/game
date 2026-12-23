@@ -35,6 +35,7 @@ import {
   lancementDuProjet,
   paquetDuJeu,
   cataloguesDeComposition,
+  DESIGNATIONS,
   enTeteDuPorteur,
   editer,
   compendium,
@@ -1761,9 +1762,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite(o);
     },
     /**
-     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un héros du groupe, d'un combattant
-     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et la chose ouverte
-     * au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
+     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
+     * en vue : un héros du groupe, sa bête, un combattant de la bataille ou un PNJ connu de la scène en exploration, hors
+     * coques et engins, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
      * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
      * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
@@ -1774,13 +1775,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('fiche', json, ['fiche']);
       const f = e.fiche as Record<string, unknown> | null | undefined;
       const etat = o.partie.etat();
-      const personnages = etat.battle ? [] : (etat.scene?.entities ?? []).filter((e) => e.kind === 'personnage');
-      const ids = [...(etat.battle?.combatants ?? []), ...etat.party, ...personnages].map((c) => c.id);
-      const aFiche = [...new Set(ids)].filter((id) => enTeteDuPorteur(etat, id));
-      const porteurs = aFiche.filter((id) => porteurEnVue(etat, id));
-      valider(!estObjet(f) || !aFiche.includes(f.porteur as string) || porteurs.includes(f.porteur as string), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
-      valider(f === null || (estObjet(f) && Object.keys(f).every((k) => k === 'porteur' || k === 'objet') && porteurs.includes(f.porteur as string)),
-        `fiche : fiche, null ou { porteur, objet? } : l’id d’un combattant à fiche (${porteurs.join(', ')})`);
+      const porteur = estObjet(f) && typeof f.porteur === 'string' && enTeteDuPorteur(etat, f.porteur) ? f.porteur : null;
+      valider(porteur === null || porteurEnVue(etat, porteur), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
+      if (f !== null && (porteur === null || !Object.keys(f!).every((k) => k === 'porteur' || k === 'objet'))) {
+        const { IdDeCombattant, IdDePossession, IdDEntiteDeScene } = DESIGNATIONS;
+        const porteurs = [...new Set([IdDeCombattant, IdDePossession, IdDEntiteDeScene].flatMap((d) => d.lire(etat)))].filter((id) => enTeteDuPorteur(etat, id) && porteurEnVue(etat, id));
+        throw new ErreurDeGeste('validation', `fiche : fiche, null ou { porteur, objet? } : l’id d’un porteur à fiche (${porteurs.join(', ')})`);
+      }
       const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
       valider(fiche?.objet === undefined || zonesDeLaFiche(etat, fiche)['fiche.objet'].length > 0, 'fiche : objet, une chose que la fiche ouvre (le jeu de sa puce ou de son bouton)');
       o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));

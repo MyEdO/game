@@ -80,7 +80,7 @@ it('projette une même possession séparément sous chaque catalogue de la parti
   const a = sous('Mule du Nord');
   const b = sous('Mule du Sud');
   const h = heros();
-  const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [h], possessions: [mule(h.id)] } });
+  const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [h], possessions: [{ ...mule(h.id), label: undefined }] } });
   const lire = () => betesHorsRencontre(banc.getState())[0];
 
   const auNord = lire();

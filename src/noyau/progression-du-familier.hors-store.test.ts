@@ -102,6 +102,14 @@ function monter(j: Joueur): void {
   expect(g().refus).toBeNull();
 }
 
+it('le refus d’un achat nomme la bête du nom que son maître lui a donné', () => {
+  const { b, g } = banc();
+  b.setState({ possessions: g().possessions.map((p) => (p.nature === 'bete' ? { ...p, corps: { ...p.corps, xp: 0 } } : p)) });
+  g().renommerLaPossession(UID, 'Goupil');
+  g().acheterLaCaracteristique(UID, 'intelligence');
+  expect(g().refus?.raison).toMatchObject({ motif: 'pxInsuffisantsDuHeros', qui: 'Goupil' });
+});
+
 describe.each([['4e', true], ['4e', false], ['5e', true], ['5e', false]] as const)('le familier achète, cœur %s, règle d’intermède : %s', (coeur, regle) => {
   it('une Caractéristique, une Compétence, un Talent, un emplacement : payés, au journal, gardés à la relecture', () => {
     const j = banc({ regle, coeur });

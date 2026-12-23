@@ -68,9 +68,14 @@ export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): str
   return uid;
 }
 
-/** Renomme l'instance (`label` — affichage pur, doctrine id/label). */
-export function renommerLaPossession(_get: Get, set: Set, uid: string, label: string): void {
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, label } : p)) }));
+/** Renomme l'instance (`label` — affichage pur, doctrine id/label), et la bête engagée dans la rencontre. */
+export function renommerLaPossession(get: Get, set: Set, uid: string, label: string): void {
+  const { catalogue } = get();
+  set((s) => {
+    const possessions = s.possessions.map((p) => (p.uid === uid ? { ...p, label } : p));
+    const renommee = possessions.find((p) => p.uid === uid);
+    return renommee ? { ...ecrireActeur(s, uid, (c) => ({ ...c, label: possessionLabel(renommee, catalogue) })), possessions } : {};
+  });
 }
 
 /** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, ou la mise en

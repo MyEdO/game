@@ -38,7 +38,7 @@ import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { vehicleCombatant } from '../../engine/vehicle';
-import { estNeeEnPersonnage, type Possession } from '../../engine/possession';
+import { estNeeEnPersonnage, possessionLabel, type Possession } from '../../engine/possession';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
@@ -813,13 +813,14 @@ function poserLePersonnage(b: Combatant, cat: Catalogue): void {
   b.wounds = blessuresPosees(b, undefined, undefined, cat);
 }
 
-/** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé et ses
+/** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`), sous son nom (`possessionLabel`) : son tirage figé et ses
  *  Augmentations, ses Traits appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`),
  *  et son Personnage si elle y est née (`poserLePersonnage`) ; détruite, elle est morte. Source unique de la rencontre et du
  *  repos. #4804 #6143 #7465 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, charAdvances: p.corps?.charAdvances, learnedTraits, valeursDesTraitsAppris }, cat);
+  c.label = possessionLabel(p, cat);
   c.kind = 'heros';
   const { activeEffects, psychTraits: acquis, ...corps } = structuredClone(p.corps ?? {});
   const b: Combatant = { ...c, ...corps };
