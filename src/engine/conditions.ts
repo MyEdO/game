@@ -28,6 +28,7 @@ import {
   type Main,
   type ConditionId,
   type RaisonDuRetrait,
+  modificateurDeDifficulte,
   type ReverseQuery,
   type ContexteDeTest,
   type CauseDuDeces,
@@ -38,7 +39,15 @@ import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
-import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  depenseOfferteDe,
+  entreeDe,
+  entreeOfferteDe,
+  regle,
+  type Catalogue,
+} from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -51,6 +60,8 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
+import { easeDifficulty } from './tests';
+import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
@@ -209,6 +220,12 @@ export function sansReactionAuxEtats<T>(fn: () => T): T {
 
 /** Un pion de plus par DR. LDB 16 l.66, l.76, l.84, l.107, l.127 */
 const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
+
+/** Resserre de `force` l'étreinte de l'État `etat` de `c` : la Force qu'il faut vaincre pour s'en libérer. AA 10 l.398 */
+export function resserrerLEtreinte(c: Combatant, etat: string, force: number): void {
+  const prise = inscriptible(c).conditions.find((x) => x.id === etat);
+  if (prise) prise.escapeStrength = (prise.escapeStrength ?? 0) + force;
+}
 
 /** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
  *  un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 */
@@ -465,6 +482,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
+  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.972
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
@@ -1007,14 +1025,15 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups'>;
 
 /** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, et aux
- *  interlocuteurs de l'un des Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit
- *  passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 */
+ *  membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte `psych`), porte-t-il
+ *  sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ;
+ *  DSLF 060 l.49 ; GMB 23 l.23 */
 function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return (portee.contexte == null || portee.contexte === ctx.contexte)
-    && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.vsGroups ?? [], cat)))
+    && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, (portee.contexte === 'psych' ? ctx.psychGroups : ctx.vsGroups) ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
 
@@ -1082,9 +1101,9 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
   return cand.reduce<PoolCandidate | undefined>((best, x) => (best == null || x.amount < best.amount ? x : best), undefined);
 }
 
-/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
- *  pas en pool, se lit à `sourcesDAvantage`. */
-type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
+/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage et le cran de
+ *  Difficulté, qui ne se posent pas en pool, se lisent à `sourcesDAvantage` et à `cransPassifs`. */
+type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage' | 'cran'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
  *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
@@ -1093,7 +1112,7 @@ function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Parti
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   for (const m of etatTestMods(c, cat)) {
     if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
-    if (m.op.unite === 'avantage' || !etatScopeApplies(m.op, ctx, cat)) continue;
+    if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
   }
   const n = ignoredStatesCount(c);
@@ -1143,6 +1162,23 @@ export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Ligne
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
+  });
+}
+
+/** Les crans de Difficulté que les passifs de `c` (`testMod { unite: 'cran' }`, négatif = plus dur) ajoutent au Test `ctx`
+ *  de Difficulté `difficulty`, un par passif, au nom de ce qui l'octroie : ce que l'échelon atteint (`easeDifficulty`) pèse
+ *  de plus que le précédent dans la colonne du cœur. ADE II 04 l.160 ; LDB 12 l.92-94 ; CRB 024 l.67-75 */
+export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficulty, cat: Catalogue): (ModLine | LigneDeDR)[] {
+  const coeur = coeurDeLaPartie(cat);
+  let atteinte = difficulty;
+  return passiveMods(c, cat).flatMap((m) => {
+    if (m.op.op !== 'testMod' || m.op.unite !== 'cran' || !etatScopeApplies(m.op, ctx, cat)) return [];
+    const suivante = easeDifficulty(atteinte, m.op.amount);
+    const ecart = modificateurDeDifficulte(suivante, coeur) - modificateurDeDifficulte(atteinte, coeur);
+    atteinte = suivante;
+    if (!ecart) return [];
+    const { label, ref } = passivePartLine(m, ecart, cat);
+    return [{ label, famille: 'circonstance' as const, ref, ...(POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? { dr: ecart } : { value: ecart }) }];
   });
 }
 
@@ -1221,7 +1257,9 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
  *  portée de l'attaque quand le Test en est une. */
 export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
-  vsGroups?: readonly string[] }
+  vsGroups?: readonly string[];
+  /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
+  psychGroups?: readonly string[] }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1437,7 +1475,7 @@ export function endOfRound(
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
-  if (regimeDesBlessures(cat).regime === 'crb') log.push(...suffocationTick(c, cat));
+  if (regimeDesBlessures(cat).regime === 'crb' && !c.outOfRencontre) log.push(...suffocationTick(c, cat));
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
   const tic = tickDurations(c, cat);
@@ -1766,16 +1804,19 @@ export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalog
   return !!c.wounds && c.wounds.current <= 0 && regimeDesBlessures(cat).regime === 'aa' && usesSuddenDeath(c, cat);
 }
 
-/** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B
- *  brisé à 0 Blessure (EDO 11 l.89-95). Un héros à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une
- *  Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
+/** Terrassé : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B brisé à 0
+ *  Blessure (EDO 11 l.89-95), ou objet INERTE détruit, que nulle Blessure n'abat. Un héros à 0 PB reste actif (À Terre) — pas
+ *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
+export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (c.dead || c.inert) return c.dead === true;
+  if (isVehicle(c)) return porteEtat(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
+  if (isObjet(c)) return c.wounds.current <= 0;
+  return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
+}
+
+/** Hors de combat : sorti de la rencontre, ou terrassé. */
 export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  // Un OBJET INERTE servi (affût d'artillerie) n'est jamais une PERTE par Blessures (il en a 0, immune) :
-  // « hors de combat » seulement s'il est explicitement retiré (détruit hors-combat / éjecté de la rencontre).
-  if (c.inert) return c.dead === true || c.outOfRencontre === true;
-  if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
-  if (isObjet(c)) return c.dead === true || c.outOfRencontre === true || c.wounds.current <= 0;
-  return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
+  return c.outOfRencontre === true || estTerrasse(c, cat);
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est

@@ -9,7 +9,7 @@ import { apercuDuHeros, careersForSpecies, especesOffertes, newDraft, refusDuBro
 import { brouillonDuPJ, brouillonSuiviNeuf, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, type PnjGarde } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
-import { cat, choisir, gardes, montreLaFiche, POS, presser } from './page.testkit';
+import { cat, choisir, garder, gardes, montreLaFiche, ouvrir, POS, presser } from './page.testkit';
 
 const COUPLES = especesOffertes(newDraft(0), cat).flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => [sp.id, c.id] as const));
 /** La graine des brouillons tenus, qu'aucun tirage de la page ne rend. */
@@ -51,7 +51,13 @@ function atelier(pnj: readonly PnjGarde[] = []) {
   };
   return {
     racine, $, cliquer, parties,
-    creer: (sorte: string) => cliquer($(`[data-a="creer"][data-k="${sorte}"]`)),
+    /** Le bouton `sorte` : à la liste, ou à l'onglet Origine des réglages pour une reprise. */
+    creer: (sorte: string) => {
+      const reprise = sorte === 'reprise';
+      $(`[data-a="${reprise ? 'modifier' : 'terminer'}"]`)?.click();
+      if (reprise) presser(racine, 'onglet', 'origine');
+      cliquer($(`[data-a="creer"][data-k="${sorte}"]`));
+    },
     achever: () => menerLaCreation(racine, cliquer, () => parties[parties.length - 1].partie.etat(), mener),
     /** Va à la page `page` par la frise. */
     aLaPage: (page: string) => cliquer($(`[data-piece="etapes"] [data-id="${page}"]`)),
@@ -69,7 +75,7 @@ const garde = (suivi: BrouillonSuivi): PnjGarde => ({ entite: { ...faconPJ({ id:
 describe('créer pas à pas', () => {
   it.each([['pnj', {}], ['pj', undefined]] as const)('« Créer » un %s jusqu’au bout : un personnage neuf dans l’atelier, sa fiche complète, gardé à côté de l’autre', (sorte, pnj) => {
     const a = atelier([garde({ brouillon: brouillonDuPJ(...COUPLES[0], GRAINE_TENUE) })]);
-    presser(a.racine, 'ouvrir');
+    ouvrir(a.racine);
     choisir(a.racine, 'notes', 'Notes d’avant');
     const [tenu] = gardes();
     a.creer(sorte);
@@ -84,13 +90,13 @@ describe('créer pas à pas', () => {
     expect([!!important, heros!.fate > 0, heros!.resilience > 0, (apercuDuHeros(p.brouillon!, cat).xp ?? 0) > 0]).toEqual(sorte === 'pj' ? [true, true, true, true] : [false, false, false, false]);
     montreLaFiche(a.racine, p.entite);
     expect(gardes()).toEqual([tenu, p]);
-    presser(a.racine, 'garder');
+    garder(a.racine);
     expect(gardes(), '« Garder » le remplace').toEqual([tenu, p]);
   });
 
   it('abandonnée après un choix, elle n’écrit rien et le dit ; sa partie est fermée', () => {
     const a = atelier([garde({ brouillon: brouillonDuPJ(...COUPLES[0], GRAINE_TENUE) })]);
-    presser(a.racine, 'ouvrir');
+    ouvrir(a.racine);
     const avant = stockage();
     for (const sorte of ['pnj', 'pj', 'reprise']) {
       a.creer(sorte);
@@ -111,7 +117,7 @@ describe('créer pas à pas', () => {
       a.creer('pnj');
       a.achever();
       expect(gardes()).toHaveLength(n);
-      expect(a.dit()).toBe(`${enCours().entite.label} est gardé dans Mes PNJ.`);
+      expect(a.dit()).toBe(`${enCours().entite.label} est gardé.`);
     }
   });
 });
@@ -120,8 +126,9 @@ describe('reprendre pas à pas', () => {
   it('offert au seul personnage qui porte un brouillon', () => {
     const a = atelier([garde({ brouillon: brouillonDuPJ(...COUPLES[0], GRAINE_TENUE) })]);
     const offert = () => a.$('[data-a="creer"][data-k="reprise"]') !== null;
-    expect(offert()).toBe(false);
-    presser(a.racine, 'ouvrir');
+    ouvrir(a.racine);
+    expect(offert(), 'hors d’Origine').toBe(false);
+    presser(a.racine, 'mode', 'heros');
     expect(offert()).toBe(true);
     presser(a.racine, 'mode', 'profil');
     expect(offert()).toBe(false);
@@ -129,7 +136,7 @@ describe('reprendre pas à pas', () => {
 
   it('un trait changé change seul ; la valeur, le nom et les notes de l’auteur restent, et il remplace le gardé', () => {
     const a = atelier([garde({ brouillon: brouillonDuPJ(...COUPLES[0], GRAINE_TENUE, { important: true }) })]);
-    presser(a.racine, 'ouvrir');
+    ouvrir(a.racine);
     presser(a.racine, 'onglet', 'caracteristiques');
     const champ = a.$('[data-a="augmCar"]') as HTMLInputElement;
     champ.value = String(Number(champ.value) + 7);
@@ -154,22 +161,23 @@ describe('reprendre pas à pas', () => {
     expect(gardes()).toEqual([p]);
   });
 
-  it('le PNJ qu’on vient de garder se remplace ; un autre gardé sous son id reste', () => {
+  it('neuf, il entre à la liste ; gardé, il s’y remplace, à côté des autres', () => {
     const a = atelier();
     const engager = () => {
       a.creer('reprise');
       a.aLaPage('presentation');
       a.cliquer(a.$('.creation [data-id="engager"]'));
     };
-    presser(a.racine, 'garder');
-    const [profil] = gardes();
-    presser(a.racine, 'mode', 'heros');
-    engager();
-    expect([gardes().length, gardes()[0]]).toEqual([2, profil]);
     presser(a.racine, 'auHasard');
-    presser(a.racine, 'garder');
+    garder(a.racine);
+    const [premier] = gardes();
+    presser(a.racine, 'auHasard');
+    presser(a.racine, 'mode', 'heros');
+    expect(gardes()).toEqual([premier]);
     engager();
-    expect(gardes()).toHaveLength(3);
+    expect([gardes().length, gardes()[0]]).toEqual([2, premier]);
+    engager();
+    expect([gardes().length, gardes()[0]]).toEqual([2, premier]);
   });
 
   it('engagé sans rien changer, il reste le même, sa divinité comprise', () => {
@@ -177,7 +185,7 @@ describe('reprendre pas à pas', () => {
     const tiree = brouillonSuiviNeuf(espece, carriere, GRAINE_TENUE, undefined).divinite;
     const autre = divinitesOffertes(carriere).find((d) => d.id !== tiree)!.id;
     const a = atelier([garde(brouillonSuiviNeuf(espece, carriere, GRAINE_TENUE, undefined, autre))]);
-    presser(a.racine, 'ouvrir');
+    ouvrir(a.racine);
     const avant = enCours();
     expect(avant.divinite).toBe(autre);
     a.creer('reprise');

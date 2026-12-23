@@ -22,7 +22,7 @@ import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rangerSelonSaConscience } from './marques';
 import { ecrireActeur } from './monde/combatants';
-import { laisserPartirLeHeros } from './partyFlow';
+import { laisserPartirLeSalarie } from './partyFlow';
 import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
@@ -73,7 +73,7 @@ export function tirerLaConscienceDuMembre(get: Get, set: Set, h: Combatant): voi
 function engagerLaConscience(get: Get, set: Set, h: Combatant, jet: number): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const { rangee, dite } = conscienceTiree(cat, jet, nomDe(h));
-  if (conscienceDe(rangee, cat)?.absent) return [dite, laisserPartirLeHeros(get, set, h, 'escroc')];
+  if (conscienceDe(rangee, cat)?.absent) return [dite, laisserPartirLeSalarie(get, set, h, 'escroc')];
   set((s) => ecrireActeur(s, h.id, (membre) => ({ ...membre, conscience: rangee })));
   return [dite];
 }

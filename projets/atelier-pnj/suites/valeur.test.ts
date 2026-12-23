@@ -17,7 +17,7 @@ const [premiere] = careersForSpecies(espece, false, cat);
 beforeEach(() => localStorage.clear());
 
 /** Les lignes de valeur de l'encadré, chacune en son libellé et sa valeur (`ligne`, `hotes/kit/textes.ts`). */
-const ligne = (racine: HTMLElement) => [...racine.querySelectorAll('.atelier-corps .fiche [data-section="valeur"] [data-primitive="ligne"]')]
+const ligne = (racine: HTMLElement) => [...racine.querySelectorAll('.atelier-droite .fiche [data-section="valeur"] [data-primitive="ligne"]')]
   .map((x) => [x.querySelector('.rub')?.textContent, x.querySelector('.valeur.nombre')?.textContent]);
 
 describe('la valeur dans l’encadré', () => {

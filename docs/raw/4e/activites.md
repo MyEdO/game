@@ -13,6 +13,10 @@
 
 - [Cadre général « Entre deux aventures »](#cadre-général--entre-deux-aventures-)
 - [Tableau des Événements (d100)](#tableau-des-événements-d100)
+  - [Trahison, L'Étreinte de Morr](#trahison-létreinte-de-morr)
+  - [Météo radieuse](#météo-radieuse)
+  - [Paix et sérénité](#paix-et-sérénité)
+  - [Eh ! Tu as renversé ma pinte, Rien à signaler](#eh--tu-as-renversé-ma-pinte-rien-à-signaler)
   - [Allié inculpé](#allié-inculpé)
   - [Enchères ésotériques](#enchères-ésotériques)
   - [Imprévu](#imprévu)
@@ -131,6 +135,46 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitestableau-des-evenements-d100)
 
+### Trahison, L'Étreinte de Morr
+
+**Source :** LDB 22 l.18-20, l.77-79.
+
+> « Un ami, un parent ou un allié se retourne contre vous, et les répercussions auront une influence sur votre prochaine aventure. Si vous n'avez pas d'amis, de famille ou d'alliés, votre temps libre est alors merveilleusement calme […]. »
+
+> « L'un des parents, amis ou alliés du Personnage meurt. […] »
+
+Valeur maison (MyEdO/game#7618) : le proche est l'un des Contacts du héros ([Contacts](contacts.md)), tiré au hasard. La Trahison fait tomber leur relation à Froide ; l'Étreinte de Morr le tue. Un héros sans Contact n'y perd rien.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitestrahison-l-etreinte-de-morr)
+
+### Météo radieuse
+
+**Source :** LDB 22 l.58-60.
+
+> « Vous pouvez ajouter une nouvelle Ambition. »
+
+Valeur maison (MyEdO/game#7618) : le héros qui la tire ajoute, quand il veut, une Ambition à celle qu'il a en cours, à court ou à long terme. Tant qu'il en tient deux, chacune se change séparément ; une fois l'une d'elles accomplie, la place n'en tient de nouveau qu'une.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesmeteo-radieuse)
+
+### Paix et sérénité
+
+**Source :** LDB 22 l.93-95.
+
+> « Vous serez en pleine forme au début de votre prochaine aventure. »
+
+Valeur maison (MyEdO/game#7618) : en pleine forme, toutes ses Blessures guéries et plus aucun Exténué.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitespaix-et-serenite)
+
+### Eh ! Tu as renversé ma pinte, Rien à signaler
+
+**Source :** LDB 22 l.26-28, l.125-127.
+
+L'offensé que le meneur désigne et sa vengeance appartiennent à la campagne ; l'Événement tient en une ligne de journal, comme la némésis de *Soupçonné d'hérésie* (MyEdO/game#7618). *Rien à signaler* ne donne aucune règle.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactiviteseh-tu-as-renverse-ma-pinte-rien-a-signaler)
+
 ### Allié inculpé
 
 **Source :** LDB 22 l.10-12.
@@ -160,6 +204,8 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 **Source :** LDB 22 l.54-56.
 
 > « Pour la prochaine aventure, tous les Tests de Compétences sociales subissent une pénalité de -10 […] et le prix des aliments augmente de 20 % […]. »
+
+Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de Sociabilité ; la pénalité suit chaque héros qui vit l'intermède, une seule fois même si deux d'entre eux tirent l'Événement ; un héros de réserve ou détenu, absent de l'intermède, n'y est pas soumis.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesmeteo-defavorable)
 
@@ -751,7 +797,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 ## Fabriquer un artefact magique — ADE II 04
 
-**Source :** ADE II 04 l.90-115.
+**Source :** ADE II 04 l.90-115 ; ZI 13 l.437-468, l.761, l.864-884.
 
 > « Un Personnage avec les Compétences requises peut essayer de créer un artefact magique lui-même à l'aide de l'Activité *Artisanat*. » — `ADE II 04 l.92`
 
@@ -777,6 +823,17 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 | -2 à -3 | Échec | L'objet possède deux Particularités ou Malédictions. Effectuez deux lancers sur le Tableau Particularités et Malédictions, en ajoutant +40 au total pour déterminer le résultat. En outre, l'objet présente des défauts. Ajoutez un Défaut d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.113` |
 | -4 à -5 | Échec Impressionnant | Le travail est bâclé et l'artefact obtenu est inutile. Le Sorcier doit tout recommencer. | `ADE II 04 l.114` |
 | -6 ou moins | Échec Stupéfiant | La création de l'artefact tourne mal. L'objet libère une puissante explosion magique, entraînant un choc semblable à celui d'une bombe (WFJDR, page 295). | `ADE II 04 l.115` |
+
+**Les composants d'un ouvrage** (Zoo impérial) :
+
+- `ZI 13 l.437-468` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
+- `ZI 13 l.386-405` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 13 l.407` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 13 l.459-462` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
+- `ZI 13 l.763-773`, `ZI 13 l.808-818`, `ZI 13 l.855` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
+- `ZI 13 l.761` : composants que fournissent les Personnages.
+- `ZI 13 l.864-884` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
 **Voir aussi** : [Commander un artefact magique](#commander-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Artisanat](#artisanat).
 
@@ -884,6 +941,20 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 **Voir aussi** : [Fabriquer un artefact magique](#fabriquer-un-artefact-magique--ade-ii-04), [Tableau de créature aléatoire](#tableau-de-créature-aléatoire--ade-ii-04), [Identifier un artefact magique](#identifier-un-artefact-magique--ade-ii-04).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesparticularites-et-maledictions-ade-ii-04)
+
+---
+
+## Enchantements temporaires — ADE II 04
+
+**Source :** ADE II 04 l.289-297.
+
+> « Le MJ doit choisir les situations pouvant entraîner un enchantement temporaire sur un objet. À titre indicatif, de tels enchantements ne durent généralement pas plus de 1d100 jours et sont rarement aussi puissants que leur version définitive. Pour déterminer les effets d'un enchantement temporaire, effectuez un lancer sur le tableau associé, mais divisez résultat du dé par deux. L'effet ne dure que 1d100 jours. » — `ADE II 04 l.293`
+
+> « Il obtient 82. Normalement, sa hache recevrait l'effet De mort languissante. Cependant, le résultat est divisé et tombe à 41 : une lame robuste. » — `ADE II 04 l.295`
+
+**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesenchantements-temporaires-ade-ii-04)
 
 ---
 

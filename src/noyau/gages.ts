@@ -1,6 +1,6 @@
 /**
  * LES GAGES (MyEdO/game#5222) : la semaine d'un membre engagé à gages (`Combatant.gages`), que sa compagnie lui paie
- * sans qu'il cotise (`payerUnHerosDeLaCompagnie`) à chaque semaine franchie de l'entretien, son départ impayé (`laisserPartirLeHeros`) ou,
+ * sans qu'il cotise (`payerUnHerosDeLaCompagnie`) à chaque semaine franchie de l'entretien, son départ impayé (`laisserPartirLeSalarie`) ou,
  * détaché, son retour à sa compagnie (`transfererLeReserviste`), et le Test de Commandement du meneur à l'ouverture d'une
  * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine ; et la Conscience
  * professionnelle de tout employé, à gages ou d'une compagnie de l'IA : le sédentaire qui ne voyage pas, le travail bâclé
@@ -26,7 +26,7 @@ import type { IdDeCompagnie } from './designations';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
-import { laisserPartirLeHeros, transfererLeReserviste } from './partyFlow';
+import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
 import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -46,7 +46,7 @@ const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurCho
 
 /** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 09 l.461 */
 export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
-  const partis = sedentairesParmi(effectifDesVoyageurs(get(), voyageurs), get().catalogue).map((h) => laisserPartirLeHeros(get, set, h, 'voyage'));
+  const partis = sedentairesParmi(effectifDesVoyageurs(get(), voyageurs), get().catalogue).map((h) => laisserPartirLeSalarie(get, set, h, 'voyage'));
   if (partis.length) get().ecrireAuJournal(partis);
 }
 
@@ -71,7 +71,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
     const debits = payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;
-      if (origine === undefined) faits.push(laisserPartirLeHeros(get, set, place.heros, 'impaye'));
+      if (origine === undefined) faits.push(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));
       else if (transfererLeReserviste(get, set, id, origine, false) === null) faits.push(entreeDeFait(place.heros, faitDeGages(place.heros, 0, 'impaye')));
       continue;
     }

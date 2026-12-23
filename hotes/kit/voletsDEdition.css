@@ -52,7 +52,7 @@
 }
 .liste-du-volet .ligne-de-liste.choisie, .palette-d-edition > button[aria-pressed="true"] {
   color: var(--encre);
-  background: linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre));
+  background: linear-gradient(180deg,var(--dorure-eclat),var(--dorure) 55%,var(--dorure-sombre));
   box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--trait-encre), 0 0 10px var(--halo);
 }
 .palette-d-edition > button[aria-pressed="true"] > span { color: inherit; }

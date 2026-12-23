@@ -8,7 +8,7 @@ import { entreeDe, fautesDeLEntite } from '../../../src/noyau';
 import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
 import { CLE_DU_STOCKAGE_V2 } from '../conversion-v2';
 import { CLE_DU_STOCKAGE, FORMAT, type RencontreGardee } from '../mesPnj';
-import { cat, choisir, ecrite, gardes, page, presser, recharger, rencontresGardees } from './page.testkit';
+import { cat, choisir, ecrite, gardes, page, recharger, rencontresGardees } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un gabarit de créature qui ne requiert ni ne réserve rien, et un profil du bestiaire sans faute qu'il n'exclut pas. */
@@ -65,18 +65,17 @@ describe('le document de la version 2', () => {
     recharger();
     const [embuscade, ...autres] = rencontresGardees();
     expect([embuscade.nom, autres, [...membres(embuscade)].sort(), localStorage.getItem(CLE_DU_STOCKAGE_V2)]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), null]);
-    expect(gardes().map((p) => [p.entite, p.rencontre])).toEqual([ALLIE, TRIPLE, SANS_CAMP, gabarite].map((e) => [e, 'Embuscade']));
+    expect(gardes()).toEqual([ALLIE, TRIPLE, SANS_CAMP, gabarite].map((entite) => ({ entite })));
   }, 60_000);
 
   it('importé en fichier, il entre au document du jour par la même conversion', async () => {
     const gabarite = pnjAuGabarit();
     const racine = page();
-    presser(racine, 'voirMesPnj');
     const input = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
     Object.defineProperty(input, 'files', { value: [new File([documentV2(gabarite)], 'pnj.json')], configurable: true });
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).toBe('4 PNJ importé(s).');
+    await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).toBe('4 personnages et 1 rencontre importés.');
     const [embuscade, ...autres] = rencontresGardees();
-    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 4]);
+    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 5]);
   }, 60_000);
 });

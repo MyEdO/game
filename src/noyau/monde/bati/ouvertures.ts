@@ -61,7 +61,7 @@ function seuil(m: Mur, p: PorteDuBati, mitoyen: boolean) {
     devant = profondeur(m, x, z) + 0.055;
     for (let i = 0; i <= NB_PANS_CINTRE; i++) {
       const angle = i * Math.PI / NB_PANS_CINTRE;
-      contour.push([u + r * Math.cos(angle), p.seuil.naissance + r * Math.sin(angle)]);
+      contour.push([u + r * Math.cos(angle), p.seuil.naissance + (p.hauteur - p.seuil.naissance) * Math.sin(angle)]);
     }
   } else contour.push([u + r, p.hauteur], [u - r, p.hauteur]);
   m.baies.push({ contour, devant, porte: p });

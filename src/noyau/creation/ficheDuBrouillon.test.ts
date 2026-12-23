@@ -4,9 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  buildHero, careersForSpecies, especesOffertes, fabriqueLocale, ficheDeHerosDuBrouillon, newDraft, porterAuNiveau,
-  withCareer, withSpecies, type Combatant, type CreatorDraft,
+  brouillonALaDivinite, buildHero, careersForSpecies, divinitesDeLaCarriere, diviniteDuTalentDeCarriere, especesOffertes, fabriqueLocale,
+  ficheDeHerosDuBrouillon, newDraft, porterAuNiveau, selectionDeLaDivinite, withCareer, withSpecies, type Combatant, type CreatorDraft,
 } from '../index';
+import { careerTalentOptions, withCareerTalent } from './brouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT } from '../monde/planDuNiveau';
@@ -15,7 +16,8 @@ import { refKey } from '../../engine/careerSlots';
 import { carrieresAtteintes } from '../../engine/advancement';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc, catalogueDuJeu5e } from '../banc.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const vierge = newDraft(4242, cat);
@@ -61,5 +63,44 @@ describe('fiche de héros d’un brouillon de création', () => {
 
   it('un parcours qui ne commence pas par la carrière du brouillon lève', () => {
     expect(() => ficheDeHerosDuBrouillon(brouillon, { [suivante]: 1 }, cat)).toThrow(/parcours/);
+  });
+});
+
+describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]] as const)('la divinité d’une fiche en %s, un aspect rattaché à son dieu (`aspectDe`, DSLF 016 l.31, l.37 ; MyEdO/game#7519)', (_edition, c) => {
+  const neuf = newDraft(4242, c);
+  const auxDieux = especesOffertes(neuf, c).flatMap((sp) => careersForSpecies(sp, false, c).map((k) => ({ espece: sp.id, carriere: k.id })))
+    .filter(({ carriere }, i, l) => divinitesDeLaCarriere(carriere, c).length > 0 && l.findIndex((x) => x.carriere === carriere) === i);
+  const dieuDe = (id: string) => entreeDe('gods', id, c)?.aspectDe?.id ?? id;
+
+  it('prémisse : des carrières offrent des dieux et des aspects', () => {
+    const offertes = auxDieux.flatMap(({ carriere }) => divinitesDeLaCarriere(carriere, c));
+    expect(offertes.some((id) => dieuDe(id) !== id)).toBe(true);
+    expect(offertes.some((id) => dieuDe(id) === id)).toBe(true);
+  });
+
+  it.each(auxDieux.map((x) => [x.carriere, x] as const))('%s : chaque divinité offerte, au Talent de carrière ou à part, donne Béni à son dieu et Invocation à elle-même, à la fiche et parmi l’offre entière', (_c, { espece, carriere }) => {
+    const parDefaut = brouillonAuxJets(withCareer(withSpecies(neuf, espece), carriere), 'presentation', c);
+    const autre = careerTalentOptions(parDefaut, c).find((o) => !o.choices && o.selected && !o.maxed)!.selected;
+    const beni = careerTalentOptions(parDefaut, c).find((o) => o.choices && o.ref.id === 'beni')!.choices![0];
+    const ecarts: string[] = [];
+    const offertes = divinitesDeLaCarriere(carriere, c);
+    for (const dieu of offertes) {
+      const retenues = (id: string) => offertes.filter((spec) => selectionDeLaDivinite(dieu, c)({ genre: 'talent', ref: { id, spec } }));
+      expect([retenues('beni'), retenues('invocation')], dieu).toEqual([[dieuDe(dieu)], [dieu]]);
+    }
+    for (const dieu of offertes) for (const [forme, talent] of [['Béni', beni], ['autre', autre]] as const) {
+      const { brouillon: d, divinite } = brouillonALaDivinite(withCareerTalent(parDefaut, talent), dieu, c);
+      const attendue = forme === 'autre' || dieuDe(dieu) !== dieu ? dieu : undefined;
+      if (divinite !== attendue) ecarts.push(`${dieu}, ${forme} : à part ${divinite}`);
+      if (forme === 'Béni' && diviniteDuTalentDeCarriere(d, c) !== dieuDe(dieu)) ecarts.push(`${dieu} : Talent de carrière ${diviniteDuTalentDeCarriere(d, c)}`);
+      for (const niveau of [1, 2, 3]) {
+        const { talents } = ficheDeHerosDuBrouillon(d, { [carriere]: niveau }, c, divinite === undefined ? undefined : selectionDeLaDivinite(divinite, c));
+        const specs = (id: string) => talents.flatMap((t) => (t.id === id ? [t.spec] : [])).join();
+        const [b, i] = [specs('beni'), specs('invocation')];
+        if (b !== dieuDe(dieu) && (b || forme === 'Béni')) ecarts.push(`${dieu}, ${forme}, Niveau ${niveau} : Béni ${b}`);
+        if (i && i !== dieu) ecarts.push(`${dieu}, ${forme}, Niveau ${niveau} : Invocation ${i}`);
+      }
+    }
+    expect(ecarts).toEqual([]);
   });
 });

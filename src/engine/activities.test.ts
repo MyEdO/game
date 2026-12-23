@@ -37,6 +37,7 @@ import {
   type ActivityDef,
   craftSpecOf,
   craftCatalog,
+  cleDuTalentAApprendre,
   learnableTalents,
   learnOptionOf,
   orderBlockOf,
@@ -93,6 +94,8 @@ const cat = catalogueDeTest({
     talent('talent-deja-pris'),
     talent('talent-au-maxi', { max: 1 }),
     talent('talent-a-spec', { specs: [{ id: 'spec-a', label: 'Spec A' }] }),
+    talent('talent-hors-pool', { specs: [{ id: 'spec-c', label: 'Spec C', pool: false }] }),
+    talent('talent-de-magie', { combat: { castingKind: 'invocation' }, specs: [{ id: 'spec-b', label: 'Spec B' }] }),
     talent('destinee-4e', { max: 1, editionExclusive: true, source: { book: 'livre-4e', page: 1 } }),
     talent('destinee-5e', { max: 1, editionExclusive: true, source: { book: 'livre-5e', page: 1 } }),
   ],
@@ -240,8 +243,8 @@ describe('craftCatalog / orderCatalog', () => {
 describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.23 l.59)', () => {
   const hero = heros({ talents: [{ talentId: 'talent-deja-pris', times: 1 }, { talentId: 'talent-au-maxi', times: 1 }] });
 
-  it('offre exactement les Talents hors carrière, sans spécialisation, sous leur Maxi et de l’édition du héros', () => {
-    expect(learnableTalents(hero, cat).map((t) => t.id).sort()).toEqual(['destinee-4e', 'talent-deja-pris', 'talent-libre']);
+  it('offre exactement les Talents hors carrière, chaque spécialisation à part, sous leur Maxi, hors magie et de l’édition du héros', () => {
+    expect(learnableTalents(hero, cat).map(cleDuTalentAApprendre).sort()).toEqual(['destinee-4e', 'talent-a-spec|spec-a', 'talent-deja-pris', 'talent-hors-pool', 'talent-libre']);
   });
   it('coût PX de la prochaine acquisition', () => {
     const lt = learnableTalents(hero, cat);
@@ -251,7 +254,8 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
   });
   it('learnOptionOf : l’option d’UN Talent égale celle de la liste, apprenable ou non', () => {
     const liste = learnableTalents(hero, cat);
-    for (const { id } of collectionDuCatalogue('talents', cat)) expect(learnOptionOf(hero, id, cat), id).toEqual(liste.find((o) => o.id === id));
+    for (const { id } of collectionDuCatalogue('talents', cat)) expect(learnOptionOf(hero, id, cat), id).toEqual(liste.find((o) => cleDuTalentAApprendre(o) === id));
+    for (const o of liste) expect(learnOptionOf(hero, cleDuTalentAApprendre(o), cat)).toEqual(o);
     expect(learnOptionOf(hero, 'talent-inconnu', cat)).toBeUndefined();
   });
   it.each([

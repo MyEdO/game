@@ -82679,6 +82679,19 @@
        "id": "guilde"
       },
       "label": "L’honorable Guilde des Couteliers"
+     },
+     {
+      "id": "clan-havrebas",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Le clan Havrebas",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "clan-havrebas"
+       }
+      }
      }
     ],
     "region": {
@@ -82806,6 +82819,19 @@
        "id": "auberge"
       },
       "label": "La Pension de Rugger"
+     },
+     {
+      "id": "doigts-crochus",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les Doigts Crochus",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "doigts-crochus"
+       }
+      }
      }
     ],
     "compagnies": [
@@ -82861,7 +82887,22 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -4
+    "presenceDuGuet": -4,
+    "services": [
+     {
+      "id": "gangs-du-baron",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les gangs du Baron",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "gangs-du-baron"
+       }
+      }
+     }
+    ]
    },
    {
     "id": "schwarzehalle",

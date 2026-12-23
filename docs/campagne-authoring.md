@@ -69,7 +69,9 @@ persistance — chaque combat spawn une coque fraîche.
   `sceneId` de son point d'intérêt et celle d'un effet `transition`, désigne une scène du projet par
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
-  fois par traversée, hors RNG (#212).
+  fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
+  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
+  de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
@@ -111,7 +113,8 @@ persistance — chaque combat spawn une coque fraîche.
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
 - Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
-  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, valeurDesRencontres?,
+  provenanceDeLaValeurDesRencontres?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
@@ -127,6 +130,10 @@ persistance — chaque combat spawn une coque fraîche.
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
+- `valeurDesRencontres` (en PX, valeur d'adaptation que trace `provenanceDeLaValeurDesRencontres`) dit ce que valent ensemble
+  les agresseurs qu'une embuscade y oppose au groupe ; la région la plus interne qui en déclare une l'emporte. Elle se règle
+  sur le lieu, jamais sur la force du groupe (#7502). Dans une telle région, toute route de terre que ses tables de rencontre
+  peuvent mener à une embuscade déclare son `ambush` (§ 3) : la validation le refuse sinon.
 - Le terrain d'un lieu ou d'une route (`milieuxAuSite`, `src/noyau/milieuxDeLaCarte.ts`) se lit au dessin de la carte :
   les zones du décor qui le contiennent ou que la route touche, chacune par le milieu de son motif (`milieux.json`) ou
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
@@ -227,6 +234,15 @@ rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.sc
 compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
 de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
 profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
+
+Le camp qui donne l'assaut (`EncounterDef.siege`), groupe ou compagnie, amène les engins de siège que possède son effectif
+(`Possession` de nature `engin`, `mettreEnBatterie` de `src/noyau/monde/machinesDeSiege.ts`) : chacun au plus près du départ du
+camp, servi par son propriétaire puis par les hommes sans machine, jusqu'à son équipe ; sous la moitié, il n'entre pas. Laisse
+donc devant la porte, dans l'axe du départ, la place d'une machine de 2 cases sur 2 et de ses servants. Une compagnie naît ou
+se lève avec les engins de son profil (`ProfilDeCompagnie.engins`) ; un groupe achète le sien (`unitKinds: ["engin"]` d'un
+marchand, ou l'Activité « Passer commande »). Pour l'IA, une machine à l'Atout Siège que ses hommes servent annule le compte
+double des défenseurs. Exemple : le `regiment` de `projets/ubersreik/contenu.ts`.
+
 L'ouvrage qui sort du cadre se prolonge sur la bande hors de `Scene.zoneJouable`, où il se perd dans la pénombre : arrêté au
 bord de la zone jouable, il se lirait comme un pan de mur isolé. Exemples : `plateau-enceinte-de-ville` et
 `plateau-enceinte-de-chateau` de `projets/ubersreik/ubersreik-projet.json`.
@@ -635,8 +651,8 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 - **Le récap est une DIFFÉRENCE.** « Prendre la route » pose la borne `chapitreDepuis` (PX par héros,
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
-  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`) :
-  au cœur 4e, la fenêtre `finDeSeance` ouverte avec lui ; au cœur 5e, sans fenêtre. Aucun journal parallèle n'est écrit.
+  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
+  sans fenêtre. Aucun journal parallèle n'est écrit.
 - **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
   (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 

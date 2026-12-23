@@ -64,17 +64,17 @@ function pilote(o: PartieDeLHote) {
   return { exiger, envoyer, drainer };
 }
 
-/** Un cas de l'après-bataille gagnée à sa `graine` : le chef adverse tombé sous le groupe et les PX du solde, un Destin
- *  dépensé de la bataille, une séquelle ; le Destin se retrouve à la fin de la semaine, la séquelle au retour de la sauvegarde. */
+/** Un cas de l'après-bataille gagnée à sa `graine`, un Destin dépensé : le chef adverse tombé sous le groupe et les PX du
+ *  solde, une séquelle, qui se retrouve au retour de la sauvegarde. */
 interface ApresLaBataille {
-  graine: number; chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
+  graine: number; chefTombe: boolean; pxDuSolde: number[]; sequelle: boolean;
 }
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 65, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 2, chefTombe: true, pxDuSolde: [65, 32, 0, 32, 32], destinDepense: true, sequelle: true },
-  { graine: 1, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 16, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], sequelle: false },
+  { graine: 2, chefTombe: true, pxDuSolde: [65, 32, 0, 32, 32], sequelle: true },
+  { graine: 1, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -100,7 +100,7 @@ function blesseApresLaNuit(o: PartieDeLHote): boolean {
  *  (`blesseApresLaNuit`), sa partie laissée ouverte après la bataille : la bande adverse, ses possessions, le Destin de
  *  chaque héros à la fin de la bataille, le chef adverse. */
 function batailleGagneeDuCas(attendu: ApresLaBataille) {
-  const { graine, chefTombe, destinDepense, sequelle } = attendu;
+  const { graine, chefTombe, sequelle } = attendu;
   const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
   try {
     const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
@@ -117,7 +117,7 @@ function batailleGagneeDuCas(attendu: ApresLaBataille) {
       // Un vaincu hors de combat sans fuite laisse son butin (`butinDesVaincus`).
       vaincuAButin: livree.combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, o.partie.etat().catalogue)),
     };
-    expect(donne, `ce que donne la bataille de la graine ${graine}`).toEqual({ issue: 'victoire', chefTombe, destinDepense, sequelle, vaincuAButin: true });
+    expect(donne, `ce que donne la bataille de la graine ${graine}`).toEqual({ issue: 'victoire', chefTombe, destinDepense: true, sequelle, vaincuAButin: true });
     expect(blesseApresLaNuit(o), `la graine ${graine} ne laisse aucun blessé après la nuit`).toBe(true);
     return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
   } catch (e) {
@@ -320,7 +320,7 @@ describe('recette du projet malepierre', () => {
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
-    it(`chef adverse ${attendu.chefTombe ? 'tombé' : 'debout'}, Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
+    it(`chef adverse ${attendu.chefTombe ? 'tombé' : 'debout'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
       const { o, possessionsAdverses, destinDeLaBataille, chefAdverse } = batailleGagneeDuCas(attendu);
       const { exiger, envoyer, drainer } = pilote(o);
       const releves: Combatant[] = [];

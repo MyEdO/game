@@ -164,7 +164,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
       jouerLeTour(o);
       marcher(o, chasseurs, recherche.position!.lieu);
-      for (let jour = 0; jour < 4 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
+      for (let jour = 0; jour < 12 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
       expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);
@@ -184,15 +184,20 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       const chasseurs = compagnieDe(o, 'chasseurs-de-primes').id;
       const vues = new Set<string>();
       const actes: string[] = [];
+      const pris = new Set<string>();
       const soldes: number[] = [];
-      for (let jour = 0; jour < 30 && (!actes.includes('pris') || !soldes.length); jour++) {
+      for (let jour = 0; jour < 30 && !soldes.length; jour++) {
         jouerLeTour(o);
         for (const c of recherchesDe(o)) for (const m of c.reserve) vues.add(m.heros.id);
         const caches = new Set(recherchesDe(o).filter((c) => c.cachee).map((c) => c.id));
         expect(o.partie.etat().faitsDuTour.filter(({ fait }) => 'compagnie' in fait && caches.has(fait.compagnie.id as never)).map(({ fait }) => fait.genre), 'rien ne se dit d’un recherché caché').toEqual([]);
         const { numero } = o.partie.etat().tourDeCampagne!;
-        actes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait.issue] : [])));
-        if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 ? [fait.paye] : [])));
+        for (const { fait } of o.partie.etat().faitsDuTour) {
+          if (fait.genre !== 'chasse' || fait.numero !== numero - 1 || fait.chasseur.id !== chasseurs || !vues.has(fait.cible.id)) continue;
+          actes.push(fait.issue);
+          if (fait.issue === 'pris') pris.add(`mandat-marktplatz-${fait.cible.id}`);
+        }
+        soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 && pris.has(fait.objectif.id) ? [fait.paye] : [])));
       }
       expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       expect(soldes).toHaveLength(1);

@@ -92,16 +92,17 @@ export function domainesEnVue(s: Etat) {
       fret: [...fret].map((cargo) => ({ nom: nomDeLaMarchandise(s, cargo), enc: fretDuLieu(s, id, cargo) })),
       etablissements: placeServices(lieu, undefined, cat, vue).map((service) => {
         const bati = lieu.services?.find((x) => x.id === service.id);
+        const sorte = entreeDe('lieuxServices', service.kind, cat);
         const ref = bati && { lieu: id, etablissement: bati.id };
         const vacant = vacants.has(service.id);
         const refus = service.acces ? refusDAcces(service.acces, auLieu) : null;
         return {
-          id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
+          id: service.id, nom: service.label, icone: serviceIcon(service), sorte: sorte?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
           places: bati && effectifsEnPlace(bati, cat).libres,
           marques: bati ? marquesEnVue(s, bati) : [],
           vacant, refus, duGroupe: !!ref && duGroupe.has(cleDuNoeud(ref)), desc: service.desc, entreprise: ref && entreprise(s, ref),
-          offres: vacant || refus || service.bienDeHeros ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
+          offres: vacant || refus || sorte?.bienDeHeros ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),
         };
       }),

@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -17,7 +17,6 @@ import { toBrass } from '../engine/money';
 import { setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
 import { totalEncumbrance } from '../engine/items';
-import { fixtureText } from '../i18n/fixtureText';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const EPEE = 'arme-simple';
@@ -279,19 +278,8 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
   const PIECES = 'pieces-de-creature';
   const CHASSEUR = { id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence' as const, advances: 90 };
   const chasseur = (id: string, dons: Dons = MAITRE): Combatant => { const h = createur(id, dons); return { ...h, skills: [...h.skills, CHASSEUR] }; };
-  const pieces = (banc: Banc, id: string) => (heros(banc, id).items ?? []).filter((i) => i.trappingId === PIECES);
+  const pieces = (banc: Banc, id: string) => piecesDe(banc.getState, id);
 
-  /** Le héros `pour` reçoit les pièces fraîches de `creature`, dépecée à l'écran de victoire. */
-  function depecer(banc: Banc, creature: string, pour: string): void {
-    banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText(creature), count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
-    banc.actions.fenetreChoisir('victoire', 'depecer', creature);
-    banc.actions.jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ success: true });
-    banc.actions.jetValider('test');
-    const [ligne] = banc.getState().pendingLoot!.gear!;
-    banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
-    banc.setState({ pendingVictory: null, pendingLoot: null });
-  }
   /** Un interlude où `A` poursuit un artefact, seul ou avec `associe`, après les dépeçages `butin` (créature, receveur). */
   function chantier(party: Combatant[], butin: readonly (readonly [string, string])[], associe?: string): Banc {
     const banc = ouvrirLeBanc({ graine: 738, desFixes: false, etat: { party } });
@@ -308,19 +296,28 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
 
   it('le dépeçage donne une Possession du catalogue qui garde sa créature, sa quantité, sa valeur, et ne pèse rien de plus', () => {
     const banc = chantier([chasseur('A')], [['griffon', 'A']]);
-    expect(pieces(banc, 'A')).toMatchObject([{ spec: 'griffon', qty: 8, valeurDeMarche: { gold: 16, silver: 0, brass: 0 } }]);
+    expect(pieces(banc, 'A')).toMatchObject([{ spec: 'griffon', qty: 8, valeurDeMarche: { gold: 8, silver: 0, brass: 0 }, recolte: { etat: 'frais' } }]);
     const sans = { ...heros(banc, 'A'), items: heros(banc, 'A').items!.filter((i) => i.trappingId !== PIECES) };
     expect(totalEncumbrance(heros(banc, 'A'))).toBe(totalEncumbrance(sans));
   });
 
-  it('le Savoir s’allège d’un cran, le Métier garde sa Difficulté, et l’unité est perdue même quand la séance échoue', () => {
+  it.each([['razorgor', 'Limitée', 'difficile', 'Difficile (−20)'], ['griffon', 'Rare', 'complexe', 'Complexe (−10)'], ['chimere', 'Exotique', 'intermediaire', 'Intermédiaire (+0)'], ['raukos', 'Unique', 'intermediaire', 'Intermédiaire (+0)']])(
+    'le Savoir à -30 s’allège selon la rareté : %s, %s, le porte à %s, et le choix le dit', (creature, _rarete, difficulte, libelle) => {
+      const banc = chantier([chasseur('A')], [[creature, 'A']]);
+      const metier = heros(banc, 'A').craft!.difficulty;
+      const [{ uid }] = pieces(banc, 'A');
+      const choix = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ingredient', 'A').valeurs!.find((v) => v.valeur === uid)!;
+      expect(choix.libelle.endsWith(`Difficulté : ${libelle}`), choix.libelle).toBe(true);
+      pratiquer(banc.getState, 'A', ARTISANAT, { ingredient: uid });
+      expect(difficultes(banc)).toEqual([difficulte, metier]);
+    });
+
+  it('l’unité est perdue même quand la séance échoue', () => {
     const banc = chantier([chasseur('A')], [['griffon', 'A']]);
-    const metier = heros(banc, 'A').craft!.difficulty;
     const [piece] = pieces(banc, 'A');
     const ecrites = capterLesEntrees(banc);
     pratiquer(banc.getState, 'A', ARTISANAT, { ingredient: piece.uid });
-    expect(difficultes(banc)).toEqual(['difficile', metier]);
-    expect(pieces(banc, 'A')).toMatchObject([{ qty: 7, valeurDeMarche: { gold: 14, silver: 0, brass: 0 } }]);
+    expect(pieces(banc, 'A')).toMatchObject([{ qty: 7, valeurDeMarche: { gold: 7, silver: 0, brass: 0 } }]);
     expect(faitsDe(ecrites)).toContainEqual(expect.objectContaining({ genre: 'possession', cible: 'A', valeur: -1, objet: { trapping: PIECES, nom: 'Pièces de créature (Griffon)' } }));
     draineCascade(banc.getState, 50, poser([98, 98]));
     expect(pieces(banc, 'A')[0].qty).toBe(7);
@@ -342,11 +339,6 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     expect(piece.spec).toBe('chat-sauvage');
     expect(offerts(banc)).toEqual([]);
     expect(refusDuChoix(banc.getState(), 'interlude', 'ingredient', piece.uid, 'A')).not.toBeNull();
-  });
-
-  it('la peau d’un razorgor, Limitée, s’offre', () => {
-    const banc = chantier([chasseur('A')], [['razorgor', 'A']]);
-    expect(offerts(banc)).toEqual([null, pieces(banc, 'A')[0].uid]);
   });
 
   it('chacun ne verse que ses propres pièces : celle de l’associé ne s’offre pas', () => {
@@ -380,7 +372,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     const [piece] = pieces(banc, 'A');
     banc.setState({ interlude: null, screen: 'campaign', merchant: { entityId: 'm', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false, sellCart: [] } });
     const { valeurs } = reglageDuChoixDeFenetre(banc.getState(), 'marchand', 'ajouterALaVente', 'A');
-    expect(valeurs!.find((v) => v.valeur === piece.uid)).toMatchObject({ libelle: 'Pièces de créature (Griffon)', refus: null });
+    expect(valeurs!.find((v) => v.valeur === piece.uid)).toMatchObject({ libelle: 'Pièces de créature (Griffon), état : Frais', refus: null });
     const avant = toBrass(bourseOf(heros(banc, 'A')));
     banc.actions.fenetreChoisir('marchand', 'ajouterALaVente', piece.uid);
     banc.actions.fenetreChoisir('marchand', 'vendre', true);
@@ -396,6 +388,6 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     expect(pieces(relu, 'A')).toEqual(pieces(banc, 'A'));
     expect([offerts(relu), reglageDuChoixDeFenetre(relu.getState(), 'interlude', 'ingredient', 'A').courant]).toEqual([[null, uid], uid]);
     relu.actions.fenetreChoisir('interlude', 'pratiquer', true, 'A');
-    expect([difficultes(relu)[0], pieces(relu, 'A')[0].qty]).toEqual(['difficile', 7]);
+    expect([difficultes(relu)[0], pieces(relu, 'A')[0].qty]).toEqual(['complexe', 7]);
   });
 });

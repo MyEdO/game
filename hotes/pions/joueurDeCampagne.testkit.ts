@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
+import { lesDesA } from '../../src/noyau/battleRng.testkit';
+import { jetSansEffet } from '../../src/noyau/cascade.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
@@ -96,7 +98,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
           continue;
         }
         if (!suivant) break;
-        suivant.click();
+        lesDesA(5, jetSansEffet('tableau-des-evenements'), () => suivant.click());
       }
       clic('[data-service=administration]');
       const fonder = Array.from(page.querySelectorAll<HTMLButtonElement>('.services button')).find((b) => b.querySelector('.nom-propre')?.textContent === 'Fonder une Entreprise')!;

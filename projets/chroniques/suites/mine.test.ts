@@ -36,9 +36,11 @@ describe('le filon', () => {
 
   it.each([[-6, 'Ungor'], [-7, 'Gobelin'], [-8, 'Nain']] as const)('à %i DR, le groupe fuit : %s aux trousses, 1d10 Blessures à qui est rejoint', (dr, bande) => {
     const [rejoint, seme] = [terrain(), terrain()];
-    expect(rejoint.prospecter(dr, 1, 1, 99).blessures).toBeGreaterThan(0);
+    for (const mine of [rejoint, seme]) mine.sansMJ();
+    const fuite = rejoint.prospecter(dr, 1, 1, 99);
+    expect(fuite.blessures).toBeGreaterThan(0);
     expect(seme.prospecter(dr, 1, 1, 1).blessures).toBe(0);
-    expect(JSON.stringify(rejoint.etat().journal)).toContain(bande);
+    expect(fuite.poursuivants.join()).toContain(bande);
     expect(rejoint.service()).toBeUndefined();
   });
 

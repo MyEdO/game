@@ -47,7 +47,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
     gameTime: 0,
     ecrireAuJournal: () => {},
     net: initialNet(),
-    successionDeDestinee: etatInitialDuJeu().successionDeDestinee,
+    succession: etatInitialDuJeu().succession,
     prochainId: 1,
   } as unknown as JeuDuNoyau;
   const get: Get = () => state;
