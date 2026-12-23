@@ -186,7 +186,9 @@ export async function poserLesPortes(
       }
       const score = d2 + (clic ? 0 : 5 * (p.leveeM ? Math.max(0, ecart - p.largeur / 2) : ecart) ** 2);
       if (score >= meilleur) continue;
-      const cible = { x: depart.x + u * 0.999, y: depart.y + v * 0.999 };
+      // Le regard s'arrête à la face du mur que la porte traverse, dont les deux maisons mitoyennes ont chacune leur contour.
+      const aLaFace = Math.max(0, 1 - Math.max(0.001, ((p.epaisseurM ?? 0) + 0.01) / Math.abs(u * p.nx + v * p.nz)));
+      const cible = { x: depart.x + u * aLaFace, y: depart.y + v * aLaFace };
       if (!p.baseM && murs.some((mur) => mur.some((a, j) => seCoupent(depart, cible, a, mur[(j + 1) % mur.length])))) continue;
       indice = i;
       meilleur = score;

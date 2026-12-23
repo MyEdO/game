@@ -3433,7 +3433,7 @@
           "secOcc": 1,
           "b0": 2,
           "b1": 3,
-          "sum": "0ca4e989a4979f4a"
+          "sum": "b28f3659dc46ff42"
         }
       ]
     },
@@ -4569,6 +4569,88 @@
           "difficulty": "intermediaire"
         }
       }
+    ],
+    "gains": {
+      "mineure": {
+        "echec": 1,
+        "reussite": []
+      },
+      "moderee": {
+        "echec": 2,
+        "reussite": [
+          {
+            "drMax": 1,
+            "points": 1
+          }
+        ]
+      },
+      "majeure": {
+        "echec": 3,
+        "reussite": [
+          {
+            "drMax": 1,
+            "points": 2
+          },
+          {
+            "drMax": 3,
+            "points": 1
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gaining-corruption-points",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "2d14af8fbbd5117a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 187,
+          "note": "CRB 043 l.9-40"
+        },
+        "gains": {
+          "mineure": {
+            "echec": 1,
+            "reussite": []
+          },
+          "moderee": {
+            "echec": 2,
+            "reussite": [
+              {
+                "drMax": 0,
+                "points": 1
+              }
+            ]
+          },
+          "majeure": {
+            "echec": 3,
+            "reussite": [
+              {
+                "drMax": 0,
+                "points": 2
+              },
+              {
+                "drMax": 3,
+                "points": 1
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {
@@ -4691,7 +4773,130 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.90-94"
-    }
+    },
+    "tests": [
+      {
+        "id": "a-pied",
+        "label": "Courir",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "en-selle",
+        "label": "Mener sa monture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "a-l-attelage",
+        "label": "Mener son attelage",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pursuits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "3eaf34bf9f1de2c0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 158,
+          "note": "CRB 032 l.79-126"
+        },
+        "tests": [
+          {
+            "id": "a-pied",
+            "label": "Courir",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "en-selle",
+            "label": "Mener sa monture",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "a-l-attelage",
+            "label": "Mener son attelage",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
+        ],
+        "obstaclesDePoursuite": {
+          "id": "obstacles-de-poursuite"
+        }
+      }
+    ]
   },
   {
     "id": "exposition-hydrique",
@@ -4902,6 +5107,56 @@
     ]
   },
   {
+    "id": "repousser-les-vents",
+    "type": "regles",
+    "label": "Repousser les Vents",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repousser-les-vents",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "2b9f4d461cf696c7"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 237,
+      "note": "LDB 46 l.150-152"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "armour-repels-the-winds",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "be65dfc59b1c4b3e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 237,
+          "note": "CRB 070 l.143-145"
+        }
+      }
+    ]
+  },
+  {
     "id": "precieuses-entrailles",
     "type": "regles",
     "label": "Précieuses entrailles — quelles pièces ?",
@@ -5080,7 +5335,7 @@
   {
     "id": "statut",
     "type": "regles",
-    "label": "Statut et Charme",
+    "label": "Statut et Tests sociaux",
     "descRef": {
       "book": "livre-de-base",
       "ch": "08",
@@ -5090,16 +5345,351 @@
           "sec": "charme",
           "secOcc": 1,
           "b0": 0,
+          "finSec": "commandement",
+          "finSecOcc": 1,
           "b1": 1,
-          "sum": "6f4595e401eee261"
+          "sum": "3559ebf76fef21a4"
         }
       ]
     },
     "source": {
       "book": "livre-de-base",
       "page": 51,
-      "note": "LDB 08 « Charme » — modificateur de Statut aux Tests sociaux (la phrase est à cheval sur les folios 50-51)"
-    }
+      "note": "LDB 08 l.57 ; LDB 08 l.59 ; LDB 08 l.63 ; LDB 08 l.73 ; LDB 08 l.77 ; LDB 08 l.83"
+    },
+    "rangees": [
+      {
+        "id": "mendicite",
+        "label": "Mendicité auprès de l’Échelon supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "mendicite": true,
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "social-mendicite-statut"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": "==",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "charme-au-dessus",
+        "label": "Échelon supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": ">=",
+          "value": 1
+        }
+      },
+      {
+        "id": "charme-au-dessous",
+        "label": "Échelon inférieur",
+        "valeur": -10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": "<=",
+          "value": -1
+        }
+      },
+      {
+        "id": "standing-au-dessus",
+        "label": "Standing supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "social-statut-meme-echelon"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "statut",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "standing-au-dessous",
+        "label": "Standing inférieur",
+        "valeur": -10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "social-statut-meme-echelon"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "statut",
+              "op": "<=",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "intimidation-au-dessus",
+        "label": "Statut supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "intimidation"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "statut",
+          "op": ">=",
+          "value": 1
+        }
+      },
+      {
+        "id": "ragot-autre-echelon",
+        "label": "Échelons différents",
+        "valeur": -10,
+        "famille": "jet",
+        "skills": [
+          "ragot"
+        ],
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": "<=",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "commandement-deux-echelons",
+        "label": "Deux Échelons au-dessus",
+        "valeur": 20,
+        "famille": "jet",
+        "skills": [
+          "commandement"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": ">=",
+          "value": 2
+        }
+      },
+      {
+        "id": "commandement-un-echelon",
+        "label": "Échelon supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "commandement"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    ],
+    "opinionsExtremes": {
+      "inverse": [
+        "charme"
+      ],
+      "avis": 10
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "028",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "status-and-social-tests",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "bf7e0b8c15faa8f7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 141,
+          "note": "CRB 028 l.74 ; CRB 028 l.78 ; CRB 028 l.80 ; CRB 028 l.82 ; CRB 028 l.84"
+        },
+        "rangees": [
+          {
+            "id": "commandement-au-dessus",
+            "label": "Échelon supérieur",
+            "sens": "avantage",
+            "famille": "jet",
+            "skills": [
+              "commandement"
+            ],
+            "when": {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": ">=",
+              "value": 1
+            }
+          },
+          {
+            "id": "intimidation-or",
+            "label": "Échelon Or, en pays civilisé",
+            "sens": "avantage",
+            "famille": "jet",
+            "skills": [
+              "intimidation"
+            ],
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "kind": "status",
+                  "atLeast": {
+                    "tier": "or",
+                    "standing": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "roundDeCombat"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "environnement",
+                    "est": "sauvage"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "deux-echelons",
+            "label": "Deux Échelons d’écart",
+            "dr": -2,
+            "famille": "jet",
+            "skills": [
+              "charme",
+              "ragot",
+              "marchandage",
+              "subornation"
+            ],
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": ">=",
+                  "value": 2
+                },
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": "<=",
+                  "value": -2
+                }
+              ]
+            }
+          },
+          {
+            "id": "un-echelon",
+            "label": "Un Échelon d’écart",
+            "dr": -1,
+            "famille": "jet",
+            "skills": [
+              "charme",
+              "ragot",
+              "marchandage",
+              "subornation"
+            ],
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": "==",
+                  "value": 1
+                },
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": "==",
+                  "value": -1
+                }
+              ]
+            }
+          }
+        ],
+        "opinionsExtremes": null
+      }
+    ]
   },
   {
     "id": "meteo-etape",
@@ -5259,7 +5849,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 4,
-          "sum": "24b1e0111a360296"
+          "sum": "0d9a2a09c1a2a06e"
         }
       ]
     },
@@ -8197,7 +8787,85 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.7"
-    }
+    },
+    "maison": "Au tour de campagne, la compagnie qui guette une route y attend au milieu, une route de terre hors d’une ville ; elle laisse passer qui la surpasse en nombre, et ne tend qu’une embuscade par tour. Le barrage n’attend que des voyageurs montés ou en voiture, et il y faut un bandit qui sache poser un piège : sans lui, qui a repéré l’embuscade passe, les autres sont arrêtés. (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "reperer",
+        "label": "Repérer l’embuscade",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "guetter",
+        "label": "Guetter sans être vu",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "discretion"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "barrer",
+        "label": "Barrer la route",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "piegeage"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-selle",
+        "label": "Éviter le barrage en selle",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-voiture",
+        "label": "Éviter le barrage en voiture",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "detroussement",
@@ -8221,7 +8889,42 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.13"
-    }
+    },
+    "maison": "Au tour de campagne, la bourse prise est la mieux garnie des voyageurs, et non un tirage à la table des bourses ; un objet à prix de plus par DR net après le premier, le plus cher d’abord, ceux qu’ils ont sur le dos en dernier. Qui refuse se bat ; battu, il perd sa bourse seule. La compagnie d’un joueur cède sa bourse de son plein gré, ou se bat : menacée avec succès, elle a Peur au début du combat, et n’est pas détroussée une fois battue (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "menacer",
+        "label": "La bourse ou la vie",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Garder sa bourse",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "complications-des-revenus-du-hors-la-loi",
@@ -8405,7 +9108,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 3,
-          "sum": "880ca8804f7c0583"
+          "sum": "2a797dfa3d30a789"
         }
       ]
     },
@@ -9041,5 +9744,110 @@
       "note": "DSLF 085 « Caught by the Watch »"
     },
     "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "chasse-a-l-homme",
+    "type": "regles",
+    "label": "La chasse à l’homme",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb15a55aec64ced9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 « Capture »"
+    },
+    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, à l’avance confortable du livre (Distance 4, LDB 15 l.90) : la poursuite se joue quand un joueur y court, sinon elle tient en un Test opposé d’Athlétisme ; rejoint, un joueur choisit de se rendre ou de se battre, un autre se bat ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "sommer",
+        "label": "Sommer de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "sommer-sous-termes-favorables",
+        "label": "Sommer de se rendre, à des termes favorables",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser-de-se-rendre",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "maison": "Le livre ne donne de difficulté qu’à l’Intimidation : le Calme qui s’y oppose est Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "poursuivre",
+        "label": "Rattraper le fuyard",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166). À la poursuite jouée, qui porte une arme du Groupe Entraves y court à Projectiles (Entraves) quand il y vaut mieux (DSLF 104 l.19).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "fuir",
+        "label": "Semer les chasseurs",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   }
 ]

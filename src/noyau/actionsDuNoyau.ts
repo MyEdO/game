@@ -38,7 +38,6 @@ import type {
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
-  IdDArticle,
   IdDeCargaison,
   IdDePorteurDeCargaison,
   IdDOffreDeCargaison,
@@ -52,6 +51,7 @@ import type {
   IdDApparence,
   IdDeTalent,
   IdDeCarriere,
+  IdDeNiveau,
   IdDeCreneau,
   IdDeCompetenceOuDeTalent,
   IdDActionDEntite,
@@ -69,9 +69,10 @@ import type {
   IdDAttaque,
   IdDeManoeuvre,
   IdDObjetRamassable,
-  IdDePreparation,
   IdDeRangeeDeSite,
   IdDeFouille,
+  IdDArticle,
+  IdDePreparation,
   IdDAffliction,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
@@ -197,8 +198,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
-   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. */
-  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, fromGrimoire?: boolean) => void;
+   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. Un sort qu'il n'a pas
+   *  mémorisé se lit au grimoire qu'il porte (LDB 47 l.21). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
@@ -333,6 +335,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  /** Tire de ses poches un objet prévu, payé sur sa bourse, sous un Talent (`objetPrevu`). LDB 10 ; CRB 021 l.740 */
+  prendreDansSesPoches: (membreId: IdDeMembre, trappingId: IdDArticle) => void;
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
@@ -344,8 +348,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */
   entrainerLaProthese: (uid: IdDObjet) => void;
-  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe). */
-  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number) => void;
+  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe) ; `alternatif` : l'entrée
+   *  visée à ce Niveau, absent pour celle d'origine. #7492 */
+  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).

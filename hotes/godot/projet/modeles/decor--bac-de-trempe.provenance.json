@@ -1,0 +1,13 @@
+{
+  "model": "decor--bac-de-trempe.glb",
+  "model_sha256": "4094354faf590e231101a8e15d1054ad9b142c4493e8a52b488dcd2f5bfa60fe",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

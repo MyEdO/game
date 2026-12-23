@@ -27,7 +27,7 @@ import {
   repartitionDeCarriere,
 } from './character';
 import { adresseDeCreation } from './adresseDeCreation';
-import { baseWithTalents } from './talentEffects';
+import { caracDeProfil } from './characteristics';
 import { acquerirTalent } from './careerSlots';
 import { traitConsumptionFactor } from './provisions';
 import { traitEncumbranceFactor } from './combatFeatures/dispatch';
@@ -283,9 +283,9 @@ describe('createHero — applique compétences et talents raciaux', () => {
       talentsRolled: false,
       seed: 3,
     }, cat);
-    // La valeur brute reste 30 (passif non cuit) ; baseWithTalents lit le charMod du talent.
+    // La valeur brute reste 30 (passif non cuit) ; caracDeProfil lit le charMod du talent.
     expect(hero.characteristics.sociabilite).toBe(30); // base INCHANGÉE
-    expect(baseWithTalents(hero, 'sociabilite', cat)).toBe(35); // base + passif Affable = 35
+    expect(caracDeProfil(hero, 'sociabilite', cat)).toBe(35); // base + passif Affable = 35
     expect(hero.charAdvances?.sociabilite ?? 0).toBe(0);
   });
 

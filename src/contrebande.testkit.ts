@@ -74,14 +74,14 @@ function contrebandiers(campagne: PartieDeCampagne, depart: string) {
       if (!('coup' in affaire)) throw new Error('une rencontre du groupe sur sa route');
     }
   };
-  /** Le trajet du groupe par la route `route` au lieu `lieu`, tour après tour : rend si un contrôle l'y attend. */
+  /** Le trajet du groupe par la route `route` au lieu `lieu`, dès son ordre en ville, tour après tour ailleurs : rend si un contrôle l'y attend. */
   const voyager = (route: string, lieu: string, mode: string): boolean => {
     if (etat().landMarket) geste('fenetreFermer', 'marcheDeTerre');
     geste('ordonner', etat().compagnieDuGroupe, { verbe: 'deplacer', route, vers: { lieu }, mode });
     for (let tour = 0; tour < 10; tour++) {
-      joueur.tourSuivant(null);
       const controle = reposer();
       if (controle || joueur.lieu() === lieu) return controle;
+      joueur.tourSuivant(null);
     }
     throw new Error(`le groupe n’arrive pas à ${lieu}`);
   };

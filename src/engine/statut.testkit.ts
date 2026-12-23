@@ -9,10 +9,10 @@ import { statusBudgetBrass } from './money';
 export function statutLePlusHaut(): { career: string; careerLevel: number; budget: number } {
   let best = { career: '', careerLevel: 1, budget: -1 };
   for (const c of careers) {
-    levelsForCareer(c.id).forEach((_l, i) => {
-      const st = statutTenu({ career: c.id, careerLevel: i + 1 });
+    levelsForCareer(c.id).forEach(({ level }) => {
+      const st = statutTenu({ career: c.id, careerLevel: level });
       const budget = statusBudgetBrass(st.tier, st.standing);
-      if (budget > best.budget) best = { career: c.id, careerLevel: i + 1, budget };
+      if (budget > best.budget) best = { career: c.id, careerLevel: level, budget };
     });
   }
   return best;

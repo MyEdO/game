@@ -1,16 +1,18 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, applyHullCriticalToTarget, applyStructureCriticalToTarget } from '../noyau/combatFlow';
-import { applyVesselCritical } from '../noyau/seaVoyageFlow';
+import { applyCriticalToTarget, applyStructureCriticalToTarget } from '../noyau/combatFlow';
+import { ouvrirLesCritiques } from '../noyau/critiqueDeNavire';
+import { subirLesCritiques } from '../noyau/critiqueDeNavire.testkit';
+import { findVehicleById } from '../data';
+import { vehicleCombatant } from '../engine/vehicle';
+import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { heroFaceAUnEnnemi } from '../noyau/combatDeTest.testkit';
-import { seedBattleRng, battleRng } from '../noyau/battleRng';
+import { seedBattleRng } from '../noyau/battleRng';
 import { evLines } from '../noyau/combatLog';
 import type { EntreeDuJournal, LigneDuJournal } from '../noyau/index';
 import { testScene } from '../scenes/test-fixture';
 import { resolveCritique } from '../engine/critical';
-import { rollShipCritical } from '../engine/shipCritical';
 import { desEnSuite } from '../engine/dice.testkit';
-import { faitsDe } from '../engine/faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { zonesDeLEtat } from './ecran.testkit';
@@ -69,11 +71,6 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
       const { H, E } = enPlace();
       applyStructureCriticalToTarget(banc.getState, banc.setState, E, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 40 });
     }],
-    ['navire (MDG 13)', PROSE.navire, (log) => {
-      const { H, E } = enPlace();
-      E.crewIds = [H.id];
-      applyHullCriticalToTarget(E, 'voile', log, banc.setState, { get: banc.getState, ctx: { attackerId: H.id, attackerKind: 'heros' }, forcedLocRoll: 50, forcedCritRoll: 5 });
-    }],
   ];
   it.each(cas)('fenêtre : %s', (_, prose, appliquer) => {
     const log: EntreeDuJournal[] = [];
@@ -83,12 +80,20 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
   });
 
   // MDG 13 l.664
-  it('navire : la fenêtre porte en puce les faits de son Critique (Éclats sur l’équipage)', () => {
-    const log: EntreeDuJournal[] = [];
-    cas[2][2](log);
-    const faits = faitsDe(log);
-    expect(faits.length, 'le Critique de coque applique ses Éclats à l’équipage').toBe(1);
-    expect(zonesDeLEtat(banc.getState())['fenetre.corps'].filter((e) => e.type === 'puce').map((e) => e.id)).toEqual(faits.map((f, i) => `critique/${f.genre}/${i}`));
+  it('navire : la rangée tirée dit sa prose dans la fenêtre de son étape ; le journal ne la recopie pas', () => {
+    const { H } = enPlace();
+    const coque = { ...garanti(vehicleCombatant(findVehicleById('cogue')!), 'cogue', 'coque'), crewIds: [H.id], pos: H.pos };
+    const { battle } = banc.getState();
+    banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, coque] } });
+    ouvrirLesCritiques(banc.getState, banc.setState, { coqueId: coque.id, file: ['coque'] });
+    const { participants, cursor } = banc.getState().pendingCascade!;
+    banc.getState().jetImposerLeResultat('cascadeTirage', 5, participants[cursor].id);
+    const corps = zonesDeLEtat(banc.getState())['fenetre.corps'];
+    expect(corps.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), 'la fenêtre dit exactement la prose de la rangée').toEqual([PROSE.navire]);
+    banc.getState().jetValider('cascade');
+    const journal = banc.getState().battle!.log.map((l) => redigerSansRattache(l.entree));
+    expect(journal.filter((texte) => texte?.includes('Fixture fixture-navire'))).toHaveLength(1);
+    expect(journal.filter((texte) => texte?.includes(PROSE.navire)), 'le journal ne recopie pas la prose').toEqual([]);
   });
 
   it('journal de combat, Structure entre ennemis (sans fenêtre) : la ligne du Critique porte la prose au détail', () => {
@@ -100,11 +105,14 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
   });
 
   it('journal de partie, Critique du navire de campagne en mer : la ligne du Critique porte la prose au détail', () => {
-    const { E } = enPlace();
-    banc.setState({ vessel: { criticals: [] } as never });
+    enPlace();
+    banc.setState({ battle: null, vessel: { uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: [] } as never });
     const avant = banc.getState().journal.length;
-    applyVesselCritical(banc.getState, banc.setState, rollShipCritical('coque', battleRng(), 5, undefined, banc.getState().catalogue), true, E);
+    subirLesCritiques(banc, { file: ['coque'], equipageEpargne: true }, { critique: 5 });
     const lignes = banc.getState().journal.slice(avant).map((entree): LigneDuJournal => ({ de: 'journal', entree, heure: 0 }));
-    expect(lignesDuJournal(banc.getState(), 0, lignes, 0).lignes.map((l) => [l.texte, l.detail])).toEqual([['Critique navire (coque) : Fixture fixture-navire — Éclats 1.', PROSE.navire]]);
+    expect(lignesDuJournal(banc.getState(), 0, lignes, 0).lignes.map((l) => [l.texte, l.detail])).toEqual([
+      ['d10 à 5. (dé fixé)', null],
+      ['Critique navire (coque) : Fixture fixture-navire — Éclats 1. (dé fixé)', PROSE.navire],
+    ]);
   });
 });

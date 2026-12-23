@@ -25,7 +25,7 @@ function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undef
   ];
 }
 
-/** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. */
+/** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. */
 export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[]): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const out = new Map<string, PassiveMod[]>();

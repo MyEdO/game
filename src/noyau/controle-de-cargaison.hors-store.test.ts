@@ -10,6 +10,7 @@ import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -52,7 +53,7 @@ function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE
       lieu(A, 0), lieu(B, 10, { taille: 2, richesse: 2, market: { produits: [] }, presenceDuGuet: presence, ...(controle ? { controle: { id: controle } } : {}) }), lieu(C, 20),
     ] } as never, // ids littéraux de la fixture
     possessions: [{ uid: CHARRETTE, ownerId: 'g2', nature: 'vehicule', vehicleId: 'charrette', location: { kind: 'avec-son-proprietaire' }, items: [] }],
-    ...(cale ? { vessel: { uid: NAVIRE, vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } : {}),
+    ...(cale ? { vessel: { uid: NAVIRE, vehicleId: 'cogue', jauges: moralDeTest() } } : {}),
   } });
   banc.setState((s) => avecLaPosition(s, { lieu: A }));
   banc.setState((s) => persistCarriersCargo(s, [{ carrierId: CHARRETTE, cargo: lots }, ...(cale ? [{ carrierId: NAVIRE, cargo: cale }] : [])]));

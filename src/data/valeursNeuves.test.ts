@@ -20,6 +20,10 @@ const CAT = catalogueDeTest({
     id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'situation', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
     run: 'tenterDeDesarmer', coutAction: 'action', source, rendu: null,
   }],
+  'activities.json': [{
+    id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], source,
+  }],
   'contacts.json': [{
     id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
     profil: { id: 'profil-de-l-atelier' }, evenementDInterlude: { table: { id: 'table-de-l-atelier' } }, source,
@@ -30,6 +34,10 @@ const CAT = catalogueDeTest({
   }],
   'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'spells.json': [{
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
+    range: null, target: null, duration: null, desc: 'Sort du banc.', source,
+  }],
 });
 
 /** Les `kind` de Condition, lus au schéma (un `kind` refusé y est nommé dans son message). */

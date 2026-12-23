@@ -29,7 +29,7 @@ import {
   estLigneDeDR,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
+import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
@@ -273,6 +273,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,
+  contre: true,
   shield: true,
   unarmed: true,
   niPerGram: false,
@@ -907,7 +908,7 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c, cat);
+  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
 }
 
 /** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
@@ -1600,13 +1601,18 @@ export function casesDeMain(c: Combatant): Record<Main, boolean> {
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
+/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
+export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return casesDeMain(c).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
+}
+
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
     const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
-    if (weaponHands(it, ctx, cat) === 2 && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return null; // LDB 18 l.263
+    if (weaponHands(it, ctx, cat) === 2 && !deuxMainsUtilisables(c, cat)) return null;
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
@@ -1893,7 +1899,7 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   if (!lo) return undefined;
   const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
   const cases = casesDeMain(c);
-  if (!uneMain && (!cases.main || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return undefined;
+  if (!uneMain && !deuxMainsUtilisables(c, cat)) return undefined;
   const main = cases.main && !lo.main && (uneMain || !lo.secondaire) ? 'main'
     : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat, bouclierSangle(c, cat)) ? 'secondaire' : undefined;
   return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;

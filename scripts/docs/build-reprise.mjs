@@ -21,7 +21,7 @@ import { estModule } from '../guards/lib/importGraph.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { PLAFOND_PAQUET_NODE_MS, maxWorkersMono } from '../test/partition.mjs'
 import { ECRIT_LU, lanesDeCi } from '../gates/toutes.mjs'
-import { JOBS_DES_DEUX_COURSES, JOB_DE_BRANCHE, gatesDeCi } from '../gates/gatesDeCi.mjs'
+import { JOB_DE_BRANCHE, JOB_DE_LA_SUITE, gatesDeCi } from '../gates/gatesDeCi.mjs'
 import { ETATS as ETATS_PORTE, PORTE, WORKFLOWS as REGISTRE_WORKFLOWS, corpsRun, declencheursDe } from '../gates/workflowsDuDepot.mjs'
 import { DOCUMENTAIRE, gatesSautables } from '../gates/classerPush.mjs'
 import { REGEN_RECIPE } from '../guards/lib/npmLockHoisted.mjs'
@@ -617,8 +617,10 @@ et son journal sépare le temps machine LOCAL du temps d'ATTENTE de GitHub.
 
 **Régime** (\`scripts/ops/ruleset-main.mjs\`, #2178) : une branche \`chantier/**\` se
 pousse **LIBREMENT**, aussi souvent qu'on veut — c'est le push qui déclenche la course de BRANCHE,
-un sous-ensemble des gates (le job \`${JOB_DE_BRANCHE}\` et ${JOBS_DES_DEUX_COURSES.map((j) => `\`${j}\``).join(', ')}, que les deux courses jouent) ; la course de
-FILE les joue toutes (#3412, en tête de \`.github/workflows/ci.yml\`). \`main\` n'avance que par la **FILE DE FUSION**, et c'est le SERVEUR qui la
+un sous-ensemble des gates (le job \`${JOB_DE_BRANCHE}\`). La suite entière (\`${JOB_DE_LA_SUITE}\`) se joue quand la PR sort du BROUILLON, puis à
+chaque push (#5041, \`.github/workflows/suite.yml\`) : la PR reste en brouillon tant que \`${JOB_DE_BRANCHE}\` n'est pas vert, et n'entre pas en
+file sans elle. La course de FILE joue toutes les gates (#3412, en tête de \`.github/workflows/ci.yml\`), sauf celles que la tête de la PR
+a déjà jouées quand le commit de file a son arbre (\`arbreDeLaTete\`, #5041). \`main\` n'avance que par la **FILE DE FUSION**, et c'est le SERVEUR qui la
 tient et la SÉRIALISE : le ruleset \`main\` (\`${script('ops:ruleset')}\`, mode \`active\`) exige une PR,
 la file (méthode MERGE) et les checks requis sur chaque commit de file, refuse le non-fast-forward et la
 suppression. Un push de PLUSIEURS commits est jugé par sa **TÊTE** — c'est la seule unité que la CI joue.

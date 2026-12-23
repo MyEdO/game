@@ -165,7 +165,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   };
   /** Focaliseur de valeur 50 (FM 40 + 10 Augmentations, Test Intermédiaire), réserve de 3 DR sur le Sort du banc. */
   const focaliseur = () => combattantDeTest({ id: 'mage-du-banc', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
-    skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }], focus: { spell: SORT, dr: 3 } });
+    skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }], spells: [SORT], focus: { spell: SORT, dr: 3 } });
   /** Le Round de Focalisation du Sort du banc joué au dé `de` ; rend la réserve du lanceur. */
   const focaliserAuDe = (de: number) => {
     const lanceur = focaliseur();

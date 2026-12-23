@@ -6,6 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../validate';
 import careerLevelsJson from '../../careerLevels.json';
+import { alternatifDeTest, lignesDeTest } from '../../carriereDeTest.testkit';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
+import { parserSousCatalogue } from '../catalogue/references';
+import { ficheDeHerosSchema } from '../grammaire/ficheDeHeros';
 import { CHAR_KEYS } from '../../../engine/types';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { findBookById, refLabel, specLabel } from '../../index';
@@ -43,7 +47,7 @@ describe('careerLevels — `status` est un Statut en ids (`statutSchema`)', () =
 
 const reel = () => structuredClone(careerLevelsJson);
 
-describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma de Progression 3/1/1/1 (LDB 07 l.26 ; LDB 07 l.41-43)', () => {
+describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Schéma de Progression (LDB 07 l.26 ; LDB 07 l.41-43)', () => {
   it('la donnée réelle passe', () => {
     expect(validateDataset('careerLevels.json', reel(), catalogueDuProcessus())).toBeNull();
   });
@@ -57,7 +61,7 @@ describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma
     const dernier = doc[doc.length - 1];
     const clone = { ...structuredClone(dernier), id: `${dernier.career.id}-${dernier.level}-bis`, level: dernier.level };
     const faute = validateDataset('careerLevels.json', [...doc, clone], catalogueDuProcessus());
-    expect(faute).toContain(`la carrière « ${dernier.career.id} » doit porter les niveaux 1, 2, 3 et 4 une fois chacun`);
+    expect(faute).toContain(`les niveaux de la carrière « ${dernier.career.id} » se suivent sans trou ni doublon`);
     expect(faute).toContain(clone.id);
   });
   it('un Niveau qui ouvre une caractéristique de trop est refusé, nommé', () => {
@@ -77,12 +81,12 @@ describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma
   });
 });
 
-describe('careerLevels — `gain` : une Compétence du Niveau 1 (LDB 07 l.82 ; CRB 018 l.65)', () => {
-  it('un `gain` hors du Niveau 1 est refusé, nommé', () => {
+describe('careerLevels — `gain` : une Compétence du premier Niveau (LDB 07 l.82 ; CRB 018 l.65)', () => {
+  it('un `gain` hors du premier Niveau est refusé, nommé', () => {
     const doc = reel();
     const i = doc.findIndex((n) => n.level === 2);
     doc[i] = { ...doc[i], gain: doc[i].skills[0] } as (typeof doc)[number];
-    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » porte une compétence de gain — seul le Niveau 1 en porte une`);
+    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » porte une compétence de gain — seul le premier niveau de la carrière (1) en porte une`);
   });
   it('un `gain` qui ne désigne aucune Compétence du Niveau est refusé, nommé', () => {
     const doc = reel();
@@ -90,6 +94,76 @@ describe('careerLevels — `gain` : une Compétence du Niveau 1 (LDB 07 l.82 ; C
     const absente = doc.find((n) => n.level === 2 && n.career.id === doc[i].career.id)!.skills[0];
     doc[i] = { ...doc[i], gain: absente } as (typeof doc)[number];
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`la compétence de gain de « ${doc[i].id} »`);
+  });
+});
+
+describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de deux carrières (#7492)', () => {
+  const { etude, suite, autre, variante, livre } = lignesDeTest();
+  type Entree = Record<string, unknown> & { id: string };
+  const niveaux = livre['careerLevels.json'] as unknown as Entree[];
+  const cat = catalogueAvec(livre);
+  /** Le verdict du dataset des niveaux : ceux de la bibliothèque, puis `entrees`. */
+  const juger = (entrees: readonly unknown[]) => validateDataset('careerLevels.json', [...reel(), ...entrees], cat);
+  /** Les niveaux de fixture, `champs` posés sur celui d'id `id` (`undefined` : retiré). */
+  const avec = (id: string, champs: Record<string, unknown>) =>
+    niveaux.map((n) => (n.id === id ? Object.fromEntries(Object.entries({ ...n, ...champs }).filter(([, v]) => v !== undefined)) : n));
+
+  it('les trois lignes et l’alternatif passent, `gain` au premier niveau de chacune', () => {
+    const competence = reel()[0].skills[0];
+    expect(juger(niveaux)).toBeNull();
+    expect(juger(avec(`${suite}-3`, { skills: [competence], gain: competence, augmentationsDeCaracteristique: 5 }))).toBeNull();
+    expect(juger(avec(variante, { characteristics: ['sociabilite'] }))).toBeNull();
+  });
+
+  const gain = reel()[0].skills[0];
+  it.each<[string, readonly unknown[], string]>([
+    ['un trou', niveaux.filter((n) => n.id !== `${etude}-4`), `les niveaux de la carrière « ${etude} » se suivent sans trou ni doublon — niveaux présents [1, 2, 3, 5]`],
+    ['aucun niveau', niveaux.filter((n) => !n.id.startsWith(suite)), `la carrière « ${suite} » n’a aucun niveau`],
+    ['trop peu de marques au premier niveau d’une carrière 3 à 5', avec(`${suite}-3`, { characteristics: ['force', 'endurance', 'agilite'] }), `« ${suite}-3 » ouvre 3 caractéristique(s) — le Schéma de Progression en ouvre 5 au niveau 3`],
+    ['un gain après le premier niveau', avec(`${suite}-4`, { skills: [gain], gain }), `« ${suite}-4 » porte une compétence de gain — seul le premier niveau de la carrière (3) en porte une`],
+    ['un niveau propre sans carrière', avec(`${autre}-4`, { career: undefined }), `« ${autre}-4 » n’a pas de \`career\``],
+    ['un niveau propre sans rang', avec(`${autre}-4`, { level: undefined }), `« ${autre}-4 » n’a pas de \`level\``],
+    ['un niveau propre sans Caractéristiques', avec(`${autre}-4`, { characteristics: undefined }), `« ${autre}-4 » n’a pas de \`characteristics\``],
+    ['un niveau propre à races', avec(`${autre}-4`, { races: ['nain'] }), `« ${autre}-4 » porte \`races\` sans \`alternatifA\``],
+    ['un alternatif à carrière', avec(variante, { career: { id: etude } }), `« ${variante} » est un niveau alternatif et porte \`career\``],
+    ['un alternatif à rang', avec(variante, { level: 2 }), `« ${variante} » est un niveau alternatif et porte \`level\``],
+    ['un alternatif à gain', avec(variante, { skills: [gain], gain }), `« ${variante} » est un niveau alternatif et porte \`gain\``],
+    ['un alternatif d’un premier niveau', avec(variante, { alternatifA: [`${suite}-3`] }), `« ${variante} » remplace « ${suite}-3 », premier niveau de sa carrière`],
+    ['un alternatif d’un alternatif', [...niveaux, alternatifDeTest('second-de-test', [variante])], `« second-de-test » remplace « ${variante} », lui-même alternatif`],
+    ['un alternatif de deux niveaux d’une même carrière', avec(variante, { alternatifA: [`${etude}-2`, `${autre}-2`, `${etude}-3`] }), `« ${variante} » remplace « ${etude}-2 » et « ${etude}-3 », deux niveaux de la carrière « ${etude} »`],
+    ['un alternatif à deux marques', avec(variante, { characteristics: ['force', 'agilite'] }), `« ${variante} » ouvre 2 caractéristique(s) — le niveau remplacé « ${etude}-2 » en ouvre 1`],
+    ['un alternatif d’un niveau inconnu', avec(variante, { alternatifA: ['niveau-inconnu'] }), '« niveau-inconnu » est absent du catalogue des niveaux de carrière'],
+  ])('%s est refusé, nommé', (_cas, entrees, message) => {
+    expect(juger(entrees)).toContain(message);
+  });
+
+  const jugerLesCarrieres = (id: string, prolonge: { id: string } | undefined) => validateDataset('careers.json',
+    livre['careers.json'].map((c) => (c.id === id ? { ...c, ...(prolonge ? { prolonge } : { prolonge: undefined }) } : c)), cat);
+  it('`prolonge` : exigé d’une carrière qui commence au-dessus du niveau 1, d’elle seule, vers celle qui porte le rang au-dessous', () => {
+    expect(jugerLesCarrieres(suite, { id: etude })).toBeNull();
+    expect(jugerLesCarrieres(suite, undefined)).toContain(`« ${suite} » commence au niveau 3 sans \`prolonge\``);
+    expect(jugerLesCarrieres(autre, { id: etude })).toContain(`« ${autre} » commence au niveau 1 et porte \`prolonge\``);
+    expect(jugerLesCarrieres(suite, { id: suite })).toContain(`« ${suite} » commence au niveau 3 et prolonge « ${suite} », qui n’a pas de niveau 2`);
+  });
+
+  it('un plan de carrière vise les niveaux déclarés de sa carrière, eux seuls', () => {
+    const plan = (carriere: string, niveau: string) => validateDataset('plans-de-carriere.json', [{
+      id: 'plan-de-test', type: 'plans-de-carriere', label: 'Plan de test', maison: 'Plan de test.', carriere: { id: carriere },
+      talents: {}, competences: {}, caracteristiques: { [niveau]: ['force'] }, equipement: {},
+    }], cat);
+    expect([plan(etude, '5'), plan(suite, '3')]).toEqual([null, null]);
+    expect(plan(autre, '5')).toContain(`la carrière « ${autre} » n’a pas de niveau 5 — ses niveaux : 1, 2, 3, 4.`);
+    expect(plan(suite, '1')).toContain(`la carrière « ${suite} » n’a pas de niveau 1 — ses niveaux : 3, 4, 5.`);
+  });
+
+  it('une fiche de héros porte un niveau déclaré de chaque carrière', () => {
+    const fautes = (carrieres: Record<string, number>) =>
+      parserSousCatalogue(ficheDeHerosSchema.shape.carrieres, carrieres, cat).error?.issues.map((i) => i.message) ?? [];
+    expect(fautes({ [etude]: 5, [suite]: 3 })).toEqual([]);
+    expect(fautes({ [autre]: 5, [suite]: 2 })).toEqual([
+      `la carrière « ${autre} » n’a pas de niveau 5 — ses niveaux : 1, 2, 3, 4.`,
+      `la carrière « ${suite} » n’a pas de niveau 2 — ses niveaux : 3, 4, 5.`,
+    ]);
   });
 });
 

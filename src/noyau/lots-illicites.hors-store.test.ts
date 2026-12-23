@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, type Condition } from '../engine/flowCore';
@@ -38,7 +39,7 @@ function monter({ charrette = [], cale, ici = A }: { charrette?: CargoLot[]; cal
   const banc = ouvrirLeBanc({ etat: {
     party: [combattantDeTest({ id: 'g1', label: 'g1', kind: 'heros' })], tientUneReserve: false, worldMap: carteAuSelInterdit(),
     possessions: [{ uid: CHARRETTE, ownerId: 'g1', nature: 'vehicule', vehicleId: 'charrette', location: { kind: 'avec-son-proprietaire' }, items: [] }],
-    ...(cale ? { vessel: { uid: NAVIRE, vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } : {}),
+    ...(cale ? { vessel: { uid: NAVIRE, vehicleId: 'cogue', jauges: moralDeTest() } } : {}),
   } });
   banc.setState((s) => avecLaPosition(s, ici && { lieu: ici }));
   banc.setState((s) => persistCarriersCargo(s, [{ carrierId: CHARRETTE, cargo: charrette }, ...(cale ? [{ carrierId: NAVIRE, cargo: cale }] : [])]));

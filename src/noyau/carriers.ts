@@ -10,7 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
-import { membreParId, positionDuGroupe } from './compagnies';
+import { membreParId, navireAmarreAilleurs, positionDuGroupe } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -129,7 +129,7 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, ves
  *  avec le groupe (`chargeHorsCale`). */
 function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
-  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
+  if (!vessel || (navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat))) return undefined;
   return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 
@@ -211,7 +211,7 @@ export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDu
   for (const h of s.party) {
     if (!heroInParty(h)) continue;
     // Le héros lui-même : contenu = objets DISCRETS (transfert d'objet = giveTrapping, hors canal vrac).
-    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
+    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h, cat), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
   }
   const { vehicles, beasts } = landCarriers(s, cat);
   out.push(...vehicles, ...beasts);

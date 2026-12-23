@@ -32,7 +32,7 @@ import type { GenreDeCascade } from './tablesPosees';
 import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { bus, EVT } from './bus';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -1027,11 +1027,16 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     expect(journal().filter((l) => /— Round 2 —/.test(l)), 'une seule reprise du tour').toHaveLength(1);
   });
 
-  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne Tableau tiré puis Déviation', () => {
+  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne la Localisation du Critique, la Déviation du joueur, puis le Tableau tiré', () => {
     const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'critique');
-    expect(banc.getState().pendingCascade!.cursor).toBe(2);
-    expect(etapes()).toEqual(['incantation[C]', 'tableDIncantationImparfaite[C][R]', 'deviation']);
+    const imparfaites = () => journal().filter((l) => /Incantation Imparfaite Mineure/.test(l)).length;
+    expect(banc.getState().pendingCascade!.cursor).toBe(1);
+    expect(etapes(), 'la Localisation attend le joueur touché').toEqual(['incantation[C]', 'localisationDuCoup', 'tableDIncantationImparfaite']);
+    expect(imparfaites(), 'le Tableau n’est pas tiré').toBe(0);
+    expect(draineCascade(banc.getState), 'le joueur tire sa Localisation, valide sa Déviation et son Coup Critique, l’IA tire son Tableau').toEqual(['localisationDuCoup', 'deviation', 'critique']);
+    expect(imparfaites(), 'le Tableau est tiré').toBeGreaterThan(0);
+    expect(banc.getState().pendingCascade, 'la séquence se clôt').toBeNull();
   });
 
   it.each([

@@ -8,6 +8,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emettreIntentInvite, sanitizeIntentArgs } from './reseau';
 import { emplacementsDuGroupe } from './sieges';
@@ -182,6 +183,7 @@ describe('transmettreLesIntentions — l’invité demande, l’hôte joue', () 
     banc.setState({ net: { ...initialNet(), mode: 'hote', ownership: { [H.id]: 1 } } });
     setCadence('auto');
     frapper(banc, E, H, [22, 12, 1, 100]);
+    draineCascade(banc.getState);
     expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit' });
 
     expect(banc.jusquA((s) => s.pendingFateSave === null)).toBeGreaterThan(0);

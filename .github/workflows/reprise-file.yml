@@ -2,7 +2,7 @@ name: Reprise de file
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Suite]
     types: [completed]
   schedule:
     - cron: '*/10 * * * *'

@@ -35,6 +35,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'offre', champ: /^\.flow[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'lieux-services.json' },
   { racine: 'offre', champ: /^\.avantLesRevenus[.[]/, fichier: 'careers.json' },
+  { racine: 'offre', champ: /^\.suiteDesRevenus[.[]/, fichier: 'careers.json' },
 ];
 
 /** `blocs` = les nœuds de Flow qui ENGLOBENT la feuille, du plus haut au plus proche (`kind` + chemin). */

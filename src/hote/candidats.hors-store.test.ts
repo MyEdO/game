@@ -22,6 +22,7 @@ import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
 import type { Appel, Bouton, Portrait, Puce } from './elements';
 import { combattantDeLEcran } from './projection';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { actorStatus } from '../engine/social';
 
 const RICHE = 100_000;
 
@@ -47,7 +48,7 @@ describe('la zone des candidats à engager à gages', () => {
     const { p } = partie();
     try {
       const etat = p.etat();
-      const semaine = gagesHebdo(placeDuHeros(etat, 'm')!.heros);
+      const semaine = gagesHebdo(actorStatus(placeDuHeros(etat, 'm')!.heros));
       const [m] = candidats(etat);
       expect(candidats(etat).map((e) => e.id), 'la réserve de l’autre compagnie, sans la Bande').toEqual(['candidat/m']);
       expect(m.elements.find((x): x is Puce => x.type === 'puce')).toMatchObject({ id: 'gages', libelle: t('ecran.groupe.gages'), valeur: formatMoney(semaine) });
@@ -90,7 +91,7 @@ describe('la zone des candidats à engager à gages', () => {
   it('« Engager » joué : le candidat rejoint la compagnie du groupe, la bourse de la Bande lui paie sa semaine', () => {
     const { p, bande } = partie();
     try {
-      const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
+      const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(actorStatus(placeDuHeros(p.etat(), 'm')!.heros))) };
       jouerLAppel(p, engager(p.etat()).jeu as Appel);
       const s = p.etat();
       expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
@@ -104,7 +105,7 @@ describe('la zone des candidats à engager à gages', () => {
   it('« Engager » joué : la bourse au titre, ce que portent les membres de la Bande, compte le nouveau membre et la semaine qu’il reçoit', () => {
     const { p } = partie();
     try {
-      const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
+      const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(actorStatus(placeDuHeros(p.etat(), 'm')!.heros))) };
       expect(bourseAuTitre(p.etat()), 'la Bande porte la bourse de b1').toMatchObject({ libelle: t('ecran.bourse'), valeur: formatMoney(fromBrass(avant.b1)) });
       jouerLAppel(p, engager(p.etat()).jeu as Appel);
       expect(bourseAuTitre(p.etat())!.valeur, 'b1 moins la semaine, plus ce que porte m, la semaine comprise').toBe(formatMoney(fromBrass(avant.b1 + avant.m)));
@@ -116,7 +117,7 @@ describe('la zone des candidats à engager à gages', () => {
   it('bourse vide : « Engager » refusé de la raison du noyau, celle que le clic dit', () => {
     const { p, candidats: compagnie } = partie(true);
     try {
-      const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros) });
+      const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: gagesHebdo(actorStatus(placeDuHeros(p.etat(), 'm')!.heros)) });
       const b = engager(p.etat());
       expect(b.refus).toBe(refus);
       expect(() => jouerLAppel(p, b.jeu as Appel), 'le clic dit son refus, une erreur de règle').toThrow(expect.objectContaining({ categorie: 'regle', message: refus }));

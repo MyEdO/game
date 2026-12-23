@@ -24,13 +24,13 @@ Aux armes propose des options et des conseils pour les personnages de Warhammer 
 
 #### **Cet ouvrage de 144 pages renferme :**
 
-- 0 Des informations sur le culte de Myrmidia, avec le guide le plus complet jamais publié sur les croyances et les pratiques des adorateurs de la déesse de la stratégie.
-- 0 Des soldats de toutes allégeances ; avec, en détail, les éléments des glorieuses troupes de l'Empire, et de nouvelles Carrières telles que l'arquebusier, le hallebardier et l'artilleur.
-- 0 Un historique du rôle des mercenaires dans les guerres du Vieux Monde, incluant le contexte et les règles permettant de jouer des personnages tiléens et d'autres chiens de guerre.
-- 0 Un guide des ordres de chevalerie les plus renommés de l'Empire, avec des options pour rejoindre les ordres séculiers, les chapitres templiers, ou devenir chevalier solitaire.
-- 0 Une liste extensive d'armes et d'armures, allant de celles de base, comme les épées et les haches, aux équipements exotiques comme les fi lets lestés et les pavois.
-- 0 Des règles pour se mettre à l'abri à l'intérieur des véhicules et des bâtiments, et pour les faire exploser grâce à une artillerie dévastatrice.
-- 0 Des règles optionnelles et supplémentaires couvrant de nouvelles Activités, des approches alternatives aux blessures critiques, le combat monté, l'utilisation de l'Avantage, les Poursuites et les Talents.
+- Des informations sur le culte de Myrmidia, avec le guide le plus complet jamais publié sur les croyances et les pratiques des adorateurs de la déesse de la stratégie.
+- Des soldats de toutes allégeances ; avec, en détail, les éléments des glorieuses troupes de l'Empire, et de nouvelles Carrières telles que l'arquebusier, le hallebardier et l'artilleur.
+- Un historique du rôle des mercenaires dans les guerres du Vieux Monde, incluant le contexte et les règles permettant de jouer des personnages tiléens et d'autres chiens de guerre.
+- Un guide des ordres de chevalerie les plus renommés de l'Empire, avec des options pour rejoindre les ordres séculiers, les chapitres templiers, ou devenir chevalier solitaire.
+- Une liste extensive d'armes et d'armures, allant de celles de base, comme les épées et les haches, aux équipements exotiques comme les fi lets lestés et les pavois.
+- Des règles pour se mettre à l'abri à l'intérieur des véhicules et des bâtiments, et pour les faire exploser grâce à une artillerie dévastatrice.
+- Des règles optionnelles et supplémentaires couvrant de nouvelles Activités, des approches alternatives aux blessures critiques, le combat monté, l'utilisation de l'Avantage, les Poursuites et les Talents.
 
 <span id="page-2-0" data-folio="0"></span>
 <span id="page-3-0" data-folio="1"></span>

@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveFreeAttacks } from './combatFlow';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, jouerLaMaladresse } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
@@ -133,9 +133,8 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     // Cadence auto : choix + Test d'Init inline. Graine 2 : la riposte rate sur un double (88) → sa
     // Maladresse est un dé du HÉROS (`jetSurfaced`), que le pilote mène par `JET_AUTO.fumble`.
     const pc = banc.getState().pendingCascade!;
-    expect(pc.participants[pc.cursor]).toMatchObject({ jet: 'maladresse', actorId: H.id });
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    expect(pc.participants[pc.cursor]).toMatchObject({ kind: 'jetDeMaladresse', actorId: H.id });
+    jouerLaMaladresse(banc.getState);
     expect(banc.getState().pendingCascade).toBeNull();
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.freeAttacksThisRound?.['frappe-reactive']).toBe(1); // a riposté 1× contre ce chargeur

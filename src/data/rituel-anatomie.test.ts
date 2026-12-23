@@ -43,7 +43,7 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
     for (const r of RITUELS) {
       expect(r.ritual, r.id).toBeTruthy();
       expect(r.ritual!.type.length, r.id).toBeGreaterThan(0);
-      expect(r.ritual!.xp, r.id).toBeGreaterThan(0);
+      expect(r.ritual!.xp, r.id).toBeGreaterThanOrEqual(0); // 0 : LSS 55 l.33
       for (const k of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
         expect(r.ritual![k].length, `${r.id}.${k}`).toBeGreaterThan(0);
       }
@@ -177,7 +177,7 @@ describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', 
     // Hors clause : la valeur pleine, et un lanceur non fourni laisse le NI imprimé intact.
     expect(spellCost(sorcierDe('vie'), malediction)).toBe(200);
     expect(castingNumberOf(malediction, {}, [], sorcierDe('vie'))).toBe(50);
-    expect(castingNumberOf(malediction)).toBe(50);
+    expect(castingNumberOf(malediction, {})).toBe(50);
     // Un Rituel sans parenthèse ne bouge pas, quel que soit le lanceur.
     const marais = rituel('materialiser-le-marais-vivant');
     expect(castingNumberOf(marais, {}, [], sorcierDe('sorcellerie'))).toBe(marais.cn);

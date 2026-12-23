@@ -46,6 +46,7 @@ const CAT = catalogueDeTest({
   'classes.json': [CLASSE_DE_L_ATELIER],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
+  'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
   'trappings.json': [OBJET_DE_L_ATELIER, {
     id: 'armure-de-l-atelier', type: 'trappings', label: 'Armure de l’atelier', accord: 'feminin', categorie: 'armor',
     subType: { id: 'mailles' }, loc: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
@@ -82,8 +83,7 @@ const CAT = catalogueDeTest({
     types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
   },
   'crew-morale.json': {
-    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', base: 42, factors: [], source,
-    bands: [{ id: 'equipage-de-l-atelier', label: 'Équipage de l’atelier', desc: 'Bande du banc.', min: null, max: null, captainCmdDR: 0, crewTestDR: 0, source }],
+    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [],
   },
   'stakes.json': [{
     id: 'test-etendu', type: 'stakes', label: 'Test étendu du banc', cascade: 'flux', form: 'descripteur', template: 'Achever le travail.', source,
@@ -117,6 +117,11 @@ const CAT = catalogueDeTest({
   'jauges.json': [{
     id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
     facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+  }, {
+    id: 'moral-d-equipage', type: 'jauges', label: 'Moral de l’atelier', porteur: 'navire', base: 42, cadence: { semaines: 1 }, facteurs: [], source,
+  }, {
+    id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
+    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effect: { sign: 1, dice: DE }, source }], source,
   }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',

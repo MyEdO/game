@@ -34,7 +34,7 @@ import { analyserCorpus } from './dialecte.mjs';
 // DEUX FAMILLES rendues, qui meurent ensemble avec le stock :
 //  - `lecteur`  : le site de roulage lui-même, dans le corps d'une fonction qui lit le nœud ;
 //  - `appelant` : le site d'appel, ailleurs dans `src/engine/**`, d'une fonction `lecteur` — c'est
-//    par là que la lecture-roulage remonte au résolveur qui l'emploie (`applyHullCritical` →
+//    par là que la lecture-roulage remonte au résolveur qui l'emploie (`appliquerCritiqueDeNavire` →
 //    `applyCrewHit`). Sans cette famille, supprimer l'appel ne serait mesuré nulle part.
 //
 // FORMES LÉGITIMES, vertes par CONSTRUCTION (le critère sépare, il ne liste pas) :

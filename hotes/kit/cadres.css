@@ -25,10 +25,17 @@
 .cadre.de-titre>.fond>*>:first-child{justify-self:center}
 .cadre.de-titre>.fond>*>div:last-child{height:70px;min-width:0}
 .cadre.de-titre .n{font-size:31px;line-height:44px;margin:-6px -8px -5px;padding:0 8px;color:var(--ivoire);text-shadow:0 2px 3px var(--noir);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:899px){.cadre.de-titre .n{font-size:26px}}
 .cadre.de-titre .sous-titre{white-space:nowrap;margin-top:1px;display:flex;align-items:center;gap:6px}
 /* le choix des règles au bout du cartouche de titre (`choixDesRegles`) : sa rubrique sur ses deux plaques, au bout droit
    du cadre ; le texte du cartouche s'arrête avant lui (à 265 dans le cadre de 372, à 12 du choix au-delà) */
 .cadre.de-titre>.fond>.cartouche:has(+.choix-des-regles){padding-right:clamp(89px,100% - 265px,101px)}
 .cadre.de-titre>.fond>.cartouche:has(+.choix-des-regles) .sous-titre{overflow-x:clip}
+@media (max-width:899px){
+  .cadre.de-titre:has(.choix-des-regles){height:auto}
+  .cadre.de-titre>.fond:has(>.choix-des-regles){min-height:82px}
+  .cadre.de-titre>.fond>.cartouche:has(+.choix-des-regles)>div:last-child{height:auto;min-height:70px;padding-block:6px}
+  .cadre.de-titre>.fond>.cartouche:has(+.choix-des-regles) .sous-titre{flex-wrap:wrap;row-gap:0;white-space:normal;text-wrap:balance}
+}
 .cadre.de-titre>.fond>.choix-des-regles{position:absolute;right:5px;top:1px;height:auto;padding:0;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--creme-2)}
 .cadre.de-titre>.fond>.choix-des-regles>.deux{display:flex;gap:5px;height:28px}

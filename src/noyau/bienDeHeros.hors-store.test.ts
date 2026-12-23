@@ -53,7 +53,7 @@ const APPEL = { op: 'effetsDeclenches', effet: 'gros-bras', pourLaProchaineAvent
   kind: 'choix', invite: 'Appeler ?', oui: ops('target', { op: 'condition', id: { id: 'extenue' } }, { op: 'leverLEffetDurable', effet: 'gros-bras' }), non: RIEN } } }] };
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire de fixture', icon: 'objet/dague', source,
-    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: { id: TENIR } } as never],
+    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR] } as never],
   'activities.json': [
     activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [REPAIRE] } }, { kind: 'not', of: tenu() }),
     activite(AGRANDIR, { kind: 'test', test: TEST, reussite: { kind: 'effet', effet: { type: 'developper', sorte: { id: REPAIRE } } }, echec: RIEN }, tenu()),
