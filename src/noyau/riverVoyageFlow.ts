@@ -782,7 +782,6 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // Naufrage : voyage perdu.
   if (aCoule(get)) {
     const steps = avancerLeTrajet(get, set, MINUTES_PER_DAY, 'naufrage');
-    if (!steps.length) return cloreLeNaufrage(get, set);
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
     jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
     return;

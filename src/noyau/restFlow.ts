@@ -312,7 +312,7 @@ function releverLesJetsDuRepos(bilan: NightEntry[], etapes: readonly CascadeStep
   }
 }
 
-/** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
+/** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 ; LDB 16 l.76, l.105 ; #4855 */
 function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEntry[] {
   const entries = [...reprise.bilan];
   if (get().battle || get().partyWiped) return entries;
@@ -327,7 +327,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
     if (phase.genre === 'aube') {
       const pas = pasDeNuit(get());
       phase = { genre: 'horloge', pas };
-      if (quotidien && jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
+      if (jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
         confierLeRepos(rang, phase);
         return entries;
       }

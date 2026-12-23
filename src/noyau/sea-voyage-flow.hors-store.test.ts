@@ -5306,7 +5306,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   it('Ouragan nommé d’avance : la bande du coup à l’équipage (MDG 13 l.763) se joue dans le Test de l’événement, ouvert sous le jour en vol, que la pile rend ensuite à sa Progression', () => {
     seedBattleRng(1);
     setDesFixes(true);
-    set({ party: get().party.map((h) => ({ ...h, shipStation: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })) } as never);
+    // Un héros reste debout après l'Ouragan : le groupe demeure viable jusqu'à la halte. LDB 18 l.15
+    set({ party: get().party.map((h, i) => ({ ...h, ...(i === 0 ? { wounds: blessuresDeBase(200) } : {}), shipStation: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })) } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'ouragan' } } } as never);
     runSeaDay(get, set);
@@ -5442,7 +5443,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   /** Ce que l'équipage de PJ devient au Test de l'événement du jour, avant sa Progression. */
   const CHUTES = {
-    'tous à 0 Blessure, À terre': (h: Combatant) => ({ ...h, wounds: { ...h.wounds, current: 0 } }),
+    'tous sauf un à 0 Blessure, À terre': (h: Combatant, i: number) => (i > 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
     'un seul à 0 Blessure, les autres debout': (h: Combatant, i: number) => (i === 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
   } as const;
   it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 14 l.39, MDG 13 l.66, LDB 18 l.15)', () => {

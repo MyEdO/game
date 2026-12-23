@@ -1651,15 +1651,14 @@ function accosteAujourdhui(plan: TravelPlan, sea: SeaVoyageState): boolean {
   return plan.km - Math.min(plan.km, plan.kmDone + sea.milesToday) < 1e-9;
 }
 
-/** Fin d'un pas d'horloge en mer : entretien des Rounds en rapide et sous la récupération en fin de jour, puis en rapide le jour et le scorbut au jour
- *  franchi. En détaillé, l’entretien à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le
- *  scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
+/** Fin d'un pas d'horloge en mer : entretien des Rounds, puis en rapide le jour et le scorbut au jour franchi. En détaillé, l’entretien
+ *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; LDB 16 l.76, l.105 ; #4453 ; #4855 */
 function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;
   const sea = plan?.sea;
   const finDuJour = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
-  if (sea && (sea.fast || finDuJour) && minutes > 0 && !apresLesRounds
+  if (sea && minutes > 0 && !apresLesRounds
     && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
     suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
     return false;

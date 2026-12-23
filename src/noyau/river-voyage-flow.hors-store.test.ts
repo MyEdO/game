@@ -241,6 +241,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
   launch(false, 500);
   const origine = get().catalogue;
   ouvrirLeBanc({ catalogue: origine });
+  setClotureDeCascade((done) => dispatchCascadeDone(get, set, done)); // la clôture reste à la descente, `origine` au jeu branché
   const depart = get().gameTime;
   const doc = origine['river-navigation.json'];
   const source = { book: 'livre-de-vent-fluvial', page: 1 };
@@ -1670,14 +1671,19 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
 });
 
 describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la main, puis la descente reprend', () => {
-  it('un héros Brisé : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
+  it('un héros Brisé à la halte : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
     launch(false, 90);
-    set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
+    let brise = false;
     seedBattleRng(1);
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'commande' });
     const tests: string[] = [];
     for (let garde = 0; garde < 50 && get().travelPlan; garde++) {
-      if (get().pendingRest) { get().fenetreValider('repos'); continue; }
+      if (get().pendingRest) {
+        if (!brise) set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
+        brise = true;
+        get().fenetreValider('repos');
+        continue;
+      }
       const p = get().pendingCascade;
       expect(p, `la descente s’arrête à ${get().travelPlan?.kmDone} km sans fenêtre ouverte`).toBeTruthy();
       const etape = p!.participants[p!.cursor];

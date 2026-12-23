@@ -98,7 +98,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
+import { monoStep, coutureStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
@@ -1224,19 +1224,21 @@ type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
 
 /** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. Récupération en fin de jour : les Tests du jour
  *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
- *  séquence du voyage, y compris si la table est sauvée à minuit. */
+ *  séquence du voyage, y compris si la table est sauvée à minuit. Récupération après le sommeil :
+ *  l’horloge avance à la construction, d’un seul pas. Les deux jouent les Rounds écoulés. LDB 16 l.76, l.105 ; #4855 */
 export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
-  if (momentDeLaRecuperation(catalogue) !== 'finDuJour') return avancerAvecExposition(get, set, minutes, trajet);
-  if (minutes <= 0) return [];
+  const finDuJour = momentDeLaRecuperation(catalogue) === 'finDuJour';
+  if (finDuJour && minutes <= 0) return [];
   const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
-  const duree = Math.min(minutes, minuit);
+  const duree = finDuJour ? Math.min(minutes, minuit) : minutes;
   // Chaque étape peut rendre la main. Le pilote conserve les suivantes sous le jet
   // de l'effet programmé ou sous la reprise de l'entretien des Rounds.
-  const phase = (phaseDuTrajet: 'horloge' | 'rounds' | 'jour' | 'reprise', temps = duree) => displayStep({
-    id: `${phaseDuTrajet}-trajet-${gameTime + duree}`, kind: 'suiteDuTrajet', worldOwner: true,
+  const phase = (phaseDuTrajet: 'horloge' | 'rounds' | 'jour' | 'reprise', temps = duree) => coutureStep({
+    id: `${phaseDuTrajet}-trajet-${gameTime + duree}`, kind: 'suiteDuTrajet',
     label: t('tf.titreDuJour'), meta: { trajet, minutes: temps, phaseDuTrajet },
   });
+  if (!finDuJour) return [...avancerAvecExposition(get, set, duree, trajet), phase('rounds')];
   const etapes = [phase('horloge'), phase('rounds')];
   if (duree === minuit) etapes.push(phase('jour'));
   if (minutes > duree) etapes.push(phase('reprise', minutes - duree));

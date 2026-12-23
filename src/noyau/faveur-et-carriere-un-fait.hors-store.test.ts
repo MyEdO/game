@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDeFait, type FaitApplique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -160,7 +160,8 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
 
   /** MUTATION : `raison: 'revenus'` posée au Standing par `appliquerLesChargesDuPouvoir` (`noyau/interludeFlow.ts`) — rouge. */
   it('C15 — 5e, Standing 2 raté : le Standing perdu à sa raison ; Standing 1 raté : le Niveau de carrière à la sienne', () => {
-    const h = auDernierNiveau('5e');
+    // Sans vivres, le héros survit à la Faim des deux semaines. LDB 18 l.15
+    const h = { ...auDernierNiveau('5e'), wounds: blessuresDeBase(200) };
     const banc = aLaVille(h);
     const pose = dePoseDe(nomDe(h), 100);
     expect(rater(banc)).toEqual([pose, E(h, { genre: 'standing', ...sur(h), valeur: -1, raison: 'chargesDuPouvoir', statut: { tier: 'bronze', standing: 1 } })]);

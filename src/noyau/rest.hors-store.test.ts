@@ -243,13 +243,12 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     }
   });
 
-  it('un héros Hémorragique sans Destin SURVIT à la nuit (pas de spirale d’entretien — régression du bloquant)', () => {
+  it('un héros Hémorragique sans Destin, que rien ne soigne, coagule ou meurt dans la nuit (LDB 16 l.105)', () => {
     const c = hero({ id: 'a', wounds: blessuresDeBase(12), conditions: [{ id: 'hemorragique', value: 1 }], fate: 0 });
     banc.setState({ party: [c], gameTime: 12 * 60 });
     banc.getState().reposerLeGroupe();
     const after = banc.getState().party[0];
-    expect(after.dead).not.toBe(true);
-    expect(hasCondition(after, 'hemorragique')).toBe(true); // toujours à stabiliser (Guérison), pas mort en dormant
+    expect(!!after.dead || !hasCondition(after, 'hemorragique')).toBe(true);
   });
 
   it('reposerLeGroupe(3) avance ~3 jours et soigne davantage qu’une nuit', () => {
