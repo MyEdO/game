@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -15,10 +15,11 @@ import { LIVRE_DES_PROFILS, saisonsDuCalendrierDeFixture, tablesDEtapeDeFixture,
 import { campaignStart } from '../engine/clock';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { garanti } from '../lib/garanti';
-import { pionsRetirables } from '../engine/conditions';
+import { pionsRetirables, stacks } from '../engine/conditions';
+import { desEnSuite } from '../engine/dice.testkit';
 import { devisDeTrajet } from './travelFlow';
 import { emptyScene } from './monde/scene';
-import { seedBattleRng } from './battleRng';
+import { poserBattleRng, seedBattleRng } from './battleRng';
 import { pursuitOf } from './pursuitFlow';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
@@ -50,10 +51,10 @@ const KM = 40;
 
 const TEMPS = idDeFixtureSousCatalogue('weatherCondition', 'temps-ferme', undefined, VIDE);
 type LivreDuBanc = Parameters<typeof catalogueDeTest>[0];
-interface Variante { epreuve?: NonNullable<LivreDuBanc['weather.json']>['conditions'][number]['epreuve']; passive?: boolean; rencontresTirees?: number; ferme?: boolean; rangees?: readonly { id: string; min: number; max: number }[] }
+interface Variante { epreuve?: NonNullable<LivreDuBanc['weather.json']>['conditions'][number]['epreuve']; passive?: boolean; rencontresTirees?: number; ferme?: boolean; score?: number; rangees?: readonly { id: string; min: number; max: number }[] }
 
 /** Le catalogue du banc : les deux milieux, leur profil et leur table de temps, sous un même temps que règle la `variante`. */
-function livre({ epreuve, passive, rencontresTirees, ferme, rangees }: Variante): Catalogue {
+function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Variante): Catalogue {
   const fond = get().catalogue;
   const posteDeVoyage = (id: string) => ({ id, type: 'activities' as const, label: id, icon: 'navigation/repos' as const, contexts: ['voyage' as const], source, stageOutcome: 'countsAsRest' as const });
   return catalogueDeTest({
@@ -76,7 +77,7 @@ function livre({ epreuve, passive, rencontresTirees, ferme, rangees }: Variante)
         ...MILIEUX.map((m) => ({ id: m.saison, label: m.nom, lieu: { id: m.milieu }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, weather: { id: TEMPS } }] })),
       ],
       conditions: [{
-        id: TEMPS, label: 'Temps fermé', icon: 'meteo/sec' as const, ...(epreuve ? { epreuve } : {}), ...(rencontresTirees ? { rencontresTirees } : {}),
+        id: TEMPS, label: 'Temps fermé', icon: 'meteo/sec' as const, ...(epreuve ? { epreuve } : {}), ...(rencontresTirees ? { rencontresTirees } : {}), ...(score === undefined ? {} : { integrite: { regle: { id: 'souterrain' as const }, score } }),
         ...(passive ? { passive: [{ op: 'testMod' as const, amount: -10 }] } : {}), ...(ferme ? { activitesFermees: [SOUFFLER] } : {}),
       }],
       physicalTestChars: [],
@@ -114,7 +115,7 @@ function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('
 
 interface Jouees { genres: string[]; tables: string[]; jours: number }
 /** Part et joue le trajet, chaque dé de table sur `poserLeDe`, jusqu'à ce que `arret` tienne ou qu'il arrive. */
-function voyager(poserLeDe?: PoseDe, arret: () => boolean = () => false): Jouees {
+function voyager(poserLeDe?: PoseDe, arret: () => boolean = () => false, choisir?: ChoisitCle): Jouees {
   const jouees: Jouees = { genres: [], tables: [], jours: 0 };
   get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
   for (let i = 0; i < 400 && get().travelPlan && !arret(); i++) {
@@ -122,7 +123,7 @@ function voyager(poserLeDe?: PoseDe, arret: () => boolean = () => false): Jouees
     const cascade = get().pendingCascade;
     if (cascade) {
       const table = cascade.participants[cascade.cursor]?.table?.tableId;
-      const genre = avanceEtapeCascade(get, poserLeDe);
+      const genre = avanceEtapeCascade(get, poserLeDe, choisir);
       if (genre) jouees.genres.push(genre);
       if (table) jouees.tables.push(table);
     } else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
@@ -238,5 +239,45 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     const { genres } = voyager(deDeLEtape(1, () => 100));
     expect(get().travelPlan, 'le trajet arrive').toBeNull();
     expect(compte(genres, 'etape-meteo')).toBe(KM / galerie.km);
+  });
+});
+
+describe.each(MILIEUX)('$nom qui menace ruine : le maladroit s’épuise ou ébranle le lieu ; LSS 35 l.65', (m) => {
+  const traverser = {
+    kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', chacun: 'pourSoi', stake: { key: { dataset: 'voyage', kind: 'etape-tunnel-delabre' } } },
+    reussite: { kind: 'sequence', etapes: [] },
+    echec: {
+      kind: 'choix', invite: 'S’épuiser ?', oui: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
+      non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'perilDuLieu', acte: 'traversee', plus: 2 }] } },
+    },
+  } satisfies Variante['epreuve'];
+  const maladroit: PoseDe = (etape, rangee) => (rangee && etape.kind === 'testDeChacun' ? (rangee.id === 'a' ? 98 : 5) : undefined);
+  const perdues = () => get().party.map((h) => 30 - h.wounds.current);
+  const jouer = (choix: string, d100: number) => {
+    poser(m, { epreuve: traverser, score: 20 }, [heros('a'), heros('b')]);
+    let tranche = false;
+    voyager(deDeLEtape(1, maladroit), () => tranche, (etape) => {
+      if (etape.kind !== 'choixDeFlux') return undefined;
+      tranche = true;
+      poserBattleRng({ ...desEnSuite([d100], { borne: true, ensuite: 96 }), graine: () => 0 });
+      return choix;
+    });
+  };
+
+  it('épuisé, il laisse le lieu tel quel', () => {
+    jouer('oui', 1);
+    expect([get().travelPlan?.stage?.integrite?.score, get().party.map((h) => stacks(h, 'extenue'))]).toEqual([20, [1, 0]]);
+  });
+
+  it('sinon le score monte de 2 et le d100 se jette : au plus bas, rien de plus', () => {
+    jouer('non', 1);
+    expect([get().travelPlan?.stage?.integrite?.score, perdues(), get().pendingCascade?.participants.some((e) => e.id.startsWith('perilEboulement')) ?? false]).toEqual([22, [0, 0], false]);
+  });
+
+  it('au plus haut, des pierres tombent sur lui seul', () => {
+    jouer('non', 94);
+    for (let i = 0; i < 10 && get().pendingCascade; i++) avanceEtapeCascade(get, () => 96);
+    const [a, b] = perdues();
+    expect([a > 0, b]).toEqual([true, 0]);
   });
 });

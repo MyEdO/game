@@ -3833,6 +3833,23 @@
     }
   },
   {
+    "id": "combat-degagement",
+    "type": "stakes",
+    "label": "Se dégager des décombres",
+    "cascade": "combat",
+    "template": "Les DR de tous s’ajoutent. À {drCible} DR, les ensevelis creusent une sortie. En dessous, l’air manque et ils suffoquent, sauf Point de Destin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "souterrain",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 59,
+      "note": "LSS 38 l.104-106"
+    }
+  },
+  {
     "id": "etape-peripetie",
     "type": "stakes",
     "label": "Rencontre de l’Étape — le dé",
@@ -3854,7 +3871,7 @@
     "type": "stakes",
     "label": "Tunnel délabré — traverser",
     "cascade": "voyage",
-    "template": "Réussi : le Personnage passe sans rien ébranler. Échec : il reçoit un État Exténué.",
+    "template": "Réussi : le Personnage passe sans rien ébranler. Échec : il reçoit un État Exténué, ou il ébranle le tunnel, qui risque de s’effondrer.",
     "form": "descripteur",
     "rule": {
       "id": "meteo-etape",

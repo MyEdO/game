@@ -1737,6 +1737,12 @@ export interface CascadeStepMeta {
   jetDInterlude?: number;
   /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
+  /** L'effondrement en cours (`noyau/integrite.ts`) : la règle du lieu, ceux dont la fuite reste à offrir, ceux que leur
+   *  Destin a mis à l'abri, les ensevelis. LSS 38 l.102-106 */
+  regleDuLieu?: string;
+  restants?: string[];
+  epargnes?: string[];
+  ensevelis?: string[];
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
   bande?: import('../engine/relations').Camp;
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale

@@ -986,6 +986,8 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
     case 'problemeDeVehicule': return t('tf.problemeDeVehicule', { vehicule: detail.vehicule, label: libelle() });
     case 'sequelleDeMonte': return t(detail.levee ? 'mt.incidentLeve' : 'mt.incident', { mount: detail.animal, label: libelle() });
+    case 'integrite': return t(`integrite.${detail.issue}`, { risque: detail.risque, jet: detail.jet, score: detail.score, total: detail.jet + detail.score, palier: detail.palier });
+    case 'degagement': return t(detail.reussi ? 'integrite.degage' : 'integrite.enseveli', { dr: detail.dr, cible: detail.cible });
     case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
     case 'etablissementDetruit': return t('eff.destructions.detruit', { sorte: libelle(), lieu: detail.lieu });

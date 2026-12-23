@@ -1558,6 +1558,11 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
       'Cale SURCHARGÉE (130 % de la Contenance) : Lourde — -1 M, -2 DR Manœuvre.'],
     ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
       'Changement de cap (dérive bâbord) : Le navire pique.'],
+    ['lieu risqué, dégradé (LSS 38 l.96-98)', { nature: 'integrite', risque: fixtureText('Secousse'), jet: 40, score: 10, issue: 'degradation', palier: fixtureText('Fragile') }, { category: 'regles', id: 'souterrain' },
+      'Secousse : 50 (40 + 10), le plafond se fissure. Le lieu est désormais Fragile.'],
+    ['lieu risqué, sans suite (LSS 38 l.106-118)', { nature: 'integrite', risque: fixtureText('Secousse'), jet: 40, score: 0, issue: 'aucune', palier: fixtureText('Solide') }, { category: 'regles', id: 'souterrain' },
+      'Secousse : 40 (40 + 0), le plafond tient.'],
+    ['ensevelis dégagés (LSS 38 l.104)', { nature: 'degagement', dr: 11, cible: 10, reussi: true }, { category: 'regles', id: 'souterrain' }, 'Les ensevelis se dégagent (DR 11 sur 10).'],
     ['Problème de véhicule (EDOC 07 l.259-264)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
       `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
   ])('%s', (_cas, detail, cible, texte) => {

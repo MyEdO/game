@@ -650,6 +650,12 @@
         "book": "lords-of-stone-and-steel",
         "page": 54,
         "note": "LSS 35 l.31-41"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 0
       }
     },
     {
@@ -674,6 +680,12 @@
         "book": "lords-of-stone-and-steel",
         "page": 54,
         "note": "LSS 35 l.43-49"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 0
       }
     },
     {
@@ -724,6 +736,12 @@
         "book": "lords-of-stone-and-steel",
         "page": 54,
         "note": "LSS 35 l.51-59"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 10
       }
     },
     {
@@ -767,19 +785,37 @@
           "etapes": []
         },
         "echec": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "extenue"
-                },
-                "value": 1
-              }
-            ]
+          "kind": "choix",
+          "invite": "S’épuiser plutôt qu’ébranler le tunnel ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "perilDuLieu",
+                  "acte": "traversee",
+                  "plus": 2
+                }
+              ]
+            }
           }
         }
       },
@@ -787,6 +823,12 @@
         "book": "lords-of-stone-and-steel",
         "page": 54,
         "note": "LSS 35 l.61-69"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 20
       }
     },
     {
@@ -877,6 +919,12 @@
         "book": "lords-of-stone-and-steel",
         "page": 54,
         "note": "LSS 35 l.71-83"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 10
       }
     }
   ],

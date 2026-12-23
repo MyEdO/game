@@ -198,6 +198,7 @@ import {
   type OutilDuPlanDuLieu,
   type PlanDeLaCarte,
   idsDuBatiment,
+  integritesDeLieu,
   type SorteDeDocument,
 } from '../noyau/index';
 import { pluriel, t, type MsgKey } from '../i18n';
@@ -439,7 +440,8 @@ export interface ZonesDeLEditeur {
    * (`groupesDuLieu`), son ambiance (`AMBIANCES`), son échelle en mètres par case à la réglette (au moins 1), sa
    * lumière ambiante en liste, automatique ou l'une de `lightLevels`, son nord à la réglette au pas de 15° ou vers le
    * haut du plan, son environnement (`ENVIRONNEMENTS`), son temps (`weather.json › conditions`) et sa visibilité
-   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, sa musique d'ambiance et de
+   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, son Intégrité en liste, sans ou
+   * l'un des paliers des règles qui en ont (`regles.json › integrite`), sa musique d'ambiance et de
    * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
    * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, la matière de
@@ -2112,6 +2114,10 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     choix('scene/visibilite', t('ecran.editeur.scene.visibilite'), [
       boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
       ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
+    ], 'liste'),
+    choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
+      boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
+      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.regle.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
     ], 'liste'),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene, branches),

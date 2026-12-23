@@ -44,6 +44,8 @@ import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/f
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
+import { effectiveSize } from '../engine/size';
+import { lieuFragile, risquerLeLieu } from './integrite';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
@@ -183,6 +185,13 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       return tomberDansLEmbuscade(get, set, route, o.surpris);
+    },
+  },
+  perilDuLieu: {
+    refus: (s, _o, porteurId) => (porteurId !== undefined && lieuFragile(s, porteurId) ? null : { motif: 'lieuSansIntegrite' }),
+    jouer: (get, set, o, ctx) => {
+      const auteur = garanti(membreParId(get(), garanti(ctx.heros()[0], 'perilDuLieu', 'héros visé')), 'perilDuLieu', 'héros visé');
+      return risquerLeLieu(get, set, auteur, { actes: [o.acte], taille: effectiveSize(auteur.size) }, o.plus);
     },
   },
   poursuiteDeRoute: {

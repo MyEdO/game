@@ -66,6 +66,7 @@ import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { ZodRecord } from 'zod';
 import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
+import { issueDuRisqueSchema, type Integrite } from '../../data/schemas/grammaire/integrite';
 import type { Passage } from '../../data/schemas/grammaire/passage';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
@@ -170,7 +171,8 @@ import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type
 import { libelleDePeriode } from './triggerLabels';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup, humanizeDonneDuTest } from './humanize';
+import { humanizeCastBonus, humanizeCondition,
+  humanizeFlowSentence, humanizeFormula, effetDeContrecoup, humanizeDonneDuTest } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -3248,6 +3250,7 @@ const CODEX_SPECS = {
           rows: r.tests.map(({ label, test: t }): CodexRow => ({ t: 'kv', k: label, v: `${refLabelAuCatalogue('skills', t.skill, undefined, cat)} ${libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat))}` })),
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
+        ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
       ];
       return depuisEnveloppe(r, sections.length ? { sections } : undefined, cat);
     }),
@@ -3273,6 +3276,31 @@ function sectionsDuPassage({ debout, rampant, occupants }: Passage, cat: Catalog
         ...(maladresse ? [{ t: 'sub' as const, label: tr('codex.fiche.passageMaladresse') }, ...opRows(maladresse, undefined, cat)] : []),
       ],
     })),
+  ];
+}
+
+/** L'Intégrité d'une règle : ses paliers, l'issue de chaque acte risqué par colonne du d100, l'éboulement et l'effondrement.
+ *  LSS 38 l.80-118 */
+function sectionsDeLIntegrite({ paliers, colonnes, risques, eboulement, effondrement }: Integrite, cat: Catalogue): CodexSection[] {
+  const colonne = (i: number) => fourchette(i === 0 ? 1 : colonnes[i - 1] + 1, colonnes[i] ?? null);
+  const { voies, drCible } = effondrement.degagement;
+  return [
+    { title: tr('codex.fiche.integrite'), layout: 'list', rows: paliers.map((p) => ({ t: 'kv', k: p.label, v: tr('codex.fiche.integriteScore', { score: p.seuil }) })) },
+    {
+      title: tr('codex.fiche.actesRisques'), layout: 'list',
+      rows: risques.map((r) => ({ t: 'kv', k: r.label, v: r.issues.map((issue, i) => `${colonne(i)} : ${libelleDeValeur(issueDuRisqueSchema, issue)}`).join(' · ') })),
+    },
+    {
+      title: libelleDeValeur(issueDuRisqueSchema, 'eboulement'), layout: 'list',
+      rows: [{ t: 'kv', k: tr('codex.fiche.rayonDeLEboulement', { m: eboulement.rayonM }), v: humanizeFlowSentence(eboulement.flow, [], cat) }],
+    },
+    {
+      title: libelleDeValeur(issueDuRisqueSchema, 'effondrement'), layout: 'list',
+      rows: [
+        { t: 'kv', k: tr('codex.fiche.passageTous'), v: humanizeFlowSentence(effondrement.flow, [], cat) },
+        { t: 'kv', k: tr('codex.fiche.degagement', { dr: drCible }), v: voies.map((v) => epreuveDite(v, v.difficulty ?? DIFFICULTE_PAR_DEFAUT, cat)).join(' · ') },
+      ],
+    },
   ];
 }
 

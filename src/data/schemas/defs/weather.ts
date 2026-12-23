@@ -12,6 +12,7 @@ import {
   saisonSchema,
   sourceRefSchema,
 } from '../grammaire/valeurs';
+import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { temperatureSchema } from '../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
@@ -102,6 +103,8 @@ const doc = document(
       rencontresTirees: z.number().int().min(2).optional(),
       /** Les Activités de voyage que ce temps ferme à l'Étape (`posteDuMoment`). LSS 35 l.35, l.45 ; LSS 36 l.39 */
       activitesFermees: refs('activity', { min: 1 }).optional(),
+      /** L'Intégrité du lieu traversé sous ce temps, à l'ouverture de l'Étape. LSS 35 l.41, l.49, l.59, l.69, l.79 */
+      integrite: integriteDuLieuSchema.optional(),
       source: sourceRefSchema.optional(),
       maison: maisonSchema.optional(),
     }), { type: 'weather', exigeProse: false, porteurs: ['descRef'] }), {
@@ -124,6 +127,7 @@ const doc = document(
       passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur jusqu’à l’Étape suivante' },
       rencontresTirees: { label: 'Rencontres tirées', hint: 'Combien de rencontres se tirent à l’Étape, le groupe retenant la sienne ; absent : une seule' },
       activitesFermees: { label: 'Activités fermées', hint: 'Les Activités de voyage qu’on ne peut pas tenir à l’Étape sous ce temps' },
+      integrite: { label: 'Intégrité', hint: 'La règle et le score du lieu traversé ; absente : rien n’y tombe' },
       source: { label: 'Source' },
     }),
     'id',

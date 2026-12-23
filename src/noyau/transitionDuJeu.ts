@@ -9,6 +9,7 @@ import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
 import { passifsDesPassages } from './monde/passages';
+import { passifsDuSeulPorteur } from './tenebres';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
@@ -42,7 +43,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace le combat ou la scène reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe, sa place ou le combat reprojette
- * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202) et ceux du voyage (`passifsDuVoyage` ; LSS 35 l.55), ceux des passages (`passifsDesPassages` ; LSS 38 l.13-27) au combat, sur le
+ * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202) et ceux du voyage (`passifsDuVoyage` ; LSS 35 l.55), ceux du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), ceux des passages (`passifsDesPassages` ; LSS 38 l.13-27) au combat, sur le
  * groupe et la réserve des compagnies hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
@@ -50,9 +51,9 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
   const { battle, vessel, party } = s;
-  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.tourDeCampagne === prev.tourDeCampagne && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && (battle ? s.scene === prev.scene : party === prev.party)) return {};
-  const [desRoles, duVoyage] = [passifsDesRolesABord(s), passifsDuVoyage(s)];
-  const portes = (id: string): PassiveMod[] => [...(desRoles.get(id) ?? []), ...(duVoyage.get(id) ?? [])];
+  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.tourDeCampagne === prev.tourDeCampagne && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && s.scene === prev.scene && s.lightLevel === prev.lightLevel && (battle || party === prev.party)) return {};
+  const projections = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
+  const portes = (id: string): PassiveMod[] => projections.flatMap((p) => p.get(id) ?? []);
   const vouluDe = (projetes: PassiveMod[]): Combatant['passifsProjetes'] => (projetes.length ? projetes : undefined);
   const memes = (c: Combatant, voulu: Combatant['passifsProjetes']): boolean => JSON.stringify(voulu) === JSON.stringify(c.passifsProjetes);
   if (!battle) {

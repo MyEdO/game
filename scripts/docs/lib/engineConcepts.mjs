@@ -106,6 +106,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/harvest.ts', 'Récolte (ingrédients)'],
   ['src/engine/healing.ts', 'Soin, guérison'],
   ['src/engine/inanimate.ts', 'Entités inanimées (véhicules, structures)'],
+  ['src/engine/integrite.ts', 'Intégrité d’un lieu : palier, table des risques, dégradation'],
   ['src/engine/items.ts', 'Objets, possessions'],
   ['src/engine/fauteDeDonnee.ts', "Faute d'une donnée d'auteur, en données, et sa phrase"],
   ['src/engine/contacts.ts', "Contacts d'un héros : leurs deux qualités, leur présence, leur évolution"],

@@ -1,3 +1,4 @@
+import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
@@ -63,6 +64,10 @@ type DetailDeDonnee =
   | { nature: 'sequelleDeMonte'; animal: PlayerText; levee?: true }
   /** Le Problème que subit le véhicule `vehicule`. EDOC 07 l.259-264 */
   | { nature: 'problemeDeVehicule'; vehicule: PlayerText }
+  /** Le d100 `jet` d'un acte `risque` dans un lieu d'Intégrité `score`, son issue et le palier qui en reste. LSS 38 l.96-118 */
+  | { nature: 'integrite'; risque: PlayerText; jet: number; score: number; issue: IssueDuRisque; palier: PlayerText }
+  /** Les ensevelis d'un effondrement dégagés, ou non, à `dr` sur `cible`. LSS 38 l.104 */
+  | { nature: 'degagement'; dr: number; cible: number; reussi: boolean }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
   | { nature: 'fretApporte'; enc: number }
   | { nature: 'etablissementBati'; lieu: PlayerText }
@@ -368,7 +373,7 @@ export type RaisonDuRefus =
   | { motif: 'aucuneCible' | 'sansHerosVivant' | 'aucunDialogue' | 'aucuneSceneDOrigine' | 'atterrissageImpossible'
       | 'etablissementNonDesigne' | 'interludeDejaOuvert' | 'nuitARegler' | 'sansCarte' | 'niLieuNiRoute' | 'horsDesLieux'
       | 'enRoute' }
-  | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
+  | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte' | 'lieuSansIntegrite'
       | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }

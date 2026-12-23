@@ -1897,6 +1897,19 @@ export const plageOuverteSchema = nommerChamps(z.strictObject({ min: z.number().
  */
 export const palierSchema = nommerChamps(z.strictObject({ seuil: z.number().int() }), { seuil: { label: 'Seuil', hint: 'Valeur à partir de laquelle le palier s’applique' } });
 
+/** Ce qui met l'Intégrité en jeu. LSS 38 l.110-118 ; LSS 35 l.65 */
+export const acteDeRisqueSchema = enumNomme({
+  attaque: 'Attaque à l’arme',
+  sortDeZone: 'Sort ou Miracle de zone qui inflige des Dégâts',
+  maladresse: 'Maladresse d’une attaque',
+  course: 'Course',
+  renversement: 'Mise À Terre subie',
+  traversee: 'Traversée maladroite',
+  secousse: 'Secousse mineure',
+  seisme: 'Tremblement de terre',
+});
+export type ActeDeRisque = z.output<typeof acteDeRisqueSchema>;
+
 /**
  * CIBLE d'un Test ÉTENDU (`LDB 12 l.174`) : le nom UNIQUE de sa cible de DR en donnée. Elle s'ajoute à son
  * porteur par la SHAPE, à côté du `test` (`flowTestSchema`) quand la donnée nomme le sujet, à côté de la

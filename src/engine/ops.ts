@@ -574,11 +574,11 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
   return n;
 }
 
-/** Les lignes de l'op `incomingAttackMod` des États, des traits et des effets actifs de `cible` que reçoit
+/** Les lignes de l'op `incomingAttackMod` des États, des traits, des effets actifs et des passifs projetés de `cible` que reçoit
  *  `opts.attaquant` pour une attaque de portée `mode`, rangées par unité, chacune au nom de son octroyeur. Une `rangee`
  *  déjà tenue par `opts.deja` ou par une ligne retenue ne compte pas ; `saufAttaquant` se lit sur `opts.attaquant`.
  *  États en pourcentage : LDB 16 l.13, l.29, l.37, l.137 ; en DR : CRB 036 l.153, l.159, l.163 ; en Avantage :
- *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48.
+ *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48 ; LSS 38 l.76.
  *  Psychologie, la seule source de l'affliction (`vs`) : CRB 041 l.25. */
 export function incomingAttackLines(
   cible: Combatant, mode: 'melee' | 'distance',
@@ -615,6 +615,11 @@ export function incomingAttackLines(
     else if (m.op.unite === 'avantage') { if (!etats.some((x) => 'sens' in x)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
+  }
+  for (const m of cible.passifsProjetes ?? []) {
+    if (m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
+    const { label, ref } = passivePartLine(m, m.op.amount, cat);
+    effets.push(ligne(m.op, label, ref, m.op.amount));
   }
   const traits: LigneDeModificateur[] = [];
   for (const t of cible.traits ?? []) {
@@ -2727,6 +2732,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'activiteDeVoyageSupplementaire':
       case 'embuscadeDeRoute':
       case 'poursuiteDeRoute':
+      case 'perilDuLieu':
       case 'jourDeRetard':
       case 'montureEnFuite':
       case 'montureRetrouvee':

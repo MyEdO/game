@@ -18,6 +18,7 @@ import type { BattleState } from './etat';
 import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { AttackResult } from '../engine/combat';
+import type { SpellData } from '../data';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { EffectTrigger } from '../engine/flowCore';
@@ -42,6 +43,10 @@ export interface CombatHookCtx {
   targets?: readonly Combatant[];
   weapon?: Weapon;
   res?: AttackResult;
+  /** Le sort lancé avec succès et non dissipé (`onCastResolved`). */
+  sort?: SpellData;
+  /** L'État gagné par `self` (`onGainCondition`). */
+  etat?: string;
   /** Journalise une entrée (option : attribuée à un combattant). */
   sink: (entree: EntreeDuJournal, c?: Combatant) => void;
 }

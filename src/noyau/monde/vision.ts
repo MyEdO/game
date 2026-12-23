@@ -68,6 +68,8 @@ export interface LightSource {
    *  saturé : le décor de la scène garde ses flaques, les porteurs remplissent le reste.
    *  Absent = posée. */
   carried?: boolean;
+  /** La lumière est-elle dirigée loin de son porteur (op `light`) ? LSS 38 l.76 */
+  dirigee?: true;
   /** TON de la source (#1245, L4) : id d'un `lightTones` — APPARENCE seule (couleur, part d'intensité,
    *  vacillement). Le champ de lumière mécanique l'IGNORE : il ne connaît que le rayon (LDB 74) ; seul
    *  le rendu le résout. Absent = `flamme`. */
@@ -300,20 +302,21 @@ export function combatantLights(c: {
    // donc c'est SON apparence qu'elle porte — une bougie au sac ne déteindrait pas sur la lanterne en main.
   let rM = 0;
   let tone: string | undefined;
+  let dirigee: true | undefined;
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
     for (const op of it.passive ?? []) {
-      if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; }
+      if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
     }
   }
   for (const e of effetsAgissants(c)) {
     const lr = e.light?.radiusM;
-    if (lr && lr > rM) { rM = lr; tone = e.light?.tone; }
+    if (lr && lr > rM) { rM = lr; tone = e.light?.tone; dirigee = undefined; }
   }
   // `z` = l'ÉTAGE du porteur : le champ de lumière indexe ses cases par `"x,y,z"` (`computeLightField`
   // lit `s.z ?? 0`), donc une source sans `z` inscrit son halo au SOL — une lanterne portée sur le
   // chemin de ronde éclairait la cour en contrebas et laissait le rempart noir.
-  return rM > 0 ? [{ pos: c.pos, z: c.pos.z, radiusTiles: rayonEnCases(rM, mpt), srcId: c.id, carried: true, tone }] : [];
+  return rM > 0 ? [{ pos: c.pos, z: c.pos.z, radiusTiles: rayonEnCases(rM, mpt), srcId: c.id, carried: true, ...(dirigee ? { dirigee } : {}), tone }] : [];
 }
 
 /**

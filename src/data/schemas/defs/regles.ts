@@ -13,7 +13,9 @@ import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { degatsDeChuteSchema } from '../grammaire/chute';
+import { integriteSchema } from '../grammaire/integrite';
 import { passageSchema } from '../grammaire/passage';
+import { tenebresSchema } from '../grammaire/tenebres';
 import {
   difficultySchema,
   enumNomme,
@@ -162,6 +164,10 @@ const doc = document(
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LSS 38 l.13-27 */
     passage: passageSchema.optional(),
+    /** LSS 38 l.80-118 */
+    integrite: integriteSchema.optional(),
+    /** LSS 38 l.47, l.76 */
+    tenebres: tenebresSchema.optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -187,6 +193,8 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
+    tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
   },
   {

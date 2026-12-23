@@ -15670,7 +15670,8 @@
         "radiusM": 20,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "dirigee": true
       }
     ],
     "desc": "Des obturateurs protègent la flamme du vent, et permet également de diriger la lumière dans un arc de 90° ou de l'obscurcir complètement. Fournit un éclairage sur 20 mètres, ou 30 quand il est ciblé.",
