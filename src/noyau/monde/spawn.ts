@@ -843,7 +843,7 @@ export function spawnEnemy(
 function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, cat: Catalogue): string | null {
   try {
     const c = spawnEnemy(porteur, '__figurant__', undefined, sourceSansDe, undefined, cat);
-    traitsDeLIndividu(ajoutes, porteurDuProfil(c.id, c.characteristics, cat), sourceSansDe, { dejaPortes: c.traits }, cat);
+    traitsDeLIndividu(ajoutes, { id: c.id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat);
     return null;
   } catch (e) {
     if (!(e instanceof DeSansPorte)) throw e;
@@ -855,7 +855,7 @@ function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, cat: Cat
  *  `null` s'il n'en demande aucun. #7589 */
 export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalogue, ajoutes: TraitsDesignes = []): string | null {
   const quoi = porteur.ref !== undefined && !entreeDe('creatures', porteur.ref, cat) ? null : deDuFigurant(porteur, ajoutes, cat);
-  return quoi && `${ou} → « ${profilDuPorteur(porteur, cat)?.label ?? porteur.ref ?? ''} » laisse un tirage libre (${quoi}) : fixe-le dans sa fiche, ou choisis un profil qui n’en a pas.`;
+  return quoi && tr('naissance.figurantAuTirageLibre', { ou, nom: profilDuPorteur(porteur, cat)?.label ?? porteur.ref ?? '', quoi });
 }
 
 /** Les refus des figurants que `valeur` (Effet, op, entrée de donnée) fait naître sans dé : la créature d'une invocation

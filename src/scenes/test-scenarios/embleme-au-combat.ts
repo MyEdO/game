@@ -35,7 +35,6 @@ const PORTE_ECU: FicheDeHeros = {
   spells: [],
   fate: 4,
   resilience: 2,
-  xp: 0,
   motivation: 'Test',
 };
 

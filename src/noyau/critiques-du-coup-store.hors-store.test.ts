@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack } from './combatFlow';
 import type { CritChoice } from '../engine/magic';
-import { avanceEtapeCascade, draineCascade, type ChoisitCle } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, naitreDOffice, type ChoisitCle } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, localisationRelanceeDe, type AttackResult } from '../engine/combat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -50,6 +50,7 @@ function coup({ seed = 7, roll = 44, double = true, current = 2, important = tru
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: tenu ? 'hote' : 'local', mySeat: 0, gmSeat: tenu ? 1 : undefined } });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
@@ -534,6 +535,7 @@ function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   w.spells = ['carreau'];
   banc.setState({ party: [w], battle: null, pendingCast: null, pendingCascade: null, suspendedCascades: [] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
@@ -916,6 +918,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -945,6 +948,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();

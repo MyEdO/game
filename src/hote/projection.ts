@@ -68,7 +68,6 @@ import {
   nomEnVue,
   porteurEnVue,
   porteurParId,
-  placeDuHeros,
   voyageEnVue,
   carteEnVue,
   mondeEnVue,
@@ -693,13 +692,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
-/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
- *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
+ *  (`candidatsOfferts`) compris, sinon, à l'id de son aperçu (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 

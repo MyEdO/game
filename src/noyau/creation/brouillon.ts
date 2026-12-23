@@ -1218,7 +1218,7 @@ export function physiqueATirer(d: CreatorDraft, cat: Catalogue = catalogueDuProc
   const race = draftSpecies(d, cat)?.refChar;
   if (!race) return d;
   const unAUn = TRAITS_CHIFFRES.filter((trait) => seLanceUnAUn(trait, race, d.procedure, cat));
-  const vide = { ...d, jetsDuPhysique: unAUn.length ? Object.fromEntries(unAUn.map((trait) => [trait, []])) : undefined };
+  const vide = { ...d, jetsDuPhysique: unAUn.length ? tableTotale(unAUn, () => []) : undefined };
   return desDuPhysique(vide, cat).filter(({ de }) => de.n === 0).reduce<CreatorDraft>((b, { trait }) => avecLeJetDuPhysique(b, trait, 0, cat), vide);
 }
 

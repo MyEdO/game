@@ -3235,7 +3235,7 @@ export const fr = {
   'refus.creationInachevee.talents': 'Tirez vos Talents aléatoires aux dés.',
   'refus.creationInachevee.talentDeCarriere': 'Choisissez votre Talent de carrière.',
   'refus.creationInachevee.bourse': 'Tirez la bourse de départ aux dés.',
-  'refus.creationInachevee.plan': 'Tirez les dés du plan de carrière.',
+  'refus.creationInachevee.planDeCarriere': 'Tirez les dés du plan de carrière.',
   'refus.creationInachevee.nom': 'Donnez un nom à votre personnage.',
   'refus.carriereSansNiveau1': 'Carrière sans Niveau 1 dans les données.',
   'refus.carriereHorsEspece': 'Cette carrière n’est pas ouverte à votre race : choisissez-en une autre, ou levez les restrictions de race.',
@@ -5045,6 +5045,7 @@ export const fr = {
   'pf.spellGranted': '{name} reçoit {spell} (inclus au Talent).',
   'pf.richesseDeDepart': 'Richesse de départ',
   'tour.cachette': 'Tirage d’un lieu',
+  'naissance.figurantAuTirageLibre': '{ou} → « {nom} » laisse un tirage libre ({quoi}) : fixe-le dans sa fiche, ou choisis un profil qui n’en a pas.',
   'naissance.titre': 'Les personnages de la scène',
   'plan.titre': 'Le plan de carrière',
 

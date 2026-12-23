@@ -192,7 +192,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
         expect(o.partie.etat().faitsDuTour.filter(({ fait }) => 'compagnie' in fait && caches.has(fait.compagnie.id as never)).map(({ fait }) => fait.genre), 'rien ne se dit d’un recherché caché').toEqual([]);
         const { numero } = o.partie.etat().tourDeCampagne!;
         actes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait.issue] : [])));
-        if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 ? [fait.paye] : [])));
+        if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && [...vues].some((id) => fait.objectif.id === `mandat-marktplatz-${id}`) && fait.paye > 0 ? [fait.paye] : [])));
       }
       expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       expect(soldes).toHaveLength(1);

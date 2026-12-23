@@ -47,7 +47,6 @@ const TIREUR: FicheDeHeros = {
   spells: [],
   fate: 4,
   resilience: 2,
-  xp: 0,
   motivation: 'Exercice',
 };
 

@@ -89,7 +89,7 @@ export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readon
 }
 
 /** Tire à son acquisition l'individu de la bête possédée `uid` : ses faces se gardent sur sa possession
- *  (`Possession.faces`). LDB 09 l.24 ; #7589 */
+ *  (`Possession.faces`). LDB 77 l.108 ; #7589 */
 export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void {
   const etapes = etapesDeLaNaissance(get, { bete: uid }, new Map());
   if (etapes.length) faireTomber(get, set, etapes, possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue));
@@ -100,7 +100,7 @@ export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void
  *  #7589 */
 export function ouvrirLesNaissancesPuis(get: Get, set: Set, sujet: Omit<SujetIndividus, 'suite'>, suite: SuiteDeNaissance): void {
   const etapes = etapesDeLaNaissance(get, sujet, new Map());
-  const jouees = etapes.length ? faireTomber(get, set, etapes, etapes[0].label ?? t('naissance.titre')) : [];
+  const jouees = etapes.length ? faireTomber(get, set, etapes, garanti(etapes[0].label, etapes[0].id, 'libellé du dé de naissance')) : [];
   if (jouees) return jouerLesClotures(get, set, [{ ...suite, faces: Object.fromEntries(jouees.flatMap((x) => (x.meta?.opsDeCle && x.de?.result ? [[x.meta.opsDeCle, x.de.result.total]] : []))) }]);
   const ids = etapes.map((x) => x.id);
   set(({ pendingCascade: c }) => ({

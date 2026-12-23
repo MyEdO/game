@@ -1,6 +1,6 @@
 /**
- * LES NAISSANCES HORS D'UNE SCÈNE (#7589) : le rival d'un Test opposé, la bête acquise. Dés fixés éteints, rien ne s'ouvre et la fiche est celle de la graine ; allumés, la face
- * posée est celle de la fiche. LDB 09 l.24 ; LDB 12 l.160
+ * LES NAISSANCES HORS D'UNE SCÈNE (#7589) : le rival d'un Test opposé, la bête acquise. Dés fixés éteints, rien ne
+ * s'ouvre et la fiche est celle de la graine ; allumés, la face posée est celle de la fiche. LDB 77 l.108 ; LDB 12 l.160
  */
 import { describe, expect, it } from 'vitest';
 import { ACTIVITIES } from '../data';

@@ -170,7 +170,7 @@ describe('les dés du plan à l’engagement vont au brouillon', () => {
   it('au niveau 3 : sans eux l’engagement se refuse ; levés, le héros est celui de la graine de son id', () => {
     const h = { id: 'n3', brouillon: nu(), niveau: 3 };
     expect(jetsDuPlan(h).length).toBeGreaterThan(0);
-    expect(verdictDEngagement(g(), h)).toEqual({ refus: { motif: 'creationInachevee', reste: 'plan' } });
+    expect(verdictDEngagement(g(), h)).toEqual({ refus: { motif: 'creationInachevee', reste: 'planDeCarriere' } });
     const graine = battleRng().graine();
     const leve = auxDesDuPlan(h, 'n3', lever);
     expect(battleRng().graine(), 'le dé du combat ne bouge pas').toBe(graine);
@@ -192,7 +192,7 @@ describe('les dés du plan à l’engagement vont au brouillon', () => {
     const leve = auxDesDuPlan({ id: 'n3', brouillon: nu(), niveau: 3 }, 'n3', lever);
     const [cle] = Object.keys(leve.brouillon.desDuPlan!.faces);
     const triche = { ...leve, brouillon: { ...leve.brouillon, desDuPlan: { porteur: 'n3', faces: { ...leve.brouillon.desDuPlan!.faces, [cle]: 999 } } } };
-    expect(verdictDEngagement(g(), triche)).toEqual({ refus: { motif: 'creationInachevee', reste: 'plan' } });
+    expect(verdictDEngagement(g(), triche)).toEqual({ refus: { motif: 'creationInachevee', reste: 'planDeCarriere' } });
   });
 
   it('par budget : l’essai du niveau et le héros bâti suivent les mêmes faces, quel que soit l’id', () => {

@@ -155,7 +155,7 @@ func _jouer_une_campagne(nombre: int, campagne: String) -> bool:
 		_fautes.append("groupe vide, « Lancer » de %s se joue" % campagne)
 	for rang in nombre:
 		_cliquer(_recrues()[0])
-		if not await _attendre(func() -> bool: return _renvois() == rang + 1, "le héros recruté n° %d en carte, avec son renvoi" % (rang + 1)):
+		if not await _attendre(func() -> bool: return _renvois() == rang + 1, "le héros recruté n° %d en carte, avec son renvoi" % (rang + 1)) or not await _vider_les_fenetres():
 			return false
 	var groupe: Array = current_scene.get("_vue").zones["groupe.heros"].map(func(e: Dictionary) -> String: return e.nom)
 	print("[campagne] groupe composé : %s" % ", ".join(PackedStringArray(groupe)))
@@ -215,13 +215,25 @@ func _creer_un_heros() -> String:
 	return nom
 
 
+## Chaque fenêtre qui tient la main au combat jouée au clic de son geste au focus, les dés d'une bourse de départ compris.
+func _vider_les_fenetres() -> bool:
+	while current_scene.get("_vue").projection.get("fenetre") != null:
+		var vue: Dictionary = current_scene.get("_vue")
+		var element: String = "bouton/" + PontEspion.geste_au_focus(vue).id
+		if not await _attendre(func() -> bool: return _publie(element) != null, "le geste au focus « %s » de la fenêtre" % element):
+			return false
+		_cliquer(_publie(element))
+		if not await _attendre(func() -> bool: return not is_same(current_scene.get("_vue"), vue), "la vue d'après « %s »" % element):
+			return false
+	return true
+
+
 ## Les zones de la vue après le geste de la création que porte le bouton `b`, chaque fenêtre de jet qu'il ouvre jouée
 ## par son geste au focus ; `zones` si le pont le refuse.
 func _creation(zones: Dictionary, b: Dictionary) -> Dictionary:
 	var vue: Dictionary = _pont.appeler("creation", b.jeu).get("vue", {zones = zones})
 	while vue.get("projection", {}).get("fenetre") != null:
-		var focus: Array = vue.zones["fenetre.gestes"].filter(func(g: Dictionary) -> bool: return g.type == Noyau.TypeDElement.BOUTON and g.focus)
-		vue = _pont.appeler("jouer", focus[0].jeu).vue
+		vue = _pont.appeler("jouer", PontEspion.geste_au_focus(vue).jeu).vue
 	return vue.zones
 
 

@@ -51,7 +51,7 @@ export type Possession = PossessionCommon &
     | {
         nature: 'bete';
         ref: LivingRef;
-        faces?: FacesDeNaissance; // LDB 09 l.24 ; #7589
+        faces?: FacesDeNaissance; // LDB 77 l.108 ; #7589
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143

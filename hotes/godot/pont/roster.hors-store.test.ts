@@ -5,7 +5,7 @@
  * mis à jour dans le stockage ; « Modifier », sur la carte d'un héros du groupe, qui le rouvre dans la création (#6079).
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { drainer, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
+import { drainer, enFocus, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { rosterDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
@@ -106,7 +106,11 @@ describe('le roster par le pont', () => {
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const pretire = s.vue.zones['groupe.pretires'][0];
     const recrutement = pretire.elements.find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('recruter/'))!;
-    expect(erreurDe(appel('jouer', { suite: [recrutement.jeu, { type: 'inconnu' }] })).categorie).toBe('validation');
+    let bourse = suiteDe(appel('jouer', recrutement.jeu));
+    const valider = { type: 'jetValider', args: ['cascade'] };
+    const gestes = () => bourse.vue.zones['fenetre.gestes'] as Bouton[];
+    while (gestes().length > 1 || JSON.stringify(gestes()[0].jeu) !== JSON.stringify(valider)) bourse = drainer(appel, appel('jouer', (enFocus(bourse.vue) as Bouton).jeu)).suite;
+    expect(erreurDe(appel('jouer', { suite: [valider, { type: 'inconnu' }] })).categorie, 'sa bourse de départ versée, puis un geste refusé').toBe('validation');
     retirerDuRoster(roster, catalogue, alda);
     expect(erreurDe(appel('roster', boutonDe(s, alda, 'exporter').jeu)).categorie, 'le héros exporté n’est plus au stockage').toBe('interne');
     expect(suiteDe(appel('regarder', { regard: 'tactique' })).journal.map((l) => ('entree' in l ? redigerLEntree(l.entree) : null)))
@@ -184,7 +188,7 @@ describe('un héros du groupe rouvert dans la création (#6079)', () => {
     appel('jouer', { type: 'fenetreChoisir', args: ['creation', 'renommer', nom] });
     return suiteDe(appel('creation', dansLaCreation(ouverte, 'creation.gestes', 'engager')!.jeu));
   };
-  const recruterLePretire = (appel: Table['appel'], s: Suite): Suite => suiteDe(appel('jouer', recrutementDuPretire(s).jeu));
+  const recruterLePretire = (appel: Table['appel'], s: Suite): Suite => fenetresVidees(appel, suiteDe(appel('jouer', recrutementDuPretire(s).jeu)));
   const recrutementDuPretire = (s: Suite): Bouton => s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!;
 
   it('« Modifier », après « Renvoyer » : le héros du roster se rouvre à son brouillon exact, change de carrière et de nom, et s’engage à sa place, sa bourse et son entrée celles du brouillon', () => {

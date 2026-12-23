@@ -21,7 +21,7 @@ const { etude, suite, autre, variante, livre } = lignesDeTest();
 /** La seconde carrière avancée et le second alternatif : de la donnée seule. */
 const seconde = idDeFixture('career', 'seconde-suite-de-test');
 const secondeVariante = 'seconde-variante-de-test';
-const BETE_DE_LA_VARIANTE = 'bete-de-la-variante';
+const BETE_DE_LA_VARIANTE = 'cheval';
 const SOURCE = sourceDuCoeur('4e');
 const COMPETENCES = 'abcdefgh'.split('').map((n) => ({ id: `entree-${n}` }));
 const talentDe = (niveau: string) => `entree-talent-${niveau}`;
@@ -31,7 +31,7 @@ const niveaux = [...livre['careerLevels.json'], ...niveauxDeTest(seconde, 4, 5),
   .map((n) => ({ ...n, talents: [{ id: talentDe(n.id) }] }));
 const CONTENU: Record<string, object> = {
   [`${etude}-1`]: { skills: COMPETENCES }, [`${autre}-1`]: { skills: COMPETENCES }, [`${suite}-3`]: { augmentationsDeCaracteristique: 5 },
-  [`${etude}-2`]: { trappings: bete('bete-de-l-origine') }, [variante]: { races: ['nain'], trappings: bete(BETE_DE_LA_VARIANTE) },
+  [`${etude}-2`]: { trappings: bete('chien') }, [variante]: { races: ['nain'], trappings: bete(BETE_DE_LA_VARIANTE) },
 };
 const CAT = catalogueAvec({
   'careers.json': [...livre['careers.json'].map((c) => ({ ...c, races: ['humain', 'nain'] })), { ...livre['careers.json'][0], id: seconde, label: seconde, races: ['humain'], prolonge: { id: autre } }],

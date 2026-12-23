@@ -147,7 +147,7 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
-  if (jetsDuPlan(h, cat).length) return { refus: { motif: 'creationInachevee', reste: 'plan' } };
+  if (jetsDuPlan(h, cat).length) return { refus: { motif: 'creationInachevee', reste: 'planDeCarriere' } };
   if (ilManqueUnDe(h.brouillon, niveauDeLEngagement(h, cat), cat)) return { refus: { motif: 'creationInachevee', reste: 'bourse' } };
   return { id: h.id };
 }
