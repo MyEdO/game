@@ -42,7 +42,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
+import { actorIn, avecLaBataille, betesHorsRencontre, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
@@ -74,6 +74,8 @@ export type IdDeHerosPlace = string;
 export type IdDeCompagnie = string;
 /** Un profil de compagnie que le jeu déclare (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5214 */
 export type IdDeProfil = string;
+/** La cible d'un Sort incanté : un combattant ou une bête qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
+export type IdDeCibleDeSort = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
@@ -298,6 +300,7 @@ const lesCombattants = (s: Jeu) => avecLaBataille(s, s.party);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */
 const lesPorteurs = (s: Jeu) => avecLaBataille(s, herosHorsScene(s));
+const lesCiblesDeSort = (s: JeuDesDesignations) => [...lesCombattants(s), ...betesHorsRencontre(s)];
 const combattants = (s: Jeu): string[] => ids(lesCombattants(s));
 const nomDeCombattant = (s: Jeu): Nommer => parLabel(lesCombattants(s));
 /** Le nom d'une créature vaincue (`pendingVictory.defeated`) : celui de son groupe en vue s'il en a un, sinon celui de
@@ -357,6 +360,7 @@ export const DESIGNATIONS = {
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
   IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
+  IdDeCibleDeSort: { mot: 'id de cible de sort', lire: (s) => ids(lesCiblesDeSort(s)), nom: (s) => parLabel(lesCiblesDeSort(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },

@@ -14,6 +14,7 @@ import type { SourceDExposition } from '../engine/ops';
 import { estNeeEnPersonnage, partageLaCorruption, type Possession } from '../engine/possession';
 import { refKey } from '../engine/careerSlots';
 import type { Combatant, EffectSource } from '../engine/types';
+import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -22,8 +23,12 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyLeafOps } from './combatEffects';
 import { avecLaPosition } from './compagnies';
 import { harmoniserLesBetes } from './dressageDInterlude';
+import { initialNet } from './etat';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { pratiquer } from './interlude.testkit';
 import type { CascadeStep } from './pendings';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { detruireLaPossession } from './possessionsFlow';
 import { niModsDuRituel, refusDuRituel } from './rituelFlow';
 
 type Bete = Possession & { nature: 'bete' };
@@ -35,12 +40,14 @@ const NI = 30;
 const REUSSI = 5;
 const DR = 7;
 const MANQUE = 97;
+/** Un double réussi : l'Incantation Critique. */
+const CRITIQUE = 11;
 
 const animal = (uid: string, ownerId: string, fiche = 'chat-doue', plus: Partial<Bete> = {}): Bete =>
   ({ uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche }, learnedTraits: ['dresse-dompte'], ...plus });
 
 /** Un sorcier du Domaine du Feu qui sait le Rituel, et ses bêtes, une semaine d'harmonie passée sauf `jours`. */
-function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?: boolean } = {}) {
+function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?: number } = {}) {
   const heros = ['Mage', 'Autre'].map((label, i) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: i + 1 }));
   const [h] = heros;
   h.characteristics = { ...h.characteristics, intelligence: 60, 'force-mentale': 60 };
@@ -58,7 +65,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
   banc.setState((s) => ({ possessions: (o.betes ?? ((id) => [animal('pos-chat', id)]))(h.id), ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
   passer(banc, o.jours ?? semaine(banc));
   if (o.interlude) {
-    banc.actions.ouvrirLInterlude(3);
+    banc.actions.ouvrirLInterlude(o.interlude);
     draineCascade(banc.getState, 200, poseSansEffet);
   }
   return { banc, id: h.id };
@@ -107,14 +114,13 @@ describe('le Rituel s’apprend comme les autres (ADE3 70 l.11)', () => {
 
 describe('le lien, réussi (ADE3 70 l.11-23)', () => {
   it.each([true, false])('Activité %s : la bête préélue naît en Personnage aux choix proposés, et se lie', (interlude) => {
-    const { banc, id } = ouvrir({ interlude });
+    const { banc, id } = ouvrir(interlude ? { interlude: 3 } : {});
     const attendus = choixProposes(bete(banc), banc.getState().catalogue);
     if (interlude) {
       const { getState } = banc;
       banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, id);
       banc.actions.fenetreChoisir('interlude', 'sort', RITUEL, id);
-      const lu = reglageDuChoixDeFenetre(getState(), 'interlude', 'animal', id);
-      expect(JSON.stringify(lu)).toContain('pos-chat');
+      expect(reglageDuChoixDeFenetre(getState(), 'interlude', 'animal', id)?.courant).toBe('pos-chat');
       banc.actions.fenetreChoisir('interlude', 'pratiquer', true, id);
     } else banc.actions.incanterLeSort(id, RITUEL, 'pos-chat');
     focaliser(banc, interlude ? NI / 2 : NI);
@@ -154,6 +160,43 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     expect(pris.slice(0, 4).map((k) => avances.get(k))).toEqual([5, 5, 3, 3]);
     expect(talents!.map((x) => refKey(x.talentId, x.spec))).toEqual(pris.slice(4, 6));
     expect(size).toBe(pris[6]);
+    expect(lie(banc)).toBe(true);
+  });
+
+  it.each<[string, (b: Banc) => void]>([
+    ['la bête', (b) => detruireLaPossession(b.getState, b.setState, 'pos-chat', undefined, { genre: 'agonie' })],
+    ['le maître', (b) => { mage(b).dead = true; b.setState((s) => ({ party: [...s.party] })); }],
+  ])('%s meurt du contrecoup de l’Incantation Critique : la naissance ne lie plus rien', (_cas, tuer) => {
+    const { banc, id } = ouvrir();
+    banc.actions.incanterLeSort(id, RITUEL, 'pos-chat');
+    focaliser(banc, NI);
+    jouer(banc, 'incanter');
+    banc.actions.jetLancer('incantation');
+    banc.actions.jetImposerLeResultat('incantation', CRITIQUE);
+    banc.actions.jetRegler('incantation', 'effetCritique', 'ineluctable');
+    banc.actions.jetValider('incantation');
+    expect(etape(banc)?.kind).toBe('tableDIncantationImparfaite');
+    jouer(banc, undefined, 50);
+    tuer(banc);
+    draineCascade(banc.getState);
+    expect(bete(banc).learnedTraits).toEqual(['dresse-dompte', 'dresse-magie']);
+    expect(estNeeEnPersonnage(bete(banc))).toBe(false);
+    expect(etape(banc)).toBeUndefined();
+  });
+
+  it('un choix de naissance passe la sauvegarde', () => {
+    const { banc, id } = ouvrir();
+    banc.setState((x) => avecLaPosition(x, null));
+    banc.actions.incanterLeSort(id, RITUEL, 'pos-chat');
+    focaliser(banc, NI);
+    incanter(banc);
+    jouer(banc, 'choisir');
+    jouer(banc);
+    const avant = etape(banc);
+    expect(avant?.meta?.naissance?.pris).toHaveLength(1);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect([etape(banc)?.kind, etape(banc)?.meta]).toEqual([avant?.kind, avant?.meta]);
+    draineCascade(banc.getState);
     expect(lie(banc)).toBe(true);
   });
 
@@ -208,7 +251,7 @@ describe('ce qui manque refuse le Rituel avant toute dépense (ADE3 70 l.7, l.15
     ['une harmonie avec un autre', {}, (b) => b.setState((s) => ({ possessions: s.possessions.map((p) => (p.nature === 'bete' ? { ...p, harmonie: { avec: autreHeros(b), jours: 8 } } : p)) })), 'pos-chat', 'rituelBeteSansHarmonie'],
     ['deux bêtes possibles, aucune choisie', { betes: (h) => [animal('pos-chat', h), animal('pos-hibou', h, 'hibou-doue')] }, null, undefined, 'choixAFaire'],
   ])('%s', (_cas, options, poser, uid, motif) => {
-    const { banc, id } = ouvrir({ ...options, interlude: true });
+    const { banc, id } = ouvrir({ ...options, interlude: 3 });
     poser?.(banc);
     expect(refus(banc, uid)?.motif).toBe(motif);
     const reste = banc.getState().interlude!.perHero[id]!.left;
@@ -225,12 +268,43 @@ describe('ce qui manque refuse le Rituel avant toute dépense (ADE3 70 l.7, l.15
   });
 
   it('l’Activité offre les bêtes du Groupe, chacune avec son refus', () => {
-    const { banc, id } = ouvrir({ interlude: true, betes: (h) => [animal('pos-chat', h), animal('pos-chien', h, 'chien'), animal('pos-hibou', h, 'hibou-doue', { learnedTraits: [] })] });
+    const { banc, id } = ouvrir({ interlude: 3, betes: (h) => [animal('pos-chat', h), animal('pos-chien', h, 'chien'), animal('pos-hibou', h, 'hibou-doue', { learnedTraits: [] })] });
     banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, id);
     banc.actions.fenetreChoisir('interlude', 'sort', RITUEL, id);
     const lu = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'animal', id);
     const offres = JSON.parse(JSON.stringify(lu)) as { valeurs: { valeur: string; refus?: { motif: string } | null }[] };
     expect(offres.valeurs.map((v) => [v.valeur, v.refus?.motif ?? null])).toEqual([['pos-chat', null], ['pos-hibou', 'rituelBeteSansTrait']]);
+  });
+});
+
+describe('hors Activité, le geste de l’hôte désigne la bête (ADE3 70 l.17)', () => {
+  const deux = (h: string) => [animal('pos-chat', h), animal('pos-hibou', h, 'hibou-doue')];
+  const geste = (b: Banc, ...args: unknown[]) => gesteDuVerbe(b.getState(), { type: 'incanterLeSort', args }, SANS_PISTE).args;
+
+  it('deux bêtes prêtes : l’une ou l’autre passe, une inconnue se refuse', () => {
+    const { banc, id } = ouvrir({ betes: deux });
+    expect(refus(banc)?.motif).toBe('choixAFaire');
+    for (const uid of ['pos-chat', 'pos-hibou']) expect(geste(banc, id, RITUEL, uid)).toEqual([id, RITUEL, uid]);
+    expect(() => geste(banc, id, RITUEL, 'pos-absente')).toThrow(/n’est pas un id de cible de sort/);
+    const [lanceur, rituel, uid] = geste(banc, id, RITUEL, 'pos-hibou') as string[];
+    banc.actions.incanterLeSort(lanceur, rituel, uid);
+    expect(etape(banc)?.meta?.rituel?.cibleId).toBe('pos-hibou');
+  });
+
+  it('un invité ne désigne pas la bête d’un autre, et la sienne seulement', () => {
+    const { banc, id } = ouvrir({ betes: (h) => [...deux(h), animal('pos-renard', 'autre', 'renard-doue')] });
+    const autre = banc.getState().party[1].id;
+    banc.setState((s) => ({
+      possessions: s.possessions.map((p) => (p.uid === 'pos-renard' ? { ...p, ownerId: autre } : p)),
+      net: { ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'A', seatNames: { 0: 'H', 1: 'A' }, connection: 'connecte', ownership: { [id]: 1 }, slots: [1, 0, 0, 0] },
+    }));
+    const envoyer = (qui: string, uid: string) => appliquerLIntentionDUnSiege(banc.getState, 1, 'incanterLeSort', geste(banc, qui, RITUEL, uid));
+    envoyer(id, 'pos-renard');
+    expect(etape(banc)).toBeUndefined();
+    expect(envoyer(autre, 'pos-renard')).toBe('refusee');
+    expect(etape(banc)).toBeUndefined();
+    expect(envoyer(id, 'pos-hibou')).toBe('appliquee');
+    expect(etape(banc)?.meta?.rituel?.cibleId).toBe('pos-hibou');
   });
 });
 
@@ -253,6 +327,22 @@ describe('le Rituel échoue : la bête perd Dressé (Magie), une semaine nouvell
     passer(banc, 1);
     expect(refus(banc, 'pos-chat')).toBeNull();
     lier(banc, id);
+  });
+});
+
+describe('le Rituel échoue entre deux aventures : la semaine de l’Activité passe avant celle de l’harmonie (ADE3 70 l.19)', () => {
+  it.each([[1, 0, 'rituelBeteSansTrait'], [2, 1, null]])('interlude de %i semaine(s) : %i d’harmonie', (semaines, dHarmonie, motif) => {
+    const { banc, id } = ouvrir({ interlude: semaines });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    surLeTour(banc);
+    jouer(banc, 'renoncer');
+    draineCascade(banc.getState);
+    expect(bete(banc).harmonie).toEqual({ avec: id, jours: -semaine(banc) });
+    banc.actions.fenetreValider('interlude');
+    draineCascade(banc.getState, 400, poseSansEffet);
+    expect(banc.getState().interlude).toBeNull();
+    expect(bete(banc).harmonie).toEqual({ avec: id, jours: dHarmonie * semaine(banc) });
+    expect(refus(banc, 'pos-chat')?.motif ?? null).toBe(motif);
   });
 });
 

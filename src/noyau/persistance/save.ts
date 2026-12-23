@@ -214,7 +214,7 @@ const causeDuDecesSchema = z.discriminatedUnion('genre', [
   z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
   z.strictObject({ genre: z.literal('agonie') }),
   z.strictObject({ genre: z.literal('hemorragie') }),
-  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1) }),
+  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1).optional() }),
   z.strictObject({
     genre: z.literal('effet'),
     source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),

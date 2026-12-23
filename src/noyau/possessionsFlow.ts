@@ -9,7 +9,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
-import type { Combatant } from '../engine/types';
+import type { CauseDuDeces, Combatant } from '../engine/types';
 import { idDuCatalogue, partageLaVie, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
@@ -270,11 +270,12 @@ export function cederLaPossession(get: Get, set: Set, uid: string): void {
 }
 
 /** La possession `uid` définitivement perdue, après verdict du geste ou de l'événement : marquée `destroyed`, et le fait de
- *  sa perte sur son propriétaire, sous `source`. `mort` : la bête en meurt (`dead`), ce que constate
- *  `constaterLesMisesHorsDeCombat`. Porte UNIQUE de la perte d'une possession du registre hors de ses Blessures. */
-export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined, mort = false): Applique {
+ *  sa perte sur son propriétaire, sous `source`. `deces` : la cause dont la bête meurt (`dead`), ce que constate
+ *  `constaterLesMisesHorsDeCombat` ; une chose inanimée l'ignore. Porte UNIQUE de la perte d'une possession du registre hors
+ *  de ses Blessures. */
+export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined, deces?: CauseDuDeces): Applique {
   const perdue = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession détruite');
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid !== uid ? p : mort && p.nature === 'bete' ? { ...p, destroyed: true, corps: { ...p.corps, dead: true } } : { ...p, destroyed: true })) }));
+  set((s) => ({ possessions: s.possessions.map((p) => (p.uid !== uid ? p : deces && p.nature === 'bete' ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
   const proprietaire = garanti(membreParId(get(), perdue.ownerId), perdue.ownerId, 'propriétaire de la possession détruite');
   const nom = possessionLabel(perdue, catalogueDu(get()));
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
@@ -369,7 +370,7 @@ export function sinistrerLesCoques(
       const coque = c.possession.uid;
       const coulees = get().possessions.filter((p) => !p.destroyed
         && (p.uid === coque || (p.location.kind === 'embarquee' && p.location.hostUid === coque)));
-      return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source));
+      return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];

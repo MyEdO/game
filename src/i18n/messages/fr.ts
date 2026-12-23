@@ -38,6 +38,7 @@ const parametres = {
   'parametre.depenserLaDetermination.combattantId': 'Combattant',
   'parametre.depenserLaDetermination.option': 'Dépense',
   'parametre.cibleId': 'Cible',
+  'parametre.cibleDuSortId': 'Cible',
   'parametre.destinataireId': 'Destinataire',
   'parametre.allieId': 'Allié',
   'parametre.attaqueId': 'Attaque',

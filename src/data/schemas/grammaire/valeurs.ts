@@ -1314,15 +1314,13 @@ export const castingNumberModSchema = nommerChamps(z
      *  (sens d'arrondi non imprimé…) — AGENTS.md règle 7. */
     maison: maisonSchema.optional(),
     source: sourceRefSchema,
-    /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
-    desc: z.string(),
   })
   .refine((m) => m.divide == null || m.round != null, {
     message: 'castingNumberMod : une division de NI doit déclarer son sens d’arrondi (`round`)',
   })
   .refine((m) => m.multiply != null || m.divide != null || m.delta != null, {
     message: 'castingNumberMod : un modificateur sans `multiply`/`divide`/`delta` ne modifie rien',
-  }), { multiply: { label: "multiplier" }, divide: { label: "diviser" }, round: { label: "arrondi" }, delta: { label: "variation" }, min: { label: "minimum" }, scope: { label: "portée" }, maison: { label: "arbitrage maison" }, source: { label: "source" }, desc: { label: "texte" } });
+  }), { multiply: { label: "multiplier" }, divide: { label: "diviser" }, round: { label: "arrondi" }, delta: { label: "variation" }, min: { label: "minimum" }, scope: { label: "portée" }, maison: { label: "arbitrage maison" }, source: { label: "source" } });
 
 /** Quantité fixe ou tirage de dés (`CountSpec`) : un entier de 1, ou un dé de tirage NdM. LDB 08 l.238, l.965, l.1667 #4056 */
 export const countSpecSchema = z.union([

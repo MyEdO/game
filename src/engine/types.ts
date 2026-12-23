@@ -1436,7 +1436,7 @@ export type CauseDuDeces =
   | { genre: 'coup'; assaillantId?: string }
   | { genre: 'agonie' }
   | { genre: 'hemorragie' }
-  | { genre: 'maladie'; maladieId: string }
+  | { genre: 'maladie'; maladieId?: string }
   | { genre: 'effet'; source?: EffectSource }
   | { genre: 'noyade' }
   /** LDB 18 l.346 */

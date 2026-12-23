@@ -1170,15 +1170,15 @@ const DECLARATIONS_D_OPS = {
   /** Aucun intérêt dû par l'Entreprise à la clôture de la période (`interetDu`). ADE3 09 l.135 */
   interetOffert: nommerChamps(z.strictObject({ op: z.literal('interetOffert') }), { op: { label: "opération" } }),
   depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
-  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : `issue`, ce que devient la bête sur un Échec ; `skill` sans
+  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : `deces`, la cause dont la bête meurt sur un Échec, perdue sans elle ; `skill` sans
    *  Spécialisation prend celle de la bête (`specialisationDeLaBete`). LDB 22 l.24, l.103 ; LDB 09 l.200 */
   incidentDeBete: nommerChamps(z.strictObject({
     op: z.literal('incidentDeBete'),
     cible: enumNomme({ monture: 'monture', animal: 'animal possédé' }),
     ...sujetDuJetSchema.pick({ skill: true }).required().shape,
     difficulty: difficultySchema,
-    issue: enumNomme({ perdue: 'perdue', morte: 'morte' }),
-  }), { op: { label: "opération" }, cible: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" }, issue: { label: "issue sur un Échec" } }),
+    deces: enumNomme({ maladie: 'maladie' }).optional(),
+  }), { op: { label: "opération" }, cible: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" }, deces: { label: "cause de la mort sur un Échec" } }),
   /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : la séquelle `incident` posée sur la bête liée, sans Test du
    *  cavalier. EDOC 07 l.157-174 */
   sequelleDeMonte: nommerChamps(z.strictObject({ op: z.literal('sequelleDeMonte'), incident: ref('incidentDeMonte') }), { op: { label: "opération" }, incident: { label: "Incident de monte", texte: { regime: "technique" } } }),

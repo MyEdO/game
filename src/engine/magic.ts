@@ -788,7 +788,6 @@ function modDeReserve(reserve: number): CastingNumberMod {
     delta: -reserve,
     min: 0,
     source: { book: 'VDM', page: 22 },
-    desc: "Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0.",
   };
 }
 

@@ -5,9 +5,10 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { parseRefKey } from '../engine/careerSlots';
+import { joursParSemaine } from '../engine/clock';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { choixDesEmplacements, choixProposes, emplacementDeNaissance, naitreEnPersonnage, type ChoixDeNaissance } from '../engine/naissanceDuFamilier';
 import { nomOuAbsence } from '../engine/nom';
@@ -19,6 +20,7 @@ import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { pushStep, type CascadeApplier } from './cascade';
 import { revealPurpose } from './combatEffects';
+import { devoirLaSemaine } from './dressageDInterlude';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { membreParId } from './compagnies';
@@ -87,7 +89,8 @@ function choisirOuLier(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCou
 }
 
 /** Branche les ops de la bête visée (`OpsCtx.onTraitDeBete`) : un maître que tient un siège choisit sa naissance, un autre
- *  garde les choix proposés. */
+ *  garde les choix proposés. Un Trait que l'harmonie apprend, perdu entre deux aventures, attend la semaine de l'Activité
+ *  (`devoirLaSemaine`). ADE3 70 l.19 */
 export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onTraitDeBete'>> {
   return {
     onTraitDeBete: (cible, op) => {
@@ -97,6 +100,7 @@ export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onTrai
       if (op.op === 'desapprendreLeTrait') {
         if (!bete.learnedTraits?.includes(op.trait.id)) return [];
         desapprendreLeTrait(get, set, bete.uid, op.trait.id);
+        if (get().interlude && entreeDe('traits', op.trait.id, catalogue)?.harmonie) devoirLaSemaine(set, bete.uid, bete.ownerId, joursParSemaine(catalogue));
         return [entreeDeDonnee({ category: 'traits', id: op.trait.id }, { nature: 'disciplinePerdue', animal: dataLabel(possessionLabel(bete, catalogue)) })];
       }
       if (!tenuParUnHumain(get(), bete.ownerId)) return lier(get, set, bete, op.trait.id, choixProposes(bete, catalogue));
@@ -106,11 +110,12 @@ export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onTrai
   };
 }
 
-/** Joue un choix de naissance sur sa bête, si elle vit encore. */
+/** Joue un choix de naissance sur sa bête, si elle et son maître vivent encore. ADE3 70 l.49 */
 const surLaBete = (jouer: (get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours, step: CascadeStep) => EntreeDuJournal[]): CascadeApplier => (get, set, step) => {
   const naissance = garanti(step.meta?.naissance, step.id, 'naissance en cours');
   const bete = beteVivante(get(), naissance.bete);
-  return { applique: bete ? jouer(get, set, bete, naissance, step) : [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  const maitre = bete && membreParId(get(), bete.ownerId);
+  return { applique: bete && maitre && !maitre.dead ? jouer(get, set, bete, naissance, step) : [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
 };
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

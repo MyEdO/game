@@ -149,7 +149,7 @@ import {
 } from '../engine/journal';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { hasCondition, poserLEtat } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -1168,7 +1168,7 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
     }
     // EDOC 07 l.146 (morte), l.163 (abandonnée sur la route).
     const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
-    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t(o.dead ? 'tf.morteDEpuisement' : 'tf.abandonSurLaRoute') }, o.dead));
+    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t(o.dead ? 'tf.morteDEpuisement' : 'tf.abandonSurLaRoute') }, o.dead ? { genre: 'effet', source: { kind: 'etat', id: COND.extenue } } : undefined));
   }
   if (injuries.size) {
     set({

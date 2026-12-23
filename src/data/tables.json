@@ -189,8 +189,7 @@
             "skill": {
               "id": "dressage"
             },
-            "difficulty": "accessible",
-            "issue": "perdue"
+            "difficulty": "accessible"
           }
         ]
       }
@@ -3773,8 +3772,7 @@
               "id": "dressage",
               "spec": "cheval"
             },
-            "difficulty": "accessible",
-            "issue": "perdue"
+            "difficulty": "accessible"
           }
         ]
       },
@@ -4372,7 +4370,7 @@
               "id": "soin-aux-animaux"
             },
             "difficulty": "intermediaire",
-            "issue": "morte"
+            "deces": "maladie"
           }
         ]
       },

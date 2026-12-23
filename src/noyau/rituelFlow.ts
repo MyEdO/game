@@ -47,8 +47,8 @@ const composantsDuRituel = (s: Jeu, lanceur: Combatant, sort: SpellData): PrixRe
 const traitDuLien = (sort: SpellData): string | undefined =>
   spellOps(sort.effects, 'target').flatMap((o) => (o.op === 'lierLaBete' ? [o.trait.id] : []))[0];
 
-/** Les bêtes de `lanceur` du Groupe que vise le Rituel `sort`, là où il se tient, chacune avec ce qui la lui refuse. ADE3 70
- *  l.7, l.17 */
+/** Les bêtes de `lanceur` du Groupe que vise le Rituel `sort`, là où il se tient, chacune avec ce qui la lui refuse.
+ *  ADE3 70 l.7, l.17 */
 export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData): { bete: Possession & { nature: 'bete' }; refus?: RaisonDuRefus }[] {
   const cat = catalogueDu(s);
   const appris = sort.ritual?.beteEnHarmonie?.id;
@@ -82,7 +82,7 @@ export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
 }
 
 /** Les modificateurs du NI du Rituel `sort` de `lanceur` : entre deux aventures, celui de l'Activité ; puis, par bête vivante
- *  qui lui est liée, où qu'elle soit, celui que le Rituel déclare (`niParBeteLiee`). VDM 02 l.777 ; ADE3 70 l.45 */
+ *  qui lui est liée, où qu'elle soit, celui que le Rituel déclare (`niParBeteLiee`). VDM 02 l.777 ; ADE3 70 l.23 */
 export function niModsDuRituel(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData, entreDeuxAventures = false): CastingNumberMod[] {
   const parBete = sort.ritual?.niParBeteLiee;
   const lien = traitDuLien(sort);
@@ -169,8 +169,8 @@ function ouvrirLeTour(get: Get, set: Set, lanceur: Combatant, cible: Combatant, 
 }
 
 /** Le Rituel reprend à l'étape `c.etape` ; son lanceur hors d'état (`isOutOfAction` : valeur maison, #6925) ou sa cible
- *  perdue le fait échouer,
- *  une Focalisation refusée rouvre son tour. L'échec vide sa Focalisation et joue ses conséquences. VDM 02 l.129-141, l.391 */
+ *  perdue le fait échouer, une Focalisation refusée rouvre son tour. L'échec vide sa Focalisation et joue ses
+ *  conséquences. VDM 02 l.129-141, l.391 */
 function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'poursuivreLeRituel' }>): void {
   const { rituel } = c;
   const { catalogue: cat } = get();

@@ -66,6 +66,12 @@ function accorderLaDiscipline(get: Get, bete: BetePossedee, disciplineId: string
   return entreeDeDonnee({ category: 'traits', id: disciplineId }, { nature: 'disciplineApprise', animal: dataLabel(possessionLabel(bete)) });
 }
 
+/** L'harmonie de la bête `uid` avec `avec` recommence après la semaine d'Activité de `jours` jours, encore due (jours
+ *  négatifs, `harmoniserLesBetes`). ADE3 70 l.7, l.19 */
+export function devoirLaSemaine(set: Set, uid: string, avec: string, jours: number): void {
+  set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid && p.nature === 'bete' ? { ...p, harmonie: { avec, jours: -jours } } : p)) }));
+}
+
 /** La discipline que la bête du héros apprend, son dé de bonus ouvert dans la fenêtre `purpose`. LDB 23 l.130 ; LDB 85 l.106 ;
  *  CRB 048 l.49 ; CRB 115 l.338 ; ADE3 69 l.13. `duree` : les jours de l'Activité qui l'apprend, dus avant l'harmonie
  *  dont la discipline est le prérequis (`harmoniserLesBetes`). ADE3 70 l.7 */
@@ -76,7 +82,7 @@ export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: 
   const cat = get().catalogue;
   const { groups = [] } = laBeteHorsRencontre(bete, cat);
   if (duree > 0 && collectionDuCatalogue('traits', cat).some(({ harmonie }) => harmonie?.prerequis.id === discipline.id && groupMatch(harmonie.groupe.id, groups, cat))) {
-    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === bete.uid && p.nature === 'bete' ? { ...p, harmonie: { avec: heros.id, jours: -duree } } : p)) }));
+    devoirLaSemaine(set, bete.uid, heros.id, duree);
   }
   const bonus = discipline.bonusDeCaracteristiqueAppris;
   if (!bonus) return [accorderLaDiscipline(get, bete, discipline.id)];
@@ -107,9 +113,9 @@ function remisee(s: Parameters<typeof hoteDe>[1], p: Possession): boolean {
 
 /** Un jour de plus passé par chaque bête auprès de son propriétaire lanceur de Sorts, pour le Trait que l'harmonie lui
  *  apprend (`harmonie` du Trait) : au dernier jour elle l'apprend, et son harmonie reste acquise à ce propriétaire ;
- *  avant, une séparation l'efface, et un autre propriétaire la recommence. La semaine du dressage (jours négatifs,
- *  `resoudreLeDressage`) passe d'abord, bête séparée ou non. Une bête née en Personnage n'en compte plus. Rend ce qui s'écrit au journal, par
- *  propriétaire. ADE3 70 l.7, l.23 */
+ *  avant, une séparation l'efface, et un autre propriétaire la recommence. La semaine de l'Activité (jours négatifs,
+ *  `devoirLaSemaine`) passe d'abord, bête séparée ou non. Une bête née en Personnage n'en compte plus. Rend ce qui
+ *  s'écrit au journal, par propriétaire. ADE3 70 l.7, l.19, l.23 */
 export function harmoniserLesBetes(get: Get, set: Set): { entree: EntreeDuJournal; actorId: string }[] {
   const s = get();
   const cat = s.catalogue;

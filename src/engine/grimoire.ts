@@ -285,13 +285,11 @@ export const GRIMOIRE_NI_MODS: CastingNumberMod[] = [
     multiply: 2,
     scope: { kinds: ['sort'] },
     source: { book: 'vents-de-la-magie', page: 164 },
-    desc: 'Lors du lancement de Sort son NI est doublé.',
   },
   {
     multiply: 4,
     scope: { kinds: ['rituel'] },
     source: { book: 'vents-de-la-magie', page: 164 },
-    desc: "Dans le cas d'un Rituel, son NI est quadruplé.",
   },
 ];
 
@@ -302,6 +300,5 @@ export const ACTIVITE_NI_MODS: CastingNumberMod[] = [
     round: 'superieur',
     scope: { kinds: ['rituel'] },
     source: { book: 'vents-de-la-magie', page: 34 },
-    desc: "le NI du Rituel est réduit de moitié (arrondi à l'entier supérieur)",
   },
 ];

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
@@ -25,6 +25,7 @@ function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
       id: 'natation', type: 'skills', label: `Nage ${version}`, characteristic: 'intelligence',
       desc: 'Compétence du banc', acces: 'base', tool: { capability: 'lockpicks', withoutMod: mod }, source,
     }],
+    'trappings.json': [MAINS_NUES_DE_TEST],
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
       {
@@ -73,7 +74,7 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
   banc.setState({
     party, vessel: { uid: 'coque', vehicleId, label: 'Alouette', morale },
     possessions: [{
-      uid: 'mule', nature: 'bete', ref: { id: 'mule' }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
+      uid: 'mule', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Mule', char: {} } }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
       label: 'Mule du banc', items: [],
     }],
     travelPlan: { routeId: 'route', fromPlaceId: lieuDeTest('port'), toPlaceId: lieuDeTest('rive'), mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, interrupted: false },
@@ -107,7 +108,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       beginShipwreck(get, banc.setState);
       expect(entrees.slice(0, 1)).toEqual([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' })]);
       expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
-      expect(faitsDe(entrees.slice(1, 3))).toEqual([mulePerdue('Pilote'), noye('Marin')]);
+      expect(faitsDe(entrees)).toEqual([noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -126,6 +127,7 @@ describe('naufrage sous le catalogue de la partie', () => {
           { id: 'Marin', issue: 'inconscient' },
         ],
       });
+      expect(faitsDe(entrees), 'la mule sombre quand le sort de son propriétaire est joué').toContainEqual(mulePerdue('Pilote'));
       expect(morts(), 'EXACTEMENT une noyade par nageur qui échoue').toEqual(issue === 'nage' ? [noye('Marin')] : [noye('Marin'), noye('Pilote'), noye('Mousse')]);
     }
   });

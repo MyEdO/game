@@ -216,7 +216,7 @@ export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Comb
 
 /** Les bêtes à l'entretien du groupe (`betesALEntretien`), celles des voyageurs de chaque trajet du tour de campagne
  *  (`TourDeCampagne.trajets`), puis, où qu'elles soient, celles qu'un lien expose avec leur propriétaire
- *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), celles dont la mort n'est pas encore constatée
+ *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), les mortes que le balayage doit constater
  *  (`constaterLesMisesHorsDeCombat`) et, après le report, celles de la file : les bêtes qu'un porteur résout (`porteurParId`) et dont
  *  `touchActors` écrit le corps. MyEdO/game#7127 */
 export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {

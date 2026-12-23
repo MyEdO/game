@@ -1,14 +1,17 @@
 /**
  * #7465 — la mort d'un familier éprouve son maître, celle du maître éprouve son familier : un Test de Calme, des Blessures
- * sans Endurance ni Armure sur un échec, un Trauma dans tous les cas, une fois par mort et où que soient l'un et l'autre.
- * Joué par le balayage des morts (`constaterLesMisesHorsDeCombat`), par le voyage et par les verbes du groupe. ADE3 70 l.49
+ * sans Endurance ni Armure sur un échec, un Trauma sauf d'une maladie, une fois par mort et où que soient l'un et l'autre.
+ * Joué par le balayage des morts (`constaterLesMisesHorsDeCombat`), par le voyage, le naufrage, l'interlude et par les verbes du groupe. ADE3 70 l.49
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { rangeesNommees } from '../data/effectTables';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
+import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { contractDisease } from '../engine/disease';
+import { cleDeDe } from '../engine/faitsDOp';
 import { constaterDeces } from '../engine/fortune';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -18,14 +21,20 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
 import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
 import { touchActors } from './combatOrParty';
+import { avecLaPosition } from './compagnies';
+import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
-import { refusGestePossession } from './possessionsFlow';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { refusGestePossession, sinistrerLesCoques } from './possessionsFlow';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
+import { sleepParty } from './restFlow';
+import { beginShipwreck } from './shipwreck';
 import { siegeDe } from './sieges';
 
 type Bete = Possession & { nature: 'bete' };
@@ -192,10 +201,109 @@ describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
       const eprouve = [...avant, ...nommees(maitre.id, draineEtapes(banc.getState, 40, undefined, PREMIER))];
       const morte = !!possession()!.corps?.dead;
       vues[morte ? 'morte' : 'abandonnee']++;
+      expect(possession()!.corps?.deces).toEqual(morte ? { genre: 'effet', source: { kind: 'etat', id: COND.extenue } } : undefined);
       expect(eprouve, `graine ${graine}`).toEqual(morte ? ['epreuve', 'traitDeTraumatisme'] : []);
     }
     expect(vues.morte).toBeGreaterThan(0);
     expect(vues.abandonnee).toBeGreaterThan(0);
+  });
+});
+
+describe('la cause de la mort (ADE3 70 l.49)', () => {
+  const sansDestin = (bete: Bete, plus: Bete['corps'] = {}): Bete => ({ ...bete, corps: { ...bete.corps, fate: 0, ...plus } });
+
+  it.each([['la bête', 'pos-a'], ['le maître', 'maitre']] as const)('%s meurt de maladie : le Test de Calme reste dû à l’autre, sans Trauma', (_cas, qui) => {
+    const maitre = heros('Maître', 1);
+    maitre.fate = 0;
+    const maladie = contractDisease('infection-du-sang', deFixe(1), { incubation: 0, duration: 30 }, cat())!;
+    const parLaBete = qui === 'pos-a';
+    if (!parLaBete) maitre.diseases = [maladie];
+    poser(maitre, sansDestin(familier(maitre.id), parLaBete ? { diseases: [maladie] } : {}));
+    const mort = () => (parLaBete ? possession()!.corps : porteur(maitre.id));
+    for (let nuit = 0; nuit < 12 && !mort()?.dead; nuit++) lesDesA(9, 96, () => sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' }));
+    expect(mort()).toMatchObject({ dead: true, deces: { genre: 'maladie', maladieId: 'infection-du-sang' } });
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    const eprouve = parLaBete ? maitre.id : 'pos-a';
+    expect(duLien(eprouve)).toEqual(['epreuve']);
+    jouer(false);
+    expect(porteur(eprouve).psychTraits ?? []).toEqual([]);
+    expect(porteur(eprouve).wounds.current).toBeLessThan(porteur(eprouve).wounds.max);
+  });
+
+  it('l’animal domestique malade de l’interlude meurt de maladie (LDB 22 l.103)', () => {
+    const rangee = 'animal-domestique-malade';
+    const op = rangeesNommees().find((r) => r.rangee.id === rangee)!.rangee.ops!.find((o) => o.op === 'incidentDeBete')!;
+    const maitre = heros('Maître', 1);
+    poser(maitre, sansDestin(familier(maitre.id)));
+    jouerLOpDeLaBete(banc.getState, banc.setState, op, [maitre.id], rangee, 'pos-a');
+    draineEtapes(banc.getState, 1, () => 100, PREMIER);
+    expect(possession()).toMatchObject({ destroyed: true, corps: { dead: true, deces: { genre: 'maladie' } } });
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(duLien(maitre.id)).toEqual(['epreuve']);
+  });
+
+  const naufrager = (maitre: Combatant, de: number) => {
+    const jouees: CascadeStep[] = [];
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
+    beginShipwreck(banc.getState, banc.setState);
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(duLien(maitre.id), 'rien avant que le sort du maître soit joué').toEqual([]);
+    for (let i = 0; i < 20 && !g().document; i++) {
+      jouees.push(...draineEtapes(banc.getState, 1, (e) => (e.actorId === maitre.id ? de : 1), PREMIER));
+      constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    }
+    expect(jouees.map((e) => e.kind)).toEqual(['naufrageNatation', 'naufrageNatation']);
+    expect(possession()).toMatchObject({ destroyed: true, corps: { dead: true, deces: { genre: 'noyade' } } });
+  };
+
+  it('au naufrage, la bête se noie : le maître rescapé est éprouvé et traumatisé, une fois, sa nage jouée (MDG 13 l.674)', () => {
+    const maitre = heros('Maître', 1);
+    poser(maitre, familier(maitre.id));
+    naufrager(maitre, 1);
+    expect(duLien(maitre.id)).toEqual(['epreuve', 'traitDeTraumatisme']);
+    jouer(true);
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(etapes()).toEqual([]);
+    expect(porteur(maitre.id).psychTraits).toHaveLength(1);
+  });
+
+  it('au naufrage qui noie aussi le maître, ni l’un ni l’autre n’est éprouvé', () => {
+    const maitre = heros('Maître', 1);
+    poser(maitre, familier(maitre.id));
+    naufrager(maitre, 100);
+    expect(porteur(maitre.id)).toMatchObject({ dead: true, deces: { genre: 'noyade' } });
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(etapes()).toEqual([]);
+  });
+
+  it('au sinistre d’une coque à quai, la bête embarquée se noie, la coque ignore la cause (Lustria 87 l.35)', () => {
+    const maitre = heros('Maître', 1);
+    poser(maitre, familier(maitre.id));
+    const coque: Possession = {
+      uid: 'pos-n', nature: 'navire', ownerId: maitre.id, location: AU_LIEU, items: [], vehicleId: 'cogue',
+      naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    };
+    banc.setState({ ...avecLaPosition(g(), AU_LIEU.ref), possessions: [coque, { ...possession()!, location: { kind: 'embarquee', hostUid: 'pos-n' } }] });
+    sinistrerLesCoques(banc.getState, banc.setState, 100, new Map([[cleDeDe(0, 'coque'), 1]]), undefined);
+    expect(g().possessions).toMatchObject([{ destroyed: true }, { destroyed: true, corps: { dead: true, deces: { genre: 'noyade' } } }]);
+    expect(g().possessions[0]).not.toHaveProperty('corps');
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(duLien(maitre.id)).toEqual(['epreuve', 'traitDeTraumatisme']);
+  });
+
+  it('morte au combat, elle garde sa mort et ses gardes de constat, sauvegarde comprise : aucune épreuve rejouée', () => {
+    const maitre = heros('Maître', 1);
+    poser(maitre, familier(maitre.id), { enCombat: true });
+    tuer('pos-a');
+    jouer(true);
+    finalizeBattle(banc.getState, banc.setState);
+    banc.setState({ battle: null });
+    const constatee = { destroyed: true, corps: { dead: true, deces: { genre: 'coup' }, slainNotified: true, mortNotifiee: true } };
+    expect(possession()).toMatchObject(constatee);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(possession()).toMatchObject(constatee);
+    expect(duLien(maitre.id)).toEqual([]);
   });
 });
 

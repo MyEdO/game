@@ -30,7 +30,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { desDuTest } from './dice.testkit';
 
 const RULE = 'magie-vdm-incantation';
-const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 }, desc: 'grimoire' }];
+const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 } }];
 afterEach(() => resetRule(RULE));
 
 function wiz(focus?: Combatant['focus'], focalisation: { spec?: string } = { spec: 'feu' }): Combatant {
@@ -207,7 +207,7 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
 });
 
 describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 02 l.369, l.777), aux deux régimes', () => {
-  const ACTIVITE: CastingNumberMod[] = [{ divide: 2, round: 'superieur', source: { book: 'vents-de-la-magie', page: 34 }, desc: 'Activité' }];
+  const ACTIVITE: CastingNumberMod[] = [{ divide: 2, round: 'superieur', source: { book: 'vents-de-la-magie', page: 34 } }];
   const BATON = sort('impregner-un-baton'); // NI 35
   const MALEDICTION = sort('art-de-la-malediction'); // NI 50 (25)
   const mage = (domaine: string, focus?: Combatant['focus'], plus: Partial<Combatant> = {}): Combatant =>

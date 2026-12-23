@@ -2751,8 +2751,8 @@ function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | 
 }
 
 /** Ce que la mort de `c` fait à l'autre bout d'un lien de vie, son Test déclenché par `onDeath` joué : ses bêtes reçoivent
- *  `onMortDuMaitre` ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, et une bête qui garde un Point de Destin
- *  choisit de vivre en esprit de la nature. Rend les entrées par acteur. ADE3 70 l.49 */
+ *  `onMortDuMaitre` ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, sauf d'une mort par maladie (`deces`), et
+ *  une bête qui garde un Point de Destin choisit de vivre en esprit de la nature. Rend les entrées par acteur. ADE3 70 l.49 */
 function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const cat = get().catalogue;
   const estUneBete = !!possessionEnJeu(get(), c.id);
@@ -2764,7 +2764,7 @@ function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; 
     });
   }
   for (const survivant of autresDuLien(get(), c, (p) => partageLaVie(p, cat))) {
-    ouvrirLeTrauma(set, survivant, cat, estUneBete ? undefined : PSY.phobie);
+    if (c.deces?.genre !== 'maladie') ouvrirLeTrauma(set, survivant, cat, estUneBete ? undefined : PSY.phobie);
     if (!estUneBete && valeurDeLaReserve(survivant, 'fate') > 0) pushStep(set, (i) => choiceStep({
       id: `destinDeLaSurvivante-${survivant.id}-${i}`,
       kind: 'destinDeLaSurvivante', actorId: survivant.id, icon: 'mecanique/psychologie',
@@ -7386,8 +7386,8 @@ export function overcastTargetCandidates(
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : la branche de son effet racine `choix`
  *  qu'il retient (`effetAuChoix`, `oui` par défaut ; VDM 09 l.311), le cap de ses poussées au choix (`directionDePoussee`,
- *  à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel (`RituelEnCours.domaine` ; VDM 12
- *  l.48). */
+ *  à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel (`RituelEnCours.domaine` ;
+ *  VDM 12 l.48). */
 function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}): S {
   const e = spell.effects;
   const retenu = e?.kind === 'choix' ? (choix.effetAuChoix === false ? e.non : e.oui) : e;
@@ -9091,20 +9091,20 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   garderLesFichesDesPnj(get, set, fichesDesPnj);
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
-  // voyage, `travelFlow.ts`) ; une bête vivante garde son état de corps tel qu'il sort de la rencontre pour un héros
-  // (`carryOverState`, `ecrireLeCorpsDeLaBete`) ; une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
+  // voyage, `travelFlow.ts`) ; une bête, vive ou morte, garde son état de corps tel qu'il sort de la rencontre pour un
+  // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`) ; une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
   const possessions = get().possessions;
   if (possessions.length) {
     let changed = false;
     const nextPossessions = possessions.map((p) => {
       const c = inBattleId(battle, p.uid);
       if (!c) return p;
-      if (c.dead) { changed = true; return { ...p, destroyed: true }; }
       if (p.nature === 'bete') {
         const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat) }, cat);
         if (suivante !== p) changed = true;
         return suivante;
       }
+      if (c.dead) { changed = true; return { ...p, destroyed: true }; }
       if ('wounds' in p && p.wounds) {
         const current = Math.max(0, Math.min(c.wounds.current, p.wounds.max));
         if (current !== p.wounds.current) { changed = true; return { ...p, wounds: { ...p.wounds, current } }; }
