@@ -2,9 +2,12 @@
  * LES GRIEFS DU MONDE (MyEdO/game#6501) : ce qu'on prend à un site porte son grief sur l'instance de l'objet
  * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient,
  * la puissance qu'un site lèse, si le grief est dans sa portée, qui il fait réclamer, et ce qu'un changement de détenteur
- * en dit au journal. Lustria 85 l.23-51.
+ * en dit au journal. Lustria 85 l.23-51. Le grief qu'un peuple tient d'une Qualité de l'objet se lit de même
+ * (`griefsDeLObjet`), sans copie sur l'instance : `visitesDesGriefs`. ADE II 04 l.160.
  */
-import type { GriefDeLObjet, ItemInstance } from '../engine/types';
+import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
+import { griefsDeLObjet } from '../engine/qualities/dispatch';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -111,4 +114,11 @@ export function faitsDesGriefs(avant: EtatDesPorteurs & Pick<Jeu, 'tourDeCampagn
     if (!suite.objet.grief) return [{ sorte: 'tour', fait: { genre: 'grief-eteint', numero, objet: designe, compagnie: designeLaCompagnie(apres, suite.compagnie) } }];
     return suite.compagnie === de ? [] : [{ sorte: 'tour', fait: { genre: 'grief-deplace', numero, objet: designe, de: designeLaCompagnie(avant, de), a: designeLaCompagnie(apres, suite.compagnie) } }];
   });
+}
+
+/** Les visites que valent aux héros `heros` les griefs des objets qu'ils portent (`griefsDeLObjet`), une seule par héros et
+ *  par table (`grief.visite`). PUR. ADE II 04 l.160, l.361 */
+export function visitesDesGriefs(heros: readonly Combatant[], cat: Catalogue): { hero: Combatant; visite: string }[] {
+  return heros.flatMap((hero) => [...new Set((hero.items ?? []).flatMap((it) => griefsDeLObjet(it, cat).map((g) => g.visite.id)))]
+    .map((visite) => ({ hero, visite })));
 }

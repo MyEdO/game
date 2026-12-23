@@ -106,6 +106,14 @@ function baiesBarrees(plan: PlanDuBatiment): { volee: string; passage: string }[
   return plan.volees.flatMap((v) => franchies(plan.volees.filter((w) => w !== v)).filter((id) => !toutes.has(id)).map((passage) => ({ volee: v.passage, passage })));
 }
 
+/** `volee` mène-t-elle, seule à y monter, à une pièce de l'étage où elle arrive ? Un étage sans pièce ne se juge pas. */
+function meneAuPalier(plan: PlanDuBatiment, volee: PlanDuBatiment['volees'][number]): boolean {
+  const palier = plan.planchers.filter((c) => c.sol === volee.haut).flatMap((c) => c.pieces);
+  if (!palier.length) return true;
+  const { pieces } = atteindre({ ...plan, volees: plan.volees.filter((v) => v === volee || v.haut !== volee.haut) });
+  return palier.some(({ id }) => pieces.has(id));
+}
+
 /** Les maisons de `scene` hors du bâtiment `b`, pleines jusqu'à leur corniche. */
 export const maisonsVoisines = (scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>, b: Pick<Batiment, 'emprises'>): NonNullable<Pleins> =>
   [...emprisesDuBati(scene).values()].filter((e) => !b.emprises.includes(e.id)).map(({ anneau, h }) => ({ bas: 0, haut: h, contour: anneau.map(([x, y]) => ({ x, y })) }));
@@ -122,6 +130,7 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
   const degages = pleins ? atteindre(plan, { pleins }).passages : passages;
   passages.forEach(({ id, foules }, i) => {
     if (i < plan.volees.length && !foules.slice(1, -1).some(Boolean)) dits.push(t('bati.signalement.escalier-bouche', { passage: id }));
+    else if (i < plan.volees.length && !foules[foules.length - 1] && !meneAuPalier(plan, plan.volees[i])) dits.push(t('bati.signalement.arrivee-bouchee', { passage: id }));
     else if (foules.some((foule, n) => foule && !degages[i].foules[n])) dits.push(t('bati.signalement.passage-encombre', { passage: id }));
   });
   for (const barree of baiesBarrees(plan)) dits.push(t('bati.signalement.volee-devant-porte', barree));

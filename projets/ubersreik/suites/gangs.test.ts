@@ -5,10 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { draineCascade, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, poseSansEffet, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
+import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
+import { applyEffects } from '../../../src/noyau/combatEffects';
+import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
+import { premierTour } from '../../../src/noyau/tourDeCampagne';
 import { createHero } from '../../../src/engine/character';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
@@ -54,5 +58,25 @@ describe('un membre de gang à Ubersreik (MyEdO/game#7651)', () => {
     draineCascade(banc.getState, 50, poseSurDeNonTombe(10));
     expect([lui(banc).casier?.gravite, banc.getState().detenus]).toEqual([undefined, []]);
     expect(refus(voleurA('taubeberg'), 'cambriolage')).not.toBeNull();
+  }, 60_000);
+
+  it('le dernier héros libre, pris pour un délit Modéré, passe du poste à la prison, puis à son procès, et la partie continue', () => {
+    const banc = voleurA('marktplatz');
+    banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7658) }));
+    poserLesDes({ charme: 1, divertissement: 1, commandement: 1 });
+    const { id } = lui(banc);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: id, ops: [
+      { op: 'delit', gravite: 'modere', flagrant: true }, { op: 'rangeeDeTable', table: { id: 'justice-du-lieu' }, valeur: 1 },
+    ] }], undefined, undefined, { heroId: id });
+    draineCascade(banc.getState, 50, poseSansEffet);
+    const { avancerLHorloge } = banc.getState();
+    const apres = (jours: number) => {
+      avancerLHorloge(jours * MINUTES_PER_DAY);
+      draineCascade(banc.getState, 50, poseSansEffet);
+      const s = banc.getState();
+      return [s.party.map((h) => h.id), s.detenus.map((d) => [d.heros.id, d.geole]), s.partyWiped ?? false];
+    };
+    expect([apres(0), apres(1), apres(6)]).toEqual([[[], [[id, 'poste']], false], [[], [[id, 'prison']], false], [[id], [], false]]);
+    expect(lui(banc).casier?.gravite).toBeUndefined();
   }, 60_000);
 });

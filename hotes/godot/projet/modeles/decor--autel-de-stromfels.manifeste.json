@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "autel-de-stromfels"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "cire",
+      "palette": "corps",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "pierre",
+      "palette": "vet1",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "roche",
+      "palette": "vet2",
+      "matiere": "prop--prop-ardoise"
+    },
+    {
+      "nom": "os",
+      "palette": "corne",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "gres",
+      "palette": "cuir",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "sang",
+      "palette": "vegetal",
+      "matiere": "prop--sang-repandu"
+    }
+  ],
+  "glb": {
+    "sha256": "65c900b5f1fef40421ac1f3890282acf2cfeca8aa390910e38d6d50a1b29685c",
+    "octets": 135408
+  }
+}

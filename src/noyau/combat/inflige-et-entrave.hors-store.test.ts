@@ -129,7 +129,7 @@ describe('Inflict (Condition) : l’État à la touche, rien à l’échec (CRB 
     const voisin = combattant('voisin', 2);
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, voisin] } as never });
     const b = banc.getState().battle!;
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, location: 'corps', distanceTiles: 1 },
+    resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 1 },
       areaTargets(null, b.combatants, 2), battleRng());
     expect(hasCondition(vivant(banc, 'voisin'), 'assourdi', CAT['5e'])).toBe(true);
   });

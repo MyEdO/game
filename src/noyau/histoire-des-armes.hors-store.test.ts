@@ -17,7 +17,7 @@ import { etatDeTourNeuf } from './combatFlow';
 import { emptyScene } from './monde/scene';
 
 const JETE = 'groupe-fx', AUTRE = 'autre-groupe-fx';
-const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'particularite', auFourreau: true, ...champs });
+const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'particularite', agit: 'fourreau', ...champs });
 const haine = (test: object) => [{ trigger: 'onCombatStart', on: 'temoins', flow: { kind: 'test',
   test: { skill: { id: 'savoir', spec: 'histoire' }, difficulty: 'difficile', label: 'Reconnaître', ...test },
   reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } },

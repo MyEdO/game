@@ -18,7 +18,12 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  entreeDe,
+  entreeDeLEdition,
+  type Catalogue,
+} from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { GameOp } from './ops';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
@@ -97,10 +102,12 @@ function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): Gam
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
 export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
 
-/** La table que tire la gravité `severity` : celle qui la déclare (`gravite`) sans en remplacer aucune, ou la table qui la
- *  remplace (`tableQuiRemplace`), les tables `levees` n'en remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
+/** La table que tire la gravité `severity` parmi celles de l'édition de la partie (`entreeDeLEdition`) : celle qui la
+ *  déclare (`gravite`) sans en remplacer aucune, ou la table qui la remplace (`tableQuiRemplace`), les tables `levees` n'en
+ *  remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[]): string {
-  const tables: EntreeDe<typeof miscastDef>[] = cat['miscast.json'] ?? [];
+  const toutes: EntreeDe<typeof miscastDef>[] = cat['miscast.json'] ?? [];
+  const tables = toutes.filter((table) => entreeDeLEdition(table, toutes, coeurDeLaPartie(cat), cat));
   const { id } = garanti(tables.find((table) => table.gravite === severity && !table.remplace), severity, 'table de la gravité');
   return tableQuiRemplace(tables, id, conditionCtx({ flags: {}, gameTime: 0 }), cat, levees) ?? id;
 }

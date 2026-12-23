@@ -7,7 +7,7 @@ import { idDeFixture } from '../../idDeFixture.testkit';
 
 const PROFIL = {
   id: idDeFixture('creature', 'profil-de-la-fixture-5962'), type: 'creatures', label: 'Profil de la fixture', source: { book: 'livre-de-base', page: 1 },
-  title: null, folder: null, char: { B: 10 }, skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
+  title: null, folder: null, char: { B: 10 }, skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, sansRecolte: 'Créature de banc.',
 };
 const fautes = (traits: unknown[], optionals: unknown[]): string[] => {
   const r = parserSousCatalogue(schema, [{ ...PROFIL, traits, optionals }], catalogueDuProcessus());

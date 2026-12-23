@@ -733,6 +733,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'profils-de-voyage.json · source',
     'croissances.json · source',
     'artefacts.json · source',
+    'astres.json · source',
     'contacts.json · source',
     'motivations.json · source',
     'mutations.json · desc',
@@ -814,6 +815,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'sortesDAmbition.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
+    // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
+    'miscast.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

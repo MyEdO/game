@@ -232,7 +232,7 @@ describe('resolveFormula', () => {
   });
 });
 
-describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.88)', () => {
+describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.110)', () => {
   /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
   const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
   const de = deFixe;

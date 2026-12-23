@@ -15,7 +15,7 @@
  */
 import { isOutOfAction } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import { employeurDuGroupe, herosDeLaReserve } from './compagnies';
+import { detenusDuGroupe, employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesSortants } from './partyFlow';
@@ -63,12 +63,13 @@ export function laisserPartirLesSortants(get: Get, set: Set): void {
   emporterLesSortants(get, set, !restants.length || !horsDAction(restants));
 }
 
-/** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, un damné n'étant plus du groupe, et aucune compagnie n'emploie un vivant
- *  des siens (`employeurDuGroupe`). MyEdO/game#7024 */
+/** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, un damné n'étant plus du groupe, aucune compagnie n'emploie un vivant
+ *  des siens (`employeurDuGroupe`), et, au tour de campagne, aucun des siens ne vit en geôle (`detenusDuGroupe`), d'où il peut s'évader.
+ *  MyEdO/game#7024 ; MyEdO/game#7658 */
 function groupeNonViable(get: Get): boolean {
   const s = get();
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
-  return siens && horsDAction(s.party) && !employeurDuGroupe(s);
+  return siens && horsDAction(s.party) && !employeurDuGroupe(s) && !(s.tourDeCampagne && detenusDuGroupe(s).some((d) => !d.heros.dead));
 }
 
 /** Aucun des `heros` n'est encore en action, un damné n'étant plus du groupe. */

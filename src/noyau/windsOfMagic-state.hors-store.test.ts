@@ -97,7 +97,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
       setupCombat();
       seedBattleRng(seed);
       banc.getState().lancerLeCombat('enc-mutants');
-      revealed = !!banc.getState().battle!.windsOfMagic?.revealed;
+      revealed = !!banc.getState().battle!.windsOfMagic?.connusDe.includes('groupe');
     }
     expect(revealed).toBe(true);
   });
@@ -114,7 +114,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
       banc.getState().lancerLaScene(testScene());
       seedBattleRng(seed);
       banc.getState().lancerLeCombat('enc-mutants');
-      expect(banc.getState().battle!.windsOfMagic?.revealed).toBe(false);
+      expect(banc.getState().battle!.windsOfMagic?.connusDe).toEqual([]);
     }
   });
 
@@ -127,7 +127,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     seedBattleRng(1);
     banc.getState().lancerLeCombat('enc-mutants');
     const battle = banc.getState().battle!;
-    banc.setState({ battle: { ...battle, windsOfMagic: { roll: 5, mod, revealed: false } } });
+    banc.setState({ battle: { ...battle, windsOfMagic: { roll: 5, mod, connusDe: [] } } });
     const w = battle.combatants.find((c) => c.kind === 'heros')!;
     banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: 'arc-de-t-essla', missile: false, result: null } });
     banc.getState().jetLancer('incantation');
@@ -149,7 +149,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     const battle = banc.getState().battle!;
     const w = battle.combatants.find((c) => c.kind === 'heros')!;
     w.spells = ['arc-de-t-essla'];
-    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(w.id), acted: false, windsOfMagic: { roll: 5, mod, revealed: false } } });
+    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(w.id), acted: false, windsOfMagic: { roll: 5, mod, connusDe: [] } } });
     banc.getState().focaliserLeSort(w.id, 'arc-de-t-essla');
     return banc.getState().pendingCascade?.participants.find((st) => st.kind === 'focalisation')?.target;
   }
@@ -166,7 +166,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     // Sentinelle hors-table (1-10) : si le hook de Round tourne, elle disparaît forcément.
-    banc.setState({ battle: { ...banc.getState().battle!, windsOfMagic: { roll: 999, mod: 0, revealed: false } } });
+    banc.setState({ battle: { ...banc.getState().battle!, windsOfMagic: { roll: 999, mod: 0, connusDe: [] } } });
     seedBattleRng(4242);
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.length - 1 } });
     advanceTurn(banc.getState, banc.setState);
@@ -179,7 +179,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     seedBattleRng(777);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
-    banc.setState({ battle: { ...banc.getState().battle!, windsOfMagic: { roll: 999, mod: 0, revealed: false } } });
+    banc.setState({ battle: { ...banc.getState().battle!, windsOfMagic: { roll: 999, mod: 0, connusDe: [] } } });
     seedBattleRng(4242);
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.length - 1 } });
     advanceTurn(banc.getState, banc.setState);
