@@ -152,6 +152,7 @@ const NOMMES = [
   // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
   'mineur|modere|grave|odieux',
   'ignore|coupable|acquitte',
+  'immobile|disparition',
   'poste|prison',
   'mineure|moderee|majeure',
   // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
