@@ -42,6 +42,14 @@
 
 ## Mécanique fondamentale — niveau de Compétence
 
+### Règle
+
+#### Compétences › Ta valeur
+
+**Ta Caractéristique, plus tes Augmentations.** Avec 41 en Sociabilité et 5 Augmentations en Charme, tu as 46 en Charme. (LDB 09 l.17-19)
+
+### Preuves
+
 Le niveau de Compétence d'un personnage est la **somme de la Caractéristique associée + les
 Augmentations** dans cette Compétence inscrites sur la Feuille de Personnage.
 
@@ -58,6 +66,15 @@ Augmentations** dans cette Compétence inscrites sur la Feuille de Personnage.
 ---
 
 ## Compétences de Base vs Avancées
+
+### Règle
+
+#### Compétences › Sans Augmentation
+
+- **Compétence de Base** : tu peux toujours l'essayer, avec ta seule Caractéristique. (LDB 09 l.25)
+- **Compétence Avancée** : impossible sans au moins une Augmentation. (LDB 09 l.30)
+
+### Preuves
 
 ### Compétences de Base
 
@@ -83,6 +100,18 @@ Nécessitent un entraînement. **Impossible de tenter le Test sans au moins une 
 ---
 
 ## Compétences Groupées et Spécialisations
+
+### Règle
+
+#### Compétences › Les Spécialisations
+
+**Chaque Spécialisation est une Compétence à part**, avec ses propres Augmentations. Bien chanter ne fait pas de toi un bon acteur. (LDB 09 l.44-46)
+
+- **« Au choix »** : prends un exemple du livre, ou invente la tienne avec le MJ. (LDB 09 l.40)
+- **Spectacle** : ce que tout le monde peut tenter est un Divertissement. Un numéro physique est une Représentation. Un instrument relève de Musicien. (LDB 09 l.279-285)
+- **Voile** : dès que tu as une Spécialisation, les autres deviennent de Base pour toi. (LDB 09 l.571)
+
+### Preuves
 
 Une Compétence Groupée regroupe plusieurs **Spécialisations** sous une même rubrique. Chaque
 Spécialisation est traitée comme une **Compétence distincte** (Augmentations indépendantes, Tests
@@ -138,6 +167,27 @@ Soin aux animaux, Voile**
 ---
 
 ## Table des Compétences — Caractéristique et type
+
+### Règle
+
+#### La liste › Par Caractéristique
+
+| | Compétences de Base | Compétences Avancées |
+|---|---|---|
+| CC | *Corps à corps* | |
+| CT | | *Projectiles* |
+| F | *Escalade*, *Intimidation*, *Ramer* | *Natation* |
+| E | *Résistance*, *Résistance à l'alcool* | |
+| I | *Intuition*, *Orientation*, *Perception* | *Pistage* |
+| Ag | *Athlétisme*, *Chevaucher*, *Conduite d'attelage*, *Discrétion*, *Esquive* | *Représentation*, *Voile* |
+| Dex | *Art* | *Crochetage*, *Escamotage*, *Métier*, *Musicien*, *Piégeage* |
+| Int | *Pari*, *Survie en extérieur* | *Dressage*, *Évaluation*, *Guérison*, *Langue*, *Recherche*, *Savoir*, *Signes secrets*, *Soin aux animaux* |
+| FM | *Calme*, *Emprise sur les animaux* | *Focalisation* |
+| Soc | *Charme*, *Commandement*, *Divertissement*, *Marchandage*, *Ragot*, *Subornation* | *Prière* |
+
+(LDB 09 l.52-56, LDB 09 l.64-573)
+
+### Preuves
 
 | Compétence | Carac. | Type | Groupée |
 |---|---|---|---|
@@ -197,6 +247,56 @@ Soin aux animaux, Voile**
 ---
 
 ## Spécialisations — inventaire complet par Compétence
+
+### Règle
+
+#### La liste › Les Spécialisations du livre
+
+| Compétence | Spécialisations |
+|---|---|
+| Art | Cartographie, Gravure, Mosaïque, Peinture, Sculpture, Tatouage, Tissage |
+| Chevaucher | Cheval, Grand Loup, Griffon, Demigriffon, Pégase |
+| Corps à corps | Arme d'hast, Arme à deux mains, Bagarre, Base, Cavalerie, Escrime, Fléau, Parade |
+| Discrétion | Rurale, Souterrains, Urbaine |
+| Divertissement | Chant, Comédie, Interprétation, Narration |
+| Dressage | Cheval, Chien, Demigriffon, Pégase, Pigeon |
+| Focalisation | Aqshy, Azyr, Chamon, Dhar, Ghur, Ghyran, Hysh, Shyish, Ulgu |
+| Langue | Bataille, Bretonnien, Classique, Guilde, Khazalid, Magick, Voleur, Tiléen |
+| Métier | Apothicaire, Calligraphe, Cirier, Charpentier, Cuisinier, Embaumeur, Forgeron, Tanneur |
+| Musicien | Clavecin, Cor, Cornemuse, Luth, Violon |
+| Projectiles | Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire |
+| Représentation | Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries |
+| Savoir | Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie |
+| Signes secrets | Ordre Gris, Guildes, Ruraux, Éclaireurs, Voleurs, Vagabonds |
+| Voile | Caravelle, Chaland, Cogue, Drakkar, Frégate |
+
+(LDB 09 l.72, LDB 09 l.118, LDB 09 l.160, LDB 09 l.185, LDB 09 l.198, LDB 09 l.211, LDB 09 l.252, LDB 09 l.302, LDB 09 l.364, LDB 09 l.370, LDB 09 l.428, LDB 09 l.465, LDB 09 l.495, LDB 09 l.504, LDB 09 l.573)
+
+#### La liste › Les langues
+
+| Langue | Qui la parle |
+|---|---|
+| Reikspiel | L'Empire, et Marienburg |
+| Classique | Les savants, et la plupart des livres anciens |
+| Bataille | Les soldats et les mercenaires |
+| Voleurs | Les gens des rues. Elle change d'un royaume à l'autre |
+| Magick | Les sorciers, pour leurs sorts. On ne discute pas avec |
+| Khazalid | Les nains, et le culte de Sigmar |
+| Elthárin | Les elfes. Très difficile à apprendre pour les autres |
+| Halfling | Le Moot |
+| Wastelander | Les campagnes du Wasteland, à l'ouest du Reikland |
+| Bretonnien | La Bretonnie |
+| Tiléen | La Tilée |
+| Estalien | L'Estalie |
+| Norse | La Norsca. Courant au Nordland, en Ostland et à Kislev |
+| Gospodarin | Kislev |
+| Albionais | Albion |
+| Grumbarth | Les ogres |
+| Queekique | Les skavens et leurs esclaves |
+
+(LDB 09 l.325-341)
+
+### Preuves
 
 ### Art (Dex) — Base, Groupée
 **LDB :** Cartographie, Gravure, Mosaïque, Peinture, Sculpture, Tatouage, Tissage
@@ -622,6 +722,16 @@ Le texte de Pari et Escamotage est relevé à [Descriptions individuelles des Co
 ---
 
 ## Descriptions individuelles des Compétences
+
+### Règle
+
+#### Compétences › Créer une œuvre d'art
+
+**Test d'Art. Tes DR donnent la qualité de l'œuvre.** Une grande œuvre demande un Test étendu : 10 DR pour le portrait d'un noble, avec un Test par semaine. (LDB 09 l.68-70)
+
+**Sans tes outils**, tes Tests ont un malus. (LDB 09 l.68)
+
+### Preuves
 
 ### Art (Dex) — Base, Groupée
 LDB 09 l.65-72
@@ -1287,6 +1397,17 @@ pour ce personnage.
 
 ## Règle optionnelle — Caractéristique alternative
 
+### Règle
+
+#### Compétences › Une autre Caractéristique
+
+**Si le MJ est d'accord :** (LDB 09 l.294, LDB 09 l.358)
+
+- **Intimidation** : ta Force Mentale ou ton Intelligence remplace ta Force, quand la scène s'y prête. (LDB 09 l.294)
+- **Métier** : ton Intelligence remplace ta Dextérité quand il s'agit de savoir, pas de fabriquer. (LDB 09 l.358)
+
+### Preuves
+
 **LDB 09 l.293-294 :** Pour Intimidation, le MJ peut autoriser une Caractéristique différente de F :
 - Fm (ex. Répurgateur intimidant par sa foi)
 - Int (ex. universitaire impressionnant un étudiant par ses connaissances)
@@ -1304,6 +1425,14 @@ l'Intelligence. (Voir section dédiée.)
 ---
 
 ## Extension ogre — Langue (Magick) sur Endurance
+
+### Règle
+
+#### Compétences › Un ogre lance un sort
+
+**Son Endurance remplace l'Intelligence** pour Langue (Magick). (ADE II 02 l.771)
+
+### Preuves
 
 Les lanceurs de sorts ogres peuvent apprendre Langue (Magick) si disponible dans leur Carrière.
 Cependant, la magie ogre est instinctive. **Les lanceurs ogres utilisent l'Endurance (E) au lieu de
@@ -1484,6 +1613,78 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 
 ## Augure (Int) — Compétence Avancée (VDM)
 
+### Règle
+
+#### Prédire l'avenir › Le Test d'Augure
+
+**Augure est une Compétence Avancée d'Intelligence.** Un seul Test par jour. Pour quelqu'un d'autre, il est Complexe (−10). (VDM 03 l.466-476)
+
+**Le MJ te dit ce que tu vois.** Raté, il te trompe souvent. S'il préfère, sers-toi des symboles : (VDM 03 l.478-480)
+
+| DR | Symboles |
+|---|---|
+| +6 ou plus | Choisis-en 2 |
+| +4 à +5 | Tires-en 2 |
+| +2 à +3 | Choisis-en 1 |
+| +0 à +1 | Tires-en 1 |
+| −0 à −1 | Aucun |
+| −2 à −3 | Tires-en 1, inversé |
+| −4 à −5 | Tires-en 2, inversés |
+| −6 ou moins | Tires-en 3, inversés |
+
+(VDM 03 l.490-497)
+
+#### Prédire l'avenir › Les symboles
+
+- **À l'endroit** : +1 DR, ou −1 DR si tu préfères, à ton premier Test du genre indiqué. (VDM 03 l.483)
+- **Inversé** : −1 DR à ton premier Test du genre indiqué. Le MJ le note sans le dire. (VDM 03 l.485)
+- **Plusieurs Compétences** : l'effet joue une fois pour chacune. (VDM 03 l.485)
+- **Deux fois le même symbole** : le second jet est perdu. (VDM 03 l.480)
+
+| 1d10 | Symbole | À l'endroit | Inversé |
+|---|---|---|---|
+| 1 | Morrslieb | Perception | Résister à la Corruption |
+| 2 | Morr | Intuition | Intuition |
+| 3 | Ulric | Emprise sur les animaux, Résistance, Survie en extérieur | Projectiles (Poudre noire), résister à Préjugé ou Animosité |
+| 4 | La Tour | Subornation, Discrétion | Perception |
+| 5 | Sigmar | Commander | Focalisation |
+| 6 | Le Marteau | Corps à corps, résister à la Corruption | Projectiles, Charme |
+| 7 | Verena | Charme pour dire la vérité, Savoir | Crochetage, Escamotage, Focalisation (Ulgu) |
+| 8 | Blitzbeil | Entrer en Frénésie, Corps à corps (Base) | Ragot, Marchandage |
+| 9 | Le Donjon | Te défendre avec Corps à corps (Base) | Athlétisme, Escalade |
+| 10 | Le Démon | Focalisation, Charme, Langue (Magick) | Commander |
+
+(VDM 03 l.505-514)
+
+| Symbole | Il annonce |
+|---|---|
+| Morrslieb | Malheur, Chaos |
+| Morr | Mort, rêves |
+| Ulric | Bataille, loups, hiver |
+| La Tour | Orgueil, menace cachée |
+| Sigmar | Victoire, unité, espoir |
+| Le Marteau | Défier le mal |
+| Verena | Justice, sagesse |
+| Blitzbeil | Force, férocité |
+| Le Donjon | Courage, sécurité |
+| Le Démon | Manipulation, danger |
+
+(VDM 03 l.505-514)
+
+#### Prédire l'avenir › Qui peut l'apprendre
+
+**Humains et elfes seulement**, au premier niveau de ces Carrières : (VDM 03 l.519)
+
+- **Mystique.** (VDM 03 l.519)
+- **Nonne** de Sigmar ou de Morr. (VDM 03 l.519)
+- **Prêtre et prêtre guerrier** de Morr. (VDM 03 l.519)
+
+**Un démoniste** peut l'apprendre aussi. Mais chaque fois qu'il tire Le Démon, il subit une influence corruptrice Modérée. (VDM 03 l.521)
+
+**Jamais avec la Psychométrie** : c'est l'une ou l'autre. (VDM 03 l.523)
+
+### Preuves
+
 **Augure (Int) — Avancée.** Compétence introduite par *Les Vents de Magie* : la **capacité de glaner des informations sur le futur**. Le supplément ajoute deux Compétences d'Arcane, Augure et Psychométrie.
 
 > « Les Vents de Magie présente deux nouvelles compétences, Augure et Psychométrie, et apporte des détails supplémentaires à la Compétence Métier lorsqu'elle est utilisée avec l'Alchimie. »
@@ -1565,6 +1766,14 @@ Accès démoniaque, avec risque de Corruption :
 
 ## Le Thaumodivinator (VDM)
 
+### Règle
+
+#### Prédire l'avenir › La machine d'Altdorf
+
+**Le Thaumodivinator.** Mets une pistole, puis fais un Test d'Intelligence Complexe (−10) au lieu d'Augure. Il devient Accessible (+20) si tu sais lire. (VDM 03 l.531)
+
+### Preuves
+
 Appareil en cuivre d'Altdorf (disques et anneaux symboliques) construit par l'Ordre Doré et rempli d'amulettes divinatoires par l'Ordre Céleste, qui **révèle des symboles de futur contre une pistole**.
 
 > « Le Thaumodivinator est un mécanisme inventé par un conclave de sorciers pour révéler le futur. »
@@ -1584,6 +1793,25 @@ On applique ensuite les Tableaux d'Augure et des Symboles pour déterminer les e
 ---
 
 ## Sorts prémonitoires — Surincantation d'Augure (VDM)
+
+### Règle
+
+#### Prédire l'avenir › Avec un sort
+
+**Les Sorts *Ironie du Destin*, *Maudit* et *Signes d'Amul*** : dépense les DR en trop de ton Test d'Incantation pour des symboles. (VDM 03 l.535-537)
+
+| DR dépensés | Symboles |
+|---|---|
+| 1 ou 2 | Tires-en 1 |
+| 3 ou 5 | Choisis-en 1 |
+| 8 ou 13 | Tires-en 2 |
+| 21 ou plus | Choisis-en 2 |
+
+(VDM 03 l.545-551)
+
+**Incantation Imparfaite** : le MJ peut aussi donner un symbole inversé à la cible. (VDM 03 l.539)
+
+### Preuves
 
 Certains Sorts Célestes (LDB) offrent des visions du futur :
 
@@ -1619,6 +1847,28 @@ Contrepartie en cas d'Incantation Imparfaite :
 ---
 
 ## L'Augure et les stupéfiants (VDM)
+
+### Règle
+
+#### Prédire l'avenir › Avec une drogue
+
+**La liqueur de rêve**, interdite dans l'Empire : (VDM 03 l.571)
+
+1. **Test de Résistance à l'alcool Intermédiaire (+0).** Réussi, rien. Raté, tu es ivre et tu as des visions. (VDM 03 l.565-566)
+2. **Avec les visions**, tu as *Sixième sens*, *Perception de la magie* et +2 DR en Intuition. Choisis : 1 point de Chance pour cette séance, ou un Test d'Augure avec ton Intelligence. (VDM 03 l.567-568)
+3. **Dans tous les cas**, tu subis une influence corruptrice Modérée. Et fais un Test de Calme Accessible (+20) : raté, tu entends l'appel. (VDM 03 l.569)
+
+**L'appel** : tu peux l'entendre autant de fois que ton Bonus de Force Mentale. Une fois de plus, et tu dépenses 1 point de Destin, ou ton Personnage part à jamais. (VDM 03 l.569)
+
+**La mystracine**, tant que tu la mâches et 1d10 × 10 minutes après : (VDM 03 l.577)
+
+- **+10** aux Tests d'Endurance et de Force Mentale. (VDM 03 l.575)
+- **−10** aux Tests d'Agilité, d'Initiative et d'Intelligence. (VDM 03 l.575)
+- **Une vision** : Test d'Intelligence Difficile (−20) au lieu d'Augure. (VDM 03 l.579)
+
+**Une autre drogue** : un Test d'Intelligence, Difficile (−20) au moins, avec d'autres effets. (VDM 03 l.583)
+
+### Preuves
 
 Certaines herbes et concoctions déclenchent des visions, y compris pour un personnage sans la Compétence Augure — mais les prophéties d'un profane sont peu fiables.
 
@@ -1668,6 +1918,37 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 
 ## Psychométrie (Int) — Compétence Avancée (VDM)
 
+### Règle
+
+#### Lire le passé › Le Test de Psychométrie
+
+**Psychométrie est une Compétence Avancée d'Intelligence.** Touche un objet ou une personne, ou tiens-toi sur les lieux. Tu vois ce qui vient d'arriver, ou ce que la personne ne dit pas : (VDM 03 l.587)
+
+| DR | Tu apprends |
+|---|---|
+| +6 ou plus | 3 choses au moins, dont une très utile |
+| +4 à +5 | 2 choses |
+| +2 à +3 | 1 chose |
+| +0 à +1 | 1 chose, en image |
+| −0 à −1 | Rien |
+| −2 à −3 | 1 chose un peu fausse |
+| −4 à −5 | Des images fausses et troublantes |
+| −6 ou moins | Un cauchemar, et 1 point de Corruption |
+
+(VDM 03 l.616-623)
+
+**À chaque fois**, Test de Résistance Accessible (+20), ou 1 État Exténué. (VDM 03 l.594)
+
+**Une chose**, c'est un objet, une heure, un nombre de personnes, un visage, un souci, un mensonge, une odeur. (VDM 03 l.592)
+
+#### Lire le passé › Qui a le don
+
+**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
+
+**Pour l'augmenter**, sois Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
+
+### Preuves
+
 **Psychométrie (Int) — Avancée.** Capacité innée rare (des « devins ») de lire le passé au contact d'un lieu, d'un objet ou d'une personne.
 
 > « La Psychométrie est une capacité innée difficile à maîtriser et possédée par un faible nombre d'humains, appelés devins. Nombre d'entre eux souffrent d'une profonde angoisse à cause de leurs dons. À l'aide de cette Compétence Avancée, un Personnage peut recevoir des visions et sensations relatives à un évènement récent ou des pensées non exprimées par une autre personne. La Compétence est basée sur l'Intelligence et pour l'utiliser un devin doit soit se trouver dans un endroit lié à un évènement, soit toucher un objet associé à un évènement ou une personne dont il cherche à lire les pensées. »
@@ -1710,6 +1991,89 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 ---
 
 ## Alchimie ordinaire — Métier (Alchimiste) (VDM)
+
+### Règle
+
+#### L'atelier › Ce qu'il te faut
+
+**Métier (Alchimiste)**, et un laboratoire ou le Talent *Concocter*. (VDM 03 l.638)
+
+#### L'atelier › Fabriquer
+
+| Pour faire | Métier (Alchimiste) | Temps |
+|---|---|---|
+| Un métal, du soufre, un gaz | Accessible (+20) | selon le tableau |
+| Savon, encre, teinture, poudre | Intermédiaire (+0) | selon le tableau |
+| Un aimant | Accessible (+20) | 1 jour |
+| Une boussole | Intermédiaire (+0) | 2 jours |
+| Un miroir, une loupe | Accessible (+20) | 1 jour |
+| Un périscope, un télescope | Intermédiaire (+0) | 1 semaine |
+
+(VDM 03 l.663-681)
+
+- **Chaque DR** te donne 5 % de produit en plus, 20 % au mieux, pour le même prix. (VDM 03 l.663, VDM 03 l.669)
+- **Maladresse** : lance 1d10, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.640)
+
+#### L'atelier › Les prix
+
+**Pour une unité** : (VDM 03 l.690)
+
+| Produit | À la fois | Il te coûte | Il se vend |
+|---|---|---|---|
+| Argent, un demi-kilo | 1 | 10 pistoles | 1 CO |
+| Vessie de gaz | 12 | 14 pistoles | 1 CO 6 pistoles |
+| Tonnelet de poudre noire | 1 | 4 pistoles | 8 pistoles |
+| Tonnelet de poudre améliorée | 1 | 4 pistoles | 2 CO |
+| Savon | 24 | 4 sous | 8 sous |
+| Teinture verte ou jaune | 120 | 3 sous | 1 pistole |
+| Teinture rouge ou bleue | 60 | 6 sous | 2 pistoles 6 sous |
+| Teinture pourpre | 12 | 2 CO | 10 CO |
+| Acide | 12 | 6 sous | 1 pistole 3 sous |
+| Aimant | 1 | 1 pistole | 3 pistoles |
+| Boussole | 1 | 4 pistoles | 1 CO |
+| Prisme | 1 | 4 pistoles | 1 CO |
+| Miroir à main | 1 | 5 pistoles | 1 CO 1 pistole 6 sous |
+| Bésicles | 1 | 6 pistoles 6 sous | 3 CO |
+| Périscope | 1 | 15 pistoles | 3 CO |
+| Télescope | 1 | 1 CO | 5 CO |
+
+(VDM 03 l.691-706)
+
+#### L'atelier › Le temps et la vente
+
+**Trouver un acheteur : un Test de Ragot par jour**, dans une grande ville. L'argent se vend partout. (VDM 03 l.685)
+
+| Produit | Temps | Ragot |
+|---|---|---|
+| Argent | 1 semaine | Facile (+40) |
+| Poudre noire | 3 jours | Intermédiaire (+0) |
+| Poudre améliorée | 5 jours | Complexe (−10) |
+| Savon, teinture verte ou jaune | 1 semaine | Complexe (−10) |
+| Acide | 2 jours | Complexe (−10) |
+| Teinture rouge ou bleue | 1 semaine | Difficile (−20) |
+| Aimant | 1 jour | Difficile (−20) |
+| Boussole, miroir | 3 jours | Difficile (−20) |
+| Vessie de gaz, prisme | 2 jours | Très Difficile (−30) |
+| Bésicles, périscope | 1 semaine | Très Difficile (−30) |
+| Télescope | 2 semaines | Très Difficile (−30) |
+| Teinture pourpre | 1 mois | Très Difficile (−30) |
+
+(VDM 03 l.691-706)
+
+**La boussole et le télescope** : le livre donne 2 jours et 1 semaine dans son texte, 3 jours et 2 semaines dans son tableau. (VDM 03 l.677-681, VDM 03 l.701, VDM 03 l.706)
+
+#### L'atelier › À chacun son Métier
+
+| Métier | Il fait |
+|---|---|
+| Alchimiste | Des métaux, des gaz, des mélanges |
+| Apothicaire | Des médicaments et des stimulants |
+| Herboriste | Des préparations de plantes |
+| Empoisonneur | Des poisons |
+
+(VDM 03 l.646-652)
+
+### Preuves
 
 VDM détaille l'usage de **Métier (Alchimiste) (Dex)** pour l'alchimie. Le Collège Doré distingue Basse et Haute Alchimie :
 
@@ -1789,6 +2153,14 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 
 ## Le laboratoire alchimique portatif (VDM)
 
+### Règle
+
+#### L'atelier › Le laboratoire portatif
+
+**Une grande malle de voyage, à 12 CO** : mortier, creusets, petite forge, verrerie, tiroirs d'ingrédients. (VDM 03 l.659)
+
+### Preuves
+
 > « Ouverte, cette grande malle de voyage révèle les outils du métier d'alchimiste : un mortier et un pilon, des creusets, une petite forge, des outils d'artisan pour le travail du métal, de la verrerie pour raffiner et manipuler des liquides, et de nombreux tiroirs contenant des ingrédients. Ce nécessaire coûte 12 CO. »
 > — VDM 03 l.659
 
@@ -1799,6 +2171,21 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 ---
 
 ## Produits alchimiques — effets en jeu (VDM)
+
+### Règle
+
+#### L'atelier › Ce que font les produits
+
+- **Acide** : jeté, il agit comme une bombe incendiaire, sans feu. (VDM 03 l.673)
+- **Bésicles** : +20 en Langue pour lire une écriture minuscule, et +20 en Perception pour chercher un détail comme une porte secrète. (VDM 03 l.726)
+- **Boussole** : +2 DR en Orientation. (VDM 03 l.722)
+- **Périscope** : tu regardes 1 mètre au-dessus de ta tête. (VDM 03 l.728)
+- **Poudre améliorée** : Recharge −1, avec 1 au minimum. Un raté d'allumage s'annule avec un Test de Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0). (VDM 03 l.718-719)
+- **Teinture** : une fiole colore une tenue. (VDM 03 l.724)
+- **Télescope** : +20 en Perception pour voir au loin. (VDM 03 l.732)
+- **Vessie de gaz** : elle flotte, et porte 30 grammes. (VDM 03 l.712)
+
+### Preuves
 
 Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 
@@ -1837,6 +2224,44 @@ Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 ---
 
 ## Haute Alchimie (VDM)
+
+### Règle
+
+#### La Haute Alchimie › La pratiquer
+
+**Il te faut la *Seconde vue*.** (VDM 03 l.736)
+
+1. **Fabrique toi-même le produit ordinaire.** (VDM 03 l.738)
+2. **Fais un Test étendu de Métier (Alchimiste)**, jusqu'à 20 DR. (VDM 03 l.738, VDM 03 l.750, VDM 03 l.757, VDM 03 l.763, VDM 03 l.773)
+
+- **Maladresse** : lance 1d10 + 3, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.740)
+- **Le vendre** : jusqu'à 100 fois le prix des matériaux. En vendre beaucoup mène au bûcher. (VDM 03 l.742-746)
+
+#### La Haute Alchimie › Les créations
+
+| Création | Produit de départ | Matériaux | Test étendu |
+|---|---|---|---|
+| Al-kahest, 1 fiole | Acide | 10 pistoles 6 sous | Difficile (−20) |
+| Poudre de Leonardo | Tonnelet de poudre noire | 3 pistoles | Complexe (−10) |
+| Boussole météorique | Boussole | 10 pistoles | Complexe (−10) |
+| Prisme de pouvoir | Prisme | 8 pistoles | Difficile (−20) |
+
+(VDM 03 l.750, VDM 03 l.757, VDM 03 l.763, VDM 03 l.773)
+
+- **Al-kahest** : perce une porte d'acier de 30 centimètres ou un mur de pierre de 1,80 mètre, assez pour ramper. Jeté, il compte comme une bombe incendiaire : 5 + DR États *En flammes* par cible. (VDM 03 l.752)
+- **Poudre de Leonardo** : de quoi faire une bombe ou 12 tirs. Dégâts +2, même pour un Incident de tir. Elle explose au contact de l'air. (VDM 03 l.757-759)
+- **Boussole météorique** : +2 DR en Orientation pour trouver un lieu ou un phénomène magique. À moins de 8 km, elle montre la plus forte source de chaque sorte. (VDM 03 l.763-767)
+
+#### La Haute Alchimie › Le prisme de pouvoir
+
+**Place-le là où un vent peut passer pour t'atteindre.** Puis, un Test étendu de Savoir (Magie) : (VDM 03 l.775)
+
+- **Prendre un seul vent à de la magie noire**, sans te corrompre. Complexe (−10), 5 DR. Seulement si les autres vents manquent, et reste à bonne distance. (VDM 03 l.777-779, VDM 03 l.783)
+- **Changer un vent en un autre.** Très Difficile (−30), 20 DR. (VDM 03 l.785-787)
+
+**Avec de la malepierre**, il marche aussi. Mais assez près pour en tirer des DR, tu te corromps quand même. (VDM 03 l.781)
+
+### Preuves
 
 Prolongement de l'alchimie ordinaire en manipulant *Chamon* ; **réservé aux porteurs du Talent Seconde vue** ; création d'artefacts magiques par Test étendu.
 

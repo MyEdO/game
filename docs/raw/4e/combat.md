@@ -7070,7 +7070,7 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 
 #### Avant la bataille › Préparer la bataille
 
-**Trois Activités au plus par Personnage**, selon le temps que donne le MJ. Une Activité ratée ne se retente que par une autre approche. (ADE II 08 l.65, ADE II 08 l.67)
+**Entre deux aventures, trois Activités au plus par Personnage**, selon le temps que donne le MJ. Une Activité ratée ne se retente que par une autre approche. (ADE II 08 l.65, ADE II 08 l.67)
 
 | Activité | Test | Réussi |
 |---|---|---|

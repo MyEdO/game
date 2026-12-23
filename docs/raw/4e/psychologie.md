@@ -636,6 +636,18 @@ Un Test de FM raté est relu avec ses chiffres inversés (ex. 91 → 19) ; si le
 
 ## Talents liés à la Psychologie
 
+### Règle
+
+#### Être immunisé › Les Talents qui comptent
+
+- ***Sans peur*** : un seul Test de Calme Accessible (+20) te fait ignorer l'Intimidation, la Peur et la Terreur de l'ennemi choisi. (LDB 10 l.1051)
+- ***Frénésie*** : tu peux entrer en Frénésie. (LDB 10 l.506)
+- ***Contrôle de la Frénésie*** : tu en sors avec un Test de Calme réussi à la fin du Round. (LDB 10 l.255)
+- ***Effrayant*** : tu inspires la Peur, avec un Indice égal au nombre de fois où tu l'as pris. (LDB 10 l.398)
+- ***Haine*** : tu hais un groupe de ton choix. (LDB 10 l.548)
+
+### Preuves
+
 ### Contrôle de la Frénésie
 
 **Maxi** : Bonus de Force Mentale

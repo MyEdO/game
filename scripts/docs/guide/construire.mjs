@@ -80,11 +80,12 @@ const sujetDePage = (titre, sections, noms = []) => {
 }
 
 /** Les chapitres de la page, `[titre, sujets, où il se range]` : ceux du sommaire, puis le reste de l'Atlas par aire. `dites` nomme
- *  les sections que le chapitre du sujet dit déjà : la page ne les répète pas. PURE. */
+ *  les sections que le chapitre du sujet dit déjà : la page ne les répète pas. `renvois` range sous un chapitre des parties écrites
+ *  ailleurs, `{ nom: 'Sujet~Partie' }`. PURE. */
 export function chapitresDe(sections, sommaire) {
   const parId = new Map(sections.map((s) => [s.id, s]))
   const pris = new Set()
-  const choisis = sommaire.map(({ titre, moment, listes = [], sujets }) => [titre, sujets.map((sujet) => {
+  const choisis = sommaire.map(({ titre, moment, listes = [], renvois = {}, sujets }) => [titre, sujets.map((sujet) => {
     const entrees = sujet.sections.map((entree) => [entree].flat())
     const prendre = (id) => {
       const section = parId.get(id)
@@ -94,7 +95,10 @@ export function chapitresDe(sections, sommaire) {
     }
     sujet.dites?.forEach(prendre)
     return sujetDePage(sujet.titre, entrees.map(([id]) => prendre(id)), entrees.map(([, nom]) => nom))
-  }), { moment, listes }])
+  }), { moment, listes, renvois: Object.entries(renvois).map(([nom, partie]) => [nom, ...partie.split('~')]) }])
+  const parties = Map.groupBy(choisis.flatMap(([, sujets]) => sujets.flatMap(([titre, , blocs = []]) => blocs.map(({ t }) => `${titre}~${t}`))), (p) => p)
+  const perdus = choisis.flatMap(([, , { renvois }]) => renvois.map(([, ...partie]) => partie.join('~'))).filter((p) => parties.get(p)?.length !== 1)
+  if (perdus.length) throw new Error(`sommaire.json : renvoi vers une partie absente ou en double, ${perdus.join(', ')}`)
   const entames = new Set(sections.filter((s) => pris.has(s.id)).map((s) => s.domaine))
   const reste = new Map()
   for (const section of sections.filter((s) => !pris.has(s.id))) {

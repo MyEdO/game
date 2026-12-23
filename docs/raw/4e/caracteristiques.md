@@ -32,6 +32,29 @@
 
 **Source :** LDB 05 l.342-402 (descriptions individuelles) ; LDB 05 l.331 (moyenne humaine = 30).
 
+### Règle
+
+#### Caractéristiques › À quoi elles servent
+
+| Caractéristique | Elle sert à |
+|---|---|
+| Capacité de Combat (CC) | Te battre au corps à corps, armé ou à mains nues |
+| Capacité de Tir (CT) | Tirer et lancer |
+| Force (F) | Faire mal au corps à corps, porter, nager, grimper |
+| Endurance (E) | Encaisser, supporter la fatigue et le poison |
+| Initiative (I) | Réagir vite, agir avant les autres, remarquer les choses |
+| Agilité (Ag) | Courir, monter à cheval, te cacher, esquiver |
+| Dextérité (Dex) | Fabriquer, jouer d'un instrument, faire les poches |
+| Intelligence (Int) | Soigner, évaluer, savoir, lancer des sorts |
+| Force Mentale (FM) | Tenir bon contre la peur et les pressions |
+| Sociabilité (Soc) | Convaincre, commander, prier |
+
+(LDB 05 l.345-402)
+
+**30 est la moyenne humaine.** Plus de 40, tu es doué. Plus de 60, c'est rare. (LDB 05 l.331)
+
+### Preuves
+
 > « La moyenne humaine pour ces Attributs est de 30. Ceux qui sont doués, ou bien entraînés, peuvent
 > obtenir des scores supérieurs à 40 ; seuls les plus dévoués et expérimentés obtiendront des scores
 > supérieurs à 60. » — LDB 05 l.331
@@ -91,6 +114,14 @@ La génération des valeurs (étapes 1–3, échanges, 100 Points) est décrite 
 ## Bonus de Caractéristique
 
 **Source :** LDB 05 l.405-408.
+
+### Règle
+
+#### Caractéristiques › Le Bonus
+
+**C'est le chiffre des dizaines.** Force 39 : Bonus de Force 3. Force Mentale 51 : Bonus de 5. (LDB 05 l.406-408)
+
+### Preuves
 
 > « Le premier chiffre de la "dizaine" de chaque Caractéristique correspond à sa valeur de "bonus".
 > Les Bonus de Caractéristique sont utilisés de différentes façons dans l'ensemble des règles, en

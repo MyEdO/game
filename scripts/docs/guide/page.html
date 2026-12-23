@@ -45,7 +45,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .choix+section{margin-top:14px}
 u{flex:none;color:var(--acc);font-weight:700;white-space:nowrap;text-underline-offset:3px}
 #recherche,.tirage{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 18px "Alegreya Sans",system-ui,sans-serif;padding:0 14px;margin:10px 0}
-.tirage{border-color:var(--acc);margin:4px 0 8px}.tirage+.tw td:first-child{white-space:nowrap}
+.tirage{border-color:var(--acc);margin:4px 0 8px}.tirage+.tw td:first-child,.de td:first-child{white-space:nowrap}
 .retour,.tous{min-height:44px;border:0;background:none;color:var(--acc);font-weight:700;padding:0;font-size:17px}
 .tous{display:block;margin:6px 4px 0 auto;font-size:16px;text-decoration:underline;text-underline-offset:3px}.tous+section>h2{margin-top:2px}
 .source,.pages{font-size:15px;color:var(--soft);margin:6px 0 0}.source>summary{min-height:44px;font-size:15px;line-height:1.2}.source u{font-weight:500}
@@ -199,6 +199,11 @@ for (const [chapitre, siens] of chapitres) for (const sujet of siens) {
   const cle = slug(sujet[0])
   sujets.set(sujets.has(cle) ? `${slug(chapitre)}-${cle}` : cle, { chapitre, sujet })
 }
+/** Les parties rangées sous un chapitre sans y être écrites : leur nom, l'adresse et ce qui les porte. */
+const renvoisDe = (ou) => (ou?.renvois ?? []).flatMap(([nom, titre, partie]) => {
+  const [cle, { sujet }] = [...sujets].find(([, s]) => s.sujet[0] === titre)
+  return reglesEnVigueur(sujet[2]).some(({ t }) => t === partie) ? [{ nom, titre, partie, cle: `${cle}~${slug(partie)}` }] : []
+})
 const listes = familles.flatMap(([famille, siennes]) => siennes.map(([titre, genre, fiches]) => ({ famille, titre, genre, fiches })))
 const fiches = new Map(listes.flatMap((liste) => liste.fiches.map((f) => [f[0], { liste, f }])))
 /** Un html par édition, borné à celle que dit la balise du passage. */
@@ -243,7 +248,7 @@ function lierLesNoms() {
     }
   }
   const parNom = Map.groupBy(listes.flatMap(({ genre, fiches }) => fiches.filter(enVigueur).map(([cle, nom, sous]) => ({ cle, nom: sous === 'Béni' ? nom.replace('Bénédiction de ', '') : nom, genre: PRIERES[(sous || '').split(' · ')[0]] ?? genre }))), ({ nom }) => plat(nom))
-  const parTitre = Map.groupBy([...sujets].flatMap(([cle, { sujet }]) => reglesEnVigueur(sujet[2] ?? []).map(({ t }) => ({ cle: `${cle}~${slug(t)}`, t }))), ({ t }) => plat(t))
+  const parTitre = Map.groupBy([...[...sujets].flatMap(([cle, { sujet }]) => reglesEnVigueur(sujet[2] ?? []).map(({ t }) => ({ cle: `${cle}~${slug(t)}`, t }))), ...autresNoms().map(({ nom, cle }) => ({ cle, t: nom }))], ({ t }) => plat(t))
   for (const i of page.querySelectorAll('.dans i')) {
     if (i.closest('a')) continue
     const siennes = parNom.get(plat(i.textContent)) ?? []
@@ -252,6 +257,8 @@ function lierLesNoms() {
     if (voulue && !autre) i.innerHTML = `<a href="#${voulue.cle}">${i.innerHTML}</a>`
   }
 }
+/** Les renvois dont le nom n'est pas le titre de la partie. */
+const autresNoms = () => chapitres.flatMap(([chapitre, , ou]) => renvoisDe(ou).filter(({ nom, partie }) => nom !== partie).map((r) => ({ ...r, chapitre })))
 const PRIERES = { Béni: 'Bénédiction', Invocation: 'Miracle' }
 /** Le genre dit juste avant un nom, « Bénédictions : … » ou « le Talent … », ou par le titre de sa colonne. */
 function genreAnnonce(i) {
@@ -259,7 +266,7 @@ function genreAnnonce(i) {
   const avant = document.createRange()
   avant.selectNodeContents(cellule ? cellule.closest('table').rows[0].cells[cellule.cellIndex] : i.closest('p, li'))
   if (!cellule) avant.setEndBefore(i)
-  return avant.toString().match(/Bénédiction|Miracle|Talent|Sort|Trait de créature/g)?.at(-1)
+  return avant.toString().match(/Bénédiction|Miracle|Compétence|Talent|Sort|Trait de créature/g)?.at(-1)
 }
 let comparer = () => ''
 
@@ -323,6 +330,10 @@ function trouver(mots) {
   }
   const homonymes = Map.groupBy(trouvees, ([, f, genre]) => `${genre} ${plat(f[1])}`)
   for (const [note, f, genre] of trouvees) trouves.push([note, ligne(f[0], f[1], homonymes.get(`${genre} ${plat(f[1])}`).length > 1 ? `${genre}, ${nom(livreDe(f)[0])}` : genre)])
+  for (const { nom, cle, chapitre } of autresNoms()) {
+    const note = proximite(nom, mots)
+    if (note) trouves.push([note, ligne(cle, nom, chapitre)])
+  }
   for (const [cle, { chapitre, sujet }] of sujets) {
     if (nomsDeFiches.has(cle)) continue
     const blocs = reglesEnVigueur(sujet[2] ?? [])
@@ -363,7 +374,7 @@ function afficherLAccueil() {
     const parChapitre = (moment) => chapitres.filter(([, , ou]) => ou?.moment === moment).map(([titre, siens, ou]) => {
       const lisibles = [...sujets].filter(([cle, s]) => !nomsDeFiches.has(cle) && siens.includes(s.sujet) && (lecture(s.sujet).length || reglesEnVigueur(s.sujet[2] ?? []).length))
       const enPlus = (ou?.listes ?? []).map((t) => ligne(`liste-${slug(t)}`, t, listes.find((l) => l.titre === t).fiches.filter(enVigueur).length))
-      const lignes = [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...enPlus]
+      const lignes = [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...renvoisDe(ou).map(({ nom, cle }) => ligne(cle, nom)), ...enPlus]
       return lignes.length > 1 || !moment ? pliable(titre, lignes.length, lignes.join('')) : lignes.join('')
     }).join('')
     cible.innerHTML = `<h2>Avant de jouer</h2>${parChapitre('Avant de jouer')}

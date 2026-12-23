@@ -483,7 +483,7 @@ Une bonne carte récente donne +20 à ce Test. (Lustria 83 l.17)
 #### Partir › Une Étape, pas à pas
 
 1. **La météo.** (Lustria 83 l.25)
-2. **Une Activité par personnage**, dans l'ordre que vous voulez. (Lustria 83 l.64)
+2. **Une Activité de voyage par personnage**, dans l'ordre que vous voulez. (Lustria 83 l.64)
 3. **Une Rencontre.** (Lustria 83 l.108)
 
 ### Preuves
@@ -545,7 +545,7 @@ Entrées de l'Atlas 4e qui correspondent : [Système par Étapes (EDOC — optio
 - **Brume** : le matin, on voit à 25 mètres, et −20 au tir. Une Rencontre peut tomber à ce moment. (Lustria 83 l.48)
 - **Averses** : on voit à 25 mètres, −10 à tous les Tests d'attaque, et −1 DR en Résistance contre les maladies. (Lustria 83 l.52)
 - **Déluge** : on ne voit presque rien et il faut crier. −10 aux Tests physiques, −20 au tir, −10 contre les maladies. La poudre à l'air est perdue. Au tonnerre, Test d'Emprise sur les animaux ou de Chevaucher (+20) pour tenir une bête *Nerveuse*. (Lustria 83 l.56)
-- **Tempête tropicale** : comme le Déluge, et une Étape de plus. Seule Activité permise, *Trouver un abri*. Si personne n'en trouve, 12 Dégâts au corps pour tous. (Lustria 83 l.60)
+- **Tempête tropicale** : comme le Déluge, et une Étape de plus. Seule Activité de voyage permise, *Trouver un abri*. Si personne n'en trouve, 12 Dégâts au corps pour tous. (Lustria 83 l.60)
 
 ### Preuves
 
@@ -624,7 +624,7 @@ Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) po
 
 ### Règle
 
-#### Partir › Activités
+#### Partir › Activités de voyage
 
 **Un Test raté** te donne un État Exténué. Il ne part qu'à l'abri d'une colonie, ou en montant le camp. (Lustria 83 l.66)
 
@@ -642,7 +642,7 @@ Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) po
 
 **Réparer le bateau**, avec les outils du métier. Test de Métier (Construction de bateaux) ou (Charpentier) (−10). Réussi : 1d10 + DR Blessures rendues, ou un malus de Rencontre en moins. (Lustria 83 l.96)
 
-**Une autre Activité**, si tu la justifies : dresser un animal, *Revenus* comme chasseur. *Avec le pouvoir* et la règle des Elfes ne jouent pas ici. (Lustria 83 l.100)
+**Une Activité d'entre deux aventures**, si tu la justifies : dresser un animal, *Revenus* comme chasseur. *Avec le pouvoir* et la règle des Elfes ne jouent pas ici. (Lustria 83 l.100)
 
 ### Preuves
 
@@ -1482,28 +1482,42 @@ Défauts au Source : `discretely` (Lustria 87 l.63).
 
 ### Règle
 
-#### Entre deux aventures › Activités
+#### Entre deux aventures › Ce qui change
 
 **Celles des autres livres** restent possibles, sauf investir dans une banque : il n'y en a pas. Trouver un expert ou un tuteur peut être plus dur, et le confort se paie cher. (Lustria 88 l.9)
 
 **Le nombre d'Activités** baisse comme d'habitude, avec *Avec le pouvoir* et pour les Elfes. (Lustria 88 l.7)
 
-**Couper du bois.** 10 de bois. (Lustria 88 l.15)
+#### Entre deux aventures › Couper du bois
+
+10 de bois. (Lustria 88 l.15)
 
 - **Double journée** : Test de Résistance (+20) pour 10 de plus. Raté, tu commences l'aventure Exténué. À −4 DR ou pire, tu peux aussi attraper une maladie tropicale. (Lustria 88 l.17)
 - **À la tête d'une équipe** : Test de Commandement (+20). Réussi, elle ajoute 20 de bois, sinon 10. (Lustria 88 l.19)
 
-**Construire.** Un bâtiment, payé en entier tout de suite. (Lustria 88 l.41)
+#### Entre deux aventures › Construire
 
-**Construire un bateau**, avec un port. Paie son prix, moins 2 CO par point de bois de la colonie. Il te suit en expédition, ou un équipage s'en sert sans toi. (Lustria 88 l.31, Lustria 88 l.33, Lustria 88 l.35)
+Un bâtiment, payé en entier tout de suite. (Lustria 88 l.41)
 
-**Se recueillir**, avec un monument. Pendant la prochaine aventure, tu peux inverser les dés de tes Prières pour sa Bénédiction. (Lustria 88 l.23, Lustria 88 l.27)
+#### Entre deux aventures › Construire un bateau
 
-**Se produire**, avec une taverne. Comme *Revenus*, mais avec Divertissement, Représentation ou Musicien, et un Statut Argent 3. (Lustria 88 l.45, Lustria 88 l.49, Lustria 88 l.51, Lustria 88 l.52)
+Il faut un port. Paie son prix, moins 2 CO par point de bois de la colonie. Il te suit en expédition, ou un équipage s'en sert sans toi. (Lustria 88 l.31, Lustria 88 l.33, Lustria 88 l.35)
 
-**Patrouiller**, avec une fortification. Pendant la prochaine expédition, inverse les dés d'un Test contre une Rencontre, pour toi ou un allié. (Lustria 88 l.56, Lustria 88 l.60)
+#### Entre deux aventures › Se recueillir
 
-**Faire des réserves**, avec une ferme. De quoi nourrir tout le groupe pendant la prochaine aventure, ou pendant 3 Étapes de jungle. (Lustria 88 l.64, Lustria 88 l.68)
+Il faut un monument. Pendant la prochaine aventure, tu peux inverser les dés de tes Prières pour sa Bénédiction. (Lustria 88 l.23, Lustria 88 l.27)
+
+#### Entre deux aventures › Se produire
+
+Il faut une taverne. Comme *Revenus*, mais avec Divertissement, Représentation ou Musicien, et un Statut Argent 3. (Lustria 88 l.45, Lustria 88 l.49, Lustria 88 l.51, Lustria 88 l.52)
+
+#### Entre deux aventures › Patrouiller
+
+Il faut une fortification. Pendant la prochaine expédition, inverse les dés d'un Test contre une Rencontre, pour toi ou un allié. (Lustria 88 l.56, Lustria 88 l.60)
+
+#### Entre deux aventures › Faire des réserves
+
+Il faut une ferme. De quoi nourrir tout le groupe pendant la prochaine aventure, ou pendant 3 Étapes de jungle. (Lustria 88 l.64, Lustria 88 l.68)
 
 #### Entre deux aventures › Payer une expédition
 

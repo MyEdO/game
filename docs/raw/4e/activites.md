@@ -6,6 +6,7 @@
 > entre règles ; **Implémente** référence l’état calculé du topic dans le rapport pur.
 > Conventions d'abréviation : voir [`sources.md`](../sources.md).
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
+- [Activités de criminel — DSLF 40](#activités-de-criminel--dslf-40)
 
 ---
 
@@ -340,10 +341,6 @@ Les Personnages **elfes** doivent entreprendre **1 Activité** supplémentaire p
 **Source :** LDB 23 l.59-250.
 
 ### Règle
-
-#### Les Activités › Activités de Classe
-
-**Tout le monde peut les prendre.** Si ce n'est pas ta Classe, tous leurs Tests sont plus durs d'un cran : Difficile (−20) au lieu de Complexe (−10), par exemple. (LDB 23 l.197)
 
 #### Argent et réputation › Revenus
 
@@ -730,7 +727,9 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 #### Argent et réputation › Réputation
 
-**Citadins, Courtisans, Lettrés.** Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10 sous. Puis fais un Test Intermédiaire (+0) de la Compétence qui te fait gagner de l'argent. (LDB 23 l.230, LDB 23 l.234)
+**Pour les Citadins, les Courtisans et les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10 sous. Puis fais un Test Intermédiaire (+0) de la Compétence qui te fait gagner de l'argent. (LDB 23 l.230, LDB 23 l.234)
 
 | DR | Ton Standing, pendant la prochaine aventure |
 |---|---|
@@ -743,22 +742,30 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 #### Se renseigner et agir › Dernières nouvelles
 
-**Itinérants, Riverains.** Test de Ragot Intermédiaire (+0). Réussi, une rumeur intéressante, et une de plus par DR. À −4 DR ou pire, une fausse que tu crois vraie. (LDB 23 l.201, LDB 23 l.203)
+**Pour les Itinérants et les Riverains.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Test de Ragot Intermédiaire (+0). Réussi, une rumeur intéressante, et une de plus par DR. À −4 DR ou pire, une fausse que tu crois vraie. (LDB 23 l.201, LDB 23 l.203)
 
 #### Se renseigner et agir › Observer une cible
 
-**Roublards.** Test de Perception Intermédiaire (+0). Réussi, tu peux inverser les dés d'un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (LDB 23 l.213, LDB 23 l.218)
+**Pour les Roublards.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Test de Perception Intermédiaire (+0). Réussi, tu peux inverser les dés d'un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (LDB 23 l.213, LDB 23 l.218)
 
 #### Se renseigner et agir › Recherche de savoir
 
-**Lettrés.** Il faut une bibliothèque, des archives ou un temple de Verena. Test de Savoir Accessible (+20) sur le sujet, ou d'Intelligence Complexe (−10) si tu n'as pas ce Savoir et que tu sais lire. (LDB 23 l.222, LDB 23 l.224, LDB 23 l.226)
+**Pour les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Il faut une bibliothèque, des archives ou un temple de Verena. Test de Savoir Accessible (+20) sur le sujet, ou d'Intelligence Complexe (−10) si tu n'as pas ce Savoir et que tu sais lire. (LDB 23 l.222, LDB 23 l.224, LDB 23 l.226)
 
 - **Réussi** : une information utile ou cachée, et une de plus par DR. (LDB 23 l.226)
 - **À −4 DR ou pire** : une fausse, que tu crois vraie. (LDB 23 l.226)
 
 #### Se renseigner et agir › Semer la dissension
 
-**Citadins, Ruraux.** Deux Activités pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (LDB 23 l.238, LDB 23 l.240)
+**Pour les Citadins et les Ruraux.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Deux Activités pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (LDB 23 l.238, LDB 23 l.240)
 
 1. **Test de Ragot Accessible (+20)** pour savoir qui compte en ville. (LDB 23 l.242)
 2. **Test de Charme**, selon la cible : Facile (+40) contre un noble cruel, Difficile (−20) contre un hospice de Shallya. (LDB 23 l.242)
@@ -770,7 +777,9 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 #### Se battre › Entraînement au combat
 
-**Guerriers, Itinérants.** Test Intermédiaire (+0) d'une Compétence de Corps à corps ou de Projectiles. Réussi, tu peux inverser les dés d'un Test de cette Compétence pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (LDB 23 l.207, LDB 23 l.209)
+**Pour les Guerriers et les Itinérants.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Test Intermédiaire (+0) d'une Compétence de Corps à corps ou de Projectiles. Réussi, tu peux inverser les dés d'un Test de cette Compétence pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (LDB 23 l.207, LDB 23 l.209)
 
 ### Preuves
 
@@ -882,11 +891,9 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 
 ### Règle
 
-#### Se battre › Activités de guerrier
+#### Se battre › Tir parfait de Fanmaris
 
-**Si tu n'as jamais été de la Classe Guerriers**, tous leurs Tests sont plus durs d'un cran. (AA 12 l.5)
-
-**Tir parfait de Fanmaris.** Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochaine aventure, après un Round à viser, ton tir gagne tout ce que ses DR permettent : (AA 12 l.9)
+Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochaine aventure, après un Round à viser, ton tir gagne tout ce que ses DR permettent : (AA 12 l.9)
 
 | DR du tir | Il gagne |
 |---|---|
@@ -897,14 +904,28 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 
 (AA 12 l.11-16)
 
-**Défense de Leitdorf.** Test de Corps à corps Complexe (−10). Réussi, une fois pendant la prochaine aventure, après au moins un Round Engagé, attaque à −10. L'adversaire se défend sans ses Talents ni ses Augmentations. (AA 12 l.28, AA 12 l.30)
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+
+#### Se battre › Défense de Leitdorf
+
+Test de Corps à corps Complexe (−10). Réussi, une fois pendant la prochaine aventure, après au moins un Round Engagé, attaque à −10. L'adversaire se défend sans ses Talents ni ses Augmentations. (AA 12 l.28, AA 12 l.30)
 
 - **Tu gagnes** : tu subis aussi 1d10 Dégâts, sans compter ton armure. (AA 12 l.30)
 - **Il gagne** : il t'inflige un Coup Critique. (AA 12 l.30)
 
-**Méthode Alcatani.** Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Personnage gagne un rang de *Coude-à-coude* pour la prochaine aventure, sans dépasser le tien. *Exaltant* multiplie leur nombre. (AA 12 l.35, AA 12 l.41, AA 12 l.43)
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
 
-**Vendre tes aventures.** Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 12 l.49)
+#### Se battre › Méthode Alcatani
+
+Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Personnage gagne un rang de *Coude-à-coude* pour la prochaine aventure, sans dépasser le tien. *Exaltant* multiplie leur nombre. (AA 12 l.35, AA 12 l.41, AA 12 l.43)
+
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+
+#### Se battre › Vendre tes aventures
+
+Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 12 l.49)
+
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
 
 #### Se battre › Remaniement du contremaître
 
@@ -1465,3 +1486,71 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrecherche-universitaire-ace)
 
+---
+
+## Activités de criminel — DSLF 40
+
+**Source :** DSLF 040 l.5, DSLF 040 l.9-11, DSLF 040 l.15-19, DSLF 040 l.27-31, DSLF 040 l.35-37
+
+### Règle
+
+#### Préparer un coup › Marché noir
+
+**Pour acheter ce qu'aucune boutique ne vend** : un grimoire interdit, une marchandise bannie, des outils de voleur. Test de Marchandage Intermédiaire (+0). Réussi, tes contacts trouvent l'objet, et son prix augmente de deux fois sa valeur. (DSLF 040 l.9, DSLF 040 l.11)
+
+**Pour vendre un objet illégal**, si tu es Receleur ou Entremetteur. Même Test. Réussi, tu en tires la moitié de son prix, et 10 % de plus tous les 2 DR. (DSLF 040 l.11)
+
+#### Préparer un coup › Tripot
+
+**Pas après *Opérations bancaires*.** (DSLF 040 l.17)
+
+1. **Choisis ton jeu et ta mise.** (DSLF 040 l.17)
+2. **Fais un Test de Pari Difficile (−20).** (DSLF 040 l.17)
+
+- **Réussi** : tu reprends ta mise, plus une fois la mise par DR. (DSLF 040 l.19)
+- **Raté** : tu la perds, et tu dois à la maison une fois la mise par DR sous zéro. (DSLF 040 l.19)
+
+#### Préparer un coup › Fausse identité
+
+1. **Choisis qui tu veux être.** Si son Statut dépasse le tien, paie tout l'argent de tes *Revenus* pour chaque niveau d'écart. (DSLF 040 l.29)
+2. **Fais un Test de Divertissement (Interprétation) Complexe (−10).** Bien plus dur pour une personne célèbre, comme l'Empereur. (DSLF 040 l.29, DSLF 040 l.31)
+
+**Réussi**, pendant la prochaine aventure : (DSLF 040 l.29)
+
+- **+2 DR** à tes Tests de Charme et de Représentation sous cette identité. (DSLF 040 l.29)
+- **Le Talent *Identité secrète***, si l'aventure se passe dans la même région. (DSLF 040 l.29)
+
+#### Préparer un coup › Lancer une rumeur
+
+**Pour faire monter ou baisser le Statut de quelqu'un.** Choisis la rumeur, puis fais un Test de Charme Difficile (−20). (DSLF 040 l.37)
+
+- **Réussi** : son Statut monte ou baisse d'un niveau pendant une semaine. Tu ajoutes un détail à la rumeur tous les 2 DR. (DSLF 040 l.37)
+- **À −2 DR ou pire** : les gens croient le contraire, et son Statut bouge dans l'autre sens. (DSLF 040 l.37)
+
+**À −4 DR ou pire**, tu passes aussi pour une commère. (DSLF 040 l.37) <!-- 4e -->
+
+**À −3 DR ou pire**, tu passes aussi pour une commère. (DSLF 040 l.37) <!-- 5e -->
+
+### Preuves
+
+> « Between adventures, criminals often spend their time preparing for a future job. These Endeavours represent the time spent assembling resources to successfully steal the goods or take a life. Any Character may attempt any of these Endeavours. » — DSLF 040 l.5
+
+> « A Black Market provides items that might otherwise raise suspicion, such as grimoires of Necromantic magic, or casks of Bretonnian brandy, recently banned from import to the Reikland. Rogues can buy the tools of their trade, and items impossible to find elsewhere. » — DSLF 040 l.9
+
+> « For this Endeavour, a Character may make a **Challenging (+0) Haggle** Test to let it be known they are looking for an item and are willing to pay. On a success, their contacts find the item for them with its price increased by twice its usual value. Alternatively, Fences and Bawds may use this Endeavour to sell illicit items, making a **Challenging (+0) Haggle** Test to sell something for half the item's standard value. This is increased by 10% for every additional 2 SL. » — DSLF 040 l.11
+
+> « Whether it's an exclusive card table running competition games of Find the Empress, a vicious fight between a terrier and a giant rar, or a back-alley dice tourney, gambling dens carry the promise of thrills and the possibility of riches. Or broken fingers. Do you feel lucky? » — DSLF 040 l.15
+
+> « This Endeavour cannot be carried out after the Banking Endeavour. The Character must specify what manner of gambling they wish to engage in and how much money they wish to put forward. This is the stake. They must then make a **Hard (-20) Gamble** Test. » — DSLF 040 l.17
+
+> « On a success, the character earns back their stake plus the same amount for each +SL. If they fail they lose the stake, and owe the house a debt equal to the stake for every -SL. » — DSLF 040 l.19
+
+> « Whether attempting to get close to a mark, or lay low when a job goes south, criminals know the value of a false identity. While a quick change of clothes may serve in some situations, an alter ego is made more convincing the more time is spent developing them. Charlatans take pride in constructing whole lives for their false personas, going so far as to start businesses or raise families as their other selves. Every layer sells the deception. » — DSLF 040 l.27
+
+> « To undertake this Endeavour, a Character must choose an identity to spend time as. If their chosen identity is of a higher Status than their own, they must spend money equal to their entire *Income* Endeavour per Status level. They must then make a **Difficult (-10) Entertain (Acting)** Test. Should they succeed, any Charm and Performance Tests made as their chosen identity in their next adventure benefit from +2 SL. In addition, any Character who would not normally have the *Secret Identity* Talent counts as having it for their next adventure provided that adventure takes place in the same region as the one in which they established their false identity. » — DSLF 040 l.29
+
+> « If the identity is that of a famous individual, such as Emperor Karl Franz or the playwright Detlef Sierck, the GM should increase the difficulty of the Entertain (Acting) Test significantly. » — DSLF 040 l.31
+
+> « Whether a member of high society or the lowliest thief, the wrong word in the right ear can make or break a reputation. A Thief wishing a rival to come under suspicion may share news of a recent break-in. A Charlatan, hoping to make a mark reliant upon them, might whisper a few rumours about their fellow's recent run of ill luck. Whatever the reason, disinformation is power. » — DSLF 040 l.35
+
+> « Characters may attempt to raise or lower the Status of an individual by spreading rumours. After choosing the rumour they wish to spread, they must make a **Hard (-20) Charm** Test. On a success, the rumour spreads through the town, raising or lowering a target's Status by one level for a week. For every additional +2 SL the Test is achieved by, the Character may add an additional detail to the rumour as it grows in the telling. However, for each -2 SL the Test is failed by, people assume the opposite of whatever the rumours suggest, meaning if a Character tries to lower someone's Status, it is raised instead. On an Impressive Failure or worse, the Character gains a reputation for spreading gossip. » — DSLF 040 l.37

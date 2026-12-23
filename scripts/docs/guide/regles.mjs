@@ -65,7 +65,7 @@ function tableHtml(rangees, phrase) {
   const aTirer = sansTitre.length >= 10 && (sansTitre === html || SE_TIRE.test(rangees[0][0])) && tableATirer(sansTitre, sansTitre === html ? [] : html[0])
   if (aTirer) return aTirer
   const largeur = Math.max(...html.map((r) => r.length))
-  return `<div class="tw"><table>${html.map(([jet, ...suite], i) => {
+  return `<div class="tw${jetDe(sansTitre[0][0]) ? ' de' : ''}"><table>${html.map(([jet, ...suite], i) => {
     const c = sansTitre !== html && !i ? 'th' : 'td'
     return `<tr>${[phrase(jet), ...suite, ...Array(largeur - 1 - suite.length).fill('')].map((x) => `<${c}>${x}</${c}>`).join('')}</tr>`
   }).join('')}</table></div>`

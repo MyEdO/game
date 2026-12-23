@@ -123,6 +123,12 @@
     "ticket": "#1825"
   },
   {
+    "id": "5e/competences",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Caractéristiques, Compétences & Talents",
+    "ticket": "#1825"
+  },
+  {
     "id": "5e/enquete",
     "type": "raw.manifest",
     "label": "Atlas RAW — Enquête, Recherche & Pistage",

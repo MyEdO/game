@@ -6,6 +6,35 @@
 
 ---
 
+## Gagner un Talent
+
+**Source :** LDB 10 l.7-19
+
+### Règle
+
+#### Talents › En gagner
+
+- **À la création**, tu en reçois plusieurs. (LDB 10 l.9)
+- **Ensuite**, tu en achètes avec tes points d'Expérience, dans ceux de ta Carrière. (LDB 10 l.9)
+
+#### Talents › Plusieurs fois le même
+
+**Jusqu'à son « Maxi »** : en général 1, ou un de tes Bonus de Caractéristique. (LDB 10 l.18)
+
+**« Tests »** : quand tu réussis un des Tests indiqués, tu gagnes +1 DR par fois où tu as pris ce Talent. (LDB 10 l.11, LDB 10 l.19)
+
+### Preuves
+
+> « Pendant la création de votre Personnage, vous aurez automatiquement reçu un ensemble de Talents (voir **Chapitre 2 : Personnage**). Par la suite, vous pouvez utiliser les Points d'Expérience (PX) pour en acquérir de nouveaux, ou prendre plusieurs fois ceux que vous possédez déjà, si cela est autorisé, dans le Schéma de progression de votre Carrière (voir page 48). » — LDB 10 l.9
+
+> « Si vous pouvez prendre plusieurs fois un même Talent, une règle spéciale en expliquant la raison peut être indiquée dans sa description. Vous pouvez, en outre, y trouver une Compétence associée indiquée, sous « Tests » (voir Schéma des Talents). Si c'est le cas, chaque fois que vous possédez ce Talent, vous gagnez +1 DR à chaque usage réussi d'une Compétence liée à ce Talent. » — LDB 10 l.11
+
+> « **Maxi :** cela indique le nombre maximum d'acquisitions de ce Talent, en général 1 ou un Bonus de Caractéristique associée. » — LDB 10 l.18
+
+> « **Tests :** si le Talent est lié à un ou plusieurs Tests que votre Personnage peut effectuer, les Tests concernés sont listés ici. Les Talents liés à un Test possèdent une règle supplémentaire : pour chaque acquisition de ce Talent, vous gagnez +1 DR pour toute utilisation réussie de la Compétence liée au Talent. » — LDB 10 l.19
+
+---
+
 ## SECTION A --- LDB Talents (Livre de Base)
 
 > Source : `Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md` + `11 - Sens de l'orientation.md`

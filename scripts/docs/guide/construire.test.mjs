@@ -137,6 +137,13 @@ test('un chapitre est écrit en entier : une section sans « Règle » arrête l
   assert.deepEqual(lus[0][1][0][1], [])
 })
 
+test('un renvoi mène à une partie qui existe, une seule fois', () => {
+  const sections = sectionsDe({ coeur: '4e', domaine: 'x', texte: '# Atlas RAW — X\n\n## Écrite\n\n### Règle\n\n#### Partie\n\nA. (LDB 14 l.179)\n\n### Preuves\n\nB.' })
+  const sommaire = (partie) => [{ titre: 'A', sujets: [{ titre: 'B', sections: [sections[0].id] }] }, { titre: 'C', renvois: { Nom: partie }, sujets: [] }]
+  assert.deepEqual(chapitresDe(sections, sommaire('B~Partie'))[1][2].renvois, [['Nom', 'B', 'Partie']])
+  assert.throws(() => chapitresDe(sections, sommaire('B~Absente')), /B~Absente/)
+})
+
 test('les livres de base se lisent avant les suppléments et le renvoi à une liste, qui doit exister', () => {
   const chapitre = blocsDuSujet([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)\n\nListe : Races'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
   assert.deepEqual(chapitre[0].r.map((r) => r.v ?? r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.', 'Races'])

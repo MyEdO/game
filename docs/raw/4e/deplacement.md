@@ -64,6 +64,11 @@
 - Activités en mer (MDG)
 - Entretien du navire (Activité en mer) (MDG)
 - Commerce maritime (MDG)
+- [Voyage en pleine nature : partir — DSLF 107, 108, 110, 111, 115](#voyage-en-pleine-nature--partir--dslf-107-108-110-111-115)
+- [Voyage en pleine nature : chaque Étape — DSLF 116, 117, 118](#voyage-en-pleine-nature--chaque-étape--dslf-116-117-118)
+- [Voyage en pleine nature : le soir au camp — DSLF 117, 119](#voyage-en-pleine-nature--le-soir-au-camp--dslf-117-119)
+- [Voyage en pleine nature : les événements — DSLF 113](#voyage-en-pleine-nature--les-événements--dslf-113)
+- [Voyage en pleine nature : ruines, monolithes et tombes — DSLF 114](#voyage-en-pleine-nature--ruines-monolithes-et-tombes--dslf-114)
 
 ---
 
@@ -961,7 +966,7 @@ Table : EDOC 08 l.52-59
 - **Pratiquer une Compétence**, Test (+0) de cette Compétence : une fois, plus tard dans le voyage ou dans la prochaine aventure, inverse les dés d'un de ses Tests. (EDOC 08 l.172)
 - **Récupérer**, sans Test : l'Étape compte comme un repos pour soigner tes Blessures. Impossible si tu as gagné un État Exténué pendant l'Étape. (EDOC 08 l.176)
 - **Monter un camp**, Test de Survie en extérieur ou de Guérison (+0) : chaque DR retire 1 État Exténué à un personnage, ou sert à le soigner. (EDOC 08 l.180)
-- **Gagner sa vie**, seulement pour un métier de la route, comme cocher, chasseur ou juge itinérant : l'Activité Revenus. (EDOC 08 l.167)
+- **Gagner sa vie**, seulement pour un métier de la route, comme cocher, chasseur ou juge itinérant : l'Activité d'entre deux aventures *Revenus*. (EDOC 08 l.167)
 
 **Une Activité d'entre deux aventures.** Le MJ peut l'accepter. (EDOC 08 l.135)
 
@@ -973,13 +978,13 @@ Table : effectTables/rencontres-positives
 
 #### Voyager par Étapes › Rencontres fortuites
 
-**Quand.** Une Activité donne un résultat sans éclat, ou un Échec Impressionnant, ou le MJ en a envie. (EDOC 08 l.203)
+**Quand.** Une Activité de voyage donne un résultat sans éclat, ou un Échec Impressionnant, ou le MJ en a envie. (EDOC 08 l.203)
 
 Table : effectTables/rencontres-fortuites
 
 #### Voyager par Étapes › Rencontres dangereuses
 
-**Quand.** L'un de vous, ou la plupart d'entre vous, rate son Activité. (EDOC 08 l.221)
+**Quand.** L'un de vous, ou la plupart d'entre vous, rate son Activité de voyage. (EDOC 08 l.221)
 
 Table : effectTables/rencontres-dangereuses
 
@@ -1283,6 +1288,71 @@ Si un participant a un **M supérieur** aux autres, il gagne autant de **DR bonu
 
 **Source :** EDO 12 l.13, EDO 12 l.17, EDO 12 l.19-30, EDO 12 l.32-47, EDO 12 l.60-203
 
+### Règle
+
+#### Le calendrier › La semaine
+
+**Huit jours :** (EDO 12 l.21)
+
+| Jour | Sens du nom |
+|---|---|
+| Wellentag | Jour du travail |
+| Aubentag | Jour des contributions |
+| Marktag | Jour de marché |
+| Backertag | Jour de fournée |
+| Bezahltag | Jour de paie |
+| Konistag | Jour du Roi |
+| Angestag | Début de la semaine |
+| Festag | Jour de fête |
+
+(EDO 12 l.23-30)
+
+#### Le calendrier › L'année
+
+**Douze mois, et six fêtes entre les mois**, qui ne comptent dans aucun mois. En tout, 400 jours. (EDO 12 l.17, EDO 12 l.60-203)
+
+| Mois ou fête | Sens | Jours | Pleine lune |
+|---|---|---|---|
+| **Hexenstag** | Jour du Nouvel An | 1 | les deux |
+| Nachhexen | L'après-Sorcières | 32 | le 25 |
+| Jahrdrung | Le tournant de l'année | 33 | le 18 |
+| **Mitterfruhl** | Équinoxe de printemps | 1 | |
+| Pflugzeit | Les labours | 33 | le 9 |
+| Sigmarzeit | Le temps de Sigmar | 33 | les 1 et 26 |
+| Sommerzeit | L'été | 33 | le 18 |
+| **Sonnstill** | Solstice d'été | 1 | |
+| Vorgeheim | L'avant-Mystères | 33 | le 9 |
+| **Geheimnistag** | Jour des Mystères | 1 | les deux |
+| Nachgeheim | L'après-Mystères | 32 | le 25 |
+| Erntezeit | Les récoltes | 33 | le 18 |
+| **Mittherbst** | Équinoxe d'automne | 1 | |
+| Brauzeit | Les brasseurs | 33 | le 9 |
+| Kaldezeit | Le mois glacial | 33 | les 1 et 26 |
+| Ulriczeit | Le temps d'Ulric | 33 | le 18 |
+| **Mondstille** | Solstice d'hiver | 1 | |
+| Vorhexen | L'avant-Sorcières | 33 | le 9 |
+
+(EDO 12 l.17, EDO 12 l.36-47, EDO 12 l.60-203)
+
+#### Le calendrier › Les saisons
+
+| Saison | Premier jour |
+|---|---|
+| Printemps | 17 Nachhexen |
+| Été | 18 Sigmarzeit |
+| Automne | 17 Nachgeheim |
+| Hiver | 18 Kaldezeit |
+
+(EDO 12 l.66-75, EDO 12 l.107-114, EDO 12 l.138-142, EDO 12 l.172-181)
+
+#### Le calendrier › Les deux lunes
+
+- **Mannslieb**, la grande, est pleine tous les 25 jours. C'est elle que suit le tableau. (EDO 12 l.13)
+- **Morrslieb**, la petite, n'a aucun rythme. Les adeptes du Chaos font la fête quand elle est pleine. (EDO 12 l.13-15)
+- **Les deux sont pleines** la nuit de Hexensnacht et celle de Geheimnisnacht. Les gens évitent leur lumière. (EDO 12 l.17)
+
+### Preuves
+
 Le Calendrier Impérial (CI) compte les jours de l'année du Monde Connu : **12 mois**, **6 jours
 intercalés** entre les mois, et une semaine de **8 jours**. Des 6 jours intercalés, quatre sont les
 fêtes des solstices et des équinoxes, deux les jours où les deux lunes sont pleines ensemble
@@ -1312,15 +1382,18 @@ Vorgeheim, Nachgeheim, Erntezeit, Brauzeit, Kaldezeit, Ulriczeit, Vorhexen.
 |---|---|---|
 | Hexenstag | « Hexenstag - Jour du Nouvel An » (`EDO 12 l.62`) | avant Nachhexen |
 | Mitterfruhl | « Mitterfruhl - Équinoxe de printemps » (`EDO 12 l.92`) | entre Jahrdrung et Pflugzeit |
-| Sonnstill | « Sonnstill - Solstice d'été » (`EDO 12 l.90`) | **illisible dans l'extraction** (voir ci-dessous) |
+| Sonnstill | « Sonnstill - Solstice d'été » (`EDO 12 l.90`) | entre Sommerzeit et Vorgeheim (voir ci-dessous) |
 | Geheimnistag | « Geheimnistag - Le Jour des Mystères » (`EDO 12 l.129`) | entre Vorgeheim et Nachgeheim |
 | Mittherbst | « Mittherbst - Équinoxe d'automne » (`EDO 12 l.155`) | entre Erntezeit et Brauzeit |
-| Mondstille | « Mondstille - Solstice d'hiver » (`EDO 12 l.168`) | entre Brauzeit et Kaldezeit |
+| Mondstille | « Mondstille - Solstice d'hiver » (`EDO 12 l.168`) | entre Ulriczeit et Vorhexen (l'extraction l'imprime avant Kaldezeit, voir ci-dessous) |
 
 > ⚠️ Extraction abîmée `EDO 12 l.88-100` : `EDO 12 l.90` place « Sonnstill - Solstice d'été » entre
 > Jahrdrung et Mitterfruhl, et la grille de Pflugzeit est effondrée sur `EDO 12 l.92-100`
-> (« Wellentag - 8 16 24 32 » l.92, « Aubentag 1 » l.100). La place de Sonnstill et la grille de
-> Pflugzeit se relisent au PDF (folio 150).
+> (« Wellentag - 8 16 24 32 » l.92, « Aubentag 1 » l.100). La lune tranche la
+> place des fêtes : Mannslieb est pleine tous les 25 jours (`EDO 12 l.13`). De Sommerzeit 18 (`l.122`)
+> à Vorgeheim 9 (`l.127`), et d'Ulriczeit 18 (`l.186`) à Vorhexen 9 (`l.197`), le mois de 33 jours n'en
+> compte que 24 : il faut un jour intercalé, Sonnstill puis Mondstille. De Brauzeit 9 (`l.165`) à
+> Kaldezeit 1 (`l.179`), il y en a déjà 25 : aucun jour intercalé n'y tient.
 
 **Suite des jours de la semaine.** Aucune phrase ne dit si un jour intercalé porte un jour de la
 semaine ; la table le montre : Jahrdrung finit un Wellentag (`EDO 12 l.81`, jour 33) et Pflugzeit,
@@ -2594,7 +2667,7 @@ Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** 
 - **Biscuits de mer** : ils évitent la famine, mais comptent comme une mauvaise nourriture. (MDG 14 l.263)
 - **Boussole** : +1 DR en Orientation. (MDG 14 l.275)
 - **Peau de phoque** : +1 DR contre le froid. Ses mitaines empêchent tout geste fin. (MDG 14 l.279)
-- **Pièces détachées** : dépensées par l'Activité *Entretien du navire*. (MDG 14 l.283)
+- **Pièces détachées** : dépensées par l'Activité en mer *Entretien du navire*. (MDG 14 l.283)
 
 #### L'équipage › Engager un équipage
 
@@ -2636,7 +2709,7 @@ Salaires de l'équipage et parts de prise : `MDG 14 l.285-302`.
 1. **Durée** : divise la distance par la vitesse moyenne du navire. (MDG 15 l.13)
 2. **Tous les 1d10 jours en mer** : un événement de bord. (MDG 15 l.15)
 3. **À chaque port** : un événement de port, dans les 2d10 heures. (MDG 15 l.16)
-4. **À chaque semaine complète** : une Activité par personnage. (MDG 15 l.17, MDG 15 l.268)
+4. **À chaque semaine complète** : une Activité en mer par personnage. (MDG 15 l.17, MDG 15 l.268)
 
 **Les jours en mer s'additionnent.** Une escale met le compte en pause, sans le remettre à zéro. (MDG 15 l.19)
 
@@ -2982,3 +3055,819 @@ Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a un
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementcommerce-maritime-mdg)
 
+---
+
+## Voyage en pleine nature : partir — DSLF 107, 108, 110, 111, 115
+
+**Source :** DSLF 107 l.5-15, DSLF 108 l.5-7, DSLF 108 l.11-22, DSLF 108 l.28-38, DSLF 110 l.5, DSLF 110 l.9-39, DSLF 110 l.43-55, DSLF 111 l.9, DSLF 111 l.17-21, DSLF 111 l.27-29, DSLF 111 l.33, DSLF 115 l.5-17, DSLF 115 l.32-35
+
+### Règle
+
+#### Partir › Dans l'ordre
+
+**Loin des routes, là où personne ne t'indique le chemin.** (DSLF 107 l.7)
+
+1. **Préparez le voyage**, si vous en avez le temps. (DSLF 107 l.9)
+2. **Le MJ fixe le nombre d'Étapes**, souvent d'après la distance d'une journée. (DSLF 107 l.10, DSLF 108 l.5)
+3. **Il tire la météo** et dit quel terrain vous traversez. (DSLF 107 l.11, DSLF 107 l.12)
+4. **À chaque Étape**, chacun fait une Activité de voyage. (DSLF 107 l.13)
+5. **Le MJ regarde s'il arrive quelque chose.** (DSLF 107 l.14)
+6. **Le soir**, chacun peut faire une Activité de camp. (DSLF 107 l.15)
+
+#### Partir › Distance d'une Étape
+
+Une journée de 8 heures de marche, en km, avec le temps de chasser, de se reposer et de monter le camp : (DSLF 108 l.5, DSLF 108 l.28, DSLF 108 l.30)
+
+| Mouvement | Collines, plaines | Forêt | Marais, montagnes |
+|---|---|---|---|
+| 1 | 10 | 7 | 5 |
+| 2 | 19 | 14 | 10 |
+| 3 | 30 | 22 | 14 |
+| 4 | 38 | 29 | 19 |
+| 5 | 49 | 36 | 24 |
+| 6 | 58 | 43 | 29 |
+| 7 | 68 | 50 | 34 |
+| 8 | 77 | 58 | 38 |
+| 9 | 87 | 65 | 43 |
+| 10 | 96 | 72 | 48 |
+
+(DSLF 108 l.11-22)
+
+Le trajet serpente : ce n'est pas la distance à vol d'oiseau. Les passages difficiles arrêtent les chariots, et parfois les chevaux. (DSLF 108 l.34)
+
+#### Partir › Préparer le voyage
+
+**Avec des cartes, des journaux ou quelqu'un qui connaît la route.** Chacun fait un Test de Survie en extérieur ou de Recherche Intermédiaire (+0). Pendant le voyage, chaque DR achète une de ces choses : (DSLF 115 l.32)
+
+- **Le MJ relance un événement.** Le second résultat compte. (DSLF 115 l.34)
+- **Tu relances un Test** d'une Activité de voyage ou de camp. (DSLF 115 l.35)
+
+#### Partir › Quoi emporter
+
+- **À manger** : une ration par personne et par jour. (DSLF 111 l.27)
+- **À boire** : une outre suffit là où l'eau abonde. Il en faut plus en terrain sec ou par forte chaleur. L'eau des marais ne se boit pas. (DSLF 111 l.29)
+- **Pour une bête** : du bon fourrage, et quatre fois plus d'eau que pour un Humain. (DSLF 111 l.9)
+- **Des tentes** : monter le camp devient Accessible (+20) au lieu d'Intermédiaire (+0). (DSLF 111 l.33)
+- **Des vêtements chauds**, de bonnes bottes, un manteau et de quoi garder la poudre au sec. (DSLF 111 l.17, DSLF 111 l.21)
+
+#### Partir › La météo
+
+**Lance 1d10 par colonne, une fois par jour.** +2 au printemps et en automne, +4 en hiver, +2 dans un pays froid ou en altitude. (DSLF 110 l.5)
+
+| 1d10 | Température | Pluie ou neige | Visibilité | Vent |
+|---|---|---|---|---|
+| 1 | Torride | – | Claire | Nul |
+| 2 | Chaude | – | Claire | Léger |
+| 3–5 | Agréable | – | Claire | Moyen |
+| 6–8 | Agréable | Faible | Brume | Fort |
+| 9–10 | Fraîche | Forte | Brouillard épais | Très fort |
+| 11 | Fraîche | Très forte | Brume | Moyen |
+| 13 | Glaciale | Forte | Brume | Léger |
+| 14 ou plus | Glaciale | – | Claire | Nul |
+
+(DSLF 110 l.43-51)
+
+Le livre ne donne rien pour un 12. (DSLF 110 l.49-50)
+
+#### Partir › Ce que fait la météo
+
+- **Chaude** : 4,5 litres d'eau par jour. S'il faut un Test contre la chaleur, un par Étape. (DSLF 110 l.15)
+- **Torride** : 9 litres d'eau par jour, et un Test de Résistance (+0) contre la chaleur par Étape. Deux si vous êtes mal préparés. (DSLF 110 l.19)
+- **Fraîche** : sans vêtements chauds, Test de Résistance (+0) contre le froid. Un autre pour la nuit, sans camp ni feu. (DSLF 110 l.23)
+- **Glaciale** : au moins un Test contre le froid, deux si vous êtes mal équipés, un autre pour la nuit sans très bon abri ni feu. Il faut des gants, qui donnent −2 DR aux tâches de Dextérité. (DSLF 110 l.27)
+
+Pluie ou neige. Le MJ peut aussi donner −10 aux Tests contre le froid : (DSLF 110 l.33)
+
+| Force | Athlétisme, Escalade, tir à la poudre | Le reste |
+|---|---|---|
+| Faible | −1 DR | – |
+| Forte | −2 DR | – |
+| Très forte | −3 DR | −1 DR |
+
+(DSLF 110 l.35-37)
+
+Visibilité, pour l'Orientation, le tir et la Perception à vue : (DSLF 110 l.53)
+
+| Visibilité | Cible à plus de | Tests |
+|---|---|---|
+| Brume | 20 mètres | −1 DR |
+| Brouillard | 10 mètres | −2 DR |
+| Brouillard épais | 5 mètres | −3 DR |
+
+(DSLF 110 l.53-55)
+
+**Pas concernés** : Morts-vivants et *Fabriqués* par la température, créatures *Amphibies* par la pluie. Un Fimir gagne même 1 DR en Calme dans le brouillard, 2 s'il est épais. (DSLF 110 l.29, DSLF 110 l.39, DSLF 110 l.54, DSLF 110 l.55)
+
+### Preuves
+
+> « There will be plenty to do on such a journey and these rules are designed to give everyone in the party a role. More expertise might be required for hunting, cooking, and navigating, for example, but anyone can forage, look for water, or keep watch at night, and these roles are just as vital. » — DSLF 107 l.5
+
+> « When travelling through wilderness areas the GM can use these rules to represent the relative hardship of jouneying off the beaten track. In order to undertake wilderness travel following factors must be considered. » — DSLF 107 l.7
+
+> « The party may make a Planning Endeavour if the journey is about to begin » — DSLF 107 l.9
+
+> « GM determines number of Stages » — DSLF 107 l.10
+
+> « GM determines Weather Effects » — DSLF 107 l.11
+
+> « GM determines Terrain Type » — DSLF 107 l.12
+
+> « Players resolve Travel Endeavours each Stage » — DSLF 107 l.13
+
+> « GM tests for a Wilderness Travel Event each Stage » — DSLF 107 l.14
+
+> « Players resolve Camp Endeavours each Stage » — DSLF 107 l.15
+
+> « A journey is divided into Travel Stages representing the journey's progress. The number of Stages is left up to the GM's discretion but can be based on a day's travel. It is assumed that a day's travel is based on 8 hours spent on the move, with the rest of the time spent preparing food, making camp, and resting. » — DSLF 108 l.5
+
+> « The distance to the next stage can be based on the following table. Note that values have been rounded to the nearest 0.5 for convenience, which does make certain smaller values look disproportionate to larger values. The numbers represent good going in moderate weather conditions, and the GM should decide for themselves how many miles are travelled before a stage is complete. » — DSLF 108 l.7
+
+| Movement | Yards per Round | Miles Per Hour (approx.) | Miles per 8 Hour Stage on Hills or Plains | Miles per 8 Hour Stage in Forest or Deep Woodland | Miles per 8 Hour Stage in Wetland, or Mountains | DSLF 108 l.11 |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | DSLF 108 l.12 |
+| 1 | 2 | 1 | 6.5 | 4.5 | 3 | DSLF 108 l.13 |
+| 2 | 4 | 1.5 | 12 | 9 | 6 | DSLF 108 l.14 |
+| 3 | 6 | 2.5 | 18.5 | 13.5 | 9 | DSLF 108 l.15 |
+| 4 | 8 | 3 | 24 | 18 | 12 | DSLF 108 l.16 |
+| 5 | 10 | 4 | 30.5 | 22.5 | 15 | DSLF 108 l.17 |
+| 6 | 12 | 4.5 | 36 | 27 | 18 | DSLF 108 l.18 |
+| 7 | 14 | 5.5 | 42.5 | 31.5 | 21 | DSLF 108 l.19 |
+| 8 | 16 | 6 | 48 | 36 | 24 | DSLF 108 l.20 |
+| 9 | 18 | 7 | 54.5 | 40.5 | 27 | DSLF 108 l.21 |
+| 10 | 20 | 7.5 | 60 | 45 | 30 | DSLF 108 l.22 |
+
+> « The distances in the table might not sound very long, especially compared to those mentioned in the *WFRP Core Rulebook*, but the journey is assumed to be off-road and to involve pauses to rest, to take stock of the terrain, to make notes or sketch maps, to take minor detours, and to backtrack when the route is unclear, and accommodates hunting, foraging, and the execution of other Endeavours. » — DSLF 108 l.28
+
+> « It also leaves time for making a proper camp at the end of the day. A party ignoring many of these requirements can certainly go faster, as reflected in the Haste Endeavour. » — DSLF 108 l.30
+
+> « The travel distances given in the table assume that a route is being plotted to keep the going reasonably comfortable for the terrain type, with some occasional difficult obstacles when they are unavoidable. » — DSLF 108 l.32
+
+> « Bear in mind, that this will often involve winding and circuitous routes and so the distances travelled will not be as the crow flies. Some of the more difficult routes will preclude the use of carts, and sometimes even horses. » — DSLF 108 l.34
+
+> « Wilderness travel can turn disasterous if provisions run out. When travelling it is important to keep track of provisions, such as water, food, and animal fodder. Unlike travel along roads, where regular stops at coaching inns provide a chance to replenish stocks by taking Hunt, Fish, or Forage Endeavours (see page 125). » — DSLF 108 l.38
+
+> « This table outlines the sort of weather the Empire recieves. Roll separately for each column. Whilst the GM may alter the weather as often as they like, we recommend a single change per day by default. Results on the table assume the jounrey takes place in summer. In spring and autumn add 2 to each roll, and in winter add 4. For colder climates and high altitude also add 2. » — DSLF 110 l.5
+
+> « Modifiers caused by the weather are used at the discretion of the GM. » — DSLF 110 l.9
+
+> « The effects of heat exposure are explained on page 181 of the *WFRP Core Rulebook*. In hot conditions, a Character should drink one gallon of water per day. If they need to test for exposure, do so once per stage. » — DSLF 110 l.15
+
+> « In sweltering conditions, a Character should drink two gallons of water per day. To check for heat exposure, make a **Challenging (+0) Endurance** Test. If the party is suitably equipped and have been sheltering, drinking sensibly, and pacing themselves they should make one test per stage. If they are not well prepared then they should test twice every stage. » — DSLF 110 l.19
+
+> « Characters travelling in chilly conditions that are not well-equipped with warm clothing should make a **Challenging Endurance (+0)** Test or suffer the effects of Cold Exposure as explained on page 181 of the *WFRP Core Rulebook*. If they do not have a decent camp with a fire then they will need to test again for the night. » — DSLF 110 l.23
+
+> « In bitter conditions, Characters must test for Cold Exposure at least once. If their clothing and equipment is lacking, they should test two times. They will also need a very good shelter with a fire or they should test for the night as well. In bitter cold conditions wearing gloves is a requirement. When they are worn, however, tasks involving Dexterity, suffer a penalty of -2 SL. » — DSLF 110 l.27
+
+> « Undead Creatures, and those with the *Construct* Trait, do not suffer penalties for temperature. » — DSLF 110 l.29
+
+> « Rain and snow can make things more difficult. If am GM wishes to compound the penalties, precipitation can also give Endurance Tests to resist Cold Exposure a -10% modifier in the Temperature section above. » — DSLF 110 l.33
+
+> « **Light** -1 SL to Athletics, Climb, and Ranged (Blackpowder) Tests. » — DSLF 110 l.35
+
+> « **Heavy** -2 SL to Athletics, Climb, and Ranged (Blackpowder) Tests. » — DSLF 110 l.36
+
+> « **Very Heavy** -3 SL to Athletics, Climb, and Ranged (Blackpowder) Tests. -1 SL to other Tests. » — DSLF 110 l.37
+
+> « Creatures with the *Amphibious* Trait, such as River Trolls, do not suffer penalties due to rain. » — DSLF 110 l.39
+
+| 1D10 Roll | Temperature | Precipitation | Visibility | Wind | DSLF 110 l.43 |
+|---|---|---|---|---|---|
+| 1 | Sweltering | None | Clear | Still | DSLF 110 l.44 |
+| 2 | Hot | None | Clear | Light | DSLF 110 l.45 |
+| 3–5 | Comfortable | None | Clear | Medium | DSLF 110 l.46 |
+| 6–8 | Comfortable | Light | Mist | Strong | DSLF 110 l.47 |
+| 9–10 | Chilly | Heavy | Thick Fog | Very Strong | DSLF 110 l.48 |
+| 11 | Chilly | Very Heavy | Mist | Medium | DSLF 110 l.49 |
+| 13 | Bitter | Heavy | Mist | Light | DSLF 110 l.50 |
+| 14+ | Bitter | None | Clear | Still | DSLF 110 l.51 |
+
+> « **Mist** -1 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 20 yards away. » — DSLF 110 l.53
+
+> « **Fog** -2 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 10 yards away. Fimir benefit from +1 SL to Cool Tests. » — DSLF 110 l.54
+
+> « **Thick Fog** -3 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 5 yards away. Fimir benefit from +2 SL to Cool Tests. » — DSLF 110 l.55
+
+> « If the party are using mounts or pack animals then they should not forget these need care and food. After a day's hard travel, a horse needs more than being tied up by a patch of grass to keep it healthy and energised for the next day. The owner needs to bring along good fodder or seek it out on the journey. Each pack or riding animal will need at least four times as much water as a human. » — DSLF 111 l.9
+
+> « Carrying things efficiently is important and versatile baggage will reduce the encumbrance of other items and give quicker access to their contents when they are needed in a hurry. Water-carrying equipment will often be vital and should be considered carefully. Again, waterproofing and protection are important. No one wants to find their matches have got wet or their food spoiled because it got too hot in the sun. Blackpowder may be compromised through exposure to either hot or wet conditions. » — DSLF 111 l.17
+
+> « A decent set of walking boots is a requirement for most Characters. A cloak or coat is a must as well. It rains often in the Empire, and it can be an even more dismal place than usual if you are soaked to the skin. Decent warm clothes and gloves are important in cold weather. » — DSLF 111 l.21
+
+> « Every person in the party requires enough for one person per day of the journey. With a large party on a long journey, this can start to add up. Food reserves should be selected precisely because they will last a long time. Dried beans, grains, and nuts work well and require little preparation. Salted meats, pickled vegetables, and candied fruit all last a lot longer than their unprocessed equivalents. » — DSLF 111 l.27
+
+> « Water is heavy and bulky, so thought might be required for its transport. In water-rich areas a single skin is all anyone requires, and Characters can fill up whenever it's convenient. The more arid the land, and the further between each water source, the more water needs to be carried, and the hotter it is, the more water is required per person, per day. In the swamps of the Reikland, such as the Oberschlecht or Furdienst, water may be abundant, but it is peaty and unpotable. » — DSLF 111 l.29
+
+> « The shelter afforded by a good tent can make all the difference to a good night's sleep and have the party fit for the next day's travel. Having tents will mean Make Camp Endeavours become Average instead of Challenging. Making a shelter is not the only factor in making a good camp but having tents will help considerably. » — DSLF 111 l.33
+
+> « Not to be confused with the downtime Endeavours discussed on page 195 of the *WFRP Core Rulebook*, Journey Endeavours are similar in that they abstract some of the play over a set period. The restrictions on those Endeavours, generally, do not apply to Journey Endeavours. Such Endeavours cannot normally be attempted instead of Journey Endeavours, and vice versa. » — DSLF 115 l.5
+
+> « There are three forms of Journey Endeavour. » — DSLF 115 l.7
+
+> « **Planning Endeavour** — The party as a whole can take a Planning Endeavour prior to undertaking their journey. » — DSLF 115 l.9
+
+> « **Travel Endeavours** — Each member of the party may undertake a Travel Endeavour during each stage of the journey. Certain Travel Endeavours only work if all members of the party participate. » — DSLF 115 l.11
+
+> « **Camp Endeavours** — After a stage of the journey is complete each member of the » — DSLF 115 l.13
+
+> « If the party has time for preparations, they can be given a Planning Endeavour before they set off. This can reflect the thought that goes into deciding what to bring on the journey, but it can also involve research about the terrain, its inhabitants, and the destination. It can throw up hints about what might be encountered, where to procure maps and journals, the requirement for NPCs with useful skills, and insight into local customs. » — DSLF 115 l.17
+
+> « Provided the Characters have access to charts or journals from those who have undertaken the journey before, or experienced travellers who have travelled the route, each member of the party may take a **Challenging (+0) Outdoor Survival Test** or **Challenging (+0) Research** Test. Every SL can be traded for one of the following benefits during the subsequent journey: » — DSLF 115 l.32
+
+> « Ask the GM to reroll a Travel Event. The result of the second roll must be accepted, even if it is less desirable than the first result. » — DSLF 115 l.34
+
+> « Reroll any Test that is taken as part of a Journey Endeavour, or Camp Endeavour. » — DSLF 115 l.35
+
+---
+
+## Voyage en pleine nature : chaque Étape — DSLF 116, 117, 118
+
+**Source :** DSLF 116 l.5-13, DSLF 117 l.20-30, DSLF 118 l.7, DSLF 118 l.11, DSLF 118 l.15-19, DSLF 118 l.23-27, DSLF 118 l.31-42, DSLF 118 l.47-52, DSLF 118 l.56-58, DSLF 118 l.62, DSLF 118 l.66, DSLF 118 l.70
+
+### Règle
+
+#### Chaque Étape › Tes Activités
+
+**Une Activité de voyage en route, une Activité de camp le soir.** Si tu fais les deux, réussis un Test de Résistance Difficile (−20), ou gagne un État Exténué. Une bonne nuit suffit à le perdre. Le MJ peut refuser une Activité à qui est déjà pris. (DSLF 116 l.5, DSLF 116 l.7)
+
+- **Dresser une carte et s'orienter** se font à la fois, avec −1 DR à chacun. (DSLF 116 l.13)
+- **Trouver de l'eau, chasser, cueillir et éclairer** se font aussi par deux, avec −1 DR à chacun. (DSLF 116 l.13)
+
+#### Chaque Étape › Le terrain
+
+| Terrain | S'orienter | Eau | Cueillir |
+|---|---|---|---|
+| Bois clairs | – | – | +1 DR |
+| Collines | – | −1 DR | −1 DR |
+| Forêt profonde | −2 DR | −1 DR | +1 DR |
+| Plaines | +1 DR | – | – |
+| Marais | – | +2 DR | −1 DR |
+| Montagnes | – | – | −2 DR |
+
+(DSLF 117 l.24-30)
+
+| Terrain | Chasser | Pêcher | Camp | Garde |
+|---|---|---|---|---|
+| Bois clairs | +1 DR | – | +2 DR | – |
+| Collines | – | – | – | +1 DR |
+| Forêt profonde | −1 DR | – | +1 DR | −1 DR |
+| Plaines | +1 DR | – | −1 DR | +1 DR |
+| Marais | – | +1 DR | −1 DR | +1 DR |
+| Montagnes | −1 DR | −2 DR | −1 DR | – |
+
+(DSLF 117 l.24-30)
+
+Un bon équipement ou une bonne idée peut annuler un malus : une grotte pour dormir en montagne, par exemple. (DSLF 117 l.20)
+
+#### Chaque Étape › S'orienter
+
+**Il faut un navigateur par Étape**, sauf avec un guide du pays. Test d'Orientation Intermédiaire (+0) : (DSLF 118 l.23, DSLF 118 l.25)
+
+| DR | Ce qui arrive |
+|---|---|
+| +3 ou plus | Un raccourci : une Étape de moins |
+| +0 à +2 | L'Étape se passe bien |
+| −0 à −2 | Vous vous égarez : une Étape de plus, avec un événement |
+| −3 ou moins | Vous êtes perdus : une Étape de plus, avec un événement. −3 DR pour s'orienter, jusqu'à un succès |
+
+(DSLF 118 l.47-52)
+
+| Ce qui compte | DR |
+|---|---|
+| Tu t'orientes aussi le soir, et ne fais rien d'autre | +1 |
+| Tu connais la région | +3 |
+| Une carte, un journal ou des conseils corrects | +1 |
+| Une très bonne carte, un très bon journal | +3 |
+| Une carte ou des conseils trompeurs | −1 à −3 |
+| Une carte dressée à l'Étape d'avant | +1 |
+| Des outils de navigateur | +2 |
+| Un ciel clair et dégagé | +1 |
+| Le terrain et la météo | Voir leurs tables |
+
+(DSLF 118 l.31-42)
+
+#### Chaque Étape › Se hâter
+
+**Une Étape de deux fois la distance.** Tout le groupe doit s'y mettre, sans aucune autre Activité de voyage. Chacun fait un Test de Résistance Intermédiaire (+0), ou arrive au camp Exténué. (DSLF 118 l.11)
+
+#### Chaque Étape › Cueillir
+
+**Test de Survie en extérieur ou de Savoir (Herbes) Intermédiaire (+0).** Chaque DR nourrit une personne pour une journée. (DSLF 118 l.7)
+
+- **Maladresse** : la cueillette est mauvaise. Qui en mange est Empoisonné. (DSLF 118 l.7)
+- **Fais-la cuire**, ou risque la *Courante Galopante*. (DSLF 118 l.7)
+
+**Pour chasser ou pêcher**, voir le chapitre *Chasser et braconner*. (DSLF 118 l.15)
+
+#### Chaque Étape › Trouver de l'eau
+
+**Test de Survie en extérieur Intermédiaire (+0)**, là où elle est rare. Réussi, il y en a pour toute l'expédition. (DSLF 118 l.70)
+
+**Échec critique** : elle peut être souillée. Un Test de Perception Intermédiaire (+0) le remarque. Qui en boit risque le *Flux Sanglant*. (DSLF 118 l.70)
+
+#### Chaque Étape › Éclairer
+
+**Test de Perception Intermédiaire (+0).** Réussi, vous êtes prévenus des mauvais événements. Vous pouvez éviter une menace en faisant un détour de deux Étapes. (DSLF 118 l.62)
+
+#### Chaque Étape › Dresser une carte
+
+**Un Test à chaque Étape**, de Métier (Cartographe) Accessible (+20) ou d'Art (Dessin) Intermédiaire (+0). Réussi, +1 DR pour s'orienter à l'Étape suivante. (DSLF 118 l.56)
+
+- **Y travailler aussi le soir** : +1 DR, et aucune autre Activité. (DSLF 118 l.58)
+- **La vendre** : 3 pistoles par Étape. Le double si elle est bien faite, avec des DR en trop. (DSLF 118 l.58)
+
+#### Chaque Étape › Suivre quelqu'un
+
+**Au lieu de t'orienter**, suis sa piste. Test de Pistage Accessible (+20). S'il se sait suivi, il s'oppose avec Discrétion (Rurale). (DSLF 118 l.66)
+
+**Raté** : revenez au dernier endroit sûr, et réessayez. (DSLF 118 l.66)
+
+### Preuves
+
+> « Usually, a Character undertakes two Endeavours during each stage of a journey: one on route (the Travel Endeavour), and one at the end of the day (the Camp Endeavour). The GM may disallow Endeavours when the Character is busy doing other things. For example, if a character is guarding a prisoner, they may not go hunting, and if they are busy researching information about their destination, they won't have time to help cook. » — DSLF 116 l.5
+
+> « If a character does both a travel endeavour and a camp endeavour, they must pass a **Hard (-20) Endurance** Test or gain a *Fatigued* Condition. Fortunately for them, they should be just about to have a good night's rest, and so, provided their sleep is peaceful and uninterrupted, they can wake up in the morning refreshed and ready for the next stage of their journey. » — DSLF 116 l.7
+
+> « Some of the Endeavours are affected by the weather, terrain, and other circumstances. The Weather Table (see page 114) and Terrain Table (see page 124) show some of these modifiers. The GM can add their own. For example, should a Character have to walk all day in wet clothes, that will hamper them, and if they are hungry or thirsty tasks become trickier. In places such as the heights of the Grey Mountains and depths of the Furdienst, such discomforts become extreme. » — DSLF 116 l.11
+
+> « Certain Endeavours involve similar activities and so can be done simultaneously. The same Character can do a Map Endeavour and a Navigate Endeavour with a -1 SL penalty to both tests. Similarly, two of the Water, Hunt, Forage, and Scout Endeavours can be attempted by the same Character with a -1 SL penalty to each. » — DSLF 116 l.13
+
+> « Here is a list of suggested modifiers for certain Endeavours depending on the terrain. Some of these penalties may be mitigated if the party have access to particular equipment or magic. As an example, the penalty to the Navigation Endeavour in Deep Forest is imposed as a result of being unable to easily see the sky or landmarks, but a party with a ladder or flying Wizard will not suffer from this particular problem. The penalty to the Make Camp Endeavour in Mountains is due to the Characters being exposed on the rocky cliffs. However, if they can find a convenient cave to sleep in this will mitigate the issue. » — DSLF 117 l.20
+
+| Terrain Table | Navigation | Water | Foraging | Hunt/Fish | Make Camp | Watch | DSLF 117 l.24 |
+|---|---|---|---|---|---|---|---|
+| Light Woodland | – | – | +1 SL | +1 SL/– | +2 SL | – | DSLF 117 l.25 |
+| Hills | – | -1 SL | -1 SL | –/– | – | +1 SL | DSLF 117 l.26 |
+| Deep forest | -2 SL | -1 SL | +1 SL | -1 SL/– | +1 SL | -1 SL | DSLF 117 l.27 |
+| Temperate Plains | +1 SL | – | – | +1 SL/– | -1 SL | +1 SL | DSLF 117 l.28 |
+| Wetland | – | +2 SL | -1 SL | –/+1 SL | -1 SL | +1 SL | DSLF 117 l.29 |
+| Mountains | – | – | -2 SL | -1 SL/-2 SL | -1 SL | – | DSLF 117 l.30 |
+
+> « Foraging involves collecting food that grows naturally. Depending on the terrain, this can involve mushrooms, honey, herbs, wild vegetables, fruit, insects, and shellfish. The Forage Endeavour requires a **Challenging (+0) Outdoor Survival**, **Lore (Herbs)**, or similar Test. Every SL results in enough food for one person for one day. A Fumble could mean the food is tainted in some way, or has been misidentified and is poisonous. Any Character eating such food recieves a *Poisoned* Condition. Note that foraged food must be cooked with a Cook Endeavour in order to avoid the risk of contracting the Galloping Trots. » — DSLF 118 l.7
+
+> « A Haste Endeavour doubles the distance covered in that stage of the journey. Everyone in the party must take this Endeavour if they are to stay together, so no other Travel Endeavours are possible. In addition, everyone in the party must make a **Challenging (+0) Endurance** Test or begin the Camp Endeavour with a *Fatigued* Condition. » — DSLF 118 l.11
+
+> « In general, a Hunt or Fish Endeavour provides enough food to keep two people fed for a day for every SL of a **Challenging (+0) Outdoor Survival** Test. » — DSLF 118 l.15
+
+> « A Character with *Hunter's Eye* or *Fisherman* receives the usual bonus for this Talent as long as they are within Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland. » — DSLF 118 l.17
+
+> « Note that any food acquired through hunting or fishing will have to be cooked with a Cook Endeavour in order to avoid the risk of contracting the Galloping Trots. » — DSLF 118 l.19
+
+> « At each stage of the journey at least one member of the group must make a Navigate Endeavour in order to avoid becoming lost. A Character should make a **Challenging (+0) Navigation** Test to attempt to find a suitable route toward the destination. » — DSLF 118 l.23
+
+> « If the party is employing a local guide, then they do not need to make a Navigate Endeavour but this places them at the mercy of the guide. They have little choice but to go wherever they are led, so it may benefit them to do their own navigation to double check. » — DSLF 118 l.25
+
+> « A Navigate Endeavour can be done as a Double Endeavour. This means that the navigator is working on this role throughout the journey, as a Travel Endeavour, but also spending time on the matter during the evenings, as a Camp Endeavour. This extra effort brings a +1 SL modifier but the navigator cannot do anything else. » — DSLF 118 l.27
+
+| Factor | Result | DSLF 118 l.31 |
+|---|---|---|
+| Undertaking the Navigate Endeavour as a Double Endeavour | +1 SL | DSLF 118 l.32 |
+| Terrain | See page 124 | DSLF 118 l.33 |
+| Weather | See page 114 | DSLF 118 l.34 |
+| Navigator familiar with area | +3 SL | DSLF 118 l.35 |
+| Lost | -3 SL | DSLF 118 l.36 |
+| Adequate Map or Journal of area or route, or advice from locals | +1 SL | DSLF 118 l.37 |
+| Quality Map or Journal of area or route, or advice from locals | +3 SL | DSLF 118 l.38 |
+| Misleading Map or Journal of area or route, or advice from locals | -1 to -3 SL | DSLF 118 l.39 |
+| Map Endeavour carried out successfully during previous Stage | +1 SL | DSLF 118 l.40 |
+| Navigator possesses Trade Tools (Navigator) | +2 SL | DSLF 118 l.41 |
+| Unobscured view of clear skies | +1 SL | DSLF 118 l.42 |
+
+| SL | Result | DSLF 118 l.47 |
+|---|---|---|
+| +3 or more | The navigator is able to find an ingenious shortcut, reduce the total number of Stages needed to finish the journey by one. | DSLF 118 l.49 |
+| +0 to +2 | The navigator is able to guide the party through the current Stage. | DSLF 118 l.50 |
+| -0 to -2 | The navigator leads the party astray. Add a further Stage to the journey and generate a Travel Event to occur during the next Stage. | DSLF 118 l.51 |
+| -3 or less | The navigator is lost. Add a further Stage to the journey and generate a Travel Event which will occur during the next Stage. Future Navigate Endeavours suffer from -3 SL until the navigator succeeds a Navigation Endeavour. | DSLF 118 l.52 |
+
+> « A Map Endeavour charts the progress of the journey. To create a map that imparts a bonus to those following it subsequently, a Character must make an **Average (+20) Trade (Cartography)** or **Challenging (+0) Art (Drawing)** Test. The test must be made at every stage of the journey. A success also brings a +1 SL bonus to the next Stage's Navigate Endeavour. » — DSLF 118 l.56
+
+> « A Map Endeavour is usually done as a Travel Endeavour but can be undertaken as a Double Endeavour, meaning the mapper is spending time on the journey and in camp engaged in the task, and cannot perform any other Endeavours. This brings a +1 SL bonus to the test. A simple chart made in this way could fetch 3 shillings for every stage it covers. Any SL above the minimum required results in a well-drawn map that fetches double this price, and a cartographer with a reputation for accuracy may command higher fees. » — DSLF 118 l.58
+
+> « Scouting requires a **Challenging (+0) Perception** Test. A success means the party are given advance warning of any adverse Travel Events they are due to encounter. If they are able to warn their fellow travellers of a threat that could be avoided by taking another route, the Event can be avoided by adding two further stages to the journey. » — DSLF 118 l.62
+
+> « An alternative to navigating across the wilderness is to follow another's course. This can be done with a Track Endeavour. All that is required to follow an oblivious quarry (or one that is not covering its tracks) is an **Average (+20) Tracking** Test. If the quarry is aware of the pursuers they can be allowed an Opposed Test using Stealth (Rural) to throw their pursuers off the scent. If the test fails, then the party can be given another chance to test once they realise they have lost track of their quarry. This involves backtracking to their last reliable location. » — DSLF 118 l.66
+
+> « In some environments water is scarce and its collection is vital. In this case, it requires a **Challenging (+0) Outdoor Survival** Test. A success provides enough water to replenish the entire expedition. Travellers should beware of contaminated water. This might occur on a Critical Failure. A Character can be given a **Challenging (+0) Perception** Test to spot this. Consuming contaminated water requires a test for the Bloody Flux (page 186 of the **WFRP Core Rulebook**). » — DSLF 118 l.70
+
+---
+
+## Voyage en pleine nature : le soir au camp — DSLF 117, 119
+
+**Source :** DSLF 117 l.5-7, DSLF 117 l.11-16, DSLF 111 l.33, DSLF 119 l.7, DSLF 119 l.11, DSLF 119 l.15-21, DSLF 119 l.25-27, DSLF 119 l.33-35, DSLF 119 l.39-41, DSLF 119 l.45-49, DSLF 119 l.55
+
+### Règle
+
+#### Le soir au camp › Monter le camp
+
+**Test de Survie en extérieur Intermédiaire (+0)**, ou Accessible (+20) avec des tentes. (DSLF 119 l.33, DSLF 111 l.33)
+
+- **Réussi** : vous dormez bien, et la chaleur ou le froid ne vous atteignent pas. Pour guérir pendant la nuit, le Test de Résistance reste Intermédiaire (+0). (DSLF 119 l.33)
+- **Succès critique** : il redevient Accessible (+20). (DSLF 119 l.33)
+- **Raté** : le sommeil n'est pas réparateur. (DSLF 119 l.35)
+- **Maladresse** : un vrai problème, comme un camp inondé dans la nuit ou posé sur le terrain de chasse d'un griffon. (DSLF 119 l.35)
+
+#### Le soir au camp › Cuisiner
+
+**Test de Métier (Cuisinier) Accessible (+20)**, ou de Survie en extérieur Intermédiaire (+0). Raté, chaque DR en moins gâche une journée de nourriture d'une personne. (DSLF 119 l.7, DSLF 119 l.11)
+
+**Échec critique**, lance 1d10 : (DSLF 119 l.11)
+
+| 1d10 | Le plat est |
+|---|---|
+| 1–3 | **Infect.** Test de Résistance (+20) pour l'avaler |
+| 4–5 | **Gâché.** Il faut trouver et préparer autre chose |
+| 6–7 | **Brûlé.** Tout est perdu, et la fumée noire se voit de loin |
+| 8 | **Malsain.** Un État Empoisonné par DR d'échec, à tous ceux qui en mangent |
+| 9 | **Infecté.** Test de Résistance (+40), ou le *Flux Sanglant* |
+| 10 | **Contaminé.** Test de Résistance (+20), ou la *Courante Galopante* |
+
+(DSLF 119 l.15-21)
+
+#### Le soir au camp › Poser des pièges
+
+**Test de Piégeage Intermédiaire (+0).** Au matin, chaque DR nourrit une personne pour une journée. Il faut faire cuire la viande. (DSLF 119 l.47, DSLF 119 l.49)
+
+- **Succès critique** : peut-être le double. (DSLF 119 l.47)
+- **Maladresse** : l'appât ou les cris attirent un grand prédateur. (DSLF 119 l.47)
+
+#### Le soir au camp › Se reposer
+
+**Pour perdre tes États Exténué et guérir.** C'est raté si tu en gagnes un dans la journée, ou si le groupe se dépense beaucoup. Rester un jour sur place peut valoir la peine. (DSLF 119 l.39, DSLF 119 l.41, DSLF 117 l.16)
+
+#### Le soir au camp › Monter la garde
+
+**C'est une Activité en plus des deux autres**, si tu veux. Elle te donne alors un État Exténué de plus. (DSLF 119 l.55)
+
+- **Trois heures ou moins** : la fin de la nuit suffit à te reposer. Au-delà, non. (DSLF 119 l.55)
+- **Déjà Exténué** : Test de Force Mentale Accessible (+20), ou tu t'endors. (DSLF 119 l.55)
+
+#### Le soir au camp › Tenir un journal
+
+**Il faut le Talent *Lire/Écrire*.** Test d'Art (Écriture) Accessible (+20) pour un récit palpitant, ou de Langue pour un compte rendu. Il aide surtout ceux qui prendront la même route. (DSLF 119 l.25, DSLF 119 l.27)
+
+#### Le soir au camp › Ce qui vous manque
+
+| Sans | Il faut | Sinon |
+|---|---|---|
+| Nourriture | Chasser, pêcher, cueillir ou piéger | La faim |
+| Plat cuit | Cuisiner | La *Courante Galopante* |
+| Abri | Monter le camp | Le froid, la chaleur, une guérison plus dure |
+| Eau | Trouver de l'eau | La soif |
+| Repos | Se reposer | Tu gardes tes États Exténué et tes Blessures |
+
+(DSLF 117 l.11-16)
+
+### Preuves
+
+> « One of the problems with wilderness travel is that there isn't always enough time to make good headway whilst performing the other tasks necessary to sustain good health. If the travellers are well-provisioned, they will avoid too much hardship, but should they run out of vital resources, more time will have to be spent on ensuring the Characters benefit from basic amenities. » — DSLF 117 l.5
+
+> « Here is a list of common shortfalls and the Travel Endeavours and Camp Endeavours that can mitigate them. If the party have food they do not need to undertake Hunt or Forage Endeavours to feed themselves, though it might not hurt to have fresh provisions to dig into rather than eat more precious rations. Page 181 of the **WFRP Core Rulebook** has rules for exposure to heat and cold, thirst, and starvation. » — DSLF 117 l.7
+
+| The Party Lack | Consequence | DSLF 117 l.11 |
+|---|---|---|
+| Food | A member of the party must find food by making Hunt, Fish, or Forage Travel Endeavours, or a Trap Camp Endeavour, or start to suffer from Starvation | DSLF 117 l.12 |
+| Cooked Food | A member of the party must make a Cook Camp Endeavour or Test to avoid contraction of Galloping Trots | DSLF 117 l.13 |
+| Adequate Shelter | A member of the party must make a Make Camp Endeavour or suffer from Exposure to Heat or Cold or penalties to Tests made to Heal overnight | DSLF 117 l.14 |
+| Water | A member of the party must find water by making Water Endeavours or start to suffer from Thirst | DSLF 117 l.15 |
+| Rest and Recuperation | Party members with Fatigued Conditions or Wounds will need to find time to relax and heal by taking a Recuperate Endeavour. | DSLF 117 l.16 |
+
+> « The shelter afforded by a good tent can make all the difference to a good night's sleep and have the party fit for the next day's travel. Having tents will mean Make Camp Endeavours become Average instead of Challenging. Making a shelter is not the only factor in making a good camp but having tents will help considerably. » — DSLF 111 l.33
+
+> « Foraging and hunting may well supply enough raw ingredients, but if Characters do not want to have to test for contraction of the Galloping Trots a member of the party must make a Cook Endeavour whilst the food is still fresh. Most of the time however, an **Average (+20) Trade (Cook)**, or **Challenging (+0) Outdoor Survival** Test, is required to create a meal. A successful test should result in compliments to the chef at a level equal to the SL. It would certainly be rude not to! » — DSLF 119 l.7
+
+> « In addition, one person-day of food is lost or spoiled for every level of failure. If food supplies are not low, it might be prudent to cook with a couple more person-days of food to account for any lost to poor cooking. If a Critical Failure was rolled then the GM can roll on the Cooking Critical Failure Table. » — DSLF 119 l.11
+
+| D10 | Result | DSLF 119 l.15 |
+|---|---|---|
+| 1-3 | Disgusting: The food is barely edible. Anyone wanting to eat will need to make an Average (+20) Endurance Test or not be able to stomach it. | DSLF 119 l.16 |
+| 4-5 | Spoiled: The food is completely spoiled and if the party are to eat, more needs to be found and prepared | DSLF 119 l.17 |
+| 6-7 | Burned: All the food is completely spoiled, and if there are enemies anywhere in the vicinity, they should have a very good view of a billowing cloud of black smoke. | DSLF 119 l.18 |
+| 8 | Food Poisoning: Everyone eating the food gets a number of Poisoned Conditions equal to the level of failure of the test. | DSLF 119 l.19 |
+| 9 | The Bloody Flux: Make an Easy (+40) Endurance Test or contract the Bloody Flux (WFRP Core Rulebook, page 186) | DSLF 119 l.20 |
+| 10 | Galloping Trots: Make an Average (+20) Endurance Test or contract the Galloping Trots (WFRP Core Rulebook, page 187) | DSLF 119 l.21 |
+
+> « It can be useful to keep a detailed account of the entire expedition, either for a Character's own record or for others — an expedition's sponsors want to know where their money went. It could be a valuable resource to those who wish to follow in the party's footsteps and is often more useful than a map. Perhaps a publisher might even be interested in making it available to the wider public. This could turn into a Character's Magnum Opus. » — DSLF 119 l.25
+
+> « A Character must possess the Read/Write Talent to undertake the Endeavour. The GM might feel that it is worth testing to see how good the journal is. Although it will have little bearing on the current expedition, it might be worth knowing how well the thing is written and whether it contains any inadvertent errors or ambiguities. This involves an **Average (+20) Art (Writing)** Test for a rip-roaring tale, or a **Language (Any)** Test for a more prosaic account. » — DSLF 119 l.27
+
+> « The character should make a **Challenging (+0) Outdoor Survival** Test. Any success prepares the ground for a restful night's sleep. Usually, overnight Healing requires an **Average (+20) Endurance** Test. To reflect the difficult conditions of a makeshift camp this should be changed to Challenging. If the Make Camp Endeavour results in a Critical Success, however, this goes back to Average. A succesful Make Camp Endeavour also protects the Characters from Exposure to Heat or Cold if they are making camp in sweltering or chilly conditions. » — DSLF 119 l.33
+
+> « On a failure the camp is flawed in some way and the sleep is not restful. Perhaps the ground is uncomfortable, the shelter leaks or collapses, or the location has a strangely ominous air. On a Fumble the GM can make up some crucial flaw in the camp which could result in more serious problems. Perhaps some equipment is lost or damaged. Maybe the camp was set up in a gully and in the middle of the night it is flooded. Even worse, they may have inadvertently made camp next to a popular hunting spot for large predators. Griffons, Hippogryphs, and Pegasi are occasionally encountered by travellers in the Hagercrybs and the Grey Mountains. » — DSLF 119 l.35
+
+> « Most journeys will be hard going and physically draining after sustained periods. Sometimes it can be prudent to simply not travel for a day, taking advantage of an established camp and pleasant conditions. This can bolster morale and be an opportunity to get rid of any *Fatigued* Conditions. » — DSLF 119 l.39
+
+> « This Endeavour is spoiled if any *Fatigued* Conditions are earned during the day, or if the party ends up exerting themselves significantly. Some party members may undertake other Camp Endeavours while others spend their time recuperating. » — DSLF 119 l.41
+
+> « This involves setting traps around the camp area, usually for small mammals, but bird and fish traps are common enough. Trapping is too sedentary to be effective on the move of course, so Trap Endeavours must be performed during the camp. » — DSLF 119 l.45
+
+> « This requires a **Challenging (+0) Set Trap** Test. With a bit of fortune, the trapper will find quarry in their traps come the morning, hopefully in time for breakfast. Each SL results enough food for a single person for a day. A Critical Success could result in double that. A Fumble may result in the bait, or cries of a captured animal, attracting a large predator. » — DSLF 119 l.47
+
+> « Note that any food acquired through trapping will have to be cooked with a Cook Endeavour in order to avoid the risk of contracting the Galloping Trots. » — DSLF 119 l.49
+
+> « This can be done as an extra Endeavour in addition to the Travel and the Camp ones, but if it is then the watcher will incur an extra *Fatigued* Condition during the watch. Watching for three hours or less allows the Character enough rest to remove their fatigue. If they have to watch for longer than that they will not get enough sleep to shake any fatigue they may have gained. If they do go on watch whilst suffering a *Fatigued* Condition, they will need to make an **Average (+20) Willpower** Test or fall asleep on duty. » — DSLF 119 l.55
+
+---
+
+## Voyage en pleine nature : les événements — DSLF 113
+
+**Source :** DSLF 113 l.5-11, DSLF 113 l.17-27, DSLF 113 l.31-37, DSLF 113 l.41-47, DSLF 113 l.51-57
+
+### Règle
+
+#### Ce qui arrive › Y a-t-il un événement ?
+
+**À chaque Étape, le MJ lance 1d10.** Sur 8 ou plus, il tire un événement sur la table du terrain. Il peut l'ignorer s'il gêne l'histoire. (DSLF 113 l.5, DSLF 113 l.7)
+
+Une rencontre ne finit pas toujours en combat : on peut se cacher, parler ou s'allier. (DSLF 113 l.9, DSLF 113 l.11)
+
+#### Ce qui arrive › Bois clairs, collines et plaines
+
+| 1d10 | Événement |
+|---|---|
+| 1 | **Chemin barré.** Un lac, une rivière ou une gorge : un détour de deux Étapes, sauf si vous savez voler ou bâtir un passage |
+| 2 | **Tertre.** Des pierres levées autour d'une butte. Un Test de Savoir (Histoire) ou (Local) (+40) y reconnaît une tombe |
+| 3 | **Monolithe.** Une grande pierre seule, ou un cercle |
+| 4 | **Ruine.** Les restes de vieux bâtiments |
+| 5 | **Bête malade.** Une de vos bêtes, au hasard. Test de Soin aux animaux (−20), ou elle souffre comme d'une *Blessure Purulente*. Une seconde fois, elle meurt |
+| 6 | **Objet usé.** Un objet d'un Personnage, au hasard. Test de Métier (Charpentier, Tanneur, Tailleur ou Forgeron) (−20). Raté, le métal prend le Défaut *Bâclé*, et le cuir, la toile ou le bois tombe en morceaux |
+| 7 | **Autres voyageurs.** 4 à 6 colporteurs ou villageois, à aborder ou à éviter |
+| 8 | **Source.** De l'eau pour tous, sans Test |
+| 9 | **Animaux.** Six loups ou deux ours. Ils n'attaquent pas un groupe, mais suivent un traînard ou une bête seule |
+| 10 | **Ennemis.** 4 à 6 Gobelins, Ungors ou hors-la-loi |
+
+(DSLF 113 l.17-27)
+
+#### Ce qui arrive › Montagnes
+
+| 1d10 | Événement |
+|---|---|
+| 1–5 | Tire sur la table des bois clairs, collines et plaines |
+| 6 | **Mal des montagnes.** Test de Résistance (+0), ou *Malaise* et *Nausée* jusqu'à la descente ou un Test réussi. Ni les Ogres, ni les Nains, ni les bêtes d'altitude |
+| 7 | **Éboulis.** Un détour de deux Étapes, ou un Test d'Athlétisme (+0) chacun. Raté, une chute de 1d10 mètres. +2 DR aux bêtes à quatre pattes |
+| 8 | **Blizzard.** Température glaciale, neige très forte, brouillard épais et vent très fort, jusqu'à la fin de l'Étape |
+| 9 | **Antre d'un monstre.** Un griffon, sinon une manticore, un pégase ou une vouivre. Lance 1d10 plus bas |
+| 10 | **Ennemis.** Des Orcs et des Gobelins, des hors-la-loi, ou deux Trolls de pierre |
+
+(DSLF 113 l.31-37)
+
+Le monstre est-il chez lui ? (DSLF 113 l.36)
+
+| 1d10 | Le monstre |
+|---|---|
+| 1–3 | Il est là, *Territorial* : il attaque tant que vous êtes à moins de 50 mètres |
+| 4–5 | Il meurt de faim : Force et Endurance baissées de 20, les autres Caractéristiques de 10, 3d10 Blessures de moins |
+| 6–7 | Il est là et se bat à mort |
+| 8–9 | Il est sorti : 3 % de chances par Round qu'il revienne |
+| 10 | Il est sorti |
+
+(DSLF 113 l.36)
+
+**Son butin** : tire deux fois dans la colonne Butin des tombes. (DSLF 113 l.36)
+
+#### Ce qui arrive › Forêt profonde
+
+| 1d10 | Événement |
+|---|---|
+| 1–5 | Tire sur la table des bois clairs, collines et plaines |
+| 6 | **Bosquet de plantes étrangleuses.** Un Test de Savoir (Herbes) (+40) ou de Survie en extérieur (+0) l'évite. Sinon, 3d10 mètres à traverser : Test d'Esquive (−20) à chaque Round, ou un coup de 5 Dégâts au hasard |
+| 7 | **Herbes rares.** Un Test de Savoir (Herbes) (+40) les reconnaît |
+| 8 | **Petits esprits malfaisants.** Personne ne dort bien : un État Exténué chacun, jusqu'à une Activité de repos réussie |
+| 9 | **Araignées géantes.** 4 à 6 de *Taille (Petite)*, dont une de *Taille (Grande)*. Elles se battent à mort |
+| 10 | **Ennemis.** Des Gobelins des forêts, des Ungors et des Gors, ou des hors-la-loi |
+
+(DSLF 113 l.41-47)
+
+#### Ce qui arrive › Marais
+
+| 1d10 | Événement |
+|---|---|
+| 1–5 | Tire sur la table des bois clairs, collines et plaines |
+| 6 | **Fièvre des marais.** Une morsure de sangsue : Test de Résistance (+0) |
+| 7 | **Boue mouvante.** Un détour de deux Étapes, ou un Test étendu de Force (+0), 15 DR, pour chacun et chaque bête. Une Maladresse : tu suffoques, et recommences à zéro. Seul celui qui est sorti peut aider |
+| 8 | **Air vicié.** Une poche de 2d10 mètres, décrite plus bas |
+| 9 | **Antre d'un monstre.** Comme en montagne |
+| 10 | **Ennemis.** Six Gobelins, deux Trolls des Rivières ou trois Fimirs |
+
+(DSLF 113 l.51-57)
+
+**Dans l'air vicié**, Test de Résistance Accessible (+20) à chaque Round, ou l'effet de l'alcool. (DSLF 113 l.55)
+
+- **Qui s'évanouit** meurt en autant de Rounds que son Bonus d'Endurance, sauf si on le sort de là. Un point de Résilience l'en sort aussi. (DSLF 113 l.55)
+- **Une fois dehors**, un Test de Résistance Accessible (+20) toutes les 5 minutes fait passer l'effet. (DSLF 113 l.55)
+
+### Preuves
+
+> « Overy time the Characters undertake a stage the GM should roll 1D10. If the result is an 8 or more something unexpected has occured. This is a similar system as the Travel Events described in the **WFRP Core Rulebook** (page 263), however events that occur in the wilderness are more likely to be inconveniencing and dangerous than those that occur on journeys on roads and rivers. » — DSLF 113 l.5
+
+> « As with regular Travel Events it is up to the GM to decide on whether or not a Wilderness Travcl Event occurs. If the event generated would overcomplicate the plot or ruin the fun, it ought to be ignored. » — DSLF 113 l.7
+
+> « The GM should also decide on the import of any result generated. Coming across a bandit camp may mean a fight to the death, but may just result in an uncomfortable stand off or even an alliance of convenience if the Characters possess goods or skills the Outlaws could make use of. » — DSLF 113 l.9
+
+> « Encountering a threat such as a band of Goblins may mean little more than having to hide as a small warband makes its way past the Characters, or being involved in a protracted conflict with a large tribe who claim dominance over the locality. The Spiderclaw and Shadoweb Forest Goblin tribes are a persistent threat in the Reikwald. » — DSLF 113 l.11
+
+| D10 | Result | DSLF 113 l.17 |
+|---|---|---|
+| 1 | Pathway Blocked. A lake, river, or gorge blocks the Characters' path. It is impossible to navigate around using mundane means, so unless the Characters possess some means to fly over and engineer their way across, they must find another route, adding a further two stages to their journey. | DSLF 113 l.18 |
+| 2 | Barrow. The Characters pass by a series of eerie standing stones surrounding a small hill. Any Character passing an Easy (+40) Lore (History) or Lore (Local) Test will recognise this as a barrow. See the Ancient Tomb Table (page 121) for more information. | DSLF 113 l.19 |
+| 3 | Monolith. The Characters notice a large single standing stone or ancient circle of menhirs. See the sidebar on Monoliths (page 120) for more information. | DSLF 113 l.20 |
+| 4 | Ruin. The Characters notice the remains of old buildings as they pass by. See the sidebar on Ruins (page 119) for more information. | DSLF 113 l.21 |
+| 5 | Ailing Animal. Randomly select one of the animals accompanying the party. This animal is ailing. If a member of the party passes a Hard (-20) Animal Care Test there is no effect. If not impose the penalties for a Festering Wound (WFRP page 187) to the animal. If this result is generated a second time for the same animal, it passes away. | DSLF 113 l.22 |
+| 6 | Worn Out Item. A piece of equipment suffers wear and tear. Randomly determine a Character and one of their trappings. If a member of the party passes a Hard (-20) Trade (Carpenter, Leather Worker, Tailor, or Smith) Test there is no effect. If not, a metal item gains the Shoddy Flaw or an item of leather, canvas, or wood falls apart. | DSLF 113 l.23 |
+| 7 | Fellow Travellers. The Characters spot a band of fellow travellers ahead of them. These travellers may be avoided or approached. The travellers are a group of 4–6 Pedlars or Villagers. Use the Victim Quirk Table on page 29 to help determine how they might behave. For the profiles of the travellers, use the Outlaw profile on page 103. | DSLF 113 l.24 |
+| 8 | Spring. Clear, fresh water bubbles from the ground. The party may replenish their stocks of water as if they succeeded a Water Endeavour with no need to test. | DSLF 113 l.25 |
+| 9 | Animals Encountered. A pack of 6 wolves or pair of bears forage not far from the Characters. They are unlikely to make an aggressive moves against a group, but may trail the party and attack a straggler or stray pack animal. | DSLF 113 l.26 |
+| 10 | Enemies Encountered. A small group of 4–6 enemies crosses the Characters' path. In the hillsides, light woodlands, and temperate plains of the Reikland suitable enemies may be tribes of Goblins, herds of Ungors, or a band of Outlaws (see page 103). | DSLF 113 l.27 |
+
+| D10 | Result | DSLF 113 l.31 |
+|---|---|---|
+| 1–5 | Wilderness Event. Roll on the Wilderness Travel Events Table 1 - Light Woodland, Hills and Temperate Plains. | DSLF 113 l.32 |
+| 6 | Mountain Sickness. This sometimes afflicts those travelling at high altitudes before they can get used to the lack of oxygen in the air. Characters should make a Challenging (+0) Endurance Test or be subject to Mountain Sickness. ; Contraction: Upon failing Endurance Test ; Incubation: Immediate ; Duration: Ends as soon as exposure ends, or until a successful test ; Symptoms: Malaise, Nausea ; Ogres, Dwarfs, and animals that are used to life at high altitude do not need to test for Mountain Sickness. | DSLF 113 l.33 |
+| 7 | Scree Slope. The Characters path is blocked by a steep slope of small loose stones. They can either cross or add two stages to the journey. If they cross each member must pass a Challenging (+0) Athletics Test. Those who fail suffer a fall of D10 yards. Quadrupeds, such as mounts and pack animals, benefit from +2 SL when taking this test. | DSLF 113 l.34 |
+| 8 | Blizzard. The weather changes dramatically for the worse. Refer to the Weather Rules on page 114 and apply the following factors: Temperature: Bitter, Precipitation: Very Heavy, Visibility: Thick Fog, Wind: Very Strong. Once the stage is complete reroll the weather conditions as the blizzard abates. | DSLF 113 l.35 |
+| 9 | Beast Lair. The Characters come across the lair of a monstrous beast. In the mountains of the Reikland this is likely to be a Griffon, but it may be a Manticore, Pegasus, or Wyvern. Roll 1 D10. 1–3: The beast is home and possesses the Territorial Trait, it will attack the Characters as long as they are within 50 yards of the lair. 4–5: The beast is starving, reduce Strength and Toughness by 20, all other Characteristics by 10, and Wounds by 3D10. 6–7: The beast is home and will fight Characters to the death. 8–9: TThe beast is absent, but in each round, there is a 3% chance that it will return. 10: The beast is absent. To determine whether there is anything of value in the lair roll twice on the loot column of the Ancient Tomb Table (page 121). | DSLF 113 l.36 |
+| 10 | Enemies Encountered. A small group of enemies crosses the Characters' path. In the mountains of the Reikland suitable enemies may be tribes of Orcs and Goblins, a band of Outlaws, or a pair of Stone Trolls. | DSLF 113 l.37 |
+
+| D10 | Result | DSLF 113 l.41 |
+|---|---|---|
+| 1–5 | Wilderness Event. Roll on the Wilderness Travel Events Table 1 - Light Woodland, Hills and Temperate Plains. | DSLF 113 l.42 |
+| 6 | Bloodsedge Grove. The Characters wander into an area within which Bloodsedge bushes grow. These predatory plants grasp and strangle prey with their thorny branches. A Character can identify (and avoid) Bloodsedge by passing an Easy (+40) Lore (Herbs) or Challenging (+0) Outdoor Survival Test. If the GM has access to a copy of Lustria the rules for Grasping Creeper Vine could be used in place of Bloodsedge. Otherwise, the Characters must cross an area of 3D10 Yards, making a Hard (-20) Dodge Test every Round they spend in the area. Any time a Character fails the Test they take a Damage 5 Hit to a randomly determined location. | DSLF 113 l.43 |
+| 7 | Herbs. The Characters cross a glade within which valuable herbs grow. These plants can be identified by passing an Easy (+40) Lore (Herbs) Test. The herbs may be Weirdroot or Moonflower from the WFRP Core Rulebook, or any of the herbs described in the Enemy in Shadows Companion. | DSLF 113 l.44 |
+| 8 | Spites. This area of the forest is plagued by Spites. If the GM has access to Salzenmund: City of Salt and Silver they could use the rules presented there to represent the Spites. If not, each Character is unable to sleep soundly whilst in the area and must take a Fatigued Condition that lasts until they make a successful Recuperate Endeavour. | DSLF 113 l.45 |
+| 9 | Spiders. The Characters come across the lair of 4–6 Giant Spiders. Most of these creatures will be Size (Small), but one will be Size: Large. The spiders will seek to attack and entangle the Characters and will fight to the death. | DSLF 113 l.46 |
+| 10 | Enemies Encountered. A small group of enemies crosses the Characters' path. In the forests of the Reikland suitable enemies may be tribes of Forest Goblins, a herd of Beastmen consisting of Ungors and Gors, or a band of Outlaws. | DSLF 113 l.47 |
+
+| D10 | Result | DSLF 113 l.51 |
+|---|---|---|
+| 1–5 | Wilderness Event. Roll on the Wilderness Travel Events Table 1 - Light Woodland, Hills and Temperate Plains. | DSLF 113 l.52 |
+| 6 | Swamp Fever. This is transmitted by bites from creatures like bog leeches and sea slugs. The bites often go unnoticed, especially when the victim is wading through murky swamp water. The disease is characterised by a painful, raw, red patch around the bite and sudden bouts of fever. ; Contraction: A Challenging (+0) Endurance Test ; Incubation: 1d5 days ; Duration: 1d10 days ; Symptoms: Malaise, Fever, Flux (Moderate) | DSLF 113 l.53 |
+| 7 | Quick Mud. The area of the swamp is particularly treacherous, with soft mud flats that threaten to engulf any travellers who stray into it. The Characters can either skirt the mudflats by adding two stages to their journey, or risk crossing them. To cross the mudflats each Character and accompanying animal must make an Extended Challenging (+0) Strength Test to a total of 15 SL. If any fumbles are generated in the test the Character in question must test for Suffocation (WFRP page 181) and start the process from the start to escape the mud flats. Characters may only assist their companions in these tests if they have already escaped the hazard. | DSLF 113 l.54 |
+| 8 | Foul Air. The Characters wander into an area of suffocating gas. The gas pocket is 2d10 yards long and anyone crossing must make an Average (+20) Endurance Test each turn or suffer the effects. This is like becoming drunk, so refer to the rules for Consume Alcohol, WFRP page 121 (though it is the Endurance Test, rather than a Consume Alcohol Test, that must be passed to avoid impairment). If a Character passes out within the gas pocket they must be rescued or succumb to the gas and die in TB rounds. A point of Resilience may be spent in order to escape the gas pocket. Once free of the area an Average (+20) Endurance Test may be made every 5 minutes: the effects wear off once this test is passed. There is no hangover. | DSLF 113 l.55 |
+| 9 | Beast Lair. The Characters come across the lair of a monstrous beast. | DSLF 113 l.56 |
+| 10 | Enemies Encountered. A small group of enemies crosses the Characters' path. In the wetlands of the Reikland, suitable enemies may be a band of six Goblins, a pair of River Trolls, or a band of three Fimir. | DSLF 113 l.57 |
+
+---
+
+## Voyage en pleine nature : ruines, monolithes et tombes — DSLF 114
+
+**Source :** DSLF 114 l.21-33, DSLF 114 l.48-52, DSLF 114 l.56-62, DSLF 114 l.66-76
+
+### Règle
+
+#### Ce qu'on découvre › Une ruine
+
+| 2d10 | Dans la ruine |
+|---|---|
+| 2 | **Une sorcière.** Focalisation et Langue (Magick) à 35 + 4d10, 4 Sorts mineurs et 4 de Sorcellerie. Méfiante, pas forcément hostile |
+| 3 | **Un ancien comptoir.** Test étendu de Perception (+0), 15 DR : 1d10 CO de pièces et de babioles |
+| 4–5 | **Des colons.** Repliés sur eux-mêmes, froids mais polis |
+| 6–7 | **2d10 Snotlings.** Ils se cachent le jour et volent la nuit. 5d10 pistoles dans leur trou |
+| 8–14 | **Des gravats.** Rien de plus |
+| 15–16 | **Un bâtiment solide.** +5 DR pour y monter le camp |
+| 17–18 | **6 à 8 hors-la-loi.** Tire deux fois leur butin dans la table des tombes |
+| 19 | **Trois Trolls.** Lance 1d10 plus bas |
+| 20 | **La tour d'un sorcier.** Focalisation et Langue (Magick) à 35 + 4d10, 4 Sorts mineurs et 4 de son Domaine. Il a sans doute un service à demander, et parfois un secret |
+
+(DSLF 114 l.21-33)
+
+Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
+
+| 1d10 | Les Trolls |
+|---|---|
+| 1–3 | Ils attaquent, sauf si vous leur donnez à manger une créature de *Taille (Moyenne)* ou plus |
+| 4–5 | Ils meurent de faim : Force et Endurance baissées de 20, les autres Caractéristiques de 10, 3d10 Blessures de moins |
+| 6–7 | Ils sont là et se battent à mort |
+| 8–9 | Ils sont sortis : 3 % de chances par Round qu'ils reviennent |
+| 10 | Ils sont sortis |
+
+(DSLF 114 l.29)
+
+**Leur butin** : tire deux fois dans la colonne Butin des tombes. (DSLF 114 l.29)
+
+#### Ce qu'on découvre › Un monolithe
+
+| 1d10 | La pierre |
+|---|---|
+| 1–3 | **Une simple borne.** |
+| 4–5 | **Une pierre des hardes.** Exposition Mineure à la Corruption. Le soir, 10 % de chances que viennent un chamane homme-bête et 1d10 Gors et Ungors |
+| 6 | **Un cercle d'oghams.** |
+| 7–8 | **Une pierre gardienne elfique.** Lance 1d10 pour son Vent |
+| 9 | **Une tombe.** L'entrée est tout près |
+| 10 | **Un totem orque.** Le soir, 10 % de chances que viennent 1d10 Orcs et Gobelins, qui attaquent |
+
+(DSLF 114 l.56-62)
+
+**À moins de 20 mètres**, +1 DR pour lancer un sort et pour focaliser : (DSLF 114 l.58, DSLF 114 l.59, DSLF 114 l.60)
+
+| Pierre | Magie aidée |
+|---|---|
+| Pierre des hardes | Magie noire et Chaos |
+| Cercle d'oghams | Vie et Magie naturelle |
+| Pierre gardienne | Son Vent |
+
+(DSLF 114 l.58-60)
+
+**Vent de la pierre gardienne**, 1d10 : 1 Lumière, 2 Métal, 3 Vie, 4 Cieux, 5 Ombres, 6 Mort, 7 Feu, 8 Bête, 9 deux Vents à tirer, 10 trois Vents à tirer. (DSLF 114 l.60)
+
+#### Ce qu'on découvre › Une tombe ancienne
+
+**Une entrée, un couloir de 3 mètres, une salle de 10 mètres de côté.** Le butin et les occupants sont le plus souvent dans la salle. Lance 1d10 pour chaque table. (DSLF 114 l.48, DSLF 114 l.50, DSLF 114 l.66)
+
+| 1d10 | Entrée |
+|---|---|
+| 1–2 | Ouverte |
+| 3 | Enterrée : Test de Perception (−20) pour la trouver |
+| 4 | Porte de chêne renforcé : 4 DR à crocheter, Endurance 50, 20 Blessures |
+| 5 | Porte de chêne renforcé : 5 DR à crocheter, Endurance 50, 20 Blessures |
+| 6 | Grille de fer : 4 DR à crocheter, Endurance 60, 25 Blessures |
+| 7 | Grille de fer : 5 DR à crocheter, Endurance 60, 25 Blessures |
+| 8–9 | Dalle : Test étendu de Force (−20), 10 DR. Une Maladresse donne un État Exténué |
+| 10 | Lourde dalle : Test étendu de Force (−30), 15 DR. Une Maladresse donne un État Exténué |
+
+(DSLF 114 l.66-76)
+
+| 1d10 | Occupants |
+|---|---|
+| 1 | Personne |
+| 2 | 1d10 Gobelins |
+| 3 | Des bandits |
+| 4 | Des pilleurs de tombes |
+| 5 | Un nécromancien |
+| 6–7 | Un Fantôme ou un Spectre |
+| 8 | 1d10 Squelettes |
+| 9 | 1d10 Squelettes et une Banshee |
+| 10 | 1d10 Squelettes et un Spectre de cairn |
+
+(DSLF 114 l.66-76)
+
+| 1d10 | Butin |
+|---|---|
+| 1–2 | Rien |
+| 3 | Des ornements d'or : 2 CO |
+| 4 | Des ornements d'or : 1d10 CO |
+| 5–6 | Des pièces anciennes : 2d10 CO |
+| 7 | Des épées et une armure rouillées, sans vraie valeur |
+| 8 | Un objet lourd, statue ou ornement : 3d10 CO, 4 Enc |
+| 9 | 4 lances, 4 épées et 4 boucliers anciens, avec l'Atout *Raffiné* |
+| 10 | Une arme magique, ou 1d10 potions |
+
+(DSLF 114 l.66-76)
+
+| 1d10 | Particularité |
+|---|---|
+| 1–2 | Aucune |
+| 3 | **Oubliée de Morr.** Ses Morts-vivants ont *Régénération* |
+| 4 | **Sarcophage.** Il contient tout ce qui a de la valeur |
+| 5 | **Salle noyée.** Test étendu de Natation (−20), 15 DR, pour atteindre le butin |
+| 6 | **Six Rats géants**, qui attaquent |
+| 7 | **Froid glacial.** Un Test contre le froid dès l'entrée |
+| 8 | **Chute de pierres.** Chacun fait un Test de Perception (+0). Le premier qui rate prend 1d10 Dégâts à la tête, moins ses PA et son Bonus d'Endurance |
+| 9 | **Moisissure jaune.** Décrite plus bas |
+| 10 | **Labyrinthe.** Test étendu d'Orientation (+0), 20 DR. Une Maladresse ramène à l'entrée |
+
+(DSLF 114 l.66-76)
+
+**La moisissure jaune** se repère par un Test de Savoir (Plantes) (+20) ou (Herbes) (+0), et s'évite par un Test de Discrétion (+20). (DSLF 114 l.75)
+
+**Dérangée**, elle lâche un nuage de 5 mètres pour 1d10 Rounds. Chaque Round dedans coûte 1 Blessure et un Test de Résistance (+20). Raté, un État Aveuglé, et un de plus par DR d'échec. (DSLF 114 l.75)
+
+### Preuves
+
+| 2D10 | Features | DSLF 114 l.21 |
+|---|---|---|
+| 2 | Witch's Lair. A Witch is using the ruin as a hideout. Their abilities are left to the GM, but they should at least have the Channelling and Language (Magick) skills of 35+4d10, 4 Petty Spells, and 4 Spells from the Lore of Witchcraft. The Witch is not necessarily hostile towards the Characters, but will be cautious with them, and quick to defend themself if they are not dealt with diplomatically. | DSLF 114 l.22 |
+| 3 | Ruined Trading Post. The ruin was once a trading post but hasn't been used for many centuries. If it is explored a Character who passes an Extended Challenging (+0) Perception Test to a total of 15 SL may fidn coins and trinkets to a total of 1D10 GC. | DSLF 114 l.23 |
+| 4–5 | Frontier Outpost. The ruins have recently been settled by a band of people looking to make a new life for themselves or exploit a local resource. They may be small scale farmers or shepherds, wood cutters, a Strigany caravan, or simply subsisting on fish and young bog octopi. These folk are likely insular and may represent a community with radical religious beliefs or political ideas. They are more likely to deal with travellers with chilly formality than overt hostility. | DSLF 114 l.24 |
+| 6–7 | Snotlings. The ruins are infested by a band of 2D10 Snotlings and the stench of their dung permeates the area. In daylight hours they are terrified of the Characters and hide from them rather than fight. At night, they become bolder and seek to creep into any nearby camp to steal food and shiny items. If they are confronted, they cannot be reasoned with and fight for their lives. If their den is discovered it comtains a selection of coins and trinkets worth 5D10 Silver Shillings. | DSLF 114 l.25 |
+| 8–14 | Rubble. There is nothing of note here other than a few piles of scattered stones. | DSLF 114 l.26 |
+| 15–16 | Sound Structure. Amongst the ruins is a sound building that affords the Characters the opportunity to rest for the night. If the Characters stay here any Make Camp Endeavour beneifts from +5 SL. | DSLF 114 l.27 |
+| 17–18 | Bandit Camp. The ruins house a band of 6–8 Outlaws. To determine how much loot they have in their possession roll twice on the loot column of the Ancient Tomb Table (page 121). | DSLF 114 l.28 |
+| 19 | Trolls. The ruins are inhabited by a trio of Trolls. They have smeared the stones of the ruin with blood and filth and piles of bones and bits of battered equipment lie all around. Roll 1 D10. 1–3: The Trolls are home and will fight the Characters unless provided with a creature of Size: Average or larger to eat. 4–5: The Trolls are starving, reduce Strength and Toughness by 20, all other Characteristics by 10, and Wounds by 3D10. 6–7: The Trolls are home and will fight Characters to the death. 8–9: The Trolls are absent, but each round there is a 3% chance that they will return. 10: The Trolls are absent. To determine whether there is anything of value in the ruin roll twice on the loot column of the Ancient Tomb Table (page 121). | DSLF 114 l.29 |
+| 20 | Many wizards prefer secluded locations away from mundane folk and the trivia of their everyday lives. Here they can get on with diligent magical research unhindered by the powers that be, and even the authorities of their own college. Although this is a reasonable aspiration, there might be a more nefarious reason behind their chosen isolation. Some wizards choose isolation to quietly follow the Dark Gods, or research methods of weilding proscribed power. These often pose with the trappings of more legitimate schools to help keep them from the suspicion of those who do stumble upon their dwelling. If the Characters do suspect awizard of malpractice, then they may be better off keeping that to themselves. | DSLF 114 l.31 |
+
+> « A typical ancient tomb consists of an entranceway, a narrow passageway 3 yards long, and a central chamber 10 yards square. » — DSLF 114 l.48
+
+> « Any loot or inhabitants in the tomb are likely to be in the central chamber. Use the table on page 121 to generate the main features of the tomb. » — DSLF 114 l.50
+
+> « When it comes to inhabitants, it is left up to the GM to decide what parts of the tomb they inhabit, and what their reaction to intruders is. Tomb Robbers, Necromancers, and even Ghosts need not be immediately hostile, but it is not likely that they will be friendly. » — DSLF 114 l.52
+
+| D10 | Features | DSLF 114 l.56 |
+|---|---|---|
+| 1–3 | Simple Marker. Whilst the stone is impressive, it is really nothing more than an ancient boundary marker or ritual site. There is nothing peculiar about the stone. | DSLF 114 l.57 |
+| 4–5 | Beastman Herdstone. The monolith is a profane artefact raised by Beastmen. Within 20 yards of the Herdstone spellcasters using the Lore of Dark Magic or any Chaos Lore benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. During the evening there is a 10% chance that the stone attracts Beastmen visitors (a Beastman Shaman with D10 Gors and Ungors as followers) who howl and bray throughout the night and make profane offerings upon it. They will not take kindly to the Characters interfering with their holy site. The Herdstone is a source of Minor Exposure to Corruption. More detail about Herdstones can be found in Winds of Magic. | DSLF 114 l.58 |
+| 6 | Ogham Circle. The monolith is part of an ancient circle created by followers of the Old Faith long before the coming of Sigmar. Within 20 yards of the circle, spellcasters using the Lore of Life or Lore of Hedgecraft benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. More detail about Ogham Circles can be found in Winds of Magic. | DSLF 114 l.59 |
+| 7–8 | Elven Waystone. The monolith is part of the network of stones set up by the Elves thousands of years ago to help channel excess magical energy to the centre of Ulthuan. Roll D10 to determine what form of magical energy is channelled by the stone. 1: Lore of Light, 2: Lore of Metal, 3: Lore of Life, 4: Lore of Heavens, 5: Lore of Shadows, 6: Lore of Death, 7: Lore of Fire, 8: Lore of Beasts, 9: Roll again to generate two Lores, 10: Roll again to generate three Lores. Within 20 yards of the Waystone spellcasters using the relevant Lore benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. More detail about Waystones can be found in Winds of Magic. | DSLF 114 l.60 |
+| 9 | Grave Marker. The stone marks the grave of an important individual from ancient times. A nearby entrance leads to an Ancient Tomb. See the Ancient Tomb Table (page 121) for more information. | DSLF 114 l.61 |
+| 10 | Orc Totem. The monolith has been desecrated by Orcs or Goblins, decorated with crude carvings, and besmirched with dung. During the evening there is a 10% chance that the stone attracts a group of D10 Orcs and Goblins who come to celebrate their victories and praise their gods. If the GM has access to Tribes and Tribulations, they will be led by a Shaman. They will attack any Characters at the site. | DSLF 114 l.62 |
+
+| D10 | Entrance | Inhabitants | Loot | Features | DSLF 114 l.66 |
+|---|---|---|---|---|---|
+| 1 | Open Doorway | None | None | None | DSLF 114 l.67 |
+| 2 | Open Doorway | D10 Goblins | None | None | DSLF 114 l.68 |
+| 3 | Doorway Buried ; Requires Hard (-20) Perception Test to locate. | Bandits | Golden Ornaments worth 2 GC. | Forsaken by Morr ; Any Undead creatures encountered in the tomb resist final death and possess the Regenerate Trait. | DSLF 114 l.69 |
+| 4 | Reinforced Oak Door ; Pick Lock: 4 SL ; Toughness: 50 ; Wounds: 20 | Tomb Robbers | Golden Ornaments worth 1D10 GC. | Sarcophagus ; Anything of value in the tomb is contained in a sarcophagus. | DSLF 114 l.70 |
+| 5 | Reinforced Oak Door ; Pick Lock: 5 SL ; Toughness: 50 ; Wounds: 20 | Necromancer | A horde of ancient coins worth 2D10 GC. | Submerged Chamber ; To acquire any available loot, a Character must pass an Extended Hard (-20) Swim Test to a total of 15 SL. | DSLF 114 l.71 |
+| 6 | Wrought Iron Gate ; Pick Lock: 4 SL ; Toughness: 60 ; Wounds: 25 | Ghost or Spectre | A horde of ancient coins worth 2D10 GC. | Giant Rats ; A family of six Giant Rats make their home within the tomb and will attack any intruders. | DSLF 114 l.72 |
+| 7 | Wrought Iron Gate ; Pick Lock: 5 SL ; Toughness: 60 ; Wounds: 25 | Ghost or Spectre | Rusted swords and armour of historical interest, but no real value. | Freezing Air ; The temperature in the tomb is unnaturally cold. Characters entering the tomb must immediately test for exposure to cold (WFRP page 181). | DSLF 114 l.73 |
+| 8 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons | A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc. | Rockfall Trap ; A trap has been set whereby rocks will fall on any Characters treading on a loose paving slab. Each member of the party must take a Challenging (+0) Perception Test. The first Character to fail is struck and takes 1d10 Damage to the Head modified by Armour Points and Toughness. | DSLF 114 l.74 |
+| 9 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Banshee | A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality. | Yellow Mould ; A patch of Yellow Mould is spotted on an Easy (+20) Lore (Plants) or Challenging (+0) Lore (Herbs) Test. Characters can avoid triggering the mould on an Average (+20) Stealth Test. If triggered, it releases a cloud of spores 5 yards wide which lasts 1d10 Rounds. Characters in the area must pass an Average (+20) Endurance Test or gain 1 Blinded Condition, plus a further 1 Blinded Condition per –SL. Characters receive 1 Wound for every round spent in the cloud. | DSLF 114 l.75 |
+| 10 | Heavy Stone Covering ; Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Cairn Wraith | Magical items, either a weapon (see Archives of the Empire Volume 2) or D10 potions (see Winds of Magic). | Labyrinthine Passageways ; To reach the main burial chamber the Characters must navigate a network of passages. Finding a way through requires an Extended Challenging (+0) Navigation Test to a total of 20 SL. Any fumbles result in the Characters returning to the entrance and having to start again. | DSLF 114 l.76 |

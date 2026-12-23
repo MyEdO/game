@@ -217,6 +217,15 @@ Exemples d'Expositions Majeures :
 
 ## Talent Âme Pure — augmentation du seuil
 
+### Règle
+
+#### Muter › Les Talents qui aident
+
+- ***Âme pure*** : ta limite avant de faire le Test monte de 1 par fois où tu as pris ce Talent. (LDB 10 l.56)
+- ***Résistance (Mutation)*** : tu réussis d'office ton premier Test de la séance contre une mutation. (LDB 10 l.1020)
+
+### Preuves
+
 > « Votre âme est pure, très résistante aux déprédations du Chaos. Vous pouvez gagner un nombre de Points de Corruption supplémentaires égal à votre niveau d'Âme pure avant d'avoir à effectuer un Test pour savoir si vous êtes corrompu. »
 > — LDB 10 (Talents) l.37
 
@@ -262,6 +271,15 @@ Quand le Test de Résistance au seuil est raté :
 ---
 
 ## Déterminer corps ou esprit (table par espèce)
+
+### Règle
+
+#### Muter › Ogres et gnomes
+
+- **Un ogre** : le corps sur 01–10, l'esprit au-delà. (ADE II 02 l.176-177)
+- **Un gnome** : comme un humain. (NADJ 15 l.173)
+
+### Preuves
 
 | | Elfe | Halfling | Humain | Nain |
 |---|---|---|---|---|

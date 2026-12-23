@@ -21,8 +21,7 @@
       { "titre": "Montures et véhicules", "de": ["montures", "vehicles"], "nom": "Transport" },
       { "titre": "Traits de navire", "de": ["navalTraits"], "nom": "Trait de navire" },
       { "titre": "Ports et marchandises", "de": ["navalPorts", "cargoes"], "nom": "Commerce" },
-      { "titre": "Jeux de taverne", "de": ["tavernGames"], "nom": "Jeu de taverne" },
-      { "titre": "Activités", "de": ["activities"], "parSousTitre": true, "nom": "Activité" }
+      { "titre": "Jeux de taverne", "de": ["tavernGames"], "nom": "Jeu de taverne" }
     ]
   },
   {

@@ -70,7 +70,7 @@ Aucune valeur chiffrée dans ce passage ; les peines sont au topic [Braconnage](
 
 (DSLF 117 l.24-30)
 
-**Deux Activités à la fois**, parmi chercher de l'eau, chasser, cueillir et éclairer : −1 DR à chacune. (DSLF 116 l.13)
+**Deux Activités de voyage à la fois**, parmi chercher de l'eau, chasser, cueillir et éclairer : −1 DR à chacune. (DSLF 116 l.13)
 
 #### Chasser › Cuisiner
 

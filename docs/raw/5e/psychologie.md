@@ -733,6 +733,22 @@ Ces Tests de Cool **ne sont pas** nommés Psychology Tests par leur entrée ; la
 
 ## Talents — ce qui immunise contre la Psychologie ou la modifie
 
+### Règle
+
+#### Être immunisé › Les Talents qui comptent
+
+- ***Sans peur*** : le groupe d'ennemis que tu choisis ne te fait plus peur. (CRB 021 l.258)
+- ***Cœur vaillant*** : la première fois que tu gagnes des États Brisé dans une rencontre, tu en gagnes 1 de moins. (CRB 021 l.624)
+- ***Inébranlable*** : pas de Test contre l'État Brisé quand on te tire dessus à la Poudre noire. (CRB 021 l.708)
+- ***Seigneur de guerre*** : les alliés que tu commandes au combat résistent à la Peur avec ton Commandement au lieu de leur Calme. (CRB 021 l.720)
+- ***Frénésie*** : tu entres en Frénésie avec un Test de Force Mentale. (CRB 021 l.286)
+- ***Contrôle de la Frénésie*** : si autre chose te permet d'entrer en Frénésie, tu y entres sans Test. Tu n'es pas Exténué quand elle finit. (CRB 021 l.59)
+- ***Flagellant*** : si autre chose te permet d'entrer en Frénésie, tu peux y entrer sans Test à chaque Blessure. (CRB 021 l.274)
+- ***Effrayant*** : tu inspires la Peur, avec un Indice de 1, ou 2 si tu es Grand. (CRB 021 l.290)
+- ***Haine*** : tu hais un groupe de ton choix. (CRB 021 l.310)
+
+### Preuves
+
 Relevé des Talents de `CRB 021` qui donnent un trait psychologique, en immunisent ou en changent la résolution. La règle de chaque Talent vit à l'aire `talents` (fiche à extraire) ; seule la part psychologique est relevée ici, avec sa ligne.
 
 | Talent | Ligne | Part psychologique | Topic |

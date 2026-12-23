@@ -715,7 +715,7 @@ Défaut d'extraction : l'entrée *New Moon* est coupée après *Gaol Break*, et 
 
 ### Règle
 
-#### En prison › Tes Activités
+#### En prison › Entre deux aventures
 
 - ***Changement de Carrière***, seulement vers Agitateur, Charlatan, Receleur, Faussaire, Rançonneur, Spadassin, Voleur ou Contrebandier. (DSLF 094 l.7)
 - ***Entraînement* et *Apprentissage particulier***, seulement pour ce que ces Carrières connaissent. Tu paies d'une Faveur Majeure. (DSLF 094 l.9-11)
