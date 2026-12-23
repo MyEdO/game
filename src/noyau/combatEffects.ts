@@ -291,7 +291,7 @@ import {
   porteursDeLaCompagnie,
   rencontreEngagee,
 } from './monde/combatants';
-import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
+import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene, referentDuHeros } from './navireOps';
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
@@ -956,8 +956,10 @@ export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<Con
 
 /** Le référent d'une formule que porte le héros `porteurId` : ce héros placé, sinon le référent de la scène
  *  (`referentDeScene`). */
-const referentDuPorteur = (s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string | undefined): Combatant | Referent | undefined =>
-  (porteurId === undefined ? undefined : placeDuHeros(s, porteurId)?.heros) ?? referentDeScene(s);
+function referentDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string | undefined): Referent | undefined {
+  const heros = porteurId === undefined ? undefined : placeDuHeros(s, porteurId)?.heros;
+  return heros ? referentDuHeros(s, heros) : referentDeScene(s);
+}
 
 /** Le héros qui porte la suite `reprise` hors du combat ; `undefined` sans porteur, ou pour un Flow de combat. */
 const porteurDeLaReprise = (reprise: ClotureALier): string | undefined =>

@@ -25,6 +25,7 @@ import {
   estOpDuMonde,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
+  estOpDesLotsIllicites,
   estOpDuRavitaillementDuLieu,
   estOpDuTrajet,
   estOpDesLieux,
@@ -50,6 +51,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
 import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
+import { statuerSurLesLotsIllicites } from './carriers';
 import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
@@ -287,6 +289,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
+  if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot({ label: ctx.label }));
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));

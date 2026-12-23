@@ -21,10 +21,10 @@ export type LectureDeCarac = (k: CharKey) => number;
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
- *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
+ *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites. `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number;
   cible?: Referent;
 }
@@ -80,7 +80,7 @@ export function evaluer<J>(
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
   if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
-  if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
+  if ('valeurCargaison' in f) return ref.valeurCargaison?.(f.valeurCargaison) ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('corruption' in f) return ref.corruption?.() ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
