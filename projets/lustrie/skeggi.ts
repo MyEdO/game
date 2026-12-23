@@ -111,7 +111,7 @@ const JUSTICE_DE_SKEGGI = {
   'sanction-du-guet': { label: 'La sanction des Gardes' },
   'justice-du-lieu': {
     label: 'La justice de Skeggi',
-    source: { book: 'lustria', page: 50, note: 'Lustria 18 l.5, l.11-15 ; Lustria 21 l.91-93' },
+    source: { book: 'lustria', page: 50 },
     maison: 'Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de Chain Rock : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.',
     entries: [{
       id: 'devant-les-gardes', min: 1, max: null, label: 'Devant les Gardes', ops: [],
