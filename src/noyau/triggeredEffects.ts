@@ -34,11 +34,13 @@ import {
   flowHasImpureOp,
   flowHasOpADe,
   flowPorteUneOp,
+  lierLesTirages,
   EMPTY_FLOW,
   type TriggeredEffect,
   type ActorView,
 } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
+import { resolveFormula } from '../engine/formule';
 import { armureUtilisable, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
@@ -548,9 +550,13 @@ export function applyTriggeredEffects(
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
   let verdict: { v: CibleEnVue | undefined } | undefined;
   const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
-  for (const eff of effects) {
-    if (flowHasFreeAttack(eff.flow)) continue;
-    for (const t of ciblesDeLEffet(get, actor, eff, trigger, ctx)) {
+  for (const brut of effects) {
+    if (flowHasFreeAttack(brut.flow)) continue;
+    const cibles = ciblesDeLEffet(get, actor, brut, trigger, ctx);
+    if (!cibles.length) continue;
+    // Une valeur liée (`{tire, de}`) se tire une fois pour toutes les cibles de l'effet. CRB 115 l.74
+    const eff = { ...brut, flow: lierLesTirages(brut.flow, (de) => resolveFormula(de, actor, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)) };
+    for (const t of cibles) {
       if (ctx.exercices) ctx.exercices.n++;
       // Flow PORTANT un nœud `test` (à n'importe quelle profondeur — top-level Mâchoires, ou enfoui sous
       // `si`/`sequence` : Venin/Hurlement/2 enchants) routé vers la voie cadence-aware (héros manuel → cascade
@@ -562,7 +568,7 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set) } : {}),

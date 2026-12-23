@@ -95,7 +95,14 @@ import {
 } from './conditions';
 import { armeSousLaConsequence, effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
-import { maniementRetenu, opposeSansMainSecondaire, sansAugmentationDuGroupe, speDuGroupe, type ManiementRetenu } from './weaponGroup';
+import {
+  couvertSansSpecialisation,
+  maniementRetenu,
+  opposeSansMainSecondaire,
+  sansAugmentationDuGroupe,
+  speDuGroupe,
+  type ManiementRetenu,
+} from './weaponGroup';
 import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
@@ -119,6 +126,7 @@ import {
   activeLoadout,
   porteeDeTir,
   unarmedWeapon,
+  appliquerProfilDuTrait,
   buildWeapon,
   damageArmour,
   impenetrableAt,
@@ -283,13 +291,14 @@ export function weaponSkillId(kind: 'melee' | 'distance'): 'corps-a-corps' | 'pr
   return kind === 'melee' ? 'corps-a-corps' : 'projectiles';
 }
 
-/** Spé du combattant qui couvre le Groupe de l'arme (`acceptableSpecs`), ses Augmentations et la conséquence du
- *  maniement qui l'ouvre ; `null` si aucune Spé du `skillId` de `kind` ne la couvre. */
-function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; spec: string; maniement?: ManiementRetenu } | null {
+/** Spé du combattant qui couvre le Groupe de l'arme (`acceptableSpecs`), ou sa Compétence imprimée sans Spécialisation pour un
+ *  Groupe `couvertSansSpecialisation`, ses Augmentations et la conséquence du maniement qui l'ouvre ; `null` si aucune Spé
+ *  du `skillId` de `kind` ne la couvre. CRB 115 l.260 */
+function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; spec: string | undefined; maniement?: ManiementRetenu } | null {
   const matching = c.skills.filter((s) => s.id === weaponSkillId(kind));
   for (const w of acceptableSpecs(c, weapon, ctx)) {
-    const sk = matching.find((s) => s.spec === w.spec);
-    if (sk) return { advances: sk.advances, spec: w.spec, maniement: w.maniement };
+    const sk = matching.find((s) => s.spec === w.spec) ?? (couvertSansSpecialisation(w.spec, ctx.cat) ? matching.find((s) => s.spec === undefined) : undefined);
+    if (sk) return { advances: sk.advances, spec: sk.spec, maniement: w.maniement };
   }
   return null;
 }
@@ -342,7 +351,7 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   if (matching.length === 0) return sansAugmentation(weapon);
   const m = matchGroupSpec(c, weapon, kind, ctx);
   if (!m) return sansAugmentation(weapon, { id: skillId });
-  return { charKey, skill: { id: skillId, spec: m.spec }, advances: m.advances, ...(m.maniement ? { consequence: m.maniement } : {}) };
+  return { charKey, skill: { id: skillId, ...(m.spec ? { spec: m.spec } : {}) }, advances: m.advances, ...(m.maniement ? { consequence: m.maniement } : {}) };
 }
 
 /**
@@ -1421,15 +1430,16 @@ export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolve
  *  gratuite lu par tous les écrans ; groupe d'armes (`def.subType`) ; Dégâts de la manœuvre (`def.damage`),
  *  sinon l'Indice de l'instance du trait (BF inclus). STAMPE `attackKind` → la pose/Condition lit le champ
  *  STABLE, pas le nom. SOURCE UNIQUE du résolveur, de l'application et de l'IA. Arme NATURELLE (`natural`) :
- *  ADE II 02 l.651-753. LDB 85 l.387 ; LDB 85 l.237 ; LDB 85 l.47 ; LDB 85 l.405 */
-export function freeAttackWeapon(gratuite: CreatureAttack): Weapon {
+ *  ADE II 02 l.651-753. Les ajustements de l'instance (`profilDArme`) s'y appliquent. LDB 85 l.9 ; LDB 85 l.387 ;
+ *  LDB 85 l.237 ; LDB 85 l.47 ; LDB 85 l.405 */
+export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const { def } = gratuite;
   const w = buildWeapon({
     label: def.label, attackKind: def.kind, natural: true, ...(def.subType ? { subType: def.subType.id } : {}),
     damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}) },
     uid: `gratuite-${gratuite.cle}`, // #2907
   });
-  return def.confere?.length ? { ...w, traitsConferes: def.confere } : w; // ZI 03 l.77
+  return appliquerProfilDuTrait(w, { damage: w.damage, traitsConferes: def.confere, ajustements: gratuite.profilDArme }, cat); // ZI 03 l.77
 }
 
 /** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps

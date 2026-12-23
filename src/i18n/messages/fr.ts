@@ -5483,6 +5483,7 @@ export const fr = {
   // Registre JOUEUR du Codex (`noyau/codex/humanize.ts`, `noyau/codex/triggerLabels.ts`).
   'codex.qui.lanceur': 'le lanceur',
   'codex.qui.cible': 'la cible',
+  'codex.qui.victime': 'la victime',
   'codex.et': ' et ',
   'codex.ou': ' ou ',
   'codex.guillemets': '« {nom} »',
@@ -6002,6 +6003,7 @@ export const fr = {
   'codex.op.chanceInterdite.auxTests': ' aux Tests {car}',
   'codex.op.maladresseIgnoree': 'ignore sa première Maladresse ou Incantation imparfaite mineure',
   'codex.op.competenceDeBase': 'use de {competence} comme d’une Compétence de base',
+  'codex.op.competenceDeBase.bonus': ', à {n} Augmentations',
   'codex.op.sortOuvert': 'peut lancer « {sort} » sans le Talent de sa famille',
   'codex.op.sortOuvert.benediction': 'la Bénédiction de l’établissement',
   'codex.op.sortOuvert.connu': ', à {mod} s’il le connaît déjà',
@@ -6084,6 +6086,7 @@ export const fr = {
   'codex.op.modificateurDeTestDEquipage.gagne': "gagne {mod} aux Tests d'équipage",
   'codex.op.modificateurDeTestDEquipage.subit': "subit {mod} aux Tests d'équipage",
   'codex.op.modificateurDAttaqueSubie': 'impose {mod} aux attaques qui le visent',
+  'codex.op.aura.cibles': ' (créatures vivantes seules)',
   'codex.op.aura': 'projette une aura de rayon égal à son Bonus {car} en mètres sur les autres : {ops}',
   'codex.op.aura.ennemis': 'projette une aura de rayon égal à son Bonus {car} en mètres sur les ennemis : {ops}',
   'codex.op.aura.allies': 'projette une aura de rayon égal à son Bonus {car} en mètres sur les alliés : {ops}',

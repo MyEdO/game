@@ -206,7 +206,7 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
     const lue = (save: Lue) => lireSave(JSON.stringify(save), null, catalogueDu(banc.getState()));
     const aller = sauvee();
     const relue = lue(aller) as unknown as Lue;
-    const effets = (s: Lue) => s.data.party[0].activeEffects?.map((e) => [e.competenceDeBase, e.sortOuvert, e.retraitParDetermination]);
+    const effets = (s: Lue) => s.data.party[0].activeEffects?.map((e) => [e.passive, e.sortOuvert, e.retraitParDetermination]);
     const fautes = [
       (s: Lue) => { delete s.data.worldMap.places[0].services[0].benediction; },
       (s: Lue) => { delete s.data.worldMap.places[0].services[0].dieu; },
@@ -220,7 +220,7 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
     });
     expect([relue.data.worldMap.places[0].services.map((sv) => [sv.benediction?.id, sv.dieu?.id]), effets(relue), fautes])
       .toEqual([[[BENI, DIEU], [undefined, undefined]], effets(aller), Array(5).fill('sceneInvalide')]);
-    expect(effets(aller)).toEqual([['priere', undefined, undefined], [undefined, { spell: BENI, mod: 20, dieu: DIEU }, undefined], [undefined, undefined, 'extenue']]);
+    expect(effets(aller)).toEqual([[[{ op: 'competenceDeBase', skill: { id: 'priere' }, pourLaProchaineAventure: 'pendant' }], undefined, undefined], [undefined, { spell: BENI, mod: 20, dieu: DIEU }, undefined], [undefined, undefined, 'extenue']]);
   });
 });
 

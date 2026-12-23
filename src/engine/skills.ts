@@ -37,7 +37,15 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
+import {
+  traumaSkillPenalty,
+  traumaSkillPenaltyParts,
+  passifsAvecLesTraits,
+  passiveSkillSum,
+  passiveSkillParts,
+  passiveTestMod,
+  passiveTestModParts,
+} from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
@@ -110,7 +118,6 @@ export function testValue(
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
   // plusieurs avec des avances différentes — sinon (spec absent) la première instance de l'id suffit.
   const skill = ref?.id;
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
@@ -126,7 +133,7 @@ export function testValue(
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+  return base + (ref ? augmentationsDe(c, ref, cat) : 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
@@ -228,7 +235,7 @@ export function skillToolMod(
 export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? c.skills.find((s) => refCouvre(ref, s))?.advances ?? 0 : 0;
+  const adv = ref ? augmentationsDe(c, ref, cat) : 0;
   return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
@@ -250,19 +257,27 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): b
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Un effet `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82. */
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Une op `competenceDeBase` la rend de Base au
+ *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
+  return sd.acces === 'base' || (inst?.advances ?? 0) > 0 || soeurAugmentee || competencesDeBase(c, ref, cat).length > 0;
 }
 
-/** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
-export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
+/** Les ops `competenceDeBase` du porteur, Trait ou effet, qui lui donnent la Compétence `ref`. Lustria 86 l.82 ;
+ *  CRB 115 l.33, l.280, l.288 */
+export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue): Extract<GameOp, { op: 'competenceDeBase' }>[] {
+  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (refCouvre(op.skill, ref) || refCouvre(ref, op.skill)) ? [op] : []));
+}
+
+/** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
+ *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
+export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
+  const inst = c.skills.find((s) => refCouvre(ref, s));
+  return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -287,8 +302,8 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
-export function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1);
+export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
+  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1) || augmentationsDe(c, ref, cat) >= 1;
 }
 
 /** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
@@ -494,7 +509,7 @@ export function aidantsEligibles(
   const advanceRequis = !!ref && (garanti(entreeDe('regles', 'soutien', cat)?.augmentationExigee, 'soutien', 'Augmentation exigée du Soutien') === 'toujours'
     || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
-    && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
+    && (ref && advanceRequis ? hasSkillAdvance(c, ref, cat) : true)
     && (eligible ? eligible(c) : true));
 }
 

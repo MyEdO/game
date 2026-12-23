@@ -355,9 +355,11 @@ const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(
 export const champsDAura = <P extends z.ZodType>(passive: P) => ({
   rangeChar: charKeySchema,
   affects: z.enum(['ennemis', 'allies', 'tous']).optional(),
+  /** CRB 115 l.96 */
+  cibleVivante: z.literal(true).optional(),
   passive,
 });
-export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
+export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, passive: { label: 'Passifs' } };
 
 /** Polarité d'une source d'un Test (`SensDuJeton`) : un jeton `grantReverseToken` ou une rangée de règle. CRB 024 l.50-54 */
 export const sensDuJetonSchema = enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' });
@@ -1791,8 +1793,10 @@ const DECLARATIONS_D_OPS = {
   /** Aucun point de Chance dépensé, ou, avec `characteristic`, aucun aux Tests de cette Caractéristique (sa Compétence
    *  comprise). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
-  /** Le porteur use de la Compétence `skill` comme d'une Compétence de base (`possesses`). Lustria 86 l.82 */
-  competenceDeBase: nommerChamps(z.strictObject({ op: z.literal('competenceDeBase'), skill: ref('skill'), ...champsDuModExecute }), { op: { label: "opération" }, skill: { label: "Compétence" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** Le porteur use de la Compétence `skill` comme d'une Compétence de base (`possesses`), avec `augmentations`
+   *  Augmentations quand il ne la porte pas (`augmentationsDe`). `skill.choix` : la Spécialisation que nomme l'argument de
+   *  l'instance du Trait. Lustria 86 l.82 ; CRB 115 l.33, l.280 */
+  competenceDeBase: declarerPayload({ op: z.literal('competenceDeBase'), skill: aChoix('skill'), augmentations: z.number().int().positive().optional(), ...champsDuModExecute }, { op: { label: "opération" }, skill: { label: "Compétence" }, augmentations: { label: "Augmentations" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le porteur lance le sort `spell` sans le Talent de sa famille (`sortsDisponibles`, `prayerTalentMissing`), avec `mod`
    *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`), prié sous la divinité `dieu`
    *  (`diviniteDeLaPriere`) ; sans `spell`, la Bénédiction de l'établissement dont le séjour le pose et sa divinité
@@ -2563,7 +2567,8 @@ export function conditionSurLaVue(contexte: string) {
 export const compareOpSchema = z.enum(['>=', '<=', '==', '<', '>']);
 /** ACTEUR désigné par une mécanique. */
 const LIBELLES_D_ACTEUR = { target: 'la cible', caster: 'le lanceur' } as const;
-export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
+/** `victime` : l'autre combattant de l'événement qui déclenche l'effet (`OpsCtx.victime`). CRB 115 l.134 */
+export const actorRefSchema = enumNomme({ ...LIBELLES_D_ACTEUR, victime: 'la victime' });
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
@@ -3600,7 +3605,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   skillDRBonus: '+DR à une Compétence',
   charDRBonus: '+DR aux Tests d’une Caractéristique',
   chanceInterdite: 'Chance interdite',
-  competenceDeBase: 'Compétence de base (prochaine aventure)',
+  competenceDeBase: 'Compétence de base',
   sortOuvert: 'Sort ouvert sans Talent',
   retraitParDetermination: 'Tous les pions d’un État retirés par la Détermination',
   vivresAssures: 'Vivres et eau assurés au groupe',

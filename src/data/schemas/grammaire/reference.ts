@@ -248,7 +248,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
       ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
-      if (!armant)
+      if (!armant && !entreeDe('traits', t.id, cat())?.attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
         if (t.profilDArme.allonge !== undefined)

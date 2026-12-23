@@ -19,7 +19,7 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 
 /** SOURCE UNIQUE du `ConditionCtx` de combat : vues des acteurs + l'`OpsCtx` de la touche/du Round (géométrie
  *  d'arène, sl/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
- *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
+ *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`) ; `victime` = l'autre combattant de l'événement. Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). `monde` : la vue du monde que lisent
  *  les Conditions de campagne, dérivée à la première qui la lit. */
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, monde?: () => ConditionCtx['monde']): ConditionCtx {
@@ -31,7 +31,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
-    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
+    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),
     get monde() { return monde?.(); },
   };
 }

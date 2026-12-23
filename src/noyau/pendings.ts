@@ -1646,6 +1646,7 @@ export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendr
 export interface OpsCtxPorte {
   gele: OpsCtxGele;
   casterId?: string;
+  victimeId?: string;
   /** Le contexte crédite la réserve ADVERSE du porteur `casterId` (`OpsCtx.onOpposingAdvantage`). */
   creditAdverse?: true;
   hullId?: string;

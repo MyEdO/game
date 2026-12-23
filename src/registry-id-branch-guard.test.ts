@@ -106,7 +106,7 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,
-  'src/noyau/combatEffects.ts': 3,
+  'src/noyau/combatEffects.ts': 2,
   'src/noyau/combatFlow.ts': 1, // `op.ref === 'self'` hors champ (mot du vocabulaire GameOp)
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatSlice.ts': 1,

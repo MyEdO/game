@@ -669,9 +669,11 @@ const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0]): Pick<JetDeTest, 'm
   return malus ? { malus } : {};
 };
 
-/** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste et ses malus nommés. */
+/** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste, ses malus nommés et
+ *  l'Avantage que son geste dépense (`meta.avantage`). */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
-  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st), ...malusNomme(st) };
+  const elanEngage = st.meta?.avantage;
+  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st), ...malusNomme(st), ...(typeof elanEngage === 'number' && elanEngage ? { elanEngage } : {}) };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE) et ce qu'elle teste. */

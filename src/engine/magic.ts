@@ -35,11 +35,18 @@ import {
   drCompte,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { effectiveSkillCharKey, possesses, skillBaseValue, testValue, type TestDesigne } from './skills';
+import {
+  effectiveSkillCharKey,
+  possesses,
+  skillBaseValue,
+  testValue,
+  type TestDesigne,
+  competencesDeBase,
+} from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
@@ -389,14 +396,14 @@ function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undef
 }
 
 /** La Focalisation que `c` teste pour CE sort ; `null` sans Compétence. LDB 46 l.130 */
-export function focalisationTestee(c: Combatant, spell: SpellLike): { id: 'focalisation'; spec?: string } | null {
-  const sk = focusSkillFor(c, spell);
+export function focalisationTestee(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): { id: 'focalisation'; spec?: string } | null {
+  const sk = focusSkillFor(c, spell, cat);
   return sk ? { id: 'focalisation', spec: sk.spec } : null;
 }
 
 /** Valeur du Test de Focalisation de `c` pour CE sort, Vents exclus ; `null` sans Compétence. LDB 46 l.130 */
 export function focusValueOf(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const skill = focalisationTestee(c, spell);
+  const skill = focalisationTestee(c, spell, cat);
   return skill ? focalisationValue(c, skill, cat) : null;
 }
 
@@ -412,8 +419,9 @@ export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue 
   if (!focus) return false;
   if (regle('magie-vdm-incantation', cat) !== true) return focus.spell === spell.id;
   const source = entreeDe('spells', focus.spell, cat);
-  const vent = isArcaneSpell(spell) && source ? focusSkillFor(c, spell) : undefined;
-  return !!vent && vent === focusSkillFor(c, source!);
+  const vent = isArcaneSpell(spell) && source ? focusSkillFor(c, spell, cat) : undefined;
+  const deLaReserve = vent && focusSkillFor(c, source!, cat);
+  return !!vent && !!deLaReserve && memeSpecialisation(vent.spec, deLaReserve.spec);
 }
 
 /** Sous `magie-vdm-incantation`, le Vent de la réserve de `c` quand elle ne sert pas `spell` (`focalisationPour`),
@@ -423,7 +431,7 @@ export function reserveDUnAutreVent(c: Combatant, spell: SpellLike, cat: Catalog
   const focus = c.focus;
   if (regle('magie-vdm-incantation', cat) !== true || !focus || focus.dr <= 0 || focalisationPour(c, spell, cat)) return null;
   const source = garanti(entreeDe('spells', focus.spell, cat), focus.spell, 'sort de la réserve de Focalisation');
-  return ventDuDomaine(focusSkillFor(c, source)?.spec, cat) ?? source.label;
+  return ventDuDomaine(focusSkillFor(c, source, cat)?.spec, cat) ?? source.label;
 }
 
 /** Sous `magie-vdm-incantation`, `c` porte-t-il une réserve de Focalisation à évacuer ? Lu par la gate
@@ -454,10 +462,13 @@ export function incantationFocaliseeEchouee(res: CastResult, cat: Catalogue = ca
 
 /** Compétence Focalisation utilisable pour CE sort (LDB 46 ; `refCouvre`, LDB 09 l.44). Sort sans
  *  Domaine : toute Focalisation. Focalisation sans spécialisation portée par la donnée :
- *  `creatures.json`, `careerLevels.json` (#1927). */
-export function focusSkillFor(c: Combatant, spell: SpellLike) {
+ *  `creatures.json`, `careerLevels.json` (#1927). À défaut d'une Focalisation imprimée, celle que donne une op
+ *  `competenceDeBase` (`competencesDeBase`). CRB 115 l.280 */
+export function focusSkillFor(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const spec = focusSpecOf(spell);
-  return c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }));
+  const voulue = { id: 'focalisation', ...(spec ? { spec } : {}) };
+  return c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }))
+    ?? competencesDeBase(c, voulue, cat).find((o) => refCouvre(o.skill, { ...voulue, spec: spec ?? o.skill.spec }))?.skill;
 }
 
 /** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
@@ -1349,7 +1360,7 @@ export function resolveFocus(
   env: MagicEnvironment = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): FocusResult {
-  const skill = focalisationTestee(caster, spell);
+  const skill = focalisationTestee(caster, spell, cat);
   if (skill == null) {
     return { dr: 0, success: false, isCritical: false, isFumble: false, roll: 0 };
   }
