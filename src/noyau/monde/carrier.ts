@@ -22,7 +22,7 @@ import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../..
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
-import { ecrireActeur } from './combatants';
+import { ecrireActeur, inBattleId } from './combatants';
 import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { tableTotale } from '../../lib/tableTotale';
@@ -169,7 +169,7 @@ export function patchDuTransfert(
     return c?.kind === 'heros' ? c.hero : c && placeDuHeros(etat, c.possession.ownerId)?.heros;
   };
   const mouvements = transferts.map((m) => {
-    const quitte = proprietaire(s, m.de) ?? s.battle?.combatants.find((c) => c.id === m.de);
+    const quitte = proprietaire(s, m.de) ?? inBattleId(s.battle, m.de);
     return quitte && proprietaire(s, m.vers)?.id !== quitte.id ? { ...m, lot: m.lot.map((i) => quitterSonPorteur(i, quitte, cat)) } : m;
   });
   const ecritures: Record<string, (items: ItemInstance[]) => ItemInstance[]> = {};

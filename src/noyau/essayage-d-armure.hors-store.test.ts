@@ -136,7 +136,7 @@ describe('l’armure d’un vaincu (ADE3 22 l.11-31)', () => {
   it('qui ne va pas se refuse, à l’offre comme au geste, sans second tirage', () => {
     const g = duVaincu(objet('cotte-de-mailles'));
     g.porter('cotte-de-mailles', 9);
-    const refus = { motif: 'armureNeVaPas', qui: nomDe(g.s().party[0]), objet: dataLabel('Cotte de mailles') };
+    const refus = { motif: 'armureNeVaPas', qui: nomDe(g.s().party[0]), objet: dataLabel(objet('cotte-de-mailles').label) };
     expect(g.chez('a', 'cotte-de-mailles')).toMatchObject({ equipped: false, mesures: { essais: { a: 'non' } } });
     expect(gestesDeLObjet(g.s(), 'a', 'cotte-de-mailles')!.porter!.refus).toEqual(refus);
     expect(g.porter('cotte-de-mailles')).toEqual([]);
