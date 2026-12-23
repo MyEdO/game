@@ -36,6 +36,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_SERVICES_DE_CARTE,
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
   'trappings.json': [OBJET_DE_L_ATELIER, {

@@ -147,7 +147,8 @@ import { ouvrirLeRepos, placesOfKind, refusDuRepos, refusDuReposClos, sceneLieu 
 import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
-import { refusDeLInterlude } from './interludeFlow';
+import { ouvrirLActiviteConfiee, refusDeConfier, refusDeLInterlude } from './interludeFlow';
+import { fautesDeLActiviteConfiee } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros } from './entreprises';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
@@ -198,6 +199,7 @@ import {
   lierLesTirages,
   EMPTY_FLOW,
   testFlow,
+  walkFlow,
   type ArretDeFlow,
   type ResteDuFlow,
 } from '../engine/flowCore';
@@ -2161,7 +2163,7 @@ export interface EffectHandler<T extends Effect = Effect> {
 type SpellData = EntreeDuDataset<'spells'>;
 type WaterExposureMode = Extract<Effect, { type: 'waterExposure' }>['mode'];
 
-const creatureSemee = (cat: Catalogue): string =>
+const creatureSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('creatures', cat), 'Créature semée par un effet neuf');
 
 const enjeuDuTestEtendu = (cat: Catalogue) => ({ key: stakeRef('flux', 'test-etendu', undefined, cat).key });
@@ -2185,6 +2187,15 @@ const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEt
 
 /** Le refus d'ouverture d'un effet qui s'ouvre toujours, ou qui n'ouvre rien. */
 const sansRefus = (): null => null;
+
+/** Pourquoi le Flow `flow` ne s'engage pas pour l'interlude suivant du héros `heroId` : personne à qui le garder, ou chaque
+ *  Activité qu'il confie refusée à ce héros (`refusDeConfier`), la première dite. PUR. MyEdO/game#7489 */
+function refusDeDifferer(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined, flow: Flow): RaisonDuRefus | null {
+  if (heroId === undefined) return { motif: 'aucuneCible' };
+  const refus: (RaisonDuRefus | null)[] = [];
+  walkFlow(flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'confierUneActivite') refus.push(refusDeConfier(s, heroId, n.effet)); });
+  return refus.includes(null) ? null : refus[0] ?? null;
+}
 
 /** Une affliction sans cible ne fait rien : son refus. PUR. */
 const refusSansCible = (cibles: readonly Combatant[]): RaisonDuRefus | null => (cibles.length ? null : { motif: 'aucuneCible' });
@@ -3132,6 +3143,22 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       env.get().ouvrirLInterlude(e.weeks ?? 1);
     },
   },
+  confierUneActivite: {
+    group: 'Temps & repos', label: libelleEffet('confierUneActivite'), icon: 'temps/calendrier',
+    make: (cat) => ({
+      type: 'confierUneActivite', activite: { id: '' },
+      executant: { profil: { id: creatureSemee(cat) }, carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, niveau: 1 },
+    }),
+    refusDOuverture: (e, s, porteurId) => (s.interlude ? refusDeConfier(s, porteurId ?? meneurDuMonde(s)?.id, e) : { motif: 'horsDInterlude' }),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.confierUneActivite.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+      ouvrirLActiviteConfiee(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
+    },
+    refs: (e, { catalogue = catalogueDuProcessus() }) =>
+      fautesDeLActiviteConfiee(e, catalogue).map((faute) => ({ level: 'error', message: `Activité confiée « ${e.activite.id} » : ${faute}` })),
+  },
   setTime: {
     group: 'Temps & repos', label: libelleEffet('setTime'), icon: 'temps/heure',
     make: () => ({ type: 'setTime', phase: 'nuit' }),
@@ -3149,7 +3176,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   delayedEffect: {
     group: 'Temps & repos', label: libelleEffet('delayedEffect'), icon: 'interface/attendre',
     make: () => ({ type: 'delayedEffect', afterMinutes: 60, flow: EMPTY_FLOW, cancelFlag: '' }),
-    refusDOuverture: (e, s, porteurId) => (!e.auProchainInterlude || porteurId !== undefined || meneurDuMonde(s) ? null : { motif: 'aucuneCible' }),
+    refusDOuverture: (e, s, porteurId) => (e.auProchainInterlude ? refusDeDifferer(s, porteurId ?? meneurDuMonde(s)?.id, e.flow) : null),
     apply: (e, env) => {
       if (e.auProchainInterlude) {
         const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;

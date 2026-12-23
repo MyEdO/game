@@ -33,11 +33,13 @@ import {
   type CibleMesuree,
   type DR,
   type Verdict,
+  auDRRequis,
 } from '../engine/tests';
 import { aggregateBatchRolls, pushStep, startCascade } from './cascade';
 import { appliquerLeChoixDeLEntreprise } from './opsDuMonde';
 import {
   drainPendingLog,
+  ccDuTesteur,
   jouerFlowEntier,
   jouerLesClotures,
   lierLaSuite,
@@ -51,7 +53,7 @@ import { depenserDesActivites, differerALaCloture, reporterALaProchaineAventure,
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage } from './pendings';
 import { pnjSansCase } from './monde/spawn';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { ConfierUneActivite, Flow } from '../data/schemas/defs-scenes/effets';
 import type { CascadeApplier, TableStepDef } from './cascade';
 import { fromBrass, fromBrassParCle, toBrass, formatMoney, PA_PER_SC, type Money, type Status } from '../engine/money';
 import {
@@ -89,7 +91,7 @@ import {
   type RefusDeLaDette,
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { evalCondition, lierLesTirages } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
 import {
   contexteDeNaissanceDObjet,
@@ -132,6 +134,7 @@ import {
   benedictionDeLaComposition,
   etablissementDeLaComposition,
   sorteARejoindre,
+  fautesDeLActiviteConfiee,
   flowDeLActivite,
   prixDeLaComposition,
   etablissementADevelopper,
@@ -197,7 +200,9 @@ import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
-import type { TestDesigne } from '../engine/skills';
+import { peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skills';
+import { resoudreFlowTest } from '../engine/decisionDuTest';
+import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
@@ -235,6 +240,7 @@ import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import {
+  entreeDeConsequencePerdue,
   entreeDeDonnee,
   entreeDeJalon,
   entreeDeNarration,
@@ -487,6 +493,60 @@ function etapeDeLEffetDiffere(hero: Combatant, { flow, label }: Extract<Jeu['pen
   };
 }
 
+/** Le PNJ `id` d'un exécutant payé, nommé par sa carrière. MyEdO/game#7489 */
+const executantDe = ({ profil, carriere, niveau }: ConfierUneActivite['executant'], id: string, cat: Catalogue): Combatant =>
+  pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, id, refLabel('careers', carriere, undefined, cat), cat);
+
+/** Pourquoi l'employeur `heroId` ne confie pas l'Activité de `e` : absent du groupe, Activité hors de l'interlude ou de son
+ *  édition (`offertASonEdition`) ou qui ne se confie pas (`fautesDeLActiviteConfiee`), Test que l'exécutant ne peut tenter.
+ *  PUR. CRB 116 l.3-35 ; LDB 09 l.30 ; MyEdO/game#7489 */
+export function refusDeConfier(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, heroId: string | undefined, e: ConfierUneActivite): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const h = s.party.find((x) => x.id === heroId);
+  if (!h) return { motif: 'aucuneCible' };
+  const def = garanti(activityById(e.activite.id, cat), e.activite.id, 'Activité confiée');
+  const ouverte = activitiesFor('interlude', cat).some((a) => a.id === def.id) && offertASonEdition(def, cleDeProgression(h), cat);
+  if (!ouverte || def.flow?.kind !== 'test' || fautesDeLActiviteConfiee(e, cat).length) return { motif: 'activiteFermee', activite: dataLabel(def.label) };
+  const executant = executantDe(e.executant, def.id, cat);
+  const { skill } = def.flow.test;
+  return skill && !peutTenter(executant, { skill }, cat) ? refusNePeutTenter(executant, { skill }) : null;
+}
+
+/** Ouvre le Test de l'Activité que `heroId` confie à l'exécutant de l'Effet (`refusDeConfier` l'a jugée) : une étape de
+ *  l'interlude, jetée par l'exécutant, sa Difficulté jugée sur lui, porteuse de la suite (`differeLaSuite`) ; `label`, le
+ *  libellé du Flow qui la confie. HOW 02 l.17 ; MyEdO/game#7489 */
+export function ouvrirLActiviteConfiee(get: Get, set: Set, { activite, executant, revers }: ConfierUneActivite, heroId: string, label: string): void {
+  const cat = get().catalogue;
+  const def = garanti(activityById(activite.id, cat), activite.id, 'Activité confiée');
+  const cc = conditionCtxDe(get());
+  const ici = lieuDuGroupe(get());
+  const flow = flowDeLActivite({ ...def, flow: garanti(def.flow, def.id, 'Flow de l’Activité confiée') }, undefined, undefined, ici ? { taille: tailleDuLieu(ici, cc) } : {});
+  if (flow.kind !== 'test') throw new Error(`[${def.id}] une Activité confiée se résout par un Test simple`);
+  const { test } = flow;
+  const id = idDansLaSequence(get, 'activiteConfiee', INTERLUDE_PURPOSE);
+  const actor = executantDe(executant, `${id}-executant`, cat);
+  const decision = resoudreFlowTest(test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
+  const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });
+  const etape = decision.joue && monoStep({
+    id, kind: 'activiteConfiee', label: stepDetail(dataLabel(def.label), dataLabel(actor.label)), icon: def.icon, actor, difficulty: decision.difficulty,
+    ligne: { test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test) },
+    stake: test.stake, ...(test.requireSL ? { requireSL: test.requireSL } : {}),
+    meta: {
+      differeLaSuite: true, source: { kind: 'activite', id: def.id }, onSuccess: suite(flow.reussite), onFail: suite(flow.echec), flowLabel: label, flowPorteur: { heroId },
+    },
+  }, cat);
+  if (etape) pushStep(set, etape, INTERLUDE_PURPOSE);
+}
+
+/** Joue pour l'employeur la branche du verdict de l'exécutant, puis le revers, au DR et à la Maladresse de son jet.
+ *  HOW 09 l.7-11 ; LDB 12 l.92-112 */
+const appliquerLActiviteConfiee: CascadeApplier = (get, set, { result, requireSL, meta }) => {
+  if (!result) return;
+  const branche = auDRRequis(result, requireSL ?? 0) ? meta?.onSuccess : meta?.onFail;
+  jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta?.flowLabel, result.sl, meta?.flowPorteur, (result.roll !== undefined && isFumble(result.roll, result.success)) || undefined));
+  return { applique: [] };
+};
+
 /** L'issue de l'expédition de l'étape `step` pour `hero` : la rangée tirée, sa mise liée (`{tire:'mise'}`), jouée sur
  *  lui. Lustria 88 l.78-87 */
 function appliquerLExpedition(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined): Applique | undefined {
@@ -582,7 +642,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       if (place?.ou === 'reserve' && !place.heros.dead) enAttente.push(o);
       else if (o.cancelFlag && etat.flags[o.cancelFlag]) continue;
       else if (hero) differes.push(etapeDeLEffetDiffere(hero, o, rang));
-      else lines.push(ligneDeTexte(t('if.differePerdu', { label: o.label, name: nomOuAbsence(place?.heros, 'heros', o.heroId) })));
+      else lines.push(entreeDeConsequencePerdue({ libelle: dataLabel(o.label) }, 'cible'));
       continue;
     }
     if (o.genre === 'ouvrage') { // ADE II 04 l.102, l.111
@@ -1011,8 +1071,7 @@ function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'objet
 function etapesDeLaCommande(heroId: string, objet: ItemInstance, { artisans }: CommandeDOuvrage, cat: Catalogue): CascadeStep[] {
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
-    const { profil, carriere, niveau } = artisans[role];
-    const actor = pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, `${objet.uid}-${role}`, refLabel('careers', carriere, undefined, cat), cat);
+    const actor = executantDe(artisans[role], `${objet.uid}-${role}`, cat);
     const tenue = garanti(actor.skills.find((k) => (k.advances ?? 0) > 0 && !!skill && refCouvre(skill, k)), actor.id, 'Compétence de l’artisan');
     return { actor, test: competenceTenue(tenue), titre: stepDetail(dataLabel(label), dataLabel(actor.label)) };
   }, cat);
@@ -2170,7 +2229,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'seanceDArtefact', 'produitFini'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'activiteConfiee', 'seanceDArtefact', 'produitFini'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -2265,6 +2324,7 @@ export const TABLES = {
     },
     /** Son Flow est sa suite (`apresSuite`). MyEdO/game#7489 */
     effetDiffere: () => ({ applique: [] }),
+    activiteConfiee: appliquerLActiviteConfiee,
     seanceDArtefact: appliquerLaSeance,
     produitFini: appliquerLeProduitFini,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

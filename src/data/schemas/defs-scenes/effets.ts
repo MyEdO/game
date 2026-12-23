@@ -3,8 +3,8 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
  * du doc généré `docs/campagne-effects.md`. C'est la DÉFINITION : l'union `Effect`
- * ci-dessous compose ses variantes par `z.infer` ; seules les trois variantes qui portent un `Flow`
- * (`delayedEffect`, `petitePriere`, `setObjective`) gardent un corps manuscrit, parce qu'`Effect` et `Flow<Effect>` sont MUTUELLEMENT récursifs et
+ * ci-dessous compose ses variantes par `z.infer` ; seules les quatre variantes qui portent un `Flow`
+ * (`delayedEffect`, `petitePriere`, `setObjective`, `confierUneActivite`) gardent un corps manuscrit, parce qu'`Effect` et `Flow<Effect>` sont MUTUELLEMENT récursifs et
  * qu'une récursion mutuelle en deux `discriminatedUnion` inférés ne compile pas (TS7022) : le
  * montage qui tient est `z.ZodType<T> = z.lazy(…)`, où le type manuscrit est l'ANNOTATION.
  *
@@ -40,6 +40,7 @@ import {
   conditionSchema,
   controleDuVivreDeCale,
   effectOpDeSceneSchema,
+  executantSchema,
   executeesDe,
   extendedTestSchema,
   compagnieDeLaPartieSchema,
@@ -656,7 +657,20 @@ export const petitePriereSchema = z.strictObject({
   },
 });
 
-/** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des TROIS variantes dont le corps reste manuscrit :
+/** Activité d'interlude menée pour le héros employeur, le porteur du Flow sinon le meneur : `executant` en jette le Test, ses
+ *  conséquences vont à l'employeur, qui n'y dépense aucune Activité (`ouvrirLActiviteConfiee`). `revers`, joué après elles
+ *  au même jet : ses Conditions en lisent le DR (`slThreshold`) et la Maladresse (`maladresse`). HOW 02 l.17 ;
+ *  HOW 09 l.7-11 ; MyEdO/game#7489 */
+export const confierUneActiviteSchema = z.strictObject({
+  type: z.literal('confierUneActivite'),
+  activite: ref('activity'),
+  executant: executantSchema,
+  get revers() {
+    return sceneFlowSchema.optional();
+  },
+});
+
+/** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des QUATRE variantes dont le corps reste manuscrit :
  *  elle porte un `Flow`, donc elle est MUTUELLEMENT récursive avec l'union `Effect`, et ce
  *  corps est l'ANNOTATION de `delayedEffectSchema`. */
 export type DelayedEffect = { type: 'delayedEffect'; flow: FlowDeScene; cancelFlag?: string; auProchainInterlude?: true } & ScheduleSpec;
@@ -678,6 +692,9 @@ export type SetObjective = {
   pendantJours?: number;
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
+/** Activité confiée — quatrième variante récursive (son `revers` est un `Flow`) ; ANNOTE `confierUneActiviteSchema`. */
+export type ConfierUneActivite = { type: 'confierUneActivite'; activite: { id: string }; executant: z.output<typeof executantSchema>; revers?: FlowDeScene };
+
 /** Flow JOUABLE de la couche monde : feuille `Effect` complète, Test et coût du moteur (`FlowTest`, enjeu de
  *  catalogue ; `$indice`). Un `FlowDeScene` en est une instance ; l'inverse n'est pas vrai. */
 export type Flow = CoreFlow<Effect>;
@@ -693,7 +710,7 @@ export type TestEtendu = z.infer<typeof extendedTestSchema>;
 
 /**
  * Union des variantes d'effet de scène + la feuille `ops`. Chaque variante est le
- * `z.infer` de son schéma ci-dessus, hors `DelayedEffect`/`PetitePriere`/`SetObjective` (manuscrites). `EffectOp` (`type:'ops'`) est le membre POSSÉDÉ par le moteur
+ * `z.infer` de son schéma ci-dessus, hors `DelayedEffect`/`PetitePriere`/`SetObjective`/`ConfierUneActivite` (manuscrites). `EffectOp` (`type:'ops'`) est le membre POSSÉDÉ par le moteur
  * (feuille par défaut du `Flow<E>` générique).
  */
 export type Effect =
@@ -752,6 +769,7 @@ export type Effect =
   | z.infer<typeof sessionEndSchema>
   | z.infer<typeof openCharacterCreatorSchema>
   | z.infer<typeof interludeSchema>
+  | ConfierUneActivite
   | z.infer<typeof grantFavorSchema>
   | z.infer<typeof leverLaRuineSchema>
   | z.infer<typeof leverLeBlocusSchema>
@@ -828,6 +846,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     sessionEndSchema,
     openCharacterCreatorSchema,
     interludeSchema,
+    confierUneActiviteSchema,
     grantFavorSchema,
     leverLaRuineSchema,
     leverLeBlocusSchema,
@@ -925,6 +944,7 @@ nommerEffet(waterExposureSchema, "Exposition à l’eau souillée");
 nommerEffet(restSchema, "Repos");
 nommerEffet(mealPartySchema, "Repas");
 nommerEffet(interludeSchema, "Entre deux aventures");
+nommerEffet(confierUneActiviteSchema, "Confier une Activité");
 nommerEffet(setTimeSchema, "Régler l’heure");
 nommerEffet(delayedEffectSchema, "Effet différé");
 nommerEffet(transitionSchema, "Transition de scène");
@@ -952,5 +972,6 @@ export function libelleEffet(type: Effect['type']): PlayerText {
   return dataLabel(noms[0]);
 }
 
+nommerChamps(confierUneActiviteSchema, { type: { label: "type" }, activite: { label: "Activité" }, executant: { label: "exécutant" }, revers: { label: "revers" } });
 nommerChamps(delayedEffectSchema, { type: { label: "type"  }, flow: { label: "enchaînement", transparent: true }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} }, auProchainInterlude: { label: "à l’ouverture de l’interlude suivant" }, ...scheduleMeta });
 nommerChamps(petitePriereSchema, { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, reward: { label: "récompense" } });

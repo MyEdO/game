@@ -37,7 +37,7 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
 import { reverseRoll } from '../engine/tests';
-import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { ConfierUneActivite, Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { totalDuDe } from '../engine/dice';
@@ -1391,6 +1391,27 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
   if (!activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
   if (def.resolver === 'dissensionEmeute' && !s.interlude?.perHero[heroId]?.dissensionReady) return { motif: 'dissensionNotReady', qui: nomDe(h) };
   return null;
+}
+
+const porteUnTest = (flow: FlowDeScene): boolean => !walkFlow(flow, (n) => (n.kind === 'test' ? 'stop' : undefined));
+
+/** La composition de l'Activité `def` demande-t-elle un choix à son preneur (`refusDeComposer`) ? */
+const demandeUnChoix = (def: ActivityDef & { flow: FlowDeScene }, cat: Catalogue): boolean =>
+  objetASpecialiser(def.flow, cat) !== undefined || commandeDOuvrage(def) !== undefined || sortesABatir(def).length > 0 || viseUnEtablissement(def)
+  || navireAConstruire(def) !== undefined || bornesDeLaMise(def) !== undefined || rembourseLaDette(def) || developpementDuPreneur(def) !== undefined
+  || retireUnTraitAuChoix(def);
+
+/** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
+ *  Test simple, ou dont la composition demande un choix ; un `revers` qui porte un Test. MyEdO/game#7489 */
+export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneActivite, 'activite' | 'revers'>, cat: Catalogue): string[] {
+  const def = activityById(activite.id, cat);
+  const flow = def?.flow;
+  const simple = flow?.kind === 'test' && !flow.test.opposed && !('chacun' in flow.test) && !flow.test.crewTestType && !flow.test.ou && !porteUnTest(flow.reussite) && !porteUnTest(flow.echec);
+  return [
+    ...(!def ? ['Activité inexistante'] : !flow ? ['cette Activité n’a pas de Flow à confier'] : !simple ? ['le Flow de cette Activité n’est pas un Test simple']
+      : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
+    ...(revers && porteUnTest(revers) ? ['le `revers` porte un Test, que l’employeur jetterait'] : []),
+  ];
 }
 
 /** La voie des Revenus `def` de `heroId` que juge le verdict avant le choix de leur Source : la carrière, sinon la première

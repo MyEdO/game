@@ -5,58 +5,26 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { engage } from './creation/engagement.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { draineCascade } from './cascade.testkit';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
-import { applyEffects, runFlow } from './combatEffects';
-import { placeDuHeros } from './compagnies';
+import {
+  BOURSE, MERCENAIRE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, ops, participant, pratiquer, tirerSansEffet,
+} from './interlude.testkit';
+import { applyEffects } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { coutDeReputation } from './verdictsDInterlude';
 import { humanizeOp } from './codex/humanize';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDeConsequencePerdue } from '../engine/journal';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { fromBrass, toBrass } from '../engine/money';
+import { withBourseMoney } from '../engine/bourse';
+import { fromBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import { delayedEffectSchema, type FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../engine/ops';
 
-const MERCENAIRE = 'Espion de louage';
 const ACTIVITE = 'observer-une-cible';
-const BOURSE = 100_000;
-const PRIX = 12;
-
-const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
-const ops = (...o: GameOp[]): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: o } }) as FlowDeScene;
-const differe = (flow: FlowDeScene, cancelFlag?: string): FlowDeScene =>
-  ({ kind: 'effet', effet: { type: 'delayedEffect', auProchainInterlude: true, flow, ...(cancelFlag ? { cancelFlag } : {}) } });
 const aide: FlowDeScene = ops({ op: 'modificateurDActivite', activites: [ACTIVITE], mod: 20, uneFois: true });
-
-/** `a`, puis `b`, meneur désigné, riches, devant le mercenaire qui vend `flow` au prix de `PRIX` sous. */
-function auMercenaire(flow: FlowDeScene): Banc {
-  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, etat: { tailleDuGroupe: 2, tientUneReserve: true } });
-  const g = banc.getState;
-  g().creerLaCompagnie('Candidats');
-  g().recruterLeHeros(engage('a'));
-  g().recruterLeHeros(engage('b'));
-  const scene = emptyScene('taverne', 6, 6);
-  scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
-  scene.entities.push({
-    id: 'mercenaire', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, label: MERCENAIRE,
-    usable: { actions: [{ id: 'engager', label: 'Engager', flow, prix: { montant: { brass: PRIX }, payeur: 'heros' } }] },
-  });
-  g().chargerLeProjet({ scenes: [scene], entryId: 'taverne', projet: null });
-  banc.setState((s) => ({ meneurChoisi: 'b', ...ecrireActeur(s, ['a', 'b'], (h) => withBourseMoney(h, fromBrass(BOURSE), idsDeTest)) }));
-  return banc;
-}
-const bourse = (banc: Banc, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
-const participant = (banc: Banc, id: string) => garanti(banc.getState().interlude, id, 'interlude ouvert').perHero[id];
-const journal = (banc: Banc): string => banc.getState().journal.map((e) => texteDe(e)).join('\n');
-/** Joue `flow` sous le héros `heroId`, au libellé du mercenaire. */
-const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, undefined, { heroId });
 const ouvrir = (banc: Banc): void => banc.actions.ouvrirLInterlude(3);
 
 describe('l’offre d’un mercenaire de scène', () => {
@@ -147,7 +115,7 @@ describe('la file à l’ouverture de l’interlude', () => {
     ouvrir(banc);
     tirerSansEffet(banc.getState);
     expect([banc.getState().pendingOrders, banc.getState().flags.joue]).toEqual([[], undefined]);
-    expect(journal(banc)).toMatch(new RegExp(`^${t('if.differePerdu', { label: MERCENAIRE, name: '.+' })}$`, 'm'));
+    expect(banc.getState().journal).toContainEqual(entreeDeConsequencePerdue({ libelle: dataLabel(MERCENAIRE) }, 'cible'));
   });
 
   it('un héros en réserve garde son entrée jusqu’à l’interlude où il est', () => {
