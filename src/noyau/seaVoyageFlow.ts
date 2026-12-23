@@ -127,7 +127,7 @@ import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
-import { applyOps, entreeSansObjet, resolveFormula, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
+import { appliquerLesOps, entreeSansObjet, resolveFormula, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
@@ -2360,7 +2360,6 @@ const panneDeLEtape = (step: CascadeStep, cat: Catalogue): SteamBreakdownEntry =
  *  redémarrage ; sans étape, la suite du jour. MDG 12 l.313-352 */
 function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): Applique {
   const { catalogue: cat } = get();
-  const rng = battleRng();
   const applique: Applique = [];
   const insert: BuiltCascadeStep[] = [];
   const meta = { panneId: panne.id };
@@ -2368,7 +2367,7 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): Applique 
   // MDG 12 l.349-352
   if (panne.compartmentDamage != null && auMoteur) {
     const boiler = buildWeapon({ label: t('sv.boilerBlast'), damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'perforante' }], uid: 'chaudiere' }); // Dégâts passés directement (weaponHit) → la spec ne sert qu'aux qualités
-    applique.push(...applyOps(auMoteur, [{ op: 'wounds', amount: panne.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, auteurId: null, weapon: boiler, location: 'corps', label: t('sv.boilerBlast'), catalogue: cat }));
+    applique.push(...appliquerLesOps(auMoteur, [{ op: 'wounds', amount: panne.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, auteurId: null, weapon: boiler, location: 'corps', label: t('sv.boilerBlast'), catalogue: cat }));
     set({ party: [...get().party] });
   }
   if (panne.engineDestroyed && get().vessel) {
@@ -3613,7 +3612,7 @@ export const TABLES = {
     /** Les Dégâts de la fuite, au moins 1, qui ignorent l'Armure. MDG 12 l.326-328 */
     'mer-fuite-de-vapeur-degats': (get, set, step, hero, { steps, index }) => {
       if (!step.de?.result) return;
-      const j = hero ? applyOps(hero, [{ op: 'wounds', amount: Math.max(1, step.de.result.total), ignoreTB: false, ignoreAP: true }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }) : [];
+      const j = hero ? appliquerLesOps(hero, [{ op: 'wounds', amount: Math.max(1, step.de.result.total), ignoreTB: false, ignoreAP: true }], { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }) : [];
       set({ party: [...get().party] });
       noteSeaLine(get, set, j);
       return { applique: j, ...apresLEtapeDeLaPanne(get, set, steps, index) };

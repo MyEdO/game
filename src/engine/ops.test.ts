@@ -670,9 +670,9 @@ describe('applyOps — opérations unitaires', () => {
       expect(lines).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'disarm' } }]);
     });
 
-    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → tirage aléatoire via ctx.rng", () => {
+    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → la main du dé tiré", () => {
       const c = withWeapon();
-      const rngMain: RNG = deFixe(0); // pioche 'main'
+      const rngMain: RNG = deFixe(1);
       applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, location: 'corps', rng: rngMain });
       expect(c.loadouts![0].main).toBeUndefined();
     });

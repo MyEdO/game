@@ -1194,6 +1194,15 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     expect(scanDesHorsPorte('src/state/x.ts', appelant, rouleurs).map((s) => s.name), 'chaque appel consommateur d’un export tireur est un site').toEqual(['composeLesTirages', 'magnitudeCachee']);
   });
 
+  it('un export qui tire SOUS `RNG_FERME` n’a pas de dé derrière lui, son frère au RNG reçu si', () => {
+    const moteur = [{ rel: 'src/engine/ops.ts', text: [
+      'export function jouer(c, ctx) { return ctx.rng.int(1, 6); }',
+      'export function jouerSansDe(c, ctx) { return jouer(c, { ...ctx, rng: RNG_FERME }); }',
+      'export function composer(c, ctx) { return jouer(c, { ...ctx }); }',
+    ].join('\n') }];
+    expect(engineDiceRollers(moteur)['src/engine/ops.ts']).toEqual(['jouer', 'composer']);
+  });
+
   it('ALIAS résolu : `import { roll as rollDice }` compte sous son nom D’ORIGINE, et un alias inconnu ne se perd plus', () => {
     const alias = "import { roll as rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice(2, 10, rng); }\n";
     expect(scanDesHorsPorte('src/state/x.ts', alias, desRollers()).map((s) => s.name)).toEqual(['roll']);

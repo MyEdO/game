@@ -9,7 +9,6 @@
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
 import { entreeDeRefus, type RefusNonTentable } from '../engine/journal';
-import { battleRng } from './battleRng';
 import {
   rollTest,
   evaluateTest,
@@ -360,7 +359,7 @@ function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: D
   const vf = capEnCombat(etat, victim.id);
   const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
   const milieu = milieuDeLaCoque(hull, etat.travelPlan, etat.catalogue);
-  const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, battleRng(), get().forgerUnId);
+  const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, get().forgerUnId);
   journaliser(get, set, retour.lines, 'deplacement', { actorId: hull.id, targetId: victim.id });
 }
 

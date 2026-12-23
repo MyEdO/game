@@ -34,7 +34,6 @@ import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
-import { battleRng } from './battleRng';
 import { ecrireActeur } from './monde/combatants';
 import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
@@ -44,7 +43,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
-import { applyOps } from '../engine/ops';
+import { appliquerLesOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -115,7 +114,7 @@ function makeArmy(name: string, startMight: number, cat: Catalogue): MassBattleA
 function armyWithMightDelta(a: MassBattleArmy, delta: number, idNeuf: FabriqueDId, cat: Catalogue): MassBattleArmy {
   if (delta === 0) return a;
   const combatant = cloneArmyCombatant(a.combatant);
-  applyOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, rng: battleRng(), auteurId: null, catalogue: cat });
+  appliquerLesOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, auteurId: null, catalogue: cat });
   return { ...a, combatant };
 }
 
@@ -804,7 +803,7 @@ function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { resu
   if (heal > 0) {
     // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.
     const healed = structuredClone(hero);
-    lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat }));
+    lines.push(...appliquerLesOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat }));
     set((s) => ecrireActeur(s, hero.id, () => healed));
   }
   set({ massBattle: { ...mb, ralliedHeroes: uniq([...mb.ralliedHeroes, hero.id]) } });

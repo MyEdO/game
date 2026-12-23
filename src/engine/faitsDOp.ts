@@ -14,6 +14,9 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from './catalogueDu';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
 import { degatsDeChute } from './movement';
+import { mainDuBras } from './localisations';
+import { armeDeLaMain } from './items';
+import { MAINS } from './types';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -278,6 +281,7 @@ interface ChampsDOp {
   delayed: (typeof TEMPS_DU_DIFFERE)[number]['champ'];
   wounds: 'localisation';
   removeShipPoste: 'poste';
+  disarm: 'main';
 }
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
@@ -400,6 +404,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {
     const { length } = postesDeLaFamille(target, o.familles, catalogueDu(ctx));
     return length > 1 ? [{ champ: 'poste' as const, spec: { n: 1, sides: length }, libelle: t('op.posteDeNavire.de') }] : [];
+  },
+  // AA 07 l.144 ; #7583
+  disarm: (_o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
+    if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
+    return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
   },
   // LDB 13 l.137-145
   wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),

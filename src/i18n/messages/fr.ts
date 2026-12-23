@@ -2081,6 +2081,7 @@ export const fr = {
   'op.chute.deHauteur.sansTable': 'Hauteur de chute',
   'op.chute.deDegats': 'Dégâts de chute',
   'op.blessures.deLocalisation': 'Localisation touchée',
+  'op.desarmement.deMain': 'Main désarmée (1 : principale, 2 : secondaire)',
   'op.tirageDeDivinite.de': 'Dieu tiré',
   'op.parChance.de': 'Chance de {chance} %',
   'op.posteDeNavire.de': 'Pièce touchée',

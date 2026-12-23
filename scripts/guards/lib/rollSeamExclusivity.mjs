@@ -294,6 +294,14 @@ function estAppelDeDe(node) {
     && node.arguments.length > 0 && !node.arguments.some(ts.isStringLiteralLikeNode);
 }
 
+/** L'appel `node` passe-t-il le RNG qui lève à tout tirage, nu ou dans son contexte ? @param {ts.CallExpression} node @returns {boolean} */
+function recoitLeRngFerme(node) {
+  return node.arguments.some((a) => {
+    if (ts.isIdentifier(a)) return a.text === 'RNG_FERME';
+    return ts.isObjectLiteralExpression(a) && a.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer) && p.initializer.text === 'RNG_FERME');
+  });
+}
+
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
  * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
@@ -317,8 +325,8 @@ function estAppelDeDe(node) {
  *
  * L'index est À PLAT (un nom, une déclaration) : un homonyme non tireur d'un tireur y entrerait.
  *
- * `applyOps` compte : il tire DANS SON CORPS (`rng.int` de ses désignations). Son canal a son propre
- * lot (#1508 T2, `OpsCtx.des`), qui le fera sortir d'ici en une ligne.
+ * UN APPEL SOUS `RNG_FERME` (`src/engine/dice.ts`) ne tire rien, tout tirage y lève : `appliquerLesOps` n'entre pas,
+ * `applyOps` compte (#7587).
  * Rend la TABLE `{ module: [noms exportés] }` de ces exports et des primitives de `AMORCE_DES`
  * (`src/engine/dice.ts`, `src/engine/tests.ts`), lue par `estAppelDeclare`.
  * @param {FichierLu[]} engineFiles @returns {Record<string, string[]>}
@@ -334,7 +342,7 @@ export function engineDiceRollers(engineFiles) {
         const calls = new Set();
         let direct = false;
         const cv = (x) => {
-          if (ts.isCallExpression(x)) {
+          if (ts.isCallExpression(x) && !recoitLeRngFerme(x)) {
             const e = x.expression;
             if (ts.isIdentifier(e)) { calls.add(e.text); if (amorce.has(e.text)) direct = true; }
             if (estAppelDeDe(x)) direct = true;
