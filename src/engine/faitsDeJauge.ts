@@ -1,6 +1,6 @@
 /** Ce qu'une jauge (`jauges.ts`) fait dire au journal quand elle se déplace, et l'op `jauge` jouée sur les jauges d'un porteur. PUR. */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { tirerSigne, type RNG } from './dice';
+import { totalSigne, type DiceSpec } from './dice';
 import { entreeDeFait, faitDeJauge, type FaitDeJauge } from './faits';
 import {
   compterLeFacteur,
@@ -34,17 +34,17 @@ export function faitsDuRecalcul(porteur: Porteur, jauge: Jauge, avant: number, {
 }
 
 /** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now`, s'il est donné : les jauges d'après, ses lignes, ou
- *  pourquoi son facteur reste sans objet. MDG 14 l.143 ; MDG 15 l.85 */
-export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, rng, source, cat }: { now?: number; rng: RNG; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
+ *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés. MDG 14 l.143 ; MDG 15 l.85 */
+export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, lancer, source, cat }: { now?: number; lancer: (de: DiceSpec) => number; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
   const jauge = jaugeDuCatalogue(o.jauge.id, cat);
   const avant = etatDeLaJauge(portees, jauge, now);
   const avec = (etat: typeof avant): JaugesPortees => ({ ...portees, [jauge.id]: etat });
   if (!('facteur' in o) || o.facteur === undefined) {
-    const apres = varier(avant, jauge, tirerSigne(o.delta, rng));
+    const apres = varier(avant, jauge, totalSigne(o.delta, lancer));
     return { portees: avec(apres.etat), entrees: faitDuDeplacement(porteur, jauge, apres.delta, avant.score, apres.etat.score, {}, source) };
   }
   const facteur = facteurDeLaJauge(jauge, o.facteur.id);
-  const compte = compterLeFacteur(avant, jauge, facteur, rng);
+  const compte = compterLeFacteur(avant, jauge, facteur, lancer);
   if ('sansObjet' in compte) return { portees: avec(compte.etat), entrees: [], sansObjet: { op: 'jauge', jauge: jauge.id, facteur: facteur.id, cause: compte.sansObjet } };
   if ('note' in compte) return { portees: avec(compte.etat), entrees: [entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), op: o, valeur: 1 }, source)] };
   return { portees: avec(compte.etat), entrees: faitDuDeplacement(porteur, jauge, compte.delta, avant.score, compte.etat.score, { facteur: { id: facteur.id, nom: facteur.label } }, source) };

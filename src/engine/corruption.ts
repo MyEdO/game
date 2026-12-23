@@ -30,7 +30,7 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { effetsAgissants } from './suspension';
@@ -73,6 +73,8 @@ export interface EtatDeMutation {
   talentsAcquis?: RefDesignee[];
   /** Elle n'est une Mutation pour aucune règle, ses effets joués (`mutationsComptees`). HEPG 19 l.27 */
   horsCompte?: true;
+  /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 12 l.217, l.241 */
+  cibles?: string[];
 }
 
 /** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
@@ -161,13 +163,30 @@ export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] 
   return (m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : []));
 }
 
+/** Pose sur `c` les Traits et Traits psychologiques que la mutation attachée `m` accorde, à ses `cibles`, la mutation
+ *  pour provenance : à l'attache (`attachMutation`), puis à chaque projection d'une bête (`projeterLaBete`). `grantTrait`
+ *  (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau PARTAGÉ
+ *  `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, sans `ActiveEffect` porteur. Mute `c`. */
+export function poserLesTraitsDeLaMutation(c: Combatant, m: Mutation, fourchette: Parameters<typeof traitsOctroyes>[1]['fourchette'], cat: Catalogue = catalogueDuProcessus()): void {
+  const src: EffectSource = { kind: 'mutation', id: m.id };
+  const cibles = m.cibles ?? [];
+  let tirees = 0;
+  for (const op of m.passive ?? []) {
+    if (op.op === 'grantTrait') {
+      const n = tablesDuTirage(op).length;
+      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), fourchette, src }, cat)) grantTrait(c, t, undefined, cat);
+    } else if (op.op === 'grantPsychTrait') {
+      const { type, cible } = traitOctroye(op);
+      grantPsychTrait(c, type, cible, src);
+    }
+  }
+}
+
 /** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
  *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`), et
  *  `fourchette` rend celle d'un Trait octroyé.
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
- *  `grantTrait` (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau
- *  PARTAGÉ `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, permanent (aucun `ActiveEffect`
- *  porteur — une mutation n'expire jamais). `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
+ *  Ses Traits : `poserLesTraitsDeLaMutation`. `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */
 export function attachMutation(
   c: Combatant, tiree: Mutation, { cibles, fourchette }: Pick<Parameters<typeof traitsOctroyes>[1], 'cibles' | 'fourchette'>, cat: Catalogue = catalogueDuProcessus(),
@@ -175,20 +194,11 @@ export function attachMutation(
   const m = structuredClone(tiree); // #2097
   if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op, cat));
   const talentsAcquis: RefDesignee[] = [];
-  const src: EffectSource = { kind: 'mutation', id: m.id };
-  let tirees = 0;
+  delete m.cibles;
+  if (cibles.length) m.cibles = [...cibles];
+  poserLesTraitsDeLaMutation(c, m, fourchette, cat);
   for (const op of m.passive ?? []) {
-    if (op.op === 'grantTrait') {
-      // PROVENANCE de l'instance : la mutation elle-même (registre `TraitInstance.src`), interrogée par
-      // son `removeTrait` de re-ciblage et par `detachMutation`.
-      const n = tablesDuTirage(op).length;
-      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), fourchette, src }, cat)) grantTrait(c, t);
-    } else if (op.op === 'grantPsychTrait') {
-      const { type, cible } = traitOctroye(op);
-      grantPsychTrait(c, type, cible, src);
-    } else if (op.op === 'grantTalent') {
-      if (acquerirTalent(c, op.talent, cat)) talentsAcquis.push(op.talent);
-    }
+    if (op.op === 'grantTalent' && acquerirTalent(c, op.talent, cat)) talentsAcquis.push(op.talent);
   }
   delete m.talentsAcquis;
   if (talentsAcquis.length) m.talentsAcquis = talentsAcquis;

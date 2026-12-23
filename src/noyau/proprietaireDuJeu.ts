@@ -162,6 +162,8 @@ export function ouvrirLeProprietaire(
   setDesFixes(entrees.desFixes);
   poser();
   reposerPaquetDeCampagne(etatInitial.campaignDoc, etat.catalogue);
+  // Une save ne porte pas les auras reçues (`snapshotSave`) : l'état ouvert les projette de ses possessions.
+  etat = { ...etat, ...transitionDuJeu({ ...etat, possessions: [] }, etat) };
 
   return {
     get,

@@ -48,7 +48,7 @@ for (const [book, n] of Object.entries(a.parLivre).sort()) console.log(`  ${book
 for (const [book, ids] of Object.entries(a.nonCouvertes).sort()) {
   console.log(`  ANGLE MORT ${book} : ${ids.length} Carrière(s) non couverte(s) — ${ids.join(', ')}`)
 }
-// Une table sans Carrière est NOMMÉE ici, à sa place, jamais comptée en `ko` (exemples, familiers,
+// Une table sans Carrière est NOMMÉE ici, à sa place, jamais comptée en `ko` (exemples,
 // Carrières sans donnée) : `src/data/progression-schemas.test.ts` exige que chacune y soit rendue.
 for (const b of a.bandesHorsDonnee) {
   console.log(`  TABLE HORS DONNÉE ${lieu(b)} : aucune Carrière de la donnée ne la réclame — titres ${JSON.stringify(b.titres)}`)

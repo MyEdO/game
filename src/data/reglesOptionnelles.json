@@ -2792,9 +2792,9 @@
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
   },
   {
-    "id": "conscience-des-mineurs",
+    "id": "conscience-professionnelle",
     "type": "reglesOptionnelles",
-    "label": "Conscience professionnelle des mineurs",
+    "label": "Conscience professionnelle",
     "ref": "AA 09 l.454",
     "source": {
       "book": "aux-armes",
@@ -2803,6 +2803,6 @@
     "group": "Activités",
     "kind": "flag",
     "default": true,
-    "hint": "Activée par défaut. Active, chaque mineur embauché tire sa Conscience professionnelle : il peut exiger davantage, ne pas venir, ou ne travailler que commandé ou surveillé. Un contremaître rend tous les mineurs productifs."
+    "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
   }
 ]

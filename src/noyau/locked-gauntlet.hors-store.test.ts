@@ -16,7 +16,7 @@ import { activeCharTestMod, finDEffet, tickDurations } from '../engine/condition
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { BladeTrapFreeze } from './pendings';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 
 let banc: Banc;
@@ -302,6 +302,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     const { H } = auCombat();
     seedBattleRng(3);
     critiqueAuBras(H(), 43, 'clef-de-bras');
+    draineCascade(banc.getState);
     const bras = H().activeEffects!.find((e) => e.passive?.some((o) => o.op === 'maxWeaponHands'))!;
     const retenue = H().activeEffects!.find((e) => e.testModHand === 'main')!;
     expect(retenue.duration).toEqual({ scale: 'rounds', left: Math.max(2, bras.duration.scale === 'rounds' ? bras.duration.left : 0) });

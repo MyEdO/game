@@ -33,7 +33,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { beteDeTest } from './monde/beteDeTest.testkit';
 import type { GameOp } from '../engine/ops';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
-import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, REGLES, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
@@ -139,7 +139,7 @@ const CARTE_AU_CAMP: WorldMap = {
  *  le groupe vide. */
 function lancer(regles: Record<string, unknown> = {}, carte: WorldMap = CARTE, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles: { 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 }
 
 /** Les faits du tour archivés du genre `genre`. */

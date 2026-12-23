@@ -35,7 +35,7 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
     const hero = combattantDeTest({ kind: 'heros', characteristics: { initiative: 110 } });
     const spec = travelActivitySpec(hero, activite, {}, banc.getState().catalogue);
     if (!spec || spec.target === null) throw new Error('Le pré-jet du Guet doit poser sa cible.');
-    const { result } = appliquerIssueActivite(banc.getState, hero, activite, spec, {
+    const { result } = appliquerIssueActivite(banc.getState, banc.setState, hero, activite, spec, {
       roll: 22, target: spec.target, ...issue(5, true),
     });
     expect(result.ops).toHaveLength(1);
@@ -66,7 +66,7 @@ it.each(['4e', '5e'] as const)('au cœur %s, la bande `maladresse` d’une Activ
   const jouer = (roll: number) => {
     const banc = ouvrirLeBanc({ catalogue });
     const hero = combattantDeTest({ kind: 'heros', characteristics: { initiative: 40 } });
-    appliquerIssueActivite(banc.getState, hero, activite, travelActivitySpec(hero, activite, {}, catalogue)!, { roll, target: 40, ...issue(-3, false) });
+    appliquerIssueActivite(banc.getState, banc.setState, hero, activite, travelActivitySpec(hero, activite, {}, catalogue)!, { roll, target: 40, ...issue(-3, false) });
     return [stacks(hero, rate, catalogue), stacks(hero, maladroit, catalogue)];
   };
   expect([jouer(66), jouer(67)]).toEqual([[0, 3], [3, 0]]);

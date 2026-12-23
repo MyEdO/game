@@ -49,6 +49,7 @@ import {
   codexLookupById,
   type CibleDuCompendium,
   type CodexCategory,
+  type CodexFacet,
   type CodexCluster,
   type CodexGroup,
   type CodexItem,
@@ -352,20 +353,37 @@ export function entreesListees(s: SessionDuCompendium): CodexItem[] {
   return o ? dansLOrdreDeLaListe(o.categorie, filterItems(o.entrees, '', o.categorie.facets ?? [], s.facettes)) : [];
 }
 
-/** Les résultats de la recherche de `s` dans tout le Compendium : chaque catégorie montrée de chaque famille et ses
- *  entrées offertes qui portent le terme et passent les facettes cochées qu'elle déclare (`filterItems`), dans l'ordre
- *  de sa liste (`dansLOrdreDeLaListe`), celles qui en ont ; aucun sans terme. */
+/** Ce que la liste de `s` montre avant ses facettes cochées, et les facettes qu'elle offre : sous une recherche, chaque
+ *  catégorie montrée de chaque famille dont une entrée porte le terme, réduite à celles qui le portent, et les facettes
+ *  qu'elles déclarent, une clé que deux d'entre elles nomment autrement exclue ; sinon sa catégorie et les siennes. */
+function listeAFiltrer(s: SessionDuCompendium): { offertes: CategorieOfferte[]; facettes: CodexFacet[] } {
+  const o = categorieOfferte(s, s.categorie);
+  if (!s.recherche.trim()) return { offertes: o ? [o] : [], facettes: o?.categorie.facets ?? [] };
+  const offertes = CODEX_GROUPS.flatMap((famille) => categoriesOffertes(s, famille))
+    .map(({ categorie, entrees }) => ({ categorie, entrees: filterItems(entrees, s.recherche) }))
+    .filter((r) => r.entrees.length);
+  const declarees = offertes.flatMap((o) => o.categorie.facets ?? []);
+  const facettes = declarees.filter((f, k) => declarees.findIndex((g) => g.key === f.key) === k
+    && declarees.every((g) => g.key !== f.key || g.nom === f.nom));
+  return { offertes, facettes };
+}
+
+/** Les résultats de la recherche de `s` dans tout le Compendium, par catégorie (`listeAFiltrer`) : les entrées qui
+ *  passent les facettes cochées qu'elle offre, dans l'ordre de sa liste (`dansLOrdreDeLaListe`), celles qui en ont ;
+ *  aucun sans terme. */
 export function resultatsDeLaRecherche(s: SessionDuCompendium): CategorieOfferte[] {
   if (!s.recherche.trim()) return [];
-  return CODEX_GROUPS.flatMap((famille) => categoriesOffertes(s, famille))
-    .map(({ categorie, entrees }) => ({ categorie, entrees: dansLOrdreDeLaListe(categorie, filterItems(entrees, s.recherche, categorie.facets ?? [], s.facettes)) }))
+  const { offertes, facettes } = listeAFiltrer(s);
+  return offertes
+    .map(({ categorie, entrees }) => ({ categorie, entrees: dansLOrdreDeLaListe(categorie, filterItems(entrees, '', facettes, s.facettes)) }))
     .filter((r) => r.entrees.length);
 }
 
-/** Les facettes utiles de la catégorie de `s`, chacune avec ses valeurs comptées (`facetRows`) ; aucune sans catégorie. */
+/** Les facettes utiles de la liste de `s`, résultats d'une recherche ou catégorie (`listeAFiltrer`), chacune avec ses
+ *  valeurs comptées (`facetRows`). */
 export function facettesOffertes(s: SessionDuCompendium): ReturnType<typeof facetRows> {
-  const o = categorieOfferte(s, s.categorie);
-  return o ? facetRows(o.entrees, '', o.categorie.facets ?? [], s.facettes) : [];
+  const { offertes, facettes } = listeAFiltrer(s);
+  return facetRows(offertes.flatMap((o) => o.entrees), '', facettes, s.facettes);
 }
 
 /** La rangée `r` sous l'édition de `s` : une référence à une entrée non offerte (`entreeOfferte`) tombe, un couple
@@ -412,8 +430,9 @@ function surLaCible(s: SessionDuCompendium, cible: CibleDuCompendium): SessionDu
   if (!item) return refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: cible.id, categorie: cible.categorie }));
   if (!o || !entreeOfferte(s, o.categorie.key, cible.id)) return refusee(s, tr('ecran.compendium.refus.horsEdition', { libelle: item.label, edition: s.edition ?? '' }));
   const c = o.categorie;
-  const facettes = s.categorie === c.key ? s.facettes : {};
-  const passe = codexMatch(item, s.recherche) && filterItems([item], '', c.facets ?? [], facettes).length > 0;
+  const deLaListe = s.recherche.trim() || s.categorie === c.key ? listeAFiltrer(s).facettes : [];
+  const facettes = Object.fromEntries(deLaListe.flatMap((f) => (s.facettes[f.key] ? [[f.key, s.facettes[f.key]]] : [])));
+  const passe = codexMatch(item, s.recherche) && filterItems([item], '', deLaListe, facettes).length > 0;
   const montree = { id: cible.id, ...(cible.instance === undefined ? {} : { instance: cible.instance }) };
   return { ...s, famille: c.group, categorie: c.key, recherche: passe ? s.recherche : '', facettes: passe ? facettes : {}, montree };
 }
@@ -467,8 +486,7 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
     case 'suivant':
       return dansLHistorique(s, 1);
     case 'facette': {
-      const c = categorieOfferte(s, s.categorie)?.categorie;
-      if (!c?.facets?.some((f) => f.key === g.cle)) return refusee(s, tr('ecran.compendium.refus.facetteInconnue', { cle: g.cle }));
+      if (!listeAFiltrer(s).facettes.some((f) => f.key === g.cle)) return refusee(s, tr('ecran.compendium.refus.facetteInconnue', { cle: g.cle }));
       const cochees = s.facettes[g.cle] ?? [];
       return { ...s, facettes: { ...s.facettes, [g.cle]: cochees.includes(g.valeur) ? cochees.filter((v) => v !== g.valeur) : [...cochees, g.valeur] } };
     }

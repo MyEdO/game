@@ -183,7 +183,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('chaque espèce jouable a sa tête, une par colonne d’apparence (`species.json › refChar`)', () => {
     const tetes = new Set<string>(gardeRobe.filter((e) => e.kind === 'tete').map((e) => e.id));
-    expect([...new Set(speciesJson.map((s) => s.refChar))].filter((race) => !tetes.has(race))).toEqual([]);
+    expect([...new Set(speciesJson.filter((s) => !s.horsDeLaCreation).map((s) => s.refChar))].filter((race) => !tetes.has(race))).toEqual([]);
   });
 
   it('une clé de charge sur une tête ou une coiffure est refusée', () => {

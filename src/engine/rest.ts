@@ -22,6 +22,7 @@ import { rollTest, type TestResult } from './tests';
 import { effectiveChar, bonus } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
+  epuiserLesRoundsHorsCombat,
   retirerLEtat,
   reprendreConnaissance,
   stacks,
@@ -65,7 +66,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
-import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type IssueSansFenetre, type SourceDuFait } from './journal';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté. LDB 18 l.296 */
@@ -325,10 +326,12 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
 }
 
 /** Les nuits de `c`, une par rang de `journees`, qui dit si la journée finie avec elle fut une journée de repos
- *  (`journeeDeRepos`) : chaque nuit, le Test de récupération et sa conséquence (`applyRecoveryDay`), puis les cauchemars. Rend le journal, jour par jour ; `bilan` reçoit les jets et les constats du séjour, dont un seul fait
- *  de Blessures pour tout le gain et le réveil. */
+ *  (`journeeDeRepos`) : chaque nuit, le Test de récupération et sa conséquence (`applyRecoveryDay`), puis les
+ *  cauchemars, l'issue de chaque Test après sa conséquence (`issueDe`) ; les Rounds d'une journée passent entre deux nuits.
+ *  Rend le journal, jour par jour ; `bilan` reçoit les jets et les constats du séjour, dont un seul fait de Blessures pour
+ *  tout le gain et le réveil. */
 export function restRecovery(
-  c: Combatant, rng: RNG, journees: readonly boolean[] = [false], bilan: { jets: RestRoll[]; constats: EntreeDuJournal[] } | undefined = undefined,
+  c: Combatant, rng: RNG, issueDe: IssueSansFenetre, journees: readonly boolean[] = [false], bilan: { jets: RestRoll[]; constats: EntreeDuJournal[] } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
@@ -346,21 +349,21 @@ export function restRecovery(
   const startPB = c.wounds.current;
   const sejour: EntreeDuJournal[] = [];
 
-  for (const repos of journees) {
+  for (const [rang, repos] of journees.entries()) {
     // LDB 18 l.296
-    let roll: { sl: number; success: boolean } | null = null;
+    let roll: TestResult | null = null;
+    const recuperation = testDeRecuperation();
+    const sortie: Applique = rang > 0 ? epuiserLesRoundsHorsCombat(c, cat) : [];
     if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
-      const recuperation = testDeRecuperation();
       const base = testValue(c, recuperation.test, undefined, cat);
-      const res = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng, 0, undefined, cat);
-      bilan?.jets.push({ kind: 'recuperation', base, target: res.target, roll: res.roll, sl: res.sl, success: res.success });
-      roll = { sl: res.sl, success: res.success };
+      roll = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng, 0, undefined, cat);
+      bilan?.jets.push({ kind: 'recuperation', base, target: roll.target, roll: roll.roll, sl: roll.sl, success: roll.success });
     }
-    const sortie: Applique = [];
     applyRecoveryDay(c, roll, sortie, cat, { journeeDeRepos: repos });
+    if (roll) sortie.push(...issueDe(c, recuperation.test, roll));
     if (c.nightmares) {
       const out: { base: number; result: import('./tests').TestResult }[] = [];
-      sortie.push(...nightmareCheck(c, testValue(c, { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, undefined, cat), rng, out, cat)); // LDB 21 l.95
+      sortie.push(...nightmareCheck(c, testValue(c, { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, undefined, cat), rng, issueDe, out, cat)); // LDB 21 l.95
       for (const o of out) bilan?.jets.push({ kind: 'cauchemar', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
     }
     sejour.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat'

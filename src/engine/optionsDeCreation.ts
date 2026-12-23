@@ -15,7 +15,9 @@ import type { FabriqueDId } from './fabriqueDId';
 import { evalCondition } from './flowCore';
 import { groupsFor } from './groups';
 import { attacherLaMutation, emptyArmour } from './items';
+import { tablesDeCiblesDe } from './corruption';
 import type { Applique } from './faits';
+import { ciblesTombees } from './faitsDOp';
 import { applyOps, type GameOp } from './ops';
 import { tableOuverte } from './tables';
 import { maximaDesReserves, valeurDeLaReserve, varierLaReserve } from './talentEffects';
@@ -95,7 +97,9 @@ function poser(hero: Combatant, option: OptionDeCreation, ops: readonly GameOp[]
     if (op.op !== 'rollMutation') return applyOps(hero, [op], { rng: RNG_FERME, idNeuf, auteurId: null, catalogue: cat, label: option.label });
     if (!mutation) return [];
     const a: Applique = [];
-    attacherLaMutation(hero, { ...garanti(mutationById(mutation, cat), mutation, 'mutation de l’option'), ...(op.horsCompte && { horsCompte: op.horsCompte }) }, RNG_FERME, a, cat);
+    const m = garanti(mutationById(mutation, cat), mutation, 'mutation de l’option');
+    const cibles = ciblesTombees(tablesDeCiblesDe(m), (champ) => garanti<number>(undefined, champ, 'cible de la mutation de l’option'), cat);
+    attacherLaMutation(hero, { ...m, ...(op.horsCompte && { horsCompte: op.horsCompte }) }, cibles, a, cat);
     return a;
   });
 }

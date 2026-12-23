@@ -11,6 +11,8 @@ import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
+import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
+import type { CascadeStep } from './pendings';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
@@ -68,19 +70,19 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   });
 
   // LDB 18 l.74
-  it('État à valeur TIRÉE (Commotion cérébrale, Sonné 1d10) : la modale en porte le fait à sa valeur réelle', () => {
-    seedBattleRng(3);
+  it('État à valeur TIRÉE (Commotion cérébrale, Sonné 1d10) : chaque fenêtre porte ses faits, le Sonné à la valeur de son dé', () => {
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', wounds: blessuresDeBase(12) });
     banc.setState({ party: [heros] });
     const crit = resolveCritique('ldb', heros, 'tete', seq(78), { overkill: 0 });
     expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
     applyCriticalToTarget(heros, 'tete', 0, [], banc.setState, { prerolled: crit, get: banc.getState });
-    const sonne = heros.conditions.find((x) => x.id === 'sonne')!.value;
-    const c = banc.getState().pendingCascade!;
-    const etape = c.participants[c.participants.length - 1];
-    expect(etape.faits?.[0]).toEqual({ genre: 'localisation', cible: 'h', camp: 'groupe', valeur: 'tete' });
-    expect(etape.faits?.flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []))).toEqual([['assourdi', 1], ['hemorragique', 2], ['sonne', sonne], ['extenue', 1]]);
+    const etatsDe = (e: CascadeStep) => e.faits?.flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []));
+    const [critique] = banc.getState().pendingCascade!.participants;
+    expect(critique.faits?.[0]).toEqual({ genre: 'localisation', cible: 'h', camp: 'groupe', valeur: 'tete' });
+    expect(etatsDe(critique)).toEqual([['assourdi', 1], ['hemorragique', 2]]);
     expect(lignesDeLaFenetre(banc), 'la ligne d’un fait reste au journal, le fait la porte').toEqual([proseDe(crit)]);
+    draineEtapes(banc.getState, 200, poseSurDeNonTombe(7));
+    expect(heros.conditions.map((x) => [x.id, x.value])).toEqual([['assourdi', 1], ['hemorragique', 2], ['sonne', 7], ['extenue', 1]]);
   });
 });
 

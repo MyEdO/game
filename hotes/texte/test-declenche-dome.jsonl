@@ -98,7 +98,9 @@
 {"type":"jetLancer","args":["cascadeTirage","localisationDuCritiqueSansTouche-sorciere-2"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetValider","args":["cascade"]}
-{"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance-4"]}
+{"type":"jetLancer","args":["cascadeTirage","operationsDe-sorciere-#0.durationRounds-4"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance-5"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance au Sonné-Résistance"]}
@@ -136,7 +138,9 @@
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetLancer","args":["cascadeTirage","cons-deviation-sorciere-corps-2"]}
 {"type":"jetValider","args":["cascade"]}
-{"type":"jetLancer","args":["cascadeTirage","cons-deviation-sorciere-corps-3"]}
+{"type":"jetImposerLeResultat","args":["cascadeTirage",82,"cons-deviation-sorciere-corps-3"]}
 {"type":"jetValider","args":["cascade"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetLancer","args":["cascadeTirage","echeance-trauma-1-5"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetValider","args":["cascade"]}

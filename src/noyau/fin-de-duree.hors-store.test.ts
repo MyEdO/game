@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
 import { itemFromTrappingById } from '../engine/items';
@@ -226,6 +226,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     h.items = [...(h.items ?? []), bonnet];
     banc.setState({ party: [h], gameTime: 8 * 60 });
     banc.getState().utiliserLObjet(bonnet.uid);
+    tomberLesDes(banc.getState, poseLeMaximum);
     return h.id;
   }
   const lu = (id: string) => banc.getState().party.find((c) => c.id === id)!;

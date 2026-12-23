@@ -26,7 +26,7 @@ describe('le véhicule des combattants dans la vue', () => {
   });
 
   it('sans élément de sa fiche servi, ni véhicule ni navire ; servi, la coque que la scène pose par ses ponts est un navire, à sa taille réelle, même sous refus de base', () => {
-    const sansBarge = Object.fromEntries(Object.entries(COMMITES.manifestes).filter(([id]) => id !== 'vehicule--barge-fluviale'));
+    const sansBarge = Object.fromEntries(Object.entries(COMMITES.manifestes).filter(([id]) => id !== 'vehicule--barge-fluviale' && id !== 'decor--grappin'));
     servir(sansBarge);
     expect([vueDe(appel('vue')).corps.vehicules, vueDe(appel('vue')).corps.coques]).toEqual([{}, {}]);
     servir({ ...sansBarge, 'barge-fluviale': vehiculeDeTest('barge-fluviale'), nain: baseDeTest('nain') });

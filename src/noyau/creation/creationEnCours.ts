@@ -313,7 +313,7 @@ function etapeDeLaCarriere(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
 }
 function jetSurLaColonne(d: CreatorDraft, porteur: string, cat: Catalogue, propre: { id: string; kind: 'tirageDeCarriere' | 'carriereVecue'; meta?: BuiltCascadeStep['meta'] }): BuiltCascadeStep | undefined {
   const sp = draftSpecies(d, cat);
-  if (!sp) return undefined;
+  if (!sp?.refCareer) return undefined;
   const table = (d.coastalSwap && portionDeLaColonne(sp.refCareer, cat)?.id) || sp.refCareer;
   return tableStep({ ...propre, label: t('crea.etape.carriere'), actorId: porteur, table: { tableId: table }, stake: stakeRef('flux', 'carriere-aleatoire', undefined, cat) });
 }

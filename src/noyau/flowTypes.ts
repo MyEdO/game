@@ -8,13 +8,13 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 
 /** Le `get` d'un flux du noyau : l'état, les verbes et la machinerie (`JeuDuNoyau`). Un hôte lit `Get<Jeu>`. */
 export type Get<E = JeuDuNoyau> = () => E;
-/** Les clés RÉSERVÉES : aucun flux ne les écrit par son patch. `journal` et `lignesAuJournal` ont pour écrivains
+/** Les clés RÉSERVÉES : aucun flux ne les écrit par son patch. `journal`, `reperesDuJournal` et `lignesAuJournal` ont pour écrivains
  *  `ecrireAuJournal` (`journal.ts`) et `lancerLaScene` (`entreeEnScene.ts`) (#319, #2724, #3009) ; `faitsDuTour`,
  *  `ecrireAuJournal`, que `lancerLaScene` garde (MyEdO/game#7008) ; `gameTime`,
  *  `avancerLHorloge` (`horloge.ts`, #668, #2817 D7) ; `prochainId`, `forgerUnId` et `marquerLesIdsPortes`, et `combatsOuverts`, `marquerUnCombatOuvert`
  *  (`idsDuMonde.ts`, #2907, #3009), que `lancerLaScene` garde ; `suiteDesBrouillons`, `tirerUnBrouillon`
  *  (`creation/creationEnCours.ts`, #5717), que `lancerLaScene` garde. Tous passent par `SetDesClesReservees`. */
-export type CleReservee = 'journal' | 'lignesAuJournal' | 'faitsDuTour' | 'gameTime' | 'prochainId' | 'combatsOuverts' | 'suiteDesBrouillons';
+export type CleReservee = 'journal' | 'reperesDuJournal' | 'lignesAuJournal' | 'faitsDuTour' | 'gameTime' | 'prochainId' | 'combatsOuverts' | 'suiteDesBrouillons';
 /** Le patch d'un flux : aucune clé réservée n'y figure. */
 export type PatchDeFlux<E = Jeu> = Partial<Omit<E, CleReservee>> & { [K in CleReservee]?: never };
 /** Un patch ou un updater qui écrit une clé hors de `K` devient `never`, littéral ou non : le compilateur

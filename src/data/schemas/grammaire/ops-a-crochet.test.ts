@@ -8,7 +8,7 @@
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
- *  - `summon`, `scheduleRespawn`, `incantationImparfaite` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
+ *  - `summon`, `scheduleRespawn`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
  *    soi (`resolveManeuver`) ;
  *  - `push` (`poussees`, #5698) : les mêmes, et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
@@ -75,6 +75,9 @@ const MARQUEURS = [{ op: 'interruptFocus' }, { op: 'breakBlade' }];
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
 const IMPARFAITE = { op: 'incantationImparfaite', gravite: 'mineure' };
+const LIEN = { op: 'lierLaBete', trait: { id: 'familier-lie' } };
+const NAISSANCE = { op: 'naitreLeFamilier' };
+const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
 const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
@@ -125,7 +128,7 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, IMPARFAITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
+  ...[INVOCATION, RECONSTITUTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -246,7 +249,7 @@ describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu�
   });
 });
 
-describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur hors du combat', () => {
+describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur qui n’ouvre aucun dé', () => {
   const effets = champ('traits.json', 'effects');
   const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
@@ -257,9 +260,16 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it('l’échéance d’horloge attend son dé : la chute y est admise, la zone y manque de crochet', () => {
+    expect(fautes(effets, declenche([OPS_A_DE.chute], 'onHorloge'))).toEqual([]);
+    expect(fautes(effets, declenche([OPS_A_DE.zone], 'onHorloge'))).toEqual([
+      '0.trigger op à crochet au déclencheur « onHorloge » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.',
+    ]);
+  });
+
+  it.each(cas(['onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
-      `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`,
+      `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.`,
     ]);
   });
 

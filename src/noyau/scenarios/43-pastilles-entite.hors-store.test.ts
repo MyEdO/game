@@ -7,6 +7,7 @@ import { offresDeLActif, offresParPorteur, type Offre } from '../actionRegistry'
 import { activeCombatant } from '../combatFlow';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
+import { distanceDeCombat } from '../monde/footprint';
 import { capterLesEntrees } from '../banc.testkit';
 import { nomDe } from '../../engine/nom';
 import { zonesDeLEtat } from '../../hote/ecran.testkit';
@@ -70,7 +71,7 @@ describe('Scénario « Pastilles d’entité » — le banc de recette de la zon
     expect(b.order, 'et il entre bien dans l’ordre du Round').toContain(soldat.id);
     const cheval = b.combatants.find((c) => c.mountable)!;
     const coffre = st.scene!.entities.find((e) => e.id === 'coffre-de-cour')!;
-    expect(chebyshev(soldat.pos!, cheval.pos!), 'monture adjacente').toBeLessThanOrEqual(1);
+    expect(distanceDeCombat(st.scene, soldat, cheval), 'monture adjacente').toBeLessThanOrEqual(1);
     expect(chebyshev(soldat.pos!, coffre.pos), 'coffre adjacent').toBeLessThanOrEqual(1);
   });
 
