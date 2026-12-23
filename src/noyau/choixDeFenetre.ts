@@ -107,7 +107,7 @@ import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers } from './carriers';
 import { carrierFreeEnc, findCargoById } from '../engine/cargo';
-import { gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
+import { affichesLues, gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
@@ -756,6 +756,7 @@ export const OUVERTS_DU_CHOIX = {
     entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))),
     jouer: reglage('ecranDuLieu', 'jouer', (s) => s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !c.cachee).map((c) => ouverte(c.id, c.label, refusDeJouerLaCompagnie(s, c.id)))),
     rejoindre: aupresDUneCompagnie('rejoindre'),
+    engager: reglage('ecranDuLieu', 'engager', (s, _pid, cat) => affichesLues({ ...s, catalogue: cat }).map(({ id, compagnie, refus }) => ouverte(id, compagnieParId(s, compagnie)?.label ?? compagnie, refus))),
     quitter: aupresDUneCompagnie('quitter'),
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).

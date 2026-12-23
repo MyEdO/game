@@ -8,7 +8,6 @@ import { activitesDEtape, refusCandidatActivite, type ActivityDef } from '../eng
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
-import { joursParSemaine } from '../engine/clock';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
@@ -41,12 +40,13 @@ import {
 import { previsionsDeTrajet, sePrepare, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
 import {
   afficheDe,
+  afficheEnVue,
   candidatEnVue,
   candidatsAuPoste,
   engagerLeCandidat,
   gagesOffertsAuPoste,
   lieuDeRecrutement,
-  metierDeLAffiche,
+  type AfficheEnVue,
   poserLAffiche,
   retirerLAffiche,
   sonderLeLieu,
@@ -142,7 +142,7 @@ export const epargneDuGroupe = (s: Jeu): number => Math.min(compagnieParId(s, s.
 /** Les bornes de ce que la compagnie du groupe garde au cas où, en sous de cuivre. */
 export const bornesDeLEpargne = (s: Jeu): { min: number; max: number; pas: number } => ({ min: 0, max: bourseDuGroupe(s), pas: PAS_DE_L_EPARGNE });
 
-/** L'achat de `preparatifs` aux `etals` du lieu, l'argent de la route et l'épargne gardés en bourse. */
+/** L'achat de `preparatifs` aux `etals` du lieu, la bourse conservant l'argent de la route et la réserve du joueur. */
 const achatDe = (s: EtatDuDepart, voyageurs: VoyageursDuTrajet, { passages, auberges }: Pick<PrevisionsDeTrajet, 'passages' | 'auberges'>, preparatifs: readonly Preparatif[], etals: () => readonly EtalDuLieu[]) =>
   emplettesDesPreparatifs(s, s.compagnieDuGroupe, marcheursDe(s, voyageurs).filter((h) => !h.dead).map((h) => h.id), preparatifs, { reserve: Math.ceil(passages + auberges + epargneDuGroupe(s)), etals });
 
@@ -176,7 +176,7 @@ export interface PosteEnVue { activite: { id: string; nom: string } | null; qui:
 export interface RecrutementEnVue {
   poste: string;
   candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
-  affiche: { metier: string; parJour: Money; contact: string; lieu: string; posee: boolean; autresGages: GesteDuNoyau | null; geste: GesteDuNoyau } | null;
+  affiche: (AfficheEnVue & { posee: boolean; autresGages: GesteDuNoyau | null; geste: GesteDuNoyau }) | null;
   retour: GesteDuNoyau;
 }
 
@@ -278,7 +278,7 @@ export function afficheDuDepart(s: EtatDuDepart): { gages: number; offres: numbe
 }
 
 /** Le recrutement en vue au départ (`DepartEnPreparation.poste`), `null` quand le groupe regarde le matériel. */
-function recrutementEnVue(s: EtatDuDepart, lieu: IdDeLieu): RecrutementEnVue | null {
+function recrutementEnVue(s: EtatDuDepart, vers: IdDeLieu): RecrutementEnVue | null {
   const cat = catalogueDu(s);
   const poste = s.preparation?.poste;
   if (poste === undefined) return null;
@@ -290,8 +290,7 @@ function recrutementEnVue(s: EtatDuDepart, lieu: IdDeLieu): RecrutementEnVue | n
       id, nom: heros.label, metier, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
     })),
     affiche: affiche && {
-      metier: metierDeLAffiche(poste, affiche.gages, cat), parJour: fromBrass(Math.round(affiche.gages / joursParSemaine(cat))),
-      contact: s.party.find((h) => !h.dead)?.label ?? '', lieu: garanti(placeById(s.worldMap!, lieu), lieu, 'lieu de l’affiche').label, posee: affiche.posee,
+      ...afficheEnVue(s, { compagnie: s.compagnieDuGroupe, poste, vers, gages: affiche.gages }), posee: affiche.posee,
       autresGages: affiche.posee || suivants === null || suivants === affiche.gages ? null : choix('paie', suivants), geste: choix('epingler', !affiche.posee),
     },
     retour: choix('poste', null),
@@ -302,7 +301,7 @@ function recrutementEnVue(s: EtatDuDepart, lieu: IdDeLieu): RecrutementEnVue | n
 export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const lu = departLu(s);
   if (!lu) return null;
-  const { route, depuis, vers, voyageurs, previsions } = lu;
+  const { route, vers, voyageurs, previsions } = lu;
   const cat = catalogueDu(s);
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
   const manquants = previsions.preparatifs.filter((p) => p.present < p.requis);
@@ -332,7 +331,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     jours: previsions.jours, allerRetour: previsions.allerRetour, bouches,
     preparatifs: previsions.preparatifs.map(enVue),
     postes: postesEnVue(s, voyageurs, route, previsions.jours),
-    recrutement: recrutementEnVue(s, depuis),
+    recrutement: recrutementEnVue(s, vers),
     vivres: vivres ? { jours: Math.floor(vivres.present / bouches), sur: previsions.jours } : null,
     argent: { bourse: fromBrass(bourseDuGroupe(s)), passages: fromBrass(previsions.passages), auberges: fromBrass(previsions.auberges), epargne: fromBrass(epargne) },
     epargner: { moins: epargne > min ? choix('epargne', Math.max(min, epargne - pas)) : null, plus: epargne < max ? choix('epargne', Math.min(max, epargne + pas)) : null },

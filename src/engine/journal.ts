@@ -681,7 +681,7 @@ export type RaisonDuRefus =
   | { motif: 'figurantMuet'; qui: NomDeDonnee }
   | { motif: 'propInerte' | 'toutTrouve'; objet: NomDeDonnee | null }
   | { motif: 'modificateurDuSite' | 'poursuivantsASemer' | 'fouilleEnCours' | 'horsSite' | 'autreSite' | 'autreRangee' | 'horsPiste'
-      | 'fouilleClose' | 'defensesAFranchir' | 'sansGarde' | 'aucunCombattant' | 'siteDejaOuvert' }
+      | 'fouilleClose' | 'defensesAFranchir' | 'personneAuPoste' | 'sansGarde' | 'aucunCombattant' | 'siteDejaOuvert' }
   | { motif: 'fouilleAbsente'; rangee: NomDeDonnee }
   | { motif: 'horsDEtat'; qui: NomDeDonnee }
   | { motif: 'ecranDuLieuFerme' | 'chambrePleine' | 'piecesDejaRecoltees' | 'equipageComplet' | 'vivresSansSuivi' }

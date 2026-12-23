@@ -141,7 +141,7 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { gagesHebdo, semaineCourante } from '../engine/gages';
+import { gagesConvenus, semaineCourante } from '../engine/gages';
 import { entreeDeFait, faitDAcquis, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede, type FaitDAcquis } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -1420,11 +1420,12 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
   }
 }
 
-/** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
-export interface OptionsDeRecrutement { aGages?: true }
+/** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie ; `promis` : les gages de la
+ *  semaine que son affiche annonce, en sous de cuivre. MyEdO/game#5222 ; MyEdO/game#5602 */
+export interface OptionsDeRecrutement { aGages?: true; promis?: number }
 
-/** La première semaine de gages d'un engagé : son montant, la compagnie qui la paie et son refus. */
-interface AvanceDesGages { montant: Money; compagnie: IdDeCompagnie; refus: RaisonDuRefus | null }
+/** La première semaine de gages d'un engagé : son montant, les gages promis, la compagnie qui la paie et son refus. */
+interface AvanceDesGages extends Pick<OptionsDeRecrutement, 'promis'> { montant: Money; compagnie: IdDeCompagnie; refus: RaisonDuRefus | null }
 
 /** La première semaine de gages d'un engagé à gages au Statut `statut` (`heros`, s'il est déjà bâti), payée
  *  d'avance par la compagnie `compagnie` qu'il rejoint, refusée quand la cotisation qui le paie
@@ -1435,15 +1436,16 @@ function avanceDesGages(
   compagnie: IdDeCompagnie, options: OptionsDeRecrutement, heros?: Pick<Combatant, 'id' | 'gages'>,
 ): AvanceDesGages | undefined {
   if (!options.aGages || (heros?.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
-  const montant = gagesHebdo(statut, catalogueDu(s));
-  return { montant, compagnie, refus: refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, heros?.id)) };
+  const { promis } = options;
+  const montant = gagesConvenus(statut, promis, catalogueDu(s));
+  return { montant, ...(promis !== undefined && { promis }), compagnie, refus: refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, heros?.id)) };
 }
 
 /** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui la reçoit, et marque
  *  sa semaine payée. LDB 75 l.5 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
   const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages'), heros.id, 'avance payable (`avanceDesGages`)');
-  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat), ...(h.gages?.detacheDe !== undefined && { detacheDe: h.gages.detacheDe }) } })));
+  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat), ...(avance.promis !== undefined && { promis: avance.promis }), ...(h.gages?.detacheDe !== undefined && { detacheDe: h.gages.detacheDe }) } })));
   const brass = toBrass(avance.montant);
   get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
 }
@@ -1703,7 +1705,7 @@ function transfert(
   const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
   const { gages, ...heros } = place.membre.heros;
   if (compagnie === gages?.detacheDe) return options.aGages ? { refus: { motif: 'retourAGages' } } : { place, heros, avance: undefined };
-  if (options.aGages && !gages && place.compagnie === s.compagnieDuGroupe) return { place, heros: { ...heros, gages: { payeeJusqua: semaineCourante(s), detacheDe: place.compagnie } }, avance: undefined };
+  if (options.aGages && !gages && place.compagnie === s.compagnieDuGroupe) return { place, heros: { ...heros, gages: { payeeJusqua: semaineCourante(s), detacheDe: place.compagnie, ...(options.promis !== undefined && { promis: options.promis }) } }, avance: undefined };
   const avance = avanceDesGages(s, actorStatus(place.membre.heros, catalogueDu(s)), compagnie, options, place.membre.heros);
   return avance?.refus ? { refus: avance.refus } : { place, heros: place.membre.heros, avance };
 }

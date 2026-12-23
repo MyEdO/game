@@ -194,6 +194,22 @@ describe('la semaine des gages', () => {
     expect(toBrass(bourseDeLaCompagnie(banc.getState(), bande))).toBe(avant.bande);
     expect(bourse(banc, 'c1')).toBe(avant.c1 - hebdo(banc, 'm'));
     expect(effectifDeLaCompagnie(banc.getState(), candidats).map((h) => h.id)).toEqual(['c1', 'm']);
+    expect(faitsDeGages(banc).length, 'dits au journal').toBe(2);
+    expect(JSON.stringify(banc.getState().pendingCascade), 'l’entretien du groupe ne montre pas les gages d’une autre').not.toContain('"gages"');
+  });
+
+  it('aux gages promis par une affiche : la semaine d’avance puis chaque semaine au plus haut des deux', () => {
+    const { banc } = partie();
+    banc.getState().recruterLeHeros(engage('b1'));
+    enrichir(banc, 'b1');
+    const promis = 10 * toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engage('m')))));
+    const avant = bourse(banc, 'b1');
+    banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true, promis });
+    expect(avant - bourse(banc, 'b1')).toBe(promis);
+    semaines(banc, 2);
+    expect(avant - bourse(banc, 'b1')).toBe(3 * promis);
+    banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true, promis: 1 });
+    expect(avant - bourse(banc, 'b1')).toBe(3 * promis + hebdo(banc, 'n'));
   });
 
   it('`gages-taux-pct` à 50 : la moitié du barème', () => {

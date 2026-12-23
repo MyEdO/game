@@ -7,7 +7,7 @@
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { semainesCompletes } from '../engine/clock';
-import { gagesHebdo } from '../engine/gages';
+import { gagesConvenus } from '../engine/gages';
 import { actorStatus } from '../engine/social';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -36,31 +36,38 @@ const aGagesEngages = (party: readonly Combatant[]): Combatant[] => party.filter
  *  qui le paie (`payerUnHerosDeLaCompagnie`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
  *  impayé, sans succession. Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
  *  détaché (`transfererLeReserviste`), et si elle le refuse, il reste, ses semaines dues. Hors combat seulement : les
- *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal.
+ *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du groupe, ceux que sa compagnie paie et
+ *  ceux de ses détachés ; ceux des autres compagnies s'écrivent au journal, portés par l'engagé.
  *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 (maison) */
 export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJournal[] {
   if (get().battle) return [];
   const semaine = semainesCompletes(jour, get().catalogue);
-  const faits: EntreeDuJournal[] = [];
+  const duGroupe: EntreeDuJournal[] = [];
   for (const { id } of herosPlaces(get())) {
     const place = placeDuHeros(get(), id);
     const gages = place?.heros.gages;
     if (!place || !gages || place.heros.dead || semaine <= gages.payeeJusqua) continue;
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
-    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue)) * semaines);
-    const debits = payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
+    const montant = fromBrass(toBrass(gagesConvenus(actorStatus(place.heros, get().catalogue), gages.promis, get().catalogue)) * semaines);
+    const compagnie = compagnieDeLaPlace(get(), place);
+    const dire = (...faits: EntreeDuJournal[]) => {
+      if ([compagnie, gages.detacheDe].includes(get().compagnieDuGroupe)) duGroupe.push(...faits);
+      else get().ecrireAuJournal(faits, id);
+    };
+    const debits = payerUnHerosDeLaCompagnie(get, set, compagnie, id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;
       if (origine === undefined) laisserPartirLeHeros(get, set, id);
       else if (transfererLeReserviste(get, set, id, origine, false) !== null) continue;
-      faits.push(entreeDeFait(place.heros, faitDeGages(place.heros, 0, true)));
+      dire(entreeDeFait(place.heros, faitDeGages(place.heros, 0, true)));
       continue;
     }
-    set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { payeeJusqua: semaine, ...(gages.detacheDe !== undefined && { detacheDe: gages.detacheDe }) } })));
+    const { dangereuse: _payee, ...contrat } = gages;
+    set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { ...contrat, payeeJusqua: semaine } })));
     const brass = toBrass(montant);
-    faits.push(...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(place.heros, faitDArgent(place.heros, brass)), entreeDeFait(place.heros, faitDeGages(place.heros, brass)));
+    dire(...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(place.heros, faitDArgent(place.heros, brass)), entreeDeFait(place.heros, faitDeGages(place.heros, brass)));
   }
-  return faits;
+  return duGroupe;
 }
 
 /** Marque la semaine dangereuse pour les membres à gages du groupe engagé. LDB 75 l.7 */

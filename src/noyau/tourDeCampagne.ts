@@ -1409,10 +1409,12 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   const compagnie = compagnieParId(s, id);
   if (!compagnie?.pilotage || s.tourDeCampagne!.ordres[id]) return false;
   const { ordre: voulu, motif } = ordreDeLIA(s, id, quittes);
+  const prevu = voulu.verbe === 'deplacer' && quittes.includes(voulu.vers.lieu) ? TENIR : voulu;
+  if (refusDOrdonner(s, id, prevu) !== null) return false;
   const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
-  const attend = voulu.verbe === 'deplacer' && motif !== undefined && motif.but !== 'replier' && recruterPourLaRoute(get, set, id, lieu, motif);
-  const ordre = voulu.verbe === 'deplacer' && (attend || quittes.includes(voulu.vers.lieu)) ? TENIR : voulu;
-  if (refusDOrdonner(get(), id, ordre) !== null) return false;
+  const attend = prevu.verbe === 'deplacer' && motif !== undefined && motif.but !== 'replier' && recruterPourLaRoute(get, set, id, lieu, motif);
+  const ordre = attend ? TENIR : prevu;
+  if (get() !== s && refusDOrdonner(get(), id, ordre) !== null) return false;
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
     const { motif: _garde, expedition, ...pilotage } = c.pilotage!;
     const gardee = expedition && (expedition.visitee || motif?.cible.lieu === expedition.site) ? { expedition } : {};

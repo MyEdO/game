@@ -1029,7 +1029,6 @@ export function runDailyUpkeep(
   }
   ecrireLesLignes(get, lines);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
-  const s = get();
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
-  return [...purged, ...lines].filter(({ actorId }) => actorId === undefined || !estMembreHorsGroupe(s, actorId));
+  return [...purged, ...lines].filter(({ actorId }) => actorId === undefined || !estMembreHorsGroupe(etat, actorId));
 }

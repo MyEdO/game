@@ -45,7 +45,9 @@ import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
 import { compagnieParId, compagnieTenante } from './compagnies';
-import { gestesAupresDesCompagnies } from './compagnieRejointe';
+import { affichesLues, gestesAupresDesCompagnies } from './compagnieRejointe';
+import { etablissementDuLieu } from './justiceFlow';
+import { afficheEnVue, type AfficheEnVue } from './recrutement';
 import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
 import { libelleDuChoix } from './libelles';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -57,8 +59,8 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif, ou l'affiche à laquelle il répond. */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre; affiche?: AfficheEnVue }
 
 /** Un service du lieu et ce qu'on y fait ; l'id de son icône (`serviceIcon`), celui de son fond d'ambiance et le
  *  boniment de son hôte, quand il en a. */
@@ -141,12 +143,26 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
 
 /** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`) encore à prendre
  *  (`offreTenue`), prise par `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce
- *  qu'elle engage (`engagementDuFlow`). MyEdO/game#7025 */
+ *  qu'elle engage (`engagementDuFlow`) ; puis les affiches des compagnies qui recrutent (`affichesAuService`).
+ *  MyEdO/game#7025 ; MyEdO/game#5602 */
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
-  return svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre) => {
+  const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
     return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
   });
+  return [...offres, ...affichesAuService(s, svc)];
+}
+
+/** Les affiches que le groupe lit au service `svc` (`affichesLues`) : au tableau d'annonces du lieu, sinon à son auberge.
+ *  EDO 01 l.204-218 ; DSLF 102 l.9 ; MyEdO/game#5602 */
+function affichesAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
+  const lues = affichesLues(s);
+  if (!lues.length) return [];
+  const { lieu } = lues[0];
+  const mur = etablissementDuLieu(s, lieu, (sorte) => sorte.affiche === true) ?? etablissementDuLieu(s, lieu, (sorte) => sorte.hebergement === true);
+  return mur?.etablissement !== svc.id ? [] : lues.map((a) => ({
+    id: `affiche/${a.id}`, libelle: libelleDuChoix('ecranDuLieu', 'engager'), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', 'engager', a.id] }, refus: a.refus, affiche: afficheEnVue(s, a),
+  }));
 }
 
 /** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de

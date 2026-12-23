@@ -54,14 +54,15 @@ function halle() {
  *  premier héros, que l'échoppe montre d'abord. Lustria 84 l.45 */
 function butin(o: PartieDeLHote): boolean {
   const { passer, choisir, agir } = pilote(o);
+  const objet = { id: 'ornements-d-or' };
   choisir('swamp-town');
   passer();
   agir(o.partie.jouerLeFlowDeScene({
     label: 'Butin de la pyramide',
-    flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'ornements-d-or' }, price: { gold: 7, silver: 0, brass: 0 } }] }]),
+    flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet, price: { gold: 7, silver: 0, brass: 0 } }] }]),
   }));
   choisir('boutique/');
-  return !!o.partie.etat().party[0]?.items?.some((it) => it.trappingId === 'ornements-d-or');
+  return !!o.partie.etat().party[0]?.items?.some((it) => it.trappingId === objet.id);
 }
 
 /** À la fondation, la cogue est à quai et le marché maritime du comptoir est accessible. */

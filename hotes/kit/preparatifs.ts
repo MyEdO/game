@@ -35,7 +35,7 @@ function preparatif(e: Entite, d: DessinsDeLHote): string {
     nom({ texte: esc(e.nom), taille: 'petit' })}${sousTitre({ texte: esc(partie(e, 'ligne', 'usage')?.texte ?? '') })}</div><b class="compte">${esc(partie(e, 'puce', 'compte')?.valeur ?? '')}</b><div class="achat">${fin}</div></div>`;
 }
 
-/** L'argent gardé : ce que la route coûte, puis l'épargne que − et + règlent. */
+/** L'argent de la route : ce qu'elle coûte, puis la réserve que − et + règlent. */
 function argent(e: Entite, d: DessinsDeLHote): string {
   const [moins, plus, epargne] = [partie(e, 'bouton', 'moins'), partie(e, 'bouton', 'plus'), partie(e, 'puce', 'epargne')];
   const attrs = (b: Bouton | undefined) => (b ? gesteDuBouton(b) : 'disabled');

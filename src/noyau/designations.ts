@@ -55,6 +55,7 @@ import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
+import { affichesLues } from './compagnieRejointe';
 import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
@@ -170,6 +171,8 @@ export type IdDeFaveur = string;
 export type IdDePreparatif = string;
 /** Quelqu'un prêt à partir au lieu du groupe pour le poste qu'il cherche (`candidatsAuPoste`). MyEdO/game#5602 */
 export type IdDeCandidat = string;
+/** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
+export type IdDAffiche = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
 /** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
@@ -507,6 +510,10 @@ export const DESIGNATIONS = {
   IdDePreparatif: {
     mot: 'id de préparatif', lire: (s) => idsAAcheter({ ...s, catalogue: catalogueDu(s) }),
     nom: (s) => indexe(preparatifsAAcheter({ ...s, catalogue: catalogueDu(s) }), (p) => p.id, (p) => p.objets[0] ?? null),
+  },
+  IdDAffiche: {
+    mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),
+    nom: (s) => indexe(affichesLues(s), (a) => a.id, (a) => a.compagnie),
   },
   IdDeCandidat: {
     mot: 'id de candidat', lire: (s) => ids(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) })),

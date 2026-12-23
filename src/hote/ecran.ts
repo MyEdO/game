@@ -80,6 +80,7 @@ import {
   type DepartEnVue,
   type ExpeditionEnVue,
   type PreparatifEnVue,
+  type AfficheEnVue,
   type RecrutementEnVue,
   libelleDuStatut,
   faitsDeLEtape,
@@ -859,12 +860,18 @@ function domaineSurPlace(etat: Jeu): Entite[] {
   }];
 }
 
+/** Le titre d'une affiche de recrutement, et son annonce. EDO 01 l.204-218 */
+const titreDeLAffiche = ({ metier }: AfficheEnVue): string => t('ecran.preparatifs.onRecherche', { metier });
+const annonceDeLAffiche = ({ vers, parJour, contact, lieu }: AfficheEnVue): string => t('ecran.preparatifs.annonce', { vers, montant: formatMoney(parJour), contact, lieu });
+
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
  *  engage (le récit, le poseur, le montant et le délai de l'objectif) puis le bouton `prendre`,
- *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; tout autre geste, son
+ *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; l'affiche d'une compagnie qui
+ *  recrute, sous la même forme, son annonce en récit (`annonceDeLAffiche`) ; tout autre geste, son
  *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
   const refus = humanizeRefus(g.refus, cat);
+  if (g.affiche) return entite(`offre/${g.id}`, titreDeLAffiche(g.affiche), [ligne('recit', annonceDeLAffiche(g.affiche)), boutonDeGeste('prendre', g.libelle, g.geste, refus)]);
   const e = g.engage;
   if (!e) return boutonDeGeste(g.id, g.libelle, g.geste, refus);
   const engage = [
@@ -1527,10 +1534,10 @@ function usageDuPreparatif({ sorte, activite, aide, requis }: PreparatifEnVue, {
   return t(`ecran.preparatifs.${sorte}`);
 }
 
-/** Le recrutement au poste `r.poste` d'un départ vers `vers` : ceux qui s'engagent ici, en entités (`candidat/<id>`), leur
+/** Le recrutement au poste `r.poste` d'un départ : ceux qui s'engagent ici, en entités (`candidat/<id>`), leur
  *  métier et leur Compétence, leurs gages et leur engagement, fermé de sa raison ; l'affiche (`affiche`), son titre, son
  *  annonce, ses gages et sa pose ; puis le retour au matériel. EDO 01 l.204-218 ; MyEdO/game#5602 */
-function recrutement(r: RecrutementEnVue, vers: string, cat: Catalogue): Element[] {
+function recrutement(r: RecrutementEnVue, cat: Catalogue): Element[] {
   const { affiche } = r;
   return [
     ligne('recrutement/poste', t('ecran.preparatifs.pourLePoste', { poste: r.poste.charAt(0).toLowerCase() + r.poste.slice(1) })),
@@ -1540,8 +1547,8 @@ function recrutement(r: RecrutementEnVue, vers: string, cat: Catalogue): Element
       boutonDeGeste('engager', t('ecran.preparatifs.engager'), c.geste, humanizeRefus(c.refus, cat)),
     ])),
     ...(r.candidats.length ? [] : [ligne('recrutement/personne', t('ecran.preparatifs.nulAuLieu'))]),
-    ...(affiche ? [entite('affiche', t('ecran.preparatifs.onRecherche', { metier: affiche.metier }), [
-      ligne('annonce', t('ecran.preparatifs.annonce', { vers, montant: formatMoney(affiche.parJour), contact: affiche.contact, lieu: affiche.lieu })),
+    ...(affiche ? [entite('affiche', titreDeLAffiche(affiche), [
+      ligne('annonce', annonceDeLAffiche(affiche)),
       ...(affiche.autresGages ? [boutonDeGeste('gages', t('ecran.preparatifs.gages', { montant: formatMoney(affiche.parJour) }), affiche.autresGages, null)] : []),
       boutonDeGeste('afficher', t(affiche.posee ? 'ecran.preparatifs.retirer' : 'ecran.preparatifs.afficher'), affiche.geste, null),
     ])] : []),
@@ -1557,7 +1564,8 @@ function depart(p: Projection, cat: Catalogue): Element[] {
   const d = p.depart;
   if (!d) return [];
   const { argent, epargner } = d;
-  const montant = (id: 'passages' | 'auberges' | 'epargne') => (id === 'epargne' || toBrass(argent[id]) > 0 ? [puce(id, t(`ecran.preparatifs.${id}`), formatMoney(argent[id]))] : []);
+  const montant = (garde: 'passages' | 'auberges' | 'epargne') => puce(garde, t(`ecran.preparatifs.${garde}`), formatMoney(argent[garde]));
+  const du = (frais: 'passages' | 'auberges') => (toBrass(argent[frais]) > 0 ? [montant(frais)] : []);
   return [
     ligne('depart/date', jourImperial(p.temps.date)),
     ligne('depart/vers', t('ecran.preparatifs.vers', { lieu: d.vers })),
@@ -1575,11 +1583,11 @@ function depart(p: Projection, cat: Catalogue): Element[] {
       x.qui.length ? ligne('qui', x.fauteDeVivres ? t('ecran.preparatifs.fauteDeVivres', { qui: x.qui.join(', ') }) : x.qui.join(', ')) : ligne('qui', t('ecran.preparatifs.personne'), 'alerte'),
       ...(x.recruter ? [boutonDeGeste('recruter', t('ecran.preparatifs.recruter'), x.recruter, null)] : []),
     ], x.qui.length ? 'neutre' : 'alerte')),
-    ...(d.recrutement ? recrutement(d.recrutement, d.vers, cat) : []),
+    ...(d.recrutement ? recrutement(d.recrutement, cat) : []),
     ...(d.vivres ? [ligne('depart/vivres', t(d.vivres.jours > 1 ? 'ecran.preparatifs.vivresPour' : d.vivres.jours === 1 ? 'ecran.preparatifs.vivresPourUn' : 'ecran.preparatifs.sansVivres', d.vivres), 'alerte')] : []),
     entite('argent', t('ecran.preparatifs.argent'), [
       puce('bourse', t('ecran.bourse'), formatMoney(argent.bourse)),
-      ...montant('passages'), ...montant('auberges'), ...montant('epargne'),
+      ...du('passages'), ...du('auberges'), montant('epargne'),
       ...(epargner.moins ? [boutonDeGeste('moins', t('ecran.preparatifs.garderMoins'), epargner.moins, null)] : []),
       ...(epargner.plus ? [boutonDeGeste('plus', t('ecran.preparatifs.garderPlus'), epargner.plus, null)] : []),
     ]),

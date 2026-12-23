@@ -53,6 +53,7 @@ import type {
   IdDeDisciplineDeDressage,
   IdDeCompagnie,
   IdDePossessionDuCatalogue,
+  IdDAffiche,
   IdDeCandidat,
   IdDePreparatif,
 } from './designations';
@@ -267,6 +268,8 @@ export interface ChoixDesFenetres {
     jouer: IdDeCompagnie;
     /** La compagnie avec laquelle le groupe part (`rejoindreLaCompagnie`). */
     rejoindre: IdDeCompagnie;
+    /** L'affiche d'une compagnie à laquelle le groupe répond (`repondreALAffiche`). MyEdO/game#5602 */
+    engager: IdDAffiche;
     /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
     quitter: IdDeCompagnie;
   };
@@ -382,7 +385,7 @@ export const CHOIX_DES_FENETRES = {
   port: marche,
   marcheDeTerre: marche,
   preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };

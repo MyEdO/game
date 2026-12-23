@@ -10,9 +10,9 @@ import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import { hashSeed, makeRNG } from '../engine/dice';
 import { fabriqueLocale } from '../engine/fabriqueDId';
 import { memeVille } from '../engine/factions';
-import { gagesHebdo } from '../engine/gages';
+import { gagesConvenus, gagesHebdo } from '../engine/gages';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
-import { toBrass, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
 import { nomOuAbsence } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
@@ -24,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { cotisationQuiPaieLeHeros, refusDuMontant } from './bourseFlow';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { herosDeLEngagement, type HerosEngage } from './creation/engagement';
 import type { IdDeCandidat, IdDeCompagnie } from './designations';
@@ -39,12 +39,16 @@ import { designeLeLieu, villeDuLieu } from './worldMap';
 type Poste = ActivityDef['id'];
 
 /** Quelqu'un prêt à partir du lieu `lieu` pour y tenir le poste `poste`, jusqu'au jour `jusqua` : le héros qu'il sera ;
- *  `affiche` : la compagnie dont l'affiche l'amène ; `engage` : il l'est déjà. */
-export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: Poste; engagement: HerosEngage; jusqua: number; affiche?: IdDeCompagnie; engage?: true }
+ *  `affiche` : la compagnie dont l'affiche l'amène, `promis` : les gages qu'elle annonce, en sous de cuivre par semaine ; `engage` : il l'est déjà. */
+export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: Poste; engagement: HerosEngage; jusqua: number; affiche?: IdDeCompagnie; promis?: number; engage?: true }
 
 /** Une affiche de recrutement au lieu `lieu` : la compagnie qui cherche, le poste, le lieu où elle va, les gages qu'elle
  *  offre, en sous de cuivre par semaine, le jour de sa pose et le dernier jour où elle a été lue. EDO 01 l.204-218 */
 export interface AfficheDeRecrutement { compagnie: IdDeCompagnie; lieu: IdDeLieu; poste: Poste; vers: IdDeLieu; gages: number; pose: number; lue: number }
+
+/** Une affiche telle qu'on la lit : le métier qu'elle cherche, où elle mène, ce qu'elle paie par jour, à qui s'adresser et
+ *  où. EDO 01 l.204-218 */
+export interface AfficheEnVue { metier: string; vers: string; parJour: Money; contact: string; lieu: string }
 
 /** Un métier qui tient un poste : une carrière, son niveau, et ses gages de la semaine en sous de cuivre. */
 export interface MetierDuPoste { carriere: string; niveau: number; gages: number }
@@ -131,6 +135,16 @@ const memeAffiche = (a: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste
 /** L'affiche de la compagnie `compagnie` pour le poste `poste` au lieu `lieu`. */
 export const afficheDe = (s: Pick<Jeu, 'affiches'>, compagnie: IdDeCompagnie, lieu: IdDeLieu, poste: Poste): AfficheDeRecrutement | undefined => s.affiches.find(memeAffiche({ compagnie, lieu, poste }));
 
+/** L'affiche `a` telle qu'on la lit : elle nomme le premier membre vivant de sa compagnie, au lieu où elle se tient. PUR. */
+export function afficheEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, a: Pick<AfficheDeRecrutement, 'compagnie' | 'poste' | 'vers' | 'gages'>): AfficheEnVue {
+  const cat = catalogueDu(s);
+  const lieu = compagnieParId(s, a.compagnie)?.position?.lieu;
+  return {
+    metier: metierDeLAffiche(a.poste, a.gages, cat), vers: designeLeLieu(s.worldMap, a.vers).nom, parJour: fromBrass(Math.round(a.gages / joursParSemaine(cat))),
+    contact: effectifDeLaCompagnie(s, a.compagnie).find((h) => !h.dead)?.label ?? '', lieu: lieu === undefined ? '' : designeLeLieu(s.worldMap, lieu).nom,
+  };
+}
+
 /** Pose l'affiche `a` au jour présent, à la place de celle de la compagnie pour ce poste à ce lieu. */
 export function poserLAffiche(set: Set, a: Omit<AfficheDeRecrutement, 'pose' | 'lue'>): void {
   set((s: Jeu) => ({ affiches: [...s.affiches.filter((x) => !memeAffiche(a)(x)), { ...a, pose: dayIndex(s.gameTime), lue: dayIndex(s.gameTime) }] }));
@@ -155,7 +169,7 @@ export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c:
   const heros = futurHeros(cat)(c.engagement);
   const spec = travelActivitySpec(heros, activiteDuPoste(c.poste, cat), {}, cat);
   const niveau = garanti(levelsForCareer(heros.career ?? '', cat).find((l) => l.level === (heros.careerLevel ?? 1)), c.id, 'niveau du candidat');
-  const gages = gagesHebdo(niveau.status, cat);
+  const gages = gagesConvenus(niveau.status, c.promis, cat);
   return {
     id: c.id, heros, metier: niveau.label, competence: spec?.test?.skill, valeur: spec?.value ?? 0, cible: spec?.refus ? 0 : spec?.target ?? 0, gages,
     refus: refusDeRecruter(s, c.engagement, compagnie) ?? refusDuMontant(s, gages, cotisationQuiPaieLeHeros(s, compagnie, undefined)),
@@ -166,7 +180,7 @@ export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c:
  *  retire l'affiche qui l'amène ; rend s'il est engagé. LDB 75 l.5 */
 export function engagerLeCandidat(get: Get, set: Set, id: IdDeCandidat, compagnie: IdDeCompagnie): boolean {
   const c = garanti(get().candidats.find((x) => x.id === id), id, 'candidat à la route');
-  if (!recruterLeHeros(get, set, c.engagement, compagnie, { aGages: true })) return false;
+  if (!recruterLeHeros(get, set, c.engagement, compagnie, { aGages: true, ...(c.promis !== undefined && { promis: c.promis }) })) return false;
   set((s: Jeu) => ({ candidats: s.candidats.map((x) => (x === c ? { ...x, engage: true as const } : x)) }));
   retirerLAffiche(set, { compagnie, lieu: c.lieu, poste: c.poste });
   return true;
@@ -187,7 +201,7 @@ export function suivreLesAffiches(get: Get, set: Set, jour: number): void {
     const siens: CandidatALaRoute[] = [];
     for (let d = a.lue + 1; d <= jour && metiers.length && attendent + siens.length < ATTENTE_DE_L_AFFICHE; d++) {
       const cle = `${a.compagnie}/${a.lieu}/${a.poste}/${d}`;
-      if (d + semaine > jour && hasard(s, cle, CHANCE_DE_L_AFFICHE)) siens.push(...leverLeCandidat(get, cle, metiers, { lieu: a.lieu, poste: a.poste, jusqua: d + semaine, affiche: a.compagnie }));
+      if (d + semaine > jour && hasard(s, cle, CHANCE_DE_L_AFFICHE)) siens.push(...leverLeCandidat(get, cle, metiers, { lieu: a.lieu, poste: a.poste, jusqua: d + semaine, affiche: a.compagnie, promis: a.gages }));
     }
     venus.push(...siens);
   }

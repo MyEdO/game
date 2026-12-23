@@ -5,7 +5,7 @@
  * Carte, compagnies et profils DÉCLARÉS par la suite ; le poste et ses métiers se lisent au catalogue.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { activitesDEtape, type ActivityDef } from '../engine/activities';
+import { activitesDEtape, travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -19,11 +19,14 @@ import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue'
 import { ouvrirLeLancement, type JeuOuvert } from '../hote/partie';
 import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
+import { affichesLues } from './compagnieRejointe';
 import type { Jeu } from './etat';
+import { lieuEnVue } from './lieuEnVue';
 import { lancementDuProjet } from './lancementDeScenario';
 import {
   afficheDe,
@@ -124,6 +127,52 @@ describe('au lieu et par l’affiche', () => {
     const [v1, engage_] = effectifDeLaCompagnie(s(), qui);
     expect([toBrass(bourseOf(v1)), engage_.label, engage_.gages !== undefined]).toEqual([10_000 - toBrass(vue.gages), vue.heros.label, true]);
     expect([candidats().some((x) => x.id === c.id), afficheDe(s(), qui, A, poste)]).toEqual([false, undefined]);
+  });
+});
+
+describe('le groupe lit l’affiche d’une compagnie qui recrute', () => {
+  /** Le groupe `g1` et les Voyageurs, qui affichent à l'auberge du lieu A pour un poste à Compétence avancée ; ils se
+   *  tiennent au lieu `ou`. */
+  function lecture(ou: IdDeLieu) {
+    const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+    const s = () => banc.getState();
+    banc.setState({ worldMap: CARTE });
+    s().recruterLeHeros(engage('g1'));
+    const def = garanti(activitesDEtape(profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, s().catalogue), undefined, s().catalogue)
+      .find((d) => gagesOffertsAuPoste(d.id, s().catalogue).length > 0 && travelActivitySpec(s().party[0], d, {}, s().catalogue)?.refus), 'poste', 'poste à Compétence avancée');
+    const poste = def.id;
+    const gages = 10 * garanti(gagesOffertsAuPoste(poste, s().catalogue).pop(), poste, 'gages du poste');
+    s().creerLaCompagnie('Voyageurs');
+    const voyageurs = s().compagnies[s().compagnies.length - 1].id;
+    s().recruterLeHeros(engage('v1'), voyageurs);
+    const poser = (id: IdDeCompagnie, lieu: IdDeLieu) => banc.setState({ compagnies: avecLaCompagnie(s().compagnies, id, (c) => ({ ...c, position: { lieu } })) });
+    poser(s().compagnieDuGroupe, A);
+    poser(voyageurs, ou);
+    poserLAffiche(banc.setState, { compagnie: voyageurs, lieu: A, poste, vers: C, gages });
+    banc.setState({ lieuOuvert: true });
+    const affiche = () => affichesLues(s())[0];
+    return { banc, s, voyageurs, gages, affiche, tenir: () => banc.setState((x: Jeu) => ({ party: x.party.map((h) => ({ ...h, skills: [...h.skills, ...(def.tests ?? []).flatMap((o) => ('skill' in o && o.skill ? [{ ...o.skill, characteristic: 'Int' as const, advances: 10 }] : []))] })) }) as never) };
+  }
+
+  it('au mur de l’auberge, avec sa raison quand personne ne tient le poste ou que la compagnie est ailleurs', () => {
+    const ici = lecture(A);
+    expect(ici.affiche().refus).toEqual({ motif: 'personneAuPoste' });
+    ici.tenir();
+    expect(ici.affiche().refus).toBeNull();
+    const [geste, ...autres] = garanti(lieuEnVue(ici.s()), A, 'écran du lieu').services.flatMap((x) => x.gestes).filter((g) => g.affiche);
+    expect(autres).toEqual([]);
+    expect([geste.affiche?.contact, geste.geste, geste.refus]).toEqual(['Héros v1', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'engager', ici.affiche().id] }, null]);
+    const loin = lecture(B);
+    loin.tenir();
+    expect(loin.affiche().refus).toMatchObject({ motif: 'compagnieAilleurs' });
+  });
+
+  it('y répondre, c’est partir avec elle, aux gages promis pour qui tient le poste, et l’affiche tombe', () => {
+    const { s, voyageurs, gages, affiche, tenir } = lecture(A);
+    tenir();
+    s().fenetreChoisir('ecranDuLieu', 'engager', affiche().id);
+    expect(s().affiches).toEqual([]);
+    expect(effectifDeLaCompagnie(s(), voyageurs).find((h) => h.id === 'g1')?.gages).toMatchObject({ detacheDe: s().compagnieDuGroupe, promis: gages });
   });
 });
 
