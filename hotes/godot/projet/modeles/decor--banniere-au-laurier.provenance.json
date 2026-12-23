@@ -1,0 +1,13 @@
+{
+  "model": "decor--banniere-au-laurier.glb",
+  "model_sha256": "bf1f6e762a2f04cf1bf13d4920cb72df82c27390b176ec76afac20c30acdb547",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

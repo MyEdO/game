@@ -1,0 +1,13 @@
+{
+  "model": "decor--etal-de-potier.glb",
+  "model_sha256": "cd7c4907093d10f7c1ea1de0fb0c812e7b4757809f9761d7bb5eb956d9aa7ecc",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
