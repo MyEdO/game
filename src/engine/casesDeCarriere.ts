@@ -70,6 +70,14 @@ export function cocherLaDotation(hero: Combatant, id: string | undefined, cat: C
   return dotations.reduce((cochee, r, i) => (couvre(r, id, cat) && cocherLaDotationDeRang(hero, i, cat)) || cochee, false);
 }
 
+/** Coche la case de la dotation du niveau SUIVANT qui nomme des Contacts de la sorte `sorte`, quand `hero` en a au moins le
+ *  nombre qu'elle fixe. Rend vrai si une case est cochée. Mute `hero`. CRB 018 l.25 ; MyEdO/game#7628 */
+export function cocherLesContacts(hero: Combatant, sorte: string, cat: Catalogue): boolean {
+  const siens = (hero.contacts ?? []).filter((c) => c.sorte === sorte).length;
+  return cocherLaDotationDeRang(hero, dotationsDuNiveauSuivant(hero, cat).findIndex((r) =>
+    'contact' in r && r.contact?.id === sorte && siens >= (r.count && 'fixed' in r.count ? r.count.fixed : 1)), cat);
+}
+
 /** Coche, une seule fois, la case de la dotation de rang `i` du niveau SUIVANT de la carrière courante ; la clé d'une
  *  dotation est son id, ou son rang `#i` pour un choix ou un joker. Rend vrai si une case est cochée. Mute `hero`.
  *  CRB 013 l.15 ; CRB 018 l.25 */

@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { applyCrewHit } from './shipCritical';
 import { applyOps, type GameOp } from './ops';
 import type { Combatant, ShipPoste } from './types';
-import type { ShipCrewHit } from '../data/shipCriticals';
+import type { ShipCrewHit } from '../data/schemas/catalogue/shipCriticals';
 import { hydratePoste, isUnarmed } from './items';
 import { faitsDe, surUnePieceDArmure } from './faits';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -37,7 +37,7 @@ const poste = (id: string, i: number, crewIds: string[] = []): ShipPoste => ({ .
 
 /**
  * « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord. Mécanisé par l'op GÉNÉRIQUE
- * `removeShipPoste` (authoré en DONNÉE — `ops` du Critique dans `ship-criticals.json`), aucun flag/branche
+ * `removeShipPoste` (authoré en DONNÉE — `ops` du Critique dans `critiques-de-coque.json`), aucun flag/branche
  * en dur. Le `target` est la coque ; l'équipage vient de `ctx.crew` (pour démanciper le chef).
  */
 describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {

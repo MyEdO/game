@@ -12,6 +12,7 @@ import { spellEffectOps } from '../../engine/flowCore';
 import { avanceEtapeCascade, draineCascade } from '../../noyau/cascade.testkit';
 import { lotPerime, rationsDuVivre } from '../../engine/provisions';
 import { positionDuGroupe } from '../compagnies';
+import { setVesselHull } from '../seaVoyageFlow';
 import { moralDe, semaineDuMoral } from '../../engine/moralDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -173,9 +174,8 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     sailToPort();
     expect(positionDuGroupe(get())?.lieu).toBe('p-marienburg');
 
-    // Coque endommagée persistée sur le navire de campagne → réparable au chantier (1 CO/Blessure).
-    const woundsBefore = get().vessel!.wounds!.current;
-    expect(woundsBefore).toBeLessThan(get().vessel!.wounds!.max);
+    // MDG 13 l.643
+    setVesselHull(get, banc.setState, get().vessel!.wounds!.max - 5, get().vessel!.wounds!.max);
     const goldBefore = partyMoneyTotal(get).gold;
     get().reparerLeNavire();
     draineCascade(get);

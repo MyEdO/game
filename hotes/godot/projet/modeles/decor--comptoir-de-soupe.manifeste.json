@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "comptoir-de-soupe"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "gres",
+      "palette": "vet2",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "potage",
+      "palette": "accent",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "osier",
+      "palette": "vet1",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "pain",
+      "palette": "corps",
+      "matiere": "prop--croute"
+    }
+  ],
+  "glb": {
+    "sha256": "74da2c983d1bc0d8833081d7ec1aca3ff5acf9ca286511baf1f2bd2d2d0afdeb",
+    "octets": 107408
+  }
+}

@@ -7,21 +7,36 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { RNG } from './dice';
 
-const pick = <T>(arr: T[], rng: RNG): T => arr[rng.int(0, arr.length - 1)];
-
-/** Nom aléatoire tiré à la banque de la race `race`, pour le sexe `sex` — null si la race n'a pas de document. */
-export function generateName(race: string, sex: Sexe, rng: RNG, cat: Catalogue = catalogueDuProcessus()): string | null {
+/** La banque de noms de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
+ *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 05 l.621-633 ;
+ *  NADJ 15 l.55-72 ; ADE II 02 l.325-382 */
+export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
+  reservoirs: readonly (readonly string[])[];
+  nomAuxRangs: (rangs: readonly number[]) => string;
+} | null {
   const pool = entreeDe('races', race, cat);
   if (!pool) return null;
-  if (pool.firstNamePrefixes && pool.firstNameSuffixes) {
-    return `${pick(pool.firstNamePrefixes, rng)}${pick(pool.firstNameSuffixes, rng)}`;
-  }
-  const first = pick(sex === 'F' ? pool.femaleFirstNames : pool.maleFirstNames, rng);
+  const banque = (liaison: '' | ' ', ...reservoirs: readonly (readonly string[])[]) => ({
+    reservoirs,
+    nomAuxRangs: (rangs: readonly number[]) => {
+      const [premier, ...suite] = reservoirs.map((r, i) => r[rangs[i] - 1]);
+      return `${premier}${liaison}${suite.join('')}`;
+    },
+  });
+  if (pool.firstNamePrefixes && pool.firstNameSuffixes) return banque('', pool.firstNamePrefixes, pool.firstNameSuffixes);
+  const prenoms = sex === 'F' ? pool.femaleFirstNames : pool.maleFirstNames;
   const suffixes = pool.lastNameSuffixes?.[sex];
   if (!pool.lastNames.length && suffixes?.length) {
     // LDB 05 l.627-633
     const parents = [...pool.maleFirstNames, ...pool.femaleFirstNames].filter((p) => !p.includes(' '));
-    return `${first} ${pick(parents, rng)}${pick(suffixes, rng)}`;
+    return banque(' ', prenoms, parents, suffixes);
   }
-  return `${first} ${pick(pool.lastNames, rng)}`;
+  return banque(' ', prenoms, pool.lastNames);
+}
+
+/** Nom aléatoire tiré à la banque de la race `race` (`banqueDeNoms`), pour le sexe `sex` ; `null` si la race n'a pas de
+ *  document. */
+export function generateName(race: string, sex: Sexe, rng: RNG, cat: Catalogue = catalogueDuProcessus()): string | null {
+  const banque = banqueDeNoms(race, sex, cat);
+  return banque && banque.nomAuxRangs(banque.reservoirs.map((r) => rng.int(0, r.length - 1) + 1));
 }

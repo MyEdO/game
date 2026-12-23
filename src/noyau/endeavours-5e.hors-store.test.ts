@@ -21,7 +21,7 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, outiller, pratiquer } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
@@ -272,6 +272,16 @@ describe('Elves and Yenlui : un elfe 5e doit un Endeavour, sans la règle option
     const accordeesA = (h: Combatant) => { const banc = bancDe(h, { 'interlude-devoir-elfique': false }); ouvrir(banc); return accordees(banc); };
     expect(accordeesA(elfe)).toBe(accordeesA(humain) - 1);
   });
+
+  it('sous la règle `yenlui`, l’elfe 5e garde son Activité, l’elfe 4e la doit toujours dès trois semaines (CRB 048 l.37)', () => {
+    const accordeesA = (cle: '4e' | '5e', semaines: number, yenlui: boolean) => {
+      const banc = bancDe({ ...heros(cle === '5e' ? 'soldat-5e' : 'soldat', cle === '5e' ? cle : undefined), species: 'hauts-elfes' }, { yenlui });
+      ouvrir(banc, () => undefined, semaines);
+      return accordees(banc);
+    };
+    expect([accordeesA('5e', 2, false), accordeesA('5e', 2, true)]).toEqual([1, 2]);
+    expect([accordeesA('4e', 2, true), accordeesA('4e', 3, true), accordeesA('4e', 3, false)]).toEqual([2, 2, 2]);
+  });
 });
 
 describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commission (CRB 048 l.159-172)', () => {
@@ -286,7 +296,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   function inventeur(): Banc {
     const h = withBourseMoney({ ...heros('soldat-5e', '5e'), expertConnu: true as const }, { gold: 200, silver: 0, brass: 0 }, idsDeTest);
     h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
-    const banc = bancDe(h);
+    const banc = bancDe(outiller(h));
     ouvrir(banc, () => undefined, 2);
     return banc;
   }

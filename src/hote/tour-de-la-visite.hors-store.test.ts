@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { COMPTOIR, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
-import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition } from '../bancDeLExpedition.testkit';
+import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
+import { flowFromEffects } from '../noyau';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { snapshotSave } from '../noyau/persistance/save';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
@@ -60,6 +61,35 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       expect([etat().tourDeCampagne!.rencontres, joueur.affaire(null)]).toEqual([[], null]);
     } finally {
       joueur.o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la partie dérivée ne porte aucun détenu : ses visiteurs morts, elle est perdue, l’un des siens gardé en geôle ou non (MyEdO/game#7658)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    const c = defricheurs(o);
+    const x = rouverte(o, JEU, (data) => {
+      const d1 = data.compagnies!.flatMap((k) => k.reserve).find((m) => m.heros.id === 'd1')!.heros;
+      return {
+        ...data, compagnies: data.compagnies!.map((k) => (k.id === c ? { ...k, reserve: k.reserve.filter((m) => m.heros.id !== 'd1') } : k)),
+        detenus: [{ heros: d1, compagnie: c as never, lieu: { lieu: COMPTOIR as never }, geole: 'poste', depuis: data.gameTime, gravite: 'modere', amende: 100 }],
+      };
+    });
+    try {
+      resoudreLeTour(x);
+      const derivee = ouvrirLaRencontre(x, JEU as never);
+      try {
+        const e = derivee.partie.etat;
+        expect([e().party.map((h) => h.id), e().detenus]).toEqual([['r1'], []]);
+        derivee.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+        expect(derivee.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: 'r1', ops: [{ op: 'kill' }] }]) }).refus).toBeUndefined();
+        e().avancerLeTemps(1);
+        expect(e().partyWiped).toBe(true);
+      } finally {
+        derivee.partie.fermer();
+      }
+      expect(x.partie.etat().detenus.map((d) => d.heros.id), 'le monde garde le sien').toEqual(['d1']);
+    } finally {
+      x.partie.fermer();
     }
   }, 120_000);
 });

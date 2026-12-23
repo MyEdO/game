@@ -55,7 +55,7 @@ const doc = document(
      *  (`grammaire/sousListes.ts`) ; `curated` ignore la Disponibilité. */
     curated: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
-    unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre'])).optional(), // 'navire' non géré à l'achat (marchand.payer) -> #748
+    unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre', 'engin'])).optional(), // 'navire' non géré à l'achat (marchand.payer) -> #748
   },
   {
     category: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
@@ -68,7 +68,7 @@ const doc = document(
     rayon: { label: 'Rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue par famille' },
     unitKinds: {
       label: 'Catégories d’unités vendues',
-      hint: 'Types d’unités (bêtes, véhicules terrestres) proposées à l’achat',
+      hint: 'Types d’unités (bêtes, véhicules terrestres, engins de siège) proposées à l’achat',
     },
   },
   {

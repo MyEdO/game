@@ -22,8 +22,6 @@ import { findTrappingById, dataLabel } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
 import { libelleDeDifficulte, locationLabel } from '../engine/types';
-import { shipLocationLabel } from '../engine/shipCritical';
-import { riverLocLabel } from './riverVoyageFlow';
 import { refLabel, findCareerById, trappingRefLabel } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items';
@@ -330,7 +328,7 @@ const V8C3: Site[] = [
 
 /* ── V8c₄ : les douze fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
  * `provisions` (`prov.*`), `suffocation` (`suff.*`), `exposition-nocturne` (`exp.*`), `mountTravel` (`mt.*`),
- * `shipCritical` (`shipCrit.*`/`shipLoc.*`), `spellRangeFormat` (`spellFmt.*`), `upkeep`, `medicFlow`
+ * `shipCritical` (`shipCrit.*`), `spellRangeFormat` (`spellFmt.*`), `upkeep`, `medicFlow`
  * (`medic.*`), `riverVoyageFlow`,
  * `seaActivities` (`sact.*`), `portFlow` (`port.*`), `partyFlow` (`pf.*`). DEUX oracles portent le
  * texte CORRIGÉ, pas celui d'avant : la LOCALISATION de Critique de navire et la CARRIÈRE d'arrivée
@@ -346,15 +344,15 @@ const V8C4: Site[] = [
   },
   {
     // DIVERGENCE PAR LIVRE PRÉSERVÉE : la barque fluviale a des « rames » (MSRC 7 l.56), le navire
-    // de mer des « avirons » (MDG 13 l.575-582). Le foyer commun sert les deux, la variante surcharge.
-    site: 'riverVoyageFlow.ts — Localisation FLUVIALE « avirons » → « rames » (MSRC 7 l.56)',
-    avant: 'rames',
-    apres: riverLocLabel('avirons'),
+    // de mer des « avirons » (MDG 13 l.575-582). La localisation est commune, le document fluvial se nomme.
+    site: 'critiques-de-coque.json — les Critiques fluviaux des « avirons » se disent « Rames » (MSRC 7 l.56)',
+    avant: 'Critiques fluviaux — Rames',
+    apres: dataLabel(entreeDe('critiquesDeCoque', 'navire-fluvial-avirons', catalogueDuBanc())?.label),
   },
   {
-    site: 'shipCritical.ts — la MÊME Localisation en MER reste « avirons » (MDG 13 l.575-582)',
+    site: 'localisations-de-coque.json — la MÊME Localisation en MER reste « avirons » (MDG 13 l.575-582)',
     avant: 'avirons',
-    apres: shipLocationLabel('avirons'),
+    apres: refLabel('localisationsDeCoque', { id: 'avirons' }),
   },
   {
     site: 'suffocation.ts — souffle retenu (secondes + apostrophe droite)',
@@ -506,7 +504,7 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     const IDS_INTERDITS = /\b(empetre|greement|coque_|tres-fort|modere|construction-de-bateaux|charpentier|brasG|brasD|jambeG|jambeD|tete|arriere|lateral|peste-noire|ingenieur|chasseur-de-primes|infection-mineure)\b/;
     const fuites = TOUS.filter((s) => IDS_INTERDITS.test(s.avant) || IDS_INTERDITS.test(s.apres))
       .map((s) => `${s.site} → « ${s.apres} »`);
-    expect(fuites, 'un id de donnée s’affiche : passer par son libellé (conditionLabel / specLabel / shipLocationLabel / findCareerById)').toEqual([]);
+    expect(fuites, 'un id de donnée s’affiche : passer par son libellé (conditionLabel / specLabel / refLabel / findCareerById)').toEqual([]);
   });
 
   it('CONTRE-PREUVE : la sonde de fuite d’id MORD (elle n’est pas vide-et-verte)', () => {

@@ -14,7 +14,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { mutationsAtSpawn, markMutationsAtSpawn } from '../engine/traits/dispatch';
 import { effectiveMaxWounds } from '../engine/characteristics';
 import { weaponFromTrait } from '../engine/creatureEquip';
-import { traitsDuPorteur, type TraitList, type TraitsDesignes } from '../engine/statEntry';
+import { tirerLaFourchette, traitsDuPorteur, type TraitList, type TraitsDesignes } from '../engine/statEntry';
 import type { Combatant } from '../engine/types';
 import { traitOctroye } from '../engine/psych/opsPsy';
 
@@ -35,7 +35,7 @@ export function porteursDuNarratif(ou: string, narratif: NarratifBlock, cat: Cat
     const r = resolvePresetCreature(preset.id, presetDuNarratif(narratif), cat);
     if (!r || !porteMutation(r.creature.traits)) return [];
     const creature = r.creature;
-    return [{ catalogue: cat, ou: `${ou} › preset ${preset.id}`, traits: traitsDuPorteur(creature.traits, porteurDuProfil(preset.id, creature.char, cat)), nativeTalents: talentsNatifs(creature.talents, cat), spawn: () => creatureToCombatant(creature, preset.id, ORIGINE, undefined, cat) }];
+    return [{ catalogue: cat, ou: `${ou} › preset ${preset.id}`, traits: traitsDuPorteur(creature.traits, porteurDuProfil(preset.id, creature.char, cat), tirerLaFourchette), nativeTalents: talentsNatifs(creature.talents, cat), spawn: () => creatureToCombatant(creature, preset.id, ORIGINE, undefined, cat) }];
   });
 }
 
@@ -43,7 +43,7 @@ export function porteursDeScene(ou: string, scene: Scene, cat: Catalogue): Porte
   return scene.entities.flatMap((ent) => {
     const sb = (ent as { statblock?: CustomStatblock }).statblock;
     if (!sb || !porteMutation(sb.traits)) return [];
-    return [{ catalogue: cat, ou: `${ou} › ${scene.id} › ${ent.id}`, traits: traitsDuPorteur(sb.traits ?? [], porteurDuProfil(ent.id, sb.char, cat)), nativeTalents: talentsNatifs(sb.talents, cat), spawn: () => statblockToCombatant(sb, ent.id, ORIGINE, (ent as { appearance?: never }).appearance, undefined, cat) }];
+    return [{ catalogue: cat, ou: `${ou} › ${scene.id} › ${ent.id}`, traits: traitsDuPorteur(sb.traits ?? [], porteurDuProfil(ent.id, sb.char, cat), tirerLaFourchette), nativeTalents: talentsNatifs(sb.talents, cat), spawn: () => statblockToCombatant(sb, ent.id, ORIGINE, (ent as { appearance?: never }).appearance, undefined, cat) }];
   });
 }
 
@@ -121,7 +121,7 @@ export function fautesDuPorteur(p: Porteur): string[] {
 
 /** Les porteurs du bestiaire (`creatures.json`). */
 export function porteursDuBestiaire(cat = CAT): Porteur[] {
-  return collectionDuCatalogue('creatures', cat).filter((c) => porteMutation(c.traits)).map((c) => ({ catalogue: cat, ou: `creatures.json › ${c.id}`, traits: traitsDuPorteur(c.traits, porteurDuProfil(`garde-${c.id}`, c.char, cat)), nativeTalents: talentsNatifs(c.talents, cat), spawn: () => creatureToCombatant(c, `garde-${c.id}`, ORIGINE, undefined, cat) }));
+  return collectionDuCatalogue('creatures', cat).filter((c) => porteMutation(c.traits)).map((c) => ({ catalogue: cat, ou: `creatures.json › ${c.id}`, traits: traitsDuPorteur(c.traits, porteurDuProfil(`garde-${c.id}`, c.char, cat), tirerLaFourchette), nativeTalents: talentsNatifs(c.talents, cat), spawn: () => creatureToCombatant(c, `garde-${c.id}`, ORIGINE, undefined, cat) }));
 }
 
 /** Les porteurs d'un paquet de scènes : les presets de son narratif et les statblocs de ses scènes. */

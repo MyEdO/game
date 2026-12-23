@@ -921,7 +921,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -933,6 +935,10 @@
         "page": 314,
         "note": "LDB 78 l.9"
       }
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -1281,6 +1287,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas le loup ; les loups vivent cachés dans les bois (ZI 01 l.202)."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -1404,6 +1414,10 @@
         "note": "LDB 78 l.52"
       },
       "maison": "La ligne nomme les villages et les voyageurs ; les étendues sauvages du Reikland lues aussi en forêt."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 13 l.373)."
     }
   },
   {
@@ -1637,6 +1651,10 @@
         "page": 316,
         "note": "LDB 78 l.75"
       }
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -1762,6 +1780,10 @@
         "page": 316,
         "note": "LDB 78 l.85"
       }
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -1888,6 +1910,10 @@
         "page": 317,
         "note": "LDB 78 l.98"
       }
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -2007,6 +2033,10 @@
         "note": "LDB 79 l.11"
       },
       "maison": "Les espaces sauvages du Vorbergland, plaines et collines (LDB 52 l.26) ; la montagne d’après les hautes vallées (ZI 05 l.267)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.385)."
     }
   },
   {
@@ -2122,6 +2152,10 @@
         "page": 318,
         "note": "LDB 79 l.16"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 13 l.381)."
     }
   },
   {
@@ -2218,7 +2252,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "milieux": [
       "foret",
@@ -2230,6 +2265,10 @@
         "page": 318,
         "note": "LDB 79 l.30"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
     }
   },
   {
@@ -2361,13 +2400,18 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "dragons"
     ],
     "milieux": [
       "montagne"
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas le dragon ; les derniers dragons dorment dans les cavernes des montagnes (ZI 03 l.9)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
     }
   },
   {
@@ -2454,7 +2498,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "fimir"
     ],
     "milieux": [
       "marais"
@@ -2465,6 +2510,10 @@
         "page": 319,
         "note": "LDB 79 l.61"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 13 l.381)."
     }
   },
   {
@@ -2570,7 +2619,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "geants"
     ],
     "milieux": [
       "montagne",
@@ -2685,7 +2735,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "competenceDuCavalier": {
       "id": "chevaucher",
@@ -2805,7 +2856,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "competenceDuCavalier": {
       "id": "chevaucher",
@@ -2820,6 +2872,10 @@
         "page": 321,
         "note": "LDB 79 l.105"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
     }
   },
   {
@@ -2929,6 +2985,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas l’hydre ; les hydres errent dans les marais de l’Empire (ZI 05 l.229)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.385)."
     }
   },
   {
@@ -3035,7 +3095,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "jabberslythes"
     ],
     "milieux": [
       "foret"
@@ -3046,6 +3107,10 @@
         "page": 322,
         "note": "LDB 79 l.136"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 13 l.334)."
     }
   },
   {
@@ -3158,13 +3223,18 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "manticores-et-chimeres"
     ],
     "milieux": [
       "montagne"
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas la manticore ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.86)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
     }
   },
   {
@@ -3259,7 +3329,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "sujets-de-dressage"
+      "sujets-de-dressage",
+      "pegases"
     ],
     "milieux": [
       "montagne"
@@ -3270,6 +3341,10 @@
         "page": 323,
         "note": "LDB 79 l.169"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
     }
   },
   {
@@ -3370,6 +3445,10 @@
         "page": 323,
         "note": "LDB 79 l.185"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 13 l.381)."
     }
   },
   {
@@ -3498,6 +3577,10 @@
         "page": 323,
         "note": "LDB 79 l.199"
       }
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {
@@ -3630,7 +3713,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -3644,6 +3728,10 @@
         "page": 324,
         "note": "LDB 79 l.240-242"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Troll, comme le Troll des rivières (ZI 13 l.381)."
     }
   },
   {
@@ -3866,7 +3954,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -3980,7 +4069,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -4077,7 +4167,8 @@
       "tenue": "nu"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -4147,7 +4238,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne",
@@ -4386,7 +4478,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -4520,6 +4613,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas le varghulf ; vampire qui embrasse la bête (LDB 82 l.23), rangé aux ruines et aux forêts."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -4607,7 +4704,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -4705,6 +4803,10 @@
         "page": 328,
         "note": "LDB 82 l.48"
       }
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -4824,6 +4926,10 @@
         "page": 328,
         "note": "LDB 82 l.58"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -4911,7 +5017,8 @@
       "species": "spectre-de-cairn"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere"
@@ -5025,7 +5132,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -5033,6 +5141,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas le squelette ; mort sans repos, rangé aux cimetières et aux ruines."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -5177,6 +5289,10 @@
         "note": "LDB 82 l.112"
       },
       "maison": "Opérer parmi les vivants, lu au village et en ville."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -5278,7 +5394,8 @@
       "tenue": "mendiant"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -5286,6 +5403,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le LDB ne place pas le zombie ; mort sans repos, rangé aux cimetières et aux ruines."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -6113,7 +6234,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -6208,7 +6330,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -6461,7 +6584,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -6575,7 +6699,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -6676,7 +6801,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ]
   },
   {
@@ -6776,7 +6902,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ]
   },
   {
@@ -8585,7 +8712,7 @@
     },
     "harvest": {
       "rarity": "unique",
-      "danger": "mortelle",
+      "danger": "menacante",
       "uses": "La corne broyée d'un grand rhinox guérit tous les maux"
     },
     "genre": {
@@ -9277,7 +9404,7 @@
       "page": 36
     },
     "harvest": {
-      "rarity": "unique",
+      "rarity": "commune",
       "danger": "inoffensive",
       "uses": "On peut prédire l'avenir en jetant ses écailles dans l'eau"
     },
@@ -11642,7 +11769,8 @@
     "grantGroups": [
       "predateur",
       "bete",
-      "monstres"
+      "monstres",
+      "manticores-et-chimeres"
     ],
     "milieux": [
       "montagne"
@@ -14335,6 +14463,10 @@
         "page": 115,
         "note": "MCLB 04 l.7"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 13 l.338)."
     }
   },
   {
@@ -14477,7 +14609,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14544,7 +14676,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14621,7 +14753,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Middenheim ne place pas le spectre ; esprit mort-vivant, rangé comme le fantôme."
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "loup-blanc",
@@ -15594,7 +15729,10 @@
     },
     "appearance": {
       "species": "babrakkos"
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "grain-d-achillee",
@@ -15764,7 +15902,8 @@
     },
     "appearance": {
       "species": "grain-d-achillee"
-    }
+    },
+    "sansRecolte": "Être éthéré, sans chair ni organe."
   },
   {
     "id": "gnawretch-skrray",
@@ -20750,6 +20889,10 @@
         "page": 140,
         "note": "MDG 16 l.23"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.376)."
     }
   },
   {
@@ -20854,6 +20997,10 @@
         "page": 141,
         "note": "MDG 16 l.41"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.376)."
     }
   },
   {
@@ -20962,6 +21109,10 @@
         "page": 141,
         "note": "MDG 16 l.63"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.376)."
     }
   },
   {
@@ -21068,6 +21219,10 @@
         "page": 141,
         "note": "MDG 16 l.75"
       }
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.329)."
     }
   },
   {
@@ -21179,7 +21334,8 @@
         "page": 142,
         "note": "MDG 16 l.97"
       }
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "gargantuan",
@@ -21281,7 +21437,11 @@
       "bete",
       "monstres",
       "serpent"
-    ]
+    ],
+    "harvest": {
+      "rarity": "unique",
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 13 l.343)."
+    }
   },
   {
     "id": "kharibde",
@@ -21422,6 +21582,10 @@
         "page": 144,
         "note": "MDG 16 l.156"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -21520,7 +21684,10 @@
         "page": 145,
         "note": "MDG 16 l.197"
       }
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "hydre-d-os",
@@ -21637,6 +21804,10 @@
         "page": 146,
         "note": "MDG 16 l.217"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -21751,6 +21922,10 @@
         "page": 146,
         "note": "MDG 16 l.230"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -21856,6 +22031,10 @@
         "page": 147,
         "note": "MDG 16 l.250"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -21966,6 +22145,10 @@
         "page": 147,
         "note": "MDG 16 l.252"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -22250,7 +22433,11 @@
     },
     "grantGroups": [
       "magie"
-    ]
+    ],
+    "harvest": {
+      "rarity": "unique",
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 13 l.343)."
+    }
   },
   {
     "id": "jaego-roth",
@@ -22530,7 +22717,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       },
       {
         "id": "pistolet"
@@ -22865,7 +23052,28 @@
       }
     ],
     "spells": [],
-    "desc": "*« J'te tirerai dessus d'puis les halles de Grimnir, salopard ! »*\n\n– Long Drong Silver\n\nLong Drong Silver, chef des Pirates Tueurs, est l'un des capitaines les plus respectés de Sartosa, même si ce respect se rapproche sans doute davantage de celui accordé à un baril de poudre noire. Aucun autre marin ne se rendrait volontairement là où Long Drong s'aventure, poursuivant les monstres les plus terrifiants de l'océan dans son voyage en mer vers une mort glorieuse.\n\nLong Drong (appelé ainsi, car pour un nain, il est très grand) était autrefois un marin de Barak Varr. Il n'a jamais recherché une vie d'aventure. Il était capitaine du *Tonneau de bière* et transportait les meilleures cuvées jusqu'aux nains assoiffés partout où il accostait. « *Lentement, mais sûrement* » était sa devise et il avait acquis une réputation de fiabilité. Jusqu'à ce qu'une tempête écrase le *Tonneau* contre les falaises de Sartosa. L'équipage n'a dû sa survie qu'à l'esprit vif de Long Drong et a tout de même été forcé d'abandonner son navire bien-aimé empalé sur les rochers, sa précieuse cargaison de bière teintant les vagues d'or. Pour Long Drong, c'était une honte insupportable. Ses camarades et lui ont prêté le Serment du Tueur et sont partis rencontrer leur destin sinistre à Sartosa.\n\nSa première action a été de prendre d'assaut la forteresse du seigneur pirate, le capitaine Sissico. En entendant les histoires qui parlaient de ce tyran cruel, Drong a cru voir en lui sa chance de recevoir une mort glorieuse. Malheureusement, les choses ne se sont pas passées ainsi. Ce qu'il a en réalité reçu, c'est une forteresse où s'installer, le perroquet de Sissico (qu'il a appelé Gelty, car l'animal répète souvent « Pièces d'or »), le navire de Sissico et assez de butin pillé pour acheter quelque chose qu'un nain pourrait être fier de faire voguer sur les flots. La *Belle Fregar* est à présent une merveille d'ingénierie naine, instantanément reconnaissable à sa figure de proue, forgée à l'image d'une jeune fille naine d'une grande beauté. Cette figure sert aussi de bélier.\n\nLes Pirates Tueurs ont acquis une réputation de guerriers talentueux et ont rejoint les rangs de compagnies de mercenaires allant de la Tilée à l'Empire. Ils sont passés maîtres dans l'art de s'emparer des coffres de paie utilisés pour rémunérer les armées de mercenaires rivales en brisant la ligne de soldats d'élite qui les garde par un barrage frénétique de tirs de pistolet et d'insultes. Et ils sont bien payés pour ce qu'ils font, car Long Drong n'a pas perdu son sens des affaires. Mais en vérité, leur travail de mercenaires leur permet juste de s'approvisionner en rhum et en poudre noire. Leur objectif réel, celui qui envoie la *Belle Fregar* charger aux quatre coins du monde, est de combattre les monstres marins.\n\nLong Drong n'a pas encore rencontré de créature qu'il n'est pas parvenu à vaincre. Les flancs de la *Belle Fregar* portent des entailles venant des batailles contre un léviathan, tandis que des lambeaux de cuir écailleux de wyrm des mers battent au vent sous la bannière personnelle de Drong, une cruche et deux pistolets croisés. Ces victoires ont coûté cher : Drong a perdu une main à cause d'une baudroye, une jambe à cause d'un dragon des mers et un œil à cause d'un pari (c'est une longue histoire). Sa destinée fatale ne cesse de lui échapper, même s'il est satisfait de savoir que beaucoup des membres de son équipage ont regagné leur honneur à son service, puis ont été remplacés par d'autres recherchant la mort en mer.\n\nLes capitaines pirates de Sartosa qui se joignent parfois à Long Drong pour un verre décrivent quelque chose de sombre qui le dévore petit à petit. Drong continue de boire de la bière, de chanter des chansons de marins et de raconter ses dernières victoires en parlant très fort pour récolter des rugissements d'approbation. Mais au fur et à mesure que la nuit avance, la mélancolie s'empare de lui. Il reste assis à sa table à frotter la courbe de son crochet et à regarder fixement la mer. Drong sait qu'il ne pourra pas poursuivre sa chasse éternellement, à cause du grand âge. Combien de temps lui reste-t-il avant d'être privé d'une mort glorieuse ?\n\nAvec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manque des membres (voir page 308 de **WFJDR** pour plus de détails).\n\n**Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistance à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "b97d7c6370065ad4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "019542142e77910d"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 152
@@ -25072,6 +25280,10 @@
         "page": 86,
         "note": "MSRC 15 l.16"
       }
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 13 l.329)."
     }
   },
   {
@@ -25199,6 +25411,10 @@
         "page": 86,
         "note": "MSRC 15 l.31"
       }
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 13 l.374)."
     }
   },
   {
@@ -25413,7 +25629,8 @@
         "page": 88,
         "note": "MSRC 15 l.70"
       }
-    }
+    },
+    "sansRecolte": "Esprit de la rivière, dont il ne reste aucun corps."
   },
   {
     "id": "chien-de-trait",
@@ -25782,7 +25999,8 @@
         "note": "EDOC 07 l.9"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
-    }
+    },
+    "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
   },
   {
     "id": "cheval-de-monte",
@@ -26265,7 +26483,8 @@
         "note": "EDOC 07 l.9"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
-    }
+    },
+    "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
   },
   {
     "id": "poney",
@@ -26456,7 +26675,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal sauvage des bois ; l’ADE III ne le place pas."
-    }
+    },
+    "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
   },
   {
     "id": "mouton",
@@ -26654,7 +26874,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Appât vendu au marchand (LDB 70 l.27), pas une bête qu’on rencontre : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Ver de terre, sans pièce à vendre."
   },
   {
     "id": "elementaire-incarne-du-feu",
@@ -26779,7 +27000,8 @@
         "page": 173,
         "note": "VDM 13 l.13"
       }
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "elementaire-incarne-de-la-mort",
@@ -26885,7 +27107,8 @@
         "page": 173,
         "note": "VDM 13 l.13"
       }
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "fabrique-par-magie",
@@ -27011,7 +27234,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Créature fabriquée par un rituel de son lanceur de sorts : jamais rencontrée au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "familier-de-combat",
@@ -27163,7 +27387,8 @@
         "page": 180,
         "note": "VDM 13 l.189"
       }
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "familier-de-pouvoir",
@@ -27296,7 +27521,8 @@
         "page": 180,
         "note": "VDM 13 l.189"
       }
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "familier-de-sorts",
@@ -27428,7 +27654,8 @@
         "page": 180,
         "note": "VDM 13 l.189"
       }
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "p-tarix-celui-qui-ecrit",
@@ -27539,7 +27766,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ]
   },
   {
@@ -27620,7 +27848,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ]
   },
   {
@@ -49104,6 +49333,9 @@
     "label": "Jeune Loup",
     "title": "Niveau 1",
     "folder": "Loups",
+    "genre": {
+      "id": "loup"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 35,
@@ -49219,10 +49451,6 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret"
     ],
@@ -49236,6 +49464,9 @@
     "label": "Loup Adulte",
     "title": "Niveau 2",
     "folder": "Loups",
+    "genre": {
+      "id": "loup"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -49367,10 +49598,6 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret"
     ],
@@ -49384,6 +49611,9 @@
     "label": "Chef de Meute",
     "title": "Niveau 3",
     "folder": "Loups",
+    "genre": {
+      "id": "loup"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -49534,10 +49764,6 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret"
     ],
@@ -49551,6 +49777,9 @@
     "label": "Traqueur Impitoyable",
     "title": "Niveau 4",
     "folder": "Loups",
+    "genre": {
+      "id": "loup"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 65,
@@ -49725,10 +49954,6 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret"
     ],
@@ -49742,6 +49967,9 @@
     "label": "Jeune Ours",
     "title": "Niveau 1",
     "folder": "Ours",
+    "genre": {
+      "id": "ours"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 40,
@@ -49872,10 +50100,6 @@
     "appearance": {
       "species": "ours"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "village",
@@ -49891,6 +50115,9 @@
     "label": "Ours Adulte",
     "title": "Niveau 2",
     "folder": "Ours",
+    "genre": {
+      "id": "ours"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -50036,10 +50263,6 @@
     "appearance": {
       "species": "ours"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "village",
@@ -50055,6 +50278,9 @@
     "label": "Vieil Ours Mal Léché",
     "title": "Niveau 3",
     "folder": "Ours",
+    "genre": {
+      "id": "ours"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -50211,10 +50437,6 @@
     "appearance": {
       "species": "ours"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "village",
@@ -50230,6 +50452,9 @@
     "label": "Terreur des Cavernes",
     "title": "Niveau 4",
     "folder": "Ours",
+    "genre": {
+      "id": "ours"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 65,
@@ -50408,10 +50633,6 @@
     "appearance": {
       "species": "ours"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "village",
@@ -50428,6 +50649,9 @@
     "label": "Nuée de Marcassins",
     "title": null,
     "folder": "Sangliers",
+    "genre": {
+      "id": "sanglier"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 40,
@@ -50477,9 +50701,6 @@
     "appearance": {
       "species": "sanglier"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "milieux": [
       "foret"
     ],
@@ -50493,6 +50714,9 @@
     "label": "Jeune Sanglier",
     "title": "Niveau 1",
     "folder": "Sangliers",
+    "genre": {
+      "id": "sanglier"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 35,
@@ -50600,9 +50824,6 @@
     "appearance": {
       "species": "sanglier"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "milieux": [
       "foret"
     ],
@@ -50616,6 +50837,9 @@
     "label": "Sanglier Adulte",
     "title": "Niveau 2",
     "folder": "Sangliers",
+    "genre": {
+      "id": "sanglier"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 45,
@@ -50736,9 +50960,6 @@
     "appearance": {
       "species": "sanglier"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "milieux": [
       "foret"
     ],
@@ -50752,6 +50973,9 @@
     "label": "Sanglier Féroce",
     "title": "Niveau 3",
     "folder": "Sangliers",
+    "genre": {
+      "id": "sanglier"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 55,
@@ -50887,9 +51111,6 @@
     "appearance": {
       "species": "sanglier"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "sanglier"
@@ -50907,6 +51128,9 @@
     "label": "Grand Sanglier Ombrageux",
     "title": "Niveau 4",
     "folder": "Sangliers",
+    "genre": {
+      "id": "sanglier"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 65,
@@ -51079,9 +51303,6 @@
     "appearance": {
       "species": "sanglier"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "sanglier"
@@ -51099,6 +51320,9 @@
     "label": "Nuée de Rats",
     "title": null,
     "folder": "Rats Géants",
+    "genre": {
+      "id": "rat-geant"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 20,
@@ -51154,10 +51378,6 @@
     "appearance": {
       "species": "rat-geant"
     },
-    "grantGroups": [
-      "bete",
-      "rats"
-    ],
     "milieux": [
       "ville",
       "egouts"
@@ -51172,6 +51392,9 @@
     "label": "Jeune Rat Géant",
     "title": "Niveau 1",
     "folder": "Rats Géants",
+    "genre": {
+      "id": "rat-geant"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 25,
@@ -51283,10 +51506,6 @@
     "appearance": {
       "species": "rat-geant"
     },
-    "grantGroups": [
-      "bete",
-      "rats"
-    ],
     "milieux": [
       "ville",
       "egouts"
@@ -51301,6 +51520,9 @@
     "label": "Rat Géant",
     "title": "Niveau 2",
     "folder": "Rats Géants",
+    "genre": {
+      "id": "rat-geant"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 25,
@@ -51425,10 +51647,6 @@
     "appearance": {
       "species": "rat-geant"
     },
-    "grantGroups": [
-      "bete",
-      "rats"
-    ],
     "milieux": [
       "ville",
       "egouts"
@@ -51443,6 +51661,9 @@
     "label": "Maître des Égouts",
     "title": "Niveau 3",
     "folder": "Rats Géants",
+    "genre": {
+      "id": "rat-geant"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -51579,10 +51800,6 @@
     "appearance": {
       "species": "rat-geant"
     },
-    "grantGroups": [
-      "bete",
-      "rats"
-    ],
     "milieux": [
       "ville",
       "egouts"
@@ -51597,6 +51814,9 @@
     "label": "Horreur des Profondeurs",
     "title": "Niveau 4",
     "folder": "Rats Géants",
+    "genre": {
+      "id": "rat-geant"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -51775,10 +51995,6 @@
     "appearance": {
       "species": "rat-geant"
     },
-    "grantGroups": [
-      "bete",
-      "rats"
-    ],
     "milieux": [
       "ville",
       "egouts"
@@ -51793,6 +52009,9 @@
     "label": "Nuée d’Araignées Infantiles",
     "title": null,
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 30,
@@ -51850,10 +52069,6 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
@@ -51868,6 +52083,9 @@
     "label": "Jeune Araignée Géante",
     "title": "Niveau 1",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 35,
@@ -52005,10 +52223,6 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
@@ -52023,6 +52237,9 @@
     "label": "Araignée Géante Adulte",
     "title": "Niveau 2",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 35,
@@ -52163,10 +52380,6 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
@@ -52181,6 +52394,9 @@
     "label": "Araignée Géante Impitoyable",
     "title": "Niveau 3",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 55,
@@ -52347,10 +52563,6 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
@@ -52365,6 +52577,9 @@
     "label": "Chasseresse des Ombres",
     "title": "Niveau 4",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 65,
@@ -52551,10 +52766,6 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
@@ -57471,7 +57682,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57607,7 +57819,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57746,7 +57959,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57894,7 +58108,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58045,7 +58260,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58184,7 +58400,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58341,7 +58558,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58506,7 +58724,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58680,7 +58899,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58854,7 +59074,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58958,7 +59179,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59061,7 +59283,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59183,7 +59406,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59330,7 +59554,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59486,7 +59711,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59653,7 +59879,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59820,7 +60047,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60013,7 +60241,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60129,7 +60358,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60267,7 +60497,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60402,7 +60633,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60554,7 +60786,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60718,7 +60951,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60879,7 +61113,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -61041,7 +61276,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -68423,7 +68659,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68603,7 +68840,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68784,7 +69022,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68968,7 +69207,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69151,7 +69391,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69361,7 +69602,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69720,7 +69962,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69951,7 +70194,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70226,7 +70470,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70414,7 +70659,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70643,7 +70889,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70949,7 +71196,8 @@
       "species": "snotling"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -71133,7 +71381,8 @@
       "species": "snotling"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -71297,7 +71546,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71483,7 +71733,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71674,7 +71925,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71852,7 +72104,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72088,7 +72341,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72363,7 +72617,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72563,7 +72818,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72783,7 +73039,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -73042,6 +73299,9 @@
     "label": "Jeune Troll",
     "title": "Niveau 1",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 35,
@@ -73182,10 +73442,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "montagne",
       "souterrain",
@@ -73202,6 +73458,9 @@
     "label": "Troll",
     "title": "Niveau 2",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 45,
@@ -73366,10 +73625,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "montagne",
       "souterrain",
@@ -73386,6 +73641,9 @@
     "label": "Troll Vétéran",
     "title": "Niveau 3",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 75,
@@ -73584,10 +73842,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "montagne",
       "souterrain",
@@ -73604,6 +73858,9 @@
     "label": "Grand Troll Sanguinaire",
     "title": "Niveau 4",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 85,
@@ -73817,10 +74074,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "montagne",
       "souterrain",
@@ -73837,6 +74090,9 @@
     "label": "Sorcière Troll des Marais",
     "title": "Niveau 2",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 40,
@@ -74047,10 +74303,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "marais"
     ],
@@ -74064,6 +74316,9 @@
     "label": "Vieille Sorcière Troll des Marais",
     "title": "Niveau 3",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 50,
@@ -74303,10 +74558,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "marais"
     ],
@@ -74320,6 +74571,9 @@
     "label": "Affreuse Vieille Sorcière Troll des Marais",
     "title": "Niveau 4",
     "folder": "Trolls",
+    "genre": {
+      "id": "troll"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 80,
@@ -74586,10 +74840,6 @@
     "appearance": {
       "species": "troll"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "marais"
     ],
@@ -74603,6 +74853,9 @@
     "label": "Jeune Squig",
     "title": "Niveau 1",
     "folder": "Squigs",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 3,
       "capacite-de-combat": 25,
@@ -74704,10 +74957,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -74721,6 +74970,9 @@
     "label": "Nuée de Jeunes Squigs",
     "title": null,
     "folder": "Squigs",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 3,
       "capacite-de-combat": 35,
@@ -74770,10 +75022,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -74787,6 +75035,9 @@
     "label": "Squig",
     "title": "Niveau 2",
     "folder": "Squigs",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -74908,10 +75159,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -74925,6 +75172,9 @@
     "label": "Grand Squig",
     "title": "Niveau 3",
     "folder": "Squigs",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 65,
@@ -75068,10 +75318,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -75085,6 +75331,9 @@
     "label": "Squig Monstrueux",
     "title": "Niveau 4",
     "folder": "Squigs",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 75,
@@ -75249,10 +75498,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -75913,6 +76158,9 @@
     "label": "Jeune Goule",
     "title": "Niveau 1",
     "folder": "Goules",
+    "genre": {
+      "id": "goule-de-crypte"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 30,
@@ -76020,9 +76268,6 @@
     "appearance": {
       "species": "goule"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere"
     ],
@@ -76036,6 +76281,9 @@
     "label": "Goule",
     "title": "Niveau 2",
     "folder": "Goules",
+    "genre": {
+      "id": "goule-de-crypte"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 40,
@@ -76166,9 +76414,6 @@
     "appearance": {
       "species": "goule"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere"
     ],
@@ -76182,6 +76427,9 @@
     "label": "Nécrophage",
     "title": "Niveau 3",
     "folder": "Goules",
+    "genre": {
+      "id": "goule-de-crypte"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 50,
@@ -76341,9 +76589,6 @@
     "appearance": {
       "species": "goule"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere"
     ],
@@ -76357,6 +76602,9 @@
     "label": "Reine des Cryptes",
     "title": "Niveau 4",
     "folder": "Goules",
+    "genre": {
+      "id": "goule-de-crypte"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 60,
@@ -76553,9 +76801,6 @@
     "appearance": {
       "species": "goule"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere"
     ],
@@ -76569,6 +76814,9 @@
     "label": "Zombie Faible",
     "title": "Niveau 1",
     "folder": "Zombies",
+    "genre": {
+      "id": "zombie"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 15,
@@ -76674,9 +76922,6 @@
     "appearance": {
       "species": "zombie"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -76691,6 +76936,9 @@
     "label": "Zombie",
     "title": "Niveau 2",
     "folder": "Zombies",
+    "genre": {
+      "id": "zombie"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 25,
@@ -76803,9 +77051,6 @@
     "appearance": {
       "species": "zombie"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -76820,6 +77065,9 @@
     "label": "Horde de Zombies",
     "title": "Niveau 2",
     "folder": "Zombies",
+    "genre": {
+      "id": "zombie"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 35,
@@ -76943,9 +77191,6 @@
     "appearance": {
       "species": "zombie"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -76960,6 +77205,9 @@
     "label": "Zombie Gardien",
     "title": "Niveau 3",
     "folder": "Zombies",
+    "genre": {
+      "id": "zombie"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 35,
@@ -77080,9 +77328,6 @@
     "appearance": {
       "species": "zombie"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -77097,6 +77342,9 @@
     "label": "Squelette",
     "title": "Niveau 2",
     "folder": "Squelettes",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 40,
@@ -77275,9 +77523,6 @@
     "appearance": {
       "species": "squelette"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -77292,6 +77537,9 @@
     "label": "Squelette Vigoureux",
     "title": "Niveau 3",
     "folder": "Squelettes",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 50,
@@ -77484,9 +77732,6 @@
     "appearance": {
       "species": "squelette"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -77501,6 +77746,9 @@
     "label": "Chevalier des Tombes",
     "title": "Niveau 4",
     "folder": "Squelettes",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 80,
@@ -77691,9 +77939,6 @@
     "appearance": {
       "species": "squelette"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
@@ -77830,7 +78075,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78002,7 +78248,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78204,7 +78451,8 @@
       "species": "spectre-middenheim"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78379,7 +78627,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78602,7 +78851,8 @@
       "species": "spectre-middenheim"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78738,6 +78988,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -78746,6 +79000,9 @@
     "label": "Destrier Squelettique",
     "title": "Niveau 2",
     "folder": "Créatures d’Outre-Tombe",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 55,
@@ -78911,9 +79168,6 @@
     "appearance": {
       "species": "cheval"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
     }
@@ -79049,6 +79303,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Charognard des morts, rangé aux cimetières."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -79129,6 +79387,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Colosse de guerre animé par un nécromancien : jamais rencontré au hasard."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -79137,6 +79399,9 @@
     "label": "Colosse Necrofex",
     "title": "Niveau 2",
     "folder": "Créatures d’Outre-Tombe",
+    "genre": {
+      "id": "colosse-necrofex"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 70,
@@ -79249,9 +79514,6 @@
     "appearance": {
       "species": "colosse-necrofex"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "provenanceDesMilieux": {
       "maison": "Colosse de guerre animé par un nécromancien : jamais rencontré au hasard."
     }
@@ -79262,6 +79524,9 @@
     "label": "Vhargulf",
     "title": "Niveau 2",
     "folder": "Vampires",
+    "genre": {
+      "id": "chauve-souris-vampire-varghulf"
+    },
     "char": {
       "M": 8,
       "capacite-de-combat": 65,
@@ -79425,9 +79690,6 @@
     "appearance": {
       "species": "chauve-souris-vampire-varghulf"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "ruines",
       "foret"
@@ -79442,6 +79704,9 @@
     "label": "Vampire",
     "title": "Niveau 2",
     "folder": "Vampires",
+    "genre": {
+      "id": "vampire"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 70,
@@ -79689,9 +79954,6 @@
     "appearance": {
       "species": "vampire"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "village",
       "ville"
@@ -79706,6 +79968,9 @@
     "label": "Comte Vampire",
     "title": "Niveau 3",
     "folder": "Vampires",
+    "genre": {
+      "id": "vampire"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 80,
@@ -80010,9 +80275,6 @@
     "appearance": {
       "species": "vampire"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "village",
       "ville"
@@ -80027,6 +80289,9 @@
     "label": "Seigneur Vampire",
     "title": "Niveau 4",
     "folder": "Vampires",
+    "genre": {
+      "id": "vampire"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 110,
@@ -80391,9 +80656,6 @@
     "appearance": {
       "species": "vampire"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "village",
       "ville"
@@ -80480,6 +80742,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.324)."
     }
   },
   {
@@ -80575,6 +80841,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le troglodon, des grottes sous la jungle (Lustria 77 l.11)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -80660,6 +80930,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -80734,6 +81008,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête des plaines de Culchan (Lustria 82 l.21-23), lues en prairie."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
     }
   },
   {
@@ -80822,6 +81100,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326)."
     }
   },
   {
@@ -80921,6 +81203,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -80996,7 +81282,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "tigres-a-dents-de-sabre",
@@ -81078,6 +81367,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -81178,6 +81471,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Des mêmes milieux que les razordons (Lustria 74 l.69), des marais."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -81256,7 +81553,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "skinks",
@@ -81339,7 +81639,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "cameleons",
@@ -81431,7 +81734,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "slann",
@@ -81501,7 +81807,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "terradons",
@@ -81587,6 +81896,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -82319,6 +82632,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Chauve-souris des grottes et des bois."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -82398,6 +82715,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Chauve-souris des grottes et des bois."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326)."
     }
   },
   {
@@ -82488,6 +82809,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Plante des bois."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 13 l.323)."
     }
   },
   {
@@ -82591,6 +82916,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Poisson de mer."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.329)."
     }
   },
   {
@@ -82775,6 +83104,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Imposteur qui se cache parmi les citadins."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 13 l.357)."
     }
   },
   {
@@ -82853,6 +83186,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de mer."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -82919,7 +83256,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "elementaire-enorme",
@@ -82985,7 +83323,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "elementaire-grande",
@@ -83051,7 +83390,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "elementaire-moyenne",
@@ -83117,7 +83457,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "elementaire-petite",
@@ -83182,7 +83523,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
   {
     "id": "scarabees-geants",
@@ -83257,6 +83599,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Les déserts et tombeaux du Sud, sans milieu au catalogue, lus au plus proche en ruines."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 13 l.381)."
     }
   },
   {
@@ -83344,6 +83690,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Les déserts et tombeaux du Sud, sans milieu au catalogue, lus au plus proche en ruines."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 13 l.381)."
     }
   },
   {
@@ -83419,6 +83769,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monstre ailé des montagnes."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
     }
   },
   {
@@ -83497,6 +83851,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Herbivore des prairies."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 13 l.373)."
     }
   },
   {
@@ -83553,6 +83911,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Créature des bois."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 13 l.323)."
     }
   },
   {
@@ -83628,7 +83990,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Homme-lézard de Lustrie, de la jungle (Lustria 82 l.9)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "momies",
@@ -83715,6 +84080,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Les tombeaux du Sud, lus au plus proche en ruines."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -83791,6 +84160,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Oiseau des bois."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 13 l.345)."
     }
   },
   {
@@ -83872,6 +84245,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le heomreth, des bois (ZI 05 l.383)."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 13 l.345)."
     }
   },
   {
@@ -83937,6 +84314,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Coquillage des côtes."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.376)."
     }
   },
   {
@@ -84024,6 +84405,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.354)."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.345)."
     }
   },
   {
@@ -84103,6 +84488,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des bois."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84174,6 +84563,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des marais."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84256,6 +84649,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.354)."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.345)."
     }
   },
   {
@@ -84327,6 +84724,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des rivières."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84402,6 +84803,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des prairies."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84479,6 +84884,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Oiseau des champs et des villages."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 13 l.345)."
     }
   },
   {
@@ -84565,6 +84974,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des bois."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84644,6 +85057,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des bois."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84751,6 +85168,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Nuée de vermine ou d’insectes, rangée aux bois."
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.333)."
     }
   },
   {
@@ -84830,13 +85251,18 @@
       "species": "homme-arbre"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
     ],
     "provenanceDesMilieux": {
       "maison": "Esprit des bois."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.336)."
     }
   },
   {
@@ -84912,6 +85338,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête des bois."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 13 l.366)."
     }
   },
   {
@@ -85031,6 +85461,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Créature des bois."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 13 l.366)."
     }
   },
   {
@@ -85419,7 +85853,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85503,7 +85938,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85602,7 +86038,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85699,7 +86136,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85800,7 +86238,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85892,7 +86331,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85976,7 +86416,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -86154,7 +86595,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -86261,7 +86703,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -86366,7 +86809,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -87236,7 +87680,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Création magique, présente là où on l’a posée : jamais rencontrée au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "ambull",
@@ -87342,6 +87787,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Fouisseur des profondeurs."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -87442,6 +87891,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête des jungles du Sud."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -87530,6 +87983,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Oiseau charognard des hauteurs, comme les vautours."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -87599,6 +88056,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Des Terres Sombres, qu’aucun milieu du catalogue ne décrit : jamais rencontrés au hasard."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 13 l.334)."
     }
   },
   {
@@ -87681,6 +88142,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Que nomme son libellé."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -87916,6 +88381,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête des rivières et des marais."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -87986,13 +88455,18 @@
       "species": "choses-du-bois-mort"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
     ],
     "provenanceDesMilieux": {
       "maison": "Esprit des bois."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.336)."
     }
   },
   {
@@ -88075,6 +88549,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monstre des hauteurs."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
     }
   },
   {
@@ -88162,6 +88640,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monstre des ruines."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -88253,6 +88735,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Lézard des jungles du Sud."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -88337,6 +88823,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal des rivières."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326)."
     }
   },
   {
@@ -88420,6 +88910,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Crustacé des côtes."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326)."
     }
   },
   {
@@ -88492,6 +88986,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête des marais."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326)."
     }
   },
   {
@@ -88574,6 +89072,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Ver des grottes."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 13 l.381)."
     }
   },
   {
@@ -88660,6 +89162,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête amphibie des marais."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326)."
     }
   },
   {
@@ -88767,6 +89273,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 13 l.338)."
     }
   },
   {
@@ -88862,6 +89372,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Grand oiseau coureur des plaines."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.380)."
     }
   },
   {
@@ -88948,6 +89462,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Crustacé des côtes."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -89044,6 +89562,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monstre des marais putrides."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 13 l.338)."
     }
   },
   {
@@ -89115,7 +89637,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Création magique, présente là où on l’a posée : jamais rencontrée au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "serpents-de-mer",
@@ -89207,6 +89730,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de mer."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     }
   },
   {
@@ -89306,6 +89833,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Poisson de mer."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.329)."
     }
   },
   {
@@ -89381,13 +89912,18 @@
       "species": "farfadet"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
     ],
     "provenanceDesMilieux": {
       "maison": "Esprit des bois."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.336)."
     }
   },
   {
@@ -89396,6 +89932,9 @@
     "label": "Zombie Fongique",
     "title": null,
     "folder": "Monstres répugnants",
+    "genre": {
+      "id": "zombie"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 25,
@@ -89463,9 +90002,6 @@
     "appearance": {
       "species": "zombie"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -89569,6 +90105,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Esprit des bois."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.336)."
     }
   },
   {
@@ -89648,6 +90188,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Oiseau des hauteurs."
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.345)."
     }
   },
   {
@@ -89754,10 +90298,16 @@
       "species": "dragon"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies",
+      "dragons"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante d’un seigneur vampire : jamais rencontrée au hasard."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
     }
   },
   {
@@ -89836,6 +90386,10 @@
         "page": 167,
         "note": "Lustria 70 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -89928,6 +90482,10 @@
         "page": 167,
         "note": "Lustria 70 l.25"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90031,6 +90589,10 @@
         "page": 167,
         "note": "Lustria 70 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90130,6 +90692,10 @@
         "page": 167,
         "note": "Lustria 70 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90223,6 +90789,10 @@
         "page": 168,
         "note": "Lustria 71 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90317,6 +90887,10 @@
         "page": 168,
         "note": "Lustria 71 l.25"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90418,6 +90992,10 @@
         "page": 168,
         "note": "Lustria 71 l.43"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90513,6 +91091,10 @@
         "page": 168,
         "note": "Lustria 71 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90605,6 +91187,10 @@
         "note": "Lustria 71 l.79"
       },
       "maison": "La jungle du chapitre (Lustria 71 l.5)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90702,6 +91288,10 @@
         "page": 168,
         "note": "Lustria 71 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90810,6 +91400,10 @@
         "page": 168,
         "note": "Lustria 71 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -90914,6 +91508,10 @@
         "page": 168,
         "note": "Lustria 71 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -91016,6 +91614,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
     }
   },
   {
@@ -91111,6 +91713,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
     }
   },
   {
@@ -91213,6 +91819,10 @@
         "page": 171,
         "note": "Lustria 72 l.43"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -91322,6 +91932,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -91422,6 +92036,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
     }
   },
   {
@@ -91525,6 +92143,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -91642,6 +92264,10 @@
         "page": 172,
         "note": "Lustria 72 l.103-107"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.324)."
     }
   },
   {
@@ -91744,6 +92370,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.324)."
     }
   },
   {
@@ -91851,6 +92481,10 @@
         "page": 170,
         "note": "Lustria 72 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.324)."
     }
   },
   {
@@ -91952,6 +92586,10 @@
         "note": "Lustria 73 l.25"
       },
       "maison": "Toute la Lustrie, lue en jungle, son plus grand biome (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
     }
   },
   {
@@ -92079,6 +92717,10 @@
         "page": 175,
         "note": "Lustria 74 l.51"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92186,6 +92828,10 @@
         "page": 176,
         "note": "Lustria 75 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92301,6 +92947,10 @@
         "page": 178,
         "note": "Lustria 76 l.33"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92418,6 +93068,10 @@
         "page": 178,
         "note": "Lustria 76 l.57"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92545,6 +93199,10 @@
         "page": 179,
         "note": "Lustria 76 l.89"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92678,6 +93336,10 @@
         "page": 180,
         "note": "Lustria 77 l.11"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92812,6 +93474,10 @@
         "page": 181,
         "note": "Lustria 77 l.49"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.379)."
     }
   },
   {
@@ -92917,7 +93583,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "jungle",
@@ -93434,7 +94101,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "lockhund-du-hochland",
@@ -93564,7 +94234,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
-    }
+    },
+    "sansRecolte": "Chien ou faucon dressé pour la chasse : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "bamse-du-nordland",
@@ -93694,7 +94365,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
-    }
+    },
+    "sansRecolte": "Chien ou faucon dressé pour la chasse : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "chien-des-marais-de-grootsch",
@@ -93829,7 +94501,8 @@
         "note": "DSLF 126 l.11"
       },
       "maison": "Chien élevé (LDB 78 l.19) : rencontré aussi au village."
-    }
+    },
+    "sansRecolte": "Chien ou faucon dressé pour la chasse : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "faucon-colombier",
@@ -93933,7 +94606,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
-    }
+    },
+    "sansRecolte": "Chien ou faucon dressé pour la chasse : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "faucon-rouge-d-arabie",
@@ -94037,7 +94711,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
-    }
+    },
+    "sansRecolte": "Chien ou faucon dressé pour la chasse : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "blaireau-familier",
@@ -94203,7 +94878,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "chat-familier",
@@ -94367,7 +95043,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "corbeau-familier",
@@ -94522,7 +95199,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "renard-familier",
@@ -94694,7 +95372,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "hibou-familier",
@@ -94848,7 +95527,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "hermine-familiere",
@@ -95008,7 +95688,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "blaireau-doue",
@@ -95729,11 +96410,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96007,9 +96684,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "massue"
-        }
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96559,11 +97234,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96670,7 +97341,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "spells": [],
@@ -96744,11 +97415,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97120,11 +97787,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -97322,11 +97985,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97547,11 +98206,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98456,11 +99111,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98681,11 +99332,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "drakesmalice"
       }
     ],
     "optionals": [],
@@ -99732,7 +100379,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ]
   },
   {
@@ -99947,7 +100595,10 @@
     "appearance": {
       "species": "skink"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "crotaz-l",
@@ -100123,7 +100774,10 @@
     "appearance": {
       "species": "homme-lezard"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "serpents-de-sotek",
@@ -100210,6 +100864,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Serpents de Sotek, de la jungle lustrienne (Lustria 82 l.7)."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.324)."
     }
   },
   {
@@ -100337,7 +100995,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ]
   },
   {
@@ -100441,6 +101100,10 @@
         "page": 89,
         "note": "Lustria 38 l.7"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
     }
   },
   {
@@ -102249,7 +102912,10 @@
     "appearance": {
       "species": "skink"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "tlat-l",
@@ -102466,7 +103132,11 @@
     "grantGroups": [
       "monstres",
       "serpent"
-    ]
+    ],
+    "harvest": {
+      "rarity": "unique",
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 13 l.343)."
+    }
   },
   {
     "id": "sanglier-de-guerre",
@@ -102474,6 +103144,9 @@
     "label": "Sanglier de guerre",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "sanglier"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 45,
@@ -102538,9 +103211,6 @@
     "appearance": {
       "species": "sanglier"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
@@ -102551,6 +103221,9 @@
     "label": "Loup géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "grand-loup"
+    },
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -102616,9 +103289,6 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
@@ -102629,6 +103299,9 @@
     "label": "Araignée géante",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 35,
@@ -102701,9 +103374,6 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
@@ -102714,6 +103384,9 @@
     "label": "Squig bondissant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -102768,9 +103441,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
@@ -102781,6 +103451,9 @@
     "label": "Squig géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -102839,9 +103512,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
@@ -102928,6 +103598,10 @@
         "page": 19,
         "note": "TT 03 l.533"
       }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 13 l.373)."
     }
   },
   {
@@ -103395,6 +104069,10 @@
         "page": 61,
         "note": "EERC 077 l.5"
       }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 13 l.336)."
     }
   },
   {
@@ -103496,6 +104174,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le livre le dit vagabond sur les terres du Vieux Monde, sans terrain propre, ou lâché par qui le lie : jamais rencontré au hasard."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Géant à deux têtes, comme le Géant (ZI 13 l.346)."
     }
   },
   {
@@ -103504,6 +104186,9 @@
     "label": "Squig colossal",
     "title": null,
     "folder": "Les bêtes monstrueuses du Reikland",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 6,
       "capacite-de-combat": 65,
@@ -103555,10 +104240,6 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete",
-      "monstres"
-    ],
     "milieux": [
       "souterrain"
     ],
@@ -103649,6 +104330,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Créé par un rituel et mené par son maître : jamais rencontré au hasard."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -103720,7 +104405,8 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Lié au service d’un maître plutôt qu’à une sépulture : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Être éthéré, sans chair ni organe."
   },
   {
     "id": "terreur-abyssale",
@@ -103804,6 +104490,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -103976,7 +104666,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "grand-meuble-anime",
@@ -104037,7 +104728,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "meuble-anime-moyen",
@@ -104097,7 +104789,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "petit-meuble-anime",
@@ -104161,7 +104854,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Objet animé par la magie, sans chair ni organe."
   },
   {
     "id": "carcasse-de-vache",
@@ -104235,7 +104929,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Carcasse de boucherie animée par la magie : elle se vend comme viande, pas comme pièce de monstre."
   },
   {
     "id": "carcasse-de-mouton",
@@ -104313,7 +105008,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Carcasse de boucherie animée par la magie : elle se vend comme viande, pas comme pièce de monstre."
   },
   {
     "id": "carcasse-de-porc",
@@ -104391,7 +105087,8 @@
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
-    }
+    },
+    "sansRecolte": "Carcasse de boucherie animée par la magie : elle se vend comme viande, pas comme pièce de monstre."
   },
   {
     "id": "aigle-geant",
@@ -104399,6 +105096,9 @@
     "label": "Aigle géant",
     "title": null,
     "folder": "Les bêtes monstrueuses du Reikland",
+    "genre": {
+      "id": "grand-aigle"
+    },
     "char": {
       "M": 2,
       "capacite-de-combat": 65,
@@ -104457,9 +105157,6 @@
     "appearance": {
       "species": "grand-aigle"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "milieux": [
       "montagne"
     ],
@@ -104628,7 +105325,7 @@
           "sec": "molosse-du-chaos-a-trois-tetes",
           "secOcc": 1,
           "b0": 3,
-          "b1": 3,
+          "b1": 4,
           "sum": "01617ed698b231eb"
         }
       ]
@@ -104647,6 +105344,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête d’une caverne du Chaos, propre à son lieu : jamais rencontrée au hasard."
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 13 l.334)."
     }
   },
   {
@@ -104655,6 +105356,9 @@
     "label": "Nuée de serpents arcs-en-ciel",
     "title": null,
     "folder": "Les bêtes du Reikland",
+    "genre": {
+      "id": "serpent"
+    },
     "char": {
       "M": 3,
       "capacite-de-combat": 50,
@@ -104710,11 +105414,6 @@
     "appearance": {
       "species": "serpent"
     },
-    "grantGroups": [
-      "bete",
-      "serpent",
-      "predateur"
-    ],
     "provenanceDesMilieux": {
       "maison": "Serpents d’une caverne du Chaos, propres à leur lieu : jamais rencontrés au hasard."
     }
@@ -107511,11 +108210,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -107804,11 +108499,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -108045,6 +108736,1854 @@
       "criminel",
       "humain"
     ]
+  },
+  {
+    "id": "aubergiste-mediocre",
+    "type": "creatures",
+    "label": "Aubergiste médiocre",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste",
+    "type": "creatures",
+    "label": "Aubergiste",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 35,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-de-qualite",
+    "type": "creatures",
+    "label": "Aubergiste de qualité",
+    "title": "Argent 5",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 30,
+      "sociabilite": 50,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "subornation",
+        "value": 55
+      },
+      {
+        "id": "charme",
+        "value": 60
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 60
+      },
+      {
+        "id": "marchandage",
+        "value": 65
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 25
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-excellent",
+    "type": "creatures",
+    "label": "Aubergiste excellent",
+    "title": "Or 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 45,
+      "intelligence": 45,
+      "force-mentale": 45,
+      "sociabilite": 55,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "subornation",
+        "value": 60
+      },
+      {
+        "id": "charme",
+        "value": 65
+      },
+      {
+        "id": "escalade",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "resistance",
+        "value": 60
+      },
+      {
+        "id": "evaluation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 60
+      },
+      {
+        "id": "ragot",
+        "value": 70
+      },
+      {
+        "id": "marchandage",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 55
+      },
+      {
+        "id": "commandement",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "loi",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 60
+      },
+      {
+        "id": "recherche",
+        "value": 50
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 60
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "brasseur"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.49"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "domestique-de-taverne",
+    "type": "creatures",
+    "label": "Domestique de taverne",
+    "title": "Bronze 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "escalade",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "serviteur-de-taverne",
+    "type": "creatures",
+    "label": "Serviteur de taverne",
+    "title": "Bronze 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 35
+      },
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 50
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 1
+        }
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-taverne",
+    "type": "creatures",
+    "label": "Cuisinier de taverne",
+    "title": "Bronze 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 35,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 35
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-qualite",
+    "type": "creatures",
+    "label": "Cuisinier de qualité",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 45,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-excellent",
+    "type": "creatures",
+    "label": "Cuisinier excellent",
+    "title": "Argent 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 50,
+      "intelligence": 30,
+      "force-mentale": 45,
+      "sociabilite": 45,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "evaluation",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "recherche",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 45
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "licence-de-guilde"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 15
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur",
+    "type": "creatures",
+    "label": "Videur",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.7"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-de-qualite",
+    "type": "creatures",
+    "label": "Videur de qualité",
+    "title": "Argent 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.21"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-excellent",
+    "type": "creatures",
+    "label": "Videur excellent",
+    "title": "Argent 4",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 60
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "guerison",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.35"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
   },
   {
     "id": "humain-guet",
@@ -109249,7 +111788,10 @@
         "note": "LSS 54 l.5"
       }
     },
-    "maison": "Immunité (Fumée) (LSS 54 l.19) : la fumée n’est pas un Type de Dégâts, elle ne blesse pas ; seule l’Immunité (Feu) se joue."
+    "maison": "Immunité (Fumée) (LSS 54 l.19) : la fumée n’est pas un Type de Dégâts, elle ne blesse pas ; seule l’Immunité (Feu) se joue.",
+    "genre": {
+      "id": "dragon"
+    }
   },
   {
     "id": "idole-sauvage",
@@ -109362,6 +111904,7 @@
         "note": "LSS 55 l.5"
       }
     },
-    "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19)."
+    "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
+    "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   }
 ]

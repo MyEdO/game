@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * #1657 B3-3 / #1685 — LE CYCLE DE MALADIE PASSE PAR LA PORTE, ET IL Y PORTE LA VALEUR DE LA PORTE.
  *
@@ -57,11 +58,11 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 /** Rend le héros MALADE par le VRAI cycle (jamais une phase posée à la main), phase ACTIVE. */
 function rendMalade(id: string, maladie: string, jours = 0): Combatant {
   const h = banc.getState().party.find((x) => x.id === id)!;
-  const dz = contractDisease(maladie, battleRng(), { incubation: 0 })!;
+  const dz = maladieAuxDes(maladie, battleRng(), { incubation: 0 })!;
   h.diseases = [...(h.diseases ?? []), dz];
   // Avance du cycle jusqu'au Jᵉ jour de phase active — les Tests dus partent à la porte, on n'en juge
   // rien ici (c'est la nuit JOUÉE ci-dessous qui est le sujet).
-  for (let j = 0; j < jours; j++) tickDisease(h, 24 * 60, battleRng(), () => {});
+  for (let j = 0; j < jours; j++) tickDisease(h, 24 * 60, auxDes(battleRng()), () => {});
   banc.setState((s) => ({ party: [...s.party] }));
   return h;
 }
@@ -184,7 +185,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     { jet: 90, contamination: true },
   ])('contagion de la nuit d’office : dé $jet contre Endurance 40 + Difficulté 40 + effet 7', ({ jet, contamination }) => {
     const rng = battleRng();
-    const courante = contractDisease('courante-galopante', rng, { incubation: 0, duration: 3 })!;
+    const courante = contractDisease('courante-galopante', { incubation: 0, duration: 3 })!;
     courante.symptoms.push({ symptomId: 'touxEternuements' });
     const malade = hero({ id: 'h2', label: 'Hans', diseases: [courante] });
     const expose = hero({
@@ -232,10 +233,10 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     // comparant les DEUX chemins sur la même fixture.
     const parLeKit = (() => {
       const c = hero({ id: 'kit' });
-      const dz = contractDisease('infection-mineure', battleRng(), { incubation: 0, duration: 1 })!;
+      const dz = contractDisease('infection-mineure', { incubation: 0, duration: 1 })!;
       c.diseases = [dz];
       const { specs, defer } = porteEntretien();
-      tickDisease(c, 24 * 60, battleRng(), defer);
+      tickDisease(c, 24 * 60, auxDes(battleRng()), defer);
       syncDerivedConditions(c); // l'État que le Malaise PORTE, posé par le socle
       for (const s of specs) applique(c, s, { success: true }, desDuTest);
       return { extenue: stacks(c, 'extenue'), maladies: (c.diseases ?? []).length };
@@ -243,7 +244,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
     const parLaNuit = (() => {
       const h = banc.getState().party[0];
-      const dz = contractDisease('infection-mineure', battleRng(), { incubation: 0, duration: 1 })!;
+      const dz = contractDisease('infection-mineure', { incubation: 0, duration: 1 })!;
       h.diseases = [dz];
       syncDerivedConditions(h);
       banc.setState((st) => ({ party: [...st.party] }));

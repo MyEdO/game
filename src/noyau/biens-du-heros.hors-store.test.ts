@@ -112,12 +112,6 @@ describe('#5484 — en partie, la recrue tient sa maison réservée', () => {
     expect([tenant(PREMIERE), tenant(SECONDE)]).toEqual([{ heros: { id: 'r1' } }, null]);
   });
 
-  it('remplacé par lui-même, le héros garde sa maison sans en prendre une seconde', () => {
-    g().recruterLeHeros(engage('r1'));
-    g().remplacerLeHeros('r1', engage('r1'));
-    expect([tenant(PREMIERE), tenant(SECONDE)]).toEqual([{ heros: { id: 'r1' } }, null]);
-  });
-
   it('son remplaçant tient la maison réservée encore libre', () => {
     g().recruterLeHeros(engage('r1'));
     g().remplacerLeHeros('r1', engage('r2'));

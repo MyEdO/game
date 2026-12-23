@@ -373,11 +373,9 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
 });
 
 describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Critiques de coque, Longs voyages en mer, Exposition hydrique)', () => {
-  it('les 13 nouvelles catégories tableaux sont exposées, peuplées et ÉDITABLES au Codex', () => {
+  it('les 6 catégories sont exposées, peuplées et ÉDITABLES au Codex', () => {
     const keys = [
-      'shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements',
-      'riverCriticalsGreement', 'riverCriticalsAvirons', 'riverCriticalsGouvernail', 'riverCriticalsCoque', 'riverCriticalsSuperstructure',
-      'jauges', 'seaBoardEvents', 'seaPortEvents',
+      'localisationsDeCoque', 'tablesDeCoque', 'critiquesDeCoque', 'jauges', 'seaBoardEvents', 'seaPortEvents',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -388,7 +386,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Critique de navire (Coque) porte son effet immédiat (ops) ET son Test d’équipage (échec) en sections', () => {
-    const items = categoryByKey('shipCriticalsCoque')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const barreAbimee = items.find((i) => i.id === 'barre-abimee');
     expect(barreAbimee, 'Barre abîmée (coque, MDG 13)').toBeTruthy();
     expect(barreAbimee!.sub).toBe('1d10 2');
@@ -397,7 +395,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Critique fluvial (Gréement) porte son effet immédiat + son coup à l’équipage, jet NOMMÉ jusqu’à la Caractéristique (MSRC 07 l.78)', () => {
-    const items = categoryByKey('riverCriticalsGreement')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const g = items.find((i) => i.id === 'greement-fluvial')!;
     expect(g, 'Gréement (fluvial, MSRC 07)').toBeTruthy();
     expect(g.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
@@ -413,7 +411,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un coup à l’équipage SANS jet (Rames fluviales, MSRC 07 l.82) s’annonce automatique et porte une conséquence CERTAINE', () => {
-    const items = categoryByKey('riverCriticalsAvirons')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const rames = items.find((i) => i.id === 'rames-fluvial')!;
     const coupSec = rames.sections?.find((s) => s.title === 'Coup à l’équipage');
     expect(coupSec, 'section Coup à l’équipage').toBeTruthy();
@@ -423,7 +421,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Critique SANS coup à l’équipage (Coque fluviale) omet la section', () => {
-    const items = categoryByKey('riverCriticalsCoque')!.items;
+    const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const coque = items.find((i) => i.id === 'coque-fluvial')!;
     expect(coque.sections?.some((s) => s.title === 'Coup à l’équipage')).toBe(false);
     expect(coque.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
@@ -470,7 +468,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
 
 describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () => {
   it('les fiches « Commerce maritime » et « Commerce terrestre et fluvial » sont exposées et ÉDITABLES au Codex', () => {
-    for (const key of ['seaCargo', 'landCargo']) {
+    for (const key of ['seaCargo', 'landCargo', 'contrebande']) {
       expect(categoryByKey(key)!.items, key).toHaveLength(1);
       expect(isEditableCategory(key), key).toBe(true);
     }
@@ -502,6 +500,18 @@ describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () 
     const rumeurs = item.sections!.find((s) => s.title === 'Rumeurs commerciales (1d100)')!;
     expect(rumeurs.rows.filter((r) => r.t === 'text')).toHaveLength(c.rumeurs.entries.length);
     expect(rumeurs.rows.some((r) => r.t === 'ref' && r.category === 'cargoes')).toBe(true);
+  });
+
+  it('la fiche de la contrebande projette ses natures, ses statuts et ses rumeurs liés aux cargaisons', () => {
+    const c = datasetObject('contrebande');
+    const item = categoryByKey('contrebande')!.items[0];
+    expect(item.source?.book).toBe('Salzenmund');
+    const [natures, , statuts, , rumeurs] = item.sections!;
+    expect(natures.rows).toHaveLength(c.natures.length);
+    for (const [section, table] of [[statuts, c.generateur], [rumeurs, c.rumeurs]] as const) {
+      expect(section.rows.filter((r) => r.t === 'sub')).toHaveLength(table.entries.length);
+      expect(section.rows.some((r) => r.t === 'ref' && r.category === 'cargoes' && r.badge !== undefined)).toBe(true);
+    }
   });
 });
 

@@ -3,7 +3,7 @@ import { critiquesDuCoup, relanceLaLocalisation, estUnCoupCritique, porteurDeCri
 import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from './combattantDeTest.testkit';
-import { optsDeCritiqueDeCoque } from './shipCritical';
+import { tableDeLaCoque } from './shipBuild';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 
@@ -31,36 +31,34 @@ afterEach(() => { resetRule('combat-mort-subite'); });
 
 describe('porteurDeCritique — classifieur TOTAL', () => {
   it.each([
-    [personnage, 'personnage'], [structure, 'structure'], [navire, 'navire'], [bateauFluvial, 'navire'],
-    [routier, 'vehicule-routier'], [engin, 'inerte'],
+    [personnage, 'personnage'], [structure, 'structure'], [navire, 'coque'], [bateauFluvial, 'coque'],
+    [routier, 'coque'], [engin, 'inerte'],
   ] as const)('%#', (c, attendu) => expect(porteurDeCritique(c)).toBe(attendu));
 
   it('une forme sans ligne lève, jamais de repli sur personnage', () => {
     expect(() => porteurDeCritique(porteur({ bodyShape: 'army' }))).toThrow(/REGIMES_DE_PORTEUR/);
   });
 
-  it('la barque fluviale est un navire (#1595 c.6221792068 Q6)', () => {
-    expect(porteurDeCritique(porteur({ bodyShape: 'vehicule', creatureId: 'barque-fluviale' }))).toBe('navire');
+  it('la barque fluviale est une coque (#1595 c.6221792068 Q6)', () => {
+    expect(porteurDeCritique(porteur({ bodyShape: 'vehicule', creatureId: 'barque-fluviale' }))).toBe('coque');
   });
 });
 
 // MSRC 07 l.56, l.86 ; MDG 13 l.580, l.664
 describe('Critique de la même Barge au fleuve et en mer', () => {
   const fiche = findVehicleById('barge-fluviale')!;
-  const FLUVIAL = { locationTable: 'navire-fluvial', criticalTable: 'river-criticals' };
-  const MARITIME = { locationTable: 'navire', criticalTable: 'ship-criticals' };
 
   it('hors trajet, utilise la table de coque du catalogue', () => {
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche)!)).toEqual(FLUVIAL);
+    expect(tableDeLaCoque(vehicleCombatant(fiche)!)?.id).toBe('navire-fluvial');
   });
 
   it('sans trajet actif, utilise la voie portée par la coque de voyage', () => {
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!)).toEqual(MARITIME);
+    expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'maritime')!)?.id).toBe('navire');
   });
 
   it('le trajet actif l’emporte sur la voie portée par la coque', () => {
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!, { vehicle: { voie: 'fluvial' } })).toEqual(FLUVIAL);
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'fluvial')!, { vehicle: { voie: 'maritime' } })).toEqual(MARITIME);
+    expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'maritime')!, { vehicle: { voie: 'fluvial' } })?.id).toBe('navire-fluvial');
+    expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'fluvial')!, { vehicle: { voie: 'maritime' } })?.id).toBe('navire');
   });
 });
 

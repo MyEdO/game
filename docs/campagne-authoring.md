@@ -69,7 +69,9 @@ persistance — chaque combat spawn une coque fraîche.
   `sceneId` de son point d'intérêt et celle d'un effet `transition`, désigne une scène du projet par
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
-  fois par traversée, hors RNG (#212).
+  fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
+  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
+  de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
@@ -111,7 +113,8 @@ persistance — chaque combat spawn une coque fraîche.
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
 - Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
-  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, valeurDesRencontres?,
+  provenanceDeLaValeurDesRencontres?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
@@ -127,6 +130,10 @@ persistance — chaque combat spawn une coque fraîche.
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
+- `valeurDesRencontres` (en PX, valeur d'adaptation que trace `provenanceDeLaValeurDesRencontres`) dit ce que valent ensemble
+  les agresseurs qu'une embuscade y oppose au groupe ; la région la plus interne qui en déclare une l'emporte. Elle se règle
+  sur le lieu, jamais sur la force du groupe (#7502). Dans une telle région, toute route de terre que ses tables de rencontre
+  peuvent mener à une embuscade déclare son `ambush` (§ 3) : la validation le refuse sinon.
 - Le terrain d'un lieu ou d'une route (`milieuxAuSite`, `src/noyau/milieuxDeLaCarte.ts`) se lit au dessin de la carte :
   les zones du décor qui le contiennent ou que la route touche, chacune par le milieu de son motif (`milieux.json`) ou
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
@@ -192,10 +199,10 @@ Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, amélioration
 (`isMerScene`, `src/noyau/monde/scene.ts`) bascule le combat naval en modèle NAVIRE-UNITÉ (équipage passager hors
 `order`, tour de coque, action Bordée/Manœuvre — `combatOrder`/`isPassengerInBattle`). En dessous (défaut
 2 m/case, PERSON-scale) : l'équipage combat individuellement, les héros SERVENT les pièces (`Servir <pièce>`)
-et l'abordage se joue à la case. L'Allonge, elle, est le SEUL endroit où 2 m/case est figé : `reachTiles`
-(`src/engine/engagement.ts`) traduit les mètres de LDB 62 l.163/164 en cases avec le facteur RAW
-`LDB 15 l.12`, sans lire `metresPerTile`. Tout le reste SUIT l'échelle de la scène — bandes de portée,
-géométrie des recettes de décor, ancres de place, rayons de lumière (#1507). Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
+et l'abordage se joue à la case. Tout SUIT l'échelle de la
+scène (`echelleDe`, LDB 15 l.12) : l'Allonge, les bandes de portée, la géométrie des recettes de décor, les ancres
+de place, les rayons de lumière (#1507). `deplacement: 'libre'` retire la grille : une distance de règle y garde ses
+mètres, sans arrondi en cases, et la scène ne porte ni mur, ni corps d'architecture, ni zone d'effet, ni étage, ni navire. Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
 Les grilles d'ABORDAGE restent à 2 m/case : le modèle MER exige une IA de manœuvre de coque ENNEMIE qui
 n'existe pas encore (`runEnemyAI` ne pilote aucun `bodyShape:'vehicule'` → la coque adverse ne s'avance ni ne
 vire), et la bordée (portée en mètres) tombe hors d'atteinte sans manœuvre d'approche. L'échelle mer vaut
@@ -227,6 +234,15 @@ rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.sc
 compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
 de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
 profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
+
+Le camp qui donne l'assaut (`EncounterDef.siege`), groupe ou compagnie, amène les engins de siège que possède son effectif
+(`Possession` de nature `engin`, `mettreEnBatterie` de `src/noyau/monde/machinesDeSiege.ts`) : chacun au plus près du départ du
+camp, servi par son propriétaire puis par les hommes sans machine, jusqu'à son équipe ; sous la moitié, il n'entre pas. Laisse
+donc devant la porte, dans l'axe du départ, la place d'une machine de 2 cases sur 2 et de ses servants. Une compagnie naît ou
+se lève avec les engins de son profil (`ProfilDeCompagnie.engins`) ; un groupe achète le sien (`unitKinds: ["engin"]` d'un
+marchand, ou l'Activité « Passer commande »). Pour l'IA, une machine à l'Atout Siège que ses hommes servent annule le compte
+double des défenseurs. Exemple : le `regiment` de `projets/ubersreik/contenu.ts`.
+
 L'ouvrage qui sort du cadre se prolonge sur la bande hors de `Scene.zoneJouable`, où il se perd dans la pénombre : arrêté au
 bord de la zone jouable, il se lirait comme un pan de mur isolé. Exemples : `plateau-enceinte-de-ville` et
 `plateau-enceinte-de-chateau` de `projets/ubersreik/ubersreik-projet.json`.
@@ -393,7 +409,7 @@ inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle �
 l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
-## 10. Objectifs courants (`setObjective` / `clearObjective`)
+## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 
 Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
@@ -413,6 +429,12 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
+- `engendrer { generateur, entityId? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
+  (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
+  un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
+  (`Objective.tirage`) ; un nouveau tirage la remplace, `clearObjective` la solde. Sortie « PNJ » : `entityId`, exigé par elle seule,
+  nomme le personnage de la scène réécrit au profil tiré (`avecLePnj`), dont la fiche gardée s’oublie ; l’Effet se refuse
+  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie
@@ -437,6 +459,16 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
+
+À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
+l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
+Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `modificateurDActivite` (`uneFois`).
+
+L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
+`confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
+sa Difficulté jugée sur lui ; les conséquences vont au héros qui a payé, sans qu'il dépense d'Activité. `revers` se joue après
+elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, et il ne porte aucun Test. L'Activité doit porter un
+`flow` d'un seul Test, sans choix à la composition, et être de l'édition du héros : l'offre se refuse sinon avant le paiement.
 
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
 
@@ -617,8 +649,8 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 - **Le récap est une DIFFÉRENCE.** « Prendre la route » pose la borne `chapitreDepuis` (PX par héros,
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
-  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`) :
-  au cœur 4e, la fenêtre `finDeSeance` ouverte avec lui ; au cœur 5e, sans fenêtre. Aucun journal parallèle n'est écrit.
+  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
+  sans fenêtre. Aucun journal parallèle n'est écrit.
 - **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
   (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 

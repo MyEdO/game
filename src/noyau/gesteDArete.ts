@@ -14,10 +14,17 @@ import type { Pt } from './monde/path';
 import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type GesteDeplacant } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
 import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
+import { espaceDeLaScene } from './monde/espaceDeLaScene';
+import { rayonDuCorps } from './monde/footprint';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { activeCombatant, gacherLaVisee, mobileDuTour, type RefusDuTour } from './combatFlow';
+import {
+  mobileDuTour,
+  refusDuTour,
+  activeCombatant,
+  gacherLaVisee,
+} from './combatFlow';
 import { isMount, isRider, movementRemaining } from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
@@ -75,27 +82,8 @@ export type VerdictGeste = { mobile: Combatant; case: Pt } | { refus: RaisonDuRe
 /** Geste accordé : le mobile, sa case, et le monde où il se joue — `battle` nul hors combat. */
 export type GesteOuvert = { mobile: Combatant; case: Pt; scene: Scene; battle: BattleState | null };
 
-/** Les refus du préfixe de tout déplacement de combat (`mobileDuTour`) qui nomment son mobile. */
-const REFUS_DU_MOBILE = {
-  nonControle: 'pasLaMain',
-  montureEnFuite: 'montureEmportee',
-  engage: 'doitSeDesengager',
-  mouvementEpuise: 'mouvementEpuise',
-  mouvementEntrelace: 'mouvementEntrelace',
-} as const satisfies Record<Exclude<RefusDuTour, 'combatFini' | 'designation' | 'sansActeur' | 'piedATerreRequis'>, RaisonDuRefus['motif']>;
-
 /** Le geste d'arête exige d'être à pied : ni monté, ni à bord. */
 const PIED_A_TERRE = { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } as const satisfies RaisonDuRefus;
-
-function refusDuTour({ refus, mobile }: { refus: RefusDuTour; mobile?: Combatant }): RaisonDuRefus {
-  switch (refus) {
-    case 'combatFini': return { motif: 'combatTermine' };
-    case 'designation': return { motif: 'actionArmee' };
-    case 'sansActeur': return { motif: 'aucunActif' };
-    case 'piedATerreRequis': return PIED_A_TERRE;
-    default: return { motif: REFUS_DU_MOBILE[refus], qui: nomDe(garanti(mobile, refus, 'mobile du tour refusé')) };
-  }
-}
 
 /** Le motif d'un plan de franchissement refusé (`fallMove.ts:RefusFranchissement`). */
 const REFUS_FRANCHISSEMENT = {
@@ -147,8 +135,8 @@ function refusDeLaSuspension(s: Jeu, chute: ChuteVolontaire, tombantId: string):
   const b = s.mode === 'battle' ? s.battle : null;
   if (!b || !s.scene) return null;
   const c = garanti(inBattleId(b, tombantId), tombantId, 'sauteur');
-  const cout = mouvementDeLaChute(chute, true, sceneMetresPerTile(s.scene));
-  return movementRemaining(b, c, sceneMetresPerTile(s.scene)) < cout ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout, geste: 'seSuspendre' } : null;
+  const cout = mouvementDeLaChute(chute, true, echelleDe(s.scene));
+  return movementRemaining(b, c, echelleDe(s.scene)) < cout ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout, ...echelleDuFait(s.scene), geste: 'seSuspendre' } : null;
 }
 
 /** Le mobile peut-il accomplir un geste déplaçant MAINTENANT ? (sélecteur de store, valeur primitive). */
@@ -178,7 +166,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   // AVANT l'atterrissage : ce coût ne dépend pas de ce que dira le 1d10 de chute (#1508). Combat : le
   // seul tombant est l'initiateur, son Mouvement est `mouvementDeLaChute`.
   const initiateur = chute.tombants.find((x) => x.id === chute.initiateurId);
-  soldeDeLAction(get, set, chute.tombants.some((x) => x.tenter === true), mouvementDeLaChute(chute, initiateur?.suspendre === true, sceneMetresPerTile(scene)));
+  soldeDeLAction(get, set, chute.tombants.some((x) => x.tenter === true), mouvementDeLaChute(chute, initiateur?.suspendre === true, echelleDe(scene)));
   if (mode === 'battle') {
     for (const { c } of chutes) placeCombatant(c, scene, chute.to, catalogue);
     set(touchActors(get()));
@@ -282,8 +270,9 @@ function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant)
 /** La case d'arrivée d'un franchissement (`planFranchissement`) est-elle interdite au mobile en combat ?
  *  Transit bloqué OU arrêt interdit — les deux ensembles du `MoveEnv` (on ne finit jamais sur une autre
  *  créature, `combatGeometry.ts:cannotStopOn`). */
-function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
-  const env = moveEnv(battle, mover, cat);
+function arriveeOccupee(scene: Scene, battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
+  const env = moveEnv(scene, battle, mover, cat);
+  if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).pour(rayonDuCorps(mover, sceneMetresPerTile(scene), cat)).tient(to, [...env.corps ?? [], ...env.corpsTraverses ?? []]);
   const k = tileKey(to.x, to.y, to.z ?? 0);
   return env.blocked.has(k) || !!env.noStop?.has(k);
 }
@@ -316,17 +305,17 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
     const hasGrimpeur = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
     const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
-    const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(battle, mover, appui, get().catalogue) : undefined;
+    const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, get().catalogue) : undefined;
     const plan = planClimb(scene, from, to, hasGrimpeur, { fallerId: battle ? mover.id : undefined, autoSucceed: autoClimb, appuiAdmissible }, cat);
     if (!plan) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
     if (plan.kind === 'impossible') return void refuserGeste(get, set, { motif: 'paroiTropDifficile', qui: nomDe(mover) });
     if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
     if (battle) {
       // LDB 85 l.162 · LDB 15 l.55
-      const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : mouvementDEscalade(scene, from, to, sceneMetresPerTile(scene));
-      if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, geste: 'grimper' });
+      const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : mouvementDEscalade(scene, from, to, echelleDe(scene));
+      if (movementRemaining(battle, mover, echelleDe(scene)) < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, ...echelleDuFait(scene), geste: 'grimper' });
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
-      if (arriveeOccupee(battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
+      if (arriveeOccupee(scene, battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
       else gacherLaVisee(activeCombatant(battle));
       const log = plan.kind === 'free' && plan.auto
@@ -352,12 +341,12 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
   chute: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
     const cat = get().catalogue;
-    const plan = planFranchissement(scene, from, to);
+    const plan = planFranchissement(scene, from, to, cat, mover);
     if (plan.kind !== 'fall') throw new Error(`franchirLArete : l'arête de chute ne planifie pas de chute (${plan.kind})`);
-    if (battle && arriveeOccupee(battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
+    if (battle && arriveeOccupee(scene, battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
     // Le pas, et l'allège d'une arête franchissable (`mouvementDeLaChute`, patron de l'`enjamber`).
-    const cout = mouvementDeLaChute(plan, false, sceneMetresPerTile(scene));
-    if (battle && movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, geste: 'sauter' });
+    const cout = mouvementDeLaChute(plan, false, echelleDe(scene));
+    if (battle && movementRemaining(battle, mover, echelleDe(scene)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'sauter' });
     const tombants = tombantsDe(get, battle, mover);
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 01 l.231, LDB 15 l.82).
     const nonDebout = tombants.find((c) => !estDebout(c));
@@ -393,9 +382,9 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       poserLeGroupe(get, set, plan.to);
       return;
     }
-    const cout = mouvementDeLEnjambee(plan.allege, sceneMetresPerTile(scene));
-    if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, geste: 'enjamber' });
-    if (arriveeOccupee(battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
+    const cout = mouvementDeLEnjambee(plan.allege, echelleDe(scene));
+    if (movementRemaining(battle, mover, echelleDe(scene)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'enjamber' });
+    if (arriveeOccupee(scene, battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
     placeCombatant(mover, scene, plan.to);
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
     set({ battle: { ...battle, log, action: null, movementUsed: (battle.movementUsed ?? 0) + cout, movedPreAction: battle.movedPreAction || !battle.acted, reachable: new Map(), preview: null } });
@@ -409,8 +398,8 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const verdict = gesteDArete(get());
       if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
       const de = verdict.case;
-      if (capacitesDuPas(verdict.scene, de, vers).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
-      const plan = planFranchissement(verdict.scene, de, vers);
+      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });
     },
   } satisfies FabriqueDuNoyau;

@@ -79,10 +79,11 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   return { jeteurs: zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []), aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
 
-/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, les
+/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, aucune porte offerte, les
  *  zones vidées. */
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
+  for (const el of plateau.querySelectorAll('.porte-du-tour')) el.remove();
   for (const el of plateau.querySelectorAll('.jouable, .ciblable')) el.classList.remove('jouable', 'ciblable');
   main.innerHTML = '';
 }

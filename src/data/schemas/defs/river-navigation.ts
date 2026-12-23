@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { difficultySchema, maisonSchema, plageSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 
+import { ref } from '../grammaire/ref';
+
 export const file = 'river-navigation.json';
 export const famille = 'config';
 
@@ -47,11 +49,14 @@ const champs = {
     removeSailDifficulty: difficultySchema,
     rightDifficulty: difficultySchema,
     rightCumulativePenalty: z.number(),
+    /** MSRC 07 l.41 */
+    failCritLocation: ref('localisationDeCoque'),
     source: sourceRefSchema,
   }), {
     removeSailDifficulty: { label: 'Difficulté pour amener la voile' },
     rightDifficulty: { label: 'Difficulté de redressement' },
     rightCumulativePenalty: { label: 'Pénalité cumulative de redressement' },
+    failCritLocation: { label: 'Localisation du Critique quand la voile n’est pas amenée à temps' },
     source: { label: 'Source' },
   }),
   horsDeControle: nommerChamps(z.strictObject({ navPenalty: z.number(), source: sourceRefSchema }), { navPenalty: { label: 'Pénalité de Navigation' }, source: { label: 'Source' } }),

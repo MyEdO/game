@@ -2,6 +2,7 @@
  * Le DÉ DE TIRAGE d'un document-table (`options.deDeTirage`, `grammaire/document.ts`) : il vit dans le
  * document, et le lecteur le tire de là (`deDeTirageDe`, `src/data/schemas/rangees.ts`). #1667
  */
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +13,6 @@ import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
 import { weatherDie, type Season } from '../engine/travelStages';
-import { SHIP_CRIT_SET } from './shipCriticals';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
 import type * as obsessions from './schemas/defs/obsessions';
 import type * as miscast from './schemas/defs/miscast';
@@ -80,6 +80,8 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'miscast-majeure': { die: { n: 1, sides: 100 }, ref: 'LDB 46 l.58' },
   'miscast-mineure-vdm': { die: { n: 1, sides: 100 }, ref: 'VDM 02 l.218' },
   'miscast-majeure-vdm': { die: { n: 1, sides: 100 }, ref: 'VDM 02 l.243' },
+  'miscast-mineure-crb': { die: { n: 1, sides: 100 }, ref: 'CRB 070 l.161' },
+  'miscast-majeure-crb': { die: { n: 1, sides: 100 }, ref: 'CRB 070 l.186' },
   'miscast-colere': { die: { n: 1, sides: 100 }, ref: 'LDB 40 l.54' },
   'mendier-ennuis': { die: { n: 1, sides: 10 }, ref: 'maison, LDB 09 l.97' },
   'expedition-lustrienne': { die: { n: 1, sides: 100 }, ref: 'Lustria 88 l.78' },
@@ -156,6 +158,8 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'arcane-phenomena.json › tables.vdm-corruption-chaotique': { die: { n: 1, sides: 100 }, ref: 'VDM 14 l.49-58 (« bandes 1–00 »)' },
   'arcane-phenomena.json › tables.vdm-corruption-necromantique': { die: { n: 1, sides: 100 }, ref: 'VDM 14 l.66-75 (« bandes 1–00 »)' },
   'arcane-phenomena.json › tables.vdm-flux-magique': { die: { n: 1, sides: 10 }, ref: 'VDM 14 l.96' },
+  'contrebande.json › generateur': { die: { n: 1, sides: 100 }, ref: 'Salzenmund 71 l.73' },
+  'contrebande.json › rumeurs': { die: { n: 1, sides: 10 }, ref: 'Salzenmund 71 l.102' },
   'land-cargo.json › rumeurs': { die: { n: 1, sides: 100 }, ref: 'MSRC 13 l.283' },
   'land-cargo.json › qualiteDuVin': { die: { n: 1, sides: 10 }, ref: 'MSRC 13 l.97' },
   'mass-battle.json › hazards': { die: { n: 1, sides: 10 }, ref: 'ADE II 08 l.311' },
@@ -222,7 +226,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
   });
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
-    expect(SHIP_CRIT_SET.die!, 'ship-criticals (MDG 13 l.692)').toEqual({ n: 1, sides: 10 });
+    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692)').toEqual(Array(5).fill({ n: 1, sides: 10 }));
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('eyes', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });

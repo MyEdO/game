@@ -43,8 +43,8 @@ import { effetsAgissants } from './suspension';
 export {
   effectiveTalents,
   talentPassiveMods,
-  traitGrantedTalents,
   traitsPortes,
+  talentsOctroyes,
 } from './talentsPossedes';
 
 /**
@@ -140,12 +140,13 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
-/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
- *  variation. LDB 17 ; CRB 116 l.35 */
-export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
+ *  (`resolveMax`) ; le fait de la variation RÉELLE, `null` sans variation. LDB 17 l.81 ; CRB 116 l.35 */
+export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
   const avant = hero[champ] ?? 0;
-  const total = Math.max(0, avant + delta);
+  const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
+  const total = Math.min(plafond, Math.max(0, avant + delta));
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };

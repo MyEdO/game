@@ -135,7 +135,7 @@ Au moindre doute, **lire le \`.md\` et citer**
 - **${abbr('mort-sur-le-reik-compagnon')}** (Mort sur le Reik – Compagnon) = \`${dir('mort-sur-le-reik-compagnon')}\`
   — autorisé 2026-07-10 (#277). Périmètre constaté : **ch.5 « Navigation
   fluviale »** (tables de \`river-navigation.json\`/\`river-perils.json\`, critiques fluviaux
-  \`river-criticals.json\`), **ch.10 « Personnalisation »** (traits navals d'aménagement de
+  \`tables-de-coque.json\`/\`critiques-de-coque.json\`), **ch.10 « Personnalisation »** (traits navals d'aménagement de
   \`naval-traits.json\` : bouteur, murs blindés, coque de course, safran, plat-bord, allègement, gréement de
   course, fourquines), **ch.13 « Bestiaire fluvial »** (créatures), **ch.14 « Maladies transmises par
   l'eau »** (maladies/symptômes/états, \`water-exposure.json\`), véhicules fluviaux. Curation à la main.
@@ -199,9 +199,10 @@ Au moindre doute, **lire le \`.md\` et citer**
   texte ANGLAIS verbatim, extraction Marker paginée, découpe \`scripts/raw/decoupes/<id>.json\`.
   - **${abbr('archives-de-l-empire-3')}** (*Archives of the Empire, Volume III*) = \`${dir('archives-de-l-empire-3')}\` —
     périmètre : **Entreprises** (ch.I, fichiers 05-21 : fondation, créanciers, intérêts, Expansion, table
-    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\`.
-    Le reste (ch.II armures, ch.III-V cultes de Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf,
-    ch.VIII canalisation alternative, ch.IX PNJ) = hors périmètre de #5224, citable par passage.
+    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\` ;
+    **armures** (ch.II, fichiers 22-27, #7468) — Atlas \`docs/raw/4e/combat.md\`. Le reste (ch.III-V cultes de
+    Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf, ch.VIII canalisation alternative, ch.IX PNJ)
+    = hors périmètre de #5224, citable par passage.
   - **${abbr('deft-steps-light-fingers')}** (*Deft Steps, Light Fingers*) = \`${dir('deft-steps-light-fingers')}\` —
     périmètre : **crime organisé** (ch.IV « Organised Crime », fichiers 056-067 : *Running a Gang*, *Criminal Events*, *Large Scale Crime*) —
     Atlas \`docs/raw/4e/crime-organise.md\` ; et **chasse** (ch.VIII, fichiers 121-132) —
@@ -219,7 +220,7 @@ Au moindre doute, **lire le \`.md\` et citer**
     Le reste (ch.II-VII tribus, ch.IX magie Waaagh!, ch.X Némésis) = citable par passage. Un fichier par chapitre (#6016).
   - **${abbr('guide-des-hauts-elfes')}** (*High Elf Player's Guide*) = \`${dir('guide-des-hauts-elfes')}\` — **yenlui, obsessions, rêves, sang d'Aenarion et elfes anciens** (fichiers 16-20), **origines** (21-23), **carrières et danse de l'épée** (25-33), **Haute Magie** (34-43), **prêtres et cultes** (44-49), **intrigue** (50-52), armurerie et navires (09, 11, 13). Le reste (histoire, société, avant-postes, dragons) = citable par passage.
   - **${abbr('guide-des-nains')}** (*Dwarf Player's Guide*) = \`${dir('guide-des-nains')}\` — **origines, carrières, compétences et Talents** (fichiers 17-21), **Rancunes** (22), **armes, artillerie, engins à vapeur, aéronefs et engins nautiques** (23-31), **forge runique** (32-34). Le reste (royaumes, culture, dieux ancêtres) = citable par passage.
-  - **${abbr('salzenmund')}** (*Salzenmund: City of Salt & Silver*) = \`${dir('salzenmund')}\` — **mine** (fichiers 63-65, Atlas \`docs/raw/4e/mine.md\`), **contrebande et carrière de contrebandier** (69-72), **esprits du Laurelorn** (58-62). Le reste (ville, baronnie, personnages) = citable par passage.
+  - **${abbr('salzenmund')}** (*Salzenmund: City of Salt & Silver*) = \`${dir('salzenmund')}\` — **mine** (fichiers 63-65, Atlas \`docs/raw/4e/mine.md\`), **contrebande** (69, 71 ; Atlas \`docs/raw/4e/contrebande.md\`) **et carrière de contrebandier** (72), **esprits du Laurelorn** (58-62). Le reste (ville, baronnie, personnages) = citable par passage.
   - **${abbr('lords-of-stone-and-steel')}** (*Lords of Stone and Steel*) = \`${dir('lords-of-stone-and-steel')}\` — **exploration et combat souterrains** (ch.3, fichiers 33-38), **Activités naines** (42), Rancunes, serments et Tueurs (47-50). Le reste (forteresses, Karak Norn, Skavens) = citable par passage.
   - **${abbr('temple-of-spite')}** (*Temple of Spite*) = \`${dir('temple-of-spite')}\` — 5e : **bestiaire elfe noir** (fichiers 12-17), **équipement et navires**, navires tirés par une bête compris (18-24), **magie noire** (25-28), **Dons de Khaine** (29). Le reste (Naggaroth, l'Arche noire, factions) = citable par passage.
   - **${abbr('sea-wardens-of-cothique')}** (*Sea Wardens of Cothique*) = \`${dir('sea-wardens-of-cothique')}\` — **char de guerre** (fichier 05), **bestiaire** (06), **intrigue** (07). Le reste (Tor Koruali, aventure) = citable par passage.

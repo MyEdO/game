@@ -284,7 +284,7 @@
     "label": "crediterLesPx",
     "fichier": "src/noyau/partyFlow.ts",
     "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par héros crédité",
-    "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions de fin de séance (#4907)",
+    "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions (#4907)",
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
   },
   {
@@ -292,7 +292,7 @@
     "type": "primitives.manifest",
     "label": "varierLaReserve",
     "fichier": "src/engine/talentEffects.ts",
-    "concept": "variation d'une réserve de Points (Chance, Destin, Détermination, perte de Résilience) : le champ que le modèle de l'édition écrit, plancher 0, et le fait `reserve` de la variation réelle, `null` sans variation",
+    "concept": "variation d'une réserve de Points (Chance, Destin, Détermination, Résilience et sa perte) : le champ que le modèle de l'édition écrit, plancher 0, et le fait `reserve` de la variation réelle, `null` sans variation",
     "perimetre": "`gainResource`, relance et +1 DR de Chance, agir en premier, Destin sacrifié, Détermination dépensée et regagnée, perte de Résilience, retrait des octrois expirés (#4574)",
     "verrou": "journal.test.ts (hote) ; ops.test.ts ; resilience-au-journal.hors-store.test.ts"
   },
@@ -625,7 +625,7 @@
     "type": "primitives.manifest",
     "label": "traitsDuPorteur/resoudreTrait",
     "fichier": "src/engine/statEntry.ts",
-    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` tire chaque fourchette (`plage`) pour son porteur, puis résout ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`, qui tire aussi la Cible), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
+    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, ou le refus d'`assemblerLeHeros`), puis résout ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`, qui tire aussi la Cible), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
     "perimetre": "`traitsDuPorteur` : spawn d'une créature ou d'un statbloc (Traits, optionnels), invocation (`summon.addTraits`), rendu d'exploration d'une entité, Trait racial à la création de héros, Structure, et par `traitsOctroyes` les ops `grantTrait` (dont la Forme bestiale, `polymorph.ts`) et `domeWard`, et le passif `grantTrait` d'une mutation ; `resoudreTrait`, sur une pose littérale : Traits appris d'un statbloc, outil de développement",
     "verrou": "src/engine/statEntry.test.ts"
   },
@@ -698,7 +698,7 @@
     "label": "trappingsEnVente/bandesDe",
     "fichier": "src/data/schemas/catalogue/objets.ts",
     "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandesDe`, sa règle active, armures de monture exclues)",
-    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresRapides`, `src/engine/items.ts`)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {

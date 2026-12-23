@@ -1,3 +1,4 @@
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
@@ -38,8 +39,6 @@ import { setDesFixes } from '../engine/fixedDie';
 import { demandesDeDes, applyOps, cleDeDe, gelerOpsCtx,
   OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS,
   type GameOp, type OpsCtx } from '../engine/ops';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
-import { SHIP_CRIT_SET } from '../data/shipCriticals';
 import { makeRNG, roll as rollDes } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
@@ -65,7 +64,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 // Doctrine (utilisateur 2026-09-04) : « Vu que tous les jets passé par le même point d'entrée, il est
 // inutile de se demander si le jeu est configuré pour » — le site ne classe pas son dé, la porte décide.
 //
-// Contrats POSITIFS, exercés par les VRAIES coutures (données de `ship-criticals.json`, `applyLeafOps`,
+// Contrats POSITIFS, exercés par les VRAIES coutures (données de `critiques-de-coque.json`, `applyLeafOps`,
 // les verbes de cascade du noyau, joués sur le banc).
 
 /** Marin minimal — BE 3, PA 0, assez de PB pour encaisser 3×20 m. */
@@ -82,7 +81,7 @@ const coque = (): Combatant => combattantDeTest({ id: 'hull', bodyShape: 'vehicu
 
 /** Les ops de la branche d'ÉCHEC de « Mât brisé » (d10 = 10), telles qu'AUTHORÉES. */
 const opsDeChute = (): GameOp[] => {
-  const fail = lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET).crewHit!.test!.echec as { effet: { ops: GameOp[] } };
+  const fail = critiqueLu('navire', 'greement', 10).crewHit!.test!.echec as { effet: { ops: GameOp[] } };
   return fail.effet.ops;
 };
 const feuille = (ops: GameOp[]): EffectOp => ({ type: 'ops', on: 'target', ops } as unknown as EffectOp);
@@ -1012,9 +1011,9 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     bodyShape: 'vehicule', creatureId: 'cogue', upgrades: [{ id: 'nid-de-pie' }],
   } as unknown as Combatant);
 
-  /** Le nœud `test` du coup à l'ÉQUIPAGE, tel que `ship-criticals.json` l'AUTHORE (« Mât brisé »). */
+  /** Le nœud `test` du coup à l'ÉQUIPAGE, tel que `critiques-de-coque.json` l'AUTHORE (« Mât brisé »). */
   const noeudCrewHit = () => {
-    const crit = lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET);
+    const crit = critiqueLu('navire', 'greement', 10);
     return { test: crit.crewHit!.test as unknown as Extract<Flow, { kind: 'test' }>, label: crit.label };
   };
 
@@ -1195,7 +1194,7 @@ describe('(xiv) OP `fall` SANS TABLE : le refus est NOMMÉ, jamais un silence', 
 
   it('`demandesDeDes` LÈVE en nommant la table et son fichier', () => {
     expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toThrow(/table de hauteur inconnue/);
-    expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toThrow(/ship-criticals\.json/);
+    expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toThrow(/tables-de-coque\.json/);
   });
 
   it('`applyOps` LÈVE de la même façon — aucune Blessure posée à moitié', () => {

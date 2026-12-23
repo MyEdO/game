@@ -82,12 +82,12 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula({ charOf: 'endurance' }, CAT)).toBe('la Endurance');
     expect(humanizeFormula({ dice: { n: 1, sides: 10, plus: 2 } }, CAT)).toBe('1d10+2');
     expect(humanizeFormula(5, CAT)).toBe('5');
-    // AA 07 l.113, LDB 18 l.88
+    // AA 07 l.113, LDB 18 l.110
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, CAT))
       .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
-  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.88)', () => {
+  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.110)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
       .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
@@ -108,6 +108,18 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
+  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 04 l.160)', () => {
+    const cat = catalogueDeTest({ 'skills.json': [{ id: 'discretion', type: 'skills', label: 'Discrétion', characteristic: 'agilite', acces: 'base', source }] });
+    const dire = (op: object) => humanizeOp({ op: 'testMod', unite: 'cran', ...op } as GameOp, cat);
+    expect(dire({ amount: -1, skills: [{ id: 'discretion' }] })).toBe('subit 1 cran de Difficulté de plus aux Tests de Discrétion');
+    expect(dire({ amount: 2 })).toBe('gagne 2 crans de Difficulté de moins aux Tests');
+  });
+  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 04 l.168)', () => {
+    const cat = catalogueDeTest({ 'groups.json': [{ id: 'animaux', type: 'groups', label: 'Animaux' }] });
+    const dire = (seul: boolean) => humanizeOp({ op: 'weaponRollMod', phase: 'toutTest', drMod: -1, presence: { seul, hors: ['animaux'] } } as GameOp, cat);
+    expect(dire(true)).toBe('−1 DR à ses Tests faits avec l’objet quand il est seul (hors Animaux)');
+    expect(dire(false)).toBe("−1 DR à ses Tests faits avec l’objet quand d'autres personnes sont présentes (hors Animaux)");
+  });
   it('humanizeOp : État en libellé italique, jamais l’id', () => {
     const op: GameOp = { op: 'condition', id: { id: 'en-flammes' } };
     expect(humanizeOp(op, CAT)).toBe("gagne l'État *En flammes*");
@@ -175,6 +187,8 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.142)', (
   it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
+    expect(humanizeOp({ op: 'poserDesQualites', qualites: [{ id: 'solide' }], cible: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
+      .toContain('(Cible tirée sur le Tableau de créature aléatoire, 2 fois)');
   });
 });
 
@@ -262,6 +276,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
   });
 
+  it('testMod : le contexte du Test, ses Domaines, et le contexte excepté', () => {
+    const cat = catalogueDeTest({ 'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', desc: '', source }, { id: 'ombres', type: 'domains', label: 'Ombres', desc: '', source }] });
+    const portee = (champs: object) => humanizeOp({ op: 'testMod', amount: -1, unite: 'dr', ...champs } as GameOp, cat).replace(/^.*?aux Tests/, 'aux Tests');
+    expect(portee({ contexte: 'incantation', domains: ['feu', 'ombres'] })).toBe('aux Tests pour incanter un Sort (Feu ou Ombres)');
+    expect(portee({ contexte: 'incantation' })).toBe('aux Tests pour incanter un Sort');
+    expect(portee({ saufContexte: 'incantation' })).toBe('aux Tests, sauf pour incanter un Sort');
+  });
+
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {
     expect(dit({ op: 'ignoreStatePenalties', count: 1 })).toBe('ignore les pénalités de son pire État');
     expect(dit({ op: 'ignoreStatePenalties', count: 2 })).toBe('ignore les pénalités de ses 2 pires États');
@@ -282,7 +304,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');
     expect(dit({ op: 'castWard', radius: 4, mod: -20 })).toBe('protège un rayon de 4 m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent −20 aux Tests de Langue (Magick)');
-    expect(dit({ op: 'attackWardFM' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
+    expect(dit({ op: 'attackWardFM', difficulty: 'accessible' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
     expect(dit({ op: 'senseLoss', sense: 'vue' })).toBe('perd un œil');
     expect(dit({ op: 'senseLoss', sense: 'ouie' })).toBe('perd une oreille');
   });

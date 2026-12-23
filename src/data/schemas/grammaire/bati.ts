@@ -114,6 +114,14 @@ export const origineDuReleveSchema = nommerChamps(repereDEmpriseSchema.pick({ x:
   x: { label: "abscisse" }, z: { label: "profondeur au plan" },
 });
 
+/** Le lit d'un fleuve qui coule d'ouest en est : ses deux rives, en mètres du relevé, à chaque abscisse, droites de l'une à l'autre. */
+export const fleuveSchema = z.array(nommerChamps(z.strictObject({ x: z.number(), nord: z.number(), sud: z.number() }), {
+  x: { label: 'abscisse du relevé en mètres' }, nord: { label: 'rive nord en mètres' }, sud: { label: 'rive sud en mètres', neuve: 10 },
+})).min(2).superRefine((sections, ctx) => sections.forEach(({ x, nord, sud }, i) => {
+  if (nord >= sud) ctx.addIssue({ code: 'custom', path: [i, 'sud'], message: 'La rive sud du fleuve est au nord de l’autre.' });
+  if (i && x <= sections[i - 1].x) ctx.addIssue({ code: 'custom', path: [i, 'x'], message: 'Les sections du fleuve vont d’ouest en est.' });
+}));
+
 /** Un quai du relevé : son bord côté fleuve et son arrière côté terre, qui ferment un contour simple. */
 export const quaiSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
@@ -289,7 +297,27 @@ const batisseurSchema = z.discriminatedUnion('type', [
   }), { type: { label: 'type' }, nature: { label: 'nature' }, ...libellesDesValeursDeCloture, portailVers: { label: 'portail à deux vantaux' } })),
 ], { error: (faute) => `bâtisseur inconnu « ${String((faute.input as { type?: unknown } | undefined)?.type)} » : maisonMarchande, maisonDeLieu, modele ou cloture` });
 
-/** Ajout propre à une emprise, en mètres : `box`, `archedDoor`, `windowAt`, `lantern`, `shutter`, `awning`, `fascia` (`joinery.js`),
+export const MODELES_DE_PORTE = {
+  cintree: 'Arc de pierre', linteau: 'Linteau de bois', coupee: 'Coupée en deux', vitree: 'Vitrée', panneaux: 'À panneaux', cloutee: 'Cloutée', naine: 'Naine', fortune: 'De fortune',
+} as const;
+const modeleDePorteSchema = enumNomme(MODELES_DE_PORTE);
+export type ModeleDePorte = z.infer<typeof modeleDePorteSchema>;
+export const MODELES_DE_PORTAIL = { lames: 'En lames', croix: 'À croix', panneaux: 'À panneaux', ferree: 'Ferrée' } as const;
+const modeleDePortailSchema = enumNomme(MODELES_DE_PORTAIL);
+export type ModeleDePortail = z.infer<typeof modeleDePortailSchema>;
+
+/** Ce que le dormant d'une porte couvre du mur (m) : de chaque côté du passage, et au-dessus. */
+const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>> = {
+  cintree: { cote: 0.32, dessus: 0.36 }, linteau: { cote: 0.27, dessus: 0.24 }, coupee: { cote: 0.26, dessus: 0.21 }, vitree: { cote: 0.23, dessus: 0.22 },
+  panneaux: { cote: 0.44, dessus: 1.11 }, cloutee: { cote: 0.37, dessus: 0.4 }, naine: { cote: 0.4, dessus: 0.42 }, fortune: { cote: 0.25, dessus: 0.19 },
+};
+/** L'encombrement d'une porte sur son mur, dormant compris : sa demi-largeur et son sommet (m). */
+export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>
+  ({ demi: largeur / 2 + DORMANTS[modele].cote, haut: hauteur + DORMANTS[modele].dessus });
+/** La toile d'un auvent, au droit du dormant qui sort le plus du mur, sous son point de pose (m). */
+const TOMBEE_AU_DORMANT_M = 0.27;
+
+/** Ajout propre à une emprise, en mètres : `box`, `windowAt`, `lantern`, `shutter`, `awning`, `fascia` (`joinery.js`),
  *  `banner` (`city.js`) et les parties de `site(48)` (`guilds.js`) du POC. Avec `cote`, il se pose au repère de ce côté,
  *  celui de `dressLanes` ; sans, au repère de l'emprise. Une variante par `type`, nommée par lui. */
 const variantesDAjout = {
@@ -300,13 +328,14 @@ const variantesDAjout = {
       niveau: z.number().int().positive(), largeurM: z.number().min(1.4), hauteurM: z.number().min(2.35),
     }), { niveau: { label: "étage" }, largeurM: { label: "largeur du passage (m)" }, hauteurM: { label: "hauteur du passage (m)" } }).optional(),
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.105 }, h: { label: "hauteur", neuve: 0.21 }, d: { label: "profondeur", neuve: 0.105 }, matiere: { label: "matière" }, couleur: { label: "couleur", neuve: '#817c73', texte: { regime: 'technique' } }, acces: { label: "accès au balcon" } })),
-  porteCintree: variante('Porte cintrée', nommerChamps(z.strictObject({
-    type: z.literal('porteCintree'), cote: rangDeCoteSchema.optional(), x: z.number(), z: z.number(), r: z.number().positive(), naissance: z.number().positive(), couleur: couleurHexSchema, teinte: couleurHexSchema,
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose" }, r: { label: "rayon", neuve: 0.655 }, naissance: { label: "naissance de l’arc", neuve: 1.165 }, couleur: { label: "couleur", neuve: '#999183', texte: { regime: 'technique' } }, teinte: { label: "teinte du bois", neuve: '#68462e', texte: { regime: 'technique' } } })),
+  porte: variante('Porte', nommerChamps(z.strictObject({
+    type: z.literal('porteDeFacade'), modele: modeleDePorteSchema, cote: rangDeCoteSchema.optional(), x: z.number(), z: z.number(),
+    largeur: z.number().positive(), hauteur: z.number().positive(), couleur: couleurHexSchema, teinte: couleurHexSchema,
+  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose" }, largeur: { label: "largeur", neuve: 1.31 }, hauteur: { label: "hauteur", neuve: 2.1 }, couleur: { label: "couleur de la pierre", neuve: '#999183', texte: { regime: 'technique' } }, teinte: { label: "teinte du bois", neuve: '#68462e', texte: { regime: 'technique' } } })),
   portail: variante('Portail à deux vantaux', nommerChamps(z.strictObject({
     type: z.literal('portail'), cote: rangDeCoteSchema, x: z.number(), largeur: z.number().positive(), hauteur: z.number().positive(),
-    teinte: couleurHexSchema, treuil: z.boolean().optional(), ouverteAuDepart: z.boolean().optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, largeur: { label: "largeur", neuve: 2.84 }, hauteur: { label: "hauteur", neuve: 2.85 }, teinte: { label: "teinte du bois", neuve: '#6a4930', texte: { regime: 'technique' } }, treuil: { label: "treuil" }, ouverteAuDepart: { label: "ouverte au départ" } })),
+    teinte: couleurHexSchema, modele: modeleDePortailSchema.optional(), treuil: z.boolean().optional(), ouverteAuDepart: z.boolean().optional(),
+  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, largeur: { label: "largeur", neuve: 2.84 }, hauteur: { label: "hauteur", neuve: 2.85 }, teinte: { label: "teinte du bois", neuve: '#6a4930', texte: { regime: 'technique' } }, treuil: { label: "treuil" }, ouverteAuDepart: { label: "ouverte au départ" } })),
   fenetre: variante('Fenêtre', nommerChamps(z.strictObject({
     type: z.literal('fenetre'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     couleur: couleurHexSchema, graine: z.number().int().nonnegative(), volets: z.boolean(), cintree: z.boolean().optional(),
@@ -440,8 +469,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     if (bati.aile || bati.gabarit || bati.ossatureBois || bati.tourelles?.length || bati.cheminee || !bati.sansFenetres
       || (bati.genre !== 'roc' && bati.genre !== 'bastion') || !bati.toit)
       refuser('La vis extérieure exige une tour en pierre sans fenêtre ni cheminée, avec un toit tracé.');
-    if (emprise.ajouts?.some((p) => p.type !== 'porteCintree' || p.naissance + p.r + 0.36 > bati.story))
-      refuser('Seules les portes cintrées entièrement comprises dans le rez-de-chaussée sont admises sur la tour.');
+    if (emprise.ajouts?.some((p) => p.type !== 'porteDeFacade' || encombrementDePorte(p).haut > bati.story))
+      refuser('Seules les portes entièrement comprises dans le rez-de-chaussée sont admises sur la tour.');
   }
   const chantierDuCote = new Map<number, number>(), ajoutDeLaPartie = new Map<string, number>();
   (emprise.ajouts ?? []).forEach((ajout, i) => {
@@ -477,6 +506,14 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       if (ajout.type === 'portail' && ajout.hauteur > emprise.batisseur.h)
         ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'hauteur'], message: 'Le portail dépasse la hauteur du mur.' });
     }
+    if (ajout.type === 'porteDeFacade' && ajout.modele === 'cintree' && ajout.hauteur <= ajout.largeur / 2)
+      ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'hauteur'], message: 'La hauteur d’une porte à arc de pierre doit dépasser la moitié de sa largeur.' });
+    if (ajout.type === 'auvent') for (const porte of emprise.ajouts!) {
+      if (porte.type !== 'porteDeFacade' || porte.cote !== ajout.cote) continue;
+      const { demi, haut } = encombrementDePorte(porte);
+      if (Math.abs(porte.x - ajout.x) < demi + ajout.w / 2 && ajout.y - TOMBEE_AU_DORMANT_M < haut)
+        ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'y'], message: `La toile de l’auvent traverse une porte : posez-la à ${(haut + TOMBEE_AU_DORMANT_M).toFixed(2)} m au moins.` });
+    }
     if (ajout.type === 'fenetre' && ajout.cintree && ajout.h <= ajout.w / 2) {
       ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'h'], message: 'La hauteur d’une fenêtre cintrée doit dépasser la moitié de sa largeur.' });
     }
@@ -486,7 +523,7 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       if (emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'cote'], message: `ajout ${i} (${ajout.type}) au côté ${ajout.cote} : une maison de lieu pose ses ajouts à son repère` });
       if (aveugles.has(ajout.cote)) ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'cote'], message: `ajout ${i} (${ajout.type}) au côté aveugle ${ajout.cote}` });
     }
-    if ((ajout.type === 'enseignePeinte' || ajout.type === 'banniereMurale') && emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `${ajout.type === 'enseignePeinte' ? 'enseigne peinte' : 'bannière murale'} ${i} sur une maison de lieu, qui ne pose que ses boîtes, portes cintrées, volets et auvents` });
+    if ((ajout.type === 'enseignePeinte' || ajout.type === 'banniereMurale') && emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `${ajout.type === 'enseignePeinte' ? 'enseigne peinte' : 'bannière murale'} ${i} sur une maison de lieu, qui ne pose que ses boîtes, portes, volets et auvents` });
     if (ajout.type !== 'partiesDuChantier') return;
     if (emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `parties du chantier ${i} sur une maison de lieu, qui pose le chantier par \`chantierDesGuildes\`` });
     if (ajout.cote !== undefined) {
@@ -551,7 +588,7 @@ type TypeDAjout = keyof typeof variantesDAjout;
  *  modèle. Un type d'ajout neuf ne compile pas tant qu'il n'est pas rangé ici. */
 const admisDansUnePiece = {
   boite: true,
-  porteCintree: true,
+  porte: true,
   portail: true,
   fenetre: true,
   mascaron: true,

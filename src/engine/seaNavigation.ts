@@ -36,7 +36,6 @@ import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catal
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { d10, rollDice, type RNG } from './dice';
 import { progressionMovement } from './shipNavigation';
 import type { Combatant, Difficulty } from './types';
 import { testValue } from './skills';
@@ -122,13 +121,12 @@ export function weeklyFoulingLevel(level: number, success: boolean, cat: Catalog
 // ── Orientation : Repères & Changement de cap (MDG 13 l.307-331) ────────────────────────────────────────
 
 export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['outcome'];
-export type CourseChangeOutcome = FicheDeNavigation['orientation']['changementDeCap']['entries'][number]['outcome'];
 
 export interface OrientationResult {
   outcome: OrientationOutcome;
   desc: string;
   /** Le tableau Changement de cap doit être tiré (dérive avérée — `derive-mineure` répété inclus). */
-  rollCourseChange: boolean;
+  changeDeCap: boolean;
   /** Bonus au d10 de Changement de cap (« –5 ou moins … ajoutez 2 au résultat », MDG 13 l.320). */
   courseChangeBonus: number;
 }
@@ -139,36 +137,20 @@ export interface OrientationResult {
 export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: Catalogue = catalogueDuProcessus()): OrientationResult {
   const seaNavigation = navigationMaritime(cat);
   const row = findTableEntry(tables(seaNavigation).reperes, dr);
-  const rollCourseChange = row.outcome === 'derive' || row.outcome === 'derive-majeure' || (row.outcome === 'derive-mineure' && minorDriftBefore);
-  return { outcome: row.outcome, desc: row.desc, rollCourseChange, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
-}
-
-export interface CourseChangeResult {
-  roll: number;
-  outcome: CourseChangeOutcome;
-  delayPct: number;
-  side: 'tribord' | 'babord';
-  desc: string;
+  const changeDeCap = row.outcome === 'derive' || row.outcome === 'derive-majeure' || (row.outcome === 'derive-mineure' && minorDriftBefore);
+  return { outcome: row.outcome, desc: row.desc, changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
 }
 
 /** Le dé du tableau CHANGEMENT DE CAP, lu à l'appel. */
 export const deDuChangementDeCap = (cat: Catalogue = catalogueDuProcessus()): DeDeTable =>
   deDeLaTableTiree(navigationMaritime(cat).orientation.changementDeCap);
 
-/** Tirage du tableau CHANGEMENT DE CAP au dé de sa table (MDG 13 l.324-331) + côté de dérive (MDG 13 l.322 :
- *  « 1-5 tribord, 6-10 bâbord »). `bonus` = +2 d'une dérive majeure. PUR (RNG injecté). */
-export function rollCourseChange(rng: RNG, bonus = 0, cat: Catalogue = catalogueDuProcessus()): CourseChangeResult {
-  const seaNavigation = navigationMaritime(cat);
-  const roll = rollDice(deDuChangementDeCap(cat), rng) + bonus;
-  const row = findTableEntry(tables(seaNavigation).changementDeCap, roll);
-  return {
-    roll,
-    outcome: row.outcome,
-    delayPct: row.delayPct ?? 0,
-    side: d10(rng) <= seaNavigation.orientation.coteDeLaDerive.tribordMax ? 'tribord' : 'babord',
-    desc: row.desc,
-  };
-}
+/** Les rangées du tableau CHANGEMENT DE CAP. MDG 13 l.324-331 */
+export const rangeesDuChangementDeCap = (cat: Catalogue) => tables(navigationMaritime(cat)).changementDeCap;
+
+/** Le bord où dérive le navire au dé `roll`. MDG 13 l.322 */
+export const coteDeLaDerive = (roll: number, cat: Catalogue): 'tribord' | 'babord' =>
+  (roll <= navigationMaritime(cat).orientation.coteDeLaDerive.tribordMax ? 'tribord' : 'babord');
 
 // ── Phares & clochers (MDG 13 l.333-351) ────────────────────────────────────────────────────────────────
 

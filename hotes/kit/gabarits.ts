@@ -14,6 +14,7 @@ import type { ZonesDeLaPageDesReglages, ZonesDesReglages } from '../../src/hote/
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
 import type { ZonesDeLaPause, ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import { ATELIER, atelierDuKit, type DessinsDeLAtelier, type VueDeLAtelier } from './atelier';
 import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
@@ -54,7 +55,6 @@ import { NUIT, nuit, type TenueDeLaNuit } from './nuit';
 import { BORD, bord, type TenueDuBord } from './bord';
 import { BATAILLE, bataille, type TenueDeLaBataille } from './bataille';
 import { SOINS, soins } from './soins';
-import { SEANCE, finDeSeance } from './seance';
 import { CHAPITRE, chapitre } from './chapitre';
 import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
@@ -65,7 +65,7 @@ import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
 import { COMPENDIUM, compendiumDuKit, type TenueDuCompendium } from './compendium';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
-import { listeAChoisir } from './saisies';
+import { listeAChoisir, type ReglageDePage } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
@@ -106,7 +106,7 @@ export interface Gabarit {
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
- *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
+ *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
  *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `commerce` : la halle, le port et ses services (`commerce`), la scène du service ouvert et la page de ce que l'on y compose ou traite.
  *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
@@ -114,7 +114,8 @@ export interface Gabarit {
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
- *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
+ *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789).
+ *  `atelier` : un outil qui range des choses et en ouvre une (`atelierDuKit`). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
   combat: TOUR,
@@ -124,7 +125,6 @@ const GABARITS_PAR_ZONES = {
   carnet: CARNET,
   sauvegardes: SAUVEGARDES,
   salon: SALON,
-  seance: SEANCE,
   chapitre: CHAPITRE,
   exploration: EXPLORATION,
   soins: SOINS,
@@ -191,9 +191,9 @@ const GABARITS_PAR_ZONES = {
   },
 } as const satisfies Record<string, Gabarit>;
 
-/** Les deux carnets d'aventure, le comptoir d'une colonie et une annonce nomment leurs données propres dans chaque
+/** Les deux carnets d'aventure, le comptoir d'une colonie, une annonce et l'atelier nomment leurs données propres dans chaque
  *  cadre (`VuesDuVoyage`, `VuesPropres`). */
-export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, annonce: ANNONCE };
+export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, annonce: ANNONCE, atelier: ATELIER };
 interface VuesPropres { comptoir: VueDuComptoir; annonce: VueDeLAnnonce }
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
@@ -310,13 +310,18 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
   return `${picto(d.icone('outil-de-carte/' + icone), 16)}<div>${pointe}</div><span>${esc(plan.taille ?? '')}</span>`;
 }
 
+declare const monte: unique symbol;
+/** Un écran rendu par un gabarit : une chaîne que `monterLeGabarit` seul frappe, et que `poserLEcran` (`pose.ts`) exige. */
+export type EcranMonte = string & { readonly [monte]: true };
+
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { page?: ReglageDePage; compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
   : N extends keyof VuesPropres ? [nom: N, vue: VuesPropres[N], d: DessinsDeLHote]
+  : N extends 'atelier' ? [nom: N, vue: VueDeLAtelier, d: DessinsDeLAtelier]
   : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: Options];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
@@ -326,12 +331,13 @@ type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
  *  La gestion est la compagnie à composer (`compagnieAComposer`), ou, avec `o.compagnie` et `o.geste`, la fondation d'une
  *  compagnie locale : ses candidats, ses membres (`casesDuSocle`), le geste local qui la fonde, dont le projet écoute le
  *  clic, en action de coin (`actionDeCoin`). */
-export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): string;
+export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): EcranMonte;
 export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
   if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
   if (montage[0] === 'comptoir') return tableauDuComptoir(montage[1], montage[2]);
   if (montage[0] === 'annonce') return annonce(montage[1], montage[2]);
+  if (montage[0] === 'atelier') return atelierDuKit(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;
   return (o.dessus ?? '') + parZones(nom, zones, d, o);
 }
@@ -348,7 +354,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
   if (nom === 'salon') return salon(lues, d, o.enSaisie);
-  if (nom === 'seance') return finDeSeance(lues, d, o);
   if (nom === 'chapitre') return chapitre(lues, d, o);
   if (nom === 'exploration') return exploration(lues, d, o);
   if (nom === 'soins') return soins(lues, d, o);

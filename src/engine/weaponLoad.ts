@@ -1,4 +1,4 @@
-import type { Combatant, ItemInstance, ShipPoste, Weapon } from './types';
+import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from './types';
 import type { TraitInstance } from './statEntry';
 
 /**
@@ -79,6 +79,11 @@ export function reloadProgressOf(c: Combatant, weapon: Weapon): number {
  *  lecture de `it.equipped` pour les ARMES : « équipé » d'une arme = « tenue dans le set actif ». */
 export function isWeaponActive(c: { weapons?: readonly { uid?: string }[] }, uid?: string): boolean {
   return uid != null && (c.weapons ?? []).some((w) => w.uid === uid);
+}
+
+/** Arme de l'un des sets de `c` qu'il ne tient pas (`isWeaponActive`) : au fourreau. ADE II 04 l.212 */
+export function estAuFourreau(c: { weapons?: readonly { uid?: string }[]; loadouts?: readonly WeaponLoadout[] }, uid?: string): boolean {
+  return uid != null && !isWeaponActive(c, uid) && !!c.loadouts?.some((lo) => lo.main === uid || lo.secondaire === uid);
 }
 
 /** Objet porté (`equipped`) ou tenu par une arme du loadout actif (`isWeaponActive`). */

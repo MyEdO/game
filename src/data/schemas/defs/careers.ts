@@ -52,6 +52,9 @@ const doc = document(
     sansProtection: ref('regleOptionnelle').optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
+    /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
+     *  Salzenmund 71 l.69 */
+    avantLesRevenus: sceneFlowSchema.optional(),
     /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
@@ -84,6 +87,7 @@ const doc = document(
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
     },
+    avantLesRevenus: { label: 'Avant les Revenus', hint: 'Présent : ce que joue le héros avant de prendre ses Revenus de cette carrière, et qui pèse sur eux' },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },

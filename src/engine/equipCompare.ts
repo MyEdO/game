@@ -6,10 +6,12 @@
  * Protection des boucliers via la qualité qui leur donne leurs PA). Présentation pure → testable hors UI.
  */
 import type { Combatant, HitLocation, WeaponDamageSpec } from './types';
-import { type GabaritDObjet, damageScore, paNette, isShieldItem, isUnarmed, damageString, unarmedWeapon, reachRankOf } from './items';
+import { type GabaritDObjet, damageScore, isShieldItem, isUnarmed, damageString, unarmedWeapon, reachRankOf } from './items';
+import { paNette } from './pieceDArmure';
 import { effectiveRange } from './weaponDamage';
 import { bonusDeForce } from './characteristics';
-import { qualiteACapacite, resolveQualities } from './qualities/dispatch';
+import { qualiteACapacite, qualitesDeLArmeEtDeSonObjet, qualitesDeLObjet, type resolveQualities } from './qualities/dispatch';
+import { objetSourceDeLArme } from './weaponLoad';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
@@ -76,8 +78,8 @@ export function compareEquip(
       const curR = effectiveRange(cur?.range, bf), nextR = effectiveRange(item.range, bf);
       rows.push({ label: 'Portée', current: curR != null ? `${curR} m` : '—', next: nextR != null ? `${nextR} m` : '—', trend: trendOf((nextR ?? 0) - (curR ?? 0)) });
     }
-    const cq = cur ? resolveQualities(cur, cat).map((r) => qualityRefLabel(r.instance, cat)) : [];
-    const nq = resolveQualities(item, cat).map((r) => qualityRefLabel(r.instance, cat));
+    const cq = cur ? qualitesDeLArmeEtDeSonObjet(cur, objetSourceDeLArme(hero, cur), cat).map((r) => qualityRefLabel(r.instance, cat)) : [];
+    const nq = qualitesDeLObjet(item, cat).map((r) => qualityRefLabel(r.instance, cat));
     rows.push({ label: 'Qualités', current: cq.length ? cq.join(', ') : '—', next: nq.length ? nq.join(', ') : '—', trend: 'same' });
     return { slot: item.kind, currentName: cur?.label ?? null, rows };
   }
@@ -85,7 +87,7 @@ export function compareEquip(
   if (item.kind === 'armor') {
     const cur = items.filter((i) => i.equipped && i.kind === 'armor');
     const paDeZone = (i: GabaritDObjet, locs: readonly HitLocation[]): number[] =>
-      locs.filter((l) => i.locs?.includes(l)).map((l) => paNette(i, l));
+      locs.filter((l) => i.locs?.includes(l)).map((l) => paNette(i, l, cat));
     const rows: CompareRow[] = [];
     for (const z of ZONES_D_ARMURE) {
       if (!z.locs.some((l) => item.locs?.includes(l))) continue;

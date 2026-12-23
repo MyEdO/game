@@ -4,12 +4,12 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
-import { aucunDe, deFixe } from '../engine/dice.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { nomDe } from '../engine/nom';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import { applierDe, rollBatchParticipant } from './cascade';
-import { bandesDeContagion } from './contagion';
+import { etapesDeContagion } from './contagion';
 import { calculerLePasDExposition } from './expositionAMaladie';
 import { dayIndex } from '../engine/clock';
 
@@ -41,7 +41,7 @@ it.each([
   const banc = ouvrirLeBanc();
   const { setState: set } = banc;
   const get: typeof banc.getState = () => ({ ...banc.getState(), catalogue });
-  const dz = contractDisease(maladie, aucunDe, { incubation: 0, duration: 1 }, catalogue)!;
+  const dz = contractDisease(maladie, { incubation: 0, duration: 1 }, catalogue)!;
   const source = combattantDeTest({ id: 'source', kind: 'heros', diseases: [dz] });
   const temoin = combattantDeTest({ id: 'temoin', kind: 'heros', characteristics: { endurance: 40, intelligence: 53 } });
   set({ party: [source, temoin], mode: 'exploration' });
@@ -56,7 +56,7 @@ it.each([
     { porteurId: temoin.id, diseaseName: maladie, difficulty: cas.difficulty, nombre: 1, jour: dayIndex(get().gameTime) },
   ] });
 
-  const bandes = bandesDeContagion(get, set, pas.tests);
+  const bandes = etapesDeContagion(get, set, pas.tests);
   expect(bandes).toHaveLength(1);
   const [bande] = bandes;
   expect(bande.label).toContain(cas.label);

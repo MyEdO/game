@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,7 +19,7 @@ const cat = composer(livre, { coeur: '5e', regles: {} });
 describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 — %s', (test) => {
   it.each([[0, 0], [1, 1], [4, 1], [9, 4]])('maladresse à %i PB, reste %i', (avant, apres) => {
     const c = blesseDeTest(avant, { perteDePBDansLaRencontre: false });
-    const r = resolveWoundsHeal(c, 4, -2, false, aucunDe, 0, { test, bandages: false, roll: 66 }, cat, 5);
+    const r = resolveWoundsHeal(c, 4, -2, false, auxDes(aucunDe, cat), 0, { test, bandages: false, roll: 66 }, cat, 5);
     expect([r.healed, c.wounds.current]).toEqual([apres - avant, apres]);
     expect(c.soinRencontreUtilise).toBe(true);
     expect(c.perteDePBDansLaRencontre).toBe(false);
@@ -26,7 +27,7 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
 
   it('un échec sans double, même très large, consomme le jet sans perte ni infection', () => {
     const c = blesseDeTest(7);
-    const r = resolveWoundsHeal(c, 1, -8, false, aucunDe, 0, { test, bandages: false, roll: 98 }, cat);
+    const r = resolveWoundsHeal(c, 1, -8, false, auxDes(aucunDe, cat), 0, { test, bandages: false, roll: 98 }, cat);
     expect([r.healed, c.wounds.current, c.soinRencontreUtilise]).toEqual([0, 7, true]);
   });
 
@@ -41,7 +42,7 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
   it('un double réussi annonce seulement les PB rendus après plafond', () => {
     const c = blesseDeTest(6, { conditions: [{ id: 'munition-logee', value: 1 }] });
     c.wounds.current = c.wounds.max - 2;
-    const r = resolveWoundsHeal(c, 4, 2, true, aucunDe, 0, { test, bandages: false, roll: 11 }, cat);
+    const r = resolveWoundsHeal(c, 4, 2, true, auxDes(aucunDe, cat), 0, { test, bandages: false, roll: 11 }, cat);
     expect(r.healed).toBe(1);
   });
 });
@@ -49,6 +50,6 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
 it('LDB 09 l.263 — le déficit BI + DR continue de blesser en 4e', () => {
   const c = blesseDeTest(6);
   const ldb = composer(livre, { coeur: '4e', regles: {} });
-  const r = resolveWoundsHeal(c, 2, -3, false, aucunDe, 0, { test: 'guerison', bandages: false, roll: 66 }, ldb);
+  const r = resolveWoundsHeal(c, 2, -3, false, auxDes(aucunDe, ldb), 0, { test: 'guerison', bandages: false, roll: 66 }, ldb);
   expect([r.healed, c.wounds.current]).toEqual([-1, 5]);
 });

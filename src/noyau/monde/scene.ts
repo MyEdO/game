@@ -7,7 +7,13 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
-import type { ambianceSchema, EnvironnementDeScene, QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
+import type {
+  QualiteDeRepos,
+  RectDeCases,
+  RoleAmbiant,
+  ambianceSchema,
+  EnvironnementDeScene,
+} from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
@@ -27,14 +33,16 @@ import type {
   Terrain,
 } from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
   architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
   dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, offreDeTaverneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
+  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
   victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
+import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
@@ -57,6 +65,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev } from '../../engine/grid';
+import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
 /**
@@ -143,6 +152,8 @@ export interface SceneEntity {
   talentsDeCarriere?: ParcoursDeCarriere['talentsDeCarriere'];
   competencesDeCarriere?: ParcoursDeCarriere['competencesDeCarriere'];
   dotationsDeCarriere?: ParcoursDeCarriere['dotationsDeCarriere'];
+  /** PERSONNAGE : le tirage du générateur dont il est né (`avecLePnj`, `noyau/generateur.ts`). MyEdO/game#7489 */
+  tirage?: TirageDuGenerateur;
   /** Source de lumière (brouillard de guerre) : rayon d'éclairage en MÈTRES, la même unité qu'au
    *  catalogue (`PropData.light`, #1507) — c'est `rayonEnCases` (`noyau/monde/vision.ts`) qui le ramène aux
    *  cases de la scène. Override de l'instance ; sinon le rayon vient du TYPE de prop
@@ -333,6 +344,8 @@ export interface Scene {
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
    *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit.ts`). */
   metresPerTile?: number;
+  /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
+  deplacement?: 'libre';
   /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur'
    *  (jour/nuit = horloge). Absent = extérieur. */
   ambiance?: z.infer<typeof ambianceSchema>;
@@ -341,9 +354,7 @@ export interface Scene {
   zoneJouable?: RectDeCases;
   /** Le décor du dehors qu'elle sème hors de sa zone jouable (`sceneEnJeu`), id de `lisieres.json`. MyEdO/game#6459 */
   lisiere?: { id: Id<'lisiere'> };
-  /** Classification écologique de la Scène (éditable) — lue par les attributs de Domaine liés à
-   *  l'environnement (LDB 48 l.690 : la Vie/Ghyran gagne +10 à Incanter/Focaliser en zone rurale ou
-   *  sauvage). Absent = non spécifié (aucun bonus d'environnement). */
+  /** Son environnement (`environnementDeSceneSchema`) ; absent = non spécifié. */
   environment?: EnvironnementDeScene;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
@@ -413,6 +424,8 @@ export interface Scene {
   emprises?: Emprise[];
   /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
   batiments?: Batiment[];
+  /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
+  fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
@@ -445,9 +458,9 @@ export const CHAMPS_DU_PLAN = [
 ] as const satisfies readonly (keyof Scene)[];
 
 /** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, et
- *  l'architecture, les emprises et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
+ *  l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'emprises', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'emprises', 'roofDefaults'] as const;
 
 /** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,
@@ -596,12 +609,6 @@ export function solSepare(scene: SceneDuVolume, bas: Pt, hHaut: number, cat: Cat
  */
 export function hauteurDe(scene: Scene, p: Pt): number {
   return heightAt(scene, Math.round(p.x), Math.round(p.y), p.z ?? 0);
-}
-
-/** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
- *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
 }
 
 /** Le rectangle de cases où se joue la scène : sa `zoneJouable`, sinon toute la grille. Seule borne du monde jouable
@@ -940,6 +947,21 @@ export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S,
   if (!seg) return scene;
   return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
 }
+
+/** Clé de flag d'état d'une porte bâtie (`PorteDuBati.id`) : ce que `doorKey` est à une porte d'arête. */
+const porteBatieKey = (id: string): string => `__door_${id}`;
+
+/** La porte bâtie est-elle ouverte ? Flag runtime prioritaire, sinon son état de départ. */
+export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): boolean =>
+  scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
+
+/** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
+export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
+  ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
+
+/** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
+export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
+  ({ ...scene, flags: { ...scene.flags, ...Object.fromEntries(portes.map((p) => [porteBatieKey(p.id), true])) } });
 
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 

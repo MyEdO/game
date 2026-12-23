@@ -383,7 +383,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous pouvez recharger avec facilité les armes à Poudre noire. Ajoutez un DR égal à votre niveau d'artilleur à n'importe quel Test étendu pour recharger une arme à Poudre noire. Recharger une arme à Poudre noire pendant un combat est également considéré comme une Action Évaluer pour vous. Vous gagnez +1 Avantage supplémentaire quand vous effectuez ce Test d'Évaluer.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "artilleur",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "f40909b40d017ad1"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -876,7 +889,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes entraîné à effectuer des frappes précises contrôlées sur l'arme de votre adversaire, créant une ouverture pour une attaque ou empêchant simplement une attaque de vous atteindre. Pour votre Action, vous pouvez choisir Battement avant de lancer les dés. Effectuez un Test de **Corps à Corps** ; sur un Succès, la réserve d'Avantages du camp adverse perd -1 Avantage et -1 de plus si vous avez obtenu 6 DR. Ce Test n'est pas opposé. Ce Talent est inutile si votre adversaire ne porte pas d'arme, ou est d'une Taille supérieure à la vôtre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battement",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "e34646fcba088499"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -1017,6 +1043,9 @@
           "note": "CRB 021 l.79-81"
         }
       }
+    ],
+    "grantGroups": [
+      "veritables-fideles"
     ]
   },
   {
@@ -1453,7 +1482,20 @@
             }
           ]
         },
-        "desc": "Vous êtes à l'aise en selle même dans les situations les plus difficiles, et savez comment tirer le meilleur de votre monture pendant les conflits. En supposant que vous possédiez la Compétence Chevaucher, vous pouvez directement demander à votre monture d'effectuer une Action, pas seulement un Mouvement, sans Test de Chevaucher. De plus, vous considérez votre Taille comme égale à celle de votre monture pour résister à la *Peur* et à la *Terreur* causées uniquement par la Taille de votre adversaire, car vous êtes confiant une fois monté.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cavalier-emerite",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "924c90dda4c12da0"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -1976,15 +2018,18 @@
           "note": "CRB 021 l.624"
         },
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "brise"
-            ],
-            "premier": true
+        "combat": {},
+        "max": 1,
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "brise"
+            },
+            "periode": "rencontre"
           }
-        },
-        "max": 1
+        ]
       }
     ]
   },
@@ -2315,7 +2360,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous êtes doué pour la fabrication de potions, de philtres et de décoctions. Vous pouvez effectuer gratuitement une Activité *Artisanat* ou *Brasser une potion* pour utiliser Métier (Apothicaire) ou Métier (Alchimiste) sans avoir besoin d'atelier ou de laboratoire. Les autres Activités *Artisanat* suivent les règles normales.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "concocter",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "67c45e6ae7b3ba03"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 161
@@ -2694,7 +2752,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous avez été formé à combattre côte à côte avec d'autres soldats. Chaque Personnage possédant le Talent Coude-à-coude compte comme deux combattants pour ce qui est de perdre un Avantage (voir page 134).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "coude-a-coude",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "77931c2dd0bfb180"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -3467,7 +3538,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes formé à effectuer des mouvements simples pour distraire ou surprendre votre adversaire, détournant les regards de votre véritable intention. Vous pouvez utiliser votre Mouvement pour Distraire. Ceci se résout par un Test opposé d'**Athlétisme/Calme** contre votre cible. Sur un succès, votre adversaire ne gagne pas d'Avantage pour sa réserve jusqu'à la fin du prochain Round.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "distraire",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "d7832e1e3a62e229"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -5033,7 +5117,7 @@
           "sec": "frappe-assommante",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "be2b2fb64ea11ecf"
         }
       ]
@@ -5118,7 +5202,20 @@
           "rule": "combat-aa-avantage-groupe"
         },
         "max": 1,
-        "desc": "Vous êtes un expert pour frapper vos ennemis aux endroits les plus vulnérables. Quand vous effectuez un lancer dans un tableau de Blessures Critiques, lancez les dés deux fois et choisissez le résultat que vous préférez.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frappe-blessante",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "5df9486d5b3741a6"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -5483,7 +5580,20 @@
             }
           ]
         },
-        "desc": "Quand votre vie est en jeu, vous êtes capable de courir à une vitesse impressionnante. Votre Attribut de Mouvement compte comme s'il était augmenté de 1 quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fuite",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "327a6dcff3988d0c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -5999,11 +6109,41 @@
         }
       ]
     },
-    "specs": [],
+    "specsSource": "careers",
+    "identite": "testsSociaux",
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secret-identity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "25eef2d6621405b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.572-576"
+        },
+        "max": 1,
+        "test": null,
+        "identite": "interlude"
+      }
+    ]
   },
   {
     "id": "imitation",
@@ -6192,7 +6332,20 @@
           "rule": "combat-aa-avantage-groupe"
         },
         "max": 1,
-        "desc": "Quand votre esprit est rivé sur une cible, personne ne peut vous empêcher de l'atteindre. La dépense d'Avantages pour une Retraite stratégique tombe à 1 pour vous.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "impitoyable",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "5f5a6ef0a66d669d"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -6517,7 +6670,10 @@
     },
     "combat": {
       "castingKind": "invocation"
-    }
+    },
+    "grantGroups": [
+      "veritables-fideles"
+    ]
   },
   {
     "id": "lecture-rapide",
@@ -6539,7 +6695,7 @@
           "sec": "lecture-rapide",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "07c3076b390b96ca"
         }
       ]
@@ -6862,14 +7018,17 @@
         },
         "max": 1,
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "sonne"
-            ],
-            "premier": true
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "sonne"
+            },
+            "periode": "rencontre"
           }
-        },
+        ],
         "effects": []
       }
     ]
@@ -6934,7 +7093,8 @@
     "test": null,
     "specsSource": "arcaneDomains",
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "grantSpecGroups": true,
     "grantsArcaneDomain": true,
@@ -6990,7 +7150,8 @@
     },
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",
@@ -7072,7 +7233,7 @@
             "id": "corps-a-corps",
             "spec": "bagarre"
           },
-          "manual": true
+          "contexte": "contact"
         }
       ]
     },
@@ -7133,11 +7294,24 @@
                 "id": "corps-a-corps",
                 "spec": "bagarre"
               },
-              "manual": true,
+              "contexte": "contact",
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "passive": []
+      }
+    ],
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "skills": [
+          {
+            "id": "corps-a-corps"
+          }
+        ],
+        "contexte": "contact"
       }
     ]
   },
@@ -7627,7 +7801,20 @@
         }
       ]
     },
-    "desc": "Quand vous êtes équipé de deux armes, vous pouvez attaquer avec les deux pour votre Action. Effectuez un lancer pour toucher avec l'arme tenue par votre main principale. Si vous touchez, déterminez les Dégâts normalement, mais rappelez-vous de conserver votre lancer de dés, car vous l'utiliserez de nouveau. Si la première frappe est réussie, une fois résolue, l'arme dans votre main secondaire peut ensuite viser un adversaire disponible de votre choix en utilisant le même lancer de dés que celui de la première frappe, mais inversé. Donc, si vous avez obtenu 34 pour toucher avec la première arme, vous obtenez 43 pour toucher avec la seconde. Rappelez-vous de modifier ce second lancer avec la pénalité de votre mauvaise main (-20 à moins que vous ne possédiez le Talent Ambidextre). Cette seconde attaque est opposée à un nouveau lancer de défense et les Dégâts pour cette seconde frappe sont calculés normalement. Une exception à cela : si vous obtenez un Critique pour votre première frappe. Si cela se produit, utilisez le lancer du tableau des Critiques pour servir de lancer à la seconde attaque. Donc, si vous infligez un Critique à la tête et lancez un 56 sur le tableau des Critiques et obtenez une Blessure majeure à l'œil, votre seconde attaque aurait donc une valeur de 56. Si vous choisissez d'attaquer avec les deux armes, tous vos lancers défensifs subissent une pénalité de -10 jusqu'au début de votre prochain Tour. Vous ne gagnez pas d'Avantage quand vous réussissez à frapper ou à infliger une Blessure à un adversaire avec le Maniement de deux armes sauf si les deux attaques touchent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maniement-de-deux-armes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6d230f45a0784e3a"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -9165,14 +9352,17 @@
         },
         "max": 1,
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "extenue"
-            ],
-            "premier": true
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "extenue"
+            },
+            "periode": "rencontre"
           }
-        }
+        ]
       }
     ]
   },
@@ -9506,7 +9696,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes habile dans le maniement de votre bouclier pour manœuvrer en combat afin de pouvoir tirer le meilleur parti d'une situation désespérée. Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "porte-bouclier",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "87613c9fcdb1eab8"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -9834,7 +10037,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous pouvez recharger avec facilité les armes à distance. Ajoutez un DR égal à votre niveau de Rechargement rapide à n'importe quel Test étendu pour recharger une arme à distance. Recharger une arme à distance pendant un combat est également considéré comme une Action Évaluer pour vous. Vous gagnez +1 Avantage supplémentaire quand vous effectuez ce Test d'Évaluer.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rechargement-rapide",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "fe3b9303b356559c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -9978,7 +10194,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes habitué aux combats désespérés, capable de retourner même les situations les plus désastreuses à votre avantage. Si vous gagnez le Test opposé de **Corps à Corps**, au lieu de gagner +1 Avantage, vous pouvez prendre 1 Avantage dans la réserve d'Avantages du camp opposé et l'ajouter à la vôtre. Dans ce cas, vous ne pouvez infliger aucun Dégât, même si c'était votre Tour dans le Round.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "renversement",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "1aee4a09c038d2be"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -10387,14 +10616,18 @@
           "note": "CRB 021 l.258"
         },
         "test": null,
-        "combat": {
-          "immunitePsyEnvers": [
-            "peur"
-          ]
-        },
+        "combat": {},
         "max": {
           "parSpecialisation": 1
-        }
+        },
+        "passive": [
+          {
+            "op": "immunitePsy",
+            "psych": [
+              "peur"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -11316,7 +11549,20 @@
         }
       ]
     },
-    "desc": "L'un de vos cinq sens principaux est particulièrement développé, vous permettant de repérer ce qui échappe à d'autres. Vous pouvez effectuer des Tests de Perception pour détecter des détails normalement imperceptibles grâce au sens associé, déterminés par le MJ. Cela peut être : voir un aigle au-delà du champ visuel de tout le monde, sentir un poison presque inodore, entendre la respiration d'une souris immobile dans un mur, percevoir une lettre effacée dans une gravure, ou déceler que deux bières d'un même brasseur ont été tirées de deux tonneaux différents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sens-aiguise-sens",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "cd75b4c97617800c"
+        }
+      ]
+    },
     "specs": [
       {
         "id": "ouie",
@@ -11616,7 +11862,8 @@
     },
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",
@@ -13474,9 +13721,9 @@
           "kind": "blocs",
           "sec": "voyageur-aguerri",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
-          "sum": "7889b54110ab5dec"
+          "b0": 2,
+          "b1": 2,
+          "sum": "0e6d1878de295179"
         }
       ]
     },

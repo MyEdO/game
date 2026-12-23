@@ -26,11 +26,12 @@ import { applyEffects } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { herosPlaces, placeDuHeros, videeParLaMort } from './compagnies';
 import { impunite, jugerLeTour, lieuxAPatrouiller } from './justiceDuTour';
-import { reprendreLesDetenus } from './justiceFlow';
+import { libreAuTerme, reprendreLesDetenus } from './justiceFlow';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { checkPartyWiped } from './partyWipe';
 import { premierTour } from './tourDeCampagne';
 import {
   A,
@@ -147,8 +148,11 @@ describe('la geôle', () => {
   it('au terme, pas avant, joue sa suite : du poste à la prison, puis la liberté, à la réserve de sa compagnie', () => {
     const { banc, ids: [larrons] } = larronsEnA('m1');
     jouer(banc, 'm1', { op: 'emprisonner', geole: 'poste', terme: { jours: 1, puis: [{ op: 'emprisonner', geole: 'prison', terme: { jours: 2, puis: [LIBERE_AU_TERME] } }] } });
+    const libre = () => libreAuTerme(banc.getState(), detenu(banc, 'm1')!);
+    expect(libre(), 'ce terme le mène en prison').toBe(false);
     jours(banc, 1);
     expect(detenu(banc, 'm1')?.lieu, 'transféré').toEqual({ lieu: C, etablissement: BAGNE });
+    expect(libre()).toBe(true);
     jours(banc, 1);
     expect(detenu(banc, 'm1'), 'le terme court encore').toBeDefined();
     jours(banc, 1);
@@ -162,6 +166,7 @@ describe('la geôle', () => {
     const peine = (geole: 'poste' | 'prison'): GameOp => ({ op: 'emprisonner', geole, terme: { jours: 1, puis: [LIBERE_AU_TERME] } });
     for (const m of ['m1', 'm2']) jouer(banc, m, peine('poste'), peine('prison'));
     expect(detenu(banc, 'm1')).toMatchObject({ lieu: { lieu: B }, ensuite: [{ geole: 'prison', jours: 1 }] });
+    expect(libreAuTerme(banc.getState(), detenu(banc, 'm1')!), 'une peine attend').toBe(false);
     jouer(banc, 'm2', { op: 'liberer' });
     expect(detenu(banc, 'm2')).toBeUndefined();
     jours(banc, 1);
@@ -202,7 +207,7 @@ describe('la geôle', () => {
     expect(detenu(banc, 'm1')).not.toHaveProperty('terme');
   });
 
-  it('du groupe, il quitte les engagés et y revient ; le dernier héros vivant du groupe ne se prend pas', () => {
+  it('du groupe, il quitte les engagés et y revient ; son dernier héros vivant ne se prend qu’au tour de campagne (MyEdO/game#7658)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
     for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)) }));
@@ -212,6 +217,23 @@ describe('la geôle', () => {
     expect(banc.getState().party.map((h) => h.id)).toEqual(['g2']);
     jours(banc, 1);
     expect(banc.getState().party.map((h) => h.id)).toEqual(['g2', 'g1']);
+    banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7658) }));
+    jouer(banc, 'g1', peine);
+    jouer(banc, 'g2', peine);
+    expect([banc.getState().party, banc.getState().detenus.map((d) => d.heros.id)]).toEqual([[], ['g1', 'g2']]);
+    jours(banc, 1);
+    expect(banc.getState().party.map((h) => h.id)).toEqual(['g1', 'g2']);
+  });
+
+  it('au tour de campagne, un mort engagé et un vivant en geôle ne perdent pas la partie ; le captif mort la perd (MyEdO/game#7658)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
+    banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7658), compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)) }));
+    jouer(banc, 'g1', { op: 'emprisonner', geole: 'prison' });
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, dead: true })) }));
+    expect([checkPartyWiped(banc.getState, banc.setState), banc.getState().partyWiped]).toEqual([false, false]);
+    banc.setState((s) => ({ detenus: s.detenus.map((d) => ({ ...d, heros: { ...d.heros, dead: true } })) }));
+    expect(checkPartyWiped(banc.getState, banc.setState)).toBe(true);
   });
 
   it('`touchActors` renouvelle un détenu comme tout héros placé', () => {

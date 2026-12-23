@@ -158,7 +158,7 @@ type ExigeesAuType<O extends OptionsDocument> = O extends { readonly exiges: rea
 /** La CHARGE que la fabrique pose (`entries`, `die`), au type de `options.rangee` ou `options.valeurRecord` ; les
  *  rangées d'un document `config` y prennent la charge par discriminant de son espace (`ChargeDiscriminee`). */
 type ChargeDuDocument<F extends FamilleDocument, O extends OptionsDocument> = O extends { readonly rangee: z.ZodType<infer R> }
-  ? { entries: (F extends 'config' ? ChargeDiscriminee<R, EspaceDe<O>> : R)[] } & (O extends { readonly deDeTirage: true } ? { die: z.output<typeof deDeTirageSchema> } : unknown)
+  ? { entries: (F extends 'config' ? ChargeDiscriminee<R, EspaceDe<O>> : R)[] } & (O extends { readonly deDeTirage: true } ? { die: z.output<typeof deDeTirageSchema> } : O extends { readonly deDeTirage: 'facultatif' } ? { die?: z.output<typeof deDeTirageSchema> } : unknown)
   : O extends { readonly valeurRecord: z.ZodType<infer V> }
     ? { entries: Record<string, V> }
     : unknown;
@@ -341,11 +341,11 @@ export interface OptionsDocument {
   /**
    * Le document porte un DÉ DE TIRAGE : la fabrique pose `die` (`deDeTirageSchema`) avec sa
    * méta FR (`META_CHARGE`), requis — ou porté par les seuls cas qui le nomment dans
-   * `espace.chargeParDiscriminant` (`refusDeCharge`). Sans cette déclaration, `die` n'existe pas sur le document — le poser à tous
+   * `espace.chargeParDiscriminant` (`refusDeCharge`), ou `'facultatif'`. Sans cette déclaration, `die` n'existe pas sur le document — le poser à tous
    * ferait de `die` une clé DÉCLARÉE JAMAIS OBSERVÉE sur les documents qui n'en ont pas (inventaire
    * `STRUCTURES_DEFAUT`, `scripts/guards/lib/inventaireDeDette.mts`). Exige `rangee`.
    */
-  readonly deDeTirage?: boolean;
+  readonly deDeTirage?: boolean | 'facultatif';
   /**
    * Schéma de l'ID du document — défaut `z.string().min(1)`. Un def dont le catalogue d'ids est
    * FERMÉ le déclare ici et garde son verrou par construction, qu'un id
@@ -729,7 +729,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   // La CHARGE d'un document à rangées (`entries`, `die`) : posée ci-dessous sur le corps, et republiable par une variante
   // nommée, quand le livre d'un autre cœur republie la table entière.
   const chargeDeRangees: z.ZodRawShape = rangee
-    ? { ...(deDeTirage ? { die: deParDiscriminant ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
+    ? { ...(deDeTirage ? { die: deParDiscriminant || deDeTirage === 'facultatif' ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
     : {};
   for (const k of declarees) {
     if (!(k in entree.shape) && !(k in chargeDeRangees)) {

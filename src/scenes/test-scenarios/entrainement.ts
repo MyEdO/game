@@ -40,7 +40,6 @@ function tireur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
     speciesId: 'humains-reiklander',
     careerId: 'soldat',
     label: 'Tireur (entraînement)',
-    motivation: 'Exercice',
     seed: 3101,
     id: 'tr-tireur',
   });

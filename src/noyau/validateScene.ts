@@ -1,6 +1,6 @@
+import { procedureDeLaVoie } from '../engine/coque';
 import {
   dansLaZoneJouable,
-  groupePosable,
   heightAt,
   idDuCorps,
   isMerScene,
@@ -10,6 +10,7 @@ import {
   type Scene,
 } from './monde/scene';
 import { vehiculeDeBord } from './monde/shipPostes';
+import { groupePosable } from './monde/exploreNav';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { aUnRoleEnJeu } from './monde/usable';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -23,7 +24,7 @@ import { CHAR_LABELS } from '../engine/types';
 import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, spellMoney } from '../engine/money';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
-import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
+import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, flowPorteUneOp, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
 import { individusNommes } from '../engine/psych/ciblage';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
@@ -56,6 +57,7 @@ import {
   lieuDeLaScene,
   nomDuPoi,
   placeServices,
+  profilDeVoyageDeLaRoute,
   PROJET_AUTRE_FORMAT,
   ProjetRefuse,
   sceneAubergeOffer,
@@ -66,6 +68,9 @@ import { seatAssignmentDefects } from './monde/seating';
 import { fauteDAppui, solDEtage, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { sceneEnJeu } from './lisiere';
+import { dangersDeLaRoute, placeDeLAdversaire } from './bandeDeRencontre';
+import { perilDuJour } from './rencontresDeVoyage';
+import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 
 /** Ce que l'auteur lit d'un appui qui ne tient pas (`fauteDAppui`). */
@@ -120,6 +125,14 @@ export type ArchitectureWarningRef =
 /** Cible architecturale d'un avertissement (clic → sélection par ids stables), `null` hors architecture. */
 export function architectureSelectionForWarning(warning: Warning): ArchitectureWarningRef | null {
   return warning.scope === 'architecture' ? warning.architectureRef ?? null : null;
+}
+
+/** Un tirage de la route `route` de la carte `carte` peut-il tendre une embuscade : une rangée de ses tables d'Étape, ou de
+ *  celles de son jour (`perilDuJour`). MyEdO/game#7502 */
+function peutTomberDansUneEmbuscade(carte: WorldMap, route: WorldMap['routes'][number], cat: Catalogue): boolean {
+  const dEtape = profilDeVoyageDeLaRoute(carte, route.id, cat).tablesDEtape.flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
+  const duJour = perilDuJour(MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)].voyage, carte, route, cat)?.tables ?? [];
+  return [...dEtape, ...duJour].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
 }
 
 /** Le projet autour d'un objet validé : son narratif et sa carte, dont la racine du projet ouvre les portées. */
@@ -309,12 +322,20 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     }
     for (const r of worldMap.routes) {
       const amb = r.ambush;
+      const dangers = dangersDeLaRoute(worldMap, r, cat);
+      const procedure = procedureDeLaVoie(r.voie?.id, cat);
       if (amb) {
         const target = project.find((s) => s.id === amb.scene.id);
+        const rencontre = target?.encounters.find((e) => e.id === amb.encounter);
         if (!target) addWm(r.id, `Route « ${r.id} » → scène d'embuscade inexistante « ${amb.scene.id} »`);
-        else if (!target.encounters.some((e) => e.id === amb.encounter))
+        else if (!rencontre)
           addWm(r.id, `Route « ${r.id} » → rencontre d'embuscade inexistante « ${amb.encounter} » dans « ${amb.scene.id} »`);
-      }
+        else if (procedure === 'mer' && placeDeLAdversaire(target, rencontre))
+          addWm(r.id, `Route « ${r.id} » → la rencontre d'embuscade « ${amb.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
+        else if (dangers && !dangers.candidats.length && placeDeLAdversaire(target, rencontre))
+          addWm(r.id, `Route « ${r.id} » → aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${amb.encounter} » serait vide`);
+      } else if (dangers && procedure === 'route' && peutTomberDansUneEmbuscade(worldMap, r, cat))
+        addWm(r.id, `Route « ${r.id} » → sa région dit la valeur de ses rencontres et ses tables peuvent tendre une embuscade, mais la route n'en déclare aucune : pose-lui sa scène d'embuscade`);
     }
     // DÉPART DU GROUPE d'une scène-DESTINATION. Le runtime replie toujours (`noyau/entreeEnScene.ts` : `lancerLaScene`
     // prend `findFreeTile` à défaut de `heroStart` ; `quitterLaScene` prend `pos`, puis le point d'arrivée
@@ -610,6 +631,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         } else if (node.kind === 'test' && !enjeuParleSousCatalogue(node.test.stake, cat)) {
           add('error', scope, refId, `Jet « ${node.test.label ?? node.test.skill ?? node.test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
         }
+        if (node.kind === 'test' && node.test.interlocuteur && scope !== 'dialogue') add('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
       });
     };
 

@@ -51,7 +51,7 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
     expect(applyCriticalToTarget(dil, 'corps', 0, log, banc.setState, { get: banc.getState })).toBe('aucune');
     expect(dil.criticalWounds).toBe(avant.criticalWounds);
     expect(dil.conditions).toEqual(avant.conditions);
-    expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(dil), raison: { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' } }]);
+    expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(dil), raison: { motif: 'critiqueEcartee', cause: 'sansTable' } }]);
   });
 
   it.each(['foreuse-naine', 'draisine-miniere'] as const)('un Critique met hors d’usage : %s (DPG 28 l.49, l.61)', (vehicule) => {
@@ -108,7 +108,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     const s = banc.getState();
     expect(dil.pos).toMatchObject(ANCRE);
     expect(s.refus?.raison).toEqual({ motif: 'corpsImmobile', qui: nomDe(dil) });
-    const occ = occupied(s.battle!, heros, catalogueDuProcessus());
+    const occ = occupied(null, s.battle!, heros, catalogueDuProcessus());
     expect(cases.map((c) => [isWalkable(s.scene!, c.x, c.y, 0), occ.has(tileKey(c.x, c.y, 0))])).toEqual(Array(4).fill([false, false]));
   });
 

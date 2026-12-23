@@ -27,7 +27,7 @@ import {
 import { applyTalentAcquisition, competencesAjouteesPar, deplierAjouts, talentsAjoutesALaCarriere, talentsAjoutesPar } from './talentEffects';
 import { augmenterLaCompetence } from './character';
 import { blessuresReconciliees } from './characteristics';
-import { contexteDeNaissanceDObjet } from './items';
+import { contexteDeNaissanceDObjet, resoudreLesDotations } from './items';
 import {
   dotationsDuPnj,
   emplacementsDeDotation,
@@ -36,7 +36,7 @@ import {
   type ChoixDeDotation,
   type PorteurDArme,
 } from './trappingChoices';
-import { hashSeed, makeRNG, tirerUn, type RNG } from './dice';
+import { hashSeed, makeRNG, rollDice, tirerUn, type RNG } from './dice';
 import { statusIncome } from './activities';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
@@ -253,8 +253,8 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
   const rngDotations = fluxDuPnj(c.id, actuelle.id, 'dotations');
   let n = 0;
   const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, rngDotations, cat);
-  const resolues = resolveTrappingChoices(dotations, choix, cat);
-  const dote = doterLePorteur(resolues, rngDotations, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
+  const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de) => rollDice(de, rngDotations));
+  const dote = doterLePorteur(resolues, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
   c.items = [...(c.items ?? []), ...dote.items];
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];
   c.wounds = blessuresReconciliees(c, cat);

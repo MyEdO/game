@@ -7,7 +7,7 @@ import { schema as schemaDesTalentsAleatoires } from '../../data/schemas/defs/ta
 import { versDisque } from '../../data/schemas/grammaire/prose';
 import { catalogueDuBanc } from '../banc.testkit';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
-import { newDraft, speciesTalentRandomDrawn, withSpecies } from './brouillon';
+import { avecLeJetDuTalent, newDraft, speciesTalentRandomDrawn, tiragesDeTalentAFaire, withSpecies } from './brouillon';
 import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
 
 describe('la référence à une table de Talents, de l’atelier à la création', () => {
@@ -48,7 +48,7 @@ describe('la référence à une table de Talents, de l’atelier à la création
     const geste = rubriquesDeLaPage(dChoisi, 'skills.talents', undefined, cat).find((r) => r.id === 'tirage');
     expect(geste).toMatchObject({ donnees: { genre: 'talents', n: 3, des: [{ n: 2, sides: 6 }, { n: 1, sides: 100 }] } });
     if (geste?.genre !== 'geste') throw new Error('Tirage de Talents absent');
-    const tire = apresLeGeste(dChoisi, geste.geste, cat);
+    const tire = tiragesDeTalentAFaire(dChoisi, cat).reduce((b, x) => avecLeJetDuTalent(b, x.adresse, 7), dChoisi);
     expect(speciesTalentRandomDrawn(tire, cat).find((r) => r.adresse === adresseDeCreation.especeTirage(2, 0))?.ref)
       .toEqual({ id: 'ambidextre' });
 

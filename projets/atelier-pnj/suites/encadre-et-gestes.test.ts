@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
-/** L'encadré et les gestes de l'atelier : les Attaques de toutes les armes du PNJ, les descriptions des termes à la
+/** La fiche et les gestes de l'atelier : les Attaques de toutes les armes du PNJ, les descriptions des termes à la
  *  longueur choisie, l'aperçu et la fiche d'un terme, le PNJ au hasard sous ses cadenas, le PNJ en cours rouvert au
- *  rechargement, la troupe aux noms différents, ses homonymes numérotés, la sélection de Mes PNJ
- *  rangée dans une rencontre. MyEdO/game#5817 */
+ *  rechargement, la troupe aux noms différents, ses homonymes numérotés, la sélection de Mes personnages. MyEdO/game#5817 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { nomTire, personnageDuProfil } from '../atelier';
 import { coupe, LONGUEURS, termeDuCodex } from '../../../src/hote/ficheDePnj';
 import { ficheDuCatalogue } from '../../../hotes/pions/ficheDePnj';
 import { ficheDuCodex } from '../listes';
-import { cat, choisir, cles, ecrite, ficheDuNoyau, gardes, garderEnTroupe, montreLaFiche, page, presser, recharger } from './page.testkit';
+import { cat, choisir, cles, ecrite, ficheDuNoyau, garder, garderEnTroupe, gardes, montreLaFiche, page, presser, recharger } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
@@ -25,7 +24,7 @@ const talentAuxTroisLongueurs = (racine: HTMLElement): { id: string; texte: stri
 };
 /** La ligne du Talent `id` dans l'encadré. */
 const ligneDuTalent = (racine: HTMLElement, id: string) =>
-  racine.querySelector(`.atelier-corps .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
+  racine.querySelector(`.atelier-droite .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
 
 describe('l’encadré', () => {
   it('ses Attaques : l’arme au contact tenue, puis l’arme à distance rangée dans l’autre set', () => {
@@ -49,7 +48,7 @@ describe('l’encadré', () => {
     }
     racine.querySelector<HTMLInputElement>('[data-a="descriptionDe"][data-k="talents"]')!.click();
     expect(ligneDuTalent(racine, id).querySelector('.description')).toBeNull();
-    presser(racine, 'garder');
+    garder(racine);
     expect(gardes()[0].descriptions).toEqual({ sortes: ['traits', 'mutations'], longueur: LONGUEURS[LONGUEURS.length - 1][0] });
   });
 
@@ -61,29 +60,41 @@ describe('l’encadré', () => {
     expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: coupe(texte, 'paragraphe') });
     terme.click();
     const dialogue = racine.querySelector('[role="dialog"]')!;
-    expect(dialogue.querySelector('.corps')!.innerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
+    expect(dialogue.querySelector('.corps > .fiche-du-codex')!.outerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
     dialogue.querySelector<HTMLElement>('[data-a="fermerDialogue"]')!.click();
     expect(racine.querySelector('[role="dialog"]')).toBeNull();
   });
 });
 
-describe('la barre du haut', () => {
-  it('« PNJ au hasard » garde le profil et le nom cadenassés, tire le reste ; les cadenas se gardent avec le PNJ', () => {
+describe('le hasard et le rechargement', () => {
+  it('« Un autre » garde le profil et le nom cadenassés, tire le reste ; gardé, le personnage n’a plus de cadenas', () => {
     let graine = 1;
     const racine = page(undefined, () => graine++);
+    expect(racine.querySelector('[data-a="unAutre"]'), 'un personnage qui ne vient pas du hasard').toBeNull();
+    presser(racine, 'modifier');
+    expect(racine.querySelector('[data-a="cadenas"]')).toBeNull();
+    presser(racine, 'auHasard');
+    presser(racine, 'modifier');
     const profil = cles(racine, 'profil')[1];
     choisir(racine, 'profil', profil);
     choisir(racine, 'nom', 'Nom de test');
     presser(racine, 'cadenas', 'profil');
     presser(racine, 'cadenas', 'nom');
-    presser(racine, 'auHasard');
-    const tire = ecrite(racine);
-    expect([tire.creature?.id, tire.label]).toEqual([profil, 'Nom de test']);
-    expect(tire.carrieres).toBeDefined();
-    expect(gardes()[0].cadenas).toEqual(['profil', 'nom']);
+    presser(racine, 'unAutre');
+    expect(racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent).toBe('Nom de test');
     presser(racine, 'cadenas', 'nom');
+    presser(racine, 'unAutre');
+    const tire = ecrite(racine);
+    expect([tire.creature?.id, tire.label === 'Nom de test', !!tire.carrieres]).toEqual([profil, false, true]);
+    expect([gardes().length, gardes()[0].cadenas, racine.querySelector('[data-a="cadenas"]')]).toEqual([1, undefined, null]);
+    presser(racine, 'terminer');
+    expect(racine.querySelector('[data-a="unAutre"]')).toBeNull();
     presser(racine, 'auHasard');
-    expect(ecrite(racine).label).not.toBe('Nom de test');
+    presser(racine, 'modifier');
+    for (const onglet of ['identite', 'origine']) {
+      presser(racine, 'onglet', onglet);
+      expect([!!racine.querySelector('.cadenas'), racine.querySelector('.cadenas.fige')], 'un tirage neuf ne tient aucun cadenas').toEqual([true, null]);
+    }
   });
 
   it('le PNJ en cours se rouvre au rechargement, tel que laissé', () => {
@@ -91,15 +102,15 @@ describe('la barre du haut', () => {
     choisir(racine, 'profil', cles(racine, 'profil')[1]);
     choisir(racine, 'nom', 'Nom de test');
     choisir(racine, 'notes', 'Note de test');
-    const avant = racine.querySelector('.atelier-corps .fiche')!.innerHTML;
+    const avant = racine.querySelector('.atelier-droite .fiche')!.innerHTML;
     racine = recharger();
     presser(racine, 'onglet', 'identite');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['Nom de test', 'Note de test']);
-    expect(racine.querySelector('.atelier-corps .fiche')!.innerHTML).toBe(avant);
+    expect(racine.querySelector('.atelier-droite .fiche')!.innerHTML).toBe(avant);
   });
 });
 
-describe('Mes PNJ et la troupe', () => {
+describe('Mes personnages et la troupe', () => {
   it('« Noms différents » : chaque membre de la troupe son nom ; décoché, le nom du PNJ numéroté', () => {
     const racine = page();
     choisir(racine, 'nom', 'Nom de test');
@@ -127,42 +138,26 @@ describe('Mes PNJ et la troupe', () => {
       .toEqual([nomTire(personnageDuProfil(sansNoms, 'pnj-0'), 1), 'Nom de test 5', 'Nom de test 6']);
   });
 
-  it('le groupe sélectionne uniquement les PNJ que la recherche montre, même sans rencontre (#5236)', () => {
+  it('« Tout choisir » ne choisit que ceux que la recherche montre (#5236)', () => {
     const racine = page();
     choisir(racine, 'nom', 'Kurt');
     choisir(racine, 'description', '<em>Texte</em> & test');
-    const fiche = racine.querySelector('.atelier-corps .fiche')!;
-    expect(fiche.textContent).toContain('<em>Texte</em> & test');
-    presser(racine, 'garder');
-    presser(racine, 'nouveau');
-    choisir(racine, 'nom', 'Mira');
-    presser(racine, 'garder');
-    presser(racine, 'voirMesPnj');
+    expect(racine.querySelector('.atelier-droite .fiche')!.textContent).toContain('<em>Texte</em> & test');
+    garderEnTroupe(racine, 7, { nomsDifferents: false });
+    garder(racine);
     const chercher = (nom: string) => {
       const champ = racine.querySelector<HTMLInputElement>('[data-a="recherche"]')!;
       champ.value = nom;
       champ.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    chercher('Mira');
-    racine.querySelector<HTMLInputElement>('[data-a="choisirGroupe"]')!.click();
+    expect(racine.querySelector('.compte-de-la-selection')!.textContent, 'la troupe gardée est choisie').toBe('7 choisis');
+    presser(racine, 'finirDeChoisir');
+    presser(racine, 'choisirPlusieurs');
+    chercher('kurt 3');
+    presser(racine, 'toutChoisir');
     chercher('');
     const choix = [...racine.querySelectorAll<HTMLInputElement>('[data-a="choisir"]')];
-    expect(choix.map((c) => c.checked)).toEqual([false, true]);
-    expect(racine.querySelector<HTMLInputElement>('[data-a="choisirGroupe"]')!.indeterminate).toBe(true);
-  });
-
-  it('« Ranger » met la seule sélection dans la rencontre, « Retirer de la rencontre » l’en sort ; chaque geste dit son compte', () => {
-    const racine = page();
-    presser(racine, 'garder');
-    presser(racine, 'nouveau');
-    presser(racine, 'garder');
-    presser(racine, 'voirMesPnj');
-    racine.querySelector<HTMLInputElement>('[data-a="choisir"][data-i="1"]')!.click();
-    expect(racine.querySelector('button[data-a="ranger"]')!.textContent).toBe('Ranger (1)');
-    choisir(racine, 'rangement', 'Rencontre de test');
-    presser(racine, 'ranger');
-    expect(gardes().map((p) => p.rencontre)).toEqual([undefined, 'Rencontre de test']);
-    presser(racine, 'deranger');
-    expect(gardes().map((p) => p.rencontre)).toEqual([undefined, undefined]);
+    expect(choix.map((c) => c.checked)).toEqual([false, false, true, false, false, false, false, false]);
+    expect(racine.querySelector('.compte-de-la-selection')!.textContent).toBe('1 choisi');
   });
 });

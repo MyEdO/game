@@ -10,7 +10,7 @@
  * CONVENTION DE POSITION (identique à `2026-08-28-l1b-7a-config-enveloppe.mjs`) : `id`, `type`,
  * `label` en tête dans CET ordre, puis TOUTES les clés existantes dans leur ordre existant.
  *
- * ENTRÉES : les 12 `src/data/*.json` nommés dans `IDENTITES` (les seules données lues et écrites).
+ * ENTRÉES : les 12 `src/data/*.json` nommés dans `IDENTITES`, ceux qui existent encore (les seules données lues et écrites).
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un document portant déjà les trois clés AUX BONNES
  * VALEURS est reconnu migré ; rejouée sur l'état final, la migration n'écrit rien et sort 0.
@@ -53,6 +53,7 @@ const rapport = [];
 
 for (const [fichier, identite] of Object.entries(IDENTITES)) {
   const cible = path.join(ROOT, 'src/data', fichier);
+  if (!fs.existsSync(cible)) continue;
   const brut = fs.readFileSync(cible, 'utf8');
   const data = JSON.parse(brut);
 

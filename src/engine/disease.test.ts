@@ -1,3 +1,4 @@
+import { auxDes, epreuvesAuxDes, maladieAuxDes } from './maladie.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
@@ -59,7 +60,6 @@ const cycle = (test: CycleDuBanc['test'], ops: OpsDuCycle): CycleDuBanc => ({
 });
 const physiquesEtSociaux: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'agilite', 'dexterite', 'sociabilite'];
 const penalite = (characteristic: CharKey, amount: number) => ({ op: 'testMod' as const, amount, characteristic });
-const localisation = { source, entries: [] };
 const catalogue = catalogueDeTest({
   'maladies.json': [
     maladie('infection-mineure', [manifestation('blesse'), manifestation('malaise'), manifestation('persistant', 'facile')]),
@@ -128,16 +128,15 @@ const catalogue = catalogueDeTest({
   })),
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
-    navire: localisation, 'navire-fluvial': localisation,
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
   },
   'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient', 'munition-logee'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 
-const contracter = (id: string, rng: RNG, opts?: Parameters<typeof contractDisease>[2]) => contractDisease(id, rng, opts, catalogue);
+const contracter = (id: string, rng: RNG, opts?: Parameters<typeof contractDisease>[1]) => maladieAuxDes(id, rng, opts, catalogue);
 const avancer = (c: Combatant, minutes: number, rng: RNG, differe: UpkeepDeferTest) =>
-  tickDisease(c, minutes, rng, differe, undefined, undefined, catalogue);
+  tickDisease(c, minutes, auxDes(rng, catalogue), epreuvesAuxDes(c, rng, differe, catalogue), undefined, undefined, catalogue);
 const consequence = (c: Combatant, spec: Parameters<typeof applique>[1], resultat: Parameters<typeof applique>[2], rng: RNG) =>
   applique(c, spec, resultat, rng, catalogue);
 
@@ -226,7 +225,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
       consequence(c, spec, { success: issues[joues++] ?? false, sl: -1 }, seq([]));
       const dz = c.diseases?.find((d) => d.endTestPending);
       const { specs, defer } = porteEntretien();
-      if (dz) differerLeTestDeFin(c, dz, seq([]), defer, catalogue);
+      if (dz) differerLeTestDeFin(c, dz, defer, catalogue);
       spec = specs[0];
     }
     return joues;
@@ -256,7 +255,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     };
     const issues = ['brume-du-banc', 'mal-de-mer', 'verole-du-banc'].map((id) => [
       id,
-      suite(id, (c) => applyContraction(c, id, true, seq([]), 0, undefined, catalogue)),
+      suite(id, (c) => applyContraction(c, id, true, auxDes(seq([]), catalogue), 0, undefined, catalogue)),
       suite(id, (c) => {
         c.diseases = [contracter(id, seq([]))!];
         cureDiseases(c, 1, id, undefined, catalogue);
@@ -355,7 +354,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(faitsDe(log).filter((f) => f.genre === 'maladie' || f.genre === 'dureeDeMaladie'), 'RIEN pré-résolu').toEqual([]);
     // Résolution à la validation des étapes : le Test de cycle réussi serait un no-op (onFail non appliqué
     // par l'applier `maladie-test-quotidien` côté state) ; persistant réussi → guérison.
-    applyDiseasePersist(c, 'infection-mineure', true, 2, seq([]), catalogue);
+    applyDiseasePersist(c, 'infection-mineure', true, 2, auxDes(seq([]), catalogue), catalogue);
     expect(c.diseases!.length).toBe(0);
   });
 
@@ -393,7 +392,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(effectivePsychTraits(sick())).toEqual([]);
 
     // Vérole cérébrale à taches vertes ACTIVE (symptôme « Rage meurtrière » manifesté).
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', lowRng, { incubation: 0, duration: 1 }, stock)!;
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 0, duration: 1 }, stock)!;
     expect(dz.phase).toBe('active');
     const c = sick({ diseases: [dz] });
 
@@ -415,7 +414,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     // Fin de durée → Test persistant (Accessible) RÉUSSI (issue injectée) → guérison → Traits retirés
     // d'office (dérivation, zéro bookkeeping : la maladie n'est plus active donc plus rien à dériver).
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, lowRng, defer, undefined, undefined, stock);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(lowRng, stock), defer, undefined, undefined, stock);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, stock);
     expect(c.diseases).toHaveLength(0);
     expect(effectivePsychTraits(c)).toEqual([]);
@@ -423,7 +422,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
   it('corpus Psychologie — symptôme en INCUBATION : pas encore manifesté → aucun Trait psy dérivé', () => {
     const stock = catalogueDu({});
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', deFixe(1), { incubation: 2, duration: 5 }, stock)!;
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 2, duration: 5 }, stock)!;
     expect(dz.phase).toBe('incubation');
     expect(diseasePsychTraits(sick({ diseases: [dz] }), stock)).toEqual([]); // dérivation gatée par phase==='active'
   });
@@ -516,14 +515,14 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   describe('applyContraction', () => {
     it('Test de Résistance réussi → aucune maladie', () => {
       const c = sick();
-      const log = applyContraction(c, 'infection-mineure', true, seq([]), 0, undefined, catalogue);
+      const log = applyContraction(c, 'infection-mineure', true, auxDes(seq([]), catalogue), 0, undefined, catalogue);
       expect(c.diseases ?? []).toHaveLength(0);
       expect(log).toHaveLength(0);
     });
 
     it('Test raté → contracte la maladie (incubation/durée tirées ensuite)', () => {
       const c = sick();
-      const log = applyContraction(c, 'infection-mineure', false, seq([3, 5]), 0, undefined, catalogue);
+      const log = applyContraction(c, 'infection-mineure', false, auxDes(seq([3, 5]), catalogue), 0, undefined, catalogue);
       expect(c.diseases).toMatchObject([{
         id: 'infection-mineure', phase: 'incubation',
         minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 5 * MINUTES_PER_DAY,
@@ -533,7 +532,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
     it('déjà porteur de la maladie → une seule instance', () => {
       const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 0, duration: 5 })!] });
-      const log = applyContraction(c, 'infection-mineure', false, seq([]), 0, undefined, catalogue);
+      const log = applyContraction(c, 'infection-mineure', false, auxDes(seq([]), catalogue), 0, undefined, catalogue);
       expect(c.diseases!).toHaveLength(1);
       expect(log).toHaveLength(0);
     });
@@ -542,7 +541,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
 // ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
 import { COND, testStatePenalty, combatTestPenalty } from './conditions';
-import { passiveGlobalTestMod, passiveMods } from './trauma';
+import { passiveMods } from './trauma';
 import { applyOps } from './ops';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -573,14 +572,13 @@ describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod,
 describe('Corpus MSRC 16 — passage du symptôme vers les Tests de combat', () => {
   it('le modificateur global des Crampes abdominales atteint le combat', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
-    expect(passiveGlobalTestMod(c)).toBe(-20);
     expect(combatTestPenalty(c)).toBe(-20);
   });
 });
 
 describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescence quotidienne jusqu’à la Mort, l.90-103)', () => {
   it('la durée du corpus vaut une semaine et le cycle continue à dégénérer à partir de J+8', () => {
-    const ficheDuCorpus = contractDisease('vers-de-carie', seq([]), { incubation: 0 }, catalogueDu({}));
+    const ficheDuCorpus = maladieAuxDes('vers-de-carie', seq([]), { incubation: 0 }, catalogueDu({}));
     expect(ficheDuCorpus?.durationMinutes).toBe(8 * MINUTES_PER_DAY);
     const c = fullSick({ diseases: [contracter('vers-de-carie', seq([]), { incubation: 0 })!] });
     expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 16 l.88
@@ -714,7 +712,7 @@ describe('survivant et protection datée (CRB 039 l.29, l.201 ; LDB 09 l.265)', 
   });
   it('sa Contraction réussie le jour 3 le protège ce jour-là, et non le jour 4', () => {
     const c = survivant();
-    applyContraction(c, 'peste-du-banc', true, desDuTest, 3, undefined, catalogue);
+    applyContraction(c, 'peste-du-banc', true, auxDes(desDuTest, catalogue), 3, undefined, catalogue);
     expect([expositionSansObjet(c, 'peste-du-banc', 3, catalogue), expositionSansObjet(c, 'peste-du-banc', 4, catalogue)])
       .toEqual([{ op: 'contractDisease', maladie: 'peste-du-banc', cause: 'protege' }, null]);
   });
@@ -724,7 +722,7 @@ describe('fin d’un symptôme à Test de fin (LDB 20 l.163 ; CRB 039 l.197)', (
   it('la guérison naturelle diffère, le même jour, le Test de fin du seul symptôme qui le déclare', () => {
     const c = sick({ diseases: [contracter('pustules-du-banc', desDuTest, { incubation: 0, duration: 1 })!] });
     const { specs, defer } = porteEntretien();
-    dailyDiseaseUpkeep(c, desDuTest, defer, false, undefined, catalogue);
+    dailyDiseaseUpkeep(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
     expect([specs.map((r) => [r.kind, r.meta, r.test, r.difficulty]), c.finsDeSymptome]).toEqual([
       [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptomId: 'cicatrisant' }, { skill: resistance }, 'accessible']],
       undefined,

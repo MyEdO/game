@@ -13,7 +13,9 @@ import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from './shipManeuver';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -40,8 +42,8 @@ const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success:
 /** Les deux camps qui tiennent la bataille ouverte. */
 const camps = (): Combatant[] => [{ ...sailor('vigie'), kind: 'heros' }, { ...sailor('adversaire'), kind: 'ennemi' }];
 /** La bataille où `combatants` se battent entre les deux `camps`, avec un navire de campagne éventuel. */
-const enBataille = (combatants: Combatant[], vessel: object | null = null): Banc => {
-  const banc = ouvrirLeBanc({ desFixes: true });
+const enBataille = (combatants: Combatant[], vessel: object | null = null, catalogue?: Catalogue): Banc => {
+  const banc = ouvrirLeBanc({ desFixes: true, ...(catalogue ? { catalogue } : {}) });
   banc.setState({
     battle: { combatants: [...combatants, ...camps()], order: [combatants[0].id], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never,
     party: combatants.filter((c) => c.kind === 'heros' && c.bodyShape !== 'vehicule'), facing: {}, scene: emptyScene('mer', 12, 12), vessel: vessel as never, travelPlan: null,
@@ -52,7 +54,7 @@ const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().bat
 const critiquesDits = (banc: Banc) => critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree));
 /** Un Critique porté sur `cible` par le corps du jeu, ses dés posés à `des`. */
 const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, auteur?: Combatant): string[] => {
-  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, {}) };
+  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, { deFace: false }) };
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, {
     get: banc.getState, origine: 'coup-critique', ...(auteur ? { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon: hache.label, coup } } : {}),
   });
@@ -72,7 +74,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     expect(coque.traumas ?? [], 'aucune fracture humaine sur une coque').toEqual([]);
     expect(coque.criticalWounds).toBe(1);
     expect(stacks(coque, 'voie-d-eau'), 'l’État naval de la rangée').toBe(1);
-    expect(critiquesDits(banc)).toEqual([{ localisation: 'coque', rangee: { category: 'shipCriticalsCoque', id: 'voie-d-eau-au-dessus-de-la-ligne-de-flottaison' }, eclats: 6 }]);
+    expect(critiquesDits(banc)).toEqual([{ localisation: 'coque', rangee: { category: 'rangeesDeCritiqueDeCoque', id: 'voie-d-eau-au-dessus-de-la-ligne-de-flottaison' }, eclats: 6 }]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -80,7 +82,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     const s: Combatant = { ...ship(), id: 'de-campagne' };
     const autre: Combatant = { ...ship(), id: 'autre' };
     const vessel = {
-      uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: ['Ancienne note'],
+      uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: ['cordages-rompus'],
       jauges: moralDeTest(),
     };
     expect(lierLaCoqueDeCampagne(s, vessel)).toBe(true);
@@ -90,7 +92,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     expect(shipManeuverParams(s, 'maritime').baseM).toBe(5);
     greement(s, 2);
     expect(shipManeuverParams(enJeu(banc, 'de-campagne'), 'maritime').baseM).toBe(4);
-    expect(banc.getState().vessel!.criticals).toEqual(['Ancienne note', ...enJeu(banc, 'de-campagne').critEntriesSuffered!]);
+    expect(banc.getState().vessel!.criticals).toEqual(['cordages-rompus', ...enJeu(banc, 'de-campagne').critEntriesSuffered!]);
     greement(autre, 2);
     expect(shipManeuverParams(enJeu(banc, 'autre'), 'maritime').baseM).toBe(4);
     expect(banc.getState().vessel!.criticals).toHaveLength(2);
@@ -134,7 +136,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
         facing: { [coque.id]: 'N' },
         scene: emptyScene('mer', 12, 12),
       });
-      if (avarie) subirLesCritiques({ getState: get, setState: set }, { coqueId: coque.id, file: ['greement'] }, { critique: 2 });
+      if (avarie) subirLesCritiques({ getState: get, setState: set }, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 2 });
       get().manoeuvrerLeNavire(timonier.id);
       const roles = get().pendingShipManeuver!.participants;
       expect(roles.map(({ roleId, essential }) => ({ roleId, essential }))).toEqual([
@@ -226,7 +228,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
   it('équipage épargné : le Critique tombé sur l’Équipage s’écarte et se dit, la file continue (MDG 15 l.49-51)', () => {
     const { s, marins } = armee(1);
     const banc = enBataille([s, ...marins]);
-    subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', 'coque'], equipageEpargne: true }, { localisation: 5, critique: 8 });
+    subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', { id: 'coque' }], equipageEpargne: true }, { localisation: 5, critique: 8 });
     expect(critiquesDits(banc).map((c) => c.localisation)).toEqual(['coque']);
     expect(enJeu(banc, 'nav').criticalWounds).toBe(1);
     expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', nom: nomDe(s), raison: { motif: 'critiqueEcartee', cause: 'equipageEpargne' } }));
@@ -235,7 +237,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
   it('Équipage sans marin exposé : les Critiques suivants de la file restent dus (l.584 ; MDG 15 l.152)', () => {
     const { s } = armee(0);
     const banc = enBataille([s]);
-    subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', 'coque'] }, { localisation: 5, critique: 8 });
+    subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', { id: 'coque' }] }, { localisation: 5, critique: 8 });
     expect(critiquesDits(banc)).toMatchObject([{ localisation: 'coque', repliSansExpose: true }, { localisation: 'coque' }]);
     expect(critiquesDits(banc)[1]).not.toHaveProperty('repliSansExpose');
   });
@@ -268,5 +270,55 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(jouerLaFile(banc.getState, { localisation: 50, critique: 8 })).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
     expect(banc.getState().pendingCascade).toBeNull();
     expect(enJeu(banc, 'nav').criticalWounds).toBe(1);
+  });
+});
+
+describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne de code (EDOC 07 l.334 ; MDG 13 l.568-584)', () => {
+  beforeEach(() => seedBattleRng(1));
+  const SOURCE = { book: 'mer-des-griffes', page: 1 };
+  const SOUFFLE = 'souffle-perdu-de-la-fixture';
+  /** Le livre du jeu, plus la table `ballon` (une colonne, l'enveloppe et la nacelle), ses Critiques et deux véhicules qui la
+   *  citent : une cogue, dont la voie maritime a sa table, et une diligence, sans propulsion ni table à sa voie. */
+  const catalogue = (): Catalogue => {
+    const base = catalogueDuBanc();
+    const vehicule = (id: string, de: string) => {
+      const { alsoIn: _, ...v } = garanti(entreeDe('vehicles', de, base), de, 'véhicule');
+      return { ...v, id, label: `Ballon (${de})`, tableDeCoque: { id: 'ballon' } };
+    };
+    const localisation = (id: string) => ({ id, type: 'localisations-de-coque', label: `Fixture ${id}`, source: SOURCE });
+    return composer({
+      ...bibliothequeDe(base),
+      'localisations-de-coque.json': [...base['localisations-de-coque.json'], localisation('enveloppe'), localisation('nacelle')],
+      'tables-de-coque.json': [...base['tables-de-coque.json'], {
+        id: 'ballon', type: 'tables-de-coque', label: 'Ballon', source: SOURCE, critiqueAZero: 'depassement', parDefaut: { id: 'nacelle' },
+        tirage: { selon: 'aucun', entries: [{ min: 1, max: 60, localisation: { id: 'enveloppe' } }, { min: 61, max: 100, localisation: { id: 'nacelle' } }] },
+      }],
+      'critiques-de-coque.json': [
+        ...base['critiques-de-coque.json'],
+        documentDeCritiques('ballon' as never, 'enveloppe' as never, [
+          { min: 1, max: 3, id: 'toile-eraflee', label: 'Toile éraflée', note: 'Fixture.' },
+          { min: 4, max: 6, id: SOUFFLE, label: 'Souffle perdu', note: 'Fixture.', ops: [{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 2 }] },
+        ], 6),
+        documentDeCritiques('ballon' as never, 'nacelle' as never, [{ id: 'nacelle-crevee', label: 'Nacelle crevée', note: 'Fixture.' }]),
+      ],
+      'vehicles.json': [...base['vehicles.json'], vehicule('ballon-de-mer', 'cogue'), vehicule('ballon-de-route', 'diligence')],
+    } as never, base.composition);
+  };
+  const ballon = (cat: Catalogue, id: string): Combatant => ({ ...vehicleCombatant(garanti(entreeDe('vehicles', id, cat), id, 'véhicule'), 'ballon', undefined, cat)!, kind: 'heros' });
+
+  it.each(['ballon-de-mer', 'ballon-de-route'])('%s : le coup tire l’enveloppe, son Critique s’applique et se mémorise', (id) => {
+    const cat = catalogue();
+    const banc = enBataille([ballon(cat, id)], null, cat);
+    expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 60, critique: 4 }, sailor('auteur'))).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    expect(critiquesDits(banc)).toEqual([{ localisation: 'enveloppe', rangee: { category: 'rangeesDeCritiqueDeCoque', id: SOUFFLE } }]);
+    expect(stacks(enJeu(banc, 'ballon'), 'en-flammes-navire', cat)).toBe(2);
+    expect(enJeu(banc, 'ballon').critEntriesSuffered).toEqual([SOUFFLE]);
+  });
+
+  it('une localisation sans dé applique sa rangée sans étape de Critique', () => {
+    const cat = catalogue();
+    const banc = enBataille([ballon(cat, 'ballon-de-route')], null, cat);
+    expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 61 })).toEqual(['localisationDeNavire']);
+    expect(enJeu(banc, 'ballon').critEntriesSuffered).toEqual(['nacelle-crevee']);
   });
 });

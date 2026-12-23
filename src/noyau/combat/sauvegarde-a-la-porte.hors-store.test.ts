@@ -18,6 +18,7 @@
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
+import { D10_AU_MOINS } from '../../engine/traits/dispatch';
 import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
@@ -147,7 +148,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     expect(st.kind).toBe('sauvegarde');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
     expect(st.de?.spec, 'un 1d10, celui du RAW').toEqual({ n: 1, sides: 10 });
-    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
+    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
     expect(st.actorId, 'le porteur du dé est la cible').toBe(cible.id);
     expect(cible.wounds.current, 'aucune Blessure avant le dé').toBe(30);
     expect((banc.getState().pendingCascade?.participants ?? []).some((s) => s.kind === 'deviation'), 'aucune fenêtre de Critique avant la sauvegarde').toBe(false);
@@ -210,7 +211,7 @@ describe('aucune scission par KIND de porteur (canon : la porte pousse pour tous
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
     expect(st.actorId, 'le dé appartient au démon').toBe(demon.id);
-    expect(st.de?.seuil).toEqual({ indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false });
+    expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false });
     expect(demon.wounds.current, 'rien n’est appliqué avant son dé').toBe(30);
     poser(8);
     expect(demon.wounds.current, '1d10 ≥ 8 : le coup est ignoré (LDB 85 l.98)').toBe(30);
@@ -285,7 +286,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');
-    expect(st.de?.seuil).toEqual({ indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
+    expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
     expect(cible.wounds.current, 'aucune Blessure avant le dé').toBe(30);
     poser(6);
     expect(cible.wounds.current, 'le Dôme a sauvé : le Projectile est ignoré').toBe(30);
@@ -394,7 +395,7 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
     const { vu, unsub } = suitLAction(demon.id);
     try {
       accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
-        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' });
+        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {});
       const st = etapeCourante();
       expect(st?.kind, 'la frappe gratuite a bien ouvert la sauvegarde du démon').toBe('sauvegarde');
       expect({ pb: demon.wounds.current, marquages: vu.marquages, restitutions: vu.restitutions }, 'avant le dé : ni Blessure, ni Action marquée, ni Action rendue').toEqual({ pb: 30, marquages: 0, restitutions: 0 });
