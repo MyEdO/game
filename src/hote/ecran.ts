@@ -1395,7 +1395,8 @@ function voyage(p: Projection): Element[] {
   ];
 }
 
-/** Le marché de cargaison ouvert (`Projection.marche`) : la bourse, chaque offre en entité, son Enc disponible, son prix
+/** Le marché de cargaison ouvert (`Projection.marche`) : la bourse, la recherche de contrebande, chaque offre en entité, son
+ *  Enc disponible, sa nature illicite, son prix
  *  par Enc, la qualité de son vin ou son évaluation, puis le bouton qui en compose l'achat, pressé quand il se compose,
  *  et son estimation (le porteur, l'Enc et la conclusion de l'achat en composition sont des réglages de la fenêtre) ;
  *  chaque lot des porteurs du groupe en entité, son porteur et son Enc, son prix de base, sa vente, son bradage, puis
@@ -1414,6 +1415,7 @@ function marche(p: Projection, cat: Catalogue): Element[] {
     puce('marche/stock', t('ecran.marche.stock'), enc(m.offres.reduce((n, o) => n + o.dispo, 0))),
     puce('marche/charge', t('ecran.marche.charge'), enc(m.cargaison.flatMap((c) => c.lots).reduce((n, l) => n + l.enc, 0))),
     puce('marche/marchandage', t('ecran.marche.marchandage'), marchandage),
+    ...(m.milieu ? [boutonDuNoyau('marche/milieu', { ...m.milieu, libelle: t('ecran.marche.milieu') }, cat)] : []),
     ...(m.production.length ? [puce('marche/production', t('ecran.marche.production'), m.production.join(', '))] : []),
     ...(m.demande.length ? [puce('marche/demande', t('ecran.marche.demande'), m.demande.join(', '))] : []),
     ...m.porteurs.map((c) => puce('marche/porteur/' + c.id, t('ecran.marche.porteur'), t('valeur.porteur', { nom: c.nom, libre: c.libre, capacite: c.capacite }))),
@@ -1423,6 +1425,7 @@ function marche(p: Projection, cat: Catalogue): Element[] {
       type: 'entite', id: `offre/${o.id}`, ton: 'neutre', nom: o.nom,
       elements: [
         puce('dispo', t('ecran.marche.dispo'), enc(o.dispo)),
+        ...(o.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), o.nature)]),
         parEnc(o.prixParEnc),
         ...(o.qualite ? [{ ...puce('qualite', t('ecran.marche.qualite'), o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom })), ton: o.qualite.fiable ? 'neutre' : 'alerte' } satisfies Puce] : []),
         ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') }, cat)] : []),
@@ -1437,10 +1440,12 @@ function marche(p: Projection, cat: Catalogue): Element[] {
       elements: [
         puce('porteur', c.nom, enc(l.enc)),
         puce('quantite', t('ecran.marche.quantite'), enc(l.enc)),
+        ...(l.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), l.nature)]),
+        ...(l.enRegle ? [puce('papiers', t('ecran.marche.papiers'), t('ecran.marche.enRegle'))] : []),
         parEnc(l.prixParEnc),
         ...(l.devis && !l.vendre.refus ? [
           puce('estimation', t('ecran.marche.vente'), formatMoney(l.devis.estimation)),
-          puce('acheteur', t('ecran.marche.acheteur'), t(l.devis.ragot ? 'ecran.marche.ragot' : 'ecran.marche.cible', { cible: l.devis.cible })),
+          puce('acheteur', t('ecran.marche.acheteur'), l.devis.cible === null ? t('ecran.marche.acheteurConnu') : t(l.devis.ragot ? 'ecran.marche.ragot' : 'ecran.marche.cible', { cible: l.devis.cible })),
           puce('marchandage', t('ecran.marche.marchandage'), marchandage),
         ] : []),
         puce('braderie', t('ecran.marche.braderie'), l.devis?.braderie && !l.brader.refus ? formatMoney(l.devis.braderie) : humanizeRefus(l.brader.refus, cat)),

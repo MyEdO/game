@@ -34,7 +34,7 @@ export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
     });
   const modes = choisir('achat', 'Acheter', !lot, 'marchand/panier', valeur('marche/stock'))
     + (lots.length ? choisir('vente', 'Vendre', !!lot, 'interface/balance', valeur('marche/charge')) : '');
-  const rail = modes + compte(corps.filter((e) => ['bourse', 'marche/marchandage'].includes(e.id)));
+  const rail = modes + compte(corps.filter((e) => ['bourse', 'marche/marchandage', 'marche/milieu'].includes(e.id)));
   const vendeurs = offres.map((o) => {
     const achat = o.elements.find((e) => e.id === 'acheter');
     const fiche = cartouche({ icone: d.icone('marchand/ballot'), nom: esc(o.nom),

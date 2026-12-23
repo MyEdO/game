@@ -117,7 +117,7 @@ function setupLand(): Combatant {
     worldMap: null, possessions: [convoiPossession(leader.id)],
     landMarket: {
       placeId: 'L', label: 'Grünburg', market: { taille: 10, richesse: 4, produits: [] },
-      offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: LOT_ENC, basePrice: 10, wine: false }],
+      offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: LOT_ENC, basePrice: 10, wine: false }],
     },
     journal: [],
     pendingCascade: null,

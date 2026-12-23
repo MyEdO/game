@@ -14,7 +14,7 @@
  */
 import type { RuleValue } from '../../engine/policy';
 import type { Coeur } from '../../engine/modeleDeProgression';
-import { rangeeDeRumeur } from '../../engine/landCargo';
+import { biensDeLaRumeur, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -395,17 +395,22 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 /** Une rumeur commerciale (`TradeRumour`) à la frontière de la save : son porteur jugé par sa forme seule, comme l'auteur
  *  d'un grief. MSRC 13 l.180 ; MyEdO/game#7023 */
 const rumeurSchema = z.strictObject({
-  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(), rangee: z.string(), heardDay: jourSchema,
+  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(),
+  table: z.enum(TABLES_DE_RUMEURS), rangee: z.string(), sens: z.enum(SENS_DE_RUMEUR), heardDay: jourSchema,
 });
 
 /** Les rumeurs commerciales de `data` (`EtatDeJeu.tradeRumours`) sont-elles refusées : par leur porte (`rumeurSchema`), un
- *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente du Tableau des
- *  rumeurs (`rangeeDeRumeur`), ou entendue après le jour de la
+ *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente de sa table
+ *  (`rangeeDeRumeur`) ou muette dans son sens (`biensDeLaRumeur`), ou entendue après le jour de la
  *  save ? MSRC 13 l.180 ; MyEdO/game#7023 */
 function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const lues = z.array(rumeurSchema).safeParse(data.tradeRumours);
+  const enTable = ({ rangee, table, sens }: z.output<typeof rumeurSchema>) => {
+    const lue = rangeeDeRumeur(rangee, table, cat);
+    return lue !== undefined && biensDeLaRumeur(lue, sens) !== undefined;
+  };
   return !lues.success || lues.data.some((r) => !data.worldMap?.places.some((p) => p.id === r.placeId)
-    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || !rangeeDeRumeur(r.rangee, cat) || r.heardDay > dayIndex(data.gameTime));
+    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || !enTable(r) || r.heardDay > dayIndex(data.gameTime));
 }
 
 /** Un lot de cargaison (`CargoLot`), au fret d'un lieu ou chez un porteur, à la frontière de la save. Lustria 86 l.40 ;
@@ -442,7 +447,7 @@ const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un blocus ou un Guet renforcé autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -455,6 +460,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.ruinesAnnoncees, (v) => v === true)
     || refuse(data.blocus, (v) => v === true)
     || refuse(data.guetRenforce, (v) => v === true)
+    || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 

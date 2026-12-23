@@ -695,6 +695,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   installerLeMembre: PAR_ARG0.sujets,
   ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
   ouvrirLeMarche: null,
+  chercherLaContrebande: null,
   evaluerLeVin: null,
   deplacerLaCargaison: (_s, args) => [idArg(args[1])],
   ouvrirLePort: null,

@@ -142,7 +142,7 @@ function setupLand(nue: number): Combatant {
     worldMap: null, possessions: [convoiPossession(leader.id)],
     landMarket: {
       placeId: 'L', label: 'Grünburg', market: { taille: 10, richesse: 4, produits: [] },
-      offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 40, basePrice: 10, wine: false }],
+      offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 40, basePrice: 10, wine: false }],
     },
     journal: [],
     pendingCascade: null,
