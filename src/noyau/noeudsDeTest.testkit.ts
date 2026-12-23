@@ -80,6 +80,9 @@ export interface Noeud {
   source?: EffectSource;
 }
 
+/** Les racines de Flow, au milieu des autres objets à `kind` des datasets (une table, un prix). */
+const KINDS_DE_FLOW: Record<Flow['kind'], true> = { sequence: true, si: true, test: true, choix: true, effet: true };
+
 /** Ce que la composition d'une Activité reçoit du kit : l'objet à composer, l'établissement à rejoindre. */
 const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix: 1 }, rejoint: { lieu: lieuDeTest('lieu-du-kit'), etablissement: etablissementDeTest('etablissement-du-kit') } };
 
@@ -106,7 +109,7 @@ export function noeudsDeTest(): Noeud[] {
         if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const o = typeof brut.kind === 'string' && tiragesDuFlow(brut).definitions.size
+        const o = typeof brut.kind === 'string' && brut.kind in KINDS_DE_FLOW && tiragesDuFlow(brut).definitions.size
           ? lierLesTirages(brut as unknown as Flow, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {

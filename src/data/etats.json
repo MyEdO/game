@@ -1820,7 +1820,13 @@
     ],
     "gating": {
       "action": "none",
-      "movement": "half"
+      "movement": "half",
+      "cannotDefend": [
+        {
+          "id": "langue",
+          "spec": "magick"
+        }
+      ]
     },
     "icon": "etat/sonne",
     "severity": 80,

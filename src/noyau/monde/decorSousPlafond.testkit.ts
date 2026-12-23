@@ -37,7 +37,7 @@ export function decorsQuiTraversent(scene: Scene): string[] {
     const z = e.z ?? 0;
     const hautM = Math.max(...prop.volume.primitives.map((p) => empriseLocaleM(p).haut));
     const sommet = heightAt(scene, e.pos.x, e.pos.y, z) + hautM;
-    for (const t of propFootTiles(e.decor?.id, e.pos, e.facing, mpt)) {
+    for (const t of propFootTiles(e.decor?.id, e.pos, e, mpt)) {
       const plafond = plafondM(scene, t.x, t.y, z);
       if (plafond !== undefined && sommet > plafond + 1e-6) {
         out.push(`${scene.id} ${e.id} (${e.decor?.id}) z${z} : sommet ${sommet.toFixed(2)} m > plafond ${plafond.toFixed(2)} m en (${t.x},${t.y})`);

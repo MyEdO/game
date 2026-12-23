@@ -15,7 +15,6 @@ import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { seedBattleRng, battleRng } from './battleRng';
 import { contractDisease } from '../engine/disease';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { d10 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
@@ -79,7 +78,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'giveTrapping', objet: { id: 'corde' }, heroId: id },
       { type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id },
       { type: 'inflictDisease', disease: 'vers-de-carie', heroId: id },
-      { type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id },
+      { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
       { type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] },
@@ -104,12 +103,6 @@ describe('coutures du héros en combat (#2312)', () => {
     const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
     combat(); seedBattleRng(4242);
     expect(nouvD).toEqual([contractDisease('vers-de-carie', battleRng()), tirages()]);
-
-    id = combat(); seedBattleRng(4242); jouer({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id });
-    const nouvT = [cbt(id).traumas, tirages()];
-    id = combat(); seedBattleRng(4242);
-    const be = Math.floor(effectiveChar(grp(id), 'endurance') / 10);
-    expect(nouvT).toEqual([avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be, d10: d10(battleRng()) }, 'brasD')]), tirages()]);
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });

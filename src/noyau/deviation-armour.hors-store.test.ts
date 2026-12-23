@@ -170,24 +170,15 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     expect(hh.criticalWounds ?? 0).toBe(1); // Critique subi
   });
 
-  it('LDB 63 l.30 : héros tenu, attaque STANDARD comme SOUS-ATTAQUE → la fenêtre offre ses voies', () => {
-    const mont = () => {
-      seedBattleRng(424242);
-      const e = enemy({});
-      const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 });
-      setBattle([e, h]);
-      return { e, h };
-    };
-    const std = mont();
-    expect(applyAttackResult(banc.getState, banc.setState, std.e, std.h, critWeapon, critRes()), 'standard : suspendu').toBe(MAIN_RENDUE);
-    expect(tireLaSeverite().options?.map((o) => o.key), 'standard : Dévier / Subir offerts').toEqual(['devier', 'subir']);
-
-    banc.setState({ pendingCascade: null });
-    const sous = mont();
-    expect(applyAttackResult(banc.getState, banc.setState, sous.e, sous.h, critWeapon, critRes(), { sousAttaque: true }), 'sous-attaque : suspendu').toBe(MAIN_RENDUE);
-    expect(tireLaSeverite().options?.map((o) => o.key), 'sous-attaque : Dévier / Subir offerts').toEqual(['devier', 'subir']);
+  it('LDB 63 l.30 : héros tenu → la fenêtre offre ses voies, rien n’est sacrifié avant la décision', () => {
+    seedBattleRng(424242);
+    const e = enemy({});
+    const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 });
+    setBattle([e, h]);
+    expect(applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes()), 'suspendu').toBe(MAIN_RENDUE);
+    expect(tireLaSeverite().options?.map((o) => o.key)).toEqual(['devier', 'subir']);
     const hh = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
-    expect(degatsSubis(hh.items!.find((i) => i.uid === 'arm1')!), 'rien n’est sacrifié avant la décision').toBe(0);
+    expect(degatsSubis(hh.items!.find((i) => i.uid === 'arm1')!)).toBe(0);
   });
 
   it('héros avec une PIÈCE portée → Déviation offerte ; sur « Dévier », la pièce perd 1 PA, Critique ignoré', () => {

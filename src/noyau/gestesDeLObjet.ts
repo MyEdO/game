@@ -23,13 +23,22 @@ import {
   seMetEnUsage,
   ficheDObjetPorte,
 } from '../engine/items';
-import { attendUnPoison, consommableDe, preparationsDe, usageDe } from '../engine/consumables';
+import {
+  attendUnPoison,
+  consommableDe,
+  seDepece,
+  preparationsDe,
+  usageDe,
+  flowDUsage,
+} from '../engine/consumables';
+import { testDeSoinDe } from '../engine/healing';
+import { refusDeSoins } from './medicFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
 import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
-import { refusDeConsommer } from './consumableFlow';
+import { refusDeConsommer } from './verdictDeConsommation';
 import { refusDEvaluation } from './merchantFlow';
 import { dayIndex } from '../engine/clock';
 import { nomDuPorteur, refusDePoser } from './objetsAuSol';
@@ -64,8 +73,9 @@ export interface GestesDeLObjet {
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
-  /** Un consommable d'un héros (`isConsumable`). */
-  utiliser: GesteFermable | GesteAChoix<PreparationId> | null;
+  /** Un consommable d'un héros (`consommableDe`) : l'utiliser, ou le dépecer (`depece`, `seDepece`), ou chacune de ses préparations
+   *  (`preparationsDe`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie. MSRC 04 l.77-93 ; LDB 67 l.13 */
+  utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<PreparationId> | null;
   /** Un parchemin d'un héros (`parcheminDe`) : chaque membre du groupe sur qui son Sort se lance. ADE II 04 l.420 */
   lire: GesteAChoix<Combatant> | null;
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
@@ -93,6 +103,7 @@ export function gestesDeLObjet(
   const hero = porteur.kind === 'heros' ? porteur.hero : null;
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const consommable = consommableDe(it, resoudre, cat);
+  const usage = flowDUsage(it, resoudre, cat);
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
   const ici = porteurLocalise(s, porteur);
   const porteurs: Carrier[] = [
@@ -111,7 +122,7 @@ export function gestesDeLObjet(
   const utiliser = (h: Combatant, defaut: Flow): NonNullable<GestesDeLObjet['utiliser']> => {
     const fiche = ficheDObjetPorte(it, resoudre);
     const preparations = preparationsDe(fiche);
-    if (!preparations.length) return sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut));
+    if (!preparations.length) return { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut)), depece: seDepece(it, resoudre) };
     return { refus: verrou, choix: preparations.map((id) => {
       const usage = usageDe(fiche, id)?.preparation;
       return { cible: id, libelle: libelleDeValeur(preparationSchema, id), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, usage), id, 'usage de la préparation'), usage)) };
@@ -131,7 +142,7 @@ export function gestesDeLObjet(
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
-    utiliser: hero && consommable ? utiliser(hero, consommable) : null,
+    utiliser: !hero ? null : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? { ...sur('ouvrirLeMedecin', [], refusDeSoins(s)), depece: false } : null,
     lire: parchemin ? {
       refus: verrou ?? (lectures.some((l) => !l.refus) ? null : lectures.find((l) => l.cible.id === hero.id)?.refus ?? null),
       choix: lectures.filter((l) => !l.refus).map(({ cible, geste }) => ({ cible, libelle: nomDe(cible), geste })),

@@ -164,7 +164,6 @@ describe('la validation de scène', () => {
 
   it.each([
     ['sans Flow', confiee('reputation'), /n’a pas de Flow/],
-    ['sous condition', confiee('consulter-un-expert'), /n’est pas un Test simple/],
     ['à deux Tests', confiee('mendier'), /n’est pas un Test simple/],
     ['à Trait psychologique choisi', confiee('convalescence'), /demande un choix/],
     ['à établissement choisi', confiee('rejoindre-un-gang'), /demande un choix/],
@@ -175,6 +174,6 @@ describe('la validation de scène', () => {
   });
 
   it('une Activité à Test simple, au revers sans Test, passe', () => {
-    expect([confiee('observer-une-cible', VOLEUR, MALADRESSE), confiee('dernieres-nouvelles', VOLEUR, IMPRESSIONNANT), confiee('observer-une-cible-5e')].flatMap(erreurs)).toEqual([]);
+    expect([confiee('observer-une-cible', VOLEUR, MALADRESSE), confiee('dernieres-nouvelles', VOLEUR, IMPRESSIONNANT), confiee('observer-une-cible-5e'), confiee('consulter-un-expert')].flatMap(erreurs)).toEqual([]);
   });
 });

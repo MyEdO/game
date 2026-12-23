@@ -1,6 +1,7 @@
 /** L'Exposition quotidienne du bâton qui attire Dhar. VDM 12 l.50 ; ADE II 04 l.430-432 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -26,10 +27,13 @@ const expositions = (spec: string, jours: number) => {
   const baton = { ...itemFromTrappingById(BATON, idsDeTest, undefined, undefined, CAT)!, spec };
   const h = combattantDeTest({ id: 'porteur', kind: 'heros', items: [baton], loadouts: [{ id: 'l', main: baton.uid }], activeLoadoutId: 'l' });
   recomputeLoadout(h, CAT);
-  banc.setState({ party: [h], lastUpkeepDay: 0, lastNightDay: -1, gameTime: 8 * 60, battle: null, pendingCascade: null, pendingCorruption: null, corruptionQueue: [] });
-  banc.getState().avancerLHorloge(jours * 24 * 60);
-  const { pendingCorruption, corruptionQueue } = banc.getState();
-  return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
+  banc.setState({ party: [h], gameTime: 8 * 60, battle: null, pendingCascade: null, pendingCorruption: null, corruptionQueue: [] });
+  return Array.from({ length: jours }).flatMap(() => {
+    banc.getState().avancerLHorloge(MINUTES_PER_DAY);
+    const { pendingCorruption, corruptionQueue } = banc.getState();
+    banc.setState({ pendingCorruption: null, corruptionQueue: [] });
+    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
+  });
 };
 
 describe('bâton qui attire Dhar', () => {

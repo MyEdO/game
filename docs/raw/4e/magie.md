@@ -228,6 +228,10 @@ totale* (`LDB 46 l.31`) ne retire pas le NI : un Sort que le jet a lancé garde 
 (augmenté des dizaines du lancer sous `VDM 02 l.55`) ; un Sort qu'elle seule lance n'a aucun pas. Un Sort
 dissipé (`LDB 46 l.156`) n'a aucun pas. La Focalisation sous `magie-vdm-incantation`
 (`VDM 02 l.133`, `l.137` : NI réduit de la réserve) n'est pas encore ce calcul : écart suivi depuis #3059.
+Une clause « par +N DR » ou « si vous obtenez +N DR » de la description (`LDB 47 l.17`, `LDB 42 l.13`)
+est l'**option du Sort** : en donnée, `de: 'option'` sur son échelle ou son palier. Le lanceur lui alloue des DR du même
+surplus, par crans (`cransDOption`, `src/engine/overcast.ts`). Une formule « + DR » ou « pour chaque
+DR au Test d'Incantation » lit le DR total.
 Le surplus se répartit librement entre les axes (même axe répétable). L'EFFET d'un pas **dépend de la
 source** :
 
@@ -244,7 +248,7 @@ un Miracle « Vous » porte les deux, `LDB 42 l.11`) ; la ZdE centrée sur le la
 restent extensibles ; toute Durée chiffrée (Rounds, minutes, heures) se prolonge, pas une Durée
 Instantané, absente ou « Spécial » ; pas de ZdE sur un sort sans ZdE ; Cible « **Spécial** » → pas de
 cibles supplémentaires (`LDB 47 l.28`). Prédicat unique `overcastAxesFor` (`src/engine/overcast.ts`),
-budget unique `castOvercastBudget` (`src/engine/magic.ts`) : la modale et le noyau les lisent.
+surplus et budget uniques `castOvercastSurplus`, `castOvercastBudget` (`src/engine/magic.ts`) : la modale et le noyau les lisent.
 
 > **Verbatim Sort** (`LDB 47 l.15`) : « Pour chaque +2 DR que vous obtenez à un Test d'Incantation, vous
 > pouvez ajouter une valeur de Portée, de Zone d'Effet, de Durée ou de Cible égale à la valeur initiale
@@ -526,7 +530,7 @@ Les sorts indiqués *Projectile magique* suivent des règles de résolution spé
 
 - **Déviation d'un Critique de Projectile, RAW déduit, évaluation d'arbitre révisable, non entérinée** (#1595 c.6231943159, feuille 5) : la Blessure critique d'une Incantation Critique (« si le Sort inflige des Dégâts, il inflige également une Blessure Critique » — `LDB 46 l.30`) portée par un *Projectile magique* se dévie. La Déviation exige « une Blessure Critique issue d'une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`) ; le livre range les sorts parmi les attaques (« contre les Attaques magiques ou à distance » — `LDB 47 l.410`), le Projectile touche une Localisation et ses Dégâts « sont réduits normalement par l'Endurance et les PA de la cible » (`LDB 46 l.101`). La Blessure supplémentaire suit le recompte des Dégâts du sort à PA−n (voir `combat.md` [§ 5 Déviation Critique par l'armure](combat.md#5-déviation-critique-par-larmure-ldb-63)).
 - **Sort qui ignore les PA, ou dont un Domaine contourne les PA** : **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17) : sa Blessure critique se dévie, la Déviation se lisant sur la pièce (`LDB 63 l.13`, `l.30`, `l.21`) ; la lecture contraire est citable (`LDB 63 l.32`, `ADE II 04 l.349`) ; le livre écrit ses exclusions ailleurs (`EDO 11 l.196`, Impénétrable `LDB 63 l.78`). Blessure supplémentaire 0 ; Métal : [§ Domaine du Métal](#domaine-du-métal-chamon--vent-doré). Verbatims : `combat.md` [§ 5](combat.md#5-déviation-critique-par-larmure-ldb-63).
-- **Sort Souffle, Projectile délivré par l'attaque de Souffle, lecture d'orchestrateur révisable, non entérinée** (#6109) : « Souffle est un *Projectile magique* dont les Dégâts sont égaux à votre Bonus d'Endurance » (`LDB 47 l.509`) ; *Flot de Corruption* « compte comme un *Projectile magique* avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA » et porte les Traits Corrosif et Poison (`LDB 51 l.17`). Le Test opposé CT/Esquive du Souffle (`LDB 85 l.320`) décide qui est touché ; chaque cible touchée subit le total du Projectile (l.101), sur le DR tel qu'elle le subit (`LDB 85 l.302`, `LDB 10 l.1026`). La clause « Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2 » (`LDB 51 l.17`) est un bénéfice de Surincantation (`LDB 47 l.17`) ; elle n'est pas jouée (#6288). Le Vomissement du Troll de bile joue ce sort (`TT 10 l.169`) : une Attaque gratuite à 3 Avantages (`LDB 85 l.445`), sans Test de Langue, dont les Dégâts sont le Bonus d'Endurance plus le Bonus de Force Mentale de la créature (l.101).
+- **Sort Souffle, Projectile délivré par l'attaque de Souffle, lecture d'orchestrateur révisable, non entérinée** (#6109) : « Souffle est un *Projectile magique* dont les Dégâts sont égaux à votre Bonus d'Endurance » (`LDB 47 l.509`) ; *Flot de Corruption* « compte comme un *Projectile magique* avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA » et porte les Traits Corrosif et Poison (`LDB 51 l.17`). Le Test opposé CT/Esquive du Souffle (`LDB 85 l.320`) décide qui est touché ; chaque cible touchée subit le total du Projectile (l.101), sur le DR tel qu'elle le subit (`LDB 85 l.302`, `LDB 10 l.1026`). La clause « Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2 » (`LDB 51 l.17`) est un bénéfice de Surincantation (`LDB 47 l.17`) : l'option du Sort (`damagePerSL`), payée sur le surplus au-delà du NI (#6288). Le Vomissement du Troll de bile joue ce sort (`TT 10 l.169`) : une Attaque gratuite à 3 Avantages (`LDB 85 l.445`), sans Test de Langue, dont les Dégâts sont le Bonus d'Endurance plus le Bonus de Force Mentale de la créature (l.101).
 
 > **Verbatim** (l.101) : « Quand un Projectile magique est lancé avec succès et qu'il cible un autre Personnage, la Localisation atteinte est déterminée en inversant les dés lancés pour le Test de Langue (Magick). […] Le DR du Test de Langue (Magick) est ajouté aux Dégâts du Sort et à votre Bonus de Force Mentale pour déterminer le total de Dégâts infligés. Ces Dégâts sont réduits normalement par l'Endurance et les PA de la cible. »
 
@@ -786,7 +790,7 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 **Règles spécifiques du Domaine de Sorcellerie :**
 - **Corruption obligatoire** : chaque fois qu'un jet est effectué sur le Tableau des Incantations Imparfaites (quelle que soit la cause), gagner **1 Point de Corruption**.
 - **État Hémorragique infligeable** : on peut infliger 1 État Hémorragique à toute cible d'un sort du Domaine de Sorcellerie.
-- **Imparfaite systématique** : focaliser ou lancer des Sorts de ce Domaine **nécessite systématiquement** un jet sur le Tableau des Incantations Imparfaites Mineures, à moins d'utiliser un composant (qui annule le jet ou réduit la sévérité normalement).
+- **Imparfaite systématique** : focaliser ou lancer des Sorts de ce Domaine **nécessite systématiquement** un jet sur le Tableau des Incantations Imparfaites Mineures, à moins d'utiliser un composant. Si un jet sur le Tableau des Incantations Imparfaites doit malgré tout être effectué, le composant ne sert à rien : il n'en réduit pas la sévérité.
 - **Composants bon marché** : NI du sort en **sous de cuivre** (au lieu des pistoles d'argent habituelles). Trouvables avec Survie en extérieur : 1 + DR composants.
 
 > **Verbatim** (LDB 49 l.5-5) : « À chaque fois qu'un pratiquant de la Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de Corruption. »

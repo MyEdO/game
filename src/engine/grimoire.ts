@@ -16,9 +16,9 @@
  *  - Magie du Chaos : chaque sort = reprise du Talent (100 PX + 1 Corruption).
  *
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
- * (`GRIMOIRE_NI_MODS`).
+ * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
  */
-import { Combatant } from './types';
+import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -28,6 +28,9 @@ import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles } from './sortsDuPnj';
+import { activeLoadout, deuxMainsUtilisables } from './items';
+import type { RaisonDuRefus } from './journal';
+import { nomDe } from './nom';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -266,17 +269,39 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Un objet-grimoire dans le paquetage (LDB 47 l.19-21 — lecture à deux mains). Capacité par-OBJET
  *  `isGrimoire`, NON gatée sur le port (un grimoire dans le sac reste lisible) — lue PAR ID dans le
  *  catalogue (≠ nom — multilangue-safe). */
-export function carriedGrimoire(c: Combatant): { label: string } | undefined {
+export function carriedGrimoire(c: Combatant): ItemInstance | undefined {
   return (c.items ?? []).find((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 }
 
-/** Sort lançable DEPUIS le grimoire porté (LDB 46 l.95-97, 47 l.19-21, `VDM 12 l.644-652`) : hors des sorts que
- *  `c` lance sans livre (`sortsDisponibles`), du Domaine d'un Talent Magie des Arcanes du lanceur. Ne chiffre AUCUN NI. */
+/** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
+ *  imprimé, hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 */
+function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
+  if (!carriedGrimoire(c)) return () => false;
+  const disponibles = new Set(sortsDisponibles(c, cat));
+  const groupes = groupesDe(c, cat);
+  const talents = casterTalents(c, cat);
+  return (spell) => spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
+    && talents.some((ct) => talentOuvre(ct, spell, cat)) && ouvertAuxGroupes(groupes, spell, cat);
+}
+
+/** Sort lançable DEPUIS le grimoire porté (`lectureAuGrimoire`). Ne chiffre AUCUN NI. */
 export function canCastFromGrimoire(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (sortsDisponibles(c, cat).includes(spell.id)) return false;
-  if (!carriedGrimoire(c)) return false;
-  if (spell.family !== 'arcane') return false; // un grimoire transcrit des Sorts d'Arcane (pas des Prières)
-  return !!eligibleTalent(c, spell, cat);
+  return lectureAuGrimoire(c, cat)(spell);
+}
+
+/** Ids des sorts que `c` lit à son grimoire (`lectureAuGrimoire`), dans l'ordre du catalogue. */
+export function sortsDuGrimoire(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return collectionDuCatalogue('spells', cat).filter(lectureAuGrimoire(c, cat)).map((sp) => sp.id);
+}
+
+/** Ce qui empêche `c` de tenir le grimoire où il lit `spell` (`canCastFromGrimoire`), `null` d'un sort qu'il n'y lit
+ *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 12 l.650` ;
+ *  CRB 070 l.123 ; LDB 18 l.263 */
+export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const set = enCombat ? activeLoadout(c) : null;
+  if (!set?.main && !set?.secondaire && deuxMainsUtilisables(c, cat)) return null;
+  return !canCastFromGrimoire(c, spell, cat) ? null : { motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: spell.id } };
 }
 
 /** NI d'un Sort lu au grimoire (LDB 47 l.21, `VDM 12 l.646-647`) — modificateurs en donnée, passés

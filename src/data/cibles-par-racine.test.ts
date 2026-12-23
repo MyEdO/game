@@ -29,7 +29,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.degatsDeChute\.auDelaDuBE\.test[.[]/, fichier: 'regles.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
-  { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json' },
+  { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\](\.enGeole)?\.consequence[.[]/, fichier: 'tables.json' },
   { racine: 'consequenceDeRangee', champ: /^\.evenements\[\d+\]\.consequence[.[]/, fichier: 'lieux-services.json' },
   { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
   { racine: 'consequenceDeRangee', champ: /^\.temperatures\[\d+\]\.consequence[.[]/, fichier: 'weather.json' },
@@ -37,6 +37,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'offre', champ: /^\.flow[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'lieux-services.json' },
   { racine: 'offre', champ: /^\.sortie\.offres\[\d+\]\.flow[.[]/, fichier: 'generateurs.json' },
+  { racine: 'offre', champ: /^\.suiteDesRevenus[.[]/, fichier: 'careers.json' },
 ];
 
 /** `blocs` = les nœuds de Flow qui ENGLOBENT la feuille, du plus haut au plus proche (`kind` + chemin). */

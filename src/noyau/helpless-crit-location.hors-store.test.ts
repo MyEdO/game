@@ -26,8 +26,8 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
   });
 
   function setup() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    banc.setState({ party: [hero] });
+    const [hero, allie] = ['H', 'A'].map((label) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: 1 }));
+    banc.setState({ party: [hero, allie] }); // l'allié debout : le héros Inconscient ne clôt pas la bataille
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
@@ -73,9 +73,8 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
     const before = H.wounds.current;
     doAttack(banc.getState, banc.setState, E, H);
     expect(banc.getState().pendingAttack).toBeNull(); // l'IA ne passe jamais par le picker joueur
-    // La seule fenêtre ouverte est celle de la Blessure critique (sévérité, #1426) — feature DISTINCTE
-    // du picker de Localisation : on la joue, et le coup s'applique.
-    draineCascade(banc.getState);
+    // Ses dés se tirent en séquence (Localisation, puis Blessure critique, posée à sa ligne la plus légère).
+    draineCascade(banc.getState, 200, (etape) => (etape.kind === 'deviation' ? 1 : undefined));
     const hh = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(hh.wounds.current).toBeLessThan(before); // le coup s'applique quand même (succès+Critique forcés)
   });

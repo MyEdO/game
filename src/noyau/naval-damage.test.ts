@@ -1,13 +1,16 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { vehicleCombatant } from '../engine/vehicle';
-import { shipHitLocation } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
-import { rollShipCritical } from '../engine/shipCritical';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps } from '../engine/ops';
 import { fireConditionEffects } from './triggeredEffects';
 import { stacks } from '../engine/conditions';
 import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
+import { findTableEntry } from '../engine/tables';
+import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { makeRNG } from '../engine/dice';
 import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
@@ -18,10 +21,16 @@ import type { EntreeDuJournal } from '../engine/journal';
 const GET = (() => ({ battle: undefined })) as never;
 const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', { rng: makeRNG(1) });
 
+/** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+const localisation = (vehicleId: string, de: number, table?: string) => {
+  const id = tableDeLocalisationDeNavire(table, garanti(rigDuNavire(findVehicleById(vehicleId)!.ship!), vehicleId, 'gréement'));
+  return findTableEntry(garanti(tablesDeLocalisationDeNavire(catalogueDuProcessus()).get(id), id, 'table de Localisation').rows, de).id;
+};
+
 /**
  * EXEMPLE bout-en-bout du modèle naval (sans `resolveAttack` — branché à la dalle combat) : un coup
  * sur un navire suit la MÊME chaîne qu'un Combattant, du gréement au naufrage.
- *   rig (donnée hull) → shipHitLocation (MDG 13) → rollShipCritical (data + GameOp) → applyOps
+ *   rig (donnée hull) → tablesDeLocalisationDeNavire (MDG 13) → lireCritiqueDeNavire (data + GameOp) → applyOps
  *   → État data-driven (etats.json) → endOfRound (pipeline commun) → cumul → coule à l'Endurance.
  */
 describe('Modèle naval — chaîne complète rig → localisation → Critique → État → naufrage', () => {
@@ -30,11 +39,11 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     const ship = vehicleCombatant(cogue)!;
 
     // 1) Localisation du coup d'après le GRÉEMENT (`rigDuNavire`) — d100=50 sur un voilier → Coque.
-    const loc = shipHitLocation(rigDuNavire(cogue.ship!)!, 50);
+    const loc = localisation('cogue', 50);
     expect(loc).toBe('coque');
 
     // 2) Critique de Coque, d10=10 → « Voie d'eau en dessous de la ligne de flottaison » : Voie d'eau 4.
-    const crit = rollShipCritical('coque', makeRNG(1), 10);
+    const crit = lireCritiqueDeNavire('coque', 10);
     expect(crit.critique.rangee.id).toBe('voie-d-eau-en-dessous-de-la-ligne-de-flottaison');
     expect(crit.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 4 }]);
 
@@ -59,11 +68,21 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
   });
 
   it('Langskip (mixte) — un coup à d100=15 touche le Gréement, pas la Coque', () => {
-    const langskip = findVehicleById('langskip')!; // rig 'mixte'
-    expect(shipHitLocation(rigDuNavire(langskip.ship!)!, 15)).toBe('greement');
+    expect(localisation('langskip', 15)).toBe('greement'); // gréement mixte
     // Critique de Gréement d10=2 « Voiles trouées » : narratif (−1 M Voile), aucun État posé.
-    const crit = rollShipCritical('greement', makeRNG(1), 2);
+    const crit = lireCritiqueDeNavire('greement', 2);
     expect(crit.critique.rangee.id).toBe('voiles-trouees');
     expect(crit.ops).toEqual([]);
+  });
+
+  it('chaque gréement lit sa colonne, sur la table maritime et sur la fluviale (MDG 13 l.573-582 ; MSRC 07 l.48-58)', () => {
+    const colonnes = (table?: string) => (['coracle', 'cogue', 'langskip'] as const).map((v) => [1, 15, 21, 66, 100].map((de) => localisation(v, de, table)));
+    expect(colonnes()).toEqual([
+      ['equipage', 'avirons', 'coque', 'equipements', 'cargaison'],
+      ['equipage', 'greement', 'coque', 'equipements', 'cargaison'],
+      ['equipage', 'greement', 'avirons', 'equipements', 'cargaison'],
+    ]);
+    expect(localisation('barge-fluviale', 55, 'navire-fluvial')).toBe('gouvernail');
+    expect(localisation('barge-fluviale', 55)).toBe('coque');
   });
 });

@@ -42,7 +42,7 @@ type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? 1, focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -64,6 +64,18 @@ describe('opValue / spellActionValue — un sort de dégâts vaut des Blessures,
     const sp = spellData({ effects: doOps([{ op: 'wounds', amount: 6 }]) });
     const placement: SpellPlacement = { kind: 'unit', subject: enemy() };
     expect(spellActionValue(caster(), sp, placement, { landProb: 1, refEnemy: enemy(), horizon: 3 })).toBeGreaterThan(0);
+  });
+
+  it('les Dégâts par DR de l’option d’un Projectile se comptent au DR médian (2)', () => {
+    const valeur = (champs: Partial<SpellData>) => spellActionValue(caster(), spellData({ missile: true, damage: 8, ...champs }), { kind: 'unit', subject: enemy() }, { landProb: 1, refEnemy: enemy(), horizon: 3 });
+    expect(valeur({ damagePerSL: { every: 2, amount: 3, de: 'option' } }) - valeur({})).toBe(3);
+  });
+
+  it('un buff sous une échelle de l’option se score au DR médian', () => {
+    const arme = { ...caster(), weapons: [MELEE] };
+    const op = (perSL?: object) => ({ op: 'transform', tag: 'forme', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }, { op: 'grantTrait', trait: { id: 'peur', value: 1 }, ...(perSL ? { indicePerSL: perSL } : {}) }] }) as never;
+    const ctx = { refEnemy: enemy(), horizon: 3 };
+    expect(opValue(op({ every: 2, amount: 1, de: 'option' }), arme, arme, ctx)).toBe(opValue(op(), arme, arme, ctx));
   });
 
   it('Projectile magique (flag missile) → spellActionValue > 0', () => {
@@ -127,17 +139,17 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
   });
 
-  const PLAN = { rounds: 2, landProbNI0: 0.9 };
+  const PLAN = { rounds: 2, landProbNI0: () => 0.9 };
   it('sort FOCALISABLE (peu fiable d’un jet) hors contact → focus (au lieu de rater en boucle)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
     const h = mk('h', 'heros', { x: 5, y: 9 });
-    expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: 0.1, focusState: PLAN })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
+    expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: PLAN })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
   });
 
   // #4821 : la Focalisation entre dans l'argmax, à sa valeur répartie sur ses Rounds (LDB 46 l.128-132).
   describe('Focalisation contre un sort mineur lançable d’un jet', () => {
-    const flechette = castable({ id: 'flechette', range: 20, landProb: 0.4, data: spellData({ id: idDeFixture('spell', 'flechette'), missile: true, damage: 3 }) });
-    const voie = castable({ id: 'boule', range: 20, landProb: 0.1, focusState: { rounds: 1, landProbNI0: 0.95 }, data: spellData({ id: idDeFixture('spell', 'boule'), missile: true, damage: 12 }) });
+    const flechette = castable({ id: 'flechette', range: 20, landProb: () => 0.4, data: spellData({ id: idDeFixture('spell', 'flechette'), missile: true, damage: 3 }) });
+    const voie = castable({ id: 'boule', range: 20, landProb: () => 0.1, focusState: { rounds: 1, landProbNI0: () => 0.95 }, data: spellData({ id: idDeFixture('spell', 'boule'), missile: true, damage: 12 }) });
     const choix = (blessures: number) => chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), [mk('h', 'heros', { x: 5, y: 9 }, { wounds: blessuresDeBase(20, blessures) })], { spells: [flechette, voie] }));
 
     it('cible robuste : le sort de voie se focalise', () => {
@@ -145,13 +157,13 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
 
     it('Focalisation longue : le sort de voie se lance d’un jet', () => {
-      const long = castable({ ...voie, landProb: 0.4, focusState: { rounds: 6, landProbNI0: 0.95 } });
+      const long = castable({ ...voie, landProb: () => 0.4, focusState: { rounds: 6, landProbNI0: () => 0.95 } });
       expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), [mk('h', 'heros', { x: 5, y: 9 }, { wounds: blessuresDeBase(20) })], { spells: [flechette, long] })))
         .toEqual({ kind: 'incantation', targetId: 'h', spell: 'boule' });
     });
 
     it('un sort qui n’aboutit jamais d’un jet ne s’incante pas', () => {
-      const vain = castable({ ...voie, landProb: 0, focusState: 'none' });
+      const vain = castable({ ...voie, landProb: () => 0, focusState: 'none' });
       expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), [mk('h', 'heros', { x: 5, y: 9 })], { spells: [vain] })).kind).not.toBe('incantation');
     });
 
@@ -244,7 +256,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
     const c = eusapia();
     const foes = [foeAt('h1', 1, 0), foeAt('h2', 3, 0), foeAt('h3', 5, 0), foeAt('h4', 90, 0)]; // h4 hors portée
     const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 8), foes); // 8 − NI 4 = +4 DR
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0 });
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0, option: 0 });
     expect(plan.extraTargetIds).toEqual(['h2', 'h3']); // h1 = cible principale, exclue ; h4 trop loin
   });
 
@@ -274,7 +286,7 @@ describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incan
     reglerLaPartie('magie-vdm-incantation', true);
     const c = eusapia();
     const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]); // 8 − NI 4 = +4 DR, budget VDM = 4
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 4 });
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 4, option: 0 });
     expect(plan.extraTargetIds).toEqual([]);
   });
 
@@ -308,13 +320,13 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
 
   it('Guérison à +4 DR, trois alliés blessés et un ennemi au contact → trois soignés, jamais l’ennemi (LDB 41 l.27)', () => {
     const plan = planDe(guerison, 4, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 0, 1), pose('e1', 'ennemi', -1)]);
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0 });
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0, option: 0 });
     expect(plan.extraTargetIds).toEqual(['a2', 'a3']);
   });
 
   it('Guérison à +4 DR, alliés à 6 m → un pas Portée, un pas Cible : deux soignés (LDB 41 l.27)', () => {
     const plan = planDe(guerison, 4, [pose('a1', 'heros', 3), pose('a2', 'heros', 3, 1), pose('a3', 'heros', 3, 2)]);
-    expect(plan.overcast).toEqual({ range: 1, zone: 0, duration: 0, targets: 1, damage: 0 });
+    expect(plan.overcast).toEqual({ range: 1, zone: 0, duration: 0, targets: 1, damage: 0, option: 0 });
     expect(plan.extraTargetIds).toEqual(['a2']);
   });
 
@@ -334,14 +346,14 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
   it('Miracle de Contact : aucun pas Portée, les alliés hors contact ne sont pas retenus (LDB 42 l.9)', () => {
     const caresse = findSpellById('caresse-de-rhya')!; // Contact, Cible 1
     const plan = planDe(caresse, 4, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 3)]);
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 1, damage: 0 });
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 1, damage: 0, option: 0 });
     expect(plan.extraTargetIds).toEqual(['a2']);
   });
 
   it('Bénédiction en Rounds sans cible en plus → le reliquat va à la Durée (LDB 41 l.25)', () => {
     const chasse = findSpellById('benediction-de-la-chasse')!; // 6 m, Cible 1, 6 Rounds
     const plan = planDe(chasse, 4, [pose('a1', 'heros', 1)]);
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0 });
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0, option: 0 });
     expect(plan.extraTargetIds).toEqual([]);
   });
 

@@ -62,7 +62,7 @@ function setGroupPurse(m: Money): void {
 }
 
 /** Verrouille un ÉCHEC garanti (dé 100, DR négatif) sur l'étape COURANTE — BANDE (une rangée par
- *  héros, #1117 L3) ou étape mono. No-op sur une étape sans jet. */
+ *  héros, #1117 L3) ou étape mono ; le dé d'une étape de dé se lance. No-op sur une étape sans jet. */
 function failCurrent(): void {
   const p = banc.getState().pendingCascade!;
   const cur = p.participants[p.cursor];
@@ -71,6 +71,7 @@ function failCurrent(): void {
     banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === p.cursor ? { ...s, ...patch } as CascadeStep : s)) } });
   if (cur.participants) at({ participants: cur.participants.map((r) => (r.result ? r : { ...r, result: ko(r.target) })) });
   else if (cur.target != null && !cur.result) at({ result: ko(cur.target) });
+  else if (cur.de && !cur.de.result) banc.getState().jetLancer('cascadeTirage', cur.id);
 }
 
 /** Lance l'étape COURANTE au RNG — bande (chaque rangée) ou mono. */

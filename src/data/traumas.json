@@ -426,7 +426,16 @@
     "id": "langue-amputee",
     "type": "traumas",
     "effetCrb": {
-      "atteinte": "parole"
+      "atteinte": "parole",
+      "ops": [
+        {
+          "op": "castPenalty",
+          "skill": {
+            "id": "langue"
+          },
+          "blocked": true
+        }
+      ]
     },
     "label": "Langue amputée",
     "ops": [
@@ -436,6 +445,13 @@
           "id": "langue"
         },
         "mod": -100
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
       }
     ],
     "desc": "Dépourvu de langue, vous ne pouvez plus que marmonner et grommeler, ou vous servir d’un système de signes maison pour communiquer. Tous les Tests de Langue qui impliquent la parole se soldent automatiquement par un échec.",

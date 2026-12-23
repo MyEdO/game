@@ -211,7 +211,7 @@ describe('les entrées dites par un fait (P2)', () => {
     set({ pendingOrders: [{ heroId: 'a', articleId: OBJET }] } as never);
     const entrees = ajoutees(() => get().ouvrirLInterlude(1));
     expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { trapping: OBJET, nom: nomDe(OBJET) } }]);
-    expect(entrees.find((e) => e.sorte === 'fait')).toMatchObject({ source: { libelle: 'Passer commande' } });
+    expect(entrees.find((e) => e.sorte === 'fait')).toMatchObject({ source: { entite: { kind: 'activite', id: 'passer-commande' } } });
   });
 
   it('l’achat d’un composant dit EXACTEMENT l’argent payé et le composant reçu, sous le Sort (LDB 46 l.113)', () => {

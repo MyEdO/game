@@ -34,7 +34,7 @@ import {
   type Main,
   MAINS,
 } from './types';
-import { RNG } from './dice';
+import type { DiceSpec, RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
@@ -51,10 +51,9 @@ import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { sourceSuspended } from './suspension';
+import { sourceSuspended, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
-import { drunkCharPenalties } from './passifsDIvresse';
-import { hasActiveFlag } from './activeFlags';
+import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
@@ -192,8 +191,13 @@ export function traumaRecoveryDays(kind: TraumaKind, severity: TraumaSeverity, {
   return 30 + d10 + (severity === 'majeur' ? 10 : 0);
 }
 
-/** Résout la fiche de déchirure/fracture (`traumas.json`) pour un `{kind,severity,location}` — utilisé
- *  par `resolveCritique` (refs déjà résolues dans `criticals.json`) et l'éditeur (`inflictTrauma`). */
+/** Le dé que tire la convalescence de la séquelle de fiche `id` : le 1d10 d'une fracture ; `undefined`, une séquelle qui n'en
+ *  tire pas. LDB 18 l.202, l.222 */
+export function deDeConvalescence(id: string, cat: Catalogue): DiceSpec | undefined {
+  return traumaFicheById(id, cat).kind === 'fracture' ? { n: 1, sides: 10 } : undefined;
+}
+
+/** La fiche de déchirure ou de fracture (`traumas.json`) d'un `{kind,severity,location}`. */
 export function dechirureFractureFicheId(kind: TraumaKind, severity: TraumaSeverity, location: HitLocation): string {
   const onLeg = LEG.includes(location);
   const sevW = severity === 'majeur' ? 'majeure' : 'mineure';
@@ -871,7 +875,7 @@ export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: s
 export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Crochet PORTÉ et ENTRAÎNÉ (400 PX, LDB 73) : rachète entièrement la pénalité « deux mains ».
   if ((c.items ?? []).some((i) => i.trappingId === 'crochet' && i.equipped && i.prosthesisTrained)) return false;
-  if (c.activeEffects?.some((e) => e.membreInutilisable)) return true;
+  if (effetsAgissants(c).some((e) => e.membreInutilisable)) return true;
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
 
@@ -1034,7 +1038,7 @@ const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'p
   faim: [], // annulé par `noHunger` (flag de sort) — géré à la source Faim (P2), pas par une prothèse de séquelle
   magique: [], // effet actif : rien ne l'annule (il expire) ; pool selon sa source (`poolDeNonCumul`)
   etat: [], // État (LDB 16) : annulé NON PAS ici mais par le flag de combat `ignoreStatePenalties` (au consommateur) ; pool des États (LDB 16 l.13)
-  ivresse: [], // Ivresse (LDB 09) : gaté à la SOURCE par le flag `drunkIgnore` (Détermination, 1 Round)
+  ivresse: [], // LDB 09 l.487 : par la suspension de sa source (`sourceSuspended`)
   intrinseque: [],
 };
 
@@ -1066,7 +1070,7 @@ function traumaOpKind(op: GameOp): PassiveKind {
  *  les sources SANS séquelle (maladie/faim — gating par Détermination seule) l'omettent. */
 function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma): boolean {
   for (const canc of PASSIVE_CANCELLERS[kind]) {
-    if (canc === 'determination' && (c.activeEffects ?? []).some((e) => e.ignoreCritMods)) return false;
+    if (canc === 'determination' && effetsAgissants(c).some((e) => e.ignoreCritMods)) return false;
     if (canc === 'painless' && t && painlessIgnores(c, t, cat)) return false;
     if (canc === 'prosthesis-all' && t && prosthesisCancels(c, t, 'all')) return false;
     if (canc === 'prosthesis-move' && t && prosthesisCancels(c, t, 'movement')) return false;
@@ -1137,11 +1141,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (c.thirst && penaliteDEchec('faim-et-soif', cat) === 'caracteristiques' && modSurvives(c, 'faim', cat)) { // LDB 18 l.340.
     for (const key of CHAR_KEYS) for (const mod of thirstCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
-  // Ivresse (LDB 09 l.475) : kind `ivresse`. Gaté à la
-  // SOURCE par la Détermination : « ignorer les modificateurs négatifs de l'ivresse » (flag `drunkIgnore`).
-  if (!hasActiveFlag(c, 'drunkIgnore')) {
-    for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: { category: 'skills', id: 'resistance-a-l-alcool' } });
-  }
+  // LDB 09 l.475, l.487
+  for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: SOURCE_DE_L_IVRESSE });
   // États (LDB 16) : leur `passive: OpPassive[]` (pénalité de Test → `testMod`, bonus à l'attaquant →
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;

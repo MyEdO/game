@@ -517,6 +517,20 @@
     "icon": "objet/bouclier"
   },
   {
+    "id": "poste-du-guet",
+    "type": "lieux-services",
+    "label": "Poste du Guet",
+    "icon": "objet/bouclier",
+    "geole": "poste"
+  },
+  {
+    "id": "prison",
+    "type": "lieux-services",
+    "label": "Prison",
+    "icon": "interface/verrou",
+    "geole": "prison"
+  },
+  {
     "id": "hospice",
     "type": "lieux-services",
     "label": "Hospice",
@@ -539,6 +553,18 @@
     "type": "lieux-services",
     "label": "Place",
     "icon": "scenario/puits"
+  },
+  {
+    "id": "tableau-d-annonces",
+    "type": "lieux-services",
+    "label": "Tableau d’annonces",
+    "icon": "fichier/note",
+    "affiche": true,
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 106,
+      "note": "DSLF 102 l.9"
+    }
   },
   {
     "id": "ferme",
@@ -3533,7 +3559,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 58,
-      "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
+      "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21, l.47-50 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
     },
     "niveaux": [
       {
@@ -3544,6 +3570,11 @@
           "payeur": "heros"
         },
         "recel": 2400,
+        "contacts": [
+          "entremetteur",
+          "racketteur"
+        ],
+        "avocat": "modere",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3558,6 +3589,13 @@
           "payeur": "heros"
         },
         "recel": 4800,
+        "contacts": [
+          "entremetteur",
+          "charlatan",
+          "receleur",
+          "racketteur"
+        ],
+        "avocat": "modere",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3572,6 +3610,14 @@
           "payeur": "heros"
         },
         "recel": 9600,
+        "contacts": [
+          "entremetteur",
+          "charlatan",
+          "receleur",
+          "faussaire",
+          "racketteur"
+        ],
+        "avocat": "grave",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3586,6 +3632,15 @@
           "payeur": "heros"
         },
         "recel": 19200,
+        "contacts": [
+          "entremetteur",
+          "charlatan",
+          "receleur",
+          "faussaire",
+          "racketteur",
+          "planque"
+        ],
+        "avocat": "odieux",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3594,9 +3649,9 @@
       }
     ],
     "bienDeHeros": true,
-    "entretien": {
-      "id": "organiser-le-crime"
-    },
+    "entretien": [
+      "organiser-le-crime"
+    ],
     "evenementDInterlude": {
       "table": {
         "id": "evenements-criminels"
@@ -3785,8 +3840,147 @@
         "interdit": [
           "agrandir-son-gang"
         ]
+      },
+      {
+        "id": "protection",
+        "label": "Protection contre le Guet",
+        "duree": {
+          "borne": "aventure",
+          "n": 1
+        }
+      },
+      {
+        "id": "guet-dans-l-embarras",
+        "label": "Le Guet dans l’embarras",
+        "duree": {
+          "borne": "aventure",
+          "n": 1
+        }
       }
     ],
     "quotaParNiveau": 1
+  },
+  {
+    "id": "bande-de-hors-la-loi",
+    "type": "lieux-services",
+    "label": "Bande de hors-la-loi",
+    "icon": "scenario/embuscade",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
+    },
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 101,
+          "note": "DSLF 099 l.43"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.5"
+        }
+      }
+    ],
+    "bienDeHeros": true,
+    "entretien": [
+      "revenus",
+      "revenus-5e",
+      "soigner-le-camp",
+      "amenager-un-antre",
+      "batir-un-fief",
+      "lever-le-camp"
+    ],
+    "marques": [
+      {
+        "id": "homme-perdu",
+        "label": "Lieutenant perdu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true,
+        "niveau": {
+          "ecart": -1
+        },
+        "interdit": [
+          "batir-un-fief"
+        ]
+      },
+      {
+        "id": "bon-camp",
+        "label": "Camp bien tenu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true
+      },
+      {
+        "id": "antre",
+        "label": "Repaire"
+      }
+    ],
+    "quotaParNiveau": 1
+  },
+  {
+    "id": "guilde-de-chasseurs-de-primes",
+    "type": "lieux-services",
+    "label": "Guilde de chasseurs de primes",
+    "icon": "fichier/note",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-41"
+    },
+    "maison": "Un membre doit ce que vaut un gang, une pièce de son Échelon par niveau et par mois : le livre ne chiffre pas l’appartenance. La guilde se réserve la prise d’un avis placardé, là où le livre réserve la prime ; un mandat non placardé reste ouvert à l’indépendant, que le livre laisse enchérir (DSLF 104 l.39 ; MyEdO/game#7467).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 108,
+          "note": "DSLF 104 l.33"
+        }
+      }
+    ],
+    "quotaParNiveau": 1,
+    "avisSous": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "membre"
+    },
+    "refusDesAvis": {
+      "texte": "En cette ville, la guilde des chasseurs de primes réserve les avis placardés à ses membres à jour de leur quota.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    }
   }
 ]

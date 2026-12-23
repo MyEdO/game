@@ -58,6 +58,340 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "chasser-et-pecher",
+    "type": "activities",
+    "label": "Chasser et pêcher",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a0dc9418147e4dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+    },
+    "icon": "action/tirer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "chasse",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-court"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-long"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-elfique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-d-empathie-sanglante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance-de-fortune"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "canne-a-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "filet-de-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "hamecon"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un arc, une lance, une canne à pêche, un filet de pêche ou des hameçons pour chasser ou pêcher.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "fourrage-outils"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "fourrage-outils",
+          "equals": false
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Valeurs maison révisables."
+  },
+  {
+    "id": "pieger",
+    "type": "activities",
+    "label": "Piéger",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a0dc9418147e4dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "piegeage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "piegeage",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "piege-a-animaux"
+      }
+    },
+    "refus": {
+      "texte": "Il faut un piège à animal pour piéger le gibier.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
+  },
+  {
     "id": "approvisionnement",
     "type": "activities",
     "label": "Approvisionnement",
@@ -67,7 +401,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 34
+      "page": 34,
+      "note": "EDOC 08 l.145 ; EDOC 08 l.68, l.133"
     },
     "tests": [
       {
@@ -100,7 +435,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "de quoi nourrir 1 personne, +1 par DR — une ration par Personnage qui n'en a plus."
+        "effet": "de quoi nourrir 1 personne, +1 par DR — autant de rations, chacune à qui en porte le moins."
       },
       {
         "genre": "echec",
@@ -108,7 +443,47 @@
         "effet": "rien de trouvé, et un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "fourrage": "recherche",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
   },
   {
     "id": "recueillir-informations",
@@ -608,7 +983,21 @@
         "payoutPct": 0,
         "note": "LDB 08 l.110"
       }
-    ]
+    ],
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "revenus-5e",
@@ -663,7 +1052,21 @@
         "effet": "la moitié, arrondie à l'inférieur. L'argent est crédité à la reprise de l'aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "craft",
@@ -776,7 +1179,10 @@
         "effet": "PX et prix du tuteur dépensés quand même, et +10 à la prochaine tentative."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "learn-5e",
@@ -805,7 +1211,10 @@
     "contexts": [
       "interlude"
     ],
-    "resolver": "learnTalent"
+    "resolver": "learnTalent",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "entrainement",
@@ -833,6 +1242,9 @@
           "sum": "a21de7d8ebdcbec1"
         }
       ]
+    },
+    "enGeole": {
+      "faveur": "majeure"
     }
   },
   {
@@ -864,7 +1276,10 @@
     ],
     "resolver": "entrainement",
     "expert": "pourAvancee",
-    "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée."
+    "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée.",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "identify",
@@ -2927,54 +3342,75 @@
       "page": 200
     },
     "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "intermediaire",
-        "difficultyBy": [
-          {
-            "cond": {
-              "kind": "not",
-              "of": {
-                "kind": "classeDeCarriere",
-                "classes": [
-                  "itinerants",
-                  "riverains"
-                ]
-              }
-            },
-            "crans": -1
-          }
-        ]
+      "kind": "si",
+      "condition": {
+        "kind": "contact",
+        "sortes": [
+          "entremetteur"
+        ],
+        "service": "correct"
       },
-      "reussite": {
+      "alors": {
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "Tu apprends une rumeur intéressante, et une de plus par DR ; l’une d’elles touche peut-être ta prochaine aventure.",
+          "desc": "Ton Informateur te livre une rumeur intéressante ; elle touche peut-être ta prochaine aventure.",
           "adapteDe": {
-            "book": "livre-de-base",
-            "page": 200
+            "book": "deft-steps-light-fingers",
+            "page": 56
           }
         }
       },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "slThreshold",
-          "op": "<=",
-          "value": -4
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          },
+          "difficulty": "intermediaire",
+          "difficultyBy": [
+            {
+              "cond": {
+                "kind": "not",
+                "of": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                    "itinerants",
+                    "riverains"
+                  ]
+                }
+              },
+              "crans": -1
+            }
+          ]
         },
-        "alors": {
+        "reussite": {
           "kind": "effet",
           "effet": {
             "type": "journal",
-            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "desc": "Tu apprends une rumeur intéressante, et une de plus par DR ; l’une d’elles touche peut-être ta prochaine aventure.",
             "adapteDe": {
               "book": "livre-de-base",
               "page": 200
+            }
+          }
+        },
+        "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": -4
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+              "adapteDe": {
+                "book": "livre-de-base",
+                "page": 200
+              }
             }
           }
         }
@@ -3009,7 +3445,8 @@
         "effet": "une nouvelle fausse, tenue pour vraie."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7)."
   },
   {
     "id": "dernieres-nouvelles-5e",
@@ -3039,39 +3476,60 @@
       "interlude"
     ],
     "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "intermediaire"
+      "kind": "si",
+      "condition": {
+        "kind": "contact",
+        "sortes": [
+          "entremetteur"
+        ],
+        "service": "correct"
       },
-      "reussite": {
+      "alors": {
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
+          "desc": "Ton Informateur te livre une rumeur intéressante, juste et détaillée.",
           "adapteDe": {
-            "book": "core-rulebook-5e",
-            "page": 200
+            "book": "deft-steps-light-fingers",
+            "page": 56
           }
         }
       },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "slThreshold",
-          "op": "<=",
-          "value": -4
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          },
+          "difficulty": "intermediaire"
         },
-        "alors": {
+        "reussite": {
           "kind": "effet",
           "effet": {
             "type": "journal",
-            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
             "adapteDe": {
               "book": "core-rulebook-5e",
               "page": 200
+            }
+          }
+        },
+        "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": -4
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 200
+              }
             }
           }
         }
@@ -3092,7 +3550,8 @@
         "effet": "une nouvelle fausse, tenue pour vraie."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7)."
   },
   {
     "id": "entrainement-au-combat",
@@ -3261,7 +3720,8 @@
       "interlude"
     ],
     "resolver": "changementDeCarriere",
-    "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres."
+    "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres.",
+    "enGeole": {}
   },
   {
     "id": "consulter-un-expert",
@@ -3553,6 +4013,37 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "passer-commande",
+    "type": "activities",
+    "label": "Passer commande",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passer-commande",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4cdcc2c95ab6f8bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 199,
+      "note": "LDB 23 l.178-184"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "commande",
+    "expert": "requis",
+    "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
   },
   {
     "id": "passer-commande-5e",
@@ -3963,6 +4454,36 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "faites-moi-une-faveur",
+    "type": "activities",
+    "label": "Faites-moi une faveur !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faites-moi-une-faveur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "81e4ba91b72254fa"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.139-151"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "rachatDeFaveur",
+    "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
+  },
+  {
     "id": "faites-moi-une-faveur-5e",
     "type": "activities",
     "label": "Faites-moi une faveur !",
@@ -4164,7 +4685,8 @@
         "effet": "un jeton d'inversion sur un Test concernant ta cible, pour ta prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enGeole": {}
   },
   {
     "id": "observer-une-cible-5e",
@@ -4229,7 +4751,8 @@
         "effet": "l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enGeole": {}
   },
   {
     "id": "recherche-de-savoir",
@@ -5503,6 +6026,61 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chasser-entre-deux-aventures",
+    "type": "activities",
+    "label": "Chasser",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 130,
+      "note": "DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "121",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-as-endeavour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "69e398818d6ab7c2"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le petit gibier vaut ses rations, une bête visée est prise une fois au moins ; la prise va au sac du chasseur et s’ajoute aux précédentes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien ; les prises précédentes restent."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
   },
   {
     "id": "alchimie-ordinaire",
@@ -6925,7 +7503,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -6990,7 +7568,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -7051,7 +7629,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -7116,7 +7694,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -7140,7 +7718,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 50,
-      "note": "DSLF 050 l.9"
+      "note": "DSLF 050 l.9 ; DSLF 052 l.9 ; DSLF 066 l.32-35"
     },
     "icon": "interface/rechercher",
     "contexts": [
@@ -7152,11 +7730,53 @@
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "complexe"
+        "difficulty": "complexe",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "soutien",
+              "contacts": [
+                "entremetteur",
+                "charlatan",
+                "receleur",
+                "faussaire",
+                "racketteur",
+                "planque"
+              ]
+            },
+            "crans": 2
+          },
+          {
+            "cond": {
+              "kind": "contact",
+              "sortes": [
+                "entremetteur"
+              ],
+              "service": "correct"
+            },
+            "crans": 1
+          }
+        ]
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "etablirUnContact",
+              "sortes": [
+                "entremetteur",
+                "charlatan",
+                "receleur",
+                "faussaire",
+                "racketteur",
+                "planque"
+              ]
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -7170,19 +7790,16 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le Contact est établi, contre une somme égale à son Statut."
+        "effet": "le Contact choisi est établi là où se tient le groupe, ou sa relation monte d’un cran."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "une nouvelle Activité permet de réessayer."
+        "effet": "une nouvelle Activité permet de réessayer, au même prix."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
-    }
+    "maison": "Le Statut du Contact se paie avec le Test, réussi ou non. Un gang dont le niveau présente cette sorte de Contact facilite le Test de deux crans, un Informateur de service Correct au moins d’un cran. Déjà connu en ville, le Contact voit sa relation monter d’un cran, ou se retrouve quelle que soit la cause de son absence."
   },
   {
     "id": "evasion",
@@ -7211,17 +7828,832 @@
     "contexts": [
       "interlude"
     ],
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "escamotage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "resolver": "evasion",
+    "enGeole": {
+      "seulement": true
+    },
+    "evasion": {
+      "table": {
+        "id": "evasion"
+      },
+      "tentativesMax": 5,
+      "difficultes": {
+        "mineur": "intermediaire",
+        "modere": "intermediaire",
+        "grave": "complexe",
+        "odieux": "difficile"
+      },
+      "cibles": {
+        "mineur": 5,
+        "modere": 5,
+        "grave": 7,
+        "odieux": 10
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le détenu retrouve la liberté et devient hors la loi au lieu de sa geôle ; ses complices le deviennent aussi quand un Round a échoué."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il reste en geôle ; ses complices sont arrêtés d’un Échec impressionnant, ou de tout échec dans une prison notoire."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "vol-a-la-tire",
+    "type": "activities",
+    "label": "Vol à la tire",
+    "icon": "objet/main",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e8c6c6ef10ad6ba6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.55-61 ; DSLF 085 l.7"
+    },
     "flow": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "escamotage"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "dice": {
+                        "n": 5,
+                        "sides": 10
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "mineur"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "mineur",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "temps": {
       "activites": 1
     },
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "La prison n’existe pas au moteur : aucun personnage n’y est détenu, aucune gravité de crime ne fixe la Difficulté et le total de DR du Test étendu (5, 7 ou 10 DR en cinq Rounds), et le statut de hors-la-loi de l’évadé n’a aucun porteur."
-    }
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "5d10 sous de cuivre, et un délit Mineur que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
+  },
+  {
+    "id": "extorsion",
+    "type": "activities",
+    "label": "Extorsion",
+    "icon": "melee/empoignade",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "racketeer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e6cb7ffb5ee0bc58"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.39-45"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "intimidation"
+        },
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "contact",
+              "sortes": [
+                "racketteur"
+              ],
+              "service": "superieur"
+            },
+            "crans": 2
+          },
+          {
+            "cond": {
+              "kind": "contact",
+              "sortes": [
+                "racketteur"
+              ],
+              "service": "correct"
+            },
+            "crans": 1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 12
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "modere"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "parChance",
+                  "chance": 60,
+                  "ops": [
+                    {
+                      "op": "delitSolde",
+                      "issue": "ignore"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "mineur"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "modere",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "2d10 pistoles d’un commerçant, et un délit Modéré que le Guet n’apprend que si sa victime se plaint à lui."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
+  },
+  {
+    "id": "cambriolage",
+    "type": "activities",
+    "label": "Cambriolage",
+    "icon": "objet/sac",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e8c6c6ef10ad6ba6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.55-61"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "crochetage"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 24
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "1d10 fois deux pistoles, et un délit Grave que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+  },
+  {
+    "id": "grand-larcin",
+    "type": "activities",
+    "label": "Grand larcin",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e8c6c6ef10ad6ba6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.55-61"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "crochetage"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 240
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "odieux"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "odieux",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "2d10 couronnes, et un délit Odieux que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+  },
+  {
+    "id": "payer-l-amende",
+    "type": "activities",
+    "label": "Payer l’amende",
+    "icon": "ressource/bourse",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "090",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "moderate-crimes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ee7177b88c26ce5f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "serious-crimes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "41ab74e1dc63ccf6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.9, l.29"
+    },
+    "endeavours": 0,
+    "resolver": "amende",
+    "enGeole": {
+      "seulement": true
+    },
+    "maison": "Le livre ne dit pas qui paie pour le détenu : sa compagnie complète sa bourse, et payer ne prend aucune Activité."
+  },
+  {
+    "id": "appeler-son-protecteur",
+    "type": "activities",
+    "label": "Appeler son protecteur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "092",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-intervention-of-patrons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8fb6618574f08222"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 97,
+      "note": "DSLF 092 l.9-11 ; DSLF 043 l.13"
+    },
+    "icon": "fichier/lettre",
+    "contexts": [
+      "interlude"
+    ],
+    "when": {
+      "kind": "contact",
+      "sortes": [
+        "receleur",
+        "faussaire",
+        "entremetteur",
+        "racketteur",
+        "planque",
+        "charlatan"
+      ],
+      "relation": "solide"
+    },
+    "refus": {
+      "texte": "Seul un Contact de relation Solide, dans la ville de la geôle, intercède, et jamais pour un délit Odieux."
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "importante",
+            "sens": "due"
+          },
+          {
+            "op": "delitSolde",
+            "issue": "ignore"
+          },
+          {
+            "op": "liberer"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "enGeole": {
+      "seulement": true,
+      "graviteMax": "grave"
+    },
+    "maison": "Le protecteur est un Contact de relation Solide dans la ville de la geôle ; il n’intercède pas pour un délit Odieux."
   },
   {
     "id": "planification-du-voyage",
@@ -8515,6 +9947,613 @@
         "page": 58
       }
     }
+  },
+  {
+    "id": "rejoindre-une-bande",
+    "type": "activities",
+    "label": "Rejoindre une bande",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "098",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "joining-an-outlaw-band",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "44dfe76c4f49c28f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 99,
+      "note": "DSLF 098 l.5-7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "mineur"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "adherer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la bande vous admet, au prix d’un délit Grave si vous n’avez encore aucun crime à votre nom ; une pièce de votre Échelon par niveau de la bande et par mois."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne vous mène au camp."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune bande de hors-la-loi ne peut vous accueillir ici : son chef n’en rejoint pas d’autre.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 99
+      }
+    },
+    "maison": "Ragot Complexe (−10) : trouver une bande qui en vaille la peine est « hard », sans Difficulté nommée (DSLF 098 l.5). L’initiation, « committing serious crimes », est un délit Grave ; qui répond déjà d’un délit en est dispensé (« If you aren’t particularly notorious »). Un héros est d’une seule bande."
+  },
+  {
+    "id": "former-une-bande",
+    "type": "activities",
+    "label": "Former une bande",
+    "icon": "action/commander",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2008f952be178e51"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-45"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "batir",
+        "sortes": [
+          "bande-de-hors-la-loi"
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "hors-la-loi"
+            },
+            {
+              "kind": "career",
+              "id": "hors-la-loi-5e"
+            }
+          ]
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "partout": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un hors-la-loi sans bande à lui peut en former une.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre ne donne ni Test ni prix pour réunir les deux hors-la-loi d’une bande (DSLF 099 l.43) ; son niveau les représente. Elle campe dans les bois du lieu où elle se forme, et un héros n’en mène qu’une."
+  },
+  {
+    "id": "soigner-le-camp",
+    "type": "activities",
+    "label": "Soigner le camp",
+    "icon": "repos/marmite",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "8268566d8c0714e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "bon-camp"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp et ses vivres valent +2 DR à votre Commandement au prochain interlude."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le camp reste ce qu’il est ; la bande, elle, a vu son chef."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "duHeros": true
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre donne le +2 DR, non ce qui fait « a good quality camp and stable food supply » (DSLF 099 l.51) : une Activité, Survie en extérieur Intermédiaire (+0). Il vaut au prochain interlude."
+  },
+  {
+    "id": "amenager-un-antre",
+    "type": "activities",
+    "label": "Aménager un repaire",
+    "icon": "repos/campement",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a2ac34824e50543"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "antre"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp devient un repaire, sans lequel il n’est pas de fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les lieux ne se laissent pas aménager cette fois."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "antre"
+            }
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande sans repaire peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "Un repaire va du comptoir fortifié à la ruine ou à la caverne, « more permanent than a regular camp » (DSLF 100 l.5), sans prix ni Test : une Activité, Survie en extérieur Intermédiaire (+0)."
+  },
+  {
+    "id": "batir-un-fief",
+    "type": "activities",
+    "label": "Bâtir un fief",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0c09fb5fd9225ce0"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5-9 ; DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "En imposer au chef voisin par votre Commandement ? Sinon, vous l’intimiderez.",
+      "oui": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            },
+            "bonus": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "bande-de-hors-la-loi"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bon-camp"
+                  }
+                },
+                "dr": 2,
+                "label": "Camp bien tenu"
+              }
+            ]
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "non": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le chef voisin vous jure fidélité : votre bande devient un fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il garde ses hommes et sa liberté."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "antre"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "niveau": 2
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande pourvue d’un repaire peut rallier une seconde bande, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "« Other chiefs whose camps occupy the king’s lands must be sufficiently impressed or intimidated » (DSLF 100 l.9), sans Test : Commandement ou Intimidation, opposé au Calme du chef voisin, Intermédiaire (+0). Le bon camp ne sert que le Commandement (DSLF 099 l.51)."
+  },
+  {
+    "id": "lever-le-camp",
+    "type": "activities",
+    "label": "Lever le camp",
+    "icon": "voyage/en-selle",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "outlaws-in-downtime-the-income-endeavour",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Result",
+          "sum": "2684abc1ae69abb8"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.34"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "camp-menace"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "effetDurable",
+      "id": "camp-menace"
+    },
+    "refus": {
+      "texte": "Aucune menace ne pèse sur votre camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    },
+    "maison": "« If this group isn’t dealt with you must move on and set up somewhere new » (DSLF 099 l.34) : une Activité vaut l’une ou l’autre issue. Le camp change de clairière, non de lieu."
   },
   {
     "id": "reprendre-l-ancien-repaire",
@@ -10039,7 +12078,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 59,
-      "note": "DSLF 059 l.39-45"
+      "note": "DSLF 059 l.39-50"
     },
     "flow": {
       "kind": "test",
@@ -10050,38 +12089,25 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "si",
-        "condition": {
-          "kind": "etablissements",
-          "sortes": [
-            "gang"
-          ],
-          "min": 1,
-          "duHeros": true,
-          "niveau": 4
-        },
-        "alors": {
+        "kind": "choix",
+        "invite": "Garder votre homme pour vos ennuis avec le Guet ? Sinon, il pèse sur un Test de la prochaine aventure.",
+        "oui": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "heros",
             "ops": [
               {
-                "op": "freeReroll",
-                "competences": [
-                  "ragot",
-                  "subornation",
-                  "marchandage",
-                  "charme",
-                  "commandement",
-                  "intimidation"
-                ],
-                "pourLaProchaineAventure": "pendant"
+                "op": "marquer",
+                "sorte": {
+                  "id": "gang"
+                },
+                "marque": "protection"
               }
             ]
           }
         },
-        "sinon": {
+        "non": {
           "kind": "si",
           "condition": {
             "kind": "etablissements",
@@ -10090,7 +12116,7 @@
             ],
             "min": 1,
             "duHeros": true,
-            "niveau": 3
+            "niveau": 4
           },
           "alors": {
             "kind": "effet",
@@ -10104,7 +12130,9 @@
                     "ragot",
                     "subornation",
                     "marchandage",
-                    "charme"
+                    "charme",
+                    "commandement",
+                    "intimidation"
                   ],
                   "pourLaProchaineAventure": "pendant"
                 }
@@ -10120,7 +12148,7 @@
               ],
               "min": 1,
               "duHeros": true,
-              "niveau": 2
+              "niveau": 3
             },
             "alors": {
               "kind": "effet",
@@ -10133,7 +12161,8 @@
                     "competences": [
                       "ragot",
                       "subornation",
-                      "marchandage"
+                      "marchandage",
+                      "charme"
                     ],
                     "pourLaProchaineAventure": "pendant"
                   }
@@ -10141,20 +12170,50 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "freeReroll",
-                    "competences": [
-                      "ragot",
-                      "subornation"
-                    ],
-                    "pourLaProchaineAventure": "pendant"
-                  }
-                ]
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "niveau": 2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "freeReroll",
+                      "competences": [
+                        "ragot",
+                        "subornation",
+                        "marchandage"
+                      ],
+                      "pourLaProchaineAventure": "pendant"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "freeReroll",
+                      "competences": [
+                        "ragot",
+                        "subornation"
+                      ],
+                      "pourLaProchaineAventure": "pendant"
+                    }
+                  ]
+                }
               }
             }
           }
@@ -10172,7 +12231,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "une relance à la prochaine aventure sur un Test de Ragot ou de Subornation, de Marchandage au niveau 2, de Charme au niveau 3, de Commandement ou d’Intimidation au niveau 4."
+        "effet": "au choix : votre homme vous tire une fois des mains du Guet, d’un délit Modéré au plus, Grave au niveau 3, Odieux au niveau 4 ; ou une relance à la prochaine aventure sur un Test de Ragot ou de Subornation, de Marchandage au niveau 2, de Charme au niveau 3, de Commandement ou d’Intimidation au niveau 4."
       }
     ],
     "stakeForm": "descripteur",
@@ -10191,7 +12250,7 @@
         "page": 58
       }
     },
-    "maison": "Exert Influence (DSLF 059 l.45) : « use their authority and resources to further your goals » laisse l’effet au MJ ; il vaut une relance d’un Test social de la prochaine aventure, dont les Compétences s’élargissent avec la personne que tient chaque niveau (DSLF 059 l.15-21), en tout lieu : seul Call on Muscle demande d’être en ville (DSLF 059 l.29)."
+    "maison": "Exert Influence (DSLF 059 l.45) : « use their authority and resources to further your goals » laisse l’effet au MJ ; il vaut une relance d’un Test social de la prochaine aventure, dont les Compétences s’élargissent avec la personne que tient chaque niveau (DSLF 059 l.15-21), en tout lieu : seul Call on Muscle demande d’être en ville (DSLF 059 l.29). Resolve Legal Issues (DSLF 059 l.47-50) : chaque niveau étouffe ce qu’étouffe la personne qu’il tient, un homme du Guet un délit Modéré au plus, le capitaine un délit Grave, le juge un délit Odieux ; la protection sert au chef du gang, dans la ville du gang, jusqu’à la fin de la prochaine aventure."
   },
   {
     "id": "rejoindre-un-gang",
@@ -10280,6 +12339,94 @@
       }
     },
     "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
+  },
+  {
+    "id": "rejoindre-la-guilde-des-chasseurs",
+    "type": "activities",
+    "label": "Rejoindre la guilde des chasseurs de primes",
+    "icon": "fichier/note",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bounty-hunter-guilds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c498b34ce70f3069"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-39"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "adherer",
+              "sorte": {
+                "id": "guilde-de-chasseurs-de-primes"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros est de la guilde : une pièce de son Échelon par niveau et par mois, et les avis placardés de la ville lui sont ouverts."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la guilde ne vous reçoit pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune guilde de chasseurs de primes ne peut vous accueillir ici, ou vous en êtes déjà.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    },
+    "maison": "DSLF 104 ne donne aucun Test pour entrer à la guilde, ni droit d’entrée : celui de Ragot Facile est celui qui approche un gang (MyEdO/game#7467). Un héros n’est que d’une guilde."
   },
   {
     "id": "ranconner-pour-son-gang",

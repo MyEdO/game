@@ -27609,7 +27609,39 @@
   "regions": [
    {
     "id": "terres-de-l-arene",
-    "label": "Les Terres de l’Arène"
+    "label": "Les Terres de l’Arène",
+    "milieux": [
+     "prairie-temperee"
+    ],
+    "provenanceDesMilieux": {
+     "maison": "les champs du Bourg et de Felsbach, valeur d’adaptation"
+    }
+   },
+   {
+    "id": "vieille-futaie",
+    "parent": {
+     "id": "terres-de-l-arene"
+    },
+    "label": "La Vieille Futaie",
+    "milieux": [
+     "foret-temperee"
+    ],
+    "provenanceDesMilieux": {
+     "maison": "une vieille futaie de feuillus, valeur d’adaptation"
+    }
+   },
+   {
+    "id": "tourbiere-noire",
+    "parent": {
+     "id": "terres-de-l-arene"
+    },
+    "label": "La Tourbière Noire",
+    "milieux": [
+     "marais-tempere"
+    ],
+    "provenanceDesMilieux": {
+     "maison": "une tourbière, valeur d’adaptation"
+    }
    }
   ],
   "depart": {
@@ -27650,7 +27682,7 @@
    {
     "id": "foret",
     "region": {
-     "id": "terres-de-l-arene"
+     "id": "vieille-futaie"
     },
     "label": "La Vieille Futaie",
     "pos": {
@@ -27665,7 +27697,7 @@
    {
     "id": "marais",
     "region": {
-     "id": "terres-de-l-arene"
+     "id": "tourbiere-noire"
     },
     "label": "La Tourbière Noire",
     "pos": {
@@ -27696,6 +27728,9 @@
   "routes": [
    {
     "id": "route-futaie",
+    "region": {
+     "id": "vieille-futaie"
+    },
     "a": {
      "id": "bourg"
     },
@@ -27763,6 +27798,9 @@
    },
    {
     "id": "route-tourbiere",
+    "region": {
+     "id": "tourbiere-noire"
+    },
     "a": {
      "id": "foret"
     },
@@ -27800,6 +27838,9 @@
    },
    {
     "id": "route-basse",
+    "region": {
+     "id": "terres-de-l-arene"
+    },
     "a": {
      "id": "village"
     },

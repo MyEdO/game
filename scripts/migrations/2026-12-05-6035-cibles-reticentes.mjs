@@ -35,7 +35,7 @@ const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } })
 const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
 
-const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100 } }];
+const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */

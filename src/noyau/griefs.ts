@@ -16,7 +16,7 @@ import { compagnieDeLaPlace, compagnieDeLaPossession, compagnieParId, designeLaC
 import { dansLaRegion, ouSeTient, regionDe } from './worldMap';
 
 /** Ce que parcourt la lecture des griefs : les porteurs du monde et les compagnies de leurs places. */
-type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions' | 'compagnieDuGroupe'>;
+type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions' | 'compagnieDuGroupe'>;
 
 /** Un objet du monde : l'instance, l'id de son porteur (combattant ou possession) et la compagnie qui le détient. */
 interface ObjetDuMonde { objet: ItemInstance; porteur: string; compagnie?: IdDeCompagnie }

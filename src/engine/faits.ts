@@ -332,8 +332,9 @@ export type FaitDEffet = FaitSurUneCible & {
   | { op: OpAppliquee; valeur: 1 }
   | { op: OpLevable; valeur: -1 }
   /** Un effet actif ou un contrecoup d'incantation qui prend fin (échu, dissipé, interrompu, mis à l'abri, purgé), nommé
-   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`). */
-  | { effetActif: SourceDuFait; valeur: -1; duree?: never }
+   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`) ; `demeure` quand un autre effet de la
+   *  même entité tient encore. */
+  | { effetActif: SourceDuFait; valeur: -1; demeure?: true; duree?: never }
   /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
   | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
 );

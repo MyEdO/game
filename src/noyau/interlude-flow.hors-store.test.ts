@@ -123,7 +123,7 @@ describe('Interlude — flux start/end', () => {
     const party = banc.getState().party;
     party.forEach((h, i) => expect(h.wounds.current, h.label).toBeGreaterThanOrEqual(before[i]));
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'privation'), 'aucune privation').toEqual([]);
-    expect(banc.getState().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'faim'), 'aucun Test de Faim').toEqual([]);
+    expect(party.map((h) => h.hunger?.tests ?? 0), 'aucun Test de Faim').toEqual(party.map(() => 0));
     retablirLaPartie('argent-a-gaspiller');
   });
 

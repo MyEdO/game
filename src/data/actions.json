@@ -227,6 +227,32 @@
     "rendu": null
   },
   {
+    "id": "coup-bas",
+    "type": "actions",
+    "label": "Coup bas",
+    "icon": "melee/au-contact",
+    "surface": "situation",
+    "gate": [
+      "coup-bas-connu",
+      "engage",
+      "a-mains-nues"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "coupBas",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack à mains nues vise le corps et inflige « Low Blow! » au lieu de ses Dégâts) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "combat-deloyal",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.191"
+    },
+    "rendu": null
+  },
+  {
     "id": "protection-du-bouclier",
     "type": "actions",
     "label": "Prêter son bouclier",
@@ -440,7 +466,10 @@
     "label": "Lancer ce sort",
     "icon": "action/incanter",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "mains-pour-le-grimoire"
+    ],
     "run": "incanterLeSort",
     "armed": true,
     "mode": "incantation",
@@ -478,7 +507,8 @@
     },
     "gate": [
       "action-libre-hors-frenesie",
-      "sort-focalisable"
+      "sort-focalisable",
+      "mains-pour-le-grimoire"
     ],
     "run": "focaliserLeSort",
     "candidates": "sorts-du-heros",
@@ -610,7 +640,7 @@
       "etat-recuperable-par-test",
       "remede-atteignable"
     ],
-    "run": "seRemettreDeLEtat",
+    "run": "seRemettre",
     "coutAction": "action",
     "rule": {
       "id": "en-flammes",
@@ -630,11 +660,32 @@
       "etat-recuperable-par-test",
       "remede-atteignable"
     ],
-    "run": "seRemettreDeLEtat",
+    "run": "seRemettre",
     "coutAction": "action",
     "rule": {
       "id": "empetre",
       "type": "etat"
+    },
+    "rendu": null
+  },
+  {
+    "id": "remise-d-un-effet",
+    "type": "actions",
+    "label": "Se remettre d’un effet",
+    "icon": "journal/soin",
+    "surface": "gestes",
+    "gate": [
+      "action-libre",
+      "rachat-ouvert"
+    ],
+    "run": "seRemettre",
+    "candidates": "rachats-portes",
+    "coutAction": "action",
+    "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 14,
+      "note": "MSRC 04 l.211"
     },
     "rendu": null
   },
@@ -824,6 +875,31 @@
     "rule": {
       "id": "determination",
       "type": "characteristic"
+    },
+    "rendu": null
+  },
+  {
+    "id": "determination-ivresse",
+    "type": "actions",
+    "label": "Ignorer l’ivresse",
+    "icon": "journal/soin",
+    "surface": "situation",
+    "gate": [
+      "depense-offerte",
+      "sous-l-ivresse",
+      "determination-en-reserve"
+    ],
+    "run": "ignorerLIvresse",
+    "coutAction": "gratuit",
+    "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
+    "rule": {
+      "id": "determination",
+      "type": "characteristic"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 129,
+      "note": "LDB 09 l.487"
     },
     "rendu": null
   },

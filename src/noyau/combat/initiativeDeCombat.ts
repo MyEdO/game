@@ -5,6 +5,7 @@
  * CRB 086 l.224
  */
 import { choiceStep, dieStep, gardeDeDeuxJets, monoStep, openSequence, pousseSi, type DieStepSpec } from '../rollSeam';
+import { franchirLeTirageDOuverture } from '../cascade';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStepMeta, PendingCascade } from '../pendings';
@@ -79,13 +80,15 @@ function premierDepartage(groupes: readonly string[][], rang: number): Departage
   return groupe && { places: [groupe[0]], attente: groupe.slice(1), membre: 0, suivants: reste.flat(), rang };
 }
 
-/** OUVRE le départage des égalités exactes de l'ordre posé, la séquence bornée par `ouverture`. Rend `false` sans égalité.
+/** OUVRE le départage des égalités exactes de l'ordre posé, la séquence bornée par `ouverture`, le Test qu'aucun siège ne
+ *  tient joué sans fenêtre (`franchirLeTirageDOuverture`). Rend `false` sans égalité.
  *  CRB 033 l.29 */
 export function ouvrirLeDepartage(get: Get, set: SetFn, ouverture: NonNullable<PendingCascade['ouvertureDuCombat']>): boolean {
   const depart = premierDepartage(groupesAEgalite(get, get().battle?.order ?? []), 0);
   const step = depart && etapeOpposee(get, depart);
   if (!step) return false;
   openSequence(get, set, { title: t('step.initiativeOpposee'), icon: 'navigation/des', purpose: 'combat', steps: [step], borne: { ouvertureDuCombat: ouverture } });
+  franchirLeTirageDOuverture(get, set);
   return true;
 }
 

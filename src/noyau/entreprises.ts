@@ -99,7 +99,7 @@ export const TABLE_DES_IMPAYES = 'impayes-d-entreprise';
 export type EtatDesEntreprises = Pick<Jeu, 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
 
 /** Ce que lisent les lectures de l'atelier d'une Entreprise : elle, et le lieu où se tient chaque héros. */
-export type EtatDeLAtelier = EtatDesEntreprises & Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'ravitaillementEchange'>;
+export type EtatDeLAtelier = EtatDesEntreprises & Pick<Jeu, 'party' | 'detenus' | 'compagnies' | 'compagnieDuGroupe' | 'ravitaillementEchange'>;
 
 /** Ce qu'investissent des héros dans une Entreprise, en sous de cuivre, par héros, le créancier qui prête le reste
  *  d'un coût qu'ils ne paient pas en entier, et la Compétence qu'ils choisissent pour son atelier. ADE3 06 l.24 ;

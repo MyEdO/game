@@ -137,6 +137,8 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
 
 /** Les onglets de la barre de l'actif, dans leur ordre : chacun la place de ses offres (`Bouton.place`). */
 const ONGLETS = ['action', 'situation', 'gestes'] as const;
+/** Les signes au plus du libellé qu'une plaque de la rangée tient sur une ligne ; au-delà, la plaque prend la taille `geste`. MyEdO/game#7448 */
+const SIGNES_D_UNE_LIGNE = 16;
 /** Le dessin de l'Action sur son jeton, constante du chrome comme celui de la fin du tour. */
 const DESSIN_DE_L_ACTION = 'objet/arme';
 
@@ -273,7 +275,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
     const deborde = contenus.some((_, k) => PLACES[`socle/${nom}-${k + 1}`][1] + PLACES[`socle/${nom}-${k + 1}`][3] > rangee[1] + rangee[3]);
     return deborde ? defile(html) : html;
   };
-  const plaques = (p: string) => enRangee('plaque', aLaPlaceDe(p).map((o) => plaque(esc(o.libelle), `${attrs(o)} aria-pressed="${armee(o)}"`, { icone: o.icone ? d.icone(o.icone) : undefined, armee: armee(o), fermee: o.refus !== null, titre: esc(o.refus ?? '') })));
+  const plaques = (p: string) => enRangee('plaque', aLaPlaceDe(p).map((o) => plaque(esc(o.libelle), `${attrs(o)} aria-pressed="${armee(o)}"`, { icone: o.icone ? d.icone(o.icone) : undefined, armee: armee(o), fermee: o.refus !== null, titre: esc(o.refus ?? ''), taille: o.libelle.length > SIGNES_D_UNE_LIGNE ? 'geste' : 'moyenne' })));
   const gestes = (p: string) => enRangee('geste', aLaPlaceDe(p).map((o) => outil(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), { ouvert: o.id === pressee, ferme: o.refus !== null })));
   const famille = ouverte === undefined ? '' : ouverte === 'gestes' ? gestes(ouverte) : plaques(ouverte);
   const presents = ONGLETS.filter((p) => aLaPlaceDe(p).length);
@@ -347,7 +349,7 @@ export const FENETRE_DE_COMBAT = {
         sort: { zone: 'fenetre.corps', ids: ['sort'] },
         consigneDuSort: { zone: 'fenetre.corps', ids: ['cibles'] },
         pas: { zone: 'fenetre.corps', ids: ['surincantation'] },
-        axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats'].map(REGLAGE('incantation')) },
+        axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },

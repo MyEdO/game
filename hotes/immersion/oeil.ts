@@ -47,6 +47,17 @@ export function poseDeLaVue(vue: VueDeLOeil, mpc: number, hauteur: number): { po
   return { position: new Vector3(vue.case.x * mpc, hauteur, vue.case.y * mpc), rotation: new Euler(vue.tangage * degres, -vue.lacet * degres, 0, 'YXZ') };
 }
 
+/** Les écarts (rad) au cap qu'un corps arrêté essaie, du plus petit au plus grand. */
+const GLISSEMENTS = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((k) => k * Math.PI / 9);
+
+/** Le pas `dx,dy` tenté par `essayer`, qui dit s'il tient ; arrêté, il glisse le long de l'obstacle, quelle que soit son orientation. */
+export function glisserLePas(dx: number, dy: number, essayer: (dx: number, dy: number) => boolean): boolean {
+  return GLISSEMENTS.some((a) => {
+    const c = Math.cos(a), s = Math.sin(a);
+    return essayer(c * (dx * c - dy * s), c * (dx * s + dy * c));
+  });
+}
+
 /** L'œil `camera` mené sur `element` : glisser ou capturer au clic, marcher et tourner au clavier à chaque image (`avancer`), à la
  *  hauteur que `hauteur` donne à son point (en cases, continu) sur la couche `z`, gardée hors des cases de la couche. Où un
  *  plan de bâtiment porte, `dedans` donne la place de l'œil au bout du pas (mètres de la scène), ou `null` s'il l'arrête. */
@@ -151,11 +162,9 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
       const metres = (course ? VITESSE_DE_COURSE_M_S : VITESSE_M_S) * dt / norme;
       const depart = camera.position;
       const sin = Math.sin(camera.rotation.y), cos = Math.cos(camera.rotation.y);
-      const x = depart.x + (droite * cos - avant * sin) * metres;
-      const y = depart.z - (droite * sin + avant * cos) * metres;
       const de = { x: depart.x / mpc, y: depart.z / mpc };
-      const essayer = (u: number, v: number) => {
-        if (u === depart.x && v === depart.z) return false;
+      const essayer = (dx: number, dy: number) => {
+        const u = depart.x + dx, v = depart.z + dy;
         const vers = { x: u / mpc, y: v / mpc };
         const place = dedans?.(u, v);
         if (place !== undefined) {
@@ -167,7 +176,7 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
         camera.position.set(u, oeil, v);
         return true;
       };
-      return essayer(x, y) || essayer(x, depart.z) || essayer(depart.x, y) || tourner;
+      return glisserLePas((droite * cos - avant * sin) * metres, -(droite * sin + avant * cos) * metres, essayer) || tourner;
     },
     demonter() {
       escaliers?.demonter();

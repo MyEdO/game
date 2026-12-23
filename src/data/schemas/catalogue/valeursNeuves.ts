@@ -7,7 +7,7 @@ import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
-import { actionSemee, classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
+import { actionSemee, classeSemee, contactSeme, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
 export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
@@ -76,6 +76,13 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, classes: [id] };
     }
     case 'expertConnu': return { kind: 'expertConnu' };
+    case 'casier': return cond.kind === 'casier' ? cond : { kind: 'casier', condamne: true };
+    case 'contact': {
+      if (cond.kind === kind) return cond;
+      const id = contactSeme(cat);
+      return id === undefined ? undefined : { kind, sortes: [id] };
+    }
+    case 'soutien': return cond.kind === kind ? cond : { kind, avocat: true };
     case 'effetDurable': return cond.kind === 'effetDurable' ? cond : { kind: 'effetDurable', id: 'accuse-de-sorcellerie' };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
     case 'tenant': {
@@ -116,6 +123,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'devoirDIntermede': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
+    case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };
     case 'grief': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);

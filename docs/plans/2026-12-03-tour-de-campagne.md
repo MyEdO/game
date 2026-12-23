@@ -381,7 +381,7 @@ le même combat se rejoue ensuite à chaque tour.
   sautent plus un réserviste. `porteurDesRounds` le lit par `porteurParId`.
 - **Le jour** est celui d'un réserviste (`journeeDuHeros`) : son garde-manger, l'eau du pays, maladies et
   convalescence ; ses Tests différés sont ceux d'un héros de réserve, joués d'office dans l'appel
-  (`estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`). Le déclencheur `onDayStart` se tire pour toute la réserve du
+  (`estMembreHorsGroupe`, `src/noyau/sieges.ts:287`). Le déclencheur `onDayStart` se tire pour toute la réserve du
   jour, donc pour ces membres.
 - **Le garde-manger d'une compagnie tenue par l'IA**, règle optionnelle maison `compagnies-vivent-sur-le-pays`
   (`src/data/reglesOptionnelles.json`, `kind: flag`, `default: true`, `maison`, lue par `regle(id, cat)` comme
@@ -441,7 +441,7 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
 - **Où et quand la fatigue se juge** : une tranche se juge une fois, sur le trajet tel qu'il est marché. Dans
   `reprendreLeTour`, avant les arrivées, chaque trajet juge ses tranches dont la marche finit dans la fenêtre du tour
   (fin des heures de la tranche, ou arrivée). Les étapes de marche se jouent d'office : leurs porteurs sont des
-  réservistes hors du groupe (`estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`), jamais surfacés. Le groupe, lui,
+  réservistes hors du groupe (`estMembreHorsGroupe`, `src/noyau/sieges.ts:287`), jamais surfacés. Le groupe, lui,
   peut l'être pendant un tour quand il est vivant hors de la carte (`refusDeResoudreLeTour` ne refuse qu'un groupe au
   monde) : un Test surfacé que l'avance du temps ouvre suspend le pas, qui reprend par sa continuation. Valeur maison : les tranches se
   comptent par trajet, si bien qu'avec un tour plus court qu'un jour, deux trajets d'une même journée ne cumulent pas
@@ -478,7 +478,7 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   (`src/ligne-de-texte-counter.test.ts`).
 - **Le camp** : une compagnie au monde autre que celle du groupe, dont des membres vivants ne sont pas logés, campe à
   chaque aube franchie. La compagnie du groupe en est exclue : `party` a la nuit de `restFlow`, et ses réservistes sont
-  surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
+  surfacés (`estMembreHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
   gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
   l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
   la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Chaque campeur qui peut tenter
