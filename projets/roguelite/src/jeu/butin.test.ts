@@ -120,10 +120,11 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE);
+    // Sous le cœur 4e, un point de Destin met son héros hors de la rencontre : le combat finit. LDB 17 l.31
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 1, '4e');
     gagnerEnRoute(e, 40);
     const [perdu, ...autres] = idsDuGroupe;
-    for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
+    for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 3;
     jusquAuDernier([e.heros(perdu)!]);
     const depart = sous(groupe()) - 40 * PA_PER_CO, auHameau = bourses(restes());
     expect(avancerEnAuto(e)!.fin).toBe('defaite');
