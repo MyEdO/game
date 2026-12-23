@@ -29,6 +29,8 @@ const bourse = (id: string) => lu.bourse(id);
 const unites = (id: string) => lu.unites(id);
 const enStock = () => lu.enStock();
 const stockTire = () => lu.stockTire();
+/** Les entrées écrites au journal depuis `avant` : il ne garde que ses dernières, sa longueur ne les compte pas. */
+const ecritesDepuis = (avant: ReturnType<typeof g>['journal']) => g().journal.filter((e) => !avant.includes(e));
 
 /** Le geste du héros `a1`, premier vivant de la compagnie qui prend l'offre d'achat de l'échoppe. */
 const PRISE_DE_L_OFFRE = { sorte: 'geste', acteur: { id: 'a1', nom: 'Héros a1' }, geste: { verbe: 'accepterLOffre', offre: LIBELLE_DE_L_OFFRE, lieu: 'L’échoppe' } };
@@ -44,14 +46,14 @@ describe('le joueur délègue le plan de son héros (MyEdO/game#5601)', () => {
     ouvrir(1000, false);
     const stock = stockTire();
     expect(stock, 'article en stock').toBeGreaterThan(0);
-    const [bourseAvant, journalAvant] = [bourse('a1'), g().journal.length];
+    const [bourseAvant, journalAvant] = [bourse('a1'), g().journal];
     g().suivreLePlanDuHeros('a1');
     expect(unites('a1'), 'l’objet du plan va au héros').toBe(1);
     expect(enStock(), 'le stock s’épuise de 1').toBe(stock - 1);
     expect(bourse('a1'), 'sa bourse paie').toBeLessThan(bourseAvant);
     expect(heros('a1').xp, 'ses PX se dépensent').toBeLessThan(1000);
     expect(g().merchant, 'l’étal est fermé').toBeNull();
-    expect(g().journal.length).toBeGreaterThan(journalAvant);
+    expect(ecritesDepuis(journalAvant).length).toBeGreaterThan(0);
   });
 
   it('sans PX ni objet à acheter, le refus qui arrête le plan se dit, sans effet ni étal ouvert', () => {
@@ -184,10 +186,10 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     ouvrir(1000, false);
     stockTire();
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
-    const journal = g().journal.length;
+    const { journal } = g();
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
     expect(refus).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 1 }) });
-    expect(g().journal.slice(journal), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
+    expect(ecritesDepuis(journal), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
       .toEqual([PRISE_DE_L_OFFRE]);
     expect([unites('a1'), g().merchant]).toEqual([0, null]);
   });
@@ -213,10 +215,10 @@ describe('le pilote IA suit le plan d’un héros de compagnie hors du groupe (M
   it('le refus qui arrête le plan revient au pilote, rien d’acheté', () => {
     ouvrir(0, true);
     banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
-    const journal = g().journal.length;
+    const { journal } = g();
     const refus = jouerPourLIA(g, 'b1', (a) => a.suivreLePlanDuHeros('b1'));
     expect(refus).toEqual({ motif: 'pxInsuffisantsDuHeros', qui: 'Héros b1', cout: 25 });
-    expect(g().journal.length, 'le refus ne va pas au journal').toBe(journal);
+    expect(ecritesDepuis(journal), 'le refus ne va pas au journal').toEqual([]);
     expect(g().merchant).toBeNull();
   });
 });
