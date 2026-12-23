@@ -15,6 +15,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { jouerLaManoeuvre } from '../combatFlow';
 import { bus, EVT } from '../bus';
 import { cliquerSurLeCombattant } from '../combatOrParty';
@@ -287,7 +288,7 @@ it.each([['du même effet', M.chocMele], ['d’un effet d’avant', M.chocSuivi]
   figurer(H, figure, E);
   expect([aFaire()?.[0], passes(), etats(E)]).toEqual(['operationsDe', [], []]);
   reprendre();
-  for (let i = 0; etapeEnCours() && i < 6; i++) jouerLEtape(20);
+  lesDesA(5, 20, () => draineCascade(g));
   expect([passes(), etats(E)]).toEqual([[['H', 'E']], ['assourdi']]);
 });
 
