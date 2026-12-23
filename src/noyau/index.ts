@@ -848,7 +848,7 @@ export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, t
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
 export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
-export { departEnVue, type DepartEnVue, type ExpeditionEnVue, type PosteEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
+export { departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';

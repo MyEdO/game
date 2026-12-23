@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { CIBLE_A_TENTER, type ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/activities';
 import type { Difficulty } from '../engine/types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -129,10 +129,17 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     expect([premier(0), premier(4)]).toEqual(['r2', 'r1']);
   });
 
-  it('quand nul n’a de chance raisonnable à la fouille, la visite finit sans la tenter (MyEdO/game#7616)', () => {
-    const b = bancDeLaCompagnie(2, RUINEE, CIBLE_A_TENTER);
-    visiterLeSite(b.getState, b.setState as never, 'c-ia');
-    expect([new Set(difficultesDesJets(b)).has(FOUILLE), b.getState().compagnies[0].pilotage?.expedition?.visitee]).toEqual([false, true]);
+  it('la fouille, dont l’échec ne coûte rien, se tente à la moindre chance ; épuisé, nul ne se risque à la défense, et la visite finit sans jet (MyEdO/game#7616)', () => {
+    const jets = (initiative: number, extenue: number) => {
+      const b = bancDeLaCompagnie(2, RUINEE, initiative);
+      const [c] = b.getState().compagnies;
+      b.setState({ compagnies: [{ ...c, reserve: c.reserve.map((r) => ({ ...r, heros: { ...r.heros, conditions: extenue ? [{ id: COND.extenue, value: extenue }] : [] } })) }] });
+      visiterLeSite(b.getState, b.setState as never, 'c-ia');
+      return [new Set(difficultesDesJets(b)), b.getState().compagnies[0].pilotage?.expedition?.visitee] as const;
+    };
+    const [tentees, visitee] = jets(12, 0);
+    expect([tentees.has(FOUILLE), visitee]).toEqual([true, true]);
+    expect(jets(1, 9)).toEqual([new Set(), true]);
   });
 
   it('un site demande ses défenses et ses fouilles tant qu’une fouille reste offerte ; de rangée inconnue, rien (MyEdO/game#7616)', () => {

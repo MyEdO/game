@@ -673,11 +673,13 @@ export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue)
  *  de chances de réussir que d'échouer. Lustria 83 l.68 ; valeur maison MyEdO/game#7616 */
 export const CIBLE_DU_ROLE_EPUISANT = 50;
 
+/** L'échec de l'Activité `def` coûte-t-il à qui la tente : un État, ou les effets d'un palier d'échec. PUR. */
+const echecCouteux = (def: ActivityDef): boolean => !!def.failExtenue || !!def.outcomes?.some((o) => o.on === 'echec' && !!o.ops?.length);
+
 /** L'échec de l'Activité `def` coûte-t-il un État que le repos de sa route laisse (`fatigueTenace` de ses profils). PUR.
  *  Lustria 83 l.66 */
 const epuisePourDeBon = (def: ActivityDef, cat: Catalogue): boolean =>
-  (!!def.failExtenue || !!def.outcomes?.some((o) => o.on === 'echec' && !!o.ops?.length))
-  && !!def.profils?.some((id) => entreeDe('profilsDeVoyage', id, cat)?.fatigueTenace);
+  echecCouteux(def) && !!def.profils?.some((id) => entreeDe('profilsDeVoyage', id, cat)?.fatigueTenace);
 
 /** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
  *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `CIBLE_DU_ROLE_EPUISANT`. Défaut quand le joueur n'a pas épinglé
@@ -692,9 +694,16 @@ export function defaultTravelRole(hero: Combatant, activites: readonly ActivityD
 const bouchesNourries = (def: Pick<ActivityDef, 'fourrage'> | undefined, cat: Catalogue): number =>
   (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat) : 0);
 
-/** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager ni fouiller un site. Valeur maison
- *  MyEdO/game#7616 */
+/** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager. Valeur maison MyEdO/game#7616 */
 export const CIBLE_A_TENTER = 30;
+
+/** La cible du Test sous laquelle nul n'est envoyé d'office tenter une Activité de site dont l'échec coûte
+ *  (`echecCouteux`). Valeur maison MyEdO/game#7616 */
+export const CIBLE_AU_SITE = 20;
+
+/** Une compagnie sur place envoie-t-elle d'office `hero` à l'Activité de site `def`, qu'il réussit à `cible` : sans rien à
+ *  y perdre, à la moindre chance ; sinon, à `CIBLE_AU_SITE` au moins. PUR. MyEdO/game#7616 */
+export const seTenteAuSite = (def: ActivityDef, cible: number): boolean => cible >= (echecCouteux(def) ? CIBLE_AU_SITE : 1);
 
 /** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
  *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_A_TENTER` au moins,

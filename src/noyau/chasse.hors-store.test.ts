@@ -27,7 +27,7 @@ import { garanti } from '../lib/garanti';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
-import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
+import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
 import { pursuitOf } from './pursuitFlow';
@@ -478,6 +478,18 @@ describe('le recherché caché', () => {
     expect(entrees.filter((e) => e.sorte === 'tour')).toEqual([]);
     jouer(banc, 'g1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 1 });
     expect(entrees.slice(-1), 'au plafond').toEqual([{ sorte: 'refus', raison: { motif: 'leveeAuPlafond', faction: { id: LARRONS } } }]);
+  });
+
+  it('un transfuge sort des rangs qui le recherchent : nul ne s’engage, et une compagnie d’un seul n’en perd aucun', () => {
+    const { banc, ids: [payeurs] } = ouvrir(carteAPanneaux(B), [PAYEURS, B, 'p1', 'p2', 'p3']);
+    const levees = { [LARRONS]: { profil: 'troupe', label: 'Déserteur', rythme: 1, plafond: 9, cachee: true, transfugeDe: PAYEURS } };
+    banc.setState((s) => ({ reglageDuTour: { ...s.reglageDuTour!, levees: levees as never } }));
+    jouer(banc, 'p1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 3 });
+    drainer(banc);
+    const { compagnies } = banc.getState();
+    const rangs = compagnies.map((c) => effectifDeLaCompagnie(banc.getState(), c.id).map((h) => h.id));
+    expect(compagnies.filter((c) => c.id === payeurs || c.faction === LARRONS).map((c) => rangs[compagnies.indexOf(c)])).toEqual([['p1'], ['p3'], ['p2']]);
+    expect(rangs.flat().sort()).toEqual(['p1', 'p2', 'p3']);
   });
 });
 

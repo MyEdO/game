@@ -34,7 +34,9 @@ import {
   refusCandidatActivite,
   stageAssignmentFromRoles,
   CIBLE_A_TENTER,
+  CIBLE_AU_SITE,
   CIBLE_DU_ROLE_EPUISANT,
+  seTenteAuSite,
   cibleAtteinte,
   matchOutcomes,
   matchBattleOutcomes,
@@ -355,6 +357,12 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
   it('stageAssignmentFromRoles : à court de vivres, un héros sous la cible du fourrageur garde son rôle', () => {
     const roles = (intelligence: number) => stageAssignmentFromRoles([heros({ id: 'A', characteristics: { intelligence } })], activitiesFor('voyage', cat), cat, 3).A.activityId;
     expect([roles(CIBLE_A_TENTER), roles(CIBLE_A_TENTER - 1)]).toEqual(['fourrage', 'guet']);
+  });
+
+  it('seTenteAuSite : sans rien à y perdre, à la moindre chance ; l’échec qui coûte, à la cible du site (MyEdO/game#7616)', () => {
+    const def = (o: Partial<ActivityDef>) => o as ActivityDef;
+    const seuil = (d: ActivityDef) => Array.from({ length: 101 }, (_, cible) => cible).find((cible) => seTenteAuSite(d, cible));
+    expect([def({}), def({ failExtenue: true }), def({ outcomes: [{ on: 'echec', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] }] as never })].map(seuil)).toEqual([1, CIBLE_AU_SITE, CIBLE_AU_SITE]);
   });
 
   // CRB 042 l.13 ; CRB 024 l.58-63 ; MyEdO/game#7616

@@ -359,7 +359,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (m.soigneursDuRound && !estActeImmediat(act)) return { motif: 'acteAuDelaDuRound' };
   const patient = patientDe(s, m.patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
-  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s), aUnRemede(s, patient));
+  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s), act === 'remede' && aUnRemede(s, patient));
   if (duPatient || reprise) return duPatient;
   if (act === 'reeducation' && !recoverableTraumas(patient).length) return { motif: 'aideMedicaleRequise' }; // LDB 18 l.120/179
   if (m.npc) {

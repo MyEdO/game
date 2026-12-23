@@ -11,7 +11,7 @@ import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cle
 import type { Id } from '../data/schemas/grammaire/ref';
 import { memoParVersion } from '../data/versionDataset';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { CIBLE_A_TENTER, activityById, cibleAtteinte, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { activityById, cibleAtteinte, seTenteAuSite, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnGain, faitsDe, type Applique } from '../engine/faits';
@@ -397,12 +397,12 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 
 /** Une des Activités `defs` du site `etat` tentée par le membre debout de la compagnie `compagnie` à la meilleure cible,
  *  ses États comptés (`cibleAtteinte`), valeur maison du tour (`tenterLaFouille`), la visite portée par son étape ; la
- *  fin de la visite (`finirLaVisite`) quand nul n'atteint `CIBLE_A_TENTER`. MyEdO/game#7014, MyEdO/game#7616 */
+ *  fin de la visite (`finirLaVisite`) quand nul ne peut s'y risquer (`seTenteAuSite`). MyEdO/game#7014, MyEdO/game#7616 */
 function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, defs: readonly ActivityDef[], etat: EtatDuSite): void {
   const { catalogue } = get();
   const tentatives = defs.flatMap((def) => membresDebout(get(), compagnie).flatMap((hero) => {
     const cible = cibleAtteinte(hero, def, catalogue);
-    return cible >= CIBLE_A_TENTER ? [{ hero, def, cible }] : [];
+    return seTenteAuSite(def, cible) ? [{ hero, def, cible }] : [];
   }));
   const meilleure = maxBy(tentatives, ({ cible }) => cible)?.item;
   if (meilleure) tenterLaFouille(get, set, meilleure.hero, meilleure.def, etat);

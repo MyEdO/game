@@ -168,7 +168,7 @@ export interface PreparatifEnVue {
 /** Un poste de la route : son Activité (`null` : trouver la route, au départ), qui le tient, et s'il ne le tient qu'une fois
  *  les vivres finis (`fauteDeVivres`) ; personne quand nul ne peut le tenter, et le geste qui cherche ici quelqu'un pour
  *  lui (`recruter`, `null` : personne ne s'y recrute). */
-export interface PosteEnVue { activite: { id: string; nom: string } | null; qui: string[]; fauteDeVivres: boolean; recruter: GesteDuNoyau | null }
+interface PosteEnVue { activite: { id: string; nom: string } | null; qui: string[]; fauteDeVivres: boolean; recruter: GesteDuNoyau | null }
 
 /** Le recrutement en vue pour le poste `poste` : ceux qui s'engagent ici, et l'affiche que la compagnie y poserait, ou y
  *  tient (`posee`) : le métier qu'elle nomme, ses gages d'un jour, à qui s'adresser, le geste qui en offre d'autres (`null` :
