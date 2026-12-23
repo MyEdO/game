@@ -97,7 +97,7 @@ export const REPORT_DE_COMBATTANT = {
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
-  traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
+  traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE,
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
@@ -134,7 +134,7 @@ export const REPORT_DE_COMBATTANT = {
   modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   jauges: PERSISTE,
-  xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
+  xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),

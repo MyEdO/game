@@ -247,7 +247,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'redemarrage' | 'redressement' | 'reduction' | 'reduit' | 'reduite' | 'reeducation' | 'refus' | 'refuser' | 'refute' | 'regard' | 'region' | 'regional' | 'regle' | 'reglement' | 'relache'
   | 'relance' | 'relevement' | 'rembourser' | 'remede' | 'remise' | 'rencontre' | 'rendu' | 'renier' | 'renoncement' | 'reparation' | 'repartition'
   | 'repas' | 'repli' | 'reponse' | 'repos' | 'repousse' | 'repousser' | 'requise' | 'resistance' | 'resoudre'
-  | 'ressource' | 'restreints' | 'resultat' | 'retablir' | 'retard' | 'retenir' | 'retire' | 'retour' | 'retrait' | 'retrouvee' | 'reussi' | 'reussie' | 'reussite' | 'revele' | 'reveler'
+  | 'ressource' | 'restreints' | 'resultat' | 'retablir' | 'retard' | 'retenir' | 'retire' | 'retour' | 'retrait' | 'retraite' | 'retrouvee' | 'reussi' | 'reussie' | 'reussite' | 'revele' | 'reveler'
   | 'revenus' | 'rien' | 'riposte' | 'role' | 'roulade' | 'round' | 'route' | 'ruine' | 'rumeur' | 'rythme' | 'sacrifier' | 'saisie' | 'salissures' | 'sans'
   | 'saturation' | 'sauvegarde' | 'scene' | 'scorbut' | 'seance' | 'second' | 'secondaire' | 'seconde' | 'section' | 'selecteur' | 'selection'
   | 'selle' | 'sequence' | 'sequelle' | 'service' | 'ses' | 'seuil' | 'si' | 'sinistre' | 'siege' | 'signe' | 'simple' | 'sinon' | 'site' | 'social' | 'soi' | 'soif' | 'soignant' | 'soigneur' | 'soin'

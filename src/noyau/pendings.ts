@@ -1720,6 +1720,8 @@ export interface CascadeStepMeta {
   enduranceEnJeu?: true;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** Les Ambitions accomplies dont l'étape `choixDeRetraite` tranche la paie. LDB 05 l.797-800, l.839-842 */
+  ambitionIds?: string[];
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */

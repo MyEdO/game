@@ -108,6 +108,7 @@
             }
           }
         ],
+        "retraite": true,
         "suivanteALaSeance": true
       },
       "5e": {
@@ -222,6 +223,7 @@
             }
           }
         ],
+        "retraite": true,
         "suivanteALaSeance": true
       },
       "5e": {

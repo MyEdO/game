@@ -46,6 +46,7 @@ import type * as landMarketFlow from './landMarketFlow';
 import type * as lieuFlow from './lieuFlow';
 import type * as merchantFlow from './merchantFlow';
 import type * as massBattleFlow from './massBattleFlow';
+import type * as paieDesAmbitions from './paieDesAmbitions';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as restFlow from './restFlow';
@@ -109,6 +110,7 @@ export type GenreDEtape =
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
+  | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
   | (typeof merchantFlow.GENRES_D_ETAPE)[number]

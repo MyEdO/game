@@ -15,6 +15,7 @@ import { maisonSchema, sourceRefSchema, entityAppearanceSchema } from '../gramma
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ouvertureSchema } from '../grammaire/campagne';
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
+import { cibleDeRef, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
@@ -140,11 +141,12 @@ export const collisionneAvecLeGlobal = (id: string, cat: Catalogue): boolean =>
  * clé de sa liste, `listeCle`) et anti-collision avec la règle globale, pour chaque registre de
  * `REGISTRES_NARRATIFS`, sous le catalogue jugé (`catalogueLu`) ; `indice.affaireId` croisé, stades non vides, stade à prose OU document
  * (`documentId` croisé), preset à `base` OU `profil` complet, Ambition à étapes non vides, d'ids uniques parmi toutes
- * les Ambitions (la clé de leur objectif, MyEdO/game#7019) ; les spécialisations du profil sont
+ * les Ambitions (la clé de leur objectif, MyEdO/game#7019), à Cible si, et seulement si, sa sorte fait tenir un Trait tant qu'elle court,
+ * de la variante que ce Trait admet ; les spécialisations du profil sont
  * jugées par les fabriques de `profil.skills` et `profil.talents` (`refusDeSpec`). Attachée à `narratifSchema`, elle porte donc le chemin complet (`narratif.indices.3.affaireId`) quand le projet la compose.
  */
 const raffineNarratif = (lire: LecturesDuRaffinement) => {
-  const cat = lire.catalogueLu('creature', 'trapping', 'vehicle', 'structure');
+  const cat = lire.catalogueLu('creature', 'trapping', 'vehicle', 'structure', 'sorteDAmbition', 'psychology');
   return (nb: z.infer<typeof formeNarratif>, ctx: z.RefinementCtx): void => {
     const faute = (path: (string | number)[], message: string): void => ctx.addIssue({ code: 'custom', path, message });
 
@@ -203,6 +205,10 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
     const ambitionDeLEtape = new Map<string, string>();
     nb.ambitions.forEach((ambition, i) => {
       if (!ambition.etapes.length) faute(['ambitions', i, 'etapes'], 'aucune étape : une Ambition en porte au moins une.');
+      const traits = Object.values(entreeDe('sortesDAmbition', ambition.sorte.id, cat())?.coeurs ?? {}).flatMap((c) => c?.tantQuElleCourt?.trait.id ?? []);
+      const { cible } = ambition;
+      if (cible && !traits.length) faute(['ambitions', i, 'cible'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait.');
+      if (cible && traits.some((trait) => !varianteAdmise(trait, varianteDe(cibleDeRef(cible)), cat()))) faute(['ambitions', i, 'cible'], 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « cibles » (psychology.json).');
       ambition.etapes.forEach((etape, j) => {
         const autre = ambitionDeLEtape.get(etape.id);
         if (autre !== undefined && autre !== ambition.id) faute(['ambitions', i, 'etapes', j, 'id'], `l'id d'étape « ${etape.id} » est déjà celui d'une étape de l'Ambition « ${autre} ».`);

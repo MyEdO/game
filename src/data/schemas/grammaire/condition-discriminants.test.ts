@@ -38,6 +38,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'talent':
     case 'career':
     case 'species':
+    case 'race':
     case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'has': {
       const ids = {

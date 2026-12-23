@@ -645,7 +645,7 @@ export interface EtatDeJeu {
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
   /** CRB 021 l.203 */
-  successionDeDestinee: import('./successionDeDestinee').EtatDeSuccessionDeDestinee;
+  succession: import('./succession').EtatDeSuccession;
   /** CRB 021 l.203 */
   dossiersDeDestinee: Record<string, import('./instructionDeDestinee').DossierDeDestinee>;
   /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
@@ -750,6 +750,11 @@ export interface EtatDeJeu {
    *  (`solderLesObjectifs`), jamais reposées ni repayées (`poserLesEtapes`) ; toutes consignées, l'Ambition est accomplie
    *  (`ambitionsDuPorteur`). Vidées en nouvelle partie. MyEdO/game#7315 */
   etapesFranchies: Pick<Objective, 'id' | 'porteur'>[];
+  /** Les Ambitions prises au carnet dans une place qui en tient plusieurs (`places`, `sortesDAmbition.json`), à leur
+   *  porteur, chacune avec ses Points de Chance (`chance`) si elle est au-delà de ce qu'il en prend, que la fin de séance lui
+   *  retire (`terminerLaSeance`), et la minute de cette fin (`fin` ; absente : prise depuis). DPG 22 l.33-45 ;
+   *  MyEdO/game#7318 */
+  ambitionsPrises: { ambition: string; porteur?: PorteurDObjectif; chance?: number; fin?: number }[];
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1169,7 +1174,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
-    successionDeDestinee: { titulaireParHeros: {}, droits: [] },
+    succession: { titulaireParHeros: {}, droits: [] },
     dossiersDeDestinee: {},
     contenuDuProjet: null,
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
@@ -1203,6 +1208,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     objectives: [],
     objectifsSoldes: [],
     etapesFranchies: [],
+    ambitionsPrises: [],
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,

@@ -36,6 +36,7 @@ import type {
   Condition,
   effectTargetingSchema,
   effectTriggerSchema,
+  partyWhoSchema,
   flowTestSchema,
   flowTestDeSceneSchema,
   testFixeSchema,
@@ -243,10 +244,13 @@ export interface ActorView {
   statut?: (devant: readonly string[]) => Status;
 }
 
-/** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
+/** Le quantificateur d'une liste de membres (`partyWhoSchema`). */
+export type Quantificateur = z.output<typeof partyWhoSchema>;
+
+/** SÉLECTEUR de héros d'une Condition de groupe : le quantificateur du groupe (`auQuantificateur`), ou
  *  le héros que DÉSIGNE l'état de campagne `etat` (forme `heros`, `GameState.etats`) — EDO 02 l.91.
  *  Référence non désignée → le prédicat sélectionné est faux. */
-export type PartySelector = 'any' | 'all' | { etat: string };
+export type PartySelector = Quantificateur | { etat: string };
 
 export type { Condition } from '../data/schemas/grammaire/mecanique';
 
@@ -347,17 +351,24 @@ function membreDesigne(ctx: ConditionCtx, etat: string): MembreDuGroupe | undefi
   return id === undefined ? undefined : (ctx.party ?? []).find((m) => m.id === id);
 }
 
-/** Un membre VIVANT du groupe (`any`), TOUS les vivants (`all`, aucun vivant → false) ou le héros VIVANT
+/** Les `membres` satisfont-ils `pred` au quantificateur `who` : l'un d'eux (`any`), plus de la moitié (`majorite`), ou tous
+ *  (`all`) ; faux sans membre. DPG 22 l.7, l.59 */
+export function auQuantificateur<T>(who: Quantificateur, membres: readonly T[], pred: (m: T) => boolean): boolean {
+  if (who === 'any') return membres.some(pred);
+  if (who === 'all') return membres.length > 0 && membres.every(pred);
+  return 2 * membres.filter(pred).length > membres.length;
+}
+
+/** Les membres VIVANTS du groupe, à son quantificateur (`auQuantificateur`), ou le héros VIVANT
  *  que désigne l'état `{etat}` satisfont `pred` — helper commun des Conditions party-level (#711 :
  *  `skill`/`career`/`species`/`status`). Un héros TOMBÉ ne prête pas sa compétence/carrière/espèce/statut
- *  à un choix (gate sur les vivants). */
+ *  à un choix (gate sur les vivants) ; la majorité se compte sans les Hommes de main (DPG 22 l.59 ; LDB 75 l.11). */
 function matchParty(ctx: ConditionCtx, who: PartySelector, pred: (m: MembreDuGroupe) => boolean): boolean {
   if (typeof who === 'object') {
     const m = membreDesigne(ctx, who.etat);
     return !!m && !m.dead && pred(m);
   }
-  const list = (ctx.party ?? []).filter((m) => !m.dead);
-  return who === 'all' ? list.length > 0 && list.every(pred) : list.some(pred);
+  return auQuantificateur(who, (ctx.party ?? []).filter((m) => !m.dead && (who !== 'majorite' || m.patron === undefined)), pred);
 }
 
 /** Termes d'une Condition `flag` — « v1,!v2 », espaces tolérés : chaque drapeau NOMMÉ et sa négation.
@@ -448,8 +459,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'partyDead': {
       if (typeof cond.who === 'object') return membreDesigne(ctx, cond.who.etat)?.dead === true;
-      const party = ctx.party ?? [];
-      return party.length > 0 && (cond.who === 'all' ? party.every((h) => h.dead) : party.some((h) => h.dead));
+      return auQuantificateur(cond.who, ctx.party ?? [], (h) => h.dead === true);
     }
     case 'tenant': {
       if (!ctx.monde) return false;
@@ -646,6 +656,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
+    case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);
     case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career, careerLevel: 1 }, cat) : actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));

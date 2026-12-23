@@ -22,6 +22,9 @@ import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { crediterLesPx } from './partyFlow';
+import { checkPartyWiped } from './partyWipe';
 import { premierTour } from './tourDeCampagne';
 import { lireSave, snapshotSave } from './persistance/save';
 import { carnetEnVue } from './campagne';
@@ -83,6 +86,9 @@ const pile = (banc: Banc) => banc.getState().objectives.map(vue);
 const archive = (banc: Banc) => banc.getState().objectifsSoldes.map(vue);
 const enBourse = (banc: Banc, id: string, brass: number) => banc.setState((s) => ecrireActeur(s, id, (h) => withBourseMoney(h, fromBrass(brass), idsDeTest)));
 const px = (banc: Banc, id: string) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros.xp ?? 0;
+/** L'étape de la cascade ouverte, et le choix de retraite qu'y tranche son joueur. */
+const etape = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]; };
+const choisir = (banc: Banc, choix: 'continuer' | 'retraite') => avanceEtapeCascade(banc.getState, undefined, () => choix);
 /** La séance que le scénario termine (`sessionEnd`). */
 const finDeSeance = (banc: Banc) => applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
 
@@ -242,6 +248,8 @@ describe('une Ambition de groupe de la partie, accomplie (LDB 05 l.837, l.841 ; 
     poserAuFlowDe(banc, 'tlaxtlan', 'a1');
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'monuments' }]);
     relire(banc);
+    choisir(banc, 'continuer');
+    choisir(banc, 'continuer');
     finDeSeance(banc);
     expect([px(banc, 'a1'), px(banc, 'a2'), archive(banc)]).toEqual([550, 550, []]);
   });
@@ -252,6 +260,7 @@ describe('une Ambition de groupe de la partie, accomplie (LDB 05 l.837, l.841 ; 
     const [destinDeA1, destinDeA2] = destins(banc, ['a1', 'a2']);
     poserAuFlowDe(banc, 'tlaxtlan', 'a1');
     drapeau(banc, 'monuments');
+    choisir(banc, 'continuer');
     finDeSeance(banc);
     expect([px(banc, 'a1'), px(banc, 'a2'), ...destins(banc, ['a1', 'a2'])]).toEqual([500, 0, destinDeA1, (destinDeA2 ?? 0) + 1]);
   });
@@ -279,6 +288,7 @@ describe('l’Ambition personnelle d’un héros 4e, accomplie (LDB 05 l.795-799
     finDeSeance(banc);
     expect(px(banc, 'a1')).toBe(50);
     drapeau(banc, 'second');
+    choisir(banc, 'continuer');
     expect(px(banc, 'a1')).toBe(550);
   });
 });
@@ -286,6 +296,131 @@ describe('l’Ambition personnelle d’un héros 4e, accomplie (LDB 05 l.795-799
 /** Le carnet : ses emplacements d'Ambition, chacun à son porteur (`groupe` pour le groupe) et à sa place, l'Ambition qu'il
  *  tient et celles qu'il offre. */
 const choix = (banc: Banc) => carnetEnVue(banc.getState()).choix.map((c) => [c.heros?.id ?? 'groupe', c.place.id, c.tenue, c.offertes.map((o) => o.ambition.id)]);
+
+describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', () => {
+  const VETERANS = ['a1', 'a2'];
+  /** Le banc au cœur 4e, ses héros crédités de 300 PX puis dépouillés, `ambitionId` accomplie. */
+  const accomplir = (ambitionId: string, qui: string, flags: readonly string[]): Banc => {
+    const banc = ouvrir();
+    au4e(banc);
+    crediterLesPx(banc.getState, banc.setState, VETERANS, () => 301);
+    banc.setState((s) => ecrireActeur(s, VETERANS, (h) => ({ ...h, xp: 0 })));
+    poserAuFlowDe(banc, ambitionId, qui);
+    if (ambitionId === 'vengeance') enBourse(banc, qui, 200);
+    flags.forEach((flag) => drapeau(banc, flag));
+    return banc;
+  };
+
+  it('accomplie, la longue propose au joueur de continuer, payé, ou de partir ; rien n’est payé avant son choix', () => {
+    const banc = accomplir('vengeance', 'a1', ['second']);
+    expect(etape(banc)).toMatchObject({ kind: 'choixDeRetraite', actorId: 'a1', options: [{ key: 'continuer', detail: '500 PX' }, { key: 'retraite' }] });
+    expect(px(banc, 'a1')).toBe(0);
+    choisir(banc, 'continuer');
+    expect([px(banc, 'a1'), banc.getState().party.map((h) => h.id), banc.getState().succession.droits]).toEqual([500, VETERANS, []]);
+  });
+
+  it('à la retraite, il quitte le groupe avec ses biens et ne revient pas ; la moitié de ses PX gagnés va au prochain héros de son joueur', () => {
+    const banc = accomplir('vengeance', 'a1', ['second']);
+    const entrees = capterLesEntrees(banc);
+    choisir(banc, 'retraite');
+    const s = banc.getState();
+    expect([s.party.map((h) => h.id), s.succession.retires?.a1, s.succession.droits]).toEqual([['a2'], { sortie: 'retraite' }, [{ sortantId: 'a1', participantId: 0, don: 'px', px: 150 }]]);
+    expect(entrees).toContainEqual(expect.objectContaining(entreeDePiste({ genre: 'succession', sortie: 'retraite', heros: { id: 'a1', nom: expect.any(String) as never }, px: 150 })));
+    expect(s.possessions.filter((p) => p.ownerId === 'a1')).toEqual([]);
+    s.recruterLeHeros(engage('a1'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'herosALaRetraite' });
+    const seul = ouvrirLeBanc();
+    seul.getState().recruterLeHeros(engage('neuf'));
+    banc.getState().recruterLeHeros(engage('neuf'));
+    expect(px(banc, 'neuf') - px(seul, 'neuf')).toBe(150);
+  });
+
+  it('celle du groupe le propose à chacun, qui choisit pour lui', () => {
+    const banc = accomplir('tlaxtlan', 'a1', ['monuments']);
+    choisir(banc, 'continuer');
+    expect(etape(banc)).toMatchObject({ kind: 'choixDeRetraite', actorId: 'a2' });
+    choisir(banc, 'retraite');
+    expect([banc.getState().party.map((h) => h.id), px(banc, 'a1')]).toEqual([['a1'], 500]);
+  });
+
+  it('deux longues accomplies ensemble : un seul choix, qui vaut pour les deux', () => {
+    const banc = accomplir('vengeance', 'a1', []);
+    poserAuFlowDe(banc, 'tlaxtlan', 'a1');
+    applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'second' }, { type: 'setFlag', flag: 'monuments' }]);
+    relire(banc);
+    expect(etape(banc)).toMatchObject({ actorId: 'a1', options: [{ detail: '500 PX · 500 PX' }, {}] });
+    choisir(banc, 'continuer');
+    choisir(banc, 'retraite');
+    expect([etape(banc), px(banc, 'a1'), banc.getState().succession.droits.map((d) => d.sortantId)]).toEqual([undefined, 1000, ['a2']]);
+  });
+
+  it('tout le groupe à la retraite : chacun part, sans défaite', () => {
+    const banc = accomplir('tlaxtlan', 'a1', ['monuments']);
+    choisir(banc, 'retraite');
+    choisir(banc, 'retraite');
+    const s = banc.getState();
+    expect([s.party, s.partyWiped, s.succession.droits.map((d) => d.sortantId)]).toEqual([[], false, VETERANS]);
+  });
+
+  it('un retraité reste tant que le compagnon qu’il quitte est à terre, et sa retraite se relit de la sauvegarde', () => {
+    const banc = accomplir('vengeance', 'a1', ['second']);
+    const a2 = (conditions: object[]) => banc.setState((s) => ecrireActeur(s, 'a2', (h) => ({ ...h, conditions } as typeof h)));
+    a2([{ id: 'inconscient', value: 1 }]);
+    choisir(banc, 'retraite');
+    expect([banc.getState().party.map((h) => h.id), banc.getState().partyWiped]).toEqual([VETERANS, false]);
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null);
+    expect(typeof lue === 'string' ? lue : lue.data.party.find((h) => h.id === 'a1')).toMatchObject({ retraite: true, xpGagnes: 301 });
+    banc.getState().remplacerLeHeros('a1', engage('a1'));
+    expect(banc.getState().refus?.raison, 'il ne se rejoue pas en place').toEqual({ motif: 'herosALaRetraite' });
+    a2([]);
+    checkPartyWiped(banc.getState, banc.setState);
+    expect(banc.getState().party.map((h) => h.id)).toEqual(['a2']);
+  });
+
+  it('un héros détenu part de sa geôle ; mort avant de trancher, il ne reçoit rien et ne lègue rien', () => {
+    const banc = accomplir('vengeance', 'a1', ['second']);
+    banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'a1'), detenus: [{ heros: s.party.find((h) => h.id === 'a1') }] as never }));
+    choisir(banc, 'retraite');
+    expect([placeDuHeros(banc.getState(), 'a1'), banc.getState().succession.retires?.a1]).toEqual([undefined, { sortie: 'retraite' }]);
+    const mort = accomplir('vengeance', 'a1', ['second']);
+    mort.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, dead: true })));
+    choisir(mort, 'retraite');
+    expect([px(mort, 'a1'), mort.getState().succession.droits]).toEqual([0, []]);
+  });
+
+  it('la courte paie sans rien proposer, un héros 5e aussi', () => {
+    const courte = accomplir('dette', 'a1', ['dette']);
+    expect([etape(courte), px(courte, 'a1')]).toEqual([undefined, 50]);
+    const banc = ouvrir();
+    poserAuFlowDe(banc, 'vengeance', 'a1');
+    enBourse(banc, 'a1', 200);
+    drapeau(banc, 'second');
+    expect([etape(banc), px(banc, 'a1')]).toEqual([undefined, 250]);
+  });
+});
+
+describe('une Ambition que l’Effet `ambitionLost` nomme (ADE II 09 l.21)', () => {
+  const perdre = (banc: Banc, ambitionId: string, heroId: string) => applyEffects(banc.getState, banc.setState, [{ type: 'ambitionLost', ambitionId, heroId }]);
+
+  it('échoue, rend sa place et ne s’offre plus à lui, mais encore à l’autre', () => {
+    const banc = ouvrir();
+    banc.getState().fixerLAmbition('vengeance', 'a1');
+    perdre(banc, 'vengeance', 'a1');
+    expect([pile(banc), archive(banc)]).toEqual([[], [['a1', 'second', 'echoue'], ['a1', 'premier', 'echoue']]]);
+    expect(choix(banc).filter(([, , , offertes]) => (offertes as string[]).includes('vengeance')).map(([qui]) => qui)).toEqual(['a2']);
+    banc.getState().fixerLAmbition('vengeance', 'a1');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'ambitionNonOfferte' });
+  });
+
+  it('celle du groupe échoue pour la partie ; une qu’il ne porte pas ne change rien', () => {
+    const banc = ouvrir();
+    poserAuFlowDe(banc, 'huatl', 'a1');
+    perdre(banc, 'vengeance', 'a1');
+    expect([pile(banc), archive(banc)]).toEqual([[['autre', 'carte', 'atteint']], []]);
+    perdre(banc, 'huatl', 'a1');
+    expect([pile(banc), archive(banc)]).toEqual([[], [['autre', 'carte', 'echoue']]]);
+  });
+});
 
 describe('une étape franchie se consigne et ne se repaie jamais (MyEdO/game#7315)', () => {
   it('l’Ambition accomplie, reposée, ne pose ni ne rapporte plus rien ; le carnet la dit accomplie', () => {

@@ -62,7 +62,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', objet: 'l’effet de l’objet',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
-    any: 'un héros au moins', all: 'tout le groupe',
+    any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe',
   }],
   ['Condition relation.is', relationOrCampSchema, {
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',

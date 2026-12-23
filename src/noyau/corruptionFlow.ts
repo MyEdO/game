@@ -6,7 +6,7 @@
  *    différée (pendingCorruption kind 'seuil' — Lancer/Chance/Pacte ; repli auto-résolu +
  *    révélation pour les PNJ seuls) ; échec → MUTATION (−BFM Points, d100
  *    corps/esprit par espèce, tirage sur le Tableau physique/mentale) ; puis LIMITES (l.87)
- *    → damné, il quitte le groupe (`emporterLesDamnes`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
+ *    → damné, il quitte le groupe (`emporterLesSortants`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
  *    de combat qui fait déborder deux héros) prennent rang dans `corruptionQueue`, vidée un à un
  *    par `releaseCorruptionSlot` — jamais un Test roulé en silence faute de fenêtre libre.
  *  - « Je te renie ! » (LDB 17 l.67) : un HÉROS avec de la Résilience peut REFUSER la mutation

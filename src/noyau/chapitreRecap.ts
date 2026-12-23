@@ -17,7 +17,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { visiblePlaces } from './worldMap';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import { terminerLaSeance } from './partyFlow';
+import { terminerLaSeance } from './paieDesAmbitions';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';

@@ -401,8 +401,9 @@ export const mealPartySchema = nommerChamps(z.strictObject({ type: z.literal('me
 /** LDB 21 l.95 */
 export const inflictNightmaresSchema = nommerChamps(z.strictObject({ type: z.literal('inflictNightmares'), heroId: z.string().optional() }), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** ADE II 9 l.21 */
-export const ambitionLostSchema = nommerChamps(z.strictObject({ type: z.literal('ambitionLost'), heroId: z.string().optional() }), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+/** Une Ambition d'un héros devient irréalisable : `ambitionId`, s'il la porte, échoue et ne s'offre plus à lui ; absente, une
+ *  qu'il tient pour lui. ADE II 09 l.21 */
+export const ambitionLostSchema = nommerChamps(z.strictObject({ type: z.literal('ambitionLost'), ambitionId: z.string().optional(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** LDB 21 l.25-27, l.54-56 */
 export const inflictPsychologySchema = nommerChamps(z.strictObject({

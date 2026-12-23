@@ -16,7 +16,7 @@ import { applyHealWounds } from './healing';
  * Chanceux, LDB 10 l.160), et ses compteurs PAR-SÉANCE remis (`resistanceUsed`, LDB 10 l.1016-1020). PUR : rend la
  * copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
  * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
- * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, partyFlow) jouent.
+ * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
   if (h.kind !== 'heros') return { heros: h, fait: null };

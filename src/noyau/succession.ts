@@ -1,0 +1,130 @@
+import { estUnHeros } from '../engine/relations';
+import type { Combatant, Destinee } from '../engine/types';
+import { siegeDuHeros } from './sieges';
+import type { Jeu } from './etat';
+import {
+  inscrireLeNouveauParticipant,
+  participantDuSiege,
+  type IdParticipantDeCampagne,
+} from './participantsDeCampagne';
+
+/** Ce qu'un joueur tient d'un héros sorti pour son prochain, reçu au premier jeu du successeur (`premierJeuDuHeros`) : un
+ *  Point de Destin (CRB 021 l.203), ou des PX (LDB 05 l.800, l.842 ; DPG 22 l.73). */
+export type DroitDeSuccession = {
+  sortantId: string; participantId: IdParticipantDeCampagne; successeurId?: string;
+} & ({ don: 'destin' } | { don: 'px'; px: number });
+
+/** CRB 021 l.203 ; MyEdO/game#7318 */
+export interface EtatDeSuccession {
+  titulaireParHeros: Record<string, IdParticipantDeCampagne>;
+  droits: DroitDeSuccession[];
+  retires?: Record<string, HerosRetire>;
+}
+
+/** Ajoute à `s` le droit que `droit` ouvre au joueur de son sortant, une fois par sortant et par don ; `s` inchangé sans
+ *  joueur connu (`titulaireParHeros`). */
+export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: { don: 'destin' } | { don: 'px'; px: number }): EtatDeSuccession {
+  const participantId = joueurDe(s, sortantId);
+  if (participantId === undefined || s.droits.some((d) => d.sortantId === sortantId && d.don === don.don)) return s;
+  return { ...s, droits: [...s.droits, { sortantId, participantId, ...don }] };
+}
+
+/** Le joueur qui a joué le héros `id` le premier. CRB 021 l.203 */
+export const joueurDe = ({ titulaireParHeros }: EtatDeSuccession, id: string): IdParticipantDeCampagne | undefined =>
+  (Object.prototype.hasOwnProperty.call(titulaireParHeros, id) ? titulaireParHeros[id] : undefined);
+
+type HerosRetire =
+  | { sortie: SortieDefinitive }
+  | { sortie?: never; destinee?: Destinee; fate?: number };
+
+/** Ce qui sort un héros du jeu sans retour. LDB 19 l.89 ; LDB 05 l.800-802 */
+export const SORTIES_DEFINITIVES = ['decede', 'damne', 'retraite'] as const;
+type SortieDefinitive = (typeof SORTIES_DEFINITIVES)[number];
+
+export const sortieDe = (h: Combatant): SortieDefinitive | undefined => (h.deces ? 'decede' : h.damned ? 'damne' : h.retraite ? 'retraite' : undefined);
+
+export function etatDuHerosRetire(s: EtatDeSuccession, id: string): HerosRetire | undefined {
+  return s.retires && Object.prototype.hasOwnProperty.call(s.retires, id) ? s.retires[id] : undefined;
+}
+
+export function aRecuLeDestinDeLaSuccession(s: EtatDeSuccession, id: string): boolean {
+  return s.droits.some((droit) => droit.don === 'destin' && droit.successeurId === id);
+}
+
+export function inscrireLeRetrait(s: EtatDeSuccession, heros: Combatant): EtatDeSuccession {
+  const gardeSonDestin = aRecuLeDestinDeLaSuccession(s, heros.id);
+  const sortie = sortieDe(heros);
+  if (!sortie && !heros.destinee && !gardeSonDestin) return s;
+  const retire = sortie ? { sortie } : {
+    ...(heros.destinee ? { destinee: heros.destinee } : {}),
+    ...(gardeSonDestin ? { fate: heros.fate ?? 0 } : {}),
+  };
+  return { ...s, retires: { ...s.retires, [heros.id]: retire } };
+}
+
+export function reprendreLeHeros(
+  s: EtatDeSuccession, heros: Combatant,
+): { heros: Combatant; succession: EtatDeSuccession } {
+  const retire = etatDuHerosRetire(s, heros.id);
+  if (!retire || retire.sortie) return { heros, succession: s };
+  const retires = { ...s.retires };
+  delete retires[heros.id];
+  return { heros: { ...heros, ...retire }, succession: { ...s, retires } };
+}
+
+type CampagneDesSuccessions = Pick<Jeu, 'net' | 'participantsDeCampagne' | 'succession'>;
+
+/** Au premier jeu de `heros` par le siège `siege`, son joueur s'inscrit (`titulaireParHeros`) et `heros` reçoit chaque droit
+ *  que ce joueur tient encore (`DroitDeSuccession`). CRB 021 l.203 ; LDB 05 l.800 ; DPG 22 l.73 */
+export function premierJeuDuHeros(
+  s: CampagneDesSuccessions,
+  heros: Combatant,
+  siege: number,
+): { heros: Combatant; etat: CampagneDesSuccessions } {
+  const { net, participantsDeCampagne, succession } = s;
+  const etat = { net, participantsDeCampagne, succession };
+  const { titulaireParHeros, droits } = succession;
+  if (heros.dead || heros.kind !== 'heros' || heros.aiControlled || heros.patron !== undefined
+    || !estUnHeros(heros) || Object.prototype.hasOwnProperty.call(titulaireParHeros, heros.id)) {
+    return { heros, etat };
+  }
+
+  const connu = participantDuSiege(s, siege);
+  const inscription = connu === undefined ? inscrireLeNouveauParticipant(s, siege) : undefined;
+  const participant = connu ?? inscription?.participantId;
+  if (participant === undefined) return { heros, etat };
+
+  let destin = 0;
+  let px = 0;
+  const droitsApres = droits.map((droit) => {
+    if (droit.participantId !== participant || droit.successeurId !== undefined) return droit;
+    if (droit.don === 'destin') destin++;
+    else px += droit.px;
+    return { ...droit, successeurId: heros.id };
+  });
+  return {
+    heros: destin || px ? { ...heros, ...(destin ? { fate: (heros.fate ?? 0) + destin } : {}), ...(px ? { xp: (heros.xp ?? 0) + px } : {}) } : heros,
+    etat: {
+      ...etat,
+      ...inscription?.patch,
+      succession: {
+        ...succession,
+        titulaireParHeros: { ...titulaireParHeros, [heros.id]: participant },
+        droits: droitsApres,
+      },
+    },
+  };
+}
+
+export function premierJeuDuGroupe(
+  s: CampagneDesSuccessions, groupe: Combatant[],
+): CampagneDesSuccessions & { party: Combatant[] } {
+  const { net, participantsDeCampagne, succession } = s;
+  let etat = { net, participantsDeCampagne, succession };
+  const party = groupe.map((heros) => {
+    const premierJeu = premierJeuDuHeros(etat, heros, siegeDuHeros(net, heros));
+    etat = premierJeu.etat;
+    return premierJeu.heros;
+  });
+  return { ...etat, party };
+}

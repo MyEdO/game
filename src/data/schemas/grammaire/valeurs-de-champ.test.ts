@@ -356,7 +356,7 @@ const NOMMES = [
   'charge|visee|avantage',
   'visee|avantage',
   'test|combat|threat|hold|rally',
-  'any|all',
+  'any|majorite|all',
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative',
   'attaque|defense',

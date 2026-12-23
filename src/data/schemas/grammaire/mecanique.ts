@@ -586,10 +586,11 @@ const uneSeuleEcheance = (o: { durationRounds?: unknown; jusquALaFinDuProchainTo
 const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
 const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
-const ciblePsyIndividuelle = nommerChamps(z.strictObject({ personnage: z.string() }), {
+const ciblePsyIndividuelle = structureDuDomaine(nommerChamps(z.strictObject({ personnage: z.string() }), {
   personnage: { label: 'personnage', texte: { regime: 'technique', usage: 'identifiant du personnage ciblé à l’exécution' } },
-});
-const ciblePsyExecutee = z.union([ciblePsyDeGroupe, ciblePsyIndividuelle]);
+}), { raison: 'la Cible individuelle d’un Trait : seule l’Ambition du narratif l’écrit en donnée, une op la reçoit à l’exécution', ticket: 7318 });
+/** La Cible d'un Trait psy, un Groupe ou un personnage (`RefDeCible`). */
+export const ciblePsyExecutee = z.union([ciblePsyDeGroupe, ciblePsyIndividuelle]);
 
 const champsDePosePsy = {
   op: z.literal('beginPsych'),
@@ -2570,7 +2571,7 @@ export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', wounds
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
-export const partyWhoSchema = enumNomme({ any: 'un héros au moins', all: 'tout le groupe' });
+export const partyWhoSchema = enumNomme({ any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe' });
 
 /** SÉLECTEUR de héros (`PartySelector`, `engine/flowCore.ts`) : le quantificateur, ou le héros que désigne
  *  un état de campagne de forme `heros` (`{ etat }`). */
@@ -2654,6 +2655,12 @@ const conditionDeCarriereSchema = ref(idDe('career', undefined, { nue: true }), 
 /** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`flowCore.ts`, `evalCondition`). */
 const conditionDEspeceSchema = ref(idDe('species', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('species'), { nom: 'type' }),
+  who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
+});
+
+/** `{ kind: 'race' }` — un héros du groupe est d'une Espèce de cette race (`species.refChar`). DPG 22 l.7, l.59 */
+const conditionDeRaceSchema = ref(idDe('race', undefined, { nue: true }), {
+  kind: nommerNoeud(z.literal('race'), { nom: 'type' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
@@ -2743,6 +2750,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Talent du groupe', conditionDeTalentSchema),
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
+    variante('Race du groupe', conditionDeRaceSchema),
     variante('Motivation du groupe', conditionDeMotivationSchema),
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.expertConnu')),

@@ -1689,17 +1689,32 @@ const CODEX_SPECS = {
   },
   sortesDAmbition: {
     label: 'codex.fiche.sortesDAmbition', genre: 'codex.genre.sortesDAmbition', group: 'personnage',
-    // Sa place et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70
+    // Qui la porte, sa place, son Trait et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ;
+    // CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-67
     build: (bibliotheque, cat) => collectionDuCatalogue('sortesDAmbition', cat).map((s) => {
-      const { aLaPlaceDe, auProgres, auSolde } = s.coeurs[coeurDeLaPartie(cat)];
+      const c = s.coeurs[coeurDeLaPartie(cat)];
       return depuisEnveloppe(s, {
+        meta: facts(
+          fact(tr('codex.fiche.ambition.porteur'), c?.when && humanizeCondition(c.when, ETATS_DU_CODEX, false, cat)),
+          fact(tr('codex.fiche.ambition.auDepart'), c?.places?.auDepart),
+          fact(tr('codex.fiche.ambition.parSeance'), c?.places?.parSeance),
+          fact(tr('codex.fiche.ambition.auDela'), c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela, s: pluriel(c.places.auDela) })),
+          fact(tr('codex.fiche.ambition.retraite'), c?.retraite && tr('codex.fiche.ambition.retraite.valeur')),
+          fact(tr('codex.fiche.ambition.retenueAuDeces'), c?.retenueAuDeces === undefined ? undefined : tr('codex.fiche.ambition.retenueAuDeces.valeur', { px: c.retenueAuDeces })),
+        ),
         sections: sections({
           title: tr('codex.fiche.rapporte'),
-          rows: [
-            ...(auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(auProgres, undefined, cat)] : []),
-            { t: 'sub' as const, label: tr('carnet.accomplissement') }, ...opRows(auSolde, undefined, cat),
-            ...(aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', aLaPlaceDe.id, undefined, undefined, cat)] : []),
-          ],
+          rows: c ? [
+            ...(c.auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(c.auProgres, undefined, cat)] : []),
+            { t: 'sub' as const, label: tr('carnet.accomplissement') }, ...opRows(c.auSolde, undefined, cat),
+          ] : [],
+        }, {
+          title: tr('codex.fiche.ambition.tantQuElleCourt'),
+          rows: c ? [
+            ...(c.tantQuElleCourt ? [idRefRow('psychologies', c.tantQuElleCourt.trait.id, undefined, undefined, cat)] : []),
+            ...(c.aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', c.aLaPlaceDe.id, undefined, undefined, cat)] : []),
+            ...(c.exclusiveDe ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.jamaisAvec') }, ...c.exclusiveDe.map((id) => idRefRow('sortesDAmbition', id, undefined, undefined, cat))] : []),
+          ] : [],
         }, ...reverseSections('sortesDAmbition', s.id, bibliotheque, cat)),
       }, cat);
     }),

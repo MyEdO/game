@@ -18,7 +18,7 @@ import { refuserGeste } from './refusVisible';
 import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combatFlow';
 import * as partyFlow from './partyFlow';
-import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
+import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
@@ -68,7 +68,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
         compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
       } = s;
-      const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
+      const groupe = premierJeuDuGroupe(s, s.party);
       const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
       const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));

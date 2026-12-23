@@ -14,22 +14,23 @@
  * mort ou inconscient de faim.
  */
 import { isOutOfAction } from '../engine/conditions';
+import type { Combatant } from '../engine/types';
 import { employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
-import { emporterLesDamnes } from './partyFlow';
+import { emporterLesSortants } from './partyFlow';
 import type { PendingCascade } from './pendings';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
- *  modale de campement/voyage. Renvoie true si la défaite est (déjà) posée ; sinon les damnés quittent le groupe
- *  (`laisserPartirLesDamnes`). No-op en combat et pendant une série d'attaques subies. */
+ *  modale de campement/voyage. Renvoie true si la défaite est (déjà) posée ; sinon les damnés et les retraités quittent le groupe
+ *  (`laisserPartirLesSortants`). No-op en combat et pendant une série d'attaques subies. */
 export function checkPartyWiped(get: Get, set: Set): boolean {
   // En combat, `checkBattleOver` gère la défaite ; pendant une série d'attaques subies, sa fermeture (`fermerLaSerieSubie`).
   if (rencontreEngagee(get())) return false;
   if (get().partyWiped) return true;
   if (!groupeNonViable(get)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
-    laisserPartirLesDamnes(get, set);
+    laisserPartirLesSortants(get, set);
     return false;
   }
   set({
@@ -52,10 +53,14 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
   return true;
 }
 
-/** Hors rencontre, au slot libre, les damnés d'un groupe viable le quittent (`emporterLesDamnes`). Joué au constat du groupe
- *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 */
-export function laisserPartirLesDamnes(get: Get, set: Set): void {
-  if (!rencontreEngagee(get()) && !get().pendingCascade && !groupeNonViable(get)) emporterLesDamnes(get, set);
+/** Hors rencontre, au slot libre, les damnés d'un groupe viable le quittent (`emporterLesSortants`), et les retraités quand un
+ *  compagnon resté est encore en action, ou quand tous partent. Joué au constat du groupe
+ *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 ;
+ *  LDB 05 l.800 */
+export function laisserPartirLesSortants(get: Get, set: Set): void {
+  if (rencontreEngagee(get()) || get().pendingCascade || groupeNonViable(get)) return;
+  const restants = get().party.filter((h) => !h.retraite);
+  emporterLesSortants(get, set, !restants.length || !horsDAction(restants));
 }
 
 /** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, un damné n'étant plus du groupe, et aucune compagnie n'emploie un vivant
@@ -63,8 +68,11 @@ export function laisserPartirLesDamnes(get: Get, set: Set): void {
 function groupeNonViable(get: Get): boolean {
   const s = get();
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
-  return siens && s.party.every((h) => h.damned || isOutOfAction(h)) && !employeurDuGroupe(s);
+  return siens && horsDAction(s.party) && !employeurDuGroupe(s);
 }
+
+/** Aucun des `heros` n'est encore en action, un damné n'étant plus du groupe. */
+const horsDAction = (heros: readonly Combatant[]): boolean => heros.every((h) => h.damned || isOutOfAction(h));
 
 /**
  * LE PILOTE IMMÉDIAT ALLÉ AU BOUT A-T-IL ÉTÉ INTERROMPU ? (`runCascadeImmediate`, `piloterDepuisLeCurseur`) — pendant de
