@@ -33,6 +33,7 @@ import type { ModLine } from './combat';
 import type { PairedSense } from './ops';
 import { precipitationTestMods } from './seaWeather';
 import { contagiousDiseases, maladieDeclaree, type PorteurDeMaladies } from './disease';
+import { effetsAgissants } from './suspension';
 
 type CrewRoleData = EntreeDuDataset<'crewRoles'>;
 export type MoraleFactor = Catalogue['crew-morale.json']['factors'][number];
@@ -322,7 +323,7 @@ export interface CrewAssignment {
  *  tire son NOM de l'effet émetteur (`ActiveEffect.label`) et sa fiche de `effectRef` : la rangée
  *  d'équipage nomme la chanson, elle n'affiche pas un +10 anonyme. PUR. */
 export function crewTestModParts(c: Combatant): ModLine[] {
-  return (c.activeEffects ?? [])
+  return effetsAgissants(c)
     .filter((e) => !!e.crewTestMod)
     .map((e) => ({ label: e.label, value: e.crewTestMod!, famille: 'jet' as const, ref: effectRef(e) }));
 }

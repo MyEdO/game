@@ -4,12 +4,13 @@
  * d'une save refuse un contenu d'un autre format que celui du jeu qui lit.
  */
 import { describe, expect, it } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
 import { initialNet, type ValeurJson } from './etat';
 import { instantaneDeLaCoop } from './coop';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { rouvrirParLeJeu } from '../hote/sauvegardes.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 const FORMAT = 'format-du-projet';
 const DONNEES: ValeurJson = { jour: 3, batiments: ['forge'], tutoriel: { vus: [] } };

@@ -316,7 +316,7 @@ describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
     c.talents = [{ talentId: TALENT_ARCANE.id, spec: DOMAINE_A.id, times: 1 }] as never;
     applyOps(c, [{ op: 'suppressTalents', talentDuSort: true, durationDays: 1 }], { idNeuf: g().forgerUnId, rng: { int: (a: number) => a } as never, auteurId: null, catalogue: g().catalogue, now: 0, sortDuContrecoup: SORT_A.id });
   };
-  const refusDe = (lanceur: Combatant, cible: Combatant) => refusDuLancer(g(), lanceur, cible, entreeDe('spells', SORT_A.id, g().catalogue)!, false);
+  const refusDe = (lanceur: Combatant, cible: Combatant) => refusDuLancer(g(), lanceur, cible, entreeDe('spells', SORT_A.id, g().catalogue)!);
 
   it('le refus nomme le Talent, et le geste n’ouvre rien', () => {
     const { W, E } = auCombat(0);

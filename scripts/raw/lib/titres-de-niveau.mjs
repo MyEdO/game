@@ -7,7 +7,7 @@
 // le texte s'il est tronqué/mélangé car l'extraction n'est pas parfaite. »
 
 import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../../src/data/schemas/source/glyphes-de-niveau.ts'
-import { tablesDeSchema } from './schema-de-progression.mjs'
+import { defautDeSchema, niveauDeCellule, tablesDeSchema } from './schema-de-progression.mjs'
 
 /** Marque de titre de la forme canonique. */
 export const MARQUE = '####'
@@ -52,8 +52,8 @@ export function lireTitreEnGras(ligne) {
   return { ancres: a1 + a2 + a3, glyphe: glypheLu(glyphe), titre, suite: null }
 }
 
-/** La forme canonique d'un titre lu : `#### <ancres>[<glyphe> ]**<titre>**` (glyphe `h`, `H`, `②`, `③`
- *  ou `④`), suivie, pour un titre soudé, d'une ligne vide et de sa suite. PURE. */
+/** La forme canonique d'un titre lu : `#### <ancres>[<glyphe> ]**<titre>**` (glyphe `h`, `H`, ou
+ *  `②` à `⑤`), suivie, pour un titre soudé, d'une ligne vide et de sa suite. PURE. */
 export function formeCanonique({ ancres, glyphe, titre, suite }) {
   const tete = `${MARQUE} ${ancres}${glyphe ? `${glyphe} ` : ''}**${titre}**`
   return suite == null ? [tete] : [tete, '', suite]
@@ -78,29 +78,46 @@ export function titresDeNiveau(texte) {
 /** Les SITES d'un texte : ses titres de niveau hors forme canonique. PURE. */
 export const sitesDeTitresDeNiveau = (texte) => titresDeNiveau(texte).filter((t) => t.site)
 
-/** Le niveau (1 à 4) que dit le glyphe d'un titre. */
+/** Le niveau (1 à 5) que dit le glyphe d'un titre. */
 const NIVEAU_DU_GLYPHE = new Map([...MARQUES_DE_NIVEAU_1.map((g) => [g, 1]), ...Object.entries(GLYPHES_DE_NIVEAU).map(([n, g]) => [g, Number(n)])])
+
+/** La phrase qui annonce un NIVEAU DE RECHANGE et dit lequel (*Dwarf Player's Guide* folios 56 à 61). La même
+ *  règle au relevé PDF : `scripts/raw/releve-schemas-de-progression.py#RECHANGE`. */
+const RECHANGE = /\breplaces?\s+the\s+([1-5])(?:st|nd|rd|th)\s+level\b/
 
 /**
  * Les ruptures du CYCLE des titres de niveau d'un texte (LDB 07 l.41), dans l'ordre du fichier : chaque
  * titre porte le glyphe de son niveau ; une table de schéma de progression (`tablesDeSchema`)
- * ramène l'attendu au niveau 1, sinon l'attendu est le successeur du titre précédent (4 → 1). La même
- * règle juge le relevé PDF (`scripts/raw/releve-schemas-de-progression.py`). PURE.
+ * ramène l'attendu à son premier niveau et borne le cycle à son dernier (1 à 4 sans schéma, ou sous un
+ * schéma hors de sa forme) ; une phrase de `RECHANGE` ouvre de même le cycle du seul niveau qu'elle dit, et
+ * le titre qui la suit ramène l'attendu à 1 ; sinon l'attendu est le successeur du titre précédent. La même règle juge le relevé PDF (`scripts/raw/releve-schemas-de-progression.py`). PURE.
  * @param {string} texte
  * @returns {{ ligne: number, texte: string, motif: string }[]}
  */
 export function rupturesDeCycle(texte) {
   const out = []
-  const schemas = new Set(tablesDeSchema(texte).map((t) => t.debut))
-  let attendu = 1
+  const schemas = new Map(tablesDeSchema(texte).map(({ debut, table }) => {
+    const niveaux = defautDeSchema(table) == null ? table.rows[0].map(niveauDeCellule).filter((n) => n != null) : [1, 4]
+    return [debut, [Math.min(...niveaux), Math.max(...niveaux)]]
+  }))
+  let [premier, dernier] = [1, 4]
+  let attendu = premier
   texte.split('\n').forEach((l, i) => {
-    if (schemas.has(i)) attendu = 1
+    if (schemas.has(i)) {
+      [premier, dernier] = schemas.get(i)
+      attendu = premier
+    }
+    const rechange = RECHANGE.exec(l)
+    if (rechange) attendu = premier = dernier = Number(rechange[1])
     const lu = lireTitreDeNiveau(l)
     if (!lu) return
     const n = NIVEAU_DU_GLYPHE.get(lu.glyphe)
     if (n == null) out.push({ ligne: i + 1, texte: l, motif: 'sans glyphe de niveau' })
     else if (n !== attendu) out.push({ ligne: i + 1, texte: l, motif: `niveau ${n} où le cycle attend le niveau ${attendu}` })
-    attendu = ((n ?? attendu) % 4) + 1
+    if (premier === dernier) {
+      [premier, dernier] = [1, 4]
+      attendu = premier
+    } else attendu = (n ?? attendu) >= dernier ? premier : (n ?? attendu) + 1
   })
   return out
 }

@@ -20,7 +20,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueDuBanc } from './banc.testkit';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { isDeepStrictEqual } from 'node:util';
 
 const CAT = catalogueDuBanc();
@@ -98,17 +98,19 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'determination-psychologie': { brise: false, sonne: false },
   'determination-critique': { brise: false, sonne: false },
   'determination-etat': { brise: false, sonne: false },
+  'determination-ivresse': { brise: false, sonne: false },
+  'remise-d-un-effet': { brise: true, sonne: true },
   'usage-objet': { brise: false, sonne: false },
   'abandon-poste': { brise: false, sonne: false },
 };
 
 /** Les gates de `def` que l'État `etat`, posé par `poserLEtat`, fait passer d'ouvert à fermé, avec leur raison. */
-function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, RefusDuCanal | undefined> {
+function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, RaisonDuRefus | undefined> {
   const noms = [def.gate].flat();
   const avant = new Map(noms.map((g) => [g, ACTION_GATES[g]({ ...ctx, def }).ok]));
   poserLEtat(ctx.active, etat, 1, catalogueDuProcessus(), { auteur: null });
   try {
-    const fermes = new Map<string, RefusDuCanal | undefined>();
+    const fermes = new Map<string, RaisonDuRefus | undefined>();
     for (const g of noms) {
       const apres = ACTION_GATES[g]({ ...ctx, def });
       if (avant.get(g) && !apres.ok) fermes.set(g, apres.reason);
@@ -120,7 +122,7 @@ function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<strin
 }
 
 describe('Matrice des verrous d’État : le registre ferme ce que la console grisait, et rien d’autre', () => {
-  const raisons: Record<'brise' | 'sonne', (c: Combatant) => RefusDuCanal> = {
+  const raisons: Record<'brise' | 'sonne', (c: Combatant) => RaisonDuRefus> = {
     brise: (c) => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } }),
     sonne: () => ({ motif: 'unableToAct' }),
   };

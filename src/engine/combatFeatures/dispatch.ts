@@ -7,17 +7,19 @@ import type { Combatant, EffectSource, RangeBandId, ReverseQuery, Weapon } from 
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { canStrikeFirst, coupsRestants, resolveQualities } from '../qualities/dispatch';
+import { canStrikeFirst, coupsRestants, hasQuality, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
 import { effectiveSize } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
+import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
+import { effetsAgissants } from '../suspension';
 
 export { featuresOf } from './talents';
 
@@ -86,21 +88,27 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
   return out;
 }
 
-/** Bonus de Dégâts des talents pour CETTE attaque : Coup puissant (mêlée), Tir précis (distance),
- *  Combat déloyal (Bagarre), Charge berserk/Déterminé (en Charge). LDB 10. */
-export function talentDamageBonus(c: Combatant, weapon: Weapon, charged: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  const melee = weapon.type === 'melee';
-  const brawl = melee && weapon.subType === 'bagarre'; // Groupe « Bagarre » (id)
-  return (
-    (melee ? levelSum(c, (d) => !!d.meleeDamageBonus, cat) : levelSum(c, (d) => !!d.rangedDamageBonus, cat)) +
-    (brawl ? levelSum(c, (d) => !!d.brawlDamageBonus, cat) : 0) +
-    (charged && melee ? levelSum(c, (d) => !!d.chargeDamageBonus, cat) : 0)
-  );
+/** Les circonstances d'une attaque que lisent les Dégâts en plus (`degatsEnPlus`) et la Localisation visée
+ *  (`localisationVisee`) : la Charge, la visée, et le solde d'Avantage du jet au-dessus de zéro. */
+export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
+
+/** Les Dégâts que les capacités de `c` ajoutent à cette attaque de `weapon`, chacun par niveau, à son canal, à son Groupe
+ *  et dans sa circonstance (`degatsEnPlus`). LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
+export function talentDamageBonus(c: Combatant, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
+  const groupe = groupeDeLArme(weapon, cat);
+  return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.degatsEnPlus ?? []).reduce((n, d) => (
+    d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.quand || du[d.quand]) ? n + d.degats * ctx.level : n
+  ), total), 0);
 }
 
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
 export function isSlayer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.slayer);
+}
+
+/** Blessures de plus que rend à `c` chaque Test qui en guérit. CRB 021 l.534 */
+export function guerisonEnPlus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((n, { def, ctx }) => n + (def.guerisonEnPlus ?? 0) * ctx.level, 0);
 }
 
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
@@ -118,24 +126,44 @@ export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuP
   return levelSum(c, (d) => !!d.rangedAPIgnore, cat);
 }
 
-/** La pénalité de Localisation visée est-elle annulée ? À distance, par `ignoreCalledShotRanged` ; en mêlée à la Tête,
- *  quand l'arme `weapon` porte l'une des qualités que nomme un `ignoreCalledShotHead` de `c`. LDB 10 */
-export function ignoresCalledShotPenalty(
-  c: Combatant,
-  kind: 'melee' | 'distance',
-  location: string | null | undefined,
-  weapon: Weapon,
-  cat: Catalogue = catalogueDuProcessus(),
-): boolean {
-  if (kind === 'distance') return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotRanged);
-  if (location !== 'tete') return false;
-  const qualites = new Set(resolveQualities(weapon, cat).map((r) => r.id));
-  return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead?.some((id) => qualites.has(id)));
+/** La pénalité `mod` de la Localisation visée `location`, ce que les capacités de `c` en laissent au `canal`, dans la
+ *  circonstance `du` (`localisationVisee`) ; nulle en mêlée à la Tête, quand l'arme `weapon` porte l'une des qualités que
+ *  nomme un `ignoreCalledShotHead` de `c`. LDB 10 ; CRB 021 l.101, l.175 */
+export function penaliteDeLocalisationVisee(
+  c: Combatant, mod: number, canal: Weapon['type'], location: string, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  const features = featuresOf(c, cat);
+  if (canal === 'melee' && location === 'tete') {
+    const qualites = new Set(resolveQualities(weapon, cat).map((r) => r.id));
+    if (features.some(({ def }) => def.ignoreCalledShotHead?.some((id) => qualites.has(id)))) return 0;
+  }
+  return features.reduce((m, { def: { localisationVisee: v } }) => {
+    if (v?.canal !== canal) return m;
+    return v.dr === undefined || (v.sansPenaliteSi && du[v.sansPenaliteSi]) ? 0 : Math.max(m, v.dr);
+  }, mod);
 }
+
+/** Les Défauts que `c` ignore en employant `arme` : ceux de cette arme comme ceux de l'armure qu'elle frappe, l'arme étant
+ *  du canal et de l'un des Groupes que nomme la capacité, et portant l'Atout qu'elle exige (`defautsIgnores`). CRB 021 l.302, l.676 */
+export function defautsIgnoresDe(c: Combatant, arme: Weapon, cat: Catalogue): string[] {
+  const groupe = groupeDeLArme(arme, cat);
+  return featuresOf(c, cat).flatMap(({ def }) => (def.defautsIgnores ?? [])
+    .filter((d) => (!d.canal || d.canal === arme.type) && (!d.groupes || d.groupes.some((g) => g === groupe)) && (!d.avecAtout || hasQuality(arme, d.avecAtout.id, cat)))
+    .map((d) => d.defaut.id));
+}
+
+/** Les Atouts que gagne une arme improvisée aux mains de `c`. CRB 021 l.640 */
+export const qualitesDesImprovisees = (c: Combatant, cat: Catalogue): QualityRef['id'][] => featuresOf(c, cat).flatMap(({ def }) => def.qualitesDesImprovisees ?? []);
+
+/** `c` se dégage-t-il de l'attaquant par une Esquive gagnée. CRB 021 l.616 */
+export const esquiveDegage = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.esquiveDegage);
+
+/** Toute chute de `c` compte-t-elle comme délibérée. CRB 021 l.109 */
+export const chuteToujoursDeliberee = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.chuteToujoursDeliberee);
 
 /** Les règles chiffrées dont `c` ignore les lignes à l'arme `arme` : `reglesIgnorees` de ses Talents et Psychologies
  *  (`featuresOf`), et ceux de l'arme, sinon de son Groupe (`groupeDeLArme`). LDB 10 « Tireur d'élite », « Combattant en
- *  espace clos » ; LDB 62 l.74 ; LDB 62 l.101 ; CRB 086 l.198 */
+ *  espace clos » ; LDB 62 l.74 ; LDB 62 l.101 ; CRB 021 l.336, l.588 ; CRB 086 l.198 */
 export function reglesIgnorees(
   c: Combatant, arme: Pick<Weapon, 'trappingId' | 'weaponGroup' | 'subType'> | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
@@ -246,7 +274,7 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
 /** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif
  *  (op `critTwice`) ? MSRC 17 l.307 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || (c.activeEffects ?? []).some((e) => e.deuxJets?.includes(genre));
+  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || effetsAgissants(c).some((e) => e.deuxJets?.includes(genre));
 }
 
 /** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */
@@ -421,11 +449,6 @@ export function traitEncumbranceFactor(c: Combatant, cat: Catalogue = catalogueD
 /** Chirurgie (LDB 10) : le combattant peut opérer (mode de soin chirurgical). Remplace `talentId === 'chirurgie'`. */
 export function hasSurgery(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.surgery);
-}
-
-/** CRB 021 l.680 */
-export function soinAuxUnites(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.soinAuxUnites);
 }
 
 /** Commandant d'équipe (AA 13 l.29-35) : le combattant porte le Talent qui l'autorise à diriger une

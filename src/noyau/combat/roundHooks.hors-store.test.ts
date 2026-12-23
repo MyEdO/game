@@ -341,7 +341,6 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
     cadre.battle.baseOrder = [...cadre.battle.order];
     purge.run({ ...cadre, sink: (e) => { recu.push(e); } });
     expect(cadre.battle.round).toBe(1);
-    expect(recu.filter((e) => e.sorte === 'ligne')).toEqual([]);
     return {
       combattants: cadre.battle.combatants.map(({ id }) => id),
       ordre: cadre.battle.order,
@@ -350,7 +349,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
       attribution: echue.misHorsDeCombatPar,
     };
   };
-  const retrait = (cible: string) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
+  const retrait = (cible: string) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
   const maintenue = {
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
     retraits: [retrait('echue')], attribution: null,

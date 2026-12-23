@@ -15,10 +15,9 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { cargoTotalEnc, removeCargo, type CargoLot } from '../engine/cargo';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { nomDuLieu } from './worldMap';
-import { t } from '../i18n';
 
 /** Ce que lit le fret : le fret des lieux, la position du groupe et le catalogue de la partie. */
 export type EtatDuFret = Pick<Jeu, 'fretDesLieux' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
@@ -36,13 +35,13 @@ export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entr
 
 /** Pourquoi le fret du lieu du groupe ne fournit pas les lignes `lignes`, chaque marchandise sommée : sans position, ou la
  *  première marchandise qu'il ne tient pas en assez d'Encombrement ; `null` s'il les fournit. */
-export function refusDuFret(s: EtatDuFret, lignes: readonly FretDuPrix[]): RefusDuCanal | null {
+export function refusDuFret(s: EtatDuFret, lignes: readonly FretDuPrix[]): RaisonDuRefus | null {
   if (!lignes.length) return null;
   const lieu = lieuDuFret(s);
   if (lieu === undefined) return { motif: 'horsDesLieux' };
   for (const [cargo, enc] of sommeDesLignes(lignes)) {
     const stock = fretDuLieu(s, lieu, cargo);
-    if (stock < enc) return t('eff.fretRefuse', { cargo: nomDeLaMarchandise(s, cargo), n: enc, stock });
+    if (stock < enc) return { motif: 'fretInsuffisant', cargo: { id: cargo }, n: enc, stock };
   }
   return null;
 }
@@ -55,7 +54,7 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
 };
 
 /** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
-type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'jungle';
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'jungle';
 
 /** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
  *  SEUL écrivain des états tenus par lieu. */
@@ -72,7 +71,7 @@ const ecrireLeFret = (get: Get, set: Set, lieu: IdDeLieu, ecrire: (lots: CargoLo
 
 /** Prend les lignes `lignes` au fret du lieu du groupe, tout ou rien : un refus (`refusDuFret`) laisse le fret tel quel et
  *  se rend. */
-export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[]): RefusDuCanal | null {
+export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[]): RaisonDuRefus | null {
   const refus = refusDuFret(get(), lignes);
   if (refus || !lignes.length) return refus;
   const lieu = lieuDuFret(get())!;
@@ -100,8 +99,8 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeD
 }
 
 /** Le refus d'une op au lieu du groupe, qui y apporte du fret (`apporterDuFret`), y échange du ravitaillement
- *  (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `jungleQuiAvance`, `defricher`) : le
- *  groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
+ *  (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `renforcerLeGuet`, `jungleQuiAvance`,
+ *  `defricher`) : le groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
 export const refusDeLEtatDuLieu = (s: EtatDuFret): RaisonDuRefus | null => (lieuDuFret(s) === undefined ? { motif: 'horsDesLieux' } : null);
 
 /** L'entrée du journal qui dit l'état `etat` du lieu `lieu`. */
@@ -109,12 +108,12 @@ export const entreeDeLEtat = (s: Pick<Jeu, 'worldMap'>, etat: EtatDuLieuJournali
   ({ sorte: 'etatDuLieu', etat, lieu: nomDuLieu(s.worldMap, lieu), ...(n === undefined ? {} : { n }) });
 
 /** Pose au lieu du groupe l'état `champ` (`true`), sans position rien ; rend l'entrée du journal qui le dit.
- *  Lustria 87 l.15, l.75 */
-export function poserAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus'): EntreeDuJournal[] {
+ *  Lustria 87 l.15, l.75 ; DSLF 084 l.18 */
+export function poserAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus' | 'guetRenforce'): EntreeDuJournal[] {
   const lieu = lieuDuFret(get());
   if (lieu === undefined) return [];
   ecrireAuLieu(get, set, champ, lieu, () => true);
-  return [entreeDeLEtat(get(), champ === 'blocus' ? 'blocus' : 'ruineAnnoncee', lieu)];
+  return [entreeDeLEtat(get(), champ === 'ruinesAnnoncees' ? 'ruineAnnoncee' : champ, lieu)];
 }
 
 /** Lève au lieu `lieu` l'état `champ` posé (l'Effet de scène `leverLaRuine` ou `leverLeBlocus`) ; rend l'entrée du

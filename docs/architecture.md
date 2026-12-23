@@ -118,8 +118,9 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
-| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
-| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les maquettes (`godot`) | `hote` en type seul |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`), les feuilles et `immersion` par `hotes/immersion/immersion.ts` |
+| `immersion` (`hotes/immersion/`) | rendu 3D de la carte avec `three` (#7142), ses dialogues d’habitants au kit commun | `noyau` par `src/noyau/index.ts`, le kit (`kit`) et les feuilles, comme `pions` et `godot` |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, `immersion` et les maquettes (`godot`) | `hote` en type seul |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
@@ -127,6 +128,7 @@ déclare les seules zones du dépôt.
 | `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `lustrie` (`projets/lustrie/`) | projet : lustrie | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `atelier-des-villes` (`projets/atelier-des-villes/`) | projet : l'Atelier des villes | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
@@ -174,12 +176,15 @@ table `COUCHES` (`scripts/guards/lib/couches.mjs`) est la seule source des zones
 (`dossierDe`, `zoneDe`) et de leurs sens d'import : par zone, ce qu'elle importe librement, ce qu'elle ne lit
 qu'en type (`import type`), ses portes : pour une zone importée, le seul module qu'elle en lit (`portes`), et
 si elle survit à la bascule vers Godot (`survit`) : une telle zone n'ouvre que des zones qui survivent, ne
-charge aucun paquet de l'hôte web (`PAQUETS_DE_L_HOTE_WEB`), n'écrit aucun JSX et ne lit aucun module de code hors
+charge par défaut aucun paquet de l'hôte web (`PAQUETS_DE_L_HOTE_WEB`), n'écrit aucun JSX et ne lit aucun module de code hors
 des zones, sauf, pour un script d'outillage de la zone (lancé par Node, jamais chargé par l'hôte), les modules que
 sa ligne déclare (`outillage`), et, pour un outillage, les paquets de l'hôte web qu'elle lui ouvre
 (`paquetsDOutillage`) : l'évaluateur d'assets (`hotes/godot/asset/evaluateur/`) charge `three` comme outillage de
 construction, sans dépendre de l'hôte web, et aucun module de la zone hors de lui ne l'importe, même pour un type
 (`outillageAtteint`) ; une clé d'outillage finie par `/` vaut un dossier, sinon un fichier (`couvre`).
+Le champ `paquets` ouvre un paquet en production aux seuls modules de la zone qui le déclare. Seule
+`immersion` charge ainsi `three`. Un projet peut atteindre ce rendu par `pions` sans que le projet ou
+`pions` puisse importer `three` directement.
 Les murs de couche la lisent (`scripts/guards/lib/couchesLint.mjs`), sous chaque racine des zones
 (`RACINES_DES_ZONES` : `src`, `hotes`, `projets`) : `murs/zone` refuse un fichier dont le dossier n'est celui
 d'aucune zone (un sous-dossier `godot` ou `racine` de `src/`, un dossier de `hotes/` ou de `projets/` sans ligne, un
@@ -188,18 +193,20 @@ celui qui n'est pas de l'outillage hors des zones (`scripts/guards/lib/horsDesZo
 `.claude/workflows/`, les configurations de la racine et, dans `DOSSIERS_DE_CODE_DE_MOD`, le code des mods
 que `settings.racinesDeMods` reçoit d'`oxlint.config.mjs`, #4903 L3 et #4981) ; `murs/purete-imports` refuse, à tout fichier d'une zone qui
 n'est ni suite ni banc (`estFichierVitest`), un arc d'import qu'elle n'ouvre pas ou qui manque une porte, sur toutes
-les formes d'arc de `scripts/guards/lib/arcsDImport.mjs`, un paquet de l'hôte web, du JSX ou un module de code hors
+les formes d'arc de `scripts/guards/lib/arcsDImport.mjs`, un paquet de l'hôte web fermé, du JSX ou un module de code hors
 des zones et hors de son `outillage` dans une zone qui survit, et un motif d'`import.meta.glob` dont le dossier de
 zone est un joker ; `murs/tests-survivants` (#3058) refuse, à une suite ou un banc d'une zone qui survit, tout arc
-vers une zone qui n'y survit pas (`fermeParLaSurvie`), même pour un type, un paquet de l'hôte web, du JSX, un
+vers une zone qui n'y survit pas (`fermeParLaSurvie`), même pour un type, un paquet de l'hôte web fermé, du JSX, un
 motif joker, et tout chargement que la lecture des arcs ne suit pas : spécificateur ou motif calculé, chargeur
 (`vi`, `require`, `createRequire`, `module`) renommé, lié comme valeur ou lu par un accès calculé. Les deux règles
 se partagent les fichiers des zones. Le mur de clôture `scripts/corpus/guards/clotureDesZonesQuiSurvivent.test.mjs`
 marche la clôture d'imports de tout module d'une zone qui survit, production et instruments compris (`clotureDImports` :
 les formes d'arc de `arcsDImport.mjs`, motifs d'`import.meta.glob` et spécificateurs `/…` compris), et refuse qu'un
 de ses membres, hors des zones compris, soit d'une zone qui n'y survit pas ou charge un paquet de l'hôte web que la
-zone ferme au module (`paquetFerme`) : l'`outillage` déclaré ouvre un module hors des zones, jamais une zone qui ne
-survit pas (#3337). Il
+zone ferme au module (`paquetFerme`). La clôture vérifie le droit d’outillage de la racine et le droit de
+production du membre qui charge le paquet, y compris par import calculé. Ce dernier droit exige que sa zone
+soit accessible depuis la racine par les imports libres de `COUCHES`. Aucun module hors zone n’en bénéficie.
+L’`outillage` déclaré ouvre un module hors des zones, jamais une zone qui ne survit pas (#3337). Il
 suit `tsImport` de `tsx/esm/api`, et chaque acquisition calculée d'un membre en forme FERMÉE (`valeursDAcquisition`,
 `racinesBalayees.mjs`, #3058) : un littéral, `join`/`resolve` de `node:path` sur un chemin du dépôt, le chemin du
 module, `pathToFileURL(x).href`, l'élément d'une constante gelée (`Object.freeze(<tableau>.map(Object.freeze))`) et la descente directe d'un
@@ -216,9 +223,10 @@ porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
 importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
 feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
-droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; l'affichage `pions` ne lit que `hote`, le kit (`kit`) et les feuilles, sans le noyau. Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
-leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage, hors `pions`, qui compose ses écrans au kit
-commun (#5220). Un projet (un jeu ou un
+droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; `pions` lit `hote`, le kit (`kit`), les feuilles
+et la porte d’`immersion`, sans accès direct au noyau. Les affichages vivent sous `hotes/` (#4903),
+un dossier et une zone chacun. Leur ligne définit les imports permis entre affichages (#5220, #7142).
+Un projet (un jeu ou un
 outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
 `npm run ops:projet -- <nom> --epique <N>` (#5233, #5581), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
 `docs/vocabulaire-mecanique.md` : son point d'entrée `partie.ts`, une partie du noyau dont la sauvegarde est le seul état
@@ -559,8 +567,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 36 types exportés,
-                            dont 23 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 13
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 37 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 13
                             MANUSCRITS : `Scene`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
                             `SceneDesCouronnes` (la scène vue par ses nappes de toit, par les ornements de
@@ -832,6 +840,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
                             et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont
                             interprétés par `gestesDAtelier.ts` qui fournit au projet les valeurs et la ligne touchée.
+                            La création pas à pas s'y ouvre dans une partie jetable, par la page des jeux de gestion
+                            (`creationDAtelier.ts`, `monterLaGestion`), et rend son brouillon au projet.
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
@@ -1062,7 +1072,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   l'annulation ; la combinaison suit la SOURCE (`intrinsèque` = Σ dans la base ; États = pool LDB 16 l.13 ;
   Sorts = pool LDB 46 l.119 ; même Prière = pool LDB 40 l.19 ; le reste = Σ, LDB 14 l.95). `charMod` =
   SEUL op de modif de carac (passif ET sort) ; `moveMod` pour le Mouvement (≠ carac : `M` ∉ `CharKey`).
-  Traits de profil appliqués `spawn→live` (`Combatant.liveTraits` + `baseWithTraits`, sans double-compte
+  Traits de profil appliqués `spawn→live` (`Combatant.liveTraits` + `caracDeProfil`, sans double-compte
   du profil bestiaire imprimé FINAL). **Édité en DONNÉES au Codex** : `TraitData`/`QualityData`/`Mutation`
   ont `passive: GameOp[]`, édités dans le Compendium Godot. **Mutation découplée de sa table** : `mutations.json` (entités) ⊥
   `mutationTables.json` (plages d100 → réf mutation) → plusieurs tables (une par dieu du Chaos, Compagnon T1)

@@ -19,8 +19,8 @@ import type { Combatant } from '../../engine/types';
 import { initialNet, type NetState } from '../../noyau/etat';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
-import type { RefusDuCanal } from '../../engine/journal';
-import { refusDit } from '../../noyau/codex/refus';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus } from '../../noyau/codex/refus';
 
 /** Un héros riche, à PX, qui doit une Faveur Mineure. */
 function heros(label: string, seed: number): Combatant {
@@ -52,9 +52,9 @@ function table() {
   const host = new HostSession({
     build: 'test',
     applyIntent: (action, args, seat) => {
-      let refus: RefusDuCanal | undefined;
+      let refus: RaisonDuRefus | undefined;
       appliquerLIntentionDUnSiege(banc.getState, seat, action, args, (raison) => { refus = raison; });
-      return refus && refusDit(refus);
+      return refus && humanizeRefus(refus);
     },
     getSnapshot: () => ({}),
   });
@@ -110,7 +110,7 @@ describe('Interlude en coop : l’invité est refusé sur le héros d’un autre
     guest.sendIntent('solderLaFaveur', [hote.id, `faveur-${hote.id}`]);
     guest.sendIntent('menerLActionDeBataille', [hote.id, prepaDe(hote)]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity, banc.getState().pendingCascade])).toBe(avant);
-    expect(banc.getState().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null)).slice(journal)).toEqual([]);
+    expect(banc.getState().journal.slice(journal)).toEqual([]);
     expect(refusRecus).toEqual(Array(5).fill(t('refus.jetFerme.horsSiege')));
   });
 });

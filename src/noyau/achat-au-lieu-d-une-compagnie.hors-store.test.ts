@@ -41,7 +41,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { marchandEnVue } from './marchandEnVue';
 import { jouerPourLIA } from './cascade';
-import { t } from '../i18n';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
@@ -81,7 +80,7 @@ const CATALOGUE = catalogueAvec({
       { id: 'faim', label: 'Faim', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'inflictHunger', days: 1, target: 'groupe' } } },
       { id: 'reservee', label: 'Réservée', temps: { minutes: 0 }, when: { kind: 'flag', expr: 'cle' }, refus: { texte: 'Réservée aux porteurs de la clé.' }, flow: poser('pris') },
       { id: 'test-garde', label: 'Test gardé', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', gate: { kind: 'flag', expr: 'cle' } }, reussite: poser('joue'), echec: poser('joue') } },
-      { id: 'chacun', label: 'Chacun', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', chacun: true }, reussite: poser('joue'), echec: poser('joue') } },
+      { id: 'chacun', label: 'Chacun', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', chacun: 'tous' }, reussite: poser('joue'), echec: poser('joue') } },
       { id: 'volontaires', label: 'Volontaires', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui donne ?' }, ops: [{ op: 'giveTrapping', objet: { id: ARTICLE } }] } } },
       { id: 'effacer', label: 'Effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective', id: 'x' } } },
       { id: 'tout-effacer', label: 'Tout effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective' } } },
@@ -333,7 +332,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
 
   it('la recherche active est refusée à la compagnie qui visite', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
-    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([t('mf.rechercheHorsDuGroupe')]);
+    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([{ motif: 'rechercheHorsDuGroupe' }]);
   });
 
   it('le rabais d’intermède se propose aux seuls membres de la compagnie qui visite', () => {
@@ -422,7 +421,7 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
     cleChez(B, 'B');
     expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez la compagnie').toBeNull();
     cleChez(B, 'groupe');
-    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toBe('Réservée aux porteurs de la clé.');
+    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toEqual({ motif: 'accesReserve', texte: 'Réservée aux porteurs de la clé.' });
   });
 
   it('la `gate` d’un Test du Flow de la compagnie se juge sur son porteur, et le Test se joue chez elle', () => {

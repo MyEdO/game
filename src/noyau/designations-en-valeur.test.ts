@@ -3,7 +3,6 @@ import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/sche
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
@@ -18,7 +17,7 @@ import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -168,8 +167,8 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
 
 it('nomme le dépôt choisi même après le départ du héros d’un autre dépôt', () => {
   const heros = combattantDeTest({ id: 'heros-present', label: 'Hilde', kind: 'heros' });
-  const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'bank'> & CatalogueDeLaPartie = {
-    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe,
+  const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'bank'> & CatalogueDeLaPartie = {
+    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe, detenus,
     bank: [
       { uid: 'depot-orphelin', heroId: 'heros-renvoye', kind: 'planque', brass: 24, rate: 0 },
       { uid: 'depot-valide', heroId: heros.id, kind: 'planque', brass: 48, rate: 0 },
@@ -226,16 +225,16 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     expect(nomDePoste('scene-absente')).toBeNull();
 
     const scene = reglageDuChoixDeFenetre(partie, 'batailleDeMasse', 'scene');
-    const sansPoste = postesAttendus.length ? t('mbf.aucunPoste', { action: libelle }) : null;
+    const sansPoste = postesAttendus.length ? { motif: 'aucunPoste', action: libelle } : null;
     expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: sansPoste }]);
-    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBe(sansPoste);
+    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toEqual(sansPoste);
 
     banc.setState({ massBattle });
     const get = () => ({ ...banc.getState(), catalogue: partie.catalogue });
     const poste = reglageDuChoixDeFenetre(get(), 'batailleDeMasse', 'ajouterAuPoste', heros.id);
     expect(poste.valeurs).toEqual(postesAttendus.map((valeur) => ({ valeur, libelle, refus: null })));
     const refus = refusDuChoixNomme(get(), 'batailleDeMasse', 'ajouterAuPoste', id, heros.id);
-    expect(refus).toBe(postesAttendus.length ? null : t('choix.refus.valeur'));
+    expect(refus).toEqual(postesAttendus.length ? null : { motif: 'choixFerme' });
     if (refus === null) choixDeLaBataille(get, banc.setState).batailleDeMasse.ajouterAuPoste(id, heros.id);
     expect(get().massBattle?.assignment[id]).toEqual(postesAttendus.length ? [heros.id] : undefined);
   }
@@ -285,12 +284,12 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
         interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } },
         pendingActivity: resultat,
       });
-      const refus = t('if.noActivityLeft', { name: nomDe(heros) });
-      expect(refusDeConfirmerLActivite(get(), resultat)).toBe(refus);
+      const refus = { motif: 'noActivityLeft', qui: nomDe(heros) };
+      expect(refusDeConfirmerLActivite(get(), resultat)).toEqual(refus);
       confirmer();
       expect(get().pendingActivity).toBeNull();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.raison).toBe(refus);
+      expect(get().refus?.raison).toEqual(refus);
     }
     banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
     confirmer();

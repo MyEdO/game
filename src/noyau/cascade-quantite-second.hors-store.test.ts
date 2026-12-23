@@ -21,7 +21,7 @@ import { quantityStep, monoStep } from './rollSeam';
 import { combatStakeRef } from '../data';
 import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -44,7 +44,7 @@ beforeEach(() => {
   avecLesTables({ appliers: {
     'mesure-quantite': (_g, _s, step) => {
       retenus.push(step.amount ?? -1);
-      return { applique: [ligneDeTexte(`retenu ${step.amount}`)] };
+      return { applique: [entreeDeNarration(fixtureText(`retenu ${step.amount}`))] };
     },
   } });
 });

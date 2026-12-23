@@ -9,12 +9,11 @@ import { versionDesDatasets } from '../data/versionDataset';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
-import { t } from '../i18n';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
-import type { ButDeCampagne, RefusDuCanal } from '../engine/journal';
+import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
 
 /** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
@@ -48,9 +47,10 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
-   *  la font se replier (`seuilDeRepli`, absente : jamais). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
-   *  MyEdO/game#5959 */
-  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number };
+   *  la font se replier (`seuilDeRepli`, absente : jamais), et le solde, en sous de cuivre, sous lequel elle laisse un
+   *  contrat (`contratMin`, absent : elle les prend tous). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
+   *  MyEdO/game#5959, MyEdO/game#7467 */
+  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -60,18 +60,18 @@ export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<Id
  *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
  *  (`especesQuiOffrent`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
  *  d'une autre carrière, budget refusé (`refusDuBudget`) ; `null` si elle est admise. #1816 */
-function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RefusDuCanal | null {
+function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RaisonDuRefus | null {
   if ('fiche' in r) return refusDeLaFiche(r.fiche, cat);
-  if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
-  if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
+  if (!entreeDe('careers', r.carriere, cat)) return { motif: 'carriereInconnue', id: r.carriere };
+  if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return { motif: 'especeInconnue', id: r.espece };
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
   const offrent = especesQuiOffrent(newDraft(0, cat), carriere, cat);
   if (r.espece === undefined && offrent.length === 0) return { motif: 'aucuneEspece', carriere: { id: r.carriere } };
-  if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return t('profil.especeSansCarriere', { espece: r.espece, carriere: r.carriere });
+  if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return { motif: 'especeSansCarriere', espece: { id: r.espece }, carriere: { id: r.carriere } };
   if (r.plan !== undefined) {
     const plan = entreeDe('plansDeCarriere', r.plan, cat);
-    if (!plan) return t('profil.planInconnu', { plan: r.plan });
-    if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return t('profil.planHorsCarriere', { plan: r.plan, carriere: r.carriere });
+    if (!plan) return { motif: 'planInconnu' };
+    if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return { motif: 'planHorsCarriere', plan: { id: r.plan }, carriere: { id: r.carriere } };
   }
   const refus = refusDuBudget(r.budget);
   return refus && { motif: 'budgetDeLaRecrue', carriere: { id: r.carriere }, raison: refus };
@@ -80,29 +80,30 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RefusDuCanal
 /** La première recrue refusée du profil (`refusDeLaRecrue`), mémoïsée par l'identité du profil, du catalogue et la
  *  version des datasets (`versionDesDatasets`) : la carte d'une partie rouverte est une copie neuve, le profil et le
  *  catalogue composé ne le sont pas. MyEdO/game#5982 */
-const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RefusDuCanal | null>();
+const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RaisonDuRefus | null>();
 
 /** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], un
- *  poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
-function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RefusDuCanal | null {
-  if (!Number.isFinite(o.portee) || o.portee <= 0) return t('profil.portee', { portee: o.portee });
+ *  contrat minimal non fini ou non positif, un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
+function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RaisonDuRefus | null {
+  if (!Number.isFinite(o.portee) || o.portee <= 0) return { motif: 'ordresPortee', portee: o.portee };
   const seuil = o.seuilDeRepli;
-  if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return t('profil.seuilDeRepli', { seuil });
-  if ('replier' in o.buts) return t('profil.butReplier');
+  if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return { motif: 'ordresSeuilDeRepli', seuil };
+  if (o.contratMin !== undefined && !(Number.isFinite(o.contratMin) && o.contratMin > 0)) return { motif: 'ordresContratMin', montant: o.contratMin };
+  if ('replier' in o.buts) return { motif: 'ordresPesentReplier' };
   const [but, poids] = Object.entries(o.buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
-  return but === undefined ? null : t('profil.poids', { but, poids: String(poids) });
+  return but === undefined ? null : { motif: 'ordresPoids', but, poids: poids! };
 }
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
  *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
  *  refusé (`refusDuTermeDeBareme`), des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
-export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): RefusDuCanal | null {
+export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): RaisonDuRefus | null {
   const allure = p.ordres?.heuresParJour;
   return refusDesRecrues(p, [cat, versionDesDatasets()], () => p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null) ?? null)
-    ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))
-    ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : t('profil.periode', { periode: p.periode }))
+    ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
+    ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
     ?? refusDuTermeDeBareme(p.recompense)
     ?? (p.ordres ? refusDesOrdres(p.ordres) : null)
-    ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? t('profil.allure', { heures: allure }) : null);
+    ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? { motif: 'ordresAllure', heures: allure } : null);
 }

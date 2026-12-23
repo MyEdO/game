@@ -210,7 +210,7 @@ describe('Al-zahr — la partie au store', () => {
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 10, tablePlayers: 3 });
     const cur = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     const fermeEntreDeuxManches = (quoi: string) => {
-      expect(sequenceAbandonEtatOf(get)?.refus, `${quoi} : fermé`).toBe('Abandon possible entre deux manches.');
+      expect(sequenceAbandonEtatOf(get)?.refus, `${quoi} : fermé`).toEqual({ motif: 'abandonEntreDeuxManches' });
       get().jetRegler('cascade', 'abandon', true);
       expect(get().sequence?.abandon, `${quoi} : aucune demande posée`).toBeUndefined();
     };
@@ -328,7 +328,7 @@ describe('Al-zahr — la partie au store', () => {
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100 });
     expect(get().sequence).toBeNull();
     expect(get().pendingCascade).toBeNull();
-    expect(get().refus?.raison).toContain('aucune partie');
+    expect(get().refus?.raison).toEqual({ motif: 'potSansMise', qui: a.label });
   });
 
   it('ÉLIMINÉ (2) : le joueur ne relance plus de la manche — les autres, si', async () => {
@@ -379,10 +379,10 @@ describe('Al-zahr — la partie au store', () => {
     const avant = toBrass(bourseOf(get().party[0]));
     // Le vis-à-vis est un COMPAGNON sans le sou : la table ne peut pas s'ouvrir à deux.
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
-    const { entrees, journal } = await drain();
+    const { entrees } = await drain();
     expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable n’est pas partie en fumée').toBe(avant);
     expect(verseALaCloture(entrees, a.id)).toBe(0);
-    expect(journal.some((l) => l.includes(`${b.label} n’a pas de quoi miser`)), 'le journal nomme le fauché').toBe(true);
+    expect(entrees.map(compteDe).filter((c) => c?.quoi === 'sansMise'), 'le journal nomme le fauché').toEqual([{ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: b.id, nom: nomDe(b) } }]);
     expect(entrees).toContainEqual(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
   });
 

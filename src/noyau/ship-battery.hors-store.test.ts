@@ -1,5 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
+import { nomDe } from '../engine/nom';
 import { resolveBattery } from './monde/shipBattery';
 import type { Combatant, ShipPoste, SkillInstance } from '../engine/types';
 import type { FireArc } from '../engine/types';
@@ -17,7 +18,6 @@ import { propulsionDuNavire } from '../engine/shipBuild';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { t } from '../i18n';
 import { redigerLEntree } from '../hote/journal';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -137,6 +137,9 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().jetValider('tirDeBatterie');
     expect(banc.getState().pendingShipBattery).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBeLessThan(before); // la coque encaisse
+    const entrees = banc.getState().battle!.log.map((l) => l.entree);
+    expect(entrees[0]).toEqual({ sorte: 'geste', acteur: { id: 'ship', nom: nomDe(firingShip()) }, geste: { verbe: 'lacherLaBordee', bord: 'tribord', cible: { id: 'target', nom: nomDe(enemyHull()) }, pieces: 1, chef: { id: 'gunner', nom: nomDe(gunnerPJ()) } } });
+    expect(entrees.some((e) => e.sorte === 'testDEquipage'), 'la fenêtre a montré le DR d’équipage').toBe(false);
   });
 
   it('aucune pièce ne porte sur le bord visé (cible en proue, pièces à tribord) → n’ouvre rien', () => {
@@ -394,6 +397,6 @@ describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-3
       party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, refus: null, scene: navScene() as never });
     expect(() => banc.getState().ouvrirLaBordee('ship', 'target')).not.toThrow();
     expect(banc.getState().pendingShipBattery).toBeNull();
-    expect(banc.getState().refus?.raison).toBe(t('cs.bordeeSansNavire', { ship: 'Chariot lourd' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'bordeeSansNavire', navire: 'Chariot lourd' });
   });
 });

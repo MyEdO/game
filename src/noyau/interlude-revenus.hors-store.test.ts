@@ -10,7 +10,7 @@ import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { refusDeRevenus } from './verdictsDInterlude';
 import { pratiquer } from './interlude.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 /** d100 de « Répression du crime » (Tableau des Événements, `tables.json`, 19-21) : Revenus bloqués aux roublards. */
 const REPRESSION_DU_CRIME = 20;
@@ -30,11 +30,11 @@ describe('refusDeRevenus — le geste Revenus d’un héros dont la Classe est b
   it('un roublard : le geste est refusé, la raison est dite, aucune Activité consommée, rien en attente', () => {
     const { banc, heroId } = apresLaRepression('voleur', 'Larron');
     const raison = refusDeRevenus(banc.getState(), heroId);
-    expect(raison).toBe('Larron ne peut pas entreprendre Revenus (événement : Répression du crime).');
+    expect(raison).toEqual({ motif: 'incomeBlocked', qui: 'Larron', evenement: { category: 'effectTableRows', id: 'repression-du-crime' } });
     const avant = JSON.stringify(banc.getState().interlude);
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, heroId, 'revenus');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], raison]);
+    expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], raison]);
     expect(JSON.stringify(banc.getState().interlude), 'une Activité a été consommée').toBe(avant);
     expect(banc.getState().pendingActivity).toBeNull();
   });

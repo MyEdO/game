@@ -35,6 +35,9 @@ describe('#51 — Bésicles : +20 aux Tests de leur contexte, gaté sur le port 
     const [perception, langue, savoir] = (['perception', 'langue', 'savoir'] as const).map((id) => ({ skill: { id } }));
     expect([dr(true, langue, 'dechiffrage'), dr(true, savoir, 'dechiffrage'), dr(true, perception, 'detailsPrecis')]).toEqual([2, 2, 2]);
     expect([dr(true, langue), dr(true, perception), dr(true, savoir, 'detailsPrecis'), dr(false, langue, 'dechiffrage')]).toEqual([0, 0, 0, 0]);
+    const magick = { skill: { id: 'langue', spec: 'magick' } } as const;
+    expect([dr(true, magick), testValue(mk([besicles(true)]), magick, undefined, cat) - testValue(mk(), magick, undefined, cat)], 'ni à l’Incantation').toEqual([0, 0]);
+    expect(castingValue(mk([besicles(true)]), incantationArcane(), cat)).toBe(castingValue(mk(), incantationArcane(), cat));
   });
   it('NON portée (equipped:false, ni tenue) : AUCUN bonus (gating RAW « tant que porté »)', () => {
     expect(testValue(mk([besicles(false)]), chercher)).toBe(30);

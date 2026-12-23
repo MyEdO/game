@@ -58,6 +58,15 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
     expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(h, 'Réputation (fixture)'), FIN(h, 'Contrecoup (fixture)')]);
   });
 
+  it('le héros de la réserve d’une autre compagnie y perd aussi les siens (Lustria 83 l.123-126)', () => {
+    const banc = ouvrirLeBanc();
+    const r = combattantDeTest({ id: 'r', label: 'R', kind: 'heros' });
+    r.activeEffects = [{ label: 'Présage (fixture)', bonus: 0, duration: { scale: 'adventure' } }];
+    banc.setState({ party: [heros()], compagnies: [{ id: 'c1', label: 'C1', position: null, reserve: [{ heros: r }] }] } as never);
+    expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(r, 'Présage (fixture)')]);
+    expect(r.activeEffects).toEqual([]);
+  });
+
   it('un héros en réserve du groupe la connaît aussi', () => {
     const banc = ouvrirLeBanc();
     const garde = combattantDeTest({ id: 'garde', label: 'Garde', kind: 'heros', activeEffects: [{ label: 'Réputation (fixture)', statusMod: 1, bonus: 0, duration: { scale: 'adventure' } }] });

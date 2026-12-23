@@ -26,16 +26,19 @@ export function slowestMovement(membres: readonly Combatant[]): number {
 
 /** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'étape de la Course,
  *  `etapeDeCourse`, que l'IA joue aussi par le geste du joueur. Le saut et la chute volontaire ne se jouent pas montés : refus
- *  `geste.refus.monte` (`gesteDArete`, `noyau/gesteDArete.ts`), saut du groupe hors combat (`noyau/monde/jumpMove.ts`). */
+ *  `piedATerreRequis` (`gesteDArete`, `noyau/gesteDArete.ts`), saut du groupe hors combat (`noyau/monde/jumpMove.ts`). */
 export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor: Pick<Combatant, 'mountId'>, test: T): T {
   return actor.mountId ? { ...test, skill: { id: 'chevaucher' } } : test;
 }
 
-/** Distance du Tour de Course en cases : la Marche `2·marche` mètres plus la Course `4·course + DR` mètres, en portée
- *  stricte à l'échelle `metresPerTile`. LDB 15 l.41 ; LDB 15 l.18-31. `dr` 0 = distance NOMINALE, avant le jet. SOURCE
- *  UNIQUE de l'issue du Test et de la zone affichée. */
-export function distanceDeCourse(marche: number, course: number, dr: number, metresPerTile: number): number {
-  return casesDansLaPorteeSansPlancher(2 * marche + 4 * course + dr, metresPerTile);
+/** Les mètres d'un point de Mouvement en un tour, à chaque allure de la table. LDB 15 l.18-31 ; CRB 035 l.11-25 */
+export const METRES_PAR_POINT = { marche: 2, course: 4 } as const;
+
+/** Distance du Tour de Course en cases : les `metresDuMouvement` du Mouvement du tour (0 : la Course seule) plus la Course
+ *  `4·course` mètres (× `runMult`, `runMultiplier`) `+ DR`, en portée stricte à l'échelle `metresPerTile`. LDB 15 l.41 ;
+ *  CRB 035 l.37. `dr` 0 = distance NOMINALE, avant le jet. SOURCE UNIQUE de l'issue du Test et de la zone affichée. */
+export function distanceDeCourse(metresDuMouvement: number, course: number, runMult: number, dr: number, metresPerTile: number): number {
+  return casesDansLaPorteeSansPlancher(metresDuMouvement + METRES_PAR_POINT.course * course * runMult + dr, metresPerTile);
 }
 
 /**
@@ -44,7 +47,7 @@ export function distanceDeCourse(marche: number, course: number, dr: number, met
  * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée.
  */
 export function chargeReach(movement: number, runMult: number, metresPerTile: number): number {
-  return casesDansLaPortee(4 * movement * runMult, metresPerTile);
+  return casesDansLaPortee(METRES_PAR_POINT.course * movement * runMult, metresPerTile);
 }
 
 /** Saut libre en cases : `M/3` mètres en portée stricte à l'échelle `metresPerTile`. LDB 15 l.76 */
@@ -76,12 +79,12 @@ export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: b
 
 /**
  * Coût en CASES de Mouvement pour gravir `metres` de hauteur à la MOITIÉ de la vitesse (LDB 15 l.55 :
- * « vous vous déplacez à la moitié de votre vitesse »). Une case = `metresPerTile` m ; à ½ vitesse,
- * franchir `metres` de dénivelé dépense `2·metres` de budget de Marche, soit `2·metres/metresPerTile`
- * cases (arrondi supérieur — un dénivelé entamé coûte une case pleine). Pur.
+ * « vous vous déplacez à la moitié de votre vitesse » ; CRB 032 l.13), celle de la Marche. Une case de budget vaut
+ * `metresDeMarcheParCase` m de Marche (`noyau/mount.ts`) ; à ½ vitesse, franchir `metres` de dénivelé en dépense
+ * `2·metres` (arrondi supérieur — un dénivelé entamé coûte une case pleine). Pur.
  */
-export function climbMovementCost(metres: number, metresPerTile: number): number {
-  return Math.ceil((2 * Math.max(0, metres)) / metresPerTile);
+export function climbMovementCost(metres: number, metresDeMarcheParCase: number): number {
+  return Math.ceil((2 * Math.max(0, metres)) / metresDeMarcheParCase);
 }
 
 /**

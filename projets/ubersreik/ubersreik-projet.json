@@ -12,6 +12,7 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
+  "clotures": [],
   "documents": []
  },
  "scenes": [
@@ -41310,6 +41311,9 @@
      "faction": {
       "id": "armee-reguliere-du-reikland"
      }
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -41356,7 +41360,7 @@
      {
       "id": "magasin-de-reiniger",
       "kind": {
-       "id": "boutique"
+       "id": "uniformes"
       },
       "label": "Le Magasin de Vêtements de Reiniger"
      },
@@ -41370,9 +41374,16 @@
      {
       "id": "caserne-du-guet",
       "kind": {
-       "id": "caserne"
+       "id": "poste-du-guet"
       },
       "label": "La Caserne du Guet"
+     },
+     {
+      "id": "cellules-du-guet",
+      "kind": {
+       "id": "prison"
+      },
+      "label": "Les cellules du Guet"
      }
     ],
     "tenant": {
@@ -41395,7 +41406,11 @@
        "id": "guet-d-ubersreik"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "wandiene",
@@ -41408,7 +41423,11 @@
     "motif": "lieu/hameau",
     "scene": {
      "id": "rencontre-wandiene"
-    }
+    },
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": -1
    },
    {
     "id": "artisans",
@@ -41461,7 +41480,7 @@
      {
       "id": "charcuterie-de-satrioli",
       "kind": {
-       "id": "boutique"
+       "id": "charcuterie"
       },
       "label": "La Charcuterie de Satrioli"
      },
@@ -41479,7 +41498,11 @@
       },
       "label": "L’honorable Guilde des Couteliers"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "teubrucke",
@@ -41488,18 +41511,27 @@
      "x": 44.3,
      "y": 42.2
     },
-    "taille": 2,
+    "taille": 3,
+    "richesse": 4,
+    "market": {
+     "produits": [
+      "armement",
+      "commerce-terre",
+      "metal"
+     ]
+    },
+    "amarrage": "cale-seche",
     "motif": "lieu/port",
     "scene": {
      "id": "rencontre-teubrucke"
     },
     "services": [
      {
-      "id": "quais",
+      "id": "pains-de-voyage",
       "kind": {
-       "id": "port"
+       "id": "boulangerie"
       },
-      "label": "Les quais"
+      "label": "Pains de voyage"
      },
      {
       "id": "guilde-des-bateliers",
@@ -41537,7 +41569,7 @@
      {
       "id": "constructeurs-de-bateaux",
       "kind": {
-       "id": "chantier"
+       "id": "boutique"
       },
       "label": "La Guilde des Constructeurs de Bateaux et des Accastilleurs"
      },
@@ -41558,7 +41590,7 @@
      {
       "id": "strohmann-markt",
       "kind": {
-       "id": "marche"
+       "id": "etals-de-marche"
       },
       "label": "Le Strohmann Markt"
      },
@@ -41585,7 +41617,11 @@
        "id": "doigts-crochus"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "dunkelfeucht",
@@ -41619,7 +41655,11 @@
        "id": "gangs-du-baron"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": -4
    },
    {
     "id": "schwarzehalle",
@@ -41650,7 +41690,11 @@
        "id": "clan-havrebas"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": -1
    },
    {
     "id": "dawihafen",
@@ -41703,11 +41747,15 @@
      {
       "id": "nordwander-et-fils",
       "kind": {
-       "id": "boutique"
+       "id": "fournitures-d-expedition"
       },
       "label": "Les Fournitures d’Expédition Nordwander & Fils"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "marktplatz",
@@ -41725,7 +41773,7 @@
      {
       "id": "marktplatz",
       "kind": {
-       "id": "marche"
+       "id": "etals-de-marche"
       },
       "label": "La Marktplatz"
      },
@@ -41769,7 +41817,52 @@
       "kind": {
        "id": "administration"
       },
-      "label": "L’Hôtel de Ville"
+      "label": "L’Hôtel de Ville",
+      "offres": [
+       {
+        "id": "trainer-au-tribunal",
+        "label": "Traîner au tribunal en quête de mandats",
+        "prendLeTour": true,
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "ragot"
+          },
+          "difficulty": "intermediaire",
+          "label": "Traîner au tribunal",
+          "stake": {
+           "authored": "Apprendre d’un clerc ou d’un huissier qui la justice recherche ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "leverDesCompagnies",
+             "faction": {
+              "id": "recherches"
+             },
+             "count": 1,
+             "countPerSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+             }
+            }
+           ]
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "sprichstumpf",
@@ -41777,6 +41870,13 @@
        "id": "place"
       },
       "label": "Le Sprichstumpf"
+     },
+     {
+      "id": "tableau-de-la-marktplatz",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Le tableau de la Marktplatz"
      },
      {
       "id": "theatre-des-varietes",
@@ -41793,6 +41893,9 @@
       "label": "Le Poste du Guet"
      }
     ],
+    "presences": [
+     "chasseurs-de-primes"
+    ],
     "compagnies": [
      {
       "label": "La patrouille du poste de la Marktplatz",
@@ -41800,8 +41903,19 @@
       "faction": {
        "id": "guet-d-ubersreik"
       }
+     },
+     {
+      "label": "Les chasseurs de primes de la Marktplatz",
+      "profil": "chasseurs-de-primes",
+      "faction": {
+       "id": "chasseurs-de-primes"
+      }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "marchands",
@@ -41826,7 +41940,7 @@
      {
       "id": "bourse-aux-grains",
       "kind": {
-       "id": "marche"
+       "id": "marche-couvert"
       },
       "label": "La Bourse aux Grains de Furlisdottir"
      },
@@ -41854,7 +41968,7 @@
      {
       "id": "boulangerie-des-deux-soeurs",
       "kind": {
-       "id": "boutique"
+       "id": "boulangerie"
       },
       "label": "La Boulangerie des Deux Sœurs"
      },
@@ -41902,7 +42016,11 @@
        "id": "clan-havrebas"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "morgenseite",
@@ -41956,7 +42074,7 @@
      {
       "id": "luigi-et-salvatore",
       "kind": {
-       "id": "boutique"
+       "id": "magasin-de-luxe"
       },
       "label": "Le Magasin Luigi & Salvatore"
      },
@@ -41970,7 +42088,7 @@
      {
       "id": "chez-madame-beaumarteau",
       "kind": {
-       "id": "boutique"
+       "id": "costumier"
       },
       "label": "Chez Madame Beaumarteau"
      },
@@ -41981,7 +42099,11 @@
       },
       "label": "L’Auld Odenhaus Pantera"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "marche-aux-bestiaux",
@@ -41999,11 +42121,15 @@
      {
       "id": "marche-aux-bestiaux",
       "kind": {
-       "id": "marche"
+       "id": "marche-aux-bestiaux"
       },
       "label": "Le Marché aux Bestiaux"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "champ-de-morr",
@@ -42025,7 +42151,11 @@
       },
       "label": "Le Champ de Morr"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "eperon-d-etain",
@@ -42047,7 +42177,11 @@
       },
       "label": "L’Éperon d’Étain"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    }
   ],
   "routes": [
@@ -42073,6 +42207,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42097,6 +42234,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42121,6 +42261,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42145,6 +42288,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42169,6 +42315,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42193,6 +42342,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42217,6 +42369,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42241,6 +42396,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42265,6 +42423,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42289,6 +42450,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42313,6 +42477,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42337,6 +42504,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42361,6 +42531,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42385,6 +42558,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42409,6 +42585,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42433,6 +42612,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42457,6 +42639,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42481,6 +42666,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    }
   ],
@@ -80873,6 +81061,21 @@
      "largeur": 0.22
     }
    ]
-  }
+  },
+  "regions": [
+   {
+    "id": "ubersreik",
+    "label": "Ubersreik",
+    "milieux": [
+     "ville"
+    ],
+    "provenanceDesMilieux": {
+     "source": {
+      "book": "boite-d-initiation",
+      "page": 14
+     }
+    }
+   }
+  ]
  }
 }

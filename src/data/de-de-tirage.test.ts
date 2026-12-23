@@ -94,6 +94,8 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'contremaitre-personnalite': { die: { n: 1, sides: 100 }, ref: 'AA 12 l.124' },
   'vdm-incantateur-hasardeux-domaine': { die: { n: 1, sides: 100 }, ref: 'VDM 15 l.188' },
   'vdm-siphonnage-de-sort': { die: { n: 1, sides: 10 }, ref: 'VDM 15 l.212' },
+  'magie-sauvage-eerc': { die: { n: 1, sides: 100 }, ref: 'EERC 022 l.48' },
+  'visions-amanite-mauve-eerc': { die: { n: 1, sides: 100 }, ref: 'EERC 033 l.13' },
   'vdm-marques-arcaniques-lumiere': { die: { n: 1, sides: 10 }, ref: 'VDM 04 l.156' },
   'vdm-marques-arcaniques-metal': { die: { n: 1, sides: 10 }, ref: 'VDM 05 l.142' },
   'vdm-marques-arcaniques-vie': { die: { n: 1, sides: 10 }, ref: 'VDM 06 l.141' },

@@ -268,13 +268,15 @@ Remèdes, Théologie
 **LDB (au choix d'une Carrière) :** « Savoir (Magie) ou tout autre exemple similaire » (LDB 08 l.140), après Géographie et Folklore
 **MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.358, l.401,
 l.460, l.495)
+**Campagne :** Savoir (Ostland), profils des Ostlanders impériaux (EERC 052 l.19 ; EERC 053 l.17 ; EERC 054 l.15)
 
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.504)
 **AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.266) ;
 Signes secrets (Soleil flamboyant) (AA 3 l.344) ; Signes secrets (Chevaliers Panthères) (AA 3 l.426)
-**Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre
+**Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre ;
+Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
 
 ### Voile (Ag) — Avancée, Groupée
 **LDB :** Caravelle, Chaland, Cogue, Drakkar, Frégate

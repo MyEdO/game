@@ -14,6 +14,7 @@ import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/traits';
 import type { PassiveMod } from '../ops';
@@ -141,7 +142,8 @@ export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boo
 // ── Profil dérivé au spawn (statblocks d'éditeur — LDB 77 « ajoutez les Traits ») ─────────────────
 /** PassiveMod[] de PROFIL des traits — la DONNÉE éditable `TraitData.passive` (vocab GameOp unifié, éditée
  *  par GameOpEditor comme un sort). SOURCE UNIQUE des modificateurs de profil de trait, lue DIRECT par le
- *  collecteur passif (liveTraits). Éditer/créer un trait à modificateur de profil = de la donnée. */
+ *  collecteur passif (liveTraits). Éditer/créer un trait à modificateur de profil = de la donnée. Une Compétence de base
+ *  au choix prend la Spécialisation de l'argument de l'instance quand le catalogue la connaît. CRB 115 l.280 */
 export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of traits ?? []) {
@@ -149,7 +151,7 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
     const src = { category: 'traits', id: t.id } as const;
-    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    for (const op of def?.passive ?? []) out.push({ op: op.op === 'competenceDeBase' ? specialiserSelonLArg(op, t, cat) : op, kind: 'intrinseque', src });
     const bonus = def?.bonusDeCaracteristiqueAppris;
     if (bonus && 'value' in t && typeof t.value === 'number') {
       const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);
@@ -159,7 +161,15 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
   return out;
 }
 
-/** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour la base de `effectiveChar` (`baseWithTraits`)
+/** L'op `competenceDeBase` telle que l'instance `t` la donne : un choix (`skill.choix`) désigne la Spécialisation que nomme
+ *  son argument, ou toutes sans argument du catalogue. CRB 115 l.280 */
+function specialiserSelonLArg(op: Extract<PassiveMod['op'], { op: 'competenceDeBase' }>, t: TraitsDesignes[number], cat: Catalogue): Extract<PassiveMod['op'], { op: 'competenceDeBase' }> {
+  if (!op.skill.choix) return op;
+  const spec = 'arg' in t && t.arg !== undefined && specAuCatalogue('trait', t.id, t.arg, cat) ? t.arg : undefined;
+  return { ...op, skill: { id: op.skill.id, ...(spec ? { spec } : {}) } };
+}
+
+/** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour le profil d'un combattant (`caracDeProfil`)
  *  et le profil du spawn (`withTraitChars`). Extrait du vocab d'ops unifié. */
 export function traitCharMods(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): Partial<Record<CharKey, number>> {
   const out: Partial<Record<CharKey, number>> = {};
@@ -217,6 +227,17 @@ export interface SourceDeSauvegarde {
   kind: 'trait' | 'qualite';
   id: string;
 }
+
+/** Le seuil d'une sauvegarde « 1d10 ≥ Indice » : l'Indice, ce qui l'offre, et si un Dôme l'octroie. LDB 85 l.98, l.278 ;
+ *  LDB 47 l.410 ; LDB 60 l.30 */
+export interface SeuilDeSauvegarde {
+  indice: number;
+  source: SourceDeSauvegarde;
+  dome: boolean;
+}
+
+/** Le `total` d'un dé atteint-il l'Indice du `seuil` : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ; LDB 60 l.30 */
+export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice'>, total: number): boolean => total >= seuil.indice;
 
 /** LDB 47 l.410 ; LDB 60 l.30-32 */
 export function formatWardSave(source: SourceDeSauvegarde, indice: number | string, cat: Catalogue = catalogueDuProcessus()): string {
@@ -405,13 +426,18 @@ export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalog
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);
 }
 
+/** Multiplicateur de toute distance de Course dû à Foulée (`hasStride`) : ×1,5. LDB 85 l.146 ; CRB 115 l.284 */
+export function multiplicateurDeFoulee(traits: TraitList | undefined, cat: Catalogue): number {
+  return hasStride(traits, cat) ? 1.5 : 1;
+}
+
 /** Multiplicateur de Mouvement de COURSE/CHARGE dû aux traits : Rampant ×0 (aucune Course — le budget de
- *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée ×1,5. */
+ *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée (`multiplicateurDeFoulee`).
+ *  LDB 85 l.63 ; CRB 115 l.37 */
 export function runMultiplier(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (hasNoRun(traits, cat)) return 0;
   if (hasLeap(traits, cat)) return 2;
-  if (hasStride(traits, cat)) return 1.5;
-  return 1;
+  return multiplicateurDeFoulee(traits, cat);
 }
 
 /** Voit dans l'obscurité comme en plein jour (Infravision) : toute case est en pleine lumière pour lui. LDB 85 l.191 ;

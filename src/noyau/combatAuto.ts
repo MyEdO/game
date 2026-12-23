@@ -3,7 +3,7 @@
  *
  * `tickCombatAuto` regarde la modale ACTIVE (`pickActiveModalKey`) et, si le mode l'autorise et qu'elle
  * relève de l'autorité, la résout en enchaînant ses résolveurs de store — SANS jamais toucher aux
- * actions d'influence (`gagnerUnAvantage`/`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
+ * actions d'influence (`gagnerUnAvantage`/`jouerSansMalus`/`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
  *
  * Deux couches de politique (cf. critique : la granularité réelle des jets de combat est l'étape de
  * cascade, pas une clé modale) :
@@ -74,6 +74,10 @@ interface FenetreReactive { flux: FlowKey; rangees: (s: Jeu) => readonly RangeeR
 /** Les verbes généraux qu'offre un jet où la Psychologie se joue, le Test de scène et la bande (LDB 17 l.59) : leurs
  *  valeurs se règlent à `fenetreDeDetermination`. */
 export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies VerbesDeFenetre;
+
+/** Les verbes généraux qu'offre le Test de sortie d'un État : la Détermination du porteur et le soin d'un compagnon, leurs
+ *  valeurs à `fenetreDeDetermination` et `fenetreDesSoinsDuRound` ; fermés hors de lui (`FERMETURES_DES_VERBES`). #7415 */
+export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
 
 /** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
  *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Un flux multi déclare ses `rangees`, que ses verbes
@@ -208,7 +212,7 @@ const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteD
  *  (`pid`), le réglage de l'argument qui suit (`reglage` : les clés d'un choix, les bornes d'une quantité) et le flux de
  *  jet qui la joue (`flux`). Record total : une interaction neuve nomme ses gestes. */
 export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { gestes: readonly GesteDuJeu[]; pid: (e: CascadeStep) => string | undefined; reglage?: (e: CascadeStep) => Reglage; flux?: FlowKey }> = {
-  jet: joueePar('cascade'),
+  jet: joueePar('cascade', VERBES_DU_TEST_DE_SORTIE),
   batch: joueePar('cascadeEnBande', VERBES_DU_JET_PSY),
   table: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   de: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },

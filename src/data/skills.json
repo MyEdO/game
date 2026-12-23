@@ -64,7 +64,20 @@
         }
       }
     ],
-    "desc": "Créez des œuvres d'art avec le moyen d'expression de votre choix.\n\nNe pas avoir accès aux Outils de la profession appropriés entraînera une pénalité à vos Tests. Le DR obtenu détermine la qualité de l'œuvre finale. Un Test étendu peut être nécessaire pour la réalisation d'une œuvre d'art complexe ou de grande taille. La Compétence Art est peu utilisée en combat, mais les bustes de marbre peuvent faire de formidables armes improvisées.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "art-dex-de-base-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c261d5b5d1c73d80"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 118
@@ -92,7 +105,20 @@
     "characteristic": "force-mentale",
     "acces": "base",
     "specs": [],
-    "desc": "La Compétence Calme vous permet de rester serein sous la pression, de résister à la peur quand vous affrontez l'horreur, et à vous en tenir à vos convictions.\n\nLe Calme est en général utilisé pour résister aux autres Compétences – Charme, Intimidation et autres Compétences similaires –, mais vous devrez peut-être aussi faire un Test de Calme face à quelque chose qui vous oblige à agir contre votre volonté. Le Calme est aussi la principale Compétence utilisée pour résister aux effets de la Psychologie (voir page 190).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "calme-fm-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f3b8b5aef8e6a227"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 119
@@ -195,7 +221,20 @@
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
-    "desc": "C'est une indication de votre capacité à diriger les autres et à vous faire respecter. Le plus souvent associée à des situations martiales, un meneur déterminé peut toutefois réagir rapidement lors d'un incendie ou autre catastrophe, et les nobles utilisent fréquemment la Compétence pour commander leurs subordonnés.\n\nUn Test de Commandement réussi vous permet de donner des ordres à un nombre de cibles égal à votre Bonus de Sociabilité + DR. Si les cibles sont vos subordonnés directs – un noble commandant un serf ou un sergent dirigeant ses troupes – les ordres ne rencontrent aucune opposition. S'il n'y a pas de hiérarchie en place, ou que l'ordre est particulièrement exigeant – comme ordonner à vos soldats de charger la tête d'une hydre – le Test est opposé au Calme de vos cibles.\n\nEn combat, vous pouvez utiliser Commandement pour encourager vos subalternes. Un Test de Commandement réussi confère un bonus de +10 à tous les Tests de Psychologie jusqu'à la fin du prochain Round (voir page 190).\n\nPar ailleurs, Commandement peut être utilisé pour transférer un Avantage à des alliés capables de vous entendre ; après un Test de Commandement réussi, vous pouvez transférer un Avantage à un allié de votre choix, et +1 Avantage par DR obtenu, qui peut de nouveau être alloué aux alliés de votre choix à portée de voix.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commandement-soc-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d7017ad8bd9bb0fd"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 120
@@ -241,7 +280,20 @@
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],
-    "desc": "Vous connaissez les mécanismes de verrouillage et comment les ouvrir sans avoir besoin de vos propres clefs. Crocheter une serrure demande souvent un Test étendu, dont le nombre de DR nécessaire pour ouvrir la serrure dépend de sa complexité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crochetage-dex-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3eb81641b5c00802"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 121
@@ -406,7 +458,20 @@
         "pool": false
       }
     ],
-    "desc": "Cette Compétence vous permet de ravir les foules par la parole, peut-être en chantant, en jouant la comédie ou en faisant quelques blagues. Une utilisation réussie de la Compétence Divertissement signifie que vous avez assez amusé les spectateurs alentour pour qu'ils vous écoutent ; le DR indique à quel point vous avez réussi.\n\nEn combat, il est peu probable que Divertissement soit d'une grande utilité, bien que vous puissiez trouver une façon intéressante d'utiliser Divertissement (Interprétation) pour troubler ou leurrer vos adversaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "divertissement-soc-de-base-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "422abc17107e8324"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 121
@@ -487,6 +552,61 @@
           "page": 67,
           "note": "CRB 018 l.1445"
         }
+      },
+      {
+        "id": "chat",
+        "label": "Chat",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "corbeau",
+        "label": "Corbeau",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "renard",
+        "label": "Renard",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "hibou",
+        "label": "Hibou",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "hermine",
+        "label": "Hermine",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
       }
     ],
     "desc": "Dressage représente votre compréhension d'un type particulier d'animal, et votre capacité à l'entraîner. Une utilisation réussie de cette Compétence vous permet d'identifier les capacités Dressé possédées par un animal appartenant à votre Spécialisation (voir page 118). La Compétence Dressage permet aussi d'entreprendre l'Activité Dressage entre deux aventures (voir page 197).\n\nEn combat, un Test opposé de Dressage/Force Mentale réussi vous permet d'intimider un seul animal appartenant à votre Spécialisation ; vous instillez la peur chez l'animal ciblé jusqu'à la fin de votre prochain tour (voir page 190). Quand vous insufflez de la peur de cette façon, vous pouvez par la suite utiliser votre Compétence Dressage au lieu de Corps à corps quand vous vous défendez contre votre cible ; avec l'accord du MJ, vous pouvez aussi utiliser Dressage pour attaquer votre cible, en donnant des instructions spécifiques.",
@@ -530,7 +650,20 @@
     "characteristic": "force-mentale",
     "acces": "base",
     "specs": [],
-    "desc": "Il s'agit de votre aptitude à vous lier d'amitié, à calmer rapidement ou à asservir les animaux.\n\nUn Test réussi d'Emprise sur les animaux vous permet d'influencer le comportement d'un ou plusieurs animaux, jusqu'à un maximum égal à votre Bonus de Force Mentale + DR. Si les cibles animales sont naturellement dociles, ce Test peut être incontesté, mais il est généralement opposé à la Force Mentale de la cible.\n\nEn combat, vous pouvez utiliser Emprise sur les animaux lorsque vous affrontez des animaux. Si vous réussissez, aucune cible affectée ne vous attaquera durant ce Round et vous gagnez +1 Avantage. Vous pouvez le faire pendant autant de Rounds successifs que vous le souhaitez, jusqu'à ce que vous décidiez d'arrêter ou ratiez un Test d'Emprise sur les animaux. Après quoi l'instinct de la créature reprend le dessus et vous n'avez plus d'influence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emprise-sur-les-animaux-fm-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "28e95c1612807fe7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 122
@@ -544,7 +677,20 @@
     "characteristic": "force",
     "acces": "base",
     "specs": [],
-    "desc": "Il s'agit de votre capacité à grimper sur des surfaces lisses ou verticales. Si le temps n'est pas un problème, et que l'escalade est relativement facile, quiconque possède la Compétence Escalade est automatiquement considéré comme capable d'escalader n'importe quelle petite hauteur raisonnable.\n\nDans tous les autres cas, référez-vous à la page 165 qui gère aussi l'Escalade pendant le combat. Vous pouvez même vous retrouver à escalader de grands adversaires, même si dans ce cas la notion de prudence reste discutable.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "escalade-f-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "cbcaaff76fa9ab4a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 12
@@ -710,7 +856,20 @@
       "cap": "intelligence"
     },
     "specs": [],
-    "desc": "La Compétence Intuition vous permet de percevoir ce qui vous entoure, de remarquer quand quelque chose ne va pas, et de ressentir quand des gens vous cachent quelque chose. Une utilisation réussie de la Compétence Intuition vous donne des renseignements subtils et implicites concernant votre environnement, déterminés par votre MJ. Cela peut être une information, comme savoir si quelqu'un est convaincu de la véracité de ses propos, quelle est l'attitude générale envers le noble local, ou est-ce que les intentions des gens du coin, si serviables, sont aussi pures qu'elles le paraissent. Si quelqu'un essaye activement de dissimuler ses intentions, il peut résister à votre Intuition avec Calme ou Divertissement (Interprétation).\n\nEn combat, un Test d'Intuition réussi peut être utilisé pour vous donner +1 Avantage puisque vous évaluez l'environnement et vos adversaires. Vous pouvez continuer à renforcer votre Avantage lors des tours suivants à condition que vous soyez capable d'observer vos cibles et que vous ne soyez pas interrompu (en étant attaqué par exemple) ; de cette façon vous pouvez gagner un maximum d'Avantages égal à votre Bonus d'Intelligence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intuition-i-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "098353ed0d6449b0"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 124
@@ -1253,7 +1412,20 @@
         "pool": false
       }
     ],
-    "desc": "Il s'agit de votre capacité à jouer d'un instrument de musique, assez bien, nous l'espérons, pour impressionner les autres. Un Test de Musique réussi vous permet de divertir les personnes suffisamment proches pour vous voir et vous entendre ; le DR indique la qualité du morceau joué.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "musicien-dex-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7d280744a5799c2b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 126
@@ -1280,7 +1452,20 @@
     "characteristic": "initiative",
     "acces": "base",
     "specs": [],
-    "desc": "L'Orientation vous permet de trouver votre chemin dans la nature en utilisant des repères, des corps stellaires ou des cartes. Posséder la Compétence Orientation signifie que vous savez à peu près où vous vous trouvez, et pouvez déterminer votre chemin grâce à des repères bien connus sans effectuer de Test. Un Test est nécessaire uniquement si vous êtes désorienté ou que vous voyagez loin des sentiers battus. Une réussite vous indique alors la bonne direction ou vous permet d'éviter les mésaventures.\n\nSi vous parcourez un long trajet, votre MJ peut vous demander d'effectuer un Test d'Orientation étendu, modifié par les conditions météo, les repères visibles, et l'accès à des informations géographiques fiables. Le DR nécessaire pour réussir dépend de la distance à laquelle se trouve la destination, et chaque Test représente entre une heure et une journée de voyage, en fonction de la nature du trajet.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "orientation-i-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "41c5e04111c8db3c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1293,7 +1478,20 @@
     "characteristic": "intelligence",
     "acces": "base",
     "specs": [],
-    "desc": "Cette Compétence vous permet d'évaluer la probabilité qu'un pari porte ses fruits, et de participer avec succès à différents jeux de hasard.\n\nLors d'un pari, tous les Joueurs effectuent un Test de Pari – en appliquant tous les modificateurs appropriés pour leur connaissance du jeu – et le Joueur qui obtient le DR le plus haut l'emporte. En cas d'égalité, tous les Joueurs ayant les scores les plus faibles se retirent, et les Joueurs restants effectuent un autre Test de Pari, en répétant ce processus jusqu'à ce qu'un Joueur l'emporte.\n\nSi vous souhaitez influencer le jeu par des procédés moins honnêtes, voir Escamotage.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pari-int-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c15b03caca15394f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1310,7 +1508,20 @@
       "ouie"
     ],
     "specs": [],
-    "desc": "Il s'agit de votre capacité à percevoir des choses avec vos sens – la vue, l'odorat, l'ouïe, le toucher et le goût, et tout autre sens comme des sens magiques ou non humains. Votre MJ peut vous demander d'effectuer un Test de Perception pour détecter quelque chose, comme un mouvement derrière la ligne des arbres, la présence d'un piège ou quelqu'un qui vous suit, modifié par la facilité à le remarquer. La Perception est aussi utilisée pour résister aux tentatives pour dissimuler des choses par le biais de Compétences telles qu'Escamotage ou Discrétion.\n\nLa Perception a de nombreuses utilités en combat, le plus souvent pour remarquer des détails importants, au-delà de ce qui est évident dans l'environnement alentour et vos adversaires, comme déterminé par le MJ.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perception-i-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ec1b2d8dc4d2944e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1336,7 +1547,20 @@
     "characteristic": "initiative",
     "acces": "avancee",
     "specs": [],
-    "desc": "Vous êtes capable de suivre des traces subtiles laissées par d'autres. Pistage est utilisé pour suivre des traces difficiles dans la nature. Il ne s'agit pas d'une Compétence pour traquer un ensemble d'empreintes de pieds dans la neige, car un simple Test de Perception suffit pour cela. Pistage implique des connaissances et une sensibilisation plus profonde permettant de reconnaître les signes subtils du passage d'une proie. Vous pouvez aussi tenter de dissimuler vos traces, auquel cas votre Compétence Pistage est opposée au Test de Pistage de votre poursuivant.\n\nUn Test étendu de Pistage est souvent nécessaire pour suivre une piste, dont la Difficulté est modifiée par la fraîcheur des traces, et par l'état du terrain : une terre humide trahit mieux le passage qu'un sol pierreux. Le MJ peut aussi utiliser les règles de Poursuite pour déterminer si vous réussissez à traquer une proie en fuite (voir page 166).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pistage-i-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "71e536288b2b038f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1425,7 +1649,20 @@
     "characteristic": "force",
     "acces": "base",
     "specs": [],
-    "desc": "Il s'agir de votre adresse à manier une pagaie et à diriger un bateau sur l'eau. La Compétence Ramer est généralement utilisée lors des courses-poursuites, pour traverser des rapides, éviter désespérément des pieuvres des tourbières, ou pour des prouesses inhabituelles, ou dangereuses, similaires. Quiconque possède la Compétence est automatiquement considéré comme capable de filer habilement sur un étang ou une rivière calme sans Test. Ceux qui ne possèdent pas la Compétence peuvent devoir effectuer un Test, sauf pour les manœuvres de base.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ramer-f-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5da89bd63bad7661"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 128
@@ -1438,7 +1675,20 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
-    "desc": "Il s'agit de votre habileté à dénicher les connaissances utiles et souvent obscures des bibliothèques et autres mines d'informations. Recherche nécessite de posséder le Talent Lire/Écrire (voir page 140).\n\nLe simple fait de posséder la Compétence Recherche indique que vous pouvez trouver des informations simples dans une bibliothèque clairement indexée sans Test en disposant d'assez de temps. Si vous recherchez une information spécifique moins bien connue, ou si vous êtes pressé, vous devrez effectuer un Test de Recherche Étendu, dont la Difficulté est modifiée par la taille de la bibliothèque, et le DR cible dépend de l'obscurité du sujet.\n\nRecherche n'a pas d'utilité au combat, sauf peut-être si l'on déniche un manuel utile sur les techniques de combat à l'épée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recherche-int-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "1992975366f68a68"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 128
@@ -1520,7 +1770,20 @@
         }
       }
     ],
-    "desc": "Vous avez appris un art physiquement exigeant, probablement pour gagner votre vie, peut-être en tant que saltimbanque ou membre d'un carnaval itinérant. Une utilisation réussie de la Compétence Représentation vous permet de divertir tous les spectateurs suffisamment proches pour vous voir et vous entendre ; le DR indique à quel point vous avez réussi.\n\nCertaines spécialisations physiques de Représentation peuvent vous donner un Avantage au combat. Avec l'accord de votre MJ, Représentation (Acrobaties) peut être utilisée à la place d'Esquive. D'autres Compétences Représentation peuvent être directement utilisées comme arme si vous possédez les équipements appropriés, comme avec Représentation (Cracheur de feu) !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "representation-ag-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "292b9518d12cf8c5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 129
@@ -2116,6 +2379,16 @@
         "pool": false
       },
       {
+        "id": "ostland",
+        "label": "Ostland",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 42,
+          "note": "EERC 052 l.5"
+        },
+        "pool": false
+      },
+      {
         "id": "wasteland",
         "label": "Wasteland",
         "source": {
@@ -2126,7 +2399,20 @@
         "pool": false
       }
     ],
-    "desc": "Posséder une Compétence Savoir signifie que vous avez officiellement étudié, ou avez appris d'une façon ou d'une autre, une branche de connaissances avancées. Vous possédez des données approfondies dans une spécialisation et n'avez donc pas besoin d'effectuer de Test pour que le MJ vous donne les éléments d'information utiles. Si vous recherchez des informations spécifiques moins connues, vous aurez besoin d'effectuer un Test de Savoir, modifié selon la nature obscure de l'information, où les DR indiqueront de combien de détails vous vous souvenez.\n\nEn combat, un Test de Savoir réussi peut éventuellement vous accorder +1 Avantage (avec l'accord de votre MJ). Par exemple, Savoir (Géologie) peut vous donner un Avantage si vous combattez dans une caverne, ou Savoir (Ingénierie) peut vous aider si vous combattez un ennemi armé d'un appareil mécanique complexe. Vous pouvez continuer à renforcer votre Avantage lors des tours ultérieurs, à condition que les circonstances le permettent (déterminé par le MJ) et que vous ne soyez pas interrompu ; de cette façon, vous pouvez gagner un maximum d'Avantages, égal à votre Bonus d'Intelligence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "savoir-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bcf5a7b975247b90"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 129
@@ -2321,9 +2607,32 @@
           "page": 90
         },
         "pool": false
+      },
+      {
+        "id": "espions",
+        "label": "Espions",
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 180,
+          "note": "EER 098 l.57"
+        },
+        "pool": false
       }
     ],
-    "desc": "Vous avez été formé à utiliser des marques clandestines intelligibles pour les membres d'un groupe sélectionné. Les raisons pour lesquelles quelqu'un peut vouloir délivrer un message secret sont nombreuses : les vagabonds peuvent indiquer quels propriétaires sont susceptibles d'offrir la charité, les voleurs peuvent vouloir indiquer des failles, ou des cibles potentielles, alors que les guetteurs peuvent vouloir alerter les autres sur l'emplacement proche d'un monstre dangereux.\n\nCette Compétence ne nécessite généralement pas de Test – vous pouvez déchiffrer n'importe quels signes appropriés que vous pouvez voir si vous possédez cette Compétence. Mais si les signes ont été modifiés, effacés, ou si vous êtes pressé par le temps, un Test sera probablement nécessaire. La plupart des messages sont très simples, et ne comptent pas plus de trois mots.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "signes-secrets-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "85ba420dfa9ed20a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 129
@@ -2521,7 +2830,20 @@
       }
     ],
     "specsSoeursDeBase": true,
-    "desc": "C'est votre capacité à piloter et manœuvrer un voilier – y compris gérer les nœuds, le gouvernail, la mesure du vent, etc. En partant du principe que vous disposez d'un équipage suffisamment entraîné sur votre vaisseau, vous utilisez uniquement la Compétence Voile quand vous devez pousser votre vaisseau pour effectuer une course-poursuite, naviguer sur des hauts-fonds particulièrement dangereux, lutter contre de mauvaises conditions météo, ou lors de difficultés similaires. Naviguer simplement par vent calme ou guider un bateau dans le sens du courant ne nécessite pas de Test pour ceux qui possèdent Voile. La Compétence peut aussi être utilisée pour des activités liées à la voile, comme faire des nœuds ou les utiliser pour ligoter des personnes.\n\nComme tous les bateaux à voile sont peu ou prou identiques à diriger, posséder une Spécialisation fait que les autres sont de Base pour vous.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-ag-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "659b28a746ebc752"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 131
@@ -2546,7 +2868,20 @@
     "label": "Psychométrie",
     "characteristic": "intelligence",
     "acces": "avancee",
-    "desc": "La Psychométrie est une capacité innée difficile à maîtriser et possédée par un faible nombre d'humains, appelés devins. Nombre d'entre eux souffrent d'une profonde angoisse à cause de leurs dons. À l'aide de cette Compétence Avancée, un Personnage peut recevoir des visions et sensations relatives à un évènement récent ou des pensées non exprimées par une autre personne. La Compétence est basée sur l'Intelligence et pour l'utiliser un devin doit soit se trouver dans un endroit lié à un évènement, soit toucher un objet associé à un évènement ou une personne dont il cherche à lire les pensées.\n\nConsultez le tableau de la page 48 lorsque vous effectuez un Test de Psychométrie. La première colonne donne des conseils généraux. La seconde propose un exemple concret de réalisation du Test alors que vous êtes en présence d'une personne accusée d'avoir commis un cambriolage. Témoin du crime, elle a peur de parler, craignant de subir des représailles des rançonneurs locaux.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "psychometrie-int",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "4e2487e50507be0c"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,

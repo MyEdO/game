@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { candidatsDuTest as candidatsDeLEtape, capterLeJournal, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest as candidatsDeLEtape, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDesParticipants } from './cascade';
 import {
   candidatsDuTest,
@@ -10,7 +10,6 @@ import {
 } from './rollSeam';
 import type { JetDuGroupe } from './pendings';
 import { cleDeFixture } from './noyau.testkit';
-import { t } from '../i18n';
 import { openSkillTest, runFlow } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { testFlow } from './monde/flow';
@@ -21,6 +20,7 @@ import type { ModLine } from '../engine/combat';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -159,7 +159,7 @@ describe('Test de groupe — la porte compose le jet des participants', () => {
     franchir();
     const journal = capterLeJournal(banc);
     banc.getState().jetRegler('cascade', 'participants', ['h1', 'h2'], etape().id);
-    expect([journal, banc.getState().refus?.raison]).toEqual([[], t('jet.refus.participants.pasAidant', { name: 'h2', jeteur: 'h1' })]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'pasAidant', qui: 'h2', jeteur: 'h1' }]);
     expect(etape().support).toBeUndefined();
   });
 
@@ -170,7 +170,7 @@ describe('Test de groupe — la porte compose le jet des participants', () => {
     expect(options()).toEqual([['h1', ['h2'], null], ['h2', ['h1'], null], ['h3', ['h3'], null]]);
     const journal = capterLeJournal(banc);
     banc.getState().jetRegler('cascade', 'participants', ['h1', 'h2', 'h3'], etape().id);
-    expect([journal, banc.getState().refus?.raison]).toEqual([[], t('jet.refus.participants.plafond', { jeteur: 'h1', n: 1 })]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'tropDAidants', jeteur: 'h1', n: 1 }]);
   });
 
   it('le dé tombé, les participants ne se règlent plus', () => {
@@ -201,7 +201,7 @@ describe('composerLeJet — un jeteur imposé', () => {
     const g = candidatsDuTest({ membres: [faible, fort], impose: faible }, { skill: { id: 'athletisme' } }, { difficulty: 'intermediaire' })!;
     expect(g.propose.support).toBeUndefined();
     const porteur = (id: string) => [faible, fort].find((c) => c.id === id);
-    expect(composerLeJet(g.candidats, ['faible', 'fort'], porteur)).toEqual({ refus: t('jet.refus.participants.plusFort', { name: 'fort', jeteur: 'faible' }) });
+    expect(composerLeJet(g.candidats, ['faible', 'fort'], porteur)).toEqual({ refus: { motif: 'aidantPlusFort', qui: 'fort', jeteur: 'faible' } });
   });
 });
 
@@ -228,6 +228,13 @@ describe('composerLeJet — au cœur 5e', () => {
     const jet = composerLeJet(g.candidats, ['a', 'c'], porteur);
     expect('aidants' in jet && jet.aidants?.map((a) => a.id)).toEqual(['c']);
     expect('support' in jet && jet.support).toBeFalsy();
+  });
+
+  // DSLF 093 l.15
+  it('au Test étendu, les modificateurs du Test pèsent sur le jet de chaque aidant comme sur celui du meneur', () => {
+    const surLeDR = [{ label: 'x' as never, dr: -1, famille: 'circonstance' as const }];
+    const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, CAT_5E)!;
+    expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([-1, -1, -1]);
   });
 });
 

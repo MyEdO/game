@@ -3,7 +3,16 @@
  * décomposée en base NUE et composantes NOMMÉES, la cible écrêtée — avec ses types et ses aides. Module FEUILLE : il ne
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
-import { sommeDesModificateursDR, type Combatant, type Difficulty, type LigneDeDR, type LigneDeSource, type Weapon } from '../engine/types';
+import {
+  DIFFICULTY_NAMES,
+  modificateurDeDifficulte,
+  sommeDesModificateursDR,
+  type Combatant,
+  type Difficulty,
+  type LigneDeDR,
+  type LigneDeSource,
+  type Weapon,
+} from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
@@ -23,15 +32,20 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
-import { drDesEffets, sourcesDAvantage, testStatePenaltyParts } from '../engine/conditions';
+import {
+  drDesEffets,
+  sourcesDAvantage,
+  testStatePenaltyParts,
+} from '../engine/conditions';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type MalusDuJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { RULE_REF } from '../engine/ruleRefs';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -49,6 +63,35 @@ export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet)
     ? courant?.skill?.id === teste.skill.id && memeSpecialisation(courant.skill.spec, teste.skill.spec)
     : courant?.characteristic === teste.characteristic;
   return meme ? sujet : structuredClone(teste); // #2097
+}
+
+/** La part de la Difficulté `difficulty` dans la colonne de DR du cœur, nommée ; aucune quand elle ne pèse rien.
+ *  CRB 024 l.58-63 */
+export function drDeLaDifficulte(difficulty: Difficulty | undefined, cat: Catalogue): LigneDeDR[] {
+  const dr = difficulty && getTestPolicy(cat).echelle === 'dr' ? modificateurDeDifficulte(difficulty, coeurDeLaPartie(cat)) : 0;
+  return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance', ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }] : [];
+}
+
+/** Les modificateurs négatifs que porte la cible d'une ligne, tels qu'elle les nomme : ceux de sa valeur, de son DR et de sa
+ *  Difficulté dans la colonne de son cœur ; `undefined` quand elle ne nomme ni Difficulté ni modificateur.
+ *  CRB 021 l.652 ; CRB 024 l.58-63 */
+export function malusDeLaLigne(
+  l: Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'difficulty' | 'difficultyParts' | 'difficultyCombined'>>, cat: Catalogue = catalogueDuProcessus(),
+): MalusDuJet | undefined {
+  if (!l.mods && !l.modsDR && !l.difficulty) return undefined;
+  const circonstances = (l.difficultyParts ?? []).filter((m) => m.ref?.id !== RULE_REF['combiner-les-difficultes'].id);
+  const enValeur = l.difficulty && !l.difficultyParts && getTestPolicy(cat).echelle === 'valeur' ? modificateurDeDifficulte(l.difficulty, coeurDeLaPartie(cat)) : 0;
+  return {
+    ...(l.mods ? { valeur: l.mods.reduce((n, m) => n + Math.min(0, m.value), 0) } : {}),
+    difficulte: circonstances.length ? combineMods(circonstances, cat) - combineMods(circonstances.filter((m) => m.value > 0), cat) : Math.min(0, enValeur),
+    dr: [...(l.modsDR ?? []), ...drDeLaDifficulte(l.difficulty, cat)].reduce((n, m) => n + Math.min(0, m.dr), 0),
+  };
+}
+
+/** Les malus d'une ligne de combat, dont les DR se comptent après le dé. CRB 021 l.652 ; CRB 024 l.58-75 */
+export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], cat: Catalogue): MalusDuJet | undefined {
+  const m = malusDeLaLigne(l, cat);
+  return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,

@@ -20,10 +20,12 @@ import {
   enumNomme,
   formuleSansTirageSchema,
   maisonSchema,
+  methodeDeFourrageSchema,
   palierSchema,
   porteeDAssautSchema,
   reachSchema,
   sourceRefSchema,
+  gainsDeCorruptionSchema,
 } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
@@ -114,7 +116,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'fourrage', 'gains', 'allure', 'avantLeTir',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'tables', 'drDeSonPropreSort'] as const;
 
@@ -198,6 +200,14 @@ const doc = document(
     tables: tablesDImparfaiteSchema.optional(),
     /** VDM 02 l.186 ; CRB 070 l.155 */
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
+    /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
+    fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
+    gains: gainsDeCorruptionSchema.optional(),
+    /** CRB 035 l.9 */
+    allure: enumNomme({ course: 'Course' }).optional(),
+    /** CRB 036 l.161 */
+    avantLeTir: z.literal(true).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -239,6 +249,10 @@ const doc = document(
     etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
     tables: { label: 'Tables d’Incantation Imparfaite', hint: 'Les tables mineure et majeure en vigueur' },
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
+    fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
+    allure: { label: 'Allure du Mouvement', hint: 'Course : le Mouvement du tour couvre sans Test la distance de Course de la table ; vide : celle de la Marche' },
+    avantLeTir: { label: 'Seulement avant le tir', hint: 'Vrai : seul un déplacement parcouru avant le tir le gêne ; vide : tout déplacement du même Round' },
   },
   {
     codex: { keys: ['regles'] },

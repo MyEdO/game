@@ -10,6 +10,7 @@ import {
   verbeDeJetDe,
   type GesteDuJeu,
   estOperation,
+  soinAEngager,
   gesteDeSoins,
   brouillonTenu,
   refusDuPatient,
@@ -18,7 +19,7 @@ import {
   VERBE_DE_SORTIE,
   type Jeu,
   peutTenter,
-  chancesDuSoin,
+  viseeDuSoinDeclare,
   MINUTES_PER_DAY,
   corruptionThreshold,
   HEAL_SKILL,
@@ -32,7 +33,7 @@ import {
   retraitParSoins,
   limiteDeCritiques,
   refusDeLActeALInfirmerie,
-  humanizeRefus, refusDit,
+  humanizeRefus,
 } from '../../../../src/noyau';
 import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
@@ -74,12 +75,17 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
  *  sur un refus. */
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
-/** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus. */
-function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): NonNullable<Jeu['pendingHeal']> | { refus: string } {
+/** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus : celui
+ *  des Blessures quand il ne reste qu'un objet à engager, que le soin en route n'engage pas. */
+function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof refusDuPatient>[0]): NonNullable<Jeu['pendingHeal']> | { refus: string } {
   const refus = refusDuPatient(monde, patient.id);
   if (refus) return { refus: humanizeRefus(refus) };
-  const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
-  if (!soin) return { refus: `${patient.label} : rien à soigner.` };
+  const infirmerie = { ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null };
+  const { pendingHeal: soin } = brouillonTenu(infirmerie);
+  if (!soin || soinAEngager(soin)) {
+    const raison = soin && refusDeLActeALInfirmerie(infirmerie, 'blessures');
+    return { refus: raison ? humanizeRefus(raison) : `${patient.label} : rien à soigner.` };
+  }
   if (soin.healerId !== soigneur.id) {
     const nom = monde.party.find((c) => c.id === soin.healerId)?.label ?? soin.healerName;
     return { refus: `${nom} est meilleur·e en Guérison : à lui ou à elle de soigner.` };
@@ -103,10 +109,10 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
   let refus: string | undefined;
   const { envoyer, pomper, jouerDansLaFenetre } = piloterLaPartie(o, (r) => {
     journal.push(...lignesDuJournal(r));
-    refus ??= refusDit(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
+    refus ??= humanizeRefus(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
   });
   const offre = gesteDeSoins(etat(), patient.id);
-  if (offre.refus) return { groupe: etat().party, journal, refus: refusDit(offre.refus, etat().catalogue) };
+  if (offre.refus) return { groupe: etat().party, journal, refus: humanizeRefus(offre.refus, etat().catalogue) };
   envoyer(offre.geste.verbe, offre.geste.args);
   const soin = etat().pendingHeal;
   if (!refus && soin && soin.healerId !== soigneur.id) envoyer(VERBE_DE_REGLAGE, ['soins', 'soigneur', soigneur.id]);
@@ -116,15 +122,13 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
   return { groupe: etat().party, journal, ...(refus ? { refus } : verdict) };
 }
 
-/** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
- *  (`soinEnVue`) et ses chances dans la partie (`chancesDuSoin`) ; sinon le refus du noyau. */
+/** Ce que le `soigneur` vise au soin du `patient` : la Guérison, le seuil et les chances (`viseeDuSoinDeclare`) du soin
+ *  que l'infirmerie du noyau retient (`soinEnVue`) ; sinon le refus du noyau. */
 export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Jeu): Visee | { refus: string } {
   const soin = soinEnVue(soigneur, patient, monde);
-  return 'refus' in soin ? soin : {
-    competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
-    cible: soin.target,
-    chances: Math.round(100 * chancesDuSoin(monde, soin)),
-  };
+  if ('refus' in soin) return soin;
+  const { seuil, chances } = viseeDuSoinDeclare(monde, soin);
+  return { competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL, cible: seuil, chances: Math.round(100 * chances) };
 }
 
 /** Les Blessures qu'une passe d'opération peut ôter au plus (1d10). LDB 10 l.184 */
@@ -133,7 +137,7 @@ const DEGATS_MAX_D_UNE_PASSE = 10;
  *  d'adaptation, #5485. */
 const SEUIL_DU_SOIN_DES_BLESSURES = 5;
 
-/** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
+/** Joue le soin que l'infirmerie tient : son Test lancé puis validé, un traitement de plusieurs Rounds jusqu'au bout ; une opération, passe après passe, chaque fenêtre
  *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur tente l'acte de chaque État
  *  qu'un Test de soin retire (`retraitParSoins`), rend des Blessures au patient affaibli, et n'abandonne que si une
  *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
@@ -167,6 +171,8 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
   };
   const patient = () => { const s = partie.etat(); return membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId); };
   lancerLeSoin();
+  // LDB 67 l.13. Un traitement de plusieurs Rounds se mène jusqu'à son Test réussi.
+  while (membresDeLaCompagnieDuGroupe(partie.etat()).some((c) => c.traitement && c.traitement.patientId === patient()?.id) && tenter('remede'));
   const opere = Boolean(partie.etat().medic?.surgery);
   while (partie.etat().medic?.surgery) {
     if (partie.etat().pendingSurgery) {
@@ -200,7 +206,7 @@ function aLaPlace(o: PartieAuGroupe, place: Place, jouer: (p: PartieEnAuto, refu
   let refus: string | undefined;
   const p = entrerEnAuto(o, { scene: sceneDeLaPlace(o.partie.etat().forgerUnId('scene'), place) }, (r) => {
     journal.push(...lignesDuJournal(r));
-    refus ??= refusDit(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
+    refus ??= humanizeRefus(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
   });
   refus ??= jouer(p, () => refus);
   return { journal, ...(refus ? { refus } : {}) };
@@ -210,7 +216,7 @@ function aLaPlace(o: PartieAuGroupe, place: Place, jouer: (p: PartieEnAuto, refu
 function jouerLAction(p: PartieEnAuto, entite: string, action: string): string | undefined {
   const offre = gesteSur(entite, action)(p.partie.etat());
   if (!offre) return `${entite} n’offre pas « ${action} ».`;
-  if (offre.refus) return refusDit(offre.refus, p.partie.etat().catalogue);
+  if (offre.refus) return humanizeRefus(offre.refus, p.partie.etat().catalogue);
   p.envoyer(offre.geste.verbe, offre.geste.args);
   p.pomper();
   return undefined;

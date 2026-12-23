@@ -1,6 +1,7 @@
 /** #4574, classe A : `texteDuGeste` rédige chaque verbe de `GesteJoue` par sa clé `journal.geste.*`. */
 import { describe, expect, it } from 'vitest';
 import type { Designe, GesteJoue } from '../noyau/index';
+import { FIRE_ARCS } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree, tonDeLEntree } from './journal';
 
@@ -15,6 +16,7 @@ const codex = { category: 'seaShanties', id: 'chanson-de-la-fixture-6998' } as c
 const GESTES: readonly GesteJoue[] = [
   { verbe: 'joue', entite }, { verbe: 'joue', entite, cible: F },
   { verbe: 'utiliser', objet: O },
+  { verbe: 'administrer', objet: O, a: F }, { verbe: 'administrer', objet: O, a: F, traitement: { n: 1, sur: 2 } },
   { verbe: 'degainer', armes: [O, P] }, { verbe: 'degainer', armes: [] },
   { verbe: 'servirLaPiece', piece: O }, { verbe: 'quitterLaPiece', piece: O },
   { verbe: 'courir', cases: 5 }, { verbe: 'courir', cases: 3, court: true }, { verbe: 'courir', cases: 0 },
@@ -25,20 +27,24 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense' }, { verbe: 'placerUnCritique', cible: F, circonstance: 'malgreLaDefaite' },
   { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense', piege: { parade: P, lame: O } },
   { verbe: 'auContact', cible: F, choix: 'contact' }, { verbe: 'auContact', cible: F, choix: 'normal' }, { verbe: 'auContact', cible: F, choix: null },
-  { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true },
+  { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true }, { verbe: 'agirEnDernier' },
   { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' },
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
-  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
+  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche', 'prendreUnRepas'] as const).map((verbe) => ({ verbe })),
+  { verbe: 'prendreLeNavire', navire: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },
   { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },
   { verbe: 'presenterLeBillet', mode: 'mer' },
   { verbe: 'accorderLaRelache', accordee: true }, { verbe: 'accorderLaRelache', accordee: false },
   { verbe: 'demanderLaPause', levee: true }, { verbe: 'demanderLaPause', levee: false },
   { verbe: 'renoncer', dr: 2 }, { verbe: 'entonner', chanson: codex }, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: 'peril-de-la-fixture-6998' } },
+  { verbe: 'reparerLeCritique', critique: fixtureText('Critique'), pieces: 8, bois: 17 },
   ...(['faireFace', 'abandonner', 'ignorer', 'affronter'] as const).flatMap((choix) =>
     (['groupe', 'adversaires'] as const).map((camp) => ({ verbe: 'poursuite' as const, choix, camp, retardataire: F }))),
   { verbe: 'annoncerLeNombre', nombre: 7 }, { verbe: 'viserLaRangee', rangee: fixtureText('Rangée') }, { verbe: 'menerLeCamp', camp: F },
+  { verbe: 'pousser', engin: F, cases: 2 }, { verbe: 'pousser', engin: F, annule: true },
+  ...FIRE_ARCS.flatMap((bord) => [{ verbe: 'lacherLaBordee' as const, bord, cible: F, pieces: 2 }, { verbe: 'lacherLaBordee' as const, bord, cible: F, pieces: 1, chef: H }]),
 ];
 
 describe('texteDuGeste : chaque branche de `GesteJoue` a sa phrase (C19)', () => {

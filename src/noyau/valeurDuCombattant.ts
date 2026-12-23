@@ -16,7 +16,8 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { prixDuSort } from '../engine/grimoire';
 import { objetsAPrix, valeurDeLObjet } from '../engine/items';
 import { PA_PER_CO } from '../engine/money';
-import { baseWithTraits, bonus, facteurDesBlessures, maxWounds } from '../engine/characteristics';
+import { bonus, caracDeProfil, facteurDesBlessures, maxWounds } from '../engine/characteristics';
+import { apportsDesTalents } from '../engine/talentsPossedes';
 import { effectiveSize, sizeValeur } from '../engine/size';
 import { isSwarm, traitPassiveMods } from '../engine/traits/dispatch';
 import { tableTotale } from '../lib/tableTotale';
@@ -31,22 +32,29 @@ export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const ref = profilDeReference(cat);
   const pas = modeleDe(c).pas;
   const parBlessure = prixDuTalent(c, 0) / bonus(ref.endurance ?? 0);
-  const chars = tableTotale(CHAR_KEYS, (k) => baseWithTraits(c, k, cat));
+  // Un Talent se compte à son prix (`prixDuTalent`), jamais aussi par ce qu'il ajoute au profil. MyEdO/game#6609
+  const { caracteristiques: parTalent } = apportsDesTalents(c.talents, cat);
+  const horsTalents = tableTotale(CHAR_KEYS, (k) => caracDeProfil(c, k, cat) - (parTalent[k] ?? 0));
   let px = 0;
   for (const k of CHAR_KEYS) {
-    if (entreeDe('characteristics', k, cat)?.compteALaValeur) px += pxDesRangs(c, 'caracteristique', Math.floor(Math.max(0, chars[k] - (ref[k] ?? 0)) / pas), cat);
+    if (entreeDe('characteristics', k, cat)?.compteALaValeur) px += pxDesRangs(c, 'caracteristique', Math.floor(Math.max(0, horsTalents[k] - (ref[k] ?? 0)) / pas), cat);
   }
   const mouvement = c.movement + traitPassiveMods(c.liveTraits, cat).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
   px += Math.max(0, mouvement - (ref.M ?? 0)) * prixDuTalent(c, 0);
   for (const s of c.skills) if (entreeDe('skills', s.id, cat)?.compteALaValeur) px += pxDesRangs(c, 'competence', Math.floor(s.advances / pas), cat);
   for (const t of c.talents) for (let n = 0; n < (t.times ?? 1); n++) px += prixDuTalent(c, n);
   px += pxDesSorts(c, cat) + pxDesCarrieres(c, cat);
-  const blessures = (maxWounds(chars, effectiveSize(c.size), c.traits, cat) + c.wounds.ecart) * facteurDesBlessures(c.traits, cat);
-  px += Math.max(0, blessures - maxWounds(chars, 'moyenne', undefined, cat)) * parBlessure;
-  px += valeurDesTraits(c, bonus(chars.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat);
+  const blessures = (maxWounds(horsTalents, effectiveSize(c.size), c.traits, cat) + c.wounds.ecart) * facteurDesBlessures(c.traits, cat);
+  px += Math.max(0, blessures - maxWounds(horsTalents, 'moyenne', undefined, cat)) * parBlessure;
+  px += valeurDesTraits(c, bonus(horsTalents.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat);
   const profil = p?.presetCreature ?? (p?.ref !== undefined ? entreeDe('creatures', p.ref, cat) : undefined);
   return px + (profil?.ajustement ?? 0);
 }
+
+/** La valeur en PX de la bande `membres` : la somme de `valeurDuCombattant` de ses vivants, ceux sans valeur à 0.
+ *  MyEdO/game#7430 */
+export const valeurDeLaBande = (membres: readonly Combatant[], cat: Catalogue): number =>
+  membres.reduce((px, c) => (c.dead ? px : px + (valeurDuCombattant(c, cat) ?? 0)), 0);
 
 /** Les Caractéristiques du profil standard de `ESPECE_DE_REFERENCE`. */
 function profilDeReference(cat: Catalogue) {

@@ -7,9 +7,9 @@ import { elanFixe } from './elan.testkit';
 import {
   applyFullPower, castLandProbability, castOvercastBudget, counterspellOutcomeFrom, critiqueEtMaladresseDeFocalisation,
   critiqueDeFocalisation, degatsDuProjectile, dispelOwnSpellDR, evaluateCasting, focalisationCritiqueImparfaite, focusCriticalDR, incantationCritique,
-  incantationFocaliseeEchouee, lancerVideLaReserve, malevolentInfluenceSeverity, prendUnComposant, rederiveCastSL, type CastResult,
+  incantationFocaliseeEchouee, lancerVideLaReserve, prendUnComposant, rederiveCastSL, tiragesDImparfaite, type CastResult,
 } from './magic';
-import { overcastAxesFor, palierDeLOption } from './overcast';
+import { cransDOption, overcastAxesFor } from './overcast';
 import { domainWindDR } from './domainAttributes';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { slBonus } from './formule';
@@ -109,31 +109,31 @@ describe('Surincantation (LDB 47 l.13-21 ; VDM 02 l.194-215 ; CRB 070 l.73-91)',
   });
 });
 
-describe('Option d’un Sort payée en Surincantation (`PerSL.de: \'surincantation\'`, CRB 070 l.77)', () => {
-  const FORTUNE: GameOp[] = [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'surincantation' } }];
+describe('Option d’un Sort payée en Surincantation (`PerSL.de: \'option\'`, CRB 070 l.77)', () => {
+  const FORTUNE: GameOp[] = [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'option' } }];
   const flux = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: FORTUNE } } as const;
-  const chance = (ctx: { sl: number; drDeSurincantation?: number }) => {
+  const chance = (ctx: { sl: number; drDOption?: number }) => {
     const c = mage({ fortune: 0, fate: 3 } as Partial<Combatant>);
     applyOps(c, FORTUNE, { idNeuf: fabriqueLocale('option'), rng: makeRNG(1), caster: c, auteurId: c.id, source: undefined, catalogue: CRB, ...ctx });
     return c.fortune;
   };
 
-  it('l’échelle ouvre l’axe « option » et donne son palier', () => {
-    expect(palierDeLOption({ effects: flux })).toBe(2);
-    expect(palierDeLOption({ effects: { kind: 'sequence', etapes: [] } })).toBeNull();
+  it('l’échelle ouvre l’axe « option » et donne ses crans', () => {
+    expect(cransDOption(sort({ effects: flux }), 5, CRB)).toEqual([2, 4]);
+    expect(cransDOption(sort({ effects: { kind: 'sequence', etapes: [] } }), 5, CRB)).toEqual([]);
     expect(overcastAxesFor(sort({ effects: flux }), false, CRB)).toContain('option');
   });
 
   it('DR 3 sans surplus : aucune Chance de plus ; DR 5, 2 versés : une', () => {
     expect(castOvercastBudget(ARCANE, lance(1, 3, 3), undefined, mage(), CRB)).toBe(0);
-    expect(chance({ sl: 3, drDeSurincantation: 0 })).toBe(1);
+    expect(chance({ sl: 3, drDOption: 0 })).toBe(1);
     expect(castOvercastBudget(ARCANE, lance(1, 5, 3), undefined, mage(), CRB)).toBe(2);
-    expect(chance({ sl: 5, drDeSurincantation: 2 })).toBe(2);
+    expect(chance({ sl: 5, drDOption: 2 })).toBe(2);
   });
 
   it('lue hors d’un lancer, l’échelle lève', () => {
-    expect(() => chance({ sl: 5 })).toThrow(/#7377/);
-    expect(() => slBonus({ sl: 5, drDIncantation: 5 }, { every: 2, amount: 1, de: 'surincantation' })).toThrow(/#7377/);
+    expect(() => chance({ sl: 5 })).toThrow(/#5363/);
+    expect(() => slBonus({ sl: 5, drDIncantation: 5 }, { every: 2, amount: 1, de: 'option' })).toThrow(/#5363/);
   });
 });
 
@@ -161,9 +161,9 @@ describe('Réserve de Focalisation (LDB 46 l.128-136 ; VDM 02 l.131-145 ; CRB 07
 
   it('l’espérance de lancement suit la réserve : la porte `castLandProbability` égale les cent jets', () => {
     for (const cat of [LDB, VDM, CRB]) {
-      expect(castLandProbability(focalise(6), sort({ cn: 8 }), {}, {}, [], cat)).toBeGreaterThanOrEqual(castLandProbability(mage(), sort({ cn: 8 }), {}, {}, [], cat));
+      expect(castLandProbability(focalise(6), sort({ cn: 8 }), {}, cat)).toBeGreaterThanOrEqual(castLandProbability(mage(), sort({ cn: 8 }), {}, cat));
     }
-    expect(castLandProbability(focalise(6), sort({ cn: 8 }), {}, {}, [], CRB)).toBeGreaterThan(castLandProbability(mage(), sort({ cn: 8 }), {}, {}, [], CRB));
+    expect(castLandProbability(focalise(6), sort({ cn: 8 }), {}, CRB)).toBeGreaterThan(castLandProbability(mage(), sort({ cn: 8 }), {}, CRB));
   });
 
   it('tout lancer d’un Sort vide la réserve au CRB, une Prière jamais ; ailleurs, le seul Sort servi', () => {
@@ -202,7 +202,8 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
   });
 
   it('Influence malfaisante : les unités à 8, sous VDM le Test raté ; au CRB elle relève la table et n’en déclenche aucune', () => {
-    expect(sous((cat) => malevolentInfluenceSeverity(38, true, true, false, cat))).toEqual(['mineure', null, null]);
+    expect(sous((cat) => tiragesDImparfaite({ propre: null, roll: 38, reussi: true, influence: true, sorcellerie: false, composant: false }, cat))).toEqual([['mineure'], [], []]);
+    expect(sous((cat) => tiragesDImparfaite({ propre: 'mineure', roll: 38, reussi: true, influence: true, sorcellerie: false, composant: false }, cat))).toEqual([['majeure'], ['mineure'], ['mineure']]);
   });
 
   it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 04 l.48-56 ; CRB 071)', () => {

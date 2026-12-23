@@ -30,8 +30,9 @@ import {
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { spellCost } from '../../engine/grimoire';
+import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
-import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
+import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
@@ -47,7 +48,7 @@ import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
-import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
 export interface CharAdvanceRow extends GesteFermable {
@@ -155,7 +156,7 @@ export interface CareerTarget extends GesteFermable {
   ok: boolean;
   reason?: RaisonDuRefus;
   /** Refus du changement (`refusDuChangementDeCarriere`) — le même que rend `changerDeCarriere`. */
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 export interface AdvancementView {
   /** Rachat du prochain DR de mêlée après perte de la main principale. CRB 038 l.280 */
@@ -177,7 +178,7 @@ export interface AdvancementView {
   /** Coût d'un changement vers une carrière donnée (id, sélecteur), Classe comprise. LDB 07 l.144 ; CRB 048 l.72 */
   changeCostFor: (careerId: string) => number;
   /** Refus du changement vers le niveau 1 d'une carrière donnée (sélecteur) — celui que rend `changerDeCarriere`. */
-  refusChangementVers: (careerId: string) => RefusDuCanal | null;
+  refusChangementVers: (careerId: string) => RaisonDuRefus | null;
   /** Refus de TOUTE dépense de PX dans l'état courant (`refusDepensePx`), ou `null`. */
   refus: RaisonDuRefus | null;
   /** Refus d'une dépense de `cost` PX : `refus`, sinon PX insuffisants, sinon `null`. */
@@ -217,7 +218,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const advances = hero.charAdvances?.[key] ?? 0;
     const inCareer = inCareerChar(careerChars, key);
     return {
-      key, label: CHAR_LABELS[key], value: baseWithTalents(hero, key, cat), advances, inCareer,
+      key, label: CHAR_LABELS[key], value: caracDeProfil(hero, key, cat), advances, inCareer,
       geste: { verbe: 'acheterLaCaracteristique', args: [hero.id, key] },
       ...augmentation({ kind: 'caracteristique', char: key }, inCareer),
     };

@@ -27,6 +27,7 @@ import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
 import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
+import { areGrappling } from '../../engine/grapple';
 import { campOf } from '../../engine/relations';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -52,6 +53,7 @@ import {
   flowHasOpADe,
   flowHasTest,
   poserEnjeu,
+  spellEffectOps,
   EMPTY_FLOW,
   tiragesDuFlow,
 } from '../../engine/flowCore';
@@ -79,6 +81,7 @@ import {
   pushChoice,
   pousseSi,
   type BandLigne,
+  ouiOuNon,
 } from '../rollSeam';
 import { designeGaranti, rollLine, type RollLineSpec } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
@@ -108,7 +111,7 @@ import { campSpend, spendableAdvantage } from './advantagePool';
 import { t } from '../../i18n';
 import { libelleDElan } from '../../engine/elan';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
-import { avecLeMontant } from '../../engine/money';
+import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap, interrompreParUnEtat } from '../combatFlow';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
@@ -150,12 +153,17 @@ export interface ExecCtx {
    *  combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
    *  (ids/nombres) → mirroir dans `meta.piegeALame` pour la voie cascade (héros manuel). */
   piegeALame?: BladeTrapFreeze;
+  /** Le groupe que lisent les Conditions de groupe de ce Flow (`ConditionCtx.party`), à défaut son seul porteur : un
+   *  consommable se juge sur le groupe qui l'a préparé. MSRC 04 l.81, l.85, l.89 */
+  groupe?: ConditionCtx['party'];
 }
 
-
 /** Le `ConditionCtx` d'un Flow d'acteur (`ExecCtx`) : le porteur de l'`ExecCtx` prime sur celui de son `OpsCtx`. */
-const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx =>
-  combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue }, () => conditionCtxDe(ctx.get()).monde);
+const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
+  const cc = combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue }, () => conditionCtxDe(ctx.get()).monde);
+  if (ctx.groupe) cc.party = ctx.groupe;
+  return cc;
+};
 
 /** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
  *  imbriqué ou une op qui demande un dé à la porte (#1508), que le chemin pur ne joue pas. */
@@ -486,7 +494,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
         const choix = choiceStep({
           id: `choixDeclenche-${c.id}-${prompt}`, kind: 'choixDeclenche', actorId: c.id,
           icon: 'interface/reflexion', label: dataLabel(prompt),
-          options: [{ key: 'oui', label: dataLabel(prompt) }, { key: 'non', label: t('opt.renoncer') }],
+          options: ouiOuNon(),
           defaultChoice: 'non',
           // ENTITÉ PORTEUSE (ids) : le OUI ouvre LE Test — il en dérive son enjeu (#1262 V2 L6d).
           meta: { differeLaSuite: true, choiceYes: eff.flow, choiceNo: EMPTY_FLOW, after: EMPTY_FLOW, opsDeCtx: porterOpsCtx({ idNeuf: etat.forgerUnId, rng: battleRng(), caster: c, auteurId: auteurDeLEffet(c, eff.source), ...(eff.source ? { source: eff.source } : {}) }) },
@@ -759,6 +767,11 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
   return advantageCost == null || (decider ? spendableAdvantage(get().battle, decider) : 0) >= advantageCost;
 }
 
+/** La branche `oui` entamerait-elle une Empoignade (op `condition` à `grapple`) que l'auteur et la cible du Flow tiennent
+ *  déjà ? LDB 85 l.71 ; LDB 14 l.159 ; CRB 115 l.66 */
+const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boolean =>
+  !!caster && !!target && areGrappling(caster, target) && spellEffectOps(oui).some((o) => o.op === 'condition' && !!o.grapple);
+
 /**
  * POINT DE DÉCISION d'un nœud `choix` (décision joueur opt-in) — FRÈRE de `resolveFlowTest`, en combat
  * comme hors combat. Le DÉCIDEUR est `ctx.caster` (le porteur de l'effet : Frappe réactive = le héros
@@ -766,7 +779,7 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  *  - coût d'Avantage resté GABARIT, coût d'Avantage d'un décideur HORS COMBAT (`LDB 14 l.219`), ou `prix` que ses
  *    payeurs ne couvrent pas (`refusDuPrix`, le décideur payant un prix `heros`, MyEdO/game#5468), ou branche `oui` ouverte
  *    par un Test que sa cible ne joue pas (`resoudreFlowTest` : un objet inanimé visé par un Test de Compétence, LDB 12 l.160 ;
- *    MDG 13 l.612) : le nœud n'est pas offert, et jamais rendu gratuit ; la branche `non` puis la continuation se jouent.
+ *    MDG 13 l.612), ou qui entame une Empoignade déjà tenue (`entameUneEmpoignadeTenue`) : le nœud n'est pas offert, et jamais rendu gratuit ; la branche `non` puis la continuation se jouent.
  *  - DÉCIDEUR SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) → étape de
  *    CHOIX `choixDeclenche` dans la cascade (`options` oui/non, `defaultChoice:'non'`, la possession posée
  *    par le mint `choiceStep`) ; les Flows `oui`/`non`, le `cost`, l'`after`, le contexte d'ops PORTÉ
@@ -783,7 +796,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   const prix = node.prix && resoudreLePrix(ctx.get(), node.prix, decider?.id);
   const cat = ctx.get().catalogue;
   const testNonJoue = node.oui.kind === 'test' && !!ctx.target && !resoudreFlowTest(node.oui.test, { cc: conditionsDuFlow(ctx, cat), sujet: ctx.target, catalogue: cat }).joue;
-  if (testNonJoue || typeof cout === 'string' || (cout != null && horsCombat) || (prix && refusDuPrix(ctx.get(), prix))) {
+  if (testNonJoue || entameUneEmpoignadeTenue(ctx, node.oui) || typeof cout === 'string' || (cout != null && horsCombat) || (prix && refusDuPrix(ctx.get(), prix))) {
     runCombatFlow({ ...ctx }, node.non ?? EMPTY_FLOW);
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
@@ -791,8 +804,8 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   if (decider && surfaceOf(ctx.get, decider.id)) {
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
-    // Le coût (en libellé) est joint au « Oui » ; l'option est tranchée par `jetRegler('cascade', 'choix')`.
-    const yesLabel = avecLeMontant(cout != null ? t('opt.auCout', { invite: node.invite, cout: libelleDElan('cout', { cout }, ctx.get().catalogue) }) : node.invite, prix?.montant);
+    // L'option est tranchée par `jetRegler('cascade', 'choix')`.
+    const [oui, non] = ouiOuNon(cout != null ? libelleDElan('cout', { cout }, ctx.get().catalogue) : undefined, prix && formatMoney(prix.montant));
     // Coût hors de portée : l'option reste PRÉSENTE et porte SA cause (rendue au survol/focus/tap par
     // `OptionChooser`, jamais inline) — l'applier refuse déjà la dépense, l'écran cesse de le taire.
     const abordable = choiceAffordable(ctx.get, decider, cout);
@@ -803,7 +816,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
-      options: [{ key: 'oui', label: dataLabel(yesLabel), ...(abordable ? {} : { refus: libelleDElan('manque', { n: cout ?? 0, dispo: spendableAdvantage(ctx.get().battle, decider) }, ctx.get().catalogue) }) }, { key: 'non', label: t('opt.renoncer') }],
+      options: [{ ...oui, ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, non],
       defaultChoice: 'non',
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
@@ -898,7 +911,7 @@ export function routeTriggeredTest(
       ...(opsCtx?.source ? { source: opsCtx.source } : {}),
       ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
-      ...(opsCtx?.drDeSurincantation !== undefined ? { drDeSurincantation: opsCtx.drDeSurincantation } : {}),
+      ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
       ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, noOwnTestFailed: opsCtx?.noReentryOwnTestFailed, subi });

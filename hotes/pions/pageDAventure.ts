@@ -38,12 +38,15 @@ interface Aventure<C extends Catalogue> {
   vue: () => Piece;
   cartonOuvert: () => boolean;
   echapper: () => void;
+  /** Les préférences sous la pause : `poser`, celles du joueur à son ouverture, que ses options montrent et règlent ;
+   *  `rendre`, celles de la page à sa fermeture. */
+  preferences: { poser: () => void; rendre: () => void };
   catalogue: C;
   gestes: Gestes<C>;
 }
 
 /** Monte une page et rend la fonction qui y pose la vue suivante, en conservant la position du panorama. */
-export function monterLAventure<const C extends Catalogue>({ taille: preference, partie, tutorielEnCours, vue, cartonOuvert, echapper, catalogue, gestes }: Aventure<C>) {
+export function monterLAventure<const C extends Catalogue>({ taille: preference, partie, tutorielEnCours, vue, cartonOuvert, echapper, preferences, catalogue, gestes }: Aventure<C>) {
   const taille = preference[dessin]();
   const agir = gestesDAventure(catalogue, gestes);
   const jeu = racineDeLaPage();
@@ -55,6 +58,8 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
   const dessins = dessinsDeLaPage(() => partie().etat());
   let pause: 'menu' | OptionsTenues | null = null;
   const tenirLaPause = (suite: typeof pause): void => {
+    if (pause === null && suite !== null) preferences.poser();
+    if (pause !== null && suite === null) preferences.rendre();
     pause = suite;
     voile.hidden = suite === null;
     jeu.inert = suite !== null;

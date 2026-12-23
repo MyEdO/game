@@ -30,8 +30,8 @@ import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { charDRBonusOf } from './ops';
+import type { Applique } from './faits';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
 type Rider = NonNullable<DomaineDeTest['effects']>[number];
@@ -126,9 +126,9 @@ const CATALOGUE = catalogueDeTest({
 
 /** Applique les riders onHit AUTHORÉS d'un Domaine à `target` (gating par les Conditions Flow, contre
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
-const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): string[] => {
-  const lines: string[] = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => texteDe(e)));
+const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): Applique => {
+  const lines: Applique = [];
+  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -452,10 +452,10 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
   it("CÂBLAGE — castLandProbability suit le même DR (un Sort de NI 2 ne passe plus au jet qui le passait)", () => {
     const w = wizard('lumiere');
     const ni2 = { ...hyshSpell, cn: 2 };
-    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, undefined, undefined, CATALOGUE);
-    const hysh = castLandProbability(w, ni2, undefined, undefined, undefined, CATALOGUE);
+    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, CATALOGUE);
+    const hysh = castLandProbability(w, ni2, undefined, CATALOGUE);
     expect(hysh).toBeLessThan(temoin);
-    expect(castLandProbability(w, ni2, { circumstances: ['assistance-chantee'] }, undefined, undefined, CATALOGUE)).toBe(temoin);
+    expect(castLandProbability(w, ni2, { wind: { circumstances: ['assistance-chantee'] } }, CATALOGUE)).toBe(temoin);
   });
 
   it("l'annulation est de la DONNÉE : la rubrique déclare la Compétence exigée et le Test de l'assistant", () => {

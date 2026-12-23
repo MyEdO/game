@@ -8,9 +8,10 @@
 import type { Formula } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { noeudTestNeuf } from '../data/valeursNeuves';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
+import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
@@ -26,11 +27,13 @@ import { EFFECT_HANDLERS } from './combatEffects';
 import {
   admetUneListe,
   ariteDuNoeud,
-  bornesDuNoeud,
   champsDeclares,
   choixDuNoeud,
   elementDuNoeud,
   kindDuNoeud,
+  neuveDuChamp,
+  noeudDuChampAuPoint,
+  nombreNeufDuNoeud,
   recordDuNoeud,
   unionDuNoeud,
   varianteCourante,
@@ -51,14 +54,14 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
-  | 'corruption' | 'paPortes' | 'paDuBouclier' | 'tailleDuLieu' | 'surLaCible';
+  | 'corruption' | 'paPortes' | 'paDuBouclier' | 'cransDeTaille' | 'tailleDuLieu' | 'surLaCible';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
-  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', tailleDuLieu: 'tailleDuLieu', surLaCible: 'surLaCible',
+  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
@@ -99,6 +102,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'times': return { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } }; // « 1d10 × 10 » (LDB 71)
     case 'regle': return { rule: paramsDeRegle(cat)[0]?.id ?? '' };
     case 'bareme': return { bareme: 'survie' };
+    case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
     case 'tire': return { tire: 'valeur', de: enveloppe };
     // Le minimum ENVELOPPE la formule courante (« 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »,
@@ -170,10 +174,23 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sinistreDesCoques': return { op: 'sinistreDesCoques', chance: 50 };
     case 'annoncerLaRuine': return { op: 'annoncerLaRuine' };
     case 'bloquerLePort': return { op: 'bloquerLePort' };
+    case 'renforcerLeGuet': return { op: 'renforcerLeGuet' };
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
+    case 'confisquer': return { op: 'confisquer' };
+    case 'delit': return { op: 'delit', gravite: 'mineur' };
+    case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
+    case 'horsLaLoi': return { op: 'horsLaLoi' };
+    case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
+    case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
+    case 'liberer': return { op: 'liberer' };
+    case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
+    case 'pister': return { op: 'pister' };
+    case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
+    case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
+    case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
@@ -207,6 +224,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', days: 1 };
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
+    case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
+    case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
+    case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
     case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
@@ -272,7 +292,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'rollMutation': return { op: 'rollMutation', table: { id: '' } };
     case 'narrative': return { op: 'narrative', text: '' };
     case 'shipMorale': return { op: 'shipMorale', delta: { sign: 1, dice: { n: 1, sides: 10 } } };
-    case 'manann': return { op: 'manann', delta: { sign: 1, dice: { n: 1, sides: 10 } } };
+    case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', location: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
@@ -331,24 +351,25 @@ export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProc
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
- *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à sa valeur neuve ; d'une union, celle
+ *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à la valeur de départ que sa méta déclare
+ *  (`neuveDuChamp`), sinon à sa valeur neuve, au point de ceux qui le précèdent (`noeudDuChampAuPoint`) ; d'une union, celle
  *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
- *  (`ariteDuNoeud`) ; d'un nombre, 0, ou sa borne basse si elle est au-dessus ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
+ *  (`ariteDuNoeud`) ; d'un nombre, `nombreNeufDuNoeud` ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
 export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix[0]?.valeur;
   const champs = champsDeclares(noeud);
-  if (champs) return Object.fromEntries(champs.flatMap(([cle, n]) => {
-    const neuve = videDuNoeud(n) === undefined ? undefined : valeurNeuveDe(n, cat);
-    return neuve === undefined ? [] : [[cle, neuve]];
-  }));
+  if (champs) return champs.reduce<Record<string, unknown>>((objet, [cle, n]) => {
+    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(noeudDuChampAuPoint(noeud, objet, cle, n, cat), cat);
+    return neuve === undefined ? objet : { ...objet, [cle]: neuve };
+  }, {});
   const u = unionDuNoeud(noeud, cat);
   if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined, cat) : undefined;
   if (recordDuNoeud(noeud)) return {};
   const arite = ariteDuNoeud(noeud);
   if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang), cat));
-  const bornes = bornesDuNoeud(noeud);
-  if (bornes) return bornes.min !== null && bornes.min > 0 ? bornes.min : 0;
+  const nombre = nombreNeufDuNoeud(noeud);
+  if (nombre !== undefined) return nombre;
   const kind = kindDuNoeud('', noeud);
   if (kind === 'text' || kind === 'textarea') return '';
   return admetUneListe(noeud) ? [] : undefined;

@@ -7,7 +7,7 @@
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import {
-  refusDit, type RefusDuCanal,
+  humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
@@ -65,6 +65,8 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** Le gain que le texte dit dans sa phrase, signé. */
+  gain?: ChampDuKit<string>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -204,9 +206,9 @@ export type GesteDeLaCreation = { geste: 'ouvrir'; args: [] } | { geste: 'engage
  *  (`importer`), puis en importer le texte (`importe`, `null` si le joueur renonce). */
 export type GesteDuRoster = { recruter: string } | { retirer: string } | { exporter: string } | { importer: true } | { importe: string | null };
 
-/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, les sauvegardes à reprendre, le salon à
+/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, les sauvegardes à reprendre, le salon à
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */
-export type EntreeDeLAccueil = 'jouer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
+export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
 
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
@@ -253,8 +255,9 @@ export interface Bouton {
   apercu?: ChampDuKit<Apercu>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
    *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
-   *  outils. Le kit le rend, Godot non (`ChampDuKit`). */
-  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
+   *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
+   *  (`ecrans`) ou le retour au lieu (`retour`). Le kit le rend, Godot non (`ChampDuKit`). */
+  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
    *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;
@@ -468,13 +471,13 @@ export const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refu
   bouton(id, libelle, { type: g.verbe, args: g.args }, presse, refus);
 
 /** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies` ; son refus rédigé sous `cat`. */
-export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: RefusDuCanal | null }, saisies: Saisie[], cat: Catalogue): Formulaire {
+export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: RaisonDuRefus | null }, saisies: Saisie[], cat: Catalogue): Formulaire {
   const fixes = f.geste.args.map((valeur, i): Saisie => ({ type: 'fixe', id: `${id}/${i}`, nom: String(i), optionnel: false, valeur }));
-  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: refusDit(f.refus, cat), champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
+  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: humanizeRefus(f.refus, cat), champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
 }
 
 /** Un geste du noyau nommé en bouton (`boutonDeGeste`), son refus rédigé sous `cat`. */
-export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }, cat: Catalogue): Bouton => boutonDeGeste(id, g.libelle, g.geste, refusDit(g.refus, cat));
+export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }, cat: Catalogue): Bouton => boutonDeGeste(id, g.libelle, g.geste, humanizeRefus(g.refus, cat));
 
 
 /** Un choix (ou une liste) parmi les boutons `valeurs`. */

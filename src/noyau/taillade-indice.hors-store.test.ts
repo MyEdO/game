@@ -86,7 +86,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     banc.getState().jetValider('cascade');
   }
 
-  it('cimeterre (1A) : Hémorragique automatique + OFFRE de dépenser 1 Avantage, libellée « (1 Av.) »', () => {
+  it('cimeterre (1A) : Hémorragique automatique + OFFRE de dépenser 1 Avantage, au « Oui (1 Av.) »', () => {
     const { H, E } = setup();
     poserLElan(H, 2);
     porterUnCritique(H, E, armeDuCatalogue('cimeterre'));
@@ -96,7 +96,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     const etape = pc.participants[pc.cursor];
     expect(etape.kind).toBe('choixDeclenche');
     expect(etape.actorId, 'le DÉCIDEUR est le porteur de l’arme, pas la victime').toBe(H.id);
-    expect(etape.options?.map((o) => o.label)).toEqual(['Ouvrir la plaie (1 Av.)', 'Renoncer']);
+    expect(etape.options?.map((o) => o.label)).toEqual(['Oui (1 Av.)', 'Non']);
   });
 
   it('cimeterre (1A), OUI : −1 Avantage et un 2ᵉ État Hémorragique', () => {
@@ -125,7 +125,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     porterUnCritique(H, E, armeDuCatalogue('pertuisane-fauchard'));
 
     const pc = banc.getState().pendingCascade!;
-    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Ouvrir la plaie (2 Av.)');
+    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Oui (2 Av.)');
     repondre('oui');
     expect(hemorragies(cible(E.id))).toBe(2);
     expect(cible(H.id)!.advantage).toBe(1);
@@ -141,8 +141,8 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
   }
 
   it.each([
-    ['Base', 'base', 'Ouvrir la plaie (2 Av.)'],
-    ['Escrime', 'escrime', 'Ouvrir la plaie (1 Av.)'],
+    ['Base', 'base', 'Oui (2 Av.)'],
+    ['Escrime', 'escrime', 'Oui (1 Av.)'],
   ])('sabre à pied avec Corps à Corps (%s) : l’arme tirée porte l’Indice du maniement', (_nom, spec, offre) => {
     const { H, E } = setup();
     poserLElan(H, 3);
@@ -161,7 +161,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     const pc = banc.getState().pendingCascade!;
     const oui = pc.participants[pc.cursor].options!.find((o) => o.key === 'oui')!;
     expect(oui.refus, 'le refus ne porte AUCUNE cause (elle s’affiche au survol/focus/tap, jamais inline)')
-      .toBe('Avantages insuffisants : 1 requis, 0 disponible(s).');
+      .toEqual({ motif: 'elanInsuffisant', qui: H.label, cout: 1, avantage: 0 });
     repondre('oui');
     expect(hemorragies(cible(E.id)), 'le 2ᵉ État a été posé sans Avantage payé').toBe(1);
     expect(cible(H.id)!.advantage).toBe(0);
@@ -244,7 +244,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     const hemoAvant = hemorragies(cible(E.id));
     expect(cible(H.id)!.advantage).toBe(1);
     expect(etape.options?.find((o) => o.key === 'oui')?.refus)
-      .toBe('Avantages insuffisants : 2 requis, 1 disponible(s).');
+      .toEqual({ motif: 'elanInsuffisant', qui: H.label, cout: 2, avantage: 1 });
     repondre('oui');
     expect(hemorragies(cible(E.id)) - hemoAvant, 'le 2ᵉ État a été posé sans Avantage payé').toBe(0);
     expect(cible(H.id)!.advantage).toBe(1);
@@ -260,7 +260,7 @@ describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libell
     banc.getState().ensemencerLeTirage(7);
   });
 
-  it('une touche avec un fléau d’armes ouvre le choix « Renverser (2 Av.) »', () => {
+  it('une touche avec un fléau d’armes ouvre le choix « Renverser », à « Oui (2 Av.) »', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -278,6 +278,6 @@ describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libell
     });
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].kind).toBe('choixDeclenche');
-    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Renverser (2 Av.)');
+    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Oui (2 Av.)');
   });
 });

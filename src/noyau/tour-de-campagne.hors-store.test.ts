@@ -63,7 +63,7 @@ import { t } from '../i18n';
 import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
-import type { EntreeDuJournal, FaitDuTour, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -191,7 +191,7 @@ const ou = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id
 const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never }, mode: 'pied' });
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran (`refuserGeste`), le tour et le journal
  *  inchangés ; `null` : le verbe ne refuse rien. */
-function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): RefusDuCanal | null {
+function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): RaisonDuRefus | null {
   const avant = o.partie.etat();
   auSiege(o, type, args);
   const apres = o.partie.etat();
@@ -226,7 +226,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
       ]);
       expect(faits.map((f) => f.genre).filter((g) => g === 'rencontre' || g === 'cloture' || g === 'prise')).toEqual(['prise', 'cloture', 'rencontre']);
       expect(faits.find((f) => f.genre === 'prise'), 'la prise de E').toMatchObject({ numero: 1, lieu: { id: E }, tenant: { id: LIGUE } });
-      expect(refusAuSiege(o, 'resoudreLeTour'), 'le tour révélé attend ses rencontres').toBe(t('tour.refus.revele'));
+      expect(refusAuSiege(o, 'resoudreLeTour'), 'le tour révélé attend ses rencontres').toEqual({ motif: 'tourRevele' });
     } finally {
       o.partie.fermer();
     }
@@ -285,13 +285,13 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     const sansTour = ouvrirLeLancement(ENTREES, jeu(null), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     try {
       expect(sansTour.partie.etat().tourDeCampagne).toBeNull();
-      expect(refusAuSiege(sansTour, 'resoudreLeTour')).toBe(t('tour.refus.aucunTour'));
+      expect(refusAuSiege(sansTour, 'resoudreLeTour')).toEqual({ motif: 'aucunTour' });
     } finally {
       sansTour.partie.fermer();
     }
     const { o } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
     try {
-      expect(refusAuSiege(o, 'partirEnVoyage', ['route-0', 'pied'])).toBe(t('tour.refus.voyage'));
+      expect(refusAuSiege(o, 'partirEnVoyage', ['route-0', 'pied'])).toEqual({ motif: 'deplacementParOrdre' });
     } finally {
       o.partie.fermer();
     }
@@ -305,13 +305,14 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([ou(o, groupe), o.partie.etat().scene?.id, o.partie.etat().lieuOuvert], 'en scène à A').toEqual([A, `scene-${A}`, false]);
       expect(ordonnerAuSiege(o, groupe, marche(0, B)).issue, 'l’ordre se donne en scène').toBe('appliquee');
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.groupeEnScene'));
+      expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'groupeEnScene' });
       o.partie.etat().ouvrirLeLieu();
       expect(refusAuSiege(o, 'resoudreLeTour'), 'à l’écran du lieu').toBeNull();
       const parti = o.partie.etat();
       expect([parti.tourDeCampagne!.numero, ou(o, groupe), parti.lieuOuvert, parti.enSceneDepuis], 'parti : en route, l’écran du lieu fermé, hors scène').toEqual([2, null, false, null]);
       for (let tour = 0; tour < 10 && ou(o, groupe) === null; tour++) {
         draineCascade(() => o.partie.etat());
+        expect(refusAuSiege(o, 'ordonner', [groupe, marche(0, B)]), 'en route, aucun ordre ne se donne').toEqual({ motif: 'compagnieEnRoute', compagnie: compagnieParId(o.partie.etat(), groupe)!.label });
         expect(refusAuSiege(o, 'resoudreLeTour'), 'en route, le tour se résout').toBeNull();
       }
       expect([ou(o, groupe), o.partie.etat().lieuOuvert], 'arrivé en B, l’écran du lieu ouvert').toEqual([B, true]);
@@ -342,12 +343,12 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     const avecLeCombat = (ambush?: NonNullable<WorldMap['routes'][number]['ambush']>): WorldMap =>
       ({ ...carte(), routes: carte().routes.map((r) => (r.id === 'route-1' ? { ...r, ambush } : r)) });
     expect(() => ouvrir({ ...REGLAGE, duree: 0 }, scenes)).toThrow(ErreurDeGeste);
-    expect(() => ouvrir(REGLAGE, scenes.map((s, i) => (i === 2 ? sceneDu(C, false) : s)))).toThrow(t('tour.reglage.sansRencontre', { lieu: 'Lieu 2', scene: `scene-${C}`, rencontre: REGLAGE.rencontre }));
-    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat())).toThrow(t('tour.reglage.routeSansPlateau', { route: 'route-1' }));
-    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-absente' }, encounter: 'rencontre' }))).toThrow(t('tour.reglage.plateauDeRouteAbsent', { route: 'route-1', scene: 'scene-absente' }));
-    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-route' }, encounter: 'embuscade' }))).toThrow(t('tour.reglage.routeSansRencontre', { route: 'route-1', scene: 'scene-route', rencontre: 'embuscade' }));
+    expect(() => ouvrir(REGLAGE, scenes.map((s, i) => (i === 2 ? sceneDu(C, false) : s)))).toThrow(t('refus.sceneSansRencontre', { lieu: 'Lieu 2', scene: `scene-${C}`, rencontre: REGLAGE.rencontre }));
+    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat())).toThrow(t('refus.routeSansPlateau', { route: 'route-1' }));
+    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-absente' }, encounter: 'rencontre' }))).toThrow(t('refus.plateauDeRouteAbsent', { route: 'route-1', scene: 'scene-absente' }));
+    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-route' }, encounter: 'embuscade' }))).toThrow(t('refus.routeSansRencontre', { route: 'route-1', scene: 'scene-route', rencontre: 'embuscade' }));
     const lancer = (reglage: ReglageDuTour, carteDuTour = carte()) => ouvrirLeLancement(ENTREES, jeu(reglage), () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-    expect(() => lancer(REGLAGE, avecLeCombat()), 'jugé sur la carte et les scènes du projet lancé').toThrow(t('tour.reglage.routeSansPlateau', { route: 'route-1' }));
+    expect(() => lancer(REGLAGE, avecLeCombat()), 'jugé sur la carte et les scènes du projet lancé').toThrow(JSON.stringify({ motif: 'routeSansPlateau', route: 'route-1' }));
     expect(jeuBranche(), 'la partie refusée au lancement est fermée').toBeNull();
     const o = ouvrir(REGLAGE, scenes);
     try {
@@ -408,8 +409,8 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     const { o } = partieDuTour();
     try {
       const avant = o.partie.etat().gameTime;
-      expect(gesteDeLaisserPasserLeTemps(o.partie.etat(), 60).refus).toBe(t('temps.refus.sousTour'));
-      expect(refusAuSiege(o, 'laisserPasserLeTemps', [60])).toBe(t('temps.refus.sousTour'));
+      expect(gesteDeLaisserPasserLeTemps(o.partie.etat(), 60).refus).toEqual({ motif: 'tempsParLeTour' });
+      expect(refusAuSiege(o, 'laisserPasserLeTemps', [60])).toEqual({ motif: 'tempsParLeTour' });
       expect(o.partie.etat().gameTime).toBe(avant);
     } finally {
       o.partie.fermer();
@@ -479,12 +480,12 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
 
   it('l’ouverture refuse une compagnie de départ d’un profil que le jeu ne déclare pas, en nommant le lieu et le profil', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-    const refus = t('tour.depart.profilInconnu', { lieu: 'Lieu 1', compagnie: 'Guilde 1', profil: 'inconnu' });
+    const refus = { lieu: 'Lieu 1', compagnie: 'Guilde 1', profil: 'inconnu' };
     expect(() => ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, {
       campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carteDeDepart('inconnu'), screen: 'campaign',
-    })).toThrow(refus);
+    })).toThrow(t('refus.departProfilInconnu', refus));
     expect(jeuBranche(), 'la partie refusée à l’ouverture est fermée').toBeNull();
-    expect(() => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('inconnu'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {})).toThrow(refus);
+    expect(() => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('inconnu'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {})).toThrow(JSON.stringify({ motif: 'departProfilInconnu', ...refus }));
     expect(jeuBranche(), 'la partie refusée au lancement est fermée').toBeNull();
   });
 
@@ -1229,7 +1230,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const r = avecLesMouvements(o, { ga: 4 });
     try {
       for (const heuresParJour of [11, 0, 7.5]) {
-        expect(refusAuSiege(r, 'ordonner', [a, parXY(Y, heuresParJour)]), `${heuresParJour} h`).toBe(t('tour.refus.allure', { heures: heuresParJour, max: 10 }));
+        expect(refusAuSiege(r, 'ordonner', [a, parXY(Y, heuresParJour)]), `${heuresParJour} h`).toEqual({ motif: 'allureRefusee', heures: heuresParJour, max: 10 });
       }
       expect(ordonnerAuSiege(r, a, parXY(Y, 8)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
@@ -2035,6 +2036,17 @@ describe('les levées (MyEdO/game#5959)', () => {
     }
   });
 
+  it('chaque compagnie levée porte un nom à elle, le premier nu, les suivants numérotés à partir de 2 (MyEdO/game#7576)', () => {
+    const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 3));
+    try {
+      for (let numero = 1; numero <= 3; numero++) auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE && c.label.startsWith('Levée')).map((c) => c.label))
+        .toEqual(['Levée de la ligue', 'Levée de la ligue 2', 'Levée de la ligue 3']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('un rythme d’une semaine compte la semaine du calendrier : sur `joursParSemaine` tours d’un jour, la levée tombe au seul tour qui franchit un multiple de `minutesParSemaine` (MyEdO/game#7091)', () => {
     const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, { semaines: 1 }, 100));
     try {
@@ -2064,7 +2076,7 @@ describe('les levées (MyEdO/game#5959)', () => {
         return leveesDuTour(o, n).length;
       });
       expect(parTour, 'une compagnie posée, plafond 3 : deux levées, puis rien').toEqual([1, 1, 0]);
-      const levees = o.partie.etat().compagnies.filter((c) => c.label === 'Levée de la ligue');
+      const levees = o.partie.etat().compagnies.filter((c) => c.label.startsWith('Levée de la ligue'));
       expect(new Set(levees.map((c) => c.id)).size).toBe(2);
       expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE)).toHaveLength(3);
     } finally {
@@ -2129,12 +2141,12 @@ describe('les levées (MyEdO/game#5959)', () => {
       campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carte(), screen: 'campaign',
     });
     const absente = 'faction-absente' as typeof LIGUE;
-    expect(() => ouvrir({ [absente]: levee })).toThrow(t('tour.reglage.leveeFactionInconnue', { faction: absente }));
-    expect(() => ouvrir({ [LIGUE]: { ...levee, profil: 'inconnu' } })).toThrow(t('tour.reglage.leveeProfilInconnu', { faction: LIGUE, profil: 'inconnu' }));
-    expect(() => ouvrir({ [LIGUE]: { ...levee, rythme: 0 } })).toThrow(t('tour.reglage.leveeRythme', { faction: LIGUE, rythme: 0 }));
-    expect(() => ouvrir({ [LIGUE]: { ...levee, plafond: 1.5 } })).toThrow(t('tour.reglage.leveePlafond', { faction: LIGUE, plafond: 1.5 }));
+    expect(() => ouvrir({ [absente]: levee })).toThrow(t('refus.leveeFactionInconnue', { faction: absente }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, profil: 'inconnu' } })).toThrow(t('refus.leveeProfilInconnu', { faction: LIGUE, profil: 'inconnu' }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, rythme: 0 } })).toThrow(t('refus.leveeRythmeNonEntier', { faction: LIGUE, rythme: 0 }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, plafond: 1.5 } })).toThrow(t('refus.leveePlafondNonEntier', { faction: LIGUE, plafond: 1.5 }));
     const lancer = () => ouvrirLeLancement(ENTREES, jeu({ ...REGLAGE, levees: { [LIGUE]: { ...levee, rythme: -7 } } }), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-    expect(lancer, 'jugé au lancement du projet').toThrow(t('tour.reglage.leveeRythme', { faction: LIGUE, rythme: -7 }));
+    expect(lancer, 'jugé au lancement du projet').toThrow(t('refus.leveeRythmeNonEntier', { faction: LIGUE, rythme: -7 }));
     expect(jeuBranche()).toBeNull();
     ouvrir({ [LIGUE]: levee }).partie.fermer();
   });
@@ -2212,11 +2224,11 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     const o = lancerSur(carte());
     const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
     const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
-    const r = inconscients(o, ['l1']);
+    const r = rouvertAvec(inconscients(o, ['l1']), sachant('resistance', undefined, 60));
     try {
       expect(rencontresDuMonde(r.partie.etat()), 'la ligue tombée').toEqual([]);
       auSiege(r, 'resoudreLeTour');
-      expect(membre(r, 'l1').conditions.some((c) => c.id === 'inconscient'), 'revenue à elle au temps du tour').toBe(false);
+      expect(membre(r, 'l1').conditions.some((c) => c.id === 'inconscient'), 'revenue à elle par la Récupération de la nuit (LDB 18 l.15)').toBe(false);
       expect(r.partie.etat().tourDeCampagne!.rencontres, 'la ligue debout').toEqual([{ lieu: { lieu: D }, camps: [[guilde], [ligue]], fait: expect.any(Number) }]);
     } finally {
       r.partie.fermer();
@@ -2416,11 +2428,11 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       asseoir(o, null);
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(siegesEnAttente(o.partie.etat())).toEqual([1]);
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.ordresAttendus', { sieges: nomDuSiege(o.partie.etat().net, 1) }));
+      expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'ordresAttendus', sieges: [nomDuSiege(o.partie.etat().net, 1)] });
       expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
       expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
       const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
-      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : x.verbe))]).toEqual([anna, marche(1, B), ['tenir', 'embusquer', 'embusquer', B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
       expect(ou(o, anna)).toBe(B);
@@ -2511,14 +2523,14 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       o.partie.etat().ouvrirLeLieu();
       o.partie.etat().ouvrirLaCarte();
       expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu sous la carte').toEqual([true, true]);
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.mainTenue'));
+      expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'mainTenue' });
       auSiege(o, 'ordonner', [h, { verbe: 'tenir' }]);
       expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
       for (const fenetre of ['carteDuMonde', 'ecranDuLieu']) auSiege(o, 'fenetreFermer', [fenetre]);
       o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', weeks: 1 } } });
       expect(o.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
-      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBe(t('tour.refus.mainTenue'));
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.mainTenue'));
+      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toEqual({ motif: 'mainTenue' });
+      expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'mainTenue' });
     } finally {
       o.partie.fermer();
     }
@@ -2676,7 +2688,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
       return { ...carte, routes: carte.routes.map((r) => ({ ...r, billets: { [COCHE]: billet } as never })) };
     };
     expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet(['route-suivante']), profilsDeCompagnie: {} }, sceneDe), 'billet à suite')
-      .toBe(t('tour.reglage.billetASuite', { route: XY }));
+      .toEqual({ motif: 'billetASuite', route: XY });
     expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet([]), profilsDeCompagnie: {} }, sceneDe), 'billet sans suite').toBeNull();
   });
 
@@ -2905,13 +2917,13 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
     const { ordres: _ordres, ...sansOrdres } = CONQUERANTS;
     const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
     const groupe = deGroupe('groupe', [etape('groupe-1', { but: 'explorer' })]);
-    const refus = (ambition: string, cle: Parameters<typeof t>[0], profil = 'conquerants') => t(cle, { lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition, profil });
+    const refus = (motif: string, ambition: string) => ({ motif, lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition });
     for (const [carteDuCas, attendu, jeuOuvert] of [
-      [carteDeLAmbition('inconnue'), refus('inconnue', 'tour.depart.ambitionInconnue'), JEU],
-      [carteDeLAmbition('perso'), refus('perso', 'tour.depart.ambitionPersonnelle'), JEU],
-      [carteDeLAmbition('groupe', 'sans-ordres'), refus('groupe', 'tour.depart.ambitionSansOrdres', 'sans-ordres'), jeuAuxProfils({ 'sans-ordres': sansOrdres })],
+      [carteDeLAmbition('inconnue'), refus('ambitionInconnue', 'inconnue'), JEU],
+      [carteDeLAmbition('perso'), refus('ambitionPersonnelle', 'perso'), JEU],
+      [carteDeLAmbition('groupe', 'sans-ordres'), { ...refus('ambitionSansOrdres', 'groupe'), profil: 'sans-ordres' }, jeuAuxProfils({ 'sans-ordres': sansOrdres })],
     ] as const) {
-      expect(() => lancerAuNarratif(carteDuCas, [personnelle, groupe], jeuOuvert)).toThrow(attendu);
+      expect(() => lancerAuNarratif(carteDuCas, [personnelle, groupe], jeuOuvert)).toThrow(JSON.stringify(attendu));
       expect(jeuBranche(), 'la partie refusée est fermée').toBeNull();
     }
   });

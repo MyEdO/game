@@ -7,19 +7,17 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecActiviteRecomposee, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles, type ActivityDef } from '../engine/activities';
+import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles } from '../engine/activities';
 import { refusNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { t } from '../i18n';
 import { marcheursEnVue } from './travelPostes';
-import { avecActivite } from '../engine/activiteMer.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings';
@@ -72,14 +70,8 @@ function rangeeAuDepart(posting: Parameters<ReturnType<typeof banc.getState>['af
 /** L'Activité du catalogue, relue à chaque appel : `setDataset` la remplace. */
 const pratiquer = () => activityById('pratiquer-competence')!;
 
-/** Exécute `fn` avec `def` posée au seam (`avecActivite`) et la partie du banc recomposée sur elle (`recomposerSurLaBase`). */
-const avecActiviteRecomposee = <T,>(def: ActivityDef, fn: () => T): T => avecActivite(def, () => {
-  banc.recomposerSurLaBase();
-  return fn();
-});
-
 /** Exécute `fn` avec la liste `freeSkill` de Pratiquer éditée, posée au seam et recomposée. */
-const avecListe = <T,>(liste: RefDesignee[], fn: () => T): T => avecActiviteRecomposee({ ...pratiquer(), freeSkill: liste }, fn);
+const avecListe = <T,>(liste: RefDesignee[], fn: () => T): T => avecActiviteRecomposee(banc, { ...pratiquer(), freeSkill: liste }, fn);
 
 describe('Pratiquer une Compétence : les Compétences offertes', () => {
   it('celles de sa fiche d’abord, une Avancée sans Augmentation fermée avec son refus', () => {
@@ -171,12 +163,12 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'pratiquer-competence' });
     expect(banc.getState().party[0].travelRole).toEqual({ activityId: 'recuperer' });
-    expect(banc.getState().refus?.raison).toBe(t('tp.refusPosteNonTenu', { label: activityById('pratiquer-competence')!.label }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'posteNonTenu', poste: { id: 'pratiquer-competence' } });
   });
 
   it('un rôle épinglé que l’édition du catalogue rend non tenu n’est plus épinglé : l’Étape retombe sur le rôle inféré', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
-    avecActiviteRecomposee({ ...activityById('recuperer')!, freeSkill: [{ id: 'escalade' }] }, () => {
+    avecActiviteRecomposee(banc, { ...activityById('recuperer')!, freeSkill: [{ id: 'escalade' }] }, () => {
       const h = banc.getState().party[0];
       expect(postingTenu(h.travelRole!)).toBe(false);
       expect(stageAssignmentFromRoles([h]).h?.activityId).not.toBe('recuperer');

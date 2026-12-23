@@ -35,7 +35,6 @@ import {
   cargoRaidLossPct,
   type CargoRaidOutcome,
 } from '../engine/cargo';
-import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -46,12 +45,12 @@ import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
-import type { EntreeDuJournal, SourceDuFait, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { effectifNominal, nombreDInscrits } from './shipCrew';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
-export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
+export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
 
 /** Le lieu d'un porteur qui suit le groupe (héros engagé, navire de campagne) : avec la compagnie du groupe. */
 const avecLeGroupe = (s: Pick<CarrierStateSlice, 'compagnieDuGroupe'>): LieuDuPorteur => ({ kind: 'avec', compagnie: s.compagnieDuGroupe });
@@ -60,7 +59,7 @@ const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
  *  `porteurLocalise`. */
-function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
+function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
   return { ...porteurLocalise(s, { kind: 'possession', possession: p }), label: possessionLabel(p, cat), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [] };
 }
 
@@ -72,7 +71,7 @@ function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'possessions'
 }
 
 /** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat). */
-function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
+function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
   const vehicles: CargoCarrier[] = [];
   const beasts: CargoCarrier[] = [];
   for (const p of partyLandPossessions(s)) {
@@ -209,7 +208,7 @@ export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDu
   for (const h of s.party) {
     if (!heroInParty(h)) continue;
     // Le héros lui-même : contenu = objets DISCRETS (transfert d'objet = giveTrapping, hors canal vrac).
-    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
+    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h, cat), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
   }
   const { vehicles, beasts } = landCarriers(s, cat);
   out.push(...vehicles, ...beasts);
@@ -271,7 +270,7 @@ export interface ChoixDeTransfert { fromId?: string; toId?: string; lotId?: stri
  *  SOURCE UNIQUE de `deplacerLaCargaison` et de la surface de transfert. PUR. */
 export type PlanDeTransfert = { sources: CargoCarrier[]; dests: CargoCarrier[]; maxEnc: number; enc: number } & (
   | { refus: null; from: CargoCarrier; to: CargoCarrier; lot: CargoLot }
-  | { refus: RefusDuCanal; from?: CargoCarrier; to?: CargoCarrier; lot?: CargoLot }
+  | { refus: RaisonDuRefus; from?: CargoCarrier; to?: CargoCarrier; lot?: CargoLot }
 );
 
 export function planDeTransfert(carriers: CargoCarrier[], choix: ChoixDeTransfert): PlanDeTransfert {
@@ -283,10 +282,10 @@ export function planDeTransfert(carriers: CargoCarrier[], choix: ChoixDeTransfer
   const maxEnc = lot && to ? Math.min(lot.enc, carrierFreeEnc(to)) : 0;
   const enc = choix.enc == null ? maxEnc : Math.max(0, Math.min(Math.floor(choix.enc), maxEnc));
   const commun = { sources, dests, maxEnc, enc };
-  if (!from || !lot) return { ...commun, from, to, lot, refus: t('cg.rienATransferer') };
-  if (!to) return { ...commun, from, lot, refus: t('cg.aucunPorteurColocalise') };
-  if (maxEnc <= 0) return { ...commun, from, to, lot, refus: t('cg.ciblePleine', { porteur: to.label }) };
-  if (enc <= 0) return { ...commun, from, to, lot, refus: t('cg.quantiteNulle') };
+  if (!from || !lot) return { ...commun, from, to, lot, refus: { motif: 'rienATransferer' } };
+  if (!to) return { ...commun, from, lot, refus: { motif: 'aucunPorteurColocalise' } };
+  if (maxEnc <= 0) return { ...commun, from, to, lot, refus: { motif: 'ciblePleine', porteur: dataLabel(to.label) } };
+  if (enc <= 0) return { ...commun, from, to, lot, refus: { motif: 'quantiteNulle' } };
   return { ...commun, from, to, lot, refus: null };
 }
 
@@ -296,7 +295,7 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
   const fromId = carriers.find((c) => c.cargo.some((l) => l.uid === lotId))?.id;
   const plan = planDeTransfert(carriers, { fromId, toId, lotId, enc });
   const retenu = fromId !== undefined && plan.from?.id === fromId && plan.to?.id === toId && plan.lot?.uid === lotId;
-  return retenu ? plan : { ...plan, refus: t('cg.transfertNonRetenu') };
+  return retenu ? plan : { ...plan, refus: { motif: 'transfertNonRetenu' } };
 }
 
 /** Retrouve un porteur du groupe par son id STABLE. */
@@ -305,7 +304,7 @@ export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = c
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */
-export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
+export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const { vehicles, beasts } = landCarriers(s, cat);
   return [...vehicles, ...beasts];
 }

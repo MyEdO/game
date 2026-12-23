@@ -1,6 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
-import { t } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
 import { emptyScene } from './monde/scene';
@@ -19,7 +18,7 @@ import { marcheDuLieu, type WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
 import type { TradeRumour } from '../engine/landCargo';
 import type { Possession } from '../engine/possession';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
@@ -160,10 +159,10 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     get().ouvrirLeMarche();
     const offer = get().landMarket!.offers[0];
     const before = partyMoneyTotal(get).gold;
-    expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toBe(t('choix.refus.valeur'));
+    expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toEqual({ motif: 'choixFerme' });
     get().fenetreChoisir('marcheDeTerre', 'acheter', true);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().refus?.raison).toMatch(/Aucune bête de somme ni véhicule/);
+    expect(get().refus?.raison).toEqual({ motif: 'sansPorteur' });
   });
 
   it('la vente de cargaison trouve un acheteur et crédite la bourse (Demande = Taille×10 +30 Commerce)', () => {
@@ -186,7 +185,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const before = partyMoneyTotal(get).gold;
     lesDesA(1, 99, () => acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20));
     marchanderAuDe(deDuMarchandeur(marchander(get), 6));
-    expect(get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : [])), get().journal.map((e) => texteDe(e)).join('\n')).toEqual([-30]);
+    expect(get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : [])), get().journal.map((e) => texteRedige(e)).join('\n')).toEqual([-30]);
     expect(before - partyMoneyTotal(get).gold).toBe(140); // 20 Enc × 10 CO × 0,7
   });
 
@@ -199,7 +198,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     seedBattleRng(2);
     get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
     const variation = marchanderEtLire(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 40), 1));
-    expect(variation, get().journal.map((e) => texteDe(e)).join('\n')).toBe(20);
+    expect(variation, get().journal.map((e) => texteRedige(e)).join('\n')).toBe(20);
   });
 
   it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, l.160)', () => {

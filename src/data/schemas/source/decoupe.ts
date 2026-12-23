@@ -1178,8 +1178,8 @@ export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleT
 /**
  * Bâtit le fragment de cellule d'un `findCells` : clé de ligne = première cellule de la ligne qui la
  * désigne SANS AMBIGUÏTÉ dans sa section, les clés positionnelles (fourchette d100) passant en
- * dernier recours ; à défaut, dans SA table (`table`, #1739). Le fragment retenu rend la même case
- * (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la table pas d'en-têtes.
+ * dernier recours ; à défaut, dans SA table (`table`, #1739) ; à défaut, la case visée elle-même. Le
+ * fragment retenu rend la même case (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la table pas d'en-têtes.
  */
 export function cellRefFor(chapitre: ChapitreParse, hit: CelluleTrouvee): FragmentCellule | null {
   const col = sansBr(hit.headers[hit.col] ?? '');
@@ -1187,18 +1187,15 @@ export function cellRefFor(chapitre: ChapitreParse, hit: CelluleTrouvee): Fragme
   const section = chapitre.sections.find((s) => s.slug === hit.sec && s.occ === hit.secOcc);
   if (!section) return null;
   const vise = hit.row[hit.col] ?? '';
-  const candidates = hit.row
-    .map((c, i) => ({ c: sansBr(c).trim(), i }))
-    .filter(({ c, i }) => c && i !== hit.col)
-    .sort((a, b) => Number(estCleDePlage(a.c)) - Number(estCleDePlage(b.c)));
-  for (const table of hit.table == null ? [undefined] : [undefined, hit.table]) {
-    for (const { c } of candidates) {
-      if (rowsMatching(section, normText(c), table).length !== 1) continue;
-      const frag = fragmentCellule(chapitre, { sec: hit.sec, secOcc: hit.secOcc, row: c, col, table });
-      const res = resoudreFragment(chapitre, frag);
-      if (estErreur(res) || !memeTexte(res.md, vise)) continue;
-      return frag;
-    }
+  const cellules = hit.row.map((c) => sansBr(c).trim());
+  const voisines = cellules.filter((c, i) => c && i !== hit.col).sort((a, b) => Number(estCleDePlage(a)) - Number(estCleDePlage(b)));
+  const tables = hit.table == null ? [undefined] : [undefined, hit.table];
+  const cles = [voisines, cellules.slice(hit.col, hit.col + 1)].flatMap((groupe) => tables.flatMap((table) => groupe.map((row) => ({ row, table }))));
+  for (const { row, table } of cles) {
+    if (rowsMatching(section, normText(row), table).length !== 1) continue;
+    const frag = fragmentCellule(chapitre, { sec: hit.sec, secOcc: hit.secOcc, row, col, table });
+    const res = resoudreFragment(chapitre, frag);
+    if (!estErreur(res) && memeTexte(res.md, vise)) return frag;
   }
   return null;
 }

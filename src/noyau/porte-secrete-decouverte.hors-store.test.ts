@@ -14,7 +14,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { idDeTriggerDePorte, triggersDePortesSecretes } from './monde/decouvertePorteSecrete';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -102,7 +102,7 @@ describe('porte secrète — découverte à l’approche', () => {
     banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
     banc.getState().jetValider('test');
     expect(porteEnJeu(banc.getState().scene!, seg())).toBe(true);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.porteSecreteTrouvee'));
+    expect(banc.getState().journal.map((e) => texteRedige(e))).toContain(t('eff.porteSecreteTrouvee'));
   });
 
   it('échec → porte masquée ; ressortir et revenir ne relance rien (une tentative par porte)', () => {

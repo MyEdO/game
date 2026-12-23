@@ -187,7 +187,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   it.each([-2, 0, 1])('un DR de %i : les estimations d’incantation et de touche sont la fréquence du dé', (bonus) => {
     const frequence = (site: string) => Array.from({ length: 100 }, (_, i) => SITES[site](bonus, i + 1, '5e').success).filter(Boolean).length / 100;
     const h = porteur(bonus);
-    expect(castLandProbability(h, PRIERE, {}, {}, [], CATALOGUES['5e'])).toBeCloseTo(frequence('incantation'), 10);
+    expect(castLandProbability(h, PRIERE, {}, CATALOGUES['5e'])).toBeCloseTo(frequence('incantation'), 10);
     const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', wounds: blessuresDeBase(50) });
     expect(hitProbability(h, ennemi, MELEE, { kind: 'melee' }, CATALOGUES['5e'])).toBeCloseTo(frequence('attaque'), 10);
   });
@@ -349,7 +349,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });
-    const lu = previewCast(c, spells.find((s) => s.family === 'arcane')!, undefined, cat);
+    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.family === 'arcane')!, false, cat);
     expect(lu.mods).toEqual([expect.objectContaining({ label: pendante.label, value: -10 })]);
     expect(lu.base + lu.mods.reduce((n, l) => n + l.value, 0)).toBe(lu.target);
   });

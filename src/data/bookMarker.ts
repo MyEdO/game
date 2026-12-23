@@ -8,7 +8,7 @@
  *
  * Forme reconnue : un PARENTHÉSÉ FINAL dont le contenu est un sigle du catalogue (`books.json`, champ
  * `abbr` — espaces compris : « ADE I »). Un sigle rencontré HORS de cette
- * forme n'est PAS une référence : « Lustria » et « Salzemund » sont des `abbr` qui sont aussi des noms
+ * forme n'est PAS une référence : « Lustria » et « Salzenmund » sont des `abbr` qui sont aussi des noms
  * du décor, qu'un libellé joueur a le droit de porter en clair.
  */
 import { catalogueDuProcessus } from './catalogueDuProcessus';

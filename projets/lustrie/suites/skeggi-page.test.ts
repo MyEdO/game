@@ -2,7 +2,7 @@
 /** Le tableau de la place et le carnet du groupe, joués dans la page de Skeggi (`skeggi-page.ts`) : la partie joueur
  *  reprise à la tour d'Eriksson, l'écran du lieu ouvert, l'annonce ouverte au tableau en page du carnet, le tableau refermé par sa
  *  croix et rouvert, l'annonce prise par « Prendre », le lieu qui dit l'objectif inscrit au carnet et l'y ouvre, puis le carnet rouvert
- *  de la scène par sa pastille. MyEdO/game#7024 ; MyEdO/game#7025 */
+ *  par sa pastille ; la route au tour, la compagnie rejointe et quittée. MyEdO/game#7024 ; MyEdO/game#7025 */
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
@@ -37,12 +37,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
     demarrer(page, stockage);
-    clic('[data-id="jouer"]');
-    clic('[data-panneau=lieux]');
-    [...page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')].find((e) => e.textContent?.includes('Eriksson'))!.querySelector('button')!.click();
-    clic('[data-jouer-ici]');
-    clic('[data-reprendre]');
-    clic('.joueur-de-campagne [data-jeu*="ouvrirLeLieu"]');
+    clic('[data-id="continuer"]');
     jouer({ page, $, clic, catalogue, gameTime });
   } finally {
     page.remove();
@@ -52,7 +47,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
 describe('la page de Skeggi, à la tour d’Eriksson', () => {
   poserLEcranDeJsdom();
 
-  it('l’annonce s’ouvre depuis le lieu, la chasse (poseur, montant, délai) ; la croix la referme ; prise par « Prendre », le lieu revient et dit l’objectif inscrit au carnet, que « Lire » ouvre à sa page ; la pastille rouvre le carnet hors du lieu', () => aLaTour(({ $, clic, catalogue: cat, gameTime }) => {
+  it('l’annonce s’ouvre depuis le lieu, la chasse (poseur, montant, délai) ; la croix la referme ; prise par « Prendre », le lieu revient et dit l’objectif inscrit au carnet, que « Lire » ouvre à sa page ; la pastille du lieu le rouvre', () => aLaTour(({ $, clic, catalogue: cat, gameTime }) => {
     expect($('.lieu-ouvert [data-observer]'), 'le retour à la carte, à l’écran du lieu').not.toBeNull();
     clic('[data-annonce="offre/chasse"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent, 'le tableau en page du carnet').toContain(PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.label);
@@ -71,7 +66,6 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     clic('.lieu-ouvert .avis [data-a="carnet"]');
     expect($('[data-id="objectif/chasse-au-butin"]')?.getAttribute('aria-pressed'), 'ouvert à sa page').toBe('true');
     clic('[data-a="fermer-panneau"]');
-    clic('[data-id="fenetreFermer@ecranDuLieu"]');
     clic('.joueur-de-campagne [data-a="carnet"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
     expect($('[data-id="objectif/chasse-au-butin"]'), 'l’objectif au rail').not.toBeNull();
@@ -113,12 +107,25 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(lieuDit()).toContain(nomDuLieu('cast-away'));
     [...page.querySelectorAll<HTMLButtonElement>('.lieu-ouvert [data-id^="service/"] button:enabled')].find((b) => b.textContent!.includes('Recueillir des informations'))!.click();
     expect($('.joueur-de-campagne .vue [data-jeu*="jetLancer"]'), 'un jet au lieu').not.toBeNull();
-    expect($('.carte-du-tour')!.hidden, 'hors du tour, sans la carte').toBe(true);
+    expect($('.carte-du-tour')!.hidden, 'le jet se joue sur la carte').toBe(false);
     for (let i = 0; i < 9 && !$('.lieu-ouvert'); i++) repondre();
     $('.joueur-de-campagne [data-jeu*="changerDeCadre"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     depart(nomDuLieu('playa')).click();
     clic('.joueur-de-campagne [data-tour]');
     expect($('.carte-du-tour')!.hidden, 'le tour se joue, le groupe hors du plan montré').toBe(false);
     expect($('.carte-du-tour .de-titre')!.textContent).toContain('En route');
+  }), 120000);
+
+  it('« Partir avec eux » : la carte suit la compagnie rejointe, qui se quitte à son lieu ; les héros reviennent au groupe (MyEdO/game#7024)', () => aLaTour(({ $, clic }) => {
+    const nomDuHeros = () => $('.lieu-ouvert, .carte-du-tour')!.closest('.joueur-de-campagne')!.querySelector('[data-id^="heros/"]')?.textContent;
+    const heros = nomDuHeros();
+    const baie = $('.lieu-ouvert [data-jeu*="rejoindre"]')!.closest('.rang')!.textContent!;
+    clic('.lieu-ouvert [data-jeu*="rejoindre"]');
+    expect($('.carte-du-tour')!.hidden, 'la carte du monde suit l’employeur').toBe(false);
+    expect($('.lieu-ouvert')).toBeNull();
+    expect(nomDuHeros(), 'le héros parti reste à l’écran').toBe(heros);
+    clic('.carte-du-tour [data-panneau="employeur"]');
+    clic('.carte-du-tour [data-jeu*="quitter"]');
+    expect($('.lieu-ouvert [data-jeu*="rejoindre"]')!.closest('.rang')!.textContent).toBe(baie);
   }), 120000);
 });

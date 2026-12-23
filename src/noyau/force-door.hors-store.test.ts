@@ -5,12 +5,11 @@ import { createHero } from '../engine/character';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { t } from '../i18n';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
 import { drFixe } from '../engine/tests.testkit';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,6 +45,11 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect(banc.getState().pendingForceDoor).toBeNull(); // la porte a cédé
     expect(banc.getState().flags.cave_ouverte).toBe(true); // ouverture en jeu (flag de scène)
     expect(guard).toBeGreaterThanOrEqual(1);
+    const comptes = banc.getState().journal.flatMap((e) => (e.sorte === 'compte' && e.compte.flux === 'enfoncement' ? [e.compte] : []));
+    expect(comptes).toHaveLength(guard);
+    const [derniere, avant] = [...comptes].reverse();
+    expect(derniere).toMatchObject({ porte: 'Porte de la cave', reste: 0 });
+    expect(avant?.reste ?? 8, 'chaque compte reprend du reste précédent, sans passer sous zéro').toBeLessThanOrEqual(derniere.degats);
   });
 
   /**
@@ -75,7 +79,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     get().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     const cle = cleDuGeste(TOUT_RESOUDRE);
     const motif = { motif: 'jetFerme', fermeture: 'etapeHoteEnAttente' };
-    const nonOffert = t('refus.jetFerme.nonOffert');
+    const nonOffert = { motif: 'jetFerme', fermeture: 'nonOffert' };
 
     const verifierLeRefus = () => {
       const avant = get();
@@ -83,13 +87,13 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         const etat = { ...avant, net: { ...avant.net, mySeat: siege } };
         const fenetre = fenetreADessiner(etat);
         const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-        expect(projection.fenetre?.fermes[cle], 'une seule étape : non offert').toBe(nonOffert);
+        expect(projection.fenetre?.fermes[cle], 'une seule étape : non offert').toEqual(nonOffert);
         expect(fenetre?.gestes.find((geste) => geste.cle === cle)?.ouvert).toBe(false);
         expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].some((geste) => geste.id === cle), 'aucun bouton').toBe(false);
       }
       get().jetLancer('cascade');
       expect(get().refus?.raison, 'refus local').toEqual(motif);
-      const refus: RefusDuCanal[] = [];
+      const refus: RaisonDuRefus[] = [];
       appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
       expect(refus, 'refus rendu à l’invité').toEqual([motif]);
       expect(get().pendingCascade).toBe(avant.pendingCascade);
@@ -122,10 +126,10 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect([avant, invite].map((etat) => fenetreADessiner(etat)?.gestes.find((geste) => geste.cle === cle)?.ouvert), 'une seule étape : non offert aux deux sièges').toEqual([false, false]);
     get().jetLancer('cascade');
     expect(get().refus?.raison, 'refus de l’appel local direct').toEqual({ motif: 'jetFerme', fermeture: 'horsSiege' });
-    const refusLocal: RefusDuCanal[] = [];
+    const refusLocal: RaisonDuRefus[] = [];
     expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'], (texte) => refusLocal.push(texte))).toBe('refusee');
     expect(refusLocal, 'refus rendu au siège local').toEqual([motifDeSiege]);
-    const refus: RefusDuCanal[] = [];
+    const refus: RaisonDuRefus[] = [];
     appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
     expect(refus).toEqual([motifDAttente]);
     expect(get().pendingCascade).toBe(avant.pendingCascade);

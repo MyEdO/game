@@ -9,7 +9,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecActiviteRecomposee, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -83,7 +83,7 @@ describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   it('le geste d’un héros 5e sur une Activité du LDB est refusé, et son verdict le dit : aucun jet, aucune Activité dépensée', () => {
     avecActivite(LDB, () => {
       const banc = apresLeTirage(heros('soldat-5e', 1, '5e'));
-      expect(refusDeLActivite(banc.getState(), lui(banc).id, LDB)).toBe(`${LDB.label} n’est pas une Activité d’interlude ouverte.`);
+      expect(refusDeLActivite(banc.getState(), lui(banc).id, LDB)).toEqual({ motif: 'activiteFermee', activite: LDB.label });
       pratiquer(banc.getState, lui(banc).id, 'fx-ldb');
       expect(banc.getState().pendingActivity).toBeNull();
       expect(banc.getState().interlude!.perHero[lui(banc).id].left).toBe(banc.getState().interlude!.perHero[lui(banc).id].granted);
@@ -220,7 +220,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
     const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e');
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
     cloture(banc, 100);
-    avecActivite(INCOME, () => {
+    avecActiviteRecomposee(banc, INCOME, () => {
       for (let i = 0; i < 2; i++) {
         tirer(banc);
         pratiquer(banc.getState, lui(banc).id, 'fx-income');

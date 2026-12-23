@@ -29,7 +29,7 @@ import {
   estLigneDeDR,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
+import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
@@ -46,7 +46,7 @@ import {
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
-import type { ArmeDerivee, ConsequenceDeManiement, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
+import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { t, type MsgKey } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -88,7 +88,7 @@ import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices'
 import { toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { itemCapability } from './capabilities';
+import { itemCapability, type CapaciteDObjet } from './capabilities';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
@@ -775,8 +775,32 @@ export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogue
   return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
 }
 
-/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
- *  re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping, sinon son instance), ses
+/** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
+ *  LDB 66 l.20 */
+export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations');
+
+/** Les objets que `c` abandonne pour ne garder que `encGarde` d'Encombrement (`itemsEncumbrance`) : les plus lourds
+ *  d'abord, ceux qu'il ne porte pas équipés avant les autres, un contenant avec ce qu'il contient. Lustria 83 l.120 */
+export function objetsADelester(c: Combatant, encGarde: number, cat: Catalogue): ItemInstance[] {
+  let gardes = c.items ?? [];
+  const quittables = gardes
+    .filter((i) => encombrementPorte(i, cat) > 0)
+    .sort((a, b) => Number(!!a.equipped) - Number(!!b.equipped) || encombrementPorte(b, cat) - encombrementPorte(a, cat));
+  for (const { uid } of quittables) {
+    if (itemsEncumbrance(gardes, cat) <= encGarde) break;
+    gardes = gardes.filter((i) => i.uid !== uid && i.inside !== uid);
+  }
+  return (c.items ?? []).filter((i) => !gardes.includes(i));
+}
+
+/** Les unités de chacun des `objets` de `c` et de ce qu'ils contiennent, à prendre en entier (`retirerLesUnites`). LDB 64 l.5 */
+export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): Record<string, number> => {
+  const uids = new Set(objets.map((i) => i.uid));
+  return Object.fromEntries((c.items ?? []).filter((i) => uids.has(i.uid) || (i.inside !== undefined && uids.has(i.inside))).map((i) => [i.uid, unitesDeLObjet(i)]));
+};
+
+/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, ce qu'il contenait et que
+ *  `prises` laisse n'est plus rangé, puis l'équipement se re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping, sinon son instance), ses
  *  unités sommées. Mute `c`. */
 export function retirerLesUnites(
   c: Combatant, prises: Readonly<Record<string, number>>, a: Applique, source: SourceDuFait | undefined, cat: Catalogue,
@@ -790,6 +814,8 @@ export function retirerLesUnites(
     const reste = unitesDeLObjet(i) - m;
     return reste > 0 ? [{ ...i, qty: reste }] : [];
   });
+  const restants = new Set(c.items.map((i) => i.uid));
+  for (const i of c.items) if (i.inside !== undefined && i.inside in prises && !restants.has(i.inside)) i.inside = undefined;
   recomputeLoadout(c, cat);
   for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it), -n), source));
 }
@@ -881,20 +907,23 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c, cat);
+  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
 }
 
 /** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
-  return (items ?? []).reduce((s, i) => {
-    if (i.inside) return s;
-    const enc = encDeLObjet(i, cat);
-    if (!!i.equipped && i.subType === 'protheses') return s; // LDB 73
-    const worn = !!i.equipped && isWearable(i, cat);
-    const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
-    const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
-    return s + Math.max(0, eff) + moneyEnc;
-  }, 0);
+  return (items ?? []).reduce((s, i) => s + encombrementPorte(i, cat), 0);
+}
+
+/** Ce que l'objet `i` compte dans l'Encombrement de son porteur (`itemsEncumbrance`), ses pièces comprises. */
+export function encombrementPorte(i: GabaritDObjet, cat: Catalogue): number {
+  if (i.inside) return 0;
+  if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
+  const enc = encDeLObjet(i, cat);
+  const worn = !!i.equipped && isWearable(i, cat);
+  const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
+  const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
+  return Math.max(0, eff) + moneyEnc;
 }
 
 /** Encombrement transporté par un héros — délègue à `itemsEncumbrance` (§A, #616). */
@@ -1571,13 +1600,18 @@ export function casesDeMain(c: Combatant): Record<Main, boolean> {
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
+/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
+export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return casesDeMain(c).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
+}
+
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
     const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
-    if (weaponHands(it, ctx, cat) === 2 && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return null; // LDB 18 l.263
+    if (weaponHands(it, ctx, cat) === 2 && !deuxMainsUtilisables(c, cat)) return null;
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
@@ -1864,7 +1898,7 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   if (!lo) return undefined;
   const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
   const cases = casesDeMain(c);
-  if (!uneMain && (!cases.main || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return undefined;
+  if (!uneMain && !deuxMainsUtilisables(c, cat)) return undefined;
   const main = cases.main && !lo.main && (uneMain || !lo.secondaire) ? 'main'
     : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat, bouclierSangle(c, cat)) ? 'secondaire' : undefined;
   return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;
@@ -1890,7 +1924,7 @@ export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = ca
 }
 
 /** Enc des objets portant la capacité `cap` dans les inventaires de `porteurs`, à l'Enc du catalogue de chaque objet. */
-export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], cap: keyof ItemCapabilities): number {
+export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], cap: CapaciteDObjet): number {
   return porteurs.reduce((s, c) => s + (c.items ?? []).filter((i) => itemCapability(i, cap)).reduce((e, i) => e + i.enc, 0), 0);
 }
 
@@ -1898,7 +1932,7 @@ export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], c
  *  au moins (`retirerLesUnites`), dits dans `a` sous `source`. Mute les porteurs. */
 export function consommerLaCapacite(
   porteurs: readonly Combatant[],
-  cap: keyof ItemCapabilities,
+  cap: CapaciteDObjet,
   enc: number,
   a: Applique,
   source: SourceDuFait,
@@ -1992,21 +2026,22 @@ export function wornArmourPoints<I extends GabaritDObjet>(
 
 /**
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce. Différence entre les PA
- * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19
+ * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ;
+ * CRB 021 l.676
  */
 export function ignoredArmourAP(
   c: Combatant,
   loc: HitLocation,
-  hit: { roll: number; critical: boolean; empaleuse: boolean },
+  hit: { roll: number; critical: boolean; empaleuse: boolean; defautsIgnores?: readonly string[] },
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const items = c.items ?? [];
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
   const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
-  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ caps }) => !!caps && (
+  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (
     (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
-    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse)));
+    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse))));
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && ignored(it))) return 0;
   return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l)), cat)[loc]);
 }

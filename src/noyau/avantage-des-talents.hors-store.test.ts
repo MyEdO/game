@@ -10,7 +10,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { attackModifiers, attackTestOf, defenseModifiers, defenseTestOf } from '../engine/combat';
 import { combattantDeTest, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { cibleDe, cibleDuJetDeCombat, cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
+import { cibleDe, cibleDuJetDeCombat, cibleDuTest, jeterLeDe, seuilDeReussite, type JetDeTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant, LigneDeSource, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -26,7 +26,7 @@ import { designeGaranti } from './ligneDeJet';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { monoStep } from './rollSeam';
 import { rollCrewRole } from './shipManeuver';
-import { chancesDuJet, conditionsTenues } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 import { sourcesDAvantage } from '../engine/conditions';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -170,11 +170,18 @@ describe('un Test déclenché en combat montre avant le jet la source que son d�
 describe('la menace d’un Test suit chacun de ses porteurs (CRB 021 l.105)', () => {
   it('Test de chacun : la rangée porte la menace, sa source et le dé la compte', () => {
     const banc = banqueAvec(porteur('au-poison'));
-    runFlow(banc.getState, banc.setState, noeud({ ...VENIN, chacun: true }));
+    runFlow(banc.getState, banc.setState, noeud({ ...VENIN, chacun: 'tous' }));
     const [rangee] = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!.participants!;
     expect(rangee.menace).toBe('poison');
     expect(causes(cibleDe(rangee).sources)).toEqual(['talents/au-poison']);
     expect(jeterLEtape(jetDeLaRangee(rangee), rangee, 61)).toMatchObject({ roll: 16, soldeDAvantage: 1 });
+  });
+
+  it.each([['au-test', ESCALADE], ['au-poison', { characteristic: 'sociabilite' }]])('Test de chacun à deux voies : %s, la voie la plus sûre compte l’Avantage du Talent (Lustria 83 l.117)', (id, voie) => {
+    const banc = banqueAvec(porteur(id, { characteristics: { force: 43, sociabilite: 45 } }));
+    runFlow(banc.getState, banc.setState, noeud({ ...ESCALADE, difficulty: 'intermediaire', stake: ENJEU, ou: [{ characteristic: 'sociabilite' }], chacun: 'tous' }));
+    const [rangee] = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!.participants!;
+    expect(rangee.teste).toEqual(voie);
   });
 
   it('étape mono : la menace déclarée par le sujet de sa ligne passe à l’étape', () => {
@@ -221,6 +228,10 @@ describe('les chances annoncées sont la fréquence du dé (#6791)', () => {
     const banc = banqueAvec(h);
     const cible = cibleDuTest(43, 'intermediaire', 0);
     const jet = { porteur: 'h', teste: ESCALADE };
+    const seuil = seuilDuJet(banc.getState(), jet, cible);
+    expect(seuil, 'le seuil annoncé avant le dé est celui que son journal dira (MyEdO/game#7540)')
+      .toBe(seuilDeReussite(jeterLeDe(jet, 50, cible, undefined, undefined, CAT_5E), undefined, CAT_5E));
+    expect(seuil).toBeLessThan(43);
     expect(chancesDuJet(banc.getState(), jet, cible)).toBe(frequenceDuDe(h, ESCALADE, cible, CAT_5E) / 100);
   });
 

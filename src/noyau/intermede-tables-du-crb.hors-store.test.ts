@@ -18,12 +18,12 @@ import { customTrapping, objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { ActiveEffect, Combatant } from '../engine/types';
-import { t } from '../i18n';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { faitDArgent, faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { depenserDesActivites } from './opsDIntermede';
@@ -196,11 +196,14 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     expect(toBrass(bourseOf(h('A'))), 'la Bourse n’est pas une possession saisie').toBe(bourse0);
   });
 
-  it('défense d’un allié sans Licence : trois Activités du groupe, le porteur d’abord (CRB 047 l.85)', () => {
+  it.each([3, 2])('défense d’un allié sans Licence, %i Activités par héros : trois du groupe, le porteur d’abord (CRB 047 l.85)', (budget) => {
     const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
-    const { s } = intermede([heros('A', '5e'), heros('B', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r), [ev('B')]: calme(PERSONNAGE) }, () => 'oui');
+    const { s } = intermede([heros('A', '5e'), heros('B', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r), [ev('B')]: calme(PERSONNAGE) }, () => 'oui', budget);
     const n = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activitesDuGroupe' }> => o.op === 'activitesDuGroupe')!.n;
-    expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, 3 - n), 3 - Math.max(0, n - 3)]);
+    expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, budget - n), budget - Math.max(0, n - budget)]);
+    expect(faitsDe(s().journal).filter((f) => f.genre === 'activites'), 'une dépense par héros qui paie').toEqual(
+      [['A', Math.min(budget, n)], ['B', Math.max(0, n - budget)]].flatMap(([cible, k]) => (k ? [{ genre: 'activites', cible, camp: 'groupe', valeur: -Number(k) }] : [])),
+    );
   });
 
   it('défense sans Licence quand le groupe n’a pas les Activités : ni choix offert, ni dépense, ni Faveur (CRB 047 l.85, LDB 22 l.12)', () => {
@@ -225,16 +228,18 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     }
   });
 
-  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec (CRB 047 l.85)', () => {
+  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec ni sans la Compétence (CRB 047 l.85 ; CRB 020 l.17)', () => {
     const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
     const licence = licenceDe(r)!;
-    const avecLicence = (): Combatant => {
+    const { skill } = noeuds(r.consequence).find((n) => n.kind === 'test')!.test;
+    const avecLicence = (competent: boolean): Combatant => {
       const h = heros('A', '5e');
+      if (competent) h.skills = [...h.skills, { ...skill!, characteristic: 'intelligence', advances: 5 }];
       applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
       return h;
     };
-    const faveurs = (d100: number) => {
-      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence()], screen: 'interlude', bank: [] } });
+    const faveurs = (d100: number, competent = true) => {
+      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence(competent)], screen: 'interlude', bank: [] } });
       banc.actions.ouvrirLInterlude(3);
       const des: Record<string, number> = { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) };
       let teste = false;
@@ -247,12 +252,13 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
           banc.actions.jetValider('test');
         } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
       }
-      expect(teste, 'le Test de défense passe par la séquence').toBe(true);
+      expect(teste, 'le Test de défense passe par la séquence').toBe(competent);
       const favors = banc.getState().favors ?? [];
       return favors.map((f) => f.sens);
     };
     expect(faveurs(1)).toEqual(['acquise']);
     expect(faveurs(100)).toEqual([]);
+    expect(faveurs(1, false)).toEqual([]);
   });
 });
 
@@ -337,7 +343,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, aLOp('depotsRestreints'));
     const roublard = opDe(r, 'depotsRestreints')!.classes![0] === 'roublards' ? 'charlatan' : 'soldat';
     const { s, h } = unHeros5e(r, roublard);
-    expect(devisDeDepot(s(), 'A', 'investir', 100).refus).toBe(t('if.depotRestreint', { name: nomDe(h('A')) }));
+    expect(devisDeDepot(s(), 'A', 'investir', 100).refus).toEqual({ motif: 'depotRestreint', qui: nomDe(h('A')) });
     expect(devisDeDepot(s(), 'A', 'planque', 100).refus).toBeNull();
   });
 
@@ -388,8 +394,10 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const sommeDe = (r: typeof versee) => toBrass(toMoney(opDe(r, 'argentParEchelon')!.parEchelon.find((p) => p.echelon === tier)!.montant));
     const a = unHeros5e(versee);
     expect(toBrass(bourseOf(a.h('A'))) - toBrass({ gold: 10, silver: 0, brass: 0 })).toBe(sommeDe(versee));
+    expect(faitsDe(a.s().journal).filter((f) => f.genre === 'argent')).toEqual([faitDArgent(a.h('A'), sommeDe(versee))]);
     const b = unHeros5e(differee);
     expect(b.s().interlude!.perHero.A.revenueBrass).toBe(sommeDe(differee));
+    expect(b.s().journal.filter((e) => e.sorte === 'differe')).toEqual([{ sorte: 'differe', deFixe: true, echeance: 'cloture', fait: faitDArgent(b.h('A'), sommeDe(differee)), nom: nomDe(b.h('A')) }]);
   });
 
   it('planque pillée sous le seuil : l’objet le plus précieux est volé (LDB 22 l.107)', () => {

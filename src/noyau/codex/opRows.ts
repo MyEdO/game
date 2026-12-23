@@ -10,13 +10,14 @@
 import { avecSigne } from '../../lib/avecSigne';
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
 import type { OpAppliquee } from '../../engine/faits';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
 import {
   humanizeOp,
   humanizeFormula,
   humanizePerSL,
+  quantiteRemise,
   plural,
   dureePropre,
   formuleSignee,
@@ -52,13 +53,12 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
 export type OpRowCtx = DrsDuCtx;
 
 /** Le DR du contexte que nomme `PerSL.de`. */
-const DR_DE = { incantation: 'drDIncantation', surincantation: 'drDeSurincantation' } as const satisfies Record<NonNullable<PerSL['de']>, keyof DrsDuCtx>;
 
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || ctx?.[perSL.de ? DR_DE[perSL.de] : 'sl'] == null) return undefined;
+  if (perSL == null || ctx?.[perSL.de ? CHAMP_DU_DR[perSL.de] : 'sl'] == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
   return Math.max(1, base + slBonus(ctx, perSL));
@@ -168,7 +168,8 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'giveTrapping': {
       if (!o.objet) return textRow(o, cat);
       const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat));
-      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: o.count === undefined || o.count === 1 ? undefined : `×${humanizeFormula(o.count, cat)}` };
+      const { compte, echelle } = quantiteRemise(o, cat);
+      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
     }
     case 'contractDisease': {
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);

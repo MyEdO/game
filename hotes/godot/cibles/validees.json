@@ -110,9 +110,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
   },
   "chapitre-fin": {
-    "date": "2026-12-17",
-    "empreinte": "8c8ee6c120636d7c379b24d0bbd49414f0a49f7eb3b075e033927bac9f53c4d7",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-22",
+    "empreinte": "42927018053e62ac4ac2b9d040d0299f6e5810c6652c54ca8bcdf05cb18f25d5",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7948283122"
   },
   "chapitre-ouverture": {
     "date": "2026-12-03",
@@ -135,9 +135,9 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "combat-naval-meuble-piece-de-bord": {
-    "date": "2026-12-03",
-    "empreinte": "d62eb2fd134221d0b597768d83b90dd55d0155c5919e0b230e547edffc0a7254",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-22",
+    "empreinte": "f9313aeb74bbbe6f3fe4895e1bba98bfa2c0bc98a3c0f840f3888c0496fd76fc",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
   },
   "compendium-atelier": {
     "date": "2026-12-06",
@@ -410,9 +410,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
   },
   "dossier-dossier-de-la-bete": {
-    "date": "2026-12-17",
-    "empreinte": "0a32c18b4ac31d5ffadd947b1686aa55094e344c4124753335bb22f4121f8dc0",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-22",
+    "empreinte": "ac422d30af948df508df76c9b5d28abcd17c9731a3044e2fa8243e418bfaee98",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
   },
   "dossier-dossier-du-navire-cargaison": {
     "date": "2026-12-17",
@@ -535,9 +535,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
   },
   "fin-de-seance-fin-de-seance": {
-    "date": "2026-12-17",
-    "empreinte": "c2f65ac7dde163ea262f982a3e3496c05f9dda8cef0e7b7508f0bd15f96eb163",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-22",
+    "empreinte": "f52298f0c8bee1522f0e4f94da5f726d95ce38da5b3def2f20ebf77ed4e97462",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7948283122"
   },
   "fin-du-combat-fin-aneantissement": {
     "date": "2026-12-03",
@@ -645,19 +645,19 @@
     "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
   },
   "jet-avant-le-de-jet-avant-le-de-armes": {
-    "date": "2026-12-17",
-    "empreinte": "f2694a049596055562e1a46fd3336b05b20183fc6cc0b89404d84f3d05155a35",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-22",
+    "empreinte": "0d1a48803a4fa9a4ffcf8ca7331f0b63140e832fec1aabdecba667ec7ee6dc63",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7941860157"
   },
   "jet-avant-le-de-jet-avant-le-de-empoigner": {
-    "date": "2026-12-17",
-    "empreinte": "e4511b7e756ba82bda162279717b686112efb4c1924e6555da71b7a476b28ccc",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-22",
+    "empreinte": "640776f8c6f263369fa0e9fc8faf95e535124d0ff1053791adf4f037a45d1765",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7941860157"
   },
   "jet-avant-le-de-jet-avant-le-de-harpon": {
-    "date": "2026-12-03",
-    "empreinte": "b5a5ff18b485c7bde34d13adea3b24fe10b3e796bb0985457b8c489a460521d8",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-22",
+    "empreinte": "ce9a89aa9c4769c50c61b78da3739358e482d3e8fa2fa594a5db5e92bc34f351",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7941860157"
   },
   "jet-avant-le-de-jet-avant-le-de": {
     "date": "2026-12-17",
@@ -900,9 +900,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7810364711"
   },
   "tour-de-combat-combat-liste": {
-    "date": "2026-12-17",
-    "empreinte": "46c139785c75fcde42e2738851ae89834eb8e61d7cd7aa10b97ca1a66437289b",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7810364711"
+    "date": "2026-12-22",
+    "empreinte": "fb430fcd0fc53c7beb33b756156e3028c341739ff65bbdc4e771d396b89b2246",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
   },
   "tour-de-combat-combat-rapides": {
     "date": "2026-12-17",
@@ -915,9 +915,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7832905283"
   },
   "tour-de-combat-journal-ouvert": {
-    "date": "2026-12-06",
-    "empreinte": "617bad6454cae6715372d5ca223dc2d77778b2888461401e539c004babc41f1d",
-    "accord": "https://github.com/MyEdO/game/issues/5742#issuecomment-7459000684"
+    "date": "2026-12-22",
+    "empreinte": "4caae697fe139f41fdf2aeb01ee6803a9a2381578ccee3776676eca1a092dc6b",
+    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7942216722"
   },
   "tour-de-combat-meuble-chef-de-piece": {
     "date": "2026-12-06",

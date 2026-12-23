@@ -5,12 +5,27 @@
 import type {
   PendingExtendedTest,
   ExtendedTestRound,
+  CascadeStep,
 } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import { cibleDe, extendedTestStep, extendedTestSteps, isDoubleRoll, type Cible } from '../engine/tests';
+import {
+  cibleDe,
+  cibleDuTest,
+  extendedTestStep,
+  extendedTestSteps,
+  isDoubleRoll,
+  issueModulee,
+  type Cible,
+  type ModulationDuJet,
+  estJete,
+} from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
-import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
+import {
+  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focalisationTestee, focusCriticalDR, focusDROf, focusValueOf, niSansFocalisation,
+  type CastTestModsContext, type FocusResult, type SpellLike,
+} from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -41,11 +56,17 @@ export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorI
 }
 
 /** Le progrès du Round courant d'un Test étendu, `null` tant qu'une de ses rangées n'est pas jetée : les DR du meneur et
- *  de ses aidants s'ajoutent au total partagé. LDB 12 l.170-185 ; CRB 076 l.111-115 */
+ *  de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt. LDB 12 l.170-185 ;
+ *  CRB 076 l.111-115 ; DSLF 095 l.7 */
 export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestSteps> | null {
-  const jets = rangeesDuRoundCourant(p).map((r) => r.result);
-  if (!jets.length || jets.some((r) => !r)) return null;
-  return extendedTestSteps(p.total, jets.filter((r) => r != null).map((r) => ({ ...r, isDouble: isDoubleRoll(r.roll) })), p.drCible, getTestPolicy(cat));
+  const rangees = rangeesDuRoundCourant(p).map((r) => r.result);
+  const jets = rangees.filter((r) => r != null);
+  if (!jets.length || jets.length < rangees.length) return null;
+  if (!p.drCible) {
+    const cloture = jets.findIndex((r) => r.success);
+    return { total: p.total, done: cloture >= 0, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
+  }
+  return extendedTestSteps(p.total, jets.map((r) => ({ ...r, isDouble: isDoubleRoll(r.roll) })), p.drCible, getTestPolicy(cat));
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
@@ -69,6 +90,12 @@ export function progresDeDissipation(
   return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl, isDouble: jet.isDouble }, sort.ni, getTestPolicy(cat));
 }
 
+/** Progrès du Test étendu d'une étape de cascade après son jet `jet`, depuis le cumul `avant`, vers `cible`.
+ *  LDB 12 l.170-185 ; CRB 076 l.111-113 */
+export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: number, cible: number, cat: Catalogue): ReturnType<typeof extendedTestStep> {
+  return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
+}
+
 /** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
@@ -87,4 +114,66 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
     return { total: prev + sl, done: prev + sl >= ni, repart: false, echoue: false, sl };
   }
   return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
+}
+
+/** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
+ *  jet : les cent dés de chaque Round (`focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
+ *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
+ *  réserve atteinte ne mène jamais au NI. `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
+export function roundsDeFocalisationAttendus(
+  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'> = {}, cat: Catalogue = catalogueDuProcessus(),
+  modulation?: ModulationDuJet | null,
+): number | null {
+  const valeur = focusValueOf(lanceur, sort, cat);
+  const skill = focalisationTestee(lanceur, sort, cat);
+  if (valeur == null || !skill) return null;
+  const policy = getTestPolicy(cat);
+  const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
+  const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill } }, cible, cat) : modulation;
+  if (!recue) return null;
+  const ni = niSansFocalisation(sort, lanceur, cat);
+  const atSea = !!ctx.sea?.atSea;
+  // Les cent dés, groupés par ce que le pas en lit.
+  const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
+  for (let roll = 1; roll <= 100; roll++) {
+    const { adj, dr } = focusDROf(lanceur, sort, issueModulee(roll, cible, recue, undefined, policy, cat), atSea, ctx.wind ?? {}, ctx.env ?? {}, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
+    const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
+    const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
+    issue.poids += 1 / 100;
+    issues.set(cle, issue);
+  }
+  // La chaîne des réserves atteintes : `versReserve[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
+  // Au `fond`, loin sous 0 (CRB 076 l.113), un Critique seul remonte : la durée y a sa valeur limite.
+  const fond = -30;
+  const porteurs: Combatant[] = [lanceur];
+  const rangs = new Map<number, number>();
+  const versReserve: number[][] = [];
+  for (let i = 0; i < porteurs.length; i++) {
+    const chances: number[] = [];
+    for (const { res, critique, poids } of issues.values()) {
+      const { total } = progresDeFocalisation(sort, res, porteurs[i], ni, cat);
+      const dr = critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
+      if (dr >= ni) continue;
+      const reserve = porteurs[i].focus?.dr === fond && !critique ? fond : Math.max(dr, fond);
+      const rang = rangs.get(reserve) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, dr: reserve } }) - 1;
+      rangs.set(reserve, rang);
+      chances[rang] = (chances[rang] ?? 0) + poids;
+    }
+    versReserve.push(chances);
+  }
+  // Durée moyenne d'absorption : chaque réserve éliminée reporte ses Rounds et ses chances sur celles qui y mènent.
+  const rounds = porteurs.map(() => 1);
+  for (let k = porteurs.length - 1; k >= 0; k--) {
+    const sortie = 1 - (versReserve[k][k] ?? 0);
+    if (sortie < 1e-9) return null;
+    rounds[k] /= sortie;
+    for (let i = 0; i < k; i++) {
+      const passage = versReserve[i][k] ?? 0;
+      if (!passage) continue;
+      rounds[i] += passage * rounds[k];
+      for (let j = 0; j < k; j++) versReserve[i][j] = (versReserve[i][j] ?? 0) + passage * (versReserve[k][j] ?? 0) / sortie;
+    }
+  }
+  return rounds[0];
 }

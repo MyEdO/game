@@ -14,6 +14,7 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
+import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -300,12 +301,15 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8): boolean 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de
  *  poussée d'engin, `pushCommitTile`) du Tour, pour tout défaire tant qu'aucune Action n'a été prise —
  *  positions de TOUS les combattants (un grand/une poussée a pu en déplacer d'autres), orientation,
- *  `movedPreAction` et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
+ *  `movedPreAction`, la réserve de déplacement et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
 export interface MoveSnapshot {
   pos: Record<string, Pt>;
   facing: Record<string, Dir8>;
   movedPreAction: boolean;
+  reserveDeMouvement: BattleState['reserveDeMouvement'];
   loseNextMovement: Record<string, EffectSource | undefined>;
+  /** L'engin que le segment a poussé. */
+  poussee?: Designe;
 }
 
 /** Capture `MoveSnapshot` — SOURCE UNIQUE, réutilisée par `cliquerLaCaseDuCombat`/`moveAttack`/`pushCommitTile`
@@ -315,6 +319,7 @@ export function captureMoveSnapshot(battle: BattleState, facing: Record<string, 
     pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
     facing: { ...facing },
     movedPreAction: battle.movedPreAction,
+    reserveDeMouvement: battle.reserveDeMouvement,
     loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, c.loseNextMovement])),
   };
 }

@@ -7,12 +7,12 @@
  * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et CastModal).
  */
 
-import type { GameOp } from './ops';
+import type { GameOp, PerSL } from './ops';
+import { opsRetenues } from './flowCore';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import type * as surincantation from '../data/schemas/defs/surincantation';
 import type { Combatant } from './types';
-import type { Flow } from './flowCore';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesDe, type RangeeDe } from '../data/schemas/rangees';
@@ -40,15 +40,15 @@ export function overcastSourceOf(spell: { family?: string }): OvercastSource {
 }
 
 /** Axes surincantables d'une source : la Zone d'Effet est réservée à l'arcane (`LDB 41 l.21-27`, `LDB 42 l.9-11`) ; l'axe
- *  Dégâts au Projectile magique sous une table (`VDM 02 l.198` ; `CRB 070 l.77`) ; l'option du Sort à qui en porte une
- *  (`CRB 070 l.77`). L'ordre est celui d'affichage de la modale. */
-function overcastAxes(source: OvercastSource, missile: boolean, option: boolean, cat: Catalogue): OvercastAxis[] {
+ *  Dégâts au Projectile magique sous une table (`VDM 02 l.198` ; `CRB 070 l.77`). L'ordre est celui d'affichage de la
+ *  modale. */
+function overcastAxes(source: OvercastSource, missile: boolean, cat: Catalogue): OvercastAxis[] {
   return [
     'range',
     ...(source === 'arcane' ? ['zone' as const] : []),
     'duration', 'targets',
     ...(missile && tableDeSurincantation(source, cat) ? ['damage' as const] : []),
-    ...(option ? ['option' as const] : []),
+    'option',
   ];
 }
 
@@ -58,21 +58,24 @@ export interface OvercastSpell {
   range?: SpellRange | null;
   target?: SpellTarget | null;
   duration?: SpellDuration | null;
-  effects?: Flow<unknown>;
+  effects?: unknown;
+  damagePerSL?: PerSL;
 }
 
-/** Le palier de l'option que `spell` paie en Surincantation (`PerSL.de: 'surincantation'`), en DR ; `null` sans option.
- *  CRB 070 l.77 */
-export function palierDeLOption(spell: Pick<OvercastSpell, 'effects'>): number | null {
-  const paliers = echellesDeSurincantation(spell.effects);
-  return paliers.length ? Math.min(...paliers) : null;
+/** Les échelles et les paliers que l'option du Sort paie (`de: 'option'`), ceux des tables qu'il tire compris. */
+export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damagePerSL'>, cat: Catalogue): Record<string, unknown>[] {
+  const tables = [...opsRetenues(spell.effects, (n) => n.op === 'rollTable' && n.table !== undefined)]
+    .map((o) => entreeDe('effectTables', (o.table as { id: string }).id, cat)?.entries);
+  return [...opsRetenues([spell.damagePerSL, spell.effects, tables], (n) => n.de === 'option')];
 }
 
-/** Les pas `every` des échelles `de: 'surincantation'` de `noeud`, à toute profondeur. */
-function echellesDeSurincantation(noeud: unknown): number[] {
-  if (noeud === null || typeof noeud !== 'object') return [];
-  if ('de' in noeud && noeud.de === 'surincantation' && 'every' in noeud) return [noeud.every as number];
-  return Object.values(noeud).flatMap(echellesDeSurincantation);
+/** Les DR qui achètent un cran de l'option du Sort dans `surplus` DR, croissants : les multiples de l'intervalle de son
+ *  échelle, les valeurs de ses paliers. LDB 47 l.17 ; LDB 42 l.13 ; CRB 070 l.75-77 */
+export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalogue = catalogueDuProcessus()): number[] {
+  const crans = clausesDOption(spell, cat).flatMap((c) => typeof c.every === 'number'
+    ? Array.from({ length: Math.floor(surplus / c.every) }, (_, i) => (i + 1) * (c.every as number))
+    : [c.value as number]);
+  return [...new Set(crans)].filter((dr) => dr <= surplus).sort((a, b) => a - b);
 }
 
 /**
@@ -90,9 +93,9 @@ export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Cat
     duration: spell.duration?.kind === 'rounds' || spell.duration?.kind === 'clock',
     targets: !vous && spell.target?.kind === 'count',
     damage: true,
-    option: true,
+    option: clausesDOption(spell, cat).length > 0,
   };
-  return overcastAxes(source, missile, palierDeLOption(spell) !== null, cat).filter((a) => permis[a]);
+  return overcastAxes(source, missile, cat).filter((a) => permis[a]);
 }
 
 type RangeeDeSurincantation = RangeeDe<typeof surincantation>;
@@ -114,20 +117,24 @@ function colonneDeLaTable(source: OvercastSource, colonne: 'targets' | 'damage' 
   return table && (findTierEntry(table, dr)?.[colonne] ?? sansRangee);
 }
 
-/**
- * Surplus de Surincantation de `caster` pour un DR et un NI donnés — l'arithmétique de `castOvercastBudget`
- * (`magic.ts`), seul site qui lit le NI effectif du jet.
- * LDB 47 l.13-17 / 41 / 42 : un pas coûte +2 DR au-dessus du NI. `VDM 02 l.196` ; `CRB 070 l.75` : DR par DR, sous le
- * plafond du Sort.
- *
- * `sl` est le DR OBTENU par le lanceur à son Test d'Incantation (`LDB 47 l.15`), mesuré AVANT toute
- * cible : la Résistance à la Magie réduit le DR du Sort CONTRE une cible (`spellSLFor`), elle n'entre
- * pas dans ce budget. L'asymétrie avec le gate de NI par cible (#1007) est un choix, réf #1023.
- */
-export function overcastBudget(source: OvercastSource, sl: number, ni: number, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const pas = Math.floor(Math.max(0, sl - ni) / overcastStepCost(source, cat));
+/** Le surplus de Surincantation de `caster`, en DR : ceux de `sl` au-dessus du NI `ni`, sous le plafond de la règle pour
+ *  l'arcane. LDB 47 l.13-17 ; VDM 02 l.196 ; CRB 070 l.75 */
+export function surplusDeSurincantation(source: OvercastSource, sl: number, ni: number, caster: Combatant, cat: Catalogue): number {
+  const surplus = Math.max(0, sl - ni);
   const plafond = source === 'arcane' ? regleDeSurincantation(cat).plafond : undefined;
-  return plafond === undefined ? pas : Math.min(pas, valeurSansTirage(plafond, caster, cat));
+  return plafond === undefined ? surplus : Math.min(surplus, valeurSansTirage(plafond, caster, cat));
+}
+
+/**
+ * Le budget en pas que paie `surplus` DR (`castOvercastSurplus`, `magic.ts`, seul site qui lit le NI effectif du jet).
+ * LDB 47 l.13-17 ; LDB 41 l.21 ; LDB 42 l.13 ; VDM 02 l.196 ; CRB 070 l.75
+ *
+ * Le surplus se mesure AVANT toute cible : la Résistance à la Magie réduit le DR du Sort CONTRE une cible
+ * (`spellSLFor`), elle n'entre pas dans ce budget. L'asymétrie avec le gate de NI par cible (#1007) est un choix,
+ * réf #1023.
+ */
+export function overcastBudget(source: OvercastSource, surplus: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.floor(surplus / overcastStepCost(source, cat));
 }
 
 /**

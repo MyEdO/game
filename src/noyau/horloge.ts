@@ -1,13 +1,15 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
-import type { RefusDuCanal } from '../engine/journal';
-import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
-import { purgeSurAvanceDHorloge } from './upkeep';
+import type { RaisonDuRefus } from '../engine/journal';
+import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
+import { echeancesDuPas, type EcheanceDHorloge, jouerLEcheance, releverLesCadences } from './clockHooks';
+import { touchActors } from './combatOrParty';
+import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
-import { groupeEnJeu } from './monde/combatants';
+import { groupeEnJeu, porteurParId } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { compteurDeSequence } from './cascade';
@@ -36,11 +38,39 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      const echeances = echeancesDuPas(get, minutes);
+      const avant = comptePorteursDeSuite(get());
       set({ gameTime: get().gameTime + minutes });
       fireScheduledEffects(get, set);
-      purgeSurAvanceDHorloge(get, set, minutes);
+      if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes }]);
+      else jouerLesEcheances(get, set, echeances, minutes);
     },
   } satisfies FabriqueDuNoyau;
+}
+
+/** Joue les échéances d'un pas d'horloge de `minutes`, l'une après l'autre, puis sa purge. Avant chacune, son porteur perd ce
+ *  qui a échu avant elle ; l'effet qui échoit à sa minute la joue encore. Une fenêtre ouverte emporte le reste, purge
+ *  comprise. */
+function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], minutes: number): void {
+  for (const [i, echeance] of echeances.entries()) {
+    const h = porteurParId(get(), echeance.porteur);
+    if (!h || h.dead) continue;
+    const avant = comptePorteursDeSuite(get());
+    get().ecrireAuJournal(purgerLHorlogeAuRound(get, set, h, echeance.minute - 1));
+    const purgeSuspendue = comptePorteursDeSuite(get()) > avant;
+    if (!purgeSuspendue && !h.dead) {
+      const lignes = [...jouerLEcheance(get, set, h, echeance), ...drainPendingLog(get, set).map((e) => e.entree)];
+      get().ecrireAuJournal(lignes);
+      dissipationsEnAttente(get).push(...lignes.map((entree) => ({ entree, actorId: h.id })));
+    }
+    set(touchActors(get()));
+    if (comptePorteursDeSuite(get()) > avant) {
+      confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances.slice(purgeSuspendue ? i : i + 1), minutes }]);
+      return;
+    }
+  }
+  purgeSurAvanceDHorloge(get, set, minutes);
+  releverLesCadences(get);
 }
 
 /** Prépare l'entretien quotidien du pas d'horloge après les Rounds. */
@@ -48,7 +78,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
   const contagion: ContagionSpec[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).map(({ entree }) => entree);
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
   return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...bandesDeContagion(get, set, contagion)], log };
 }
@@ -92,12 +122,12 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
   if (get().battle) {
     // #253
-    if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log });
+    if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
     if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }
@@ -109,11 +139,11 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
  *  y passe par `resoudreLeTour`, plan § 3.12), sous une fenêtre qui tient la main (`surfaceTientLaMain`), ou une durée qui
  *  n'est pas un nombre entier de minutes, au moins une ; `null` : le temps passe. Verdict UNIQUE du verbe et de son offre
  *  (`gesteDeLaisserPasserLeTemps`). PUR. */
-function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): RefusDuCanal | null {
-  if (s.battle) return t('temps.refus.enCombat');
-  if (s.tourDeCampagne) return t('temps.refus.sousTour');
-  if (surfaceTientLaMain(s)) return t('temps.refus.mainTenue');
-  return Number.isInteger(minutes) && minutes > 0 ? null : t('temps.refus.duree');
+function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'tempsEnRounds' };
+  if (s.tourDeCampagne) return { motif: 'tempsParLeTour' };
+  if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
+  return Number.isInteger(minutes) && minutes > 0 ? null : { motif: 'dureeNonEntiere' };
 }
 
 /** L'offre de laisser passer `minutes` minutes (`laisserPasserLeTemps`) : son refus, `refusDeLaisserPasserLeTemps`. PUR. */
@@ -210,6 +240,7 @@ export const TABLES = {
   clotures: {
     /** L'horloge avance APRÈS le Flow de son site — verbe de CLÔTURE (#1508). */
     avancerHorloge: (get, _set, c) => get().avancerLeTemps(c.minutes),
+    echeancesDHorloge: (get, set, c) => jouerLesEcheances(get, set, c.restantes, c.minutes),
     reprendreEntretienDesRounds: (get, set, { reprise }) => { reprendreEntretienDesRounds(get, set, reprise); },
     poursuivreLAttente: (get, set, c) => poursuivreLAttente(get, set, c.minutes, c.echeance),
     reprendreEntretienDeLHorloge: (get, set, c) => avancerAvecEntretien(get, set, c.restantes ?? 0, c),

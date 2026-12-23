@@ -653,7 +653,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
 
   /**
    * `source` RÉELLE empruntée à `classes.json` — jamais un folio inventé : elle ne sert qu'à
-   * satisfaire le refine de provenance quand la sonde ampute `maison`.
+   * satisfaire le refine de provenance quand la sonde ampute `maison` d'une entrée sans livre.
    */
   const SOURCE_TEMOIN = premiereEntree('classes.json')!.source;
 
@@ -672,7 +672,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
   const ampute = (entree: Record<string, unknown>, cle: Cle): Record<string, unknown> => {
     const { [cle]: _retire, ...reste } = entree;
     if (cle === 'source') return { ...reste, maison: 'sonde d’exigence — provenance satisfaite pour isoler `exiges`' };
-    if (cle === 'maison') return { ...reste, source: SOURCE_TEMOIN };
+    if (cle === 'maison') return { ...reste, source: reste.source ?? SOURCE_TEMOIN };
     if (cle === 'desc') {
       const { descRef: _adresse, ...sansProse } = reste;
       return sansProse;
@@ -733,6 +733,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'milieux.json · source',
     'profils-de-voyage.json · source',
     'croissances.json · source',
+    'contacts.json · source',
     'doctrines.json · maison',
     'mutations.json · desc',
     'qualities.json · desc',
@@ -809,6 +810,9 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (MDG 15, MSRC 13).
     'cargoes.json · source',
     'siege-engines.json · source',
+    'jauges.json · source',
+    // `modeles-de-batiment` : chaque modèle cite sa source.
+    'modeles-de-batiment.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

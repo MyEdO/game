@@ -113,7 +113,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       expect(genres[genres.length - 1], 'la clôture en dernier').toBe('cloture');
       expect(jouees.map((r) => ['lieu' in r && r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
       const [{ combat: { issue, pas }, rapport }] = jouees;
-      expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
+      expect(issue, `issue ${issue}`).not.toBe('impasse');
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
       const apres = reserves([g1, l1]);
       expect(apres, 'les réserves du monde sont celles du rapport').toEqual(rapport.compagnies.map((c) => c.reserve));
@@ -332,7 +332,7 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     return { joueur, lignes };
   };
 
-  it('le dé d’une recrue de l’IA se joue sans joueur, du jet au bilan, ses lignes au journal une fois ; rien d’autre ne se joue ensuite', () => {
+  it('le dé d’une recrue de l’IA se joue sans joueur, du jet au bilan, ses lignes écrites une fois et gardées loin du joueur ; rien d’autre ne se joue ensuite', () => {
     const { joueur, lignes } = avecLaRecrue(false);
     const etat = () => joueur.o.partie.etat();
     try {
@@ -343,8 +343,8 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
       expect(ecrites, 'témoin : le dé écrit au journal').toBeGreaterThan(0);
       const recues = coup.resultats.flatMap((r) => r.journal);
       expect(recues.filter((l) => l.de === 'journal').length, 'chaque entrée du monde une fois').toBe(ecrites);
-      expect([joueur.o.lignes - rang, new Set(coup.journal.map((l) => l.id)).size], 'le rang avancé d’autant, aucune ligne doublée').toEqual([recues.length, coup.journal.length]);
-      expect(coup.journal.length, 'témoin : des lignes à montrer').toBeGreaterThan(0);
+      expect(joueur.o.lignes - rang, 'le rang avancé d’autant').toBe(recues.length);
+      expect(coup.journal, 'la recrue se tient loin du groupe : rien à montrer (MyEdO/game#7574)').toEqual([]);
       expect(joueur.sansJoueur(null), 'au repos, un coup vide').toEqual({ panneau: null, journal: [], resultats: [] });
     } finally {
       joueur.o.partie.fermer();
@@ -452,17 +452,17 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     try {
       const { numero } = etat().tourDeCampagne!;
       if (!etat().lieuOuvert) etat().ouvrirLeLieu();
-      expect(joueur.rencontre(null), 'aucune avant le tour').toBeNull();
+      expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
       joueur.tourSuivant(null);
-      const r = joueur.rencontre(null);
-      if (!r || 'coup' in r) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      const r = joueur.affaire(null);
+      if (!r || 'coup' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
-      expect(() => joueur.tourSuivant(null)).toThrow(t('tour.refus.revele'));
+      expect(() => joueur.tourSuivant(null)).toThrow(t('refus.tourRevele'));
       const { issue } = jouerLeCombat(r.derivee, r.recus);
       if (issue === 'impasse') throw new Error('le combat finit');
       expect(r.rendre(issue, null).resultats.map((x) => x.issue)).not.toContain('refusee');
       draineCascade(etat);
-      expect([joueur.rencontre(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
+      expect([joueur.affaire(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
     } finally {
       joueur.o.partie.fermer();
     }
@@ -530,7 +530,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(o.partie.envoyer({ type: 'ordonner', args: [anna, { verbe: 'tenir' }], siege: 1 } as never).issue).toBe('appliquee');
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la bande d’Anna attend sa rencontre').toHaveLength(1);
-      expect(() => ouvrirLaRencontre(o, JEU_DU_GROUPE)).toThrow(t('tour.refus.siegeDistant', { sieges: 'Anna' }));
+      expect(() => ouvrirLaRencontre(o, JEU_DU_GROUPE)).toThrow(t('refus.siegeDistant', { sieges: 'Anna' }));
     } finally {
       o.partie.fermer();
     }

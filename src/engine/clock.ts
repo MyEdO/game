@@ -2,7 +2,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
-import type { DureeEnJours, JourDuCalendrier } from '../data/schemas/grammaire/valeurs';
+import type { DureeEnJours, JourDuCalendrier, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -237,6 +237,26 @@ export function isTravelDaylight(minutes: number, cat: Catalogue = catalogueDuPr
 
 /** Jour courant de l'horloge (index de jour absolu depuis l'époque). */
 export function dayIndex(gameTime: number): number { return Math.floor(gameTime / MINUTES_PER_DAY); }
+
+/** `tousLes` est-il une période d'horloge, et non un nombre de Rounds ? */
+export const estPeriodeDHorloge = (tousLes: unknown): tousLes is PeriodeDHorloge =>
+  typeof tousLes === 'object' && tousLes !== null && ['minutes', 'jours', 'semaines', 'mois'].some((unite) => unite in tousLes);
+
+/** Les minutes de `]avant, apres]` où tombe une échéance de `periode`, dans l'ordre : en minutes, comptées depuis
+ *  `repere` ; en jours, semaines ou mois, au minuit qui ouvre une période du calendrier. PUR. */
+export function echeancesFranchies(avant: number, apres: number, periode: PeriodeDHorloge, repere = avant, cat: Catalogue = catalogueDuProcessus()): number[] {
+  const echeances: number[] = [];
+  if ('minutes' in periode) {
+    const { minutes } = periode;
+    for (let m = repere + (Math.max(0, Math.floor((avant - repere) / minutes)) + 1) * minutes; m <= apres; m += minutes) echeances.push(m);
+    return echeances;
+  }
+  const rang = (jour: number): number => ('jours' in periode ? Math.floor(jour / periode.jours)
+    : 'semaines' in periode ? Math.floor(semainesCompletes(jour, cat) / periode.semaines)
+      : Math.floor(rangDuMois(jour * MINUTES_PER_DAY, cat) / periode.mois));
+  for (let jour = dayIndex(avant) + 1; jour <= dayIndex(apres); jour++) if (rang(jour) !== rang(jour - 1)) echeances.push(jour * MINUTES_PER_DAY);
+  return echeances;
+}
 
 /** Spécification d'échéance d'un effet/objectif programmé — RÉSOLUE en minute absolue par `scheduleAt`.
  *  Priorité : atDate > afterDays > afterMinutes > (atHour/atMinute seuls = prochaine occurrence). */

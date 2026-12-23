@@ -14,7 +14,6 @@ import { testScene } from '../scenes/test-fixture';
 import { setRule, resetRule } from '../engine/policy';
 import { refusDAcquitterUneFaveur } from './verdictsDInterlude';
 import { interludeEnVue } from './interludeEnVue';
-import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -144,7 +143,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     banc.getState().accorderLaFaveur(heroId, 'majeure', 'un allié', 'Un allié disculpé', 'acquise');
     const favorId = banc.getState().favors[0].id;
     openInterlude(heroId, 3);
-    expect(refusDAcquitterUneFaveur(banc.getState(), heroId, favorId)).toBe(t('favor.acquiseNonDue'));
+    expect(refusDAcquitterUneFaveur(banc.getState(), heroId, favorId)).toEqual({ motif: 'faveurDueAuHeros' });
     banc.getState().solderLaFaveur(heroId, favorId);
     banc.getState().rompreLaFaveur(heroId, favorId);
     expect(banc.getState().favors.map((f) => [f.sens, f.progress])).toEqual([['acquise', 0]]);

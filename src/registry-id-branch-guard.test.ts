@@ -100,17 +100,13 @@ const RAW_KNOWN: Record<string, number> = {
   // l'identité d'une entrée de registre. CRB 097 l.37
   'src/engine/flowCore.ts': 1,
   'src/engine/magic.ts': 2,
-  'src/engine/menace.ts': 1,
   'src/engine/psychology.ts': 1,
-  // 3 → 2 (L2 #1548, commit 3b) : le Test d'équipage d'un Critique fluvial désigne une CARACTÉRISTIQUE
-  // (`crewTest.char === 'initiative'`), plus un id de registre de Compétence.
-  'src/engine/riverNavigation.ts': 1,
   'src/engine/seaNavigation.ts': 1,
   'src/engine/trauma.ts': 5, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,
-  'src/noyau/combatEffects.ts': 3,
+  'src/noyau/combatEffects.ts': 2,
   'src/noyau/combatFlow.ts': 1, // `op.ref === 'self'` hors champ (mot du vocabulaire GameOp)
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatSlice.ts': 1,
@@ -120,7 +116,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
   'src/noyau/seaVoyageFlow.ts': 1,
-  'src/noyau/travelFlow.ts': 6,
   'src/noyau/verdictsDInterlude.ts': 1,
   // Le site de `noyau/combatAuto.ts` est la comparaison au sentinel `'*'` de l'arbitre de modales (owner =
   //  tous les sièges) dans la porte de possession `spectatorSeatOfModal` : un mot du VOCABULAIRE du

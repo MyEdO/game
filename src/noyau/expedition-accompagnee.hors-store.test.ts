@@ -12,6 +12,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { JeuOuvert, PartieAuGroupe, PartieOuverte } from '../hote/partie';
+import type { ResultatDeLAppel } from './index';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { jouerLeCombat } from '../hote/combat';
 import { choisirSansJoueur } from '../hote/rencontre';
@@ -20,7 +21,6 @@ import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
-import { t } from '../i18n';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { draineCascade } from './cascade.testkit';
@@ -40,6 +40,9 @@ import type { WorldMap } from './worldMap';
 poserLeBancDeLExpedition(LIVRE_DE_LA_BETE);
 poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_BETE['creatures.json']!]);
 poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!]);
+/** Les bêtes qui gardent la rangée ensevelie et poursuivent l'or de la profanée. */
+let betes = 2;
+poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, nombre: betes }]; } } : a)) as typeof livre);
 
 const JEU = jeuAccompagne();
 
@@ -92,7 +95,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         draineCascade(() => d.partie.etat());
         e = d.partie.etat();
         expect(poursuitesEnVue(e).map((p) => p.activite), 'la prise griefée impose la poursuite en scène').toEqual([FOUILLES.poursuite]);
-        expect([siteDuLieuEnVue(e)?.refus, refusDeFouillerLeSite(e, 'r1', FOUILLES.sansTest)], 'ni sortie ni autre fouille avant elle').toEqual([t('site.refus.poursuite'), t('site.refus.poursuite')]);
+        expect([siteDuLieuEnVue(e)?.refus, refusDeFouillerLeSite(e, 'r1', FOUILLES.sansTest)], 'ni sortie ni autre fouille avant elle').toEqual([{ motif: 'poursuivantsASemer' }, { motif: 'poursuivantsASemer' }]);
         expect(envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.poursuite).issue).toBe('appliquee');
         draineCascade(() => d.partie.etat(), 10, () => 1);
         expect(envoyerAuSiege(d, 'quitterLeSite').issue).toBe('appliquee');
@@ -274,7 +277,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       resoudreLeTour(o);
       const { derivee } = enScene(o, (d) => {
         expect(envoyerAuSiege(d, 'entrerAuSite').issue).toBe('appliquee');
-        expect(refusDeFouillerLeSite(d.partie.etat(), 'r1', FOUILLES.aTest), 'la défense garde le site').toBe(t('site.refus.defense'));
+        expect(refusDeFouillerLeSite(d.partie.etat(), 'r1', FOUILLES.aTest), 'la défense garde le site').toEqual({ motif: 'defensesAFranchir' });
         const victoire = siteEnVue(d.partie.etat())?.victoire;
         expect(victoire, 'la suite de la victoire sur le maître').toBeDefined();
         d.partie.etat().lancerLeCombat('maitre', victoire);
@@ -282,7 +285,129 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         const { issue } = jouerLeCombat(d, [], { choisir: choisirSansJoueur });
         draineCascade(() => d.partie.etat());
         const e = d.partie.etat();
-        expect([issue, e.battle, e.flags.__maitreDuSiteVaincu, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)], 'victoire jouée : la défense levée').toEqual(['victoire', null, true, null]);
+        expect([issue, e.battle, e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)], 'victoire jouée : la défense levée').toEqual(['victoire', null, true, null]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  /** La scène des ruines, où un adversaire tient sa place, et la rencontre d'une compagnie. */
+  const ruinesATenir = () => buildScene({
+    id: `scene-${RUINES}`, label: RUINES, size: [12, 12], terrain: 'herbe', heroStart: [2, 10], ambientLight: 'jour', entryPoints: { adverse: [9, 2] },
+    encounters: [{ id: REGLAGE.rencontre, adversaire: { id: 'adverse' } }],
+  });
+  /** Engage la garde de `fouille` et mène le combat à son issue, les résultats `recus` des gestes d'avant à l'horloge. */
+  const combattre = (d: PartieOuverte, fouille: string, recus: readonly ResultatDeLAppel[]) => {
+    const resultat = envoyerAuSiege(d, 'affronterLaGarde', fouille);
+    expect(resultat.issue, 'le combat engagé').toBe('appliquee');
+    const engages = d.partie.etat().battle!.combatants.map((x) => x.kind).sort();
+    const { issue } = jouerLeCombat(d, [d.lancement, ...recus, resultat], { choisir: choisirSansJoueur });
+    draineCascade(() => d.partie.etat());
+    return { issue, engages };
+  };
+
+  it('la garde du site se combat, la compagnie entière dans le camp du groupe : vaincue, la voie est libre à la scène du lieu (MyEdO/game#7442)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        const entree = envoyerAuSiege(d, 'entrerAuSite');
+        expect(entree.issue).toBe('appliquee');
+        const garde = siteEnVue(d.partie.etat())!.fouilles.find((f) => f.activite === FOUILLES.defense)!;
+        expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
+        expect(d.partie.etat().party.map((h) => h.id).sort(), 'le membre et le détaché').toEqual(['d1', 'r1']);
+        const { issue, engages } = combattre(d, FOUILLES.defense, [entree]);
+        expect([issue, engages]).toEqual(['victoire', ['ennemi', 'ennemi', 'heros', 'heros']]);
+        const e = d.partie.etat();
+        expect([e.battle, e.scene?.id, e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)]).toEqual([null, `scene-${RUINES}`, true, null]);
+        envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.defense);
+        expect([d.partie.etat().refus?.raison, d.partie.etat().battle], 'plus personne à combattre').toEqual([{ motif: 'sansGarde' }, null]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la garde se combat sur la scène du lieu, même quand le groupe n’y est pas entré (MyEdO/game#7442)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        const entree = envoyerAuSiege(d, 'entrerAuSite');
+        d.partie.etat().quitterLaScene(`scene-${COMPTOIR}`);
+        expect(d.partie.etat().scene?.id).toBe(`scene-${COMPTOIR}`);
+        expect(combattre(d, FOUILLES.defense, [entree]).issue).toBe('victoire');
+        const e = d.partie.etat();
+        expect([e.scene?.id, e.site?.voieLibre, e.site?.lieu]).toEqual([`scene-${RUINES}`, true, RUINES]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('battu par la garde, le groupe revient à la scène du lieu, la garde toujours devant lui (MyEdO/game#7442)', () => {
+    betes = 30;
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        const entree = envoyerAuSiege(d, 'entrerAuSite');
+        expect(combattre(d, FOUILLES.defense, [entree]).issue).toBe('defaite');
+        const e = d.partie.etat();
+        expect([e.battle, e.scene?.id, e.site?.voieLibre, e.site?.lieu]).toEqual([null, `scene-${RUINES}`, undefined, RUINES]);
+        expect(siteEnVue(e)!.fouilles[0].activite, 'la garde tient encore le site').toBe(FOUILLES.defense);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      betes = 2;
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('les poursuivants vaincus au combat ne poursuivent plus : le groupe peut quitter le site (MyEdO/game#7442)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        const recus = [envoyerAuSiege(d, 'entrerAuSite'), envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest)];
+        draineCascade(() => d.partie.etat());
+        expect(poursuitesEnVue(d.partie.etat()).map((p) => [p.activite, p.combat?.refus])).toEqual([[FOUILLES.poursuite, null]]);
+        expect(combattre(d, FOUILLES.poursuite, recus).issue).toBe('victoire');
+        const e = d.partie.etat();
+        expect([poursuitesEnVue(e), siteDuLieuEnVue(e)?.refus]).toEqual([[], null]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('des morts ne sont plus poursuivis : le site se quitte (MyEdO/game#7442)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        envoyerAuSiege(d, 'entrerAuSite');
+        envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest);
+        draineCascade(() => d.partie.etat());
+        const e = d.partie.etat();
+        expect(siteDuLieuEnVue(e)?.refus, 'poursuivi, le groupe ne part pas').not.toBeNull();
+        const morts = { ...e, party: e.party.map((h) => ({ ...h, dead: true })) };
+        expect([poursuitesEnVue(morts), siteDuLieuEnVue(morts)?.refus]).toEqual([[], null]);
         return null;
       });
       derivee.partie.fermer();

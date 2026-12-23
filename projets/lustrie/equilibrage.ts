@@ -81,15 +81,16 @@ function mesurer(graine: number, site: Site) {
     agir(commande('boutique/'));
     const marchand = () => marchandEnVue(etat(), etat().catalogue)!;
     const avant = bourse(etat());
-    const butin = marchand().vente.heros.flatMap((h) => h.possessions)
-      .filter((p) => !equipement.has(p.uid) && (p.objet === 'ornements-d-or' || p.objet === 'pierre-de-stele'));
-    for (const p of butin) agir({ type: p.basculer.verbe, args: p.basculer.args });
+    const trouvailles = (auLot: boolean) => marchand().vente.heros.flatMap((h) => h.possessions)
+      .filter((p) => p.auLot === auLot && !equipement.has(p.uid) && (p.objet === 'ornements-d-or' || p.objet === 'pierre-de-stele'));
+    for (let p = trouvailles(false)[0]; p; p = trouvailles(false)[0]) agir({ type: p.basculer.verbe, args: p.basculer.args });
+    const butin = trouvailles(true);
     if (butin.length) {
       const vente = marchand().vente.vendre.geste;
       agir({ type: vente.verbe, args: vente.args });
     }
     const vendu = bourse(etat()) - avant;
-    if (vendu !== butin.reduce((n, p) => n + toBrass(p.gain), 0)) throw new Error('Écart sur le prix de vente');
+    if (vendu !== butin.reduce((n, p) => n + p.nombre * toBrass(p.gain), 0)) throw new Error('Écart sur le prix de vente');
     agir({ type: NOM_DE_VERBE.fenetreFermer, args: ['marchand'] });
     avancer();
     agir(commande(COLONIE));

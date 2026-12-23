@@ -12,6 +12,7 @@ import {
   verser,
   type Difficulty,
   type LigneDeModificateur,
+  type ContexteDeTest,
   type LigneDeSource,
   type ModificateursDuTest,
 } from './types';
@@ -36,10 +37,12 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import { skillModParts, skillModSum, passiveTestMod, passiveTestModParts } from './trauma';
+import { passifsAvecLesTraits, skillModParts, skillModSum, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
+import type { MenaceId } from './menace';
+import type { JugeDesConditions } from './talentsPossedes';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
@@ -48,6 +51,7 @@ import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psy
 import { maxBy } from './pick';
 import { nomDe } from './nom';
 import { caracteristiqueSubstituee } from './traits/dispatch';
+import { effetsAgissants } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -107,7 +111,6 @@ export function testValue(
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
   // plusieurs avec des avances différentes — sinon (spec absent) la première instance de l'id suffit.
   const skill = ref?.id;
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
@@ -121,15 +124,16 @@ export function testValue(
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return base + (sk?.advances ?? 0) + states + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+  return base + (ref ? augmentationsDe(c, ref, cat) : 0) + states + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
- *  `when` se juge sur lui seul, chaque `mod` se lit sans tirage. LDB 12 l.137 */
+ *  `when` se juge sur lui seul, sous le monde du Test (`monde`), chaque `mod` se lit sans tirage. LDB 12 l.137 ;
+ *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
   const vue = buildActorView(c, cat);
-  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c] };
+  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde };
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -151,7 +155,7 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs' | 'menace'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs' | 'menace'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
@@ -221,7 +225,7 @@ export function skillToolMod(
 export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? c.skills.find((s) => refCouvre(ref, s))?.advances ?? 0 : 0;
+  const adv = ref ? augmentationsDe(c, ref, cat) : 0;
   return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
@@ -243,19 +247,27 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): b
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Un effet `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82. */
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Une op `competenceDeBase` la rend de Base au
+ *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
+  return sd.acces === 'base' || (inst?.advances ?? 0) > 0 || soeurAugmentee || competencesDeBase(c, ref, cat).length > 0;
 }
 
-/** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
-export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return (c.activeEffects ?? []).some((e) => e.competenceDeBase === skill);
+/** Les ops `competenceDeBase` du porteur, Trait ou effet, qui lui donnent la Compétence `ref`. Lustria 86 l.82 ;
+ *  CRB 115 l.33, l.280, l.288 */
+export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue): Extract<GameOp, { op: 'competenceDeBase' }>[] {
+  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (refCouvre(op.skill, ref) || refCouvre(ref, op.skill)) ? [op] : []));
+}
+
+/** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
+ *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
+export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
+  const inst = c.skills.find((s) => refCouvre(ref, s));
+  return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -280,8 +292,8 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
-export function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1);
+export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
+  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1) || augmentationsDe(c, ref, cat) >= 1;
 }
 
 /** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
@@ -348,11 +360,11 @@ function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Cata
   return characteristic ?? (skill ? skillCharKeyById(skill.id, cat) : undefined);
 }
 
-/** Vrai quand un effet actif interdit à `c` la Chance aux Tests de la Caractéristique de `sujet`
- *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
-export function chanceInterdite(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const car = caracteristiqueDuSujet(sujet, cat);
-  return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
+/** Vrai quand un effet actif interdit à `c` toute Chance, ou celle des Tests de la Caractéristique de `sujet`
+ *  (`ActiveEffect.chanceInterdite`) ; sans `sujet`, la dépense n'est pas celle d'un Test. Lustria 83 l.126 ; CRB 047 l.77 */
+export function chanceInterdite(c: Combatant, sujet: SujetDuJet | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const car = sujet && caracteristiqueDuSujet(sujet, cat);
+  return effetsAgissants(c).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
 }
 
 /** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;
@@ -487,7 +499,7 @@ export function aidantsEligibles(
   const advanceRequis = !!ref && (garanti(entreeDe('regles', 'soutien', cat)?.augmentationExigee, 'soutien', 'Augmentation exigée du Soutien') === 'toujours'
     || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
-    && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
+    && (ref && advanceRequis ? hasSkillAdvance(c, ref, cat) : true)
     && (eligible ? eligible(c) : true));
 }
 
@@ -522,6 +534,12 @@ export interface OptionsDuGroupe {
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
    *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
   tenter?: (c: Combatant) => boolean;
+  /** Ce qui décide les sources d'Avantage de chaque membre, que sa chance compte : le contexte du Test et ses Conditions
+   *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */
+  contexte?: ContexteDeTest;
+  menace?: MenaceId;
+  whenHolds?: JugeDesConditions;
+  sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le

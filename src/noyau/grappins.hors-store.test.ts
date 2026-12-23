@@ -8,7 +8,7 @@ import { BARGE, bargeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { sceneEnJeu } from './lisiere';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
-import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -31,6 +31,7 @@ import type { Get } from './flowTypes';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { draineCascade } from './cascade.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;
@@ -198,7 +199,7 @@ describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
       banc.setState({ battle: { ...b, turn: b.order.indexOf(h.id), acted: false } });
       banc.getState().manoeuvrerLeNavire(h.id);
       expect(banc.getState().pendingShipManeuver ?? null).toBeNull();
-      expect(banc.getState().refus?.raison, 'le geste refusé, la barge amarrée').toBe(t('grappins.amarree', { ship: nomDe(de('g')) }));
+      expect(banc.getState().refus?.raison, 'le geste refusé, la barge amarrée').toEqual({ motif: 'navireAmarre', navire: nomDe(de('g')) });
       const pose = () => { const e = banc.getState().scene!.entities.find((x) => x.id === 'p')!; return [e.pos, e.facing]; };
       const avant = pose();
       const b2 = banc.getState().battle!;

@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { catalogEntryOf } from '../engine/articles';
 import { toBrass } from '../engine/money';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -108,5 +110,21 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     expect(pos!.ownerId).toBe('h2');
     expect(st.party.find((h) => h.id === 'h1')!.items!.some((i) => i.trappingId === 'selle-et-harnais')).toBe(true);
     expect(st.party.find((h) => h.id === 'h2')!.items!.some((i) => i.trappingId === 'selle-et-harnais')).toBe(false);
+  });
+});
+
+describe('un article dont le livre n’imprime pas le prix', () => {
+  it('ne se tire au rayon d’aucun marchand, même au marché sans Disponibilité. AA 08 l.373, l.380 ; ZI 13 l.763-964', () => {
+    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-disponibilite' }));
+    const cat = banc.getState().catalogue;
+    for (const { id } of collectionDuCatalogue('merchants', cat)) {
+      const scene = emptyScene('scene-test', 4, 4);
+      scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id }, settlement: 'ville' } } as never);
+      banc.setState({ party: [hero('h', 'H')], scene, merchant: null, merchantStocks: {} });
+      banc.getState().ouvrirLeMarchand('pnj');
+      const rayon = banc.getState().merchant!.stock.map((l) => l.id);
+      expect(rayon.filter((a) => !catalogEntryOf(a, cat)?.price), id).toEqual([]);
+      expect(rayon, id).not.toContain('caillou');
+    }
   });
 });

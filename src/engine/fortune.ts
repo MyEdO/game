@@ -1,4 +1,5 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
+import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -13,18 +14,16 @@ import { applyHealWounds } from './healing';
 
 /**
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
- * Chanceux, LDB 10 l.160), et ses compteurs PAR-SÉANCE remis (`resistanceUsed`, LDB 10 l.1016-1020). PUR : rend la
- * copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
- * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
+ * Chanceux, LDB 10 l.160), et ses usages par séance remis (`usagesDeSeance`, LDB 10 l.1016-1020 ; CRB 021 l.514). PUR : rend la
+ * copie et le fait de la variation RÉELLE, `null` pour un non-héros, un héros sans Destin ou déjà au maximum. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, partyFlow) jouent.
  *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
-  if (h.kind !== 'heros') return { heros: h, fait: null };
-  const heros: Combatant = { ...h, resistanceUsed: undefined };
-  if (h.fate == null) return { heros, fait: null };
+  const heros: Combatant = { ...h, usagesDeSeance: undefined };
+  if (h.kind !== 'heros' || h.fate == null) return { heros, fait: null };
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
-  const plafonds = manque <= 0 ? [] : (h.activeEffects ?? []).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
+  const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
   if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
   return { heros, fait: varierLaReserve(heros, 'fortune', Math.min(manque, ...plafonds)) };
 }

@@ -6,7 +6,7 @@
 >
 > Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi **Jumping Down** (`CRB 032 l.41-43`) ; le reste de *Getting Around* (escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977.
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi **Jumping Down** (`CRB 032 l.41-43`) et la vitesse d'escalade d'une échelle (`CRB 032 l.13`) ; le reste de *Getting Around* (Tests d'escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
@@ -21,6 +21,8 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [FELLOW TRAVELLERS — table d10](#fellow-travellers--table-d10)
 - [CITY LIFE — table d10](#city-life--table-d10)
 - [Jumping Down — chute volontaire](#jumping-down--chute-volontaire)
+- [Climbing — la vitesse sur une échelle](#climbing--la-vitesse-sur-une-échelle)
+- [Foraging — se nourrir en route](#foraging--se-nourrir-en-route)
 
 ---
 
@@ -126,3 +128,25 @@ Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu 
 La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#falling--la-chute)). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (Test `tenter`, champ `reductionDeChute`).
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementjumping-down-chute-volontaire)
+
+## Climbing — la vitesse sur une échelle
+
+> « Ascending a well-made ladder, even while holding a one-handed weapon, does not require a Test. You move at half rate up or down ladders or other easily climbed surfaces. » — `CRB 032 l.13`
+
+**Lecture maison révisable** (#6790) : « half rate » est la moitié de la **Walk** movement, pas de la Run ; l'exemple du même passage fait gravir Movement + SL yards à qui dépense son Action. Un personnage de Movement 4 gravit donc 4 yards de tout son Move.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementclimbing-la-vitesse-sur-une-echelle)
+
+## Foraging — se nourrir en route
+
+> « Once per day, make an Outdoor Survival Test, modified by the harshness of conditions — for instance, Challenging (+0 SL) while travelling through a relatively welcoming section of the Drakwald, but Hard (-2 SL) if traversing a frigid pass through the Grey Mountains. Success rewards a Character with enough food for themselves, along with one other for each SL after the first. » — `CRB 030 l.25`
+
+Le rendement est le même pour la recherche, la chasse et le piégeage. Donnée : `src/data/regles.json › trouver-de-la-nourriture`, variante du cœur 5e, champ `fourrage`.
+
+> « Use of appropriate tools, such as fish hooks or a spear for fishing or a bow for hunting, may reduce the Difficulty by one step, at the GM's discretion. If game is plentiful and the Characters have access to an Animal Trap (page 310), the GM can allow the Set Trap Skill in place of Outdoor Survival. » — `CRB 030 l.27`
+
+Les outils **[au MJ]** : l'arbitrage est la règle optionnelle `fourrage-outils` (`src/data/reglesOptionnelles.json`). Le piège change la Compétence, pas la Difficulté.
+
+Deux Talents nourrissent sans Test leur porteur et un nombre de personnes égal à son Bonus d'Initiative, avec l'équipement voulu : **Fisherman** (`CRB 021 l.270`), près d'une étendue d'eau, et **Hunter's Eye** (`CRB 021 l.324`), en terre giboyeuse et avec le temps voulu. Le Test ordinaire s'y ajoute. Ces deux effets ne sont pas joués : `pecheur` et `oeil-du-chasseur` (`src/data/talents.json`) n'en portent aucun (#7466).
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementforaging-se-nourrir-en-route)

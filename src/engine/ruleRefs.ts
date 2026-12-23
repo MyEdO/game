@@ -89,6 +89,7 @@ export type RuleId =
   | 'faim-et-soif'
   | 'encombrement'
   | 'combiner-les-difficultes'
+  | 'difficulte-et-modificateurs-du-personnage'
   | 'navigation-derive'
   | 'navigation-greement'
   | 'navigation-chavirage'
@@ -181,6 +182,9 @@ export const TESTS_DE_REGLE = {
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
+  detroussement: ['menacer', 'tenir-bon'],
   'traitement-des-maladies': ['protection-du-soignant'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
@@ -205,6 +209,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'commandant-d-equipe': { category: 'talents', id: 'commandant-d-equipe' },
   battement: { category: 'talents', id: 'battement' },
   'combiner-les-difficultes': { category: 'regles', id: 'combiner-les-difficultes' },
+  'difficulte-et-modificateurs-du-personnage': { category: 'regles', id: 'difficulte-et-modificateurs-du-personnage' },
   'navigation-derive': { category: 'regles', id: 'navigation-derive' },
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },

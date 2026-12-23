@@ -11,6 +11,11 @@
 .pion .figurine > :is(.halo, .socle, .corps) { pointer-events: auto; }
 .plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
 .repere { pointer-events: none; }
+/* la corde tendue d'un grappin (`poserLaCorde`) : son cerne, son chanvre, ses torons */
+.pion > .corde { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.corde path { fill: none; stroke-linecap: round; stroke: #c2a26a; stroke-width: 2.6; }
+.corde .cerne { stroke: #15100c; stroke-width: 4.4; }
+.corde .toron { stroke: #8d6f42; stroke-width: 1; stroke-dasharray: 2 3; stroke-linecap: butt; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {
@@ -244,6 +249,8 @@
 /* Le jet simple réserve davantage de place aux conséquences. Les duels gardent deux camps égaux. */
 .fenetre-du-tour .motif-jet { font: bold 19px/1.1 "Fell",serif; }
 .fenetre-du-tour .verdict-jet { display:block; font: bold 22px/1.15 "Fell",serif; margin-top:5px; }
+/* l'issue tirée d'une table se lit, elle ne se proclame pas */
+.fenetre-du-tour .verdict-jet[data-ton="neutre"] { font: 16px/1.15 "Fell",serif; }
 .fenetre-du-tour .verdict-jet[data-ton="echec"] { color:var(--sang); }
 .fenetre-du-tour .verdict-jet[data-ton="reussite"], .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] strong { color:#284b2e; }
 .fenetre-du-tour .enjeu-du-jet { border-left:3px solid var(--trait-encre); padding-left:9px; font-size:15px; line-height:1.15; }
@@ -254,11 +261,13 @@
 .fenetre-du-tour .duel #suites .plaque.armee { min-width:118px; }
 @media (min-width:1120px) {
   /* hors du rôle `fenetre` (`fenetreAuRole`), où elle garde la hauteur de son rôle */
-  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet:has(> .simple) { height:180px!important; margin-top:32px; }
+  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet:has(> .simple) { height:auto!important; margin-top:32px; }
+  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet > .simple { min-height:162px; }
   .fenetre-du-tour #jet > .simple {
-    display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(0,1fr) 42px;
+    display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(max-content,1fr) 42px;
     padding:17px 18px 10px; gap:6px 12px;
   }
+  .fenetre-au-role #jet > .simple { grid-template-rows:minmax(0,1fr) 42px; }
   .fenetre-du-tour #jet > .simple > :is(.place,#suites) { position:static!important; width:auto!important; height:auto!important; min-width:0; }
   .fenetre-du-tour #jet > .simple > .place { align-content:safe center; }
   .fenetre-du-tour #jet > .simple > [data-place="fenetre/centre"] { grid-column:2; border-inline:1px solid var(--trait-encre); padding-inline:8px; }
@@ -271,6 +280,7 @@
   .fenetre-du-tour #jet:has(> .simple):not(:has([data-place="fenetre/droite"], #suites .plaque:nth-child(4))) { width:660px!important; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) { grid-template-columns:1fr 1fr; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) > [data-place="fenetre/centre"] { border-right:0; }
+  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])):has(.verdict-jet[data-ton="neutre"]) { grid-template-columns:1fr 2fr; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/centre"])) > [data-place="fenetre/gauche"] { grid-column:1/3; justify-self:center; }
 }
 

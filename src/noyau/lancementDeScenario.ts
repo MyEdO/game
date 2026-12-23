@@ -20,7 +20,7 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
-import { refusDit, humanizeRefus } from './codex/refus';
+import { humanizeRefus } from './codex/refus';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -52,6 +52,8 @@ export interface LancementDeScenario extends ContenuDeScenario {
   bourse?: Money;
   combatDirect?: string;
   semainesDInterlude?: number;
+  /** Minute du jour où la partie s'ouvre (`lancerLaScene`). */
+  heure?: number;
 }
 
 /** Le lancement du projet `projet` joué par le groupe `party`, sa scène `entree` à l'entrée, sous l'identité
@@ -72,7 +74,7 @@ export function lancementDuProjet(projet: Pick<CampaignDoc, 'scenes' | 'worldMap
  *  les compagnies de la partie de `get` (`refusDeLancerLeCombat`) : la porte du combat direct d'un lancement et d'une
  *  entrée. */
 function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefined, camps?: CampsDeLaRencontre): void {
-  const refus = rencontre === undefined ? null : refusDit(refusDeLancerLeCombat({ ...get(), scene }, rencontre, camps), get().catalogue);
+  const refus = rencontre === undefined ? null : humanizeRefus(refusDeLancerLeCombat({ ...get(), scene }, rencontre, camps), get().catalogue);
   if (refus) throw new Error(refus);
 }
 
@@ -92,7 +94,7 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) {
     get().chargerLeProjet({ scenes, entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
   }
-  else get().lancerLaScene(l.scene);
+  else get().lancerLaScene(l.scene, undefined, l.heure);
 }
 
 /** DÉMARRAGE du lancement posé : bourse, navire, combat direct, interlude, puis bataille de masse dont il est la

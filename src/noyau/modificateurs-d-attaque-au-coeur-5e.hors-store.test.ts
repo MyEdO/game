@@ -90,7 +90,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     const m = attaque(tireur, mk('c', 25), ARC, { location: 'tete' });
     expect([drDe(m, 'viser'), drDe(m, 'viser-une-localisation')]).toEqual([1, -2]);
     const enMarche = mk('h', 5, { kind: 'heros' });
-    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], movementUsed: 2 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
+    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], order: ['h', 'c'], turn: 0, movementUsed: 2, movedPreAction: true }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(get, enMarche, mk('c', 25), ARC).env.find((l) => l.ref?.id === 'tir-en-mouvement')).toMatchObject({ dr: -1 });
   });
 

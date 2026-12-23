@@ -11,6 +11,8 @@
     "page": 99,
     "note": "Panne de Vapeur, MDG 12 l.324-349"
   },
+  "maison": "Chaque Test de redémarrage prend un Round, comme un Test étendu (LDB 12 l.174). Le livre relance ces Tests jusqu’à la réussite (MDG 12 l.329-348) sans en borner le nombre : au vingtième Test manqué de la journée, le moteur reste arrêté jusqu’au lendemain.",
+  "roundsDeRedemarrageMax": 20,
   "entries": [
     {
       "id": "moteur-broute",

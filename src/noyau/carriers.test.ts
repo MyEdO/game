@@ -24,7 +24,6 @@ import { refusDuDepartEnMer } from './seaVoyageFlow';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -56,8 +55,8 @@ const vehiclePossession = (uid: string, ownerId: string, vehicleId: string, carg
   ({ uid, ownerId, nature: 'vehicule', vehicleId, location: { kind: 'avec-son-proprietaire' }, items: [], cargo });
 
 const slice = (over: Partial<CarrierStateSlice> = {}): CarrierStateSlice => {
-  const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
-  return { party: [], vessel: null, possessions: [], compagnies, compagnieDuGroupe, ...over };
+  const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
+  return { party: [], vessel: null, possessions: [], compagnies, compagnieDuGroupe, detenus, ...over };
 };
 
 describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => {
@@ -196,7 +195,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [], vessel: navire({ cargo: [lot('sel', 140)], crew: [{ roleId: 'mousse', count: 15 }] }) } });
     expect(refusDuDepartEnMer(banc.getState)).toBeNull();
     banc.setState({ party: quatreHeros });
-    expect(refusDuDepartEnMer(banc.getState)).toBe(t('sv.refusCale', { pct: 164 }));
+    expect(refusDuDepartEnMer(banc.getState)).toEqual({ motif: 'caleSurchargee', pct: 164 });
   });
 
   it('l’achat au marché terrestre et l’Enc embarquable voient la place que prend le groupe', () => {

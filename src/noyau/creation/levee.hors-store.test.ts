@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
-import { entreeDeDonnee, type RefusDuCanal } from '../../engine/journal';
+import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
@@ -17,7 +17,7 @@ import { brouillonDeLaPartie, rubriquesDeLaPage } from './vueDeLaCreation';
 import { variantesDuSigneAuJet } from '../../engine/creation';
 import { brouillonAuxJets } from './remplir.testkit';
 
-const leve = (d: CreatorDraft | { refus: RefusDuCanal }): CreatorDraft => {
+const leve = (d: CreatorDraft | { refus: RaisonDuRefus }): CreatorDraft => {
   if ('refus' in d) throw new Error(JSON.stringify(d.refus));
   return d;
 };
@@ -63,7 +63,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     const creation = banc.getState().creation;
     let tenue: boolean | undefined;
     const puits = banc.getState().ecrireAuJournal;
-    banc.setState({ ecrireAuJournal: (msg) => { const s = banc.getState(); tenue ??= s.levee ? tenuParUnHumain(s, s.levee.porteur) : undefined; return puits(msg); } });
+    banc.setState({ ecrireAuJournal: (msg, porteur) => { const s = banc.getState(); tenue ??= s.levee ? tenuParUnHumain(s, s.levee.porteur) : undefined; return puits(msg, porteur); } });
     leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(2, 0, banc.getState().catalogue), 'species'));
     expect(tenue).toBe(false);
     expect(banc.getState().creation).toBe(creation);

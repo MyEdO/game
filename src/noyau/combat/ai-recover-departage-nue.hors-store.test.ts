@@ -40,7 +40,7 @@ const catalogue = catalogueDeTest({
   'actions.json': [{
     id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'situation',
     gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'],
-    run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
+    run: 'seRemettre', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
   }],
   'etats.json': [empetre, extenue],
 });
@@ -90,14 +90,14 @@ function setBattle(activeId: string) {
   return { foe, src };
 }
 
-/** L'étape de récupération ouverte par `seRemettreDeLEtat`, et le jet figé de son entrave (`meta.opposed`). */
+/** L'étape de récupération ouverte par `seRemettre`, et le jet figé de son entrave (`meta.opposed`). */
 const etape = () => banc.getState().pendingCascade!.participants.find((st) => st.kind === 'liberation')!;
 const entrave = () => etape().meta!.opposed as OpposedFreeze;
 /** Ouvre la récupération d'Empêtré du combattant `e`, tenu par un joueur. */
 function ouvrirEnJoueur(): void {
   setBattle('e');
   banc.getState().battle!.combatants.find((c) => c.id === 'e')!.kind = 'heros';
-  banc.getState().seRemettreDeLEtat('empetre');
+  banc.getState().seRemettre('e', 'empetre');
 }
 
 describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur les nues des DEUX camps', () => {

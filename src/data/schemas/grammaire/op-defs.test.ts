@@ -287,14 +287,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     }
   });
 
-  it('le facteur de Manann est jugé dans le catalogue au chemin facteur.id', () => {
-    const op = { op: 'manann', facteur: { id: 'vaincre-stromfels' } };
+  it('le facteur est jugé parmi ceux de sa jauge au chemin facteur.id', () => {
+    const op = { op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id: 'vaincre-stromfels' } };
     const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
     expect(jugerSousCatalogue(catalogueDuProcessus(), () => opDeScene.parse(op))).toEqual(op);
     const fantome = parserSousCatalogue(opDeScene, { ...op, facteur: { id: 'facteur-fantome-1468' } }, catalogueDuProcessus());
     expect(fantome.error?.issues).toContainEqual(expect.objectContaining({
       path: ['facteur', 'id'],
-      message: 'GameOp « manann » : « facteur-fantome-1468 » est absent du catalogue des facteurs de l’humeur de Manann (sea-events.json#manann.factors).',
+      message: 'GameOp « jauge » : « facteur-fantome-1468 » n’est pas un facteur de la jauge « Humeur de Manann ».',
     }));
   });
 

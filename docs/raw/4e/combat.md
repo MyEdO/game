@@ -3128,7 +3128,7 @@ Le **Trait Arme (Indice)** est l'attaque de mêlée par défaut (dents, griffes,
 **À Distance (Indice)(Portée)** — `LDB 85 l.9`
 > « La créature possède une arme à distance. L'arme cause _Indice_ Dégâts et la distance en mètres est ( _Portée)_ . »
 
-C'est un **descripteur d'arme**, pas une Attaque gratuite : la créature tire à la Capacité de Tir comme avec une arme normale, l'Indice donnant les Dégâts et la Portée la distance utile.
+C'est un **descripteur d'arme**, pas une Attaque gratuite : la créature tire à la Capacité de Tir comme avec une arme normale, l'Indice donnant les Dégâts et la Portée la distance utile. Tout PNJ tire de même avec l'arme de tir que sa fiche lui donne, même sans la Spécialisation de Projectiles (arbitrage du 2026-12-22, #7417) ; le Trait ne compte aucune munition, donc une fiche qui n'en note pas tire aussi.
 
 **Morsure (Indice)** — `LDB 85 l.235-237`
 > « Pendant son tour, la créature peut effectuer une Attaque gratuite en dépensant 1 Avantage. Les Dégâts de l'Attaque égalent _Indice_ et incluent déjà son bonus de Force. »
@@ -3258,6 +3258,14 @@ Seuls les six Types ci-dessus ajoutent une règle : « si le trait indique l'un 
 
 Les trois Types du *Zoo impérial* qui impriment leur propre règle (Bave gluante, Soporifique, Cauchemars) ont leur topic : [Règles propres des Types de Souffle du Zoo impérial](#règles-propres-des-types-de-souffle-du-zoo-impérial).
 
+La **Maleflamme** de l'Incendiaire de Tzeentch (`EERC 024 l.47`) imprime aussi sa règle propre. Elle s'active et se résout comme tout Souffle (`EERC 024 l.33`), puis :
+
+- **Cible qui n'esquive pas** : Test immédiat de **Résistance Intermédiaire (+0)** ; réussi ou raté, l'attaque vaut une exposition **Modérée** à la Corruption (`EERC 024 l.33`).
+- **Test raté** : Dégâts normaux et un État *En flammes* ; tant que la cible conserve cet État, Test d'exposition **Mineure** à chaque Round (`EERC 024 l.35`).
+- **Test réussi** : aucun Dégât, et le Trait Régénération pendant 1d10 Rounds ; les marques laissées par la guérison n'ont « aucun effet en termes de règles » (`EERC 024 l.37`).
+- **Fontaine de flammes** : au début de son Round, sans assez d'Avantages pour son Souffle, l'incendiaire l'utilise tout de même sur 8 ou plus à un d10 (`EERC 024 l.49`).
+- **Code** : `maleflamme` (`src/data/breath-types.json`), composée par `souffleDuType` (`src/engine/creatureAttacks.ts`). Dettes ouvertes, #7422 : l'exposition Mineure de chaque Round et la Fontaine de flammes.
+
 ### Étreinte Glaciale
 
 Le toucher de la créature glace l'âme de l'ennemi. **Au prix de 2 Avantages ET de son Action**, elle tente un **Test opposé de CC/Corps à corps ou Esquive**. Sur un **succès**, l'adversaire **perd automatiquement 1d10 + DR Blessures qui ignorent le Bonus d'Endurance ET les PA**. **Il s'agit d'une Attaque magique.**
@@ -3334,7 +3342,7 @@ Trois statblocs du *Zoo impérial* impriment un Type de Souffle absent de la lis
 | **Soporifique** | « le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de **Force Mentale Difficile (-20)**. En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon. » — `ZI 03 l.27` | Dragon de la forêt (`ZI 03 l.25`) |
 | **Cauchemars** | « toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Remarque : même les cibles immunisées contre la *Peur* ou la *Terreur* doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison. » — `ZI 13 l.128` | Le Fantasma (`ZI 13 l.126`) |
 
-L'app applique l'ignorance des PA des trois Types. Le reste de chaque règle (Test à chaque Action puis *À Terre* ; Test de Force Mentale puis Trait Stupide sur une cible blessée ; Test de Terreur 2 sur la Résistance, immunités comprises) est une dette ouverte : #3272.
+L'app applique l'ignorance des PA des trois Types, et la règle entière du Soporifique. Le reste (Test à chaque Action puis *À Terre* pour la Bave gluante ; Test de Terreur 2 sur la Résistance, immunités comprises, pour les Cauchemars) est une dette ouverte : #6289.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatregles-propres-des-types-de-souffle-du-zoo-imperial)
 

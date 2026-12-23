@@ -1,11 +1,23 @@
 /** La recette du projet ubersreik (MyEdO/game#5994) : la partie s'ouvre sur le plan d'Ubersreik, chaque compagnie de
- *  départ à son quartier, ralliée à sa faction ; quelques jours à la graine 1 donnent des marches et des rencontres
- *  jouées pas à pas ; la partie sauvée puis rechargée par son point d'entrée rejoue le jour suivant à l'identique de la
- *  partie qui ne l'a pas été. */
+ *  départ à son quartier, ralliée à sa faction ; quelques jours à la graine 1 donnent des marches et des délits, sans
+ *  combat dans la rue ; la partie sauvée puis rechargée par son point d'entrée rejoue le jour suivant à l'identique de la
+ *  partie qui ne l'a pas été ; des gredins pris sont détenus, jugés, punis et rendus (MyEdO/game#7420). */
 import { afterAll, describe, expect, it } from 'vitest';
-import { exporterLaSauvegarde, lireSave, placeServices } from '../../../src/noyau';
+import {
+  exporterLaSauvegarde,
+  lireSave,
+  placeDuHeros,
+  placeServices,
+  paquetDuJeu,
+} from '../../../src/noyau';
+import type { ScheduledEffect } from '../../../src/noyau/pendings';
+import type { SaveGame } from '../../../src/noyau';
+import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
+import adresses from '../adresses.json';
+import { ubersreik } from '../contenu';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -33,22 +45,42 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     expect(posees).toEqual(attendues);
   });
 
-  it('chaque établissement du plan offre ses services au groupe : l’auberge de la Maison du Pont, dormir et s’informer ; les quais, y entrer (#5476)', () => {
+  it('chaque établissement du plan offre ses services au groupe : l’auberge de la Maison du Pont, dormir et s’informer (#5476)', () => {
     const { worldMap, catalogue } = o.partie.etat();
     const offres = (lieu: string, etablissement: string) =>
       placeServices(worldMap!.places.find((p) => p.id === lieu)!, undefined, catalogue).find((sv) => sv.id === etablissement)?.offres.map((x) => x.id);
     expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
-    expect(offres('teubrucke', 'quais')).toEqual(['entrer']);
   });
 
-  it('trois jours à la graine 1 : des marches, des rencontres jouées pas à pas', () => {
+  // MSRC 13 l.237
+  it('l’adresse « Les quais » mène au marché de Teubrücke : le groupe y entre et trouve des cargaisons à acheter (#6085)', () => {
+    const quais = adresses.find((a) => a.id === 'quais')!;
+    const { scenes, worldMap } = paquetDuJeu(ubersreik);
+    const lieu = worldMap!.places.find((p) => p.id === quais.lieu)!;
+    const { partie } = ouvrir(3);
+    try {
+      const jeu = partie.etat();
+      jeu.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 4));
+      jeu.chargerLeProjet({ scenes, entryId: lieu.scene!.id, worldMap, projet: null });
+      jeu.ouvrirLeLieu();
+      jeu.ensemencerLeTirage(1);
+      jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
+      const marche = partie.etat().landMarket;
+      expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
+      expect(marche!.offers.map((x) => x.cargoId)).toEqual(expect.arrayContaining(['armement', 'metal']));
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('trois jours à la graine 1 : des marches, des délits, et personne ne se bat dans la rue (MyEdO/game#7195)', () => {
     const depart = positions(o);
     const jouees = Array.from({ length: 3 }, () => jouerLeTour(o).rencontres).flat();
     expect(o.partie.etat().tourDeCampagne?.numero, 'trois tours clos').toBe(4);
     const marchees = positions(o).filter((c, i) => JSON.stringify(c.position) !== JSON.stringify(depart[i].position));
     expect(marchees.length, 'des compagnies ont marché').toBeGreaterThan(0);
-    expect(jouees.length, 'des rencontres').toBeGreaterThan(0);
-    expect(jouees.every((r) => r.combat.pas.length > 0), 'chaque combat se rejoue pas à pas').toBe(true);
+    expect(o.partie.etat().faitsDuTour.some(({ fait }) => fait.genre === 'delit'), 'des délits').toBe(true);
+    expect(jouees, 'aucune rencontre jouée').toEqual([]);
   }, 120_000);
 
   it('sauvée puis rechargée, la partie rejoue le jour suivant à l’identique de la partie qui ne l’a pas été', () => {
@@ -64,4 +96,36 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       rechargee.partie.fermer();
     }
   }, 60_000);
+
+  it('des gredins au poste pour un délit Modéré : aux cellules le lendemain, jugés six jours après, et rendus à leur bande, leur peine purgée (MyEdO/game#7420)', () => {
+    const lue = JSON.parse(exporterLaSauvegarde(sauver(o, DATE))) as SaveGame;
+    const { gameTime, scheduledEffects } = lue.data;
+    const POSTE = { lieu: o.partie.etat().worldMap!.places.find((p) => p.services?.some((sv) => sv.id === 'caserne-du-guet'))!.id, etablissement: 'caserne-du-guet' as never };
+    const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
+    const pris = bandes.flatMap((c) => c.reserve.map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
+    lue.data.compagnies = lue.data.compagnies!.map((c) => (bandes.includes(c) ? { ...c, reserve: [] } : c));
+    lue.data.detenus = [...lue.data.detenus ?? [], ...pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }))];
+    lue.data.scheduledEffects = [...scheduledEffects ?? [], ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
+      type: 'ops', on: 'heros', heroId: heros.id, ops: [{ op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }],
+    } } }))];
+    const save = lireSave(JSON.stringify(lue), null);
+    if (typeof save === 'string') throw new Error(`sauvegarde refusée : ${save}`);
+    const j = recharger(save);
+    try {
+      const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
+      for (let jour = 1; jour <= 9; jour++) {
+        jouerLeTour(j);
+        for (const d of j.partie.etat().detenus) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
+      }
+      const s = j.partie.etat();
+      expect([...sejours.values()].map((e) => [...e]), 'le poste, puis les cellules').toEqual(pris.map(() => ['caserne-du-guet', 'cellules-du-guet']));
+      const places = pris.map(({ heros }) => placeDuHeros(s, heros.id)!);
+      expect(places.map((p) => p.heros.casier?.condamnations ?? 0).reduce((a, b) => a + b), 'des condamnés').toBeGreaterThan(0);
+      const rendus = places.flatMap((p, i) => (p.ou === 'reserve' ? [[p.compagnie, pris[i].compagnie]] : []));
+      expect(rendus.length, 'des rendus à leur bande').toBeGreaterThan(0);
+      expect(rendus.map(([ici]) => ici)).toEqual(rendus.map(([, origine]) => origine));
+    } finally {
+      j.partie.fermer();
+    }
+  }, 180_000);
 });

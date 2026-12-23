@@ -1,21 +1,43 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
 import {
-  fenetreDuJeu,
+  entreeDe,
   flowFromEffects,
-  gesteDeResoudreLeTour,
+  fxDuLieu,
   lieuDuGroupe,
+  meteoDuLieu,
+  MINUTES_PER_DAY,
   refusDeLancer,
-  refusDeSauvegarde,
-  rencontreAuxDesDuMonde,
+  type Catalogue,
   type Coeur,
-  refusDit,
+  type FxDuLieu,
+  type MeteoDuLieu,
+  fenetreDuJeu,
+  gesteDeResoudreLeTour,
+  rencontreAuxDesDuMonde,
   surfaceDesEtapes,
+  employeurDuGroupe,
+  humanizeRefus,
 } from '../noyau/index';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PanneauDeLHote } from './elements';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
+import { sauvegardable } from './sauvegardes';
 import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
+
+/** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, ou la visite du
+ *  site `visite`. MyEdO/game#7024 */
+export type AffaireOuverte = { derivee: PartieDeLHote; recus: CoupJoue['resultats'] } & (
+  | { visite: null; rendre(issue: RencontreClose['issue'], panneau: PanneauDeLHote): CoupJoue }
+  | { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue }
+);
+
+/** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
+export function groupeALaTable(o: PartieDeLHote) {
+  const s = o.partie.etat();
+  return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
+}
 
 export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {
   const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1, coeur)), lignes: 0, jour: null };
@@ -23,14 +45,27 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
   if (!reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
   const origine = etat().worldMap!.places.find((x) => x.id === depart)!;
+  let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
   const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
     jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }), panneau);
   return {
     o,
     depart: origine.label,
-    ici: () => lieuDuGroupe(etat())?.label,
-    refusDuDepart: () => refusDit(refusDeLancer(etat()), etat().catalogue),
-    sauvegardable: () => !refusDeSauvegarde(etat(), 0),
+    lieu: () => lieuDuGroupe(etat())?.id,
+    climat() {
+      const jeu = etat(), meteo = meteoDuLieu(jeu);
+      const minute = jeu.gameTime % MINUTES_PER_DAY;
+      if (!ciel || ciel.catalogue !== jeu.catalogue || ciel.meteo.temps !== meteo.temps || ciel.meteo.visibilite !== meteo.visibilite) {
+        const fx = fxDuLieu(meteo, jeu.catalogue);
+        const temps = entreeDe('weatherConditions', meteo.temps, jeu.catalogue)?.label;
+        const visibilite = jeu.catalogue['sea-weather.json']?.visibilites.find((v) => v.id === meteo.visibilite)?.label;
+        const libelle = [temps, visibilite].filter(Boolean).join(' · ') || undefined;
+        ciel = { catalogue: jeu.catalogue, meteo, instant: { minute, fx, libelle } };
+      } else if (ciel.instant.minute !== minute) ciel.instant = { ...ciel.instant, minute };
+      return ciel.instant;
+    },
+    refusDuDepart: () => humanizeRefus(refusDeLancer(etat()), etat().catalogue),
+    sauvegardable: () => sauvegardable(etat()),
     commencer(poser: (coup: CoupJoue) => void) {
       const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;
       const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);
@@ -41,31 +76,36 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
     tourSuivant(panneau: PanneauDeLHote): CoupJoue {
       const { geste, refus } = gesteDeResoudreLeTour(etat());
-      if (refus) throw new Error(refusDit(refus, etat().catalogue));
+      if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
     },
-    /** Joue les fenêtres de cascade qu'aucun siège humain ne tient (`surfaceDesEtapes` : l'étape au curseur, au bilan
-     *  toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide quand aucune n'attend.
-     *  MyEdO/game#7392 */
-    sansJoueur(panneau: PanneauDeLHote): CoupJoue {
+    /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
+     *  l'étape au curseur, au bilan toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide
+     *  quand aucune n'attend. MyEdO/game#7392 */
+    sansJoueur(panneau: PanneauDeLHote, t = o): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); } }, (s) => {
+      jouerLesGestesAttendus(t, [], { ecouter: (r) => { resultats.push(r); } }, (s) => {
         const f = s.battle ? null : fenetreDuJeu(s);
         if (f?.cle !== 'cascade') return true;
-        return surfaceDesEtapes(etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
+        return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
       });
-      return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
+      return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
     },
-    /** Joue la première rencontre du tour en attente (`affaireEnAttente`) : aux dés du monde (`rencontreAuxDesDuMonde`), jouée
-     *  sans joueur, le coup que rend le monde ; sinon ouverte dans sa partie dérivée, que `rendre` clôt sur l'issue de
-     *  son combat. `null` : aucune n'attend. MyEdO/game#7024 */
-    rencontre(panneau: PanneauDeLHote): { coup: CoupJoue } | { derivee: PartieDeLHote; recus: CoupJoue['resultats']; rendre(issue: RencontreClose['issue'], panneau: PanneauDeLHote): CoupJoue } | null {
+    /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
+     *  (`rencontreAuxDesDuMonde`), jouée sans joueur, le coup que rend le monde ; sinon ouverte dans sa partie dérivée, que
+     *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. `null` : aucune n'attend.
+     *  MyEdO/game#7024 */
+    affaire(panneau: PanneauDeLHote): { coup: CoupJoue } | AffaireOuverte | null {
       const affaire = affaireEnAttente(etat());
-      if (!affaire || !('camps' in affaire)) return null;
+      if (!affaire) return null;
+      if ('visite' in affaire) {
+        const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
+        return { visite: affaire.lieu.lieu, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement], rendre: (alors) => jouerLeResultat(o, rendreLeRapport(o, derivee).resultat, alors) };
+      }
       if (rencontreAuxDesDuMonde(etat())) return { coup: jouerLeResultat(o, jouerLaRencontreDuMonde(o, campagne.contenu, affaire.camps, { choisir: choisirSansJoueur }).resultat, panneau) };
       const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
       return {
-        derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
+        visite: null, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
         rendre: (issue, alors) => jouerLeResultat(o, rendreLeRapport(o, derivee, issue).resultat, alors),
       };
     },

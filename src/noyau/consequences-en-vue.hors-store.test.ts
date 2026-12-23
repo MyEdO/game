@@ -87,8 +87,8 @@ describe('une rangée de bande garde ses faits appliqués', () => {
   });
 });
 
-describe('une bande de nuit publie la perte de Blessures sur sa rangée', () => {
-  it('la Faim aggravée (LDB 18 l.342) : la privation, puis la perte réelle et sa mitigation, sur la rangée du héros', () => {
+describe('une étape de nuit publie la perte de Blessures que son dé décide', () => {
+  it('la Faim aggravée (LDB 18 l.342) : la privation, puis la perte réelle et sa mitigation, sur l’étape du dé', () => {
     const artur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 'h-artur' });
     artur.hunger = { days: 1, tests: 0, failures: 1 };
     get().fixerLeGroupe([artur]);
@@ -96,13 +96,18 @@ describe('une bande de nuit publie la perte de Blessures sur sa rangée', () => 
     get().avancerLeTemps(MINUTES_PER_DAY);
     imposerLesD100(100);
     get().jetLancer('cascade');
-    const rangee = get().pendingCascade!.participants.find((s) => s.kind === 'faim')!.participants![0];
+    const { participants } = get().pendingCascade!;
+    expect(participants.find((s) => s.kind === 'faim')!.participants![0].faits, 'le Test raté attend son dé').toBeUndefined();
+    const id = participants.find((s) => s.kind === 'privationDe')!.id;
+    get().jetLancer('cascadeTirage', id);
+    get().jetValider('cascade');
+    const etape = get().pendingCascade!.participants.find((s) => s.id === id)!;
     const mitigation = { pa: 'ignores', be: 'deduit' } as const;
     const baisseDuMaximum = expect.not.objectContaining({ mitigation: expect.anything() });
-    expect(rangee.faits?.filter((f) => f.genre === 'blessures')).toEqual([
+    expect(etape.faits?.filter((f) => f.genre === 'blessures')).toEqual([
       expect.objectContaining({ genre: 'blessures', cible: 'h-artur' }), expect.objectContaining({ genre: 'blessures', cible: 'h-artur', mitigation }),
     ]);
-    expect(rangee.faits?.filter((f) => f.genre === 'blessures')[0]).toEqual(baisseDuMaximum);
+    expect(etape.faits?.filter((f) => f.genre === 'blessures')[0]).toEqual(baisseDuMaximum);
     const consequences = jetsEnVue(get()).flatMap((j) => j.lignes).flatMap((l) => l.consequences ?? []);
     expect(consequences.map((c) => c.genre)).toEqual(['privation', 'blessures', 'blessures']);
     expect(consequences[2]).toEqual(expect.objectContaining({ qui: 'h-artur', detail: { mitigation } }));

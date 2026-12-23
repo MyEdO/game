@@ -2,17 +2,20 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { castSpell, contreSortAttendu, counterspellCandidates, isDispellableCast, openCastCascade } from './combatFlow';
+import { castSpell, contreSortAttendu, counterspellCandidates, isDispellableCast, openCastCascade, refusDeDefenseReactive, refusDeSUnir } from './combatFlow';
+import { cannotDefend, poserLEtat } from '../engine/conditions';
+import { unarmedWeapon } from '../engine/items';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellLike } from '../engine/magic';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { nomDe } from '../engine/nom';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import type { GatingDeStatut as Gating } from '../data/schemas/grammaire/valeurs';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
@@ -181,6 +184,40 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(ids).toContain(heroes[0].id);
   });
 
+  /** Deux États de fixture : l'un ferme les défenses par Langue (Magick), sa variante 5e aucune ; l'autre toute défense. */
+  const etat = (id: string, cannotDefend: NonNullable<Gating['cannotDefend']>) =>
+    ({ id, type: 'etats' as const, label: `État ${id}`, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 1 } as const, gating: { cannotDefend } });
+  const LANGUE_LIEE = {
+    ...etat('langue-liee-de-test', [{ id: 'langue', spec: 'magick' }]),
+    variants: [{ when: { coeur: '5e' as const }, source: { book: 'core-rulebook-5e', page: 1 } as const, gating: { movement: 'half' as const } }],
+  };
+  const SANS_DEFENSE = etat('sans-defense-de-test', true);
+  /** La mise en scène de `setup`, le Sort de E figé sur le héros H1, qui porte ensuite `id`. */
+  function frappe(id: string) {
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, 'etats.json': [...livre['etats.json']!, LANGUE_LIEE, SANS_DEFENSE] }));
+    const { heroes: [h1, h2], E } = setup();
+    freeze(E, h1, { ...CRIT, cast: true }, { critChoice: 'critique' });
+    expect(attendus()).toEqual(expect.arrayContaining([h1.id, h2.id]));
+    poserLEtat(h1, id, 1, banc.getState().catalogue, { auteur: null });
+    return { h1, h2, E };
+  }
+
+  it('un État qui ferme les défenses par Langue (Magick) (LDB 16 l.125) : non candidat, refusé avec sa raison, il se défend encore d’une arme ; sa variante 5e (CRB 042 l.115), candidat', () => {
+    const { h1, h2, E } = frappe(LANGUE_LIEE.id);
+    expect(attendus()).toEqual([h2.id]);
+    expect(refusDeSUnir(banc.getState(), [{ id: h1.id }], h1.id)).not.toBeNull();
+    expect(cannotDefend(h1, banc.getState().catalogue)).toBe(false);
+    expect(refusDeDefenseReactive(banc.getState(), { ...E, pos: { x: 11, y: 10 } }, h1, unarmedWeapon(undefined, banc.getState().catalogue))).not.toBe('ne-peut-se-defendre');
+    banc.recomposer(composer(livreDe(banc.getState().catalogue), { coeur: '5e', regles: {} }));
+    expect(attendus()).toEqual(expect.arrayContaining([h1.id, h2.id]));
+  });
+
+  it('un État qui ferme toute défense (LDB 16 l.113, l.135) : non candidat au Contre-sort', () => {
+    const { h2 } = frappe(SANS_DEFENSE.id);
+    expect(attendus()).toEqual([h2.id]);
+  });
+
   it('PLUSIEURS candidats d’un Sort d’IA : chacun déclare avant tout dé, seul le déclaré « Contrer seul » jette et engage son essai', () => {
     banc.getState().ensemencerLeTirage(9);
     const { heroes, E } = setup();
@@ -281,7 +318,7 @@ describe('#1031 — renoncer à une incantation LANCÉE est refusé', () => {
     freeze(H, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false });
     banc.getState().jetAnnuler('incantation');
     expect(banc.getState().pendingCast, 'l’incantation lancée reste en place').toBeTruthy();
-    expect(banc.getState().refus?.raison, 'le refus est DIT au joueur, jamais silencieux').toBe(t('cs.castCancelLocked', { name: nomDe(H) }));
+    expect(banc.getState().refus?.raison, 'le refus est DIT au joueur, jamais silencieux').toEqual({ motif: 'castCancelLocked', qui: nomDe(H) });
   });
 
   it('PRÉ-JET : jetAnnuler@incantation passe', () => {

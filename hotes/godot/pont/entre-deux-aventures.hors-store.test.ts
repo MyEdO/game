@@ -30,7 +30,7 @@ describe('l’ouvrage et le dépôt par le pont', () => {
       }
       expect(suite.vue.zones['fenetre.titre']).toContainEqual(expect.objectContaining({ texte: 'Allié inculpé' }));
       const choix = suite.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix');
-      const renoncer = choix?.valeurs.find((b) => b.libelle === 'Renoncer');
+      const renoncer = choix?.valeurs.find((b) => b.libelle === t('valeur.non'));
       expect(renoncer?.refus, 'le groupe peut conserver ses trois Activités').toBeNull();
       suite = jouer(renoncer!.jeu);
     }
@@ -49,7 +49,7 @@ describe('l’ouvrage et le dépôt par le pont', () => {
 
     suite = jouer(valeur(durin.activite, 'Artisanat').jeu);
     const artisanat = parId(heros(suite, 'durin'));
-    expect((artisanat.pratiquer as Bouton).refus, 'sans ouvrage choisi, rien ne s’engage').toBe(t('interlude.choisir.ouvrage'));
+    expect((artisanat.pratiquer as Bouton).refus, 'sans ouvrage choisi, rien ne s’engage').toBe(t('refus.choixAFaire.ouvrage'));
     expect((artisanat.ajouterLaQualite as Choix).valeurs.map((v) => v.libelle), 'les Atouts d’Objet').toContain('Solide');
     const [, ouvrage] = (artisanat.ouvrage as Choix).valeurs.filter((v) => !v.refus);
     suite = jouer(ouvrage.jeu);

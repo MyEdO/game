@@ -124,10 +124,11 @@ Au moindre doute, **lire le \`.md\` et citer**
   Critiques sur navire (ch.13), tests d'équipage & moral (ch.14), longs voyages/commerce/**activités & maladies en mer**
   (ch.15), classe **Côtier** (ch.9) + carrières norses (ch.7), cultes **Manann/Stromfels** + miracles
   (ch.10-11), magie des mers (ch.2), **bestiaire marin** + capitaines nommés (ch.16). Comme AA/ZI : extraction curée à la main.
-- **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **trois passages** :
+- **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **quatre passages** :
   les **armoiries d'Altdorf** (ACE 03 l.91-93 : couronne, marteau, tête de griffon ; l'emblème \`armoiries-d-altdorf\` de
   \`garde-robe.json\`, #5638) ; les **couchages d'un établissement d'hébergement** (ACE 04 l.247 : prix absolus et risque de maladie de la salle commune et du
-  repas de l'asile de nuit, forme de \`PlaceService.rest.couchages\`, #4277) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
+  repas de l'asile de nuit, forme de \`PlaceService.rest.couchages\`, #4277) ; l'**immeuble de bas-fond**
+  (ACE 06 l.334-338 : galeries, torchis, une pièce par famille ; \`modeles-de-batiment.json\`, #7142) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
   Entraînement à une arme inhabituelle, Tester des objets magiques, Mécénat, Recherche universitaire) — cf. \`activities.json\`
   (\`book: "${book('altdorf-couronne-de-l-empire').id}"\`, l'id de \`books.json\` ; \`where: ["altdorf"]\`). Le reste du livre = contenu de campagne (tout passage de
   règle supplémentaire s'ajoute au périmètre ici, arbitrage 2026-07-10). Comme AA/ZI/MDG : extraction curée à la main.
@@ -167,7 +168,8 @@ Au moindre doute, **lire le \`.md\` et citer**
   \`source.book: "${book('indispensables-sorts-de-sullasara').id}"\`) ; tout passage de règle curé s'ajoute au périmètre ici.
 - **${abbr('batiments-du-reikland')}** (${book('batiments-du-reikland').label}) = \`${dir('batiments-du-reikland')}\` — cadre :
   bâtiments types (ch.5 commerciaux, ch.6 habitations, ch.7 auberges et tavernes, ch.8 municipaux, ch.9 religieux),
-  chacun avec un exemple nommé et une accroche d'aventure. Aucun passage de règle curé.
+  chacun avec un exemple nommé et une accroche d'aventure. Aucun passage de règle curé ; le ch.5 donne la forme de
+  l'échoppe à étages et de l'entrepôt de quai (\`modeles-de-batiment.json\`, \`buildings.json\`, #7142 ; Atlas \`docs/raw/4e/batiments.md\`).
 - **${abbr('monuments-du-reikland')}** (${book('monuments-du-reikland').label}) = \`${dir('monuments-du-reikland')}\` — cadre :
   cinq monuments notables (ch.4), leurs secrets et accroches d'aventure. Aucun passage de règle curé.
 - **${abbr('vents-de-la-magie')}** (Les Vents de Magie / *Winds of Magic*) = \`${dir('vents-de-la-magie')}\` —
@@ -202,8 +204,9 @@ Au moindre doute, **lire le \`.md\` et citer**
     ch.VIII canalisation alternative, ch.IX PNJ) = hors périmètre de #5224, citable par passage.
   - **${abbr('deft-steps-light-fingers')}** (*Deft Steps, Light Fingers*) = \`${dir('deft-steps-light-fingers')}\` —
     périmètre : **crime organisé** (ch.IV « Organised Crime », fichiers 056-067 : *Running a Gang*, *Criminal Events*, *Large Scale Crime*) —
-    Atlas \`docs/raw/4e/crime-organise.md\`. Le reste (ch.I Ranald, ch.II cambriolage et escroquerie, ch.III
-    contacts, ch.V Taal, ch.VI lois et chasseurs de primes, ch.VII voyage en terre sauvage, ch.VIII chasse) =
+    Atlas \`docs/raw/4e/crime-organise.md\` ; et **chasse** (ch.VIII, fichiers 121-132) —
+    Atlas \`docs/raw/4e/chasse.md\`. Le reste (ch.I Ranald, ch.II cambriolage et escroquerie, ch.III
+    contacts, ch.V Taal, ch.VI lois et chasseurs de primes, ch.VII voyage en terre sauvage) =
     citable par passage.
   - **${abbr('lustria')}** (*Lustria*) = \`${dir('lustria')}\` — périmètre : **campagne en Lustrie** (ch.X
     « Campaigning in Lustria », fichiers 80-88 : expédition, exploration et pillage des cités-temples, colonies,
@@ -214,9 +217,29 @@ Au moindre doute, **lire le \`.md\` et citer**
     **gabarits de créature** (#6005 : ch.I « Introduction », fichier 03 : *How to use Templates*, Soldier à Shaman Lord,
     *Mounts* ; ch.VIII « Trolls in Several Forms », fichier 10 : *Templates for Trolls*) — Atlas \`docs/raw/5e/bestiaire.md\`.
     Le reste (ch.II-VII tribus, ch.IX magie Waaagh!, ch.X Némésis) = citable par passage. Un fichier par chapitre (#6016).
+  - **${abbr('guide-des-hauts-elfes')}** (*High Elf Player's Guide*) = \`${dir('guide-des-hauts-elfes')}\` — **yenlui, obsessions, rêves, sang d'Aenarion et elfes anciens** (fichiers 16-20), **origines** (21-23), **carrières et danse de l'épée** (25-33), **Haute Magie** (34-43), **prêtres et cultes** (44-49), **intrigue** (50-52), armurerie et navires (09, 11, 13). Le reste (histoire, société, avant-postes, dragons) = citable par passage.
+  - **${abbr('guide-des-nains')}** (*Dwarf Player's Guide*) = \`${dir('guide-des-nains')}\` — **origines, carrières, compétences et Talents** (fichiers 17-21), **Rancunes** (22), **armes, artillerie, engins à vapeur, aéronefs et engins nautiques** (23-31), **forge runique** (32-34). Le reste (royaumes, culture, dieux ancêtres) = citable par passage.
+  - **${abbr('salzenmund')}** (*Salzenmund: City of Salt & Silver*) = \`${dir('salzenmund')}\` — **mine** (fichiers 63-65), **contrebande et carrière de contrebandier** (69-72), **esprits du Laurelorn** (58-62). Le reste (ville, baronnie, personnages) = citable par passage.
+  - **${abbr('lords-of-stone-and-steel')}** (*Lords of Stone and Steel*) = \`${dir('lords-of-stone-and-steel')}\` — **exploration et combat souterrains** (ch.3, fichiers 33-38), **Activités naines** (42), Rancunes, serments et Tueurs (47-50). Le reste (forteresses, Karak Norn, Skavens) = citable par passage.
+  - **${abbr('temple-of-spite')}** (*Temple of Spite*) = \`${dir('temple-of-spite')}\` — 5e : **bestiaire elfe noir** (fichiers 12-17), **équipement et navires**, navires tirés par une bête compris (18-24), **magie noire** (25-28), **Dons de Khaine** (29). Le reste (Naggaroth, l'Arche noire, factions) = citable par passage.
+  - **${abbr('sea-wardens-of-cothique')}** (*Sea Wardens of Cothique*) = \`${dir('sea-wardens-of-cothique')}\` — **char de guerre** (fichier 05), **bestiaire** (06), **intrigue** (07). Le reste (Tor Koruali, aventure) = citable par passage.
+  - **${abbr('taverns-of-the-old-world')}** (*Taverns of the Old World*) = \`${dir('taverns-of-the-old-world')}\` — **générateur de taverne** (fichiers 04-25 : rang, nom, particularités, personnel, boissons, clientèle, jeux). Les deux tavernes d'exemple (26-27) = citables par passage.
+  - **${abbr('hirelings-of-the-old-world')}** (*Hirelings of the Old World*) = \`${dir('hirelings-of-the-old-world')}\` — **Activité confiée à un mercenaire, tarifs et profils**, livret entier par passage.
+  - **${abbr('gm-screen-booklet')}** (*GM Screen Booklet*) = \`${dir('gm-screen-booklet')}\` — **mort héroïque** (fichiers 21-23), **Motivations** (27-30), **Statut d'un lieu** (31-33). Le reste (conseils au meneur, PNJ d'exemple) = citable par passage.
+  - **${abbr('emperors-wrath')}** (*The Emperor's Wrath*) = \`${dir('emperors-wrath')}\` — **tank à vapeur** (annexe, fichiers 16-20). Le reste = scénario.
+  - **${abbr('sylvania')}** (*Sylvania: The Cursed County*) = \`${dir('sylvania')}\` — 5e, donnée seule, par passage : créatures génériques, armes, bateaux, tables de voyage, culte de Bylorak. Le reste = cadre de campagne.
+  - **${abbr('forest-of-hate')}** (*Forest of Hate*) = \`${dir('forest-of-hate')}\` — donnée seule, par passage : appendices (fichiers 48-52) et herbes (19). Le reste = scénario.
+  - **${abbr('corsairs-of-captain-flariel')}** (*The Corsairs of Captain Flariel*) = \`${dir('corsairs-of-captain-flariel')}\` — donnée seule, par passage : profils de corsaires et leur navire (fichiers 05-20), Traits et Talents (24).
+  - **${abbr('night-parade')}** (*The Night Parade*) = \`${dir('night-parade')}\` — donnée seule, par passage : gabarits et profils de morts-vivants (fichiers 05-20), charrettes à cadavres (23).
+  - **${abbr('warband-of-bayl')}** (*The Warband of Bayl of Many Eyes*) = \`${dir('warband-of-bayl')}\` — donnée seule, par passage : Guerrier du Chaos de Nurgle et Destrier du Chaos (fichiers 06-07), gabarits du Chaos (08-12, 15-16), Marque de Nurgle (17), profils de la bande (19-22), Talents et Traits (25).
+  - **${abbr('reikland-miscellanea')}** (*Reikland Miscellanea*) = \`${dir('reikland-miscellanea')}\` — **recueil** : ses chapitres reprennent des livrets parus à part. Aucune donnée ne le cite ; une réf vise le livret d'origine.
+  - Scénarios VO, donnée seule et par passage : **${abbr('aventures-a-ubersreik-3')}** \`${dir('aventures-a-ubersreik-3')}\`, **${abbr('feast-of-blood')}** \`${dir('feast-of-blood')}\`, **${abbr('skarok-and-a-hard-place')}** \`${dir('skarok-and-a-hard-place')}\`, **${abbr('skeleton-crew')}** \`${dir('skeleton-crew')}\`, **${abbr('spirit-of-mondstille')}** \`${dir('spirit-of-mondstille')}\`.
 - **Tomes de campagne (règles ponctuelles)** : **${abbr('mort-sur-le-reik')}** (T2 base) — statblocs (\`creatures.json\`) ;
   **${abbr('pouvoir-derriere-le-trone')}** (T3 base) — 1 entrée de compétence (\`skills.json\`). Admis par l'arbitrage 2026-07-10, chaque
   entrée taguée à sa \`source\`.
+- **${abbr('empire-en-ruine')}** (T5, livre) = \`${dir('empire-en-ruine')}\` et **${abbr('empire-en-ruine-compagnon')}** (T5, Compagnon) =
+  \`${dir('empire-en-ruine-compagnon')}\` — par passage (#7384, #5400) : créatures, Traits, objets et runes, sorts,
+  navire et engins, État Paniqué, tableau Magie sauvage. Le reste (aventure, PNJ nommés, tables locales) = scénario.
 - **${abbr('guide-frenchy')}** (${book('guide-frenchy').label}, *Guide fan v4.5* de Frenchy) — **bestiaire d'auteur**,
   sans extraction dans \`Source/\` : **profils de créatures** (\`creatures.json\`, chaque statbloc cité par page,
   #3656, fiche \`user-arbitrage-bestiaire-frenchy\`) et **sorts propres** (\`spells.json\`, cités par page, prose
@@ -244,6 +267,7 @@ Au moindre doute, **lire le \`.md\` et citer**
 - Tome 2 : \`${dir('mort-sur-le-reik')}\` + \`${dir('mort-sur-le-reik-compagnon')}\`.
 - Tome 3 : \`${dir('pouvoir-derriere-le-trone')}\` + \`${dir('pouvoir-derriere-le-trone-compagnon')}\` (prétirés = \`${dir('pretires-du-pouvoir-derriere-le-trone')}\`).
 - Tome 4 : \`${dir('rat-cornu')}\` (${abbr('rat-cornu')}, scénario) + \`${dir('rat-cornu-compagnon')}\`.
+- Tome 5 : \`${dir('empire-en-ruine')}\` (${abbr('empire-en-ruine')}, scénario) + \`${dir('empire-en-ruine-compagnon')}\`.
 - Suppléments VF dispo : \`${book('altdorf-couronne-de-l-empire').label}\`,
   \`${book('aventures-a-ubersreik-1').label}\` (extrait : \`${dir('aventures-a-ubersreik-1')}\`),
   \`${book('aventures-a-ubersreik-2').label}\` (${abbr('aventures-a-ubersreik-2')}, \`${dir('aventures-a-ubersreik-2')}\`),

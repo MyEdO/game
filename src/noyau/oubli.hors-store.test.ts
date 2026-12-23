@@ -229,7 +229,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       o.partie.fermer();
     }
     for (const oubli of [0, 1.5, { semaines: 0 }]) {
-      expect(() => lancerLOubli(carte(), oubli), `oubli ${JSON.stringify(oubli)}`).toThrow(t('tour.reglage.oubli', { oubli: typeof oubli === 'number' ? oubli : 0 }));
+      expect(() => lancerLOubli(carte(), oubli), `oubli ${JSON.stringify(oubli)}`).toThrow(t('refus.delaiDOubliNonEntier', { oubli: typeof oubli === 'number' ? oubli : 0 }));
     }
   });
 
@@ -277,7 +277,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     const fort = { ...carte(), places: carte().places.map((p) => (p.id === FORT ? { ...p, presences: [LIGUE] } : p)) };
     const compagnie = (id: string, faction: string) => ({ id, label: id, reserve: [], position: { lieu: FORT }, faction }) as never;
     const [guilde, ligue] = [compagnie('guilde', GUILDE), compagnie('ligue', LIGUE)];
-    const tient = (compagnies: never[]) => compagnieQuiTientLeNoeud({ worldMap: fort, tenants: {}, party: [], compagnies, compagnieDuGroupe: 'groupe' as never }, { lieu: FORT });
+    const tient = (compagnies: never[]) => compagnieQuiTientLeNoeud({ worldMap: fort, tenants: {}, party: [], compagnies, compagnieDuGroupe: 'groupe' as never, detenus: [] }, { lieu: FORT });
     expect([tient([guilde, ligue]), tient([ligue, guilde]), tient([ligue])]).toEqual(['guilde', 'guilde', 'ligue']);
   });
 });

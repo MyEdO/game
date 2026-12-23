@@ -2,12 +2,14 @@
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { d10, d100, rollDice, tirer, type RNG } from './dice';
 import { bonus } from './characteristics';
-import type { Combatant, Difficulty } from './types';
+import { hasSkillAdvance } from './skills';
+import type { Combatant, Difficulty, LigneDeDR } from './types';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { t } from '../i18n';
@@ -72,17 +74,13 @@ export function riverWindEffect(force: string, dir: RiverWindDirId, cat: Catalog
 
 // ── Navigation (l.11-17) ─────────────────────────────────────────────────────────────────────────
 
-/** MSRC 07 l.13 */
-export function savoirVoiesFluvialesBonus(c: Combatant, cat: Catalogue): number {
-  const adv = (c.skills ?? []).find((s) => s.id === 'savoir' && s.spec === 'voies-fluviales')?.advances ?? 0;
-  return adv > 0 ? navigationFluviale(cat).savoirVoiesFluvialesDR : 0;
-}
+/** La Compétence qui aide à naviguer sur les fleuves, les rivières et les canaux. MSRC 07 l.13 */
+const VOIES_FLUVIALES = { id: 'savoir', spec: 'voies-fluviales' } as const;
 
-/** Le barreur garde-t-il le CONTRÔLE à l'issue du Test de Navigation de l'étape (l.15) ? Une réussite garde
- *  toujours le cap ; un ÉCHEC de peu est rattrapé par le +1 DR de **Savoir (Voies fluviales)** (l.13 :
- *  `navSL + savoir ≥ 0`). Sinon le contrôle est perdu → le courant emporte le bateau (dérive, note 2 l.38). PUR. */
-export function riverControlKept(navSuccess: boolean, navSL: number, savoirBonus: number): boolean {
-  return navSuccess || (savoirBonus > 0 && navSL + savoirBonus >= 0);
+/** Le DR que Savoir (Voies fluviales) donne aux Tests de Navigation de `c`. MSRC 07 l.13 */
+export function drDuSavoirFluvial(c: Combatant, cat: Catalogue): LigneDeDR[] {
+  if (!hasSkillAdvance(c, VOIES_FLUVIALES, cat)) return [];
+  return [{ label: refLabel('skills', VOIES_FLUVIALES, undefined, cat), famille: 'jet', dr: navigationFluviale(cat).savoirVoiesFluvialesDR, ref: { category: 'skills', id: VOIES_FLUVIALES.id } }];
 }
 
 /** Km parcourus dans la JOURNÉE : distance de base (barge M × heures, EDOC — l.15) modulée par l'effet du
@@ -154,15 +152,10 @@ export function rollBarrage(obstacle: NonNullable<RiverPerilDef['obstacle']>, rn
   return { endurance: tirer(obstacle.endurance, rng) * obstacle.enduranceMult, wounds: tirer(obstacle.wounds, rng) };
 }
 
-/** Déblayage à la main d'un barrage (l.128 : « il faut déblayer 3d10 objets. Chaque élément a 4d10 Points
- *  d'Encombrement ») : `objects` éléments tirés, Encombrement TOTAL halé, converti en HEURES par le débit
- *  maison `encPerHour` (l.128, règle stricte 7 — plancher 1 h). PUR (RNG injecté). */
-export function rollBarrageClearing(clear: NonNullable<RiverPerilDef['clear']>, rng: RNG): { objects: number; enc: number; hours: number } {
-  const objects = tirer(clear.objects, rng);
-  let enc = 0;
-  for (let i = 0; i < objects; i++) enc += tirer(clear.encPerObject, rng);
-  return { objects, enc, hours: Math.max(1, Math.ceil(enc / clear.encPerHour)) };
-}
+/** Les heures que prend à la main le déblaiement de `enc` Points d'Encombrement, au débit `encPerHour`, au moins une.
+ *  MSRC 7 l.128 */
+export const heuresDeDeblaiement = (clear: NonNullable<RiverPerilDef['clear']>, enc: number): number =>
+  Math.max(1, Math.ceil(enc / clear.encPerHour));
 
 /** MSRC 07 l.99 */
 export const echouageDamage = (cat: Catalogue): number => navigationFluviale(cat).echouage.hullDamage;

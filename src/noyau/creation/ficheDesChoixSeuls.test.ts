@@ -14,7 +14,6 @@ import type { Combatant } from '../../engine/types';
 import { idDeFixtureSousCatalogue, MAINS_NUES_DE_TEST, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDeCreation, LIVRE_DE_CREATION } from '../../engine/creationDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
-import { t } from '../../i18n';
 import {
   apercuDuHeros,
   buildHero,
@@ -149,8 +148,8 @@ describe('l’utilisation d’un Talent octroyé est un choix du joueur', () => 
   it('les étapes des Compétences et du signe se refusent tant que l’utilisation manque', () => {
     const complet = brouillonAuxJets(withStar(leve(7), signeATalent.id), 'skills', cat);
     expect([validateStep(complet, 'skills', cat), validateStep(complet, 'star', cat)]).toEqual([null, null]);
-    expect(validateStep(sansSpec(complet, ADRESSE_ESPECE), 'skills', cat)).toBe(t('crea.utilisationDuTalent', { nom: NOM }));
-    expect(validateStep(sansSpec(complet, ADRESSE_SIGNE), 'star', cat)).toBe(t('crea.utilisationDuTalent', { nom: NOM }));
+    expect(validateStep(sansSpec(complet, ADRESSE_ESPECE), 'skills', cat)).toEqual({ motif: 'utilisationDuTalent', talent: { id: TALENT } });
+    expect(validateStep(sansSpec(complet, ADRESSE_SIGNE), 'star', cat)).toEqual({ motif: 'utilisationDuTalent', talent: { id: TALENT } });
   });
 });
 

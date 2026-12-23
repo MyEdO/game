@@ -5,18 +5,18 @@
  * généré : `npm run docs:hote-texte`.
  */
 import {
-  effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
+  CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, refusDit, type RefusDuCanal,
+  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import { libelleDuStupefiant, redigerLEntree } from '../../src/hote/journal';
+import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
@@ -104,7 +104,7 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
 
 /** Une sélection de la fenêtre (`SelectionNommee`) : son libellé, les valeurs retenues, et chaque option avec la liste
  *  que son clic pose et son refus. */
-interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RefusDuCanal | null }[] }
+interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
 type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
 type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
@@ -180,19 +180,23 @@ const signatureDuGeste = (g: GesteDuJeu): string =>
   signature(g.verbe, parametresDuGeste(g).map((p) => (p.nom === 'flux' && g.flux ? { ...p, forme: { genre: 'litteral' as const, valeur: g.flux } } : p)));
 
 /** Les gestes ouverts de la fenêtre, chacun par sa signature (`signatureDuGeste`), repliés, et l'id que leurs
- *  paramètres `pid` attendent ; puis ceux que son jet ferme maintenant, chacun avec sa raison (`Projection.fenetre.fermes`). */
+ *  paramètres `pid` attendent ; puis ceux que son jet ferme maintenant, par raison (`Projection.fenetre.fermes`). */
 const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   const ouverts = f.gestes.filter((g) => !(cleDuGeste(g) in f.fermes));
-  const fermes = Object.entries(f.fermes);
+  const fermes = new Map<string, string[]>();
+  for (const [geste, refus] of Object.entries(f.fermes)) {
+    const raison = humanizeRefus(refus);
+    fermes.set(raison, [...(fermes.get(raison) ?? []), geste]);
+  }
   return [
     ...(ouverts.length ? replier(`verbes${f.pid ? ` (pid ${f.pid})` : ''} : ${ouverts.map(signatureDuGeste).join(' · ')}`) : []),
-    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${raison})`).join(' · ')}`) : []),
+    ...(fermes.size ? replier(`fermés : ${[...fermes].map(([raison, gestes]) => `${raison} (${gestes.join(' · ')})`).join(' ')}`) : []),
   ];
 };
 
 /** Une sélection : les valeurs retenues, puis chaque option et la liste que son clic pose, ou son refus. */
 const lignesDeSelection = (sel: SelectionTexte): string[] => replier(`${sel.libelle} : [${sel.choisies.join(', ')}] · ${
-  sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${refusDit(o.refus)}`}`).join(' · ')}`);
+  sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${humanizeRefus(o.refus)}`}`).join(' · ')}`);
 
 function lignesDeFenetre(f: FenetreTexte): string[] {
   const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : [])];
@@ -251,9 +255,9 @@ const ligneDApercu = (a: Apercu): string =>
 
 /** Un geste d'exploration : son libellé et l'appel qui le joue. */
 export const ligneDeGeste = (g: GesteDExploration): string[] =>
-  replier(g.refus === undefined ? `${g.libelle} : ${appelEcrit('jouer', { gestes: g.gestes })}` : `${g.libelle} (fermé : ${refusDit(g.refus)})`);
+  replier(g.refus === undefined ? `${g.libelle} : ${appelEcrit('jouer', { gestes: g.gestes })}` : `${g.libelle} (fermé : ${humanizeRefus(g.refus)})`);
 
-const libelleDOffre = (o: OffreEnVue): string => `${o.id}${o.n > 1 ? `×${o.n}` : ''}→${o.cout ?? '—'}${o.refus === null ? '' : ` (fermée : ${refusDit(o.refus)})`}`;
+const libelleDOffre = (o: OffreEnVue): string => `${o.id}${o.n > 1 ? `×${o.n}` : ''}→${o.cout ?? '—'}${o.refus === null ? '' : ` (fermée : ${humanizeRefus(o.refus)})`}`;
 
 /** La vue par défaut (`BORNES.lignes.vue`). */
 export function rendreLaVue(p: ProjectionTexte): string[] {
@@ -272,7 +276,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       lignes.push(`offres : ${liste.length ? [...liste, ...enPlus(c.offres.enPlus, `(${appelEcrit('lire', { quoi: 'offres' })})`)].join(' · ') : 'aucune offre légale'}`);
       if (c.cibles.liste.length) lignes.push(`cibles : ${[...c.cibles.liste, ...enPlus(c.cibles.enPlus, 'autres')].join(', ')}`);
       lignes.push(...replier(`champ : ${signature(CLIC_DU_CHAMP, VERBES[CLIC_DU_CHAMP] ?? [])}`));
-    } else if (!c.fin) lignes.push(`barre ${c.barre.forme} : ${refusDit(c.barre.raison)}`);
+    } else if (!c.fin) lignes.push(`barre ${c.barre.forme} : ${humanizeRefus(c.barre.raison)}`);
   } else {
     lignes.push(`${p.scene ? `scène ${p.scene.id} « ${p.scene.nom} »` : 'aucune scène'} · écran ${p.ecran} · pas ${p.pas}`);
     if (p.fenetre) lignes.push(...lignesDeFenetre(p.fenetre));
@@ -288,7 +292,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       lignes.push(...enPlus(g.enPlus, `gestes (${appelEcrit('lire', { quoi: 'offres' })})`));
     }
   }
-  if (p.refus) lignes.push(`dernier refus (#${p.refus.nonce}) : ${refusDit(p.refus.raison)}`);
+  if (p.refus) lignes.push(`dernier refus (#${p.refus.nonce}) : ${humanizeRefus(p.refus.raison)}`);
   return borner(lignes, 'vue');
 }
 
@@ -296,14 +300,14 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
 function lignesDuSite(v: SiteEnVue): string[] {
   const fouilles = v.fouilles.map((f) => {
     const ouverts = f.gestes.filter((g) => g.refus === null).map((g) => g.heros);
-    const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (refusDit(f.gestes[0]?.refus ?? null) ?? 'aucun héros');
-    return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}`;
+    const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (humanizeRefus(f.gestes[0]?.refus ?? null) ?? 'aucun héros');
+    return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}${f.combat ? ` ; ${humanizeRefus(f.combat.refus) ?? `affronterLaGarde à ${f.combat.engages} contre ${f.combat.adversaires.map((a) => t('site.adversaire', a)).join(', ')}`}` : ''}`;
   });
   return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
 }
 
 /** Le texte d'une ligne de journal ; `null` pour une entrée muette. */
-const texteDe = (l: LigneNumerotee): string | null => redigerLEntree(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+const texteDe = (l: LigneNumerotee): string | null => texteAuJournal(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -321,19 +325,19 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
   return borner([...elements.map(ligneDOption), ...suite], 'choix');
 }
 
-/** Le journal : une page, les dernières lignes, ou celles depuis `depuis`. */
+/** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`. */
 export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
-  const { elements } = page(journal, depuis, 'fin', () => '');
+  const lisibles = journal.filter((l) => depuis === undefined || l.n >= depuis)
+    .flatMap((l) => { const redige = texteDe(l); return redige === null ? [] : [{ n: l.n, pas: l.pas, redige }]; });
+  const debut = depuis === undefined ? Math.max(0, lisibles.length - BORNES.page) : 0;
   const place = BORNES.lignes.journal - 1;
   // Une entrée à saut de ligne prend plusieurs lignes : la page s'arrête avant de déborder, la suite comprise. Une entrée
   // plus haute que la page se lit seule, page après page de ses lignes (`ligne`).
   const lignes: string[] = [];
   let hauteur = 0;
   let lues = 0;
-  for (const [i, l] of elements.entries()) {
-    const redige = texteDe(l);
-    if (redige === null) { lues++; continue; }
-    const texte = `${l.n} [pas ${l.pas}] ${redige}`.split('\n').slice(i === 0 ? ligne : 0);
+  for (const [i, l] of lisibles.slice(debut, debut + BORNES.page).entries()) {
+    const texte = `${l.n} [pas ${l.pas}] ${l.redige}`.split('\n').slice(i === 0 ? ligne : 0);
     if (i === 0 && texte.length > place) {
       const vues = texte.slice(0, place - 1);
       const reste = texte.length - vues.length;
@@ -344,8 +348,8 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
     hauteur += texte.length;
     lues++;
   }
-  const k = (elements[0]?.n ?? 0) + lues;
-  const suite = k < journal.length ? [`+${journal.length - k} : ${appelEcrit('lire', { quoi: 'journal', depuis: k })}`] : [];
+  const restent = lisibles.slice(debut + lues);
+  const suite = restent.length ? [`+${restent.length} : ${appelEcrit('lire', { quoi: 'journal', depuis: restent[0].n })}`] : [];
   return borner(lignes.length ? [...lignes, ...suite] : ['journal vide'], 'journal');
 }
 
@@ -423,14 +427,14 @@ export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { 
     const pertinence = options.id && barre.forme === 'ouverte' && ACTIONS.some((a) => a.id === options.id)
       ? actionGate(options.id, { active: barre.active, battle: barre.battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, campaignNarratif: etat.campaignNarratif })
       : undefined;
-    const raison = pertinence && !pertinence.ok ? ` : ${refusDit(pertinence.reason ?? null)}` : '';
+    const raison = pertinence && !pertinence.ok ? ` : ${humanizeRefus(pertinence.reason ?? null)}` : '';
     return [`aucune offre${options.id ? ` ${options.id}` : options.toutes ? '' : ` ouverte (${appelEcrit('lire', { quoi: 'offres', toutes: true })})`}${raison}`];
   }
   const { elements, suite } = page(choisies, options.depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'offres', id: options.id, toutes: options.toutes || undefined, depuis: k }));
   const lignes = elements.map((o) => {
     const tete = `${o.actionId}${o.candidat ? `[${o.candidat}]` : ''} → ${o.cost ?? '—'}`;
     const geste = o.geste ? ` · ${JSON.stringify({ verbe: o.geste.verbe, ...(o.geste.args.length ? { args: o.geste.args } : {}) })}` : ' · paramètre de la case à choisir';
-    return `${tete}${geste} · ${o.gate.ok ? 'ouverte' : `fermée : ${refusDit(o.gate.reason ?? null) ?? 'sans raison'}`}`;
+    return `${tete}${geste} · ${o.gate.ok ? 'ouverte' : `fermée : ${humanizeRefus(o.gate.reason ?? null) ?? 'sans raison'}`}`;
   });
   return borner([...lignes, ...suite], 'offres');
 }
@@ -442,22 +446,23 @@ export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: n
   return borner([...elements.flatMap(ligneDeGeste), ...suite], 'offres');
 }
 
-/** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, l'armure en PA par localisation
- *  (`effectiveArmourAt`). */
+/** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, ses Caractéristiques et son
+ *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`effectiveArmourAt`). */
 export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
   const c = porteurParId(etat, id);
   if (!c) return null;
   const { resilience, determination } = reservesPropres(c);
-  const ch = Object.entries(c.characteristics).map(([k, v]) => `${k} ${typeof v === 'number' ? v : JSON.stringify(v)}`).join(' · ');
+  const cat = catalogueDu(etat);
+  const ch = CHAR_KEYS.map((k) => `${k} ${effectiveChar(c, k, cat)}`).join(' · ');
   return borner([
     `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
-    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(catalogueDu(etat)))} ${elanDe(c)} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
+    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(cat))} ${elanDe(c)} · Mvt ${effectiveMovement(c, cat)} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
-    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc)}`).join(' · ')}`,
+    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc, cat)}`).join(' · ')}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
-    `talents : ${effectiveTalents(c).map((t) => t.talentId).join(', ') || 'aucun'}`,
+    `talents : ${effectiveTalents(c, cat).map((t) => t.talentId).join(', ') || 'aucun'}`,
   ], 'fiche');
 }
 
@@ -467,16 +472,18 @@ export function pageDeLaCarte(etat: Jeu, depuis?: number): { combattants: Combat
   return { combattants: elements, suite };
 }
 
-/** Un trajet, puis ses modes avec le devis et le geste ou le refus de départ. */
+/** Un choix d'un trajet : sa ligne, puis son geste, ou son refus. */
+function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVue['modes'][number], 'geste' | 'refus' | 'donne'>): string[] {
+  const ligne = `  ${libelle}${donne ? ' · ordre donné, ce geste le retire' : ''}`;
+  return refus === null ? [ligne, `  ${appelEcrit('jouer', { gestes: [geste] })}`] : [`${ligne} · refus : ${humanizeRefus(refus)}`];
+}
+
+/** Un trajet, puis ses modes avec le devis, et son guet, chacun avec son geste ou son refus. */
 function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => {
-      const ligne = `  ${mode.mode.id} · ${libelleDuMode(mode)}${mode.donne ? ' · ordre donné, ce geste le retire' : ''}`;
-      return mode.refus === null
-        ? [ligne, `  ${appelEcrit('jouer', { gestes: [mode.geste] })}`]
-        : [`${ligne} · refus : ${refusDit(mode.refus)}`];
-    }),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.mode.id} · ${libelleDuMode(mode)}`, mode)),
+    ...(trajet.guet ? lignesDuChoix(`guet · ${t('ecran.carte.guet')}`, trajet.guet) : []),
   ];
 }
 

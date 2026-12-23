@@ -23,6 +23,40 @@ const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellDat
   ...champs,
 });
 
+describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
+  const NECROMANT = [{ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 }];
+  const RITUEL = epreuve('rituel-reduit-de-test', {
+    cn: 50, isRitual: true,
+    ritual: { type: 'Domaine de test', domains: [], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '', reduced: { cn: 25, xp: 100, domains: ['necromancie'] } },
+  });
+  const SORT = epreuve('sort-focalise-de-test', { cn: 7 });
+
+  it.each([
+    ['un Rituel réduit lu au grimoire (VDM 02 l.398 ; VDM 12 l.647)', RITUEL, { grimoire: true }, { talents: NECROMANT }, 100],
+    ['un Sort à réserve aboutie (LDB 46 l.132)', SORT, {}, { focus: { spell: SORT.id, dr: 7 } }, 0],
+  ] as const)('%s', (_, sort, lecture, champs, ni) => {
+    const catalogue = catalogueDeTest({
+      ...LIVRE_D_INCANTATION, 'spells.json': [RITUEL, SORT],
+      'talents.json': [{ id: 'magie-des-arcanes', type: 'talents', label: 'Arcane de test', source: { book: 'livre-de-base', page: 1 }, max: null, test: null, combat: { castingKind: 'arcane' } }],
+    });
+    const banc = ouvrirLeBanc();
+    const mage = combattantDeTest({ id: 'mage-du-banc', skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], ...champs } as never);
+    banc.setState({
+      catalogue,
+      party: [mage],
+      pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
+      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, ...lecture, missile: false, result: null },
+    });
+    const affiche = () => [fenetreDIncantation(banc.getState())!.ligne.label, jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]];
+    expect(fenetreDIncantation(banc.getState())!.ni).toBe(ni);
+    expect(affiche()).toMatchObject([`Incantation / NI ${ni}`, { test: `Incantation / NI ${ni}` }]);
+    banc.getState().jetLancer('incantation');
+    mage.focus = undefined;
+    expect(banc.getState().pendingCast?.result?.niRequired).toBe(ni);
+    expect(affiche(), 'jeté : le NI figé au résultat').toMatchObject([`Incantation / NI ${ni}`, { test: `Incantation / NI ${ni}` }]);
+  });
+});
+
 describe('le catalogue du banc sert la fenêtre d’incantation', () => {
   it('un sort propre au catalogue est affiché avec le NI de lecture au grimoire', () => {
     const sort = epreuve('sort-propre-au-catalogue-fenetre', { label: 'Orbe du banc', cn: 7 });
@@ -36,10 +70,10 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, grimoire: true, missile: false, result: null },
     });
     expect(fenetreDIncantation(banc.getState())).toMatchObject({
-      sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 7' },
+      sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 14' },
     });
     expect(jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]).toMatchObject({
-      test: 'Incantation / NI 7', reference: { genre: 'competence', id: 'langue', spec: 'magick' },
+      test: 'Incantation / NI 14', reference: { genre: 'competence', id: 'langue', spec: 'magick' },
     });
   });
 

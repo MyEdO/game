@@ -25,7 +25,6 @@ import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { makeRNG } from '../engine/dice';
 import type { ActivityDef } from '../engine/activities';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { conditionCtxDe } from './bourseFlow';
 import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
@@ -114,16 +113,17 @@ describe('le brouillard de chaque compagnie (MyEdO/game#7023)', () => {
   it('le départ du groupe refuse la route dont le bout lui est caché ; la carte portée la lui ouvre', () => {
     const banc = monter();
     const refus = () => refusDeDepart(banc.getState(), VERS_LE_CACHE, 'pied');
-    expect(refus()).toBe(t('tf.refusBoutInconnu'));
+    expect(refus()).toEqual({ motif: 'destinationInconnue' });
     donner(banc, 'h1', carteDe(banc, VERS_LE_CACHE));
-    expect(refus()).not.toBe(t('tf.refusBoutInconnu'));
+    expect(refus()).not.toEqual({ motif: 'destinationInconnue' });
   });
 
   it('les tirages d’un lieu, rumeur de marché et autre port, ne tirent que dans le brouillard du groupe', () => {
     const tirages = (connaitLeCache: boolean) => {
       const banc = monter();
       banc.setState({ flags: { [CONNAIT_CACHE]: connaitLeCache }, vessel: { uid: 'navire-1', vehicleId: 'coque', escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never });
-      generateTradeRumour(banc.getState, banc.setState, ICI, makeRNG(1));
+      const { party: [auteur], compagnieDuGroupe: porteur } = banc.getState();
+      generateTradeRumour(banc.getState, banc.setState, { auteur, porteur }, ICI, makeRNG(1));
       return [banc.getState().tradeRumours.map((r) => [r.placeId, r.porteur]), autrePortAuHasard(banc.getState, makeRNG(1))?.id ?? null];
     };
     expect(tirages(false), 'le lieu caché : ni rumeur ni port').toEqual([[], null]);

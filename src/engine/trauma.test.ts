@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { faitsDe } from './faits';
 import {
   traumaById,
   traumaAvecConvalescence,
@@ -8,6 +9,7 @@ import {
   traumaCharPenalties,
   consolidateAmputations,
   treatTrauma,
+  hasTreatableTrauma,
   passiveTestMod,
   avecSequelles,
   applyFractureEnd,
@@ -348,8 +350,7 @@ describe('skillModSum — Surdité restreinte aux Tests auditifs (LDB 18 : "Test
 it.each([[7, true], [8, false]] as const)('une fracture de %i jours peut encore être réduite : %s (LDB 18 l.204)', (ecoules, ouverte) => {
   const fracture = { ...tk('fracture', 'mineur', 'jambeD'), recoveryTotal: 35, recoveryDays: 35 - ecoules };
   const patient = c([fracture]);
-  treatTrauma(patient, 0, undefined, cat);
-  expect(patient.traumas![0].fractureSet ?? false).toBe(ouverte);
+  expect(hasTreatableTrauma(patient, cat)).toBe(ouverte);
 });
 
 describe('treatTrauma — rôle d’INFORMATION de la Guérison sur la déchirure MAJEURE (LDB 18)', () => {
@@ -362,11 +363,11 @@ describe('treatTrauma — rôle d’INFORMATION de la Guérison sur la déchirur
     const t = cc.traumas![0];
     expect(t.recoveryDays).toBe(40); // inchangé : la Guérison n'accélère rien sur une déchirure majeure
     expect(t.healAccelerated).toBe(true); // le jet est tout de même consommé (une seule fois, l.317)
-    expect(log[0]).toContain('40'); // diagnostic concret : jours restants avant de pouvoir réutiliser le membre
+    expect(faitsDe(log)).toMatchObject([{ genre: 'sequelle', localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }]);
   });
   it('le jet ÉCHOUÉ consomme aussi le jet unique, sans diagnostic', () => {
     const cc = fullCombatant({ traumas: avecSequelles([], [tornMajor(40)]) });
-    treatTrauma(cc, 0, false, cat);
+    expect(faitsDe(treatTrauma(cc, 0, false, cat))).toMatchObject([{ valeur: 0, convalescence: { etape: 'soinManque' } }]);
     expect(cc.traumas![0].healAccelerated).toBe(true);
     expect(cc.traumas![0].recoveryDays).toBe(40);
   });
@@ -377,7 +378,7 @@ describe('Trauma.uid — dérivé des séquelles du porteur, jamais d’un compt
 
   it('une partie chargée qui porte trauma-1..3 : la séquelle neuve reçoit trauma-4, aucune collision', () => {
     const heros = fullCombatant({ traumas: portees() });
-    applyFractureEnd(heros, false, 'mineur', 'brasG', 'Fracture', cat);
+    applyFractureEnd(heros, false, 'mineur', 'brasG', cat);
     expect(heros.traumas!.map((t) => t.uid)).toEqual(['trauma-1', 'trauma-2', 'trauma-3', 'trauma-4']);
   });
 

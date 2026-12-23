@@ -143,7 +143,10 @@
              "on": "navire",
              "ops": [
               {
-               "op": "manann",
+               "op": "jauge",
+               "jauge": {
+                "id": "humeur-de-manann"
+               },
                "facteur": {
                 "id": "pretre-sans-peche"
                }
@@ -1464,6 +1467,7 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
+  "clotures": [],
   "documents": [
    {
     "id": "document-de-test",

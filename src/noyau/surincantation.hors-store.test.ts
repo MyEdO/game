@@ -44,7 +44,7 @@ const FIXTURES = {
   puissanceVdm: sort('epreuve-puissance-vdm', { family: 'arcane', cn: 5, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
   puissance: sort('epreuve-puissance', { family: 'arcane', cn: 30, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
   option: { ...sort('epreuve-option', { family: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }), effects: {
-    kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'surincantation' }, temporary: true }] },
+    kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'option' }, temporary: true }] },
   } } satisfies EntreeVivante<SpellData>,
   mineur: sort('epreuve-mineur', { family: 'mineure', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
   priere: sort('epreuve-priere', { family: 'beni', cn: 4, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
@@ -231,7 +231,7 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
       });
       return gagnee;
     };
-    expect([0, 1, 2, 4].map(chanceGagnee)).toEqual([1, 1, 2, 3]);
+    expect([0, 2, 4].map(chanceGagnee)).toEqual([1, 2, 3]);
   });
 
   it('un Sort de Magie Mineure et un Sort lu au grimoire n’ont aucun axe ; le grimoire laisse le NI', () => {

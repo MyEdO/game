@@ -10,10 +10,10 @@ import {
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, portRepairVessel, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
+import { buildSeaPlan, reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { ouvrirLeTestDEquipage } from './navireOps';
-import { maneuverShip } from './shipManeuver';
+import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { buildRiverPlan, buildRiverDayCascade } from './riverVoyageFlow';
@@ -36,7 +36,7 @@ import { nomDe } from '../engine/nom';
 import type { Camp } from '../engine/relations';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDeCascade } from './tablesPosees';
-import type { MapRoute, WorldMap } from './worldMap';
+import type { MapPlace, MapRoute, WorldMap } from './worldMap';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -135,6 +135,8 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     const tresDifficile = entretien();
     expect(membresHorsDifficulte(tresDifficile, 'tresDifficile')).toEqual([]);
     expect(tresDifficile.meta?.aggregateFlatDR).toBe(parDefaut.meta?.aggregateFlatDR);
+    // MDG 14 l.122
+    expect(parDefaut.meta?.aggregateDRMods).toEqual([{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: -2, ref: { category: 'regles', id: 'test-equipage-entretien' } }]);
     expect(modificateurDeDifficulte(defaut, '4e'), 'le défaut est dans la fourchette Complexe à Très Difficile').toBeLessThanOrEqual(modificateurDeDifficulte('complexe', '4e'));
   });
 
@@ -169,7 +171,10 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     expect(testsDeReparation(journee())).toHaveLength(1);
     set({ travelPlan: null, vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
     creditBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
-    expect(portRepairVessel(get, set).filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
+    const depuis = get().journal.length;
+    reparerAuPort(get, set);
+    draineCascade(get);
+    expect(get().journal.slice(depuis).filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
       expect.objectContaining({ source: { libelle: t('codex.fiche.reparationsAuPort') }, fait: expect.objectContaining({ genre: 'etat', id: 'reparation-temporaire', camp: 'groupe', valeur: -1 }) }),
     ]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
@@ -183,9 +188,13 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     reparerAuSoir();
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
     set({ travelPlan: null, vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
-    const lignes = portRepairVessel(get, set);
-    expect(lignes).toHaveLength(2);
-    expect(lignes[1]).toMatchObject({ sorte: 'fait', fait: { genre: 'etat', id: 'reparation-temporaire', valeur: -1 } });
+    const depuis = get().journal.length;
+    reparerAuPort(get, set);
+    expect(get().pendingCascade, 'aucune Blessure perdue : aucun Test').toBeNull();
+    expect(get().journal.slice(depuis)).toMatchObject([
+      { sorte: 'fait', fait: { genre: 'etat', id: 'reparation-temporaire', valeur: -1 } },
+      { sorte: 'compte', compte: { flux: 'voyage', quoi: 'travaux', minutes: 60 } },
+    ]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
     prendreLaMer();
     expect(testsDeReparation(journee())).toEqual([]);
@@ -234,6 +243,12 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     get().jetLancer('manoeuvreDuNavire', 'helm');
     get().jetValider('manoeuvreDuNavire');
   }
+  /** La Manœuvre d'un navire de l'IA : son barreur n'est tenu par aucun siège. */
+  function manoeuvrerParLeBarreurDeLIA(): void {
+    const { battle } = get();
+    set({ party: [], battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'helm' ? { ...c, kind: 'pnj' } : c)) } } as never);
+    manoeuvrerParLeBarreur(get, set, 'ship', 0);
+  }
   const testsJoues = () => (get().pendingCascade?.participants ?? [])
     .filter((s) => s.kind === 'mer-reparation-temporaire' || s.kind === 'fleuve-reparation-temporaire').map((s) => `${s.kind}:${s.difficulty}`);
   const testsDeReparation = () => (get().pendingCascade?.participants ?? []).filter((s) => s.kind === 'mer-reparation-temporaire');
@@ -253,12 +268,12 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     expect(coqueDuCombat().wounds.current).toBe(avant - 6);
   });
 
-  it('la Manœuvre de l’IA et de l’Auto-combat (maneuverShip) est suivie du Test ; sans réparation, aucun', () => {
+  it('la Manœuvre du barreur seul, qu’aucun siège ne tient, est suivie du Test ; sans réparation, aucun', () => {
     poser(true);
-    expect(maneuverShip(get, set, 'ship', 0)).not.toBeNull();
+    manoeuvrerParLeBarreurDeLIA();
     expect(testsJoues()).toEqual([`mer-reparation-temporaire:${regle('mer-reparation-temporaire-difficulte', get().catalogue)}`]);
     poser(false);
-    expect(maneuverShip(get, set, 'ship', 0)).not.toBeNull();
+    manoeuvrerParLeBarreurDeLIA();
     expect(testsJoues()).toEqual([]);
   });
 
@@ -476,6 +491,40 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
   } finally {
     des.mockRestore();
   }
+});
+
+describe('fleuve — la réparation à la cale sèche se refuse par la raison du lieu (MSRC 7 l.109-111)', () => {
+  const escale = lieuDeTest('A');
+  const lieuA = (patch: Partial<MapPlace>): WorldMap => ({ ...carteDuReik, places: carteDuReik.places.map((lieu) => (lieu.id === escale ? { ...lieu, ...patch } : lieu)) });
+  beforeEach(() => set({
+    ...avecLaPosition(get(), { lieu: escale }), pendingCascade: null, suspendedCascades: [],
+    party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
+    vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 40, max: 70 }, reparationTemporaire: true },
+  }));
+
+  it.each([
+    ['aucune cale sèche', {}, 'reparerLeNavire', 'sansCaleSeche'],
+    ['cale sans constructeur', { amarrage: 'cale-seche', materiauxCaleSeche: true }, 'reparerLeNavire', 'sansConstructeur'],
+    ['cale sans matériaux pour le groupe', { amarrage: 'cale-seche', constructeurDeBateaux: 80 }, 'reparerParLeGroupe', 'sansMateriaux'],
+  ] as const)('%s', (_cas, patch, geste, motif) => {
+    set({ worldMap: lieuA(patch) });
+    get()[geste]();
+    expect(get().refus?.raison).toEqual({ motif });
+    expect(get().pendingCascade).toBeNull();
+  });
+
+  it('une réparation ouverte refuse la seconde ; le constructeur parti avant le Test, le chantier s’interrompt et rien n’est réparé ni payé', () => {
+    set({ worldMap: lieuA({ amarrage: 'cale-seche', constructeurDeBateaux: 80 }) });
+    creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
+    get().reparerLeNavire();
+    get().reparerLeNavire();
+    expect(get().refus?.raison).toEqual({ motif: 'reparationEnCours' });
+    const [coque, or, heure] = [get().vessel!.wounds, totalDesBourses(get().party), get().gameTime];
+    set({ worldMap: lieuA({ amarrage: 'cale-seche', materiauxCaleSeche: true }) });
+    draineCascade(get);
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'chantierInterrompu' } });
+    expect([get().vessel!.wounds, totalDesBourses(get().party), get().gameTime]).toEqual([coque, or, heure]);
+  });
 });
 
 describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.115)', () => {

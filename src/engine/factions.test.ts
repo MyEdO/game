@@ -17,6 +17,8 @@ import {
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
 import { etablissementDeTest, lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDesFactions, factionDeTest, GUILDE, LIGUE } from './factionsDeTest.testkit';
 
@@ -33,7 +35,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], villeDuLieu: () => undefined };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, villeDuLieu: () => undefined };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -48,6 +50,11 @@ describe('`factionsPresentes` — les présences déclarées du nœud désigné,
 });
 
 describe('`factionsPresentes` — les factions des compagnies posées au nœud exact s’ajoutent aux présences déclarées (#5474)', () => {
+  it('une compagnie cachée ne s’y voit pas (MyEdO/game#7467)', () => {
+    const monde = { ...MONDE, compagnies: [{ id: 'c1', position: { lieu: BOURG }, faction: CONFRERIE, cachee: true as const }] };
+    expect(factionsPresentes(monde, { lieu: BOURG })).toEqual([GUILDE]);
+  });
+
   const avec = (...compagnies: Omit<MondeEnLecture['compagnies'][number], 'id'>[]) => ({ ...MONDE, compagnies: compagnies.map((c, i) => ({ id: `compagnie-${i}`, ...c })) });
 
   it('les présences déclarées, puis les factions des compagnies posées, dans leur ordre', () => {
@@ -201,10 +208,35 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
     expect(a(null)(auBourg)).toBe(false);
   });
 
+  it('`lieuxTenus` : les lieux que tient la faction, le tenant posé avant celui d’auteur, ni l’alliée ni l’établissement comptés (MyEdO/game#7430)', () => {
+    const [h1, h2, h3] = ['un', 'deux', 'trois'].map((id) => ({ id: lieuDeTest(id) }));
+    const tenu = (lieu: { id: typeof BOURG }, faction: typeof GUILDE) => ({ [cleDuNoeud({ lieu: lieu.id })]: { faction: { id: faction } } });
+    const juge = (tenants: MondeEnLecture['tenants'], valeurs: Partial<Record<typeof GUILDE, number>> = {}) => (c: { min: number } | { enTete: true }, faction = GUILDE) =>
+      evalCondition({ kind: 'lieuxTenus', faction: { id: faction }, ...c }, { ...ctx, monde: { ...MONDE, worldMap: { places: [...CARTE.places, h1, h2, h3] }, tenants, attitudes: { [LIGUE]: { [GUILDE]: 'allie' } }, valeurDeLaFaction: (f) => valeurs[f] ?? 0 } }, MONDE.cat);
+    const etablissement = { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { faction: { id: GUILDE } } };
+    const deux = juge({ ...etablissement, ...tenu(h1, GUILDE), ...tenu(h2, LIGUE) });
+    expect([deux({ min: 2 }), deux({ min: 3 }), deux({ min: 1 }, LIGUE), deux({ min: 2 }, LIGUE)]).toEqual([true, false, true, false]);
+    expect([deux({ enTete: true }), deux({ enTete: true }, LIGUE), deux({ enTete: true }, CONFRERIE)]).toEqual([true, false, false]);
+    const egales = { ...tenu(h1, LIGUE) };
+    expect([juge(egales, { [GUILDE]: 9, [LIGUE]: 10 })({ enTete: true }, LIGUE), juge(egales, { [GUILDE]: 9, [LIGUE]: 10 })({ enTete: true })]).toEqual([true, false]);
+    expect([GUILDE, LIGUE].map((f) => juge(egales, { [GUILDE]: 10, [LIGUE]: 10 })({ enTete: true }, f)), 'égalité parfaite : personne').toEqual([false, false]);
+    const personne = juge({ [cleDuNoeud({ lieu: BOURG })]: null });
+    expect(personne({ enTete: true }), 'aucun lieu tenu : personne').toBe(false);
+  });
+
+  it('`lieuxTenus` porte exactement un de `min` et `enTete`, `membresVivants` un `min` d’au moins 1 ; les deux se lisent sur la carte (MyEdO/game#7430)', () => {
+    const admise = (c: object) => parserSousCatalogue(conditionCondCtxSchema, { faction: { id: GUILDE }, ...c }, MONDE.cat).success;
+    expect([{ min: 1 }, { enTete: true }].map((c) => admise({ kind: 'lieuxTenus', ...c }))).toEqual([true, true]);
+    expect([{}, { min: 1, enTete: true }, { min: 0 }, { min: 1.5 }, { enTete: false }].map((c) => admise({ kind: 'lieuxTenus', ...c }))).toEqual([false, false, false, false, false]);
+    expect([{ min: 1 }, {}, { min: 0 }].map((c) => admise({ kind: 'membresVivants', ...c }))).toEqual([true, false, false]);
+  });
+
   it('sans vue du monde, elles sont fausses', () => {
     const sans: ConditionCtx = { flags: {}, gameTime: 0 };
     expect(evalCondition({ kind: 'presente', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE } }, sans, MONDE.cat)).toBe(false);
     expect(evalCondition({ kind: 'attitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'neutre' } }, sans, MONDE.cat)).toBe(false);
     expect(evalCondition({ kind: 'position', lieu: { lieu: { id: BOURG } } }, sans, MONDE.cat)).toBe(false);
+    expect(evalCondition({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true }, sans, MONDE.cat)).toBe(false);
+    expect(evalCondition({ kind: 'membresVivants', faction: { id: GUILDE }, min: 1 }, sans, MONDE.cat)).toBe(false);
   });
 });

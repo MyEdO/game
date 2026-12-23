@@ -278,6 +278,14 @@ On peut, **en Action**, sprinter : cela exige un **Average (+2 SL) Athletics** T
 
 La formule *Run movement + SL* (`CRB 035 l.37`) n'a pas de plancher écrit : un SL inférieur ou égal à l'opposé de la Run movement (par exemple –8 SL avec Movement 2) donnerait une distance nulle ou négative. Le livre ne le traite pas. Silence RAW, non tranché ici.
 
+**Lectures maison révisables** (#6790) :
+
+- le Move se **court** : la distance d'un Turn est la Run movement, sans Test (`CRB 035 l.7`, `CRB 035 l.9`) ; elle revient à la Walk pour qui rampe (*Prone*, `CRB 042 l.109`) ou porte un Trait qui interdit la course ;
+- *Sprinter* (`CRB 115 l.284`) multiplie toute distance courue, le Move, le Sprint, la Charge et la fuite ; *Bounce* (`CRB 115 l.37`) multiplie la Charge et le Sprint, pas le Move ni la fuite, qui se fait « you may Flee as your Move » (`CRB 035 l.55`) ;
+- « Walk 4 squares or Run 8 squares » (`CRB 035 l.7`) n'a pas de pendant au LDB, qui ne donne que 4 cases pour Movement 4 (`LDB 15 l.12`) : le Mouvement du cœur 4e reste la Marche.
+
+Données : `src/data/regles.json › mouvement` (champ `allure`) et `› course`, variantes du cœur 5e.
+
 **Sources RAW** :
 - `CRB 035 l.5` — theatre of the mind : positions relatives, le GM arbitre
 - `CRB 035 l.7` — grille de 1 pouce = 2 yards, Movement 4 = Walk 4 cases ou Run 8 cases, occupation selon *Size*, sans grille 1 Movement = 1 pouce
@@ -455,6 +463,25 @@ Chaque étape porte son **Summary** dans la source :
 > « **Summary:** Damage = Weapon Damage + SL » — `CRB 036 l.42`
 
 > « **Summary:** Wounds Lost (minimum 1) = Damage − Toughness Bonus − Armour Points » — `CRB 036 l.52`
+
+### Talents qui changent l'attaque ou sa défense
+
+Les Talents du chapitre 021 qui changent la pénalité d'un Called Shot, la Damage, une Quality, un Flaw ou l'issue d'une défense, avec leur phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Accurate Shot* | « Your successful Ranged Attacks inflict +1 Damage, or +2 if you took the time to aim (page 167). » | `CRB 021 l.9` |
+| *Berserk Charge* | « When you Charge, add +2 Damage to your strike. » | `CRB 021 l.71` |
+| *Careful Strike* | « When making a Melee Attack, the penalty for making a Called Shot is reduced to -1 SL. If your attack is made with Advantage, you may make a Called Shot at no penalty. » | `CRB 021 l.101` |
+| *Deadeye Shot* | « When making a Ranged Attack, the penalty for making a Called Shot is reduced to -1 SL, or removed entirely if you are making an aimed shot (page 167). » | `CRB 021 l.175` |
+| *Dirty Fighting* | « If you make a Called Shot to the body with an unarmed strike and deal any Wounds, you may choose to sacrifice the normal Damage to inflict the *Low Blow!* Critical Wound (see page 175). » | `CRB 021 l.191` |
+| *Gunner* | « When using a Blackpowder, Engineering, or Explosive weapon, you ignore the *Dangerous* Flaw. » | `CRB 021 l.302` |
+| *In-fighter* | « Opponents receive no bonus for defending against you with a longer weapon (see page 300). » | `CRB 021 l.336` |
+| *Sharpshooter* | « Ranged Tests you make do not incur any penalties from your target being *Prone* or in cover. » | `CRB 021 l.588` |
+| *Step Aside* | « If you successfully use Dodge to defend against an attack, you may move up to 2 yards as you dive away, and no longer count as Engaged. Opponents do not gain a free attack when you do this. » | `CRB 021 l.616` |
+| *Strike Mighty Blow* | « You inflict +1 extra Damage with melee weapons, or +2 if your attack was made with Advantage. » | `CRB 021 l.632` |
+| *Strike to Stun* | « You count all Improvised Weapons as having the *Pummel* Quality. » | `CRB 021 l.640` |
+| *Sure Shot* | « Your Ranged Attacks inflict +1 Damage, and may ignore armour with the *Partial* Flaw. If your weapon has the *Impale* Quality, you can ignore armour with the *Weakpoints* Flaw as well. » | `CRB 021 l.676` |
 
 ### Silence RAW — la localisation d'un jet fait avec Disadvantage
 
@@ -835,6 +862,8 @@ La table de mêlée donne +1 SL contre une cible *Surprised*, le texte de la Con
 
 Le livre ne dit pas si les lignes de table qui nomment une Condition (*Surprised* et *Prone* au tir, `CRB 036 l.159` ; *Surprised* et *Entangled* en mêlée, `CRB 036 l.168`, `CRB 036 l.170`) s'ajoutent aux effets propres de ces Conditions (`CRB 042`) ou les remplacent. Silence RAW, non tranché ici.
 
+**Lecture maison révisable** (#6790) : « Attacker moved before firing » (`CRB 036 l.161`) ne vise que le Mouvement parcouru avant le tir pendant le même Turn, pousser un engin compris ; se déplacer après le tir ne le gêne pas. Donnée : `src/data/regles.json › tir-en-mouvement`, champ `avantLeTir`.
+
 **Sources RAW** :
 - `CRB 036 l.149` — Combat Tests en général Challenging (+0 SL), modificateurs de circonstance
 - `CRB 036 l.151` — modificateurs réservés aux Attack Tests ; le +1 SL d'outnumbering de l'attaquant n'est pas un –1 SL du défenseur
@@ -1095,9 +1124,11 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 - « every Test involving them » (`CRB 032 l.55`) : tout Test **fait** par la monture chevauchée ou par son cavalier, en bataille ; jamais un Test qui les vise ;
 - « most likely they will simply flee » (`CRB 032 l.55`) laisse la fuite au MJ : règle optionnelle maison à modéliser, suivie par #6793 ;
 - la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille au 5e sont suivis par #6741 ;
-- *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour.
+- *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour ;
+- le Sprint monté est une Free Action (`CRB 036 l.239`) : sa distance s'ajoute au Move sans l'entamer, elle se court avant ou après l'Action, et la Charge reste ouverte tant que le Move est intact (#6790) ;
+- **un seul Sprint monté par Turn** : le livre ne borne pas les Free Actions et s'en remet au bon sens (`CRB 034 l.39`). Donnée : `src/data/actions.json › course`, champ `coutDuCavalier` (#6790).
 
-**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715 ; le Ride Test en Free Action (`CRB 036 l.239`) est suivi par #6790.
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715.
 
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts
@@ -1481,6 +1512,8 @@ Le chapitre `037` se clôt sur les autres façons courantes de subir des dégât
 ### Falling — la chute
 
 On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, [deplacement.md](deplacement.md#jumping-down--chute-volontaire), `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (champ `degatsDeChute`).
+
+Le Talent *Catfall* fait de toute chute de son porteur une chute délibérée : « Whenever you fall, it counts as a deliberate fall, allowing you to make an Athletics Test to reduce any Damage incurred. You also gain Advantage on Athletics Tests made while falling. » — `CRB 021 l.109`
 
 ### Drowning and Suffocation — noyade et asphyxie
 

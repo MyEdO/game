@@ -995,6 +995,12 @@ describe('FragmentCellule.table (#1739) — une clé de ligne ambiguë entre tab
     const [unique] = findCells(chapitreDe('corruption'), normText('+1 Agilité'));
     expect(cellRefFor(chapitreDe('corruption'), unique)).not.toHaveProperty('table');
   });
+
+  it('`cellRefFor` prend la case visée pour clé quand deux lignes de sa table portent les mêmes', () => {
+    const double = parseChapitre('# Essais\n\n| D100 | Effet |\n|---|---|\n| 34 – 39 | Le témoin se cache. |\n| 34 – 39 | Le témoin se lasse. |\n');
+    const [hit] = findCells(double, normText('Le témoin se lasse.'));
+    expect(cellRefFor(double, hit)).toMatchObject({ row: 'Le témoin se lasse.', col: 'Effet' });
+  });
 });
 
 describe('constructeurs d’adresse (#1887) — `scelle`, `fragmentBlocs`, `fragmentCellule`, `adresseDe`', () => {

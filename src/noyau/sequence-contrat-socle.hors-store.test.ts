@@ -32,14 +32,14 @@ import type { GenreDeCascade } from './tablesPosees';
 import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { bus, EVT } from './bus';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
@@ -84,6 +84,7 @@ const KIND_JET = cleDeFixture('sonde-1479-jet');
 const KIND_OUVRE_FLOW = cleDeFixture('sonde-4006-ouvre-flow');
 const KIND_REVELE = cleDeFixture('sonde-4006-revele');
 const KIND_REVELE_A_PART = cleDeFixture('sonde-4006-revele-a-part');
+const KIND_REVELE_UN_AUTOMATE = cleDeFixture('sonde-6612-revele-un-automate');
 const KIND_OUVRE_FLOW_PUIS_REVELE = cleDeFixture('sonde-4006-ouvre-flow-puis-revele');
 const KIND_OUVRE_FLOW_PUIS_COMBAT = cleDeFixture('sonde-4006-ouvre-flow-puis-combat');
 const KIND_OUVRE_FLOW_PUIS_QUITTE = cleDeFixture('sonde-4006-ouvre-flow-puis-quitte');
@@ -101,7 +102,7 @@ let flagsVus: Record<string, boolean>[] = [];
 /** Le combat que voit la garde `combatALEntree` : elle lit `get().battle`, un combat complet est inutile. */
 const COMBAT = { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as never;
 /** Une révélation par l'émetteur unique (`pushReveal`) : elle rejoint la séquence en vol, ou ouvre la sienne (`own`). */
-const reveler = (s: SetFn, own: boolean): void => pushReveal(s, { kind: 'effet', title: fixtureText('Révélation'), lines: [] }, { own });
+const reveler = (g: Parameters<typeof pushReveal>[0], s: SetFn, own: boolean): void => pushReveal(g, s, { kind: 'effet', title: fixtureText('Révélation'), lines: [] }, { own });
 /** Les gestes de pile de `quitterLaScene` (`entreeEnScene.ts`) : le slot parqué, puis les cartes d'entrée purgées de la pile. */
 const quitterLaPile = (g: Parameters<typeof suspendActiveCascade>[0], s: SetFn): void => { suspendActiveCascade(g, s); dropSceneEntrySteps(g, s); };
 
@@ -121,9 +122,10 @@ beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND_
   joues.push(st.id);
   runFlow(g, s, flowOuvert);
   return {};
-}, [KIND_REVELE]: (g, s) => { apples++; reveler(s, false); slotsSousRevelation.push(g().pendingCascade?.purpose); return {}; },
-[KIND_REVELE_A_PART]: (_g, s) => { apples++; reveler(s, true); return {}; },
-[KIND_OUVRE_FLOW_PUIS_REVELE]: (g, s) => { apples++; runFlow(g, s, flowOuvert); reveler(s, true); return {}; },
+}, [KIND_REVELE]: (g, s) => { apples++; reveler(g, s, false); slotsSousRevelation.push(g().pendingCascade?.purpose); return {}; },
+[KIND_REVELE_A_PART]: (g, s) => { apples++; reveler(g, s, true); return {}; },
+[KIND_REVELE_UN_AUTOMATE]: (g, s) => { apples++; pushReveal(g, s, { kind: 'effet', title: fixtureText('Révélation'), subjectId: g().party[1].id, lines: [] }, { own: true }); return {}; },
+[KIND_OUVRE_FLOW_PUIS_REVELE]: (g, s) => { apples++; runFlow(g, s, flowOuvert); reveler(g, s, true); return {}; },
 [KIND_OUVRE_FLOW_PUIS_COMBAT]: (g, s) => {
   apples++;
   runFlow(g, s, flowOuvert);
@@ -458,6 +460,19 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect(get().pendingCascade).toBeNull();
   });
 
+  it('l’applier ouvre une révélation qu’aucun siège ne tient : elle se joue d’office, puis la journée, une fois, rien n’attend (#6612)', () => {
+    piloter(KIND_REVELE_UN_AUTOMATE);
+    expect([apples, denouements, get().pendingCascade, pile()]).toEqual([2, ['Révélation', 'Journée'], null, []]);
+  });
+
+  it('hors de tout pilote, une révélation qu’aucun siège ne tient se joue d’office ; tenue, elle garde le slot (#6612)', () => {
+    const reveleDe = (rang: number): void => pushReveal(get, set, { kind: 'effet', title: fixtureText('Révélation'), subjectId: get().party[rang].id, lines: [] });
+    reveleDe(1);
+    expect([denouements, get().pendingCascade, pile()]).toEqual([['Révélation'], null, []]);
+    reveleDe(0);
+    expect([denouements, get().pendingCascade?.title]).toEqual([['Révélation'], 'Révélation']);
+  });
+
   it('slot vivant et append : la séquence étendue garde le slot, puis la journée reprend une fois', () => {
     const meneur = get().party[0];
     startCascade(get, set, { title: 'Vivante', purpose: 'affichage', steps: [displayStep({ id: 'v1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Vivante') })!] });
@@ -511,8 +526,8 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
 
   /** Une carte d'entrée en scène (`lancerLaScene`, `entreeEnScene.ts`), suivie d'une révélation si `mixte`, parquée avant la journée. */
   function entreeParquee(mixte: boolean): string {
-    pushReveal(set, { kind: 'entreeEnScene', title: fixtureText('Entrée'), lines: [], sceneId: 'sonde-4006' }, { own: true });
-    if (mixte) reveler(set, false);
+    pushReveal(get, set, { kind: 'entreeEnScene', title: fixtureText('Entrée'), lines: [], sceneId: 'sonde-4006' }, { own: true });
+    if (mixte) reveler(get, set, false);
     const titre = get().pendingCascade!.title;
     suspendActiveCascade(get, set);
     return titre;
@@ -1012,11 +1027,16 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     expect(journal().filter((l) => /— Round 2 —/.test(l)), 'une seule reprise du tour').toHaveLength(1);
   });
 
-  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne Tableau tiré puis Déviation', () => {
+  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne la Déviation du joueur, puis le Tableau tiré', () => {
     const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'critique');
-    expect(banc.getState().pendingCascade!.cursor).toBe(2);
-    expect(etapes()).toEqual(['incantation[C]', 'tableDIncantationImparfaite[C][R]', 'deviation']);
+    const imparfaites = () => journal().filter((l) => /Incantation Imparfaite Mineure/.test(l)).length;
+    expect(banc.getState().pendingCascade!.cursor).toBe(1);
+    expect(etapes(), 'la Déviation attend le joueur touché').toEqual(['incantation[C]', 'deviation', 'tableDIncantationImparfaite']);
+    expect(imparfaites(), 'le Tableau n’est pas tiré').toBe(0);
+    expect(draineCascade(banc.getState), 'le joueur valide sa Déviation et son Coup Critique, l’IA tire son Tableau').toEqual(['deviation', 'critique']);
+    expect(imparfaites(), 'le Tableau est tiré').toBeGreaterThan(0);
+    expect(banc.getState().pendingCascade, 'la séquence se clôt').toBeNull();
   });
 
   it.each([
@@ -1039,7 +1059,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
     applyCounterspellOutcome(banc.getState, banc.setState, cible,
-      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, drDuSort: -2, log: ligneDeTexte('Dissipé') });
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, drDuSort: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 
@@ -1078,7 +1098,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   /** Une étape déjà appendue DERRIÈRE l'hôte de la séquence, avant sa clôture. */
   function suiteDejaAppendue(heros: Combatant): void {
-    pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: ligneDeTexte('suite') }] });
+    pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: entreeDeNarration(fixtureText('suite')) }] });
   }
 
   /** Le Projectile de zone (ZdE) au jet figé, l'hôte ouvert comme `castZoneSpell`. */

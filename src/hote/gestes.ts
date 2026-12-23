@@ -10,11 +10,54 @@
  * union d'objets), un texte JSON. Aucune règle ne se calcule ici : chaque valeur vient d'un lecteur du noyau ou du type.
  */
 import {
-  refusDit,
-  DESIGNATIONS, FERMETURES_DITES, REGLAGE_DE_L_AXE, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, argumentsPosesDuGeste, effetDuGeste, reglagesDesChoix, cleDuGeste, declarationDuChoixNomme, declarationDuReglageNomme, documentEnVue, fenetreDAttaque, fenetreDIncantation, fenetreDeDefense, fenetreDuSoin, fenetreDuDRDuSoin, fenetreDesParticipants, fenetreDuButin, fenetreDeDetermination, fenetreDuJeu, fermeturesDeLaFenetre, libelleDeLaFenetre, libelleDeLaFermeture, libelleDuJet, libelleDuLitteral,
-  libelleDuGeste, libelleDuParametre, libelleDuReglage, lieuEnVue, voyageEnVue, verbeDeJetDe, viseUneRangee, reglagesDesElements, REGLAGES_DU_BUTIN, VERBES_DU_JET_PSY, reposEnVue,
+  DESIGNATIONS,
+  FERMETURES_DITES,
+  REGLAGE_DE_L_AXE,
+  VERBE_DE_CHOIX,
+  VERBE_DE_REGLAGE,
+  argumentsPosesDuGeste,
+  effetDuGeste,
+  reglagesDesChoix,
+  cleDuGeste,
+  declarationDuChoixNomme,
+  declarationDuReglageNomme,
+  documentEnVue,
+  fenetreDAttaque,
+  fenetreDIncantation,
+  fenetreDeDefense,
+  fenetreDuSoin,
+  fenetreDesParticipants,
+  fenetreDuButin,
+  fenetreDeDetermination,
+  fenetreDuJeu,
+  fermeturesDeLaFenetre,
+  libelleDeLaFenetre,
+  libelleDeLaFermeture,
+  libelleDuJet,
+  libelleDuLitteral,
+  libelleDuGeste,
+  libelleDuParametre,
+  libelleDuReglage,
+  lieuEnVue,
+  voyageEnVue,
+  verbeDeJetDe,
+  viseUneRangee,
+  reglagesDesElements,
+  REGLAGES_DU_BUTIN,
+  VERBES_DU_JET_PSY,
+  reposEnVue,
   stepInteraction,
-  VERBES_D_INTERACTION, catalogueDu, type Designation, type FlowKey, type GesteDuJeu, type Jeu, type Reglage, type ValeurDuReglage,
+  VERBES_D_INTERACTION,
+  catalogueDu,
+  type Designation,
+  type FlowKey,
+  type GesteDuJeu,
+  type Jeu,
+  type Reglage,
+  type ValeurDuReglage,
+  humanizeRefus,
+  fenetreDesSoinsDuRound,
+  REGLAGES_DES_SOINS_DU_ROUND,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -127,12 +170,12 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // désignent sur la carte, que la carte tient (`carte`) ; les jets sur le Tableau sont un réglage qu'elle ne nomme pas.
   { lire: fenetreDIncantation, regle: duFlux('incantation', ['discret', 'formeConjuree', 'choixDeCibles', 'effetAuChoix', 'directionDePoussee', 'effetCritique', 'ciblesSupplementaires', 'carte', ...Object.values(REGLAGE_DE_L_AXE)]) },
   { lire: fenetreDuSoin },
-  { lire: fenetreDuDRDuSoin },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
   // retenue parmi celles du Test (LDB 12 l.195).
   { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
+  { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.
   { lire: reposEnVue, regle: sesChoix },
@@ -191,7 +234,7 @@ function argument(etat: Jeu & { readonly catalogue?: Catalogue }, verbe: string,
   const libelle = reglage?.libelle ?? regle?.libelle ?? libelleDuParametre(verbe, p.nom);
   const base = { nom: p.nom, optionnel: p.optionnel, libelle, valeur: reglage?.courant ?? null, bornes: reglage?.bornes ?? null, note: reglage?.note ?? null, champs: null };
   const valeurs = (reglage?.valeurs ?? (reglage?.bornes ? null : valeursDeLaForme(etat, regle?.nom ?? p.nom, p.forme)))
-    ?.map((v) => ({ ...v, refus: refusDit(v.refus, catalogueDu(etat)) }));
+    ?.map((v) => ({ ...v, refus: humanizeRefus(v.refus, catalogueDu(etat)) }));
   if (valeurs) return { ...base, saisie: p.forme.genre === 'tableau' ? 'selection' : 'choix', valeurs };
   if (p.forme.genre === 'objet') return { ...base, saisie: 'objet', valeurs: null, champs: p.forme.champs.map((c) => argument(etat, verbe, c, undefined)) };
   return { ...base, saisie: SAISIE_DE_LA_FORME[p.forme.genre] ?? 'json', valeurs: null };

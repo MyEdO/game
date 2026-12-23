@@ -23,6 +23,8 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
+import { casierPorte, rangDeGravite, type Casier } from './justice';
+import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
@@ -39,12 +41,17 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { Offre } from '../data/schemas/grammaire/offre';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
+import { catalogueDu } from './catalogueDu';
+import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
-import { valeurNonLiee } from './formule';
+import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
@@ -58,7 +65,9 @@ import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import {
   attitudeEnvers,
+  enTeteDesLieux,
   factionsPresentes,
+  lieuxTenusParFaction,
   memeTenant,
   entrepriseGeree,
   etablissementDe,
@@ -70,13 +79,25 @@ import {
   type TrajetEnLecture,
   etablissementsDesHeros,
   etablissementsDeLAdhesion,
+  etablissementsDesSiens,
+  memeVille,
 } from './factions';
-import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import {
+  croissanceDuLieu,
+  etablissementsBatis,
+  marquesActives,
+  niveauDeLEtablissement,
+  niveauEnVue,
+  niveauPour,
+  ravitaillementDuLieu,
+  structuresVacantes,
+} from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetAgit } from './suspension';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -148,8 +169,9 @@ const brassValue = (m: Purse): number => (m.gold ?? 0) * 240 + (m.silver ?? 0) *
 const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
   op === '>=' ? a >= b : op === '<=' ? a <= b : op === '==' ? a === b : op === '<' ? a < b : a > b;
 
-/** Acteur d'un Flow visé par une comparaison : la CIBLE (l'unité affectée) ou le LANCEUR/porteur. */
-export type ActorRef = 'target' | 'caster';
+/** Acteur d'un Flow visé par une Condition : la CIBLE (l'unité affectée), le LANCEUR/porteur, ou la VICTIME de l'événement
+ *  qui a déclenché le Flow (`OpsCtx.victime`). */
+export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
@@ -174,6 +196,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
+  objetsAgissants?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
@@ -234,6 +258,10 @@ export interface ConditionCtx {
     careerHistory?: Readonly<Record<string, number>>;
     /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
     expertConnu?: true;
+    /** Ce que la justice retient de lui, comme `Combatant.casier`. */
+    casier?: Casier;
+    /** Ses Contacts, comme `Combatant.contacts`. */
+    contacts?: readonly Contact[];
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
      *  Condition `effetDurable`). */
     activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
@@ -251,7 +279,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `grief`, `faveurDue` et `gereUneEntreprise`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -263,8 +291,12 @@ export interface ConditionCtx {
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
   caster?: ActorView;
+  victime?: ActorView;
   /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
   sl?: number;
+  /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
+  drDIncantation?: DrsDuCtx['drDIncantation'];
+  drDOption?: DrsDuCtx['drDOption'];
   /** Le Test dont ce Flow est la branche est une Maladresse (`isFumble`) — lu par la Condition `maladresse`. LDB 12 l.127 */
   maladresse?: true;
   /** Localisation de la touche courante (dé inversé) — lue par la Condition `location`. */
@@ -369,7 +401,7 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 /** Un côté d'une comparaison lu sur son acteur : valeur d'un État (par nom), Caractéristique (+Bonus), Compétence ou champ
  *  fixe ; `undefined` sans l'acteur. */
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
-  const a = sel.who === 'caster' ? ctx.caster : ctx.target;
+  const a = ctx[sel.who];
   if (!a) return undefined;
   if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
@@ -442,12 +474,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'etablissements': {
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
-      if (!lieu || !monde) return false;
+      if (!monde) return false;
       const { adhesion, sortes } = cond;
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
-        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
-      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
+      const siens = (cond.partout ? etablissementsDesHeros(monde, heros, sortes)
+        : !lieu ? []
+          : cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+            : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
@@ -497,10 +531,15 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
     }
+    case 'presenceDuGuet': return lieuDeLaCondition(cond.lieu, ctx.monde)?.presenceDuGuet !== undefined;
     case 'grief': {
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
+    case 'lieuxTenus':
+      if (!ctx.monde) return false;
+      return cond.min === undefined ? enTeteDesLieux(ctx.monde, cond.faction.id) : (lieuxTenusParFaction(ctx.monde).get(cond.faction.id) ?? 0) >= cond.min;
+    case 'membresVivants': return !!ctx.monde && ctx.monde.membresVivants(cond.faction.id) >= cond.min;
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
@@ -515,7 +554,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'slThreshold': {
       const seuil = valeurComparee(cond.value, ctx);
-      return seuil != null && applyCompareOp(ctx.sl ?? 0, cond.op, seuil);
+      return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
     }
     case 'maladresse': return ctx.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -545,29 +584,30 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'roundDeCombat': return !!ctx.roundDeCombat;
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
     case 'capability': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       return a ? applyCompareOp(a.capabilities?.[cond.id] ?? 0, cond.op ?? '>=', cond.value ?? 1) : false;
     }
     case 'relation': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       if (!a) return false;
       if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'hostile') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
       return !!other && relationBetween(a, other) === cond.is;
     }
     case 'has': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       if (!a) return false;
       if (cond.what === 'group') return groupMatch(cond.ref.id, a.groups, cat);
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
-    case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
-    case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
-    case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
+    case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
+    case 'navire': return ctx[cond.who]?.navire === true;
+    case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
@@ -576,8 +616,26 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const siennes = classesDeCarriere(m, cond.depuis, cat);
       return cond.classes.some((c) => siennes.has(c));
     });
+    case 'casier': return matchParty(ctx, 'any', (m) => casierPorte(m.casier, cond));
+    case 'contact': {
+      const { monde } = ctx;
+      const ici = (c: Contact) => contactPresent(c, ctx.gameTime) && monde?.lieuEvalue !== undefined && memeVille(monde, c.lieu, monde.lieuEvalue);
+      return matchParty(ctx, 'any', (m) => (m.contacts ?? []).some((c) => (cond.sortes ? cond.sortes.some((x) => x === c.sorte) : !!monde?.contactEnJeu && memeContact(c, monde.contactEnJeu))
+        && contactPorte(c, cond) && (!!cond.partout || ici(c))));
+    }
+    case 'soutien': {
+      const { monde } = ctx;
+      if (!monde) return false;
+      const { contacts } = cond;
+      const mois = rangDuMois(ctx.gameTime, monde.cat);
+      return matchParty(ctx, 'any', (m) => m.id !== undefined && etablissementsDesSiens(monde, m.id, mois, contacts && monde.lieuEvalue).some(({ ref, service }) => {
+        const niveau = niveauDeLEtablissement(monde, ref.lieu, service);
+        return contacts ? !!niveau?.contacts?.some((c) => contacts.includes(c)) && monde.lieuEvalue !== undefined
+          : !!niveau?.avocat && !!m.casier?.gravite && rangDeGravite(m.casier.gravite) <= rangDeGravite(niveau.avocat);
+      }));
+    }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
-    case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
+    case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));
@@ -585,6 +643,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);
   }
+}
+
+/** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
+ *  accès réservé (`Acces`), route, établissement, offre et Activité de voyage ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx, cat: Catalogue = catalogueDu({ catalogue: ctx.monde?.cat })): Extract<RaisonDuRefus, { motif: 'accesReserve' }> | null {
+  return acces.when !== undefined && !evalCondition(acces.when, ctx, cat)
+    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
+    : null;
 }
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
@@ -658,12 +724,9 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
-/** Les déclencheurs de l'HORLOGE de campagne, tirés hors combat et sans store par `fireClockTriggers`
- *  (`noyau/clockHooks.ts`). */
-export const DECLENCHEURS_DE_L_HORLOGE = ['onDayStart', 'onWake'] as const satisfies readonly EffectTrigger[];
-/** Les déclencheurs qu'un chemin tire sans store : l'horloge, et l'échec d'un Test qu'elle a tiré (`fireOwnTestFailed`
- *  depuis `resolveInlineFlowTest`). Leur Flow se joue par le chemin pur, qui ne pose aucune zone. #5676 */
-export const DECLENCHEURS_SANS_STORE = [...DECLENCHEURS_DE_L_HORLOGE, 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'échec d'un Test
+ *  (`fireOwnTestFailed`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
@@ -1127,6 +1190,16 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) 
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
   };
   return lier(flow) as F;
+}
+
+/** Tout nœud de donnée (op, échelle, Condition) de l'arbre `noeud` que `retenue` retient, hors des sous-arbres que `ferme` ferme. */
+export function* opsRetenues(noeud: unknown, retenue: (n: Record<string, unknown>) => boolean, ferme?: (n: Record<string, unknown>) => boolean): Generator<Record<string, unknown>> {
+  if (Array.isArray(noeud)) { for (const e of noeud) yield* opsRetenues(e, retenue, ferme); return; }
+  if (noeud == null || typeof noeud !== 'object') return;
+  const n = noeud as Record<string, unknown>;
+  if (ferme?.(n)) return;
+  if (retenue(n)) yield n;
+  for (const v of Object.values(n)) yield* opsRetenues(v, retenue, ferme);
 }
 
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation

@@ -169,11 +169,11 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).
 
-## fin-defaite, fin-repli, fin-aneantissement (F2)
+## fin-defaite, fin-fuite, fin-repli, fin-aneantissement (F2)
 - Un cartouche par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,
-  `src/i18n/messages/fr.ts:388-390`, `fr.ts:503-505`) : « Défaite » et « Reprendre » ; « Repoussés » et
+  `src/i18n/messages/fr.ts:388-390`, `fr.ts:503-505`) : « Défaite » et « Reprendre » ; « Combat rompu » et « Reprendre » ; « Repoussés » et
   « Poursuivre la bataille » ; « Le groupe a péri » et « Retour au menu ».
-- Verbes : `fenetreFermer('defaite')`, `fenetreFermer('repli')`, `fenetreFermer('aneantissement')`.
+- Verbes : `fenetreFermer('defaite')`, `fenetreFermer('fuite')`, `fenetreFermer('repli')`, `fenetreFermer('aneantissement')`.
 - Réfs : le repli est la défaite d'une Scène de combat de bataille de masse, la bataille continue (ADE II 08 l.175,
   l.223 ; `src/noyau/issueDeCombat.ts:71-84`) ; l'anéantissement ramène au menu (`issueDeCombat.ts:67`).
 - À valider : la ligne de conséquence sous le cartouche (« Le combat est perdu, la compagnie reprend pied sur les
@@ -229,7 +229,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   Tireuse : « Viser », « Recharger » (fermée : aucune arme à recharger), pastille « Munition ». Chef de pièce :
   « Recharger », « Diriger l'équipe », et « Quitter la pièce » dans la niche du poste.
 - Une offre fermée dit sa raison en bulle au survol : « Course », « ne peut que ramper : se relever d'abord »
-  (`agate.prone`, `src/i18n/messages/fr.ts:4376`).
+  (`refus.prone`, `src/i18n/messages/fr.ts:2548`).
 - États : sceaux de cire nommés, sous les mesures du meuble et sous la barre de vie des rangs de l'ordre, le cumul en
   chiffre (« Hémorragique 2 »). À Terre : Mouvement 2 / 2 et zone atteignable de deux cases (LDB 16 l.35).
 - Offres portées par une entité du champ (`surface: 'pastille-entite'`, `src/data/actions.json`) : « Monter » sur le
@@ -251,7 +251,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   (`determination-psychologie`, `determination-critique`, `determination-etat`, `src/data/actions.json`), leur durée
   dessous, la réserve à gauche, puis « Dépenser ». Un clic sur le sceau d'un État ouvre le même bandeau, la carte
   « Retirer un État » déjà choisie et le sceau cerné dans l'ordre.
-- Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques')`,
+- Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques' | 'ignorerLIvresse')`,
   `depenserLaDetermination(id, 'retirerUnEtat', etat)`.
 - Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combatSlice.ts`).
 - À valider : le noyau dépense au geste, l'hôte tient donc la carte choisie jusqu'à « Dépenser », et « Annuler »

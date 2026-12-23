@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { sansGlypheDeNiveau } from './glyphes-de-niveau.ts';
 
 describe('sansGlypheDeNiveau — le glyphe de niveau de Carrière en tête de titre (#5362)', () => {
-  it('retire le chiffre cerclé des Niveaux 2 à 4 devant le titre en gras', () => {
+  it('retire le chiffre cerclé des Niveaux 2 à 5 devant le titre en gras', () => {
     expect(sansGlypheDeNiveau('② **Animal Familiar**')).toBe('**Animal Familiar**');
+    expect(sansGlypheDeNiveau('⑤ **Animal Familiar**')).toBe('**Animal Familiar**');
   });
 
   it('retire la marque du Niveau 1, minuscule ou majuscule, devant le titre en gras', () => {

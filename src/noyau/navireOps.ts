@@ -4,8 +4,7 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-125, l.132-263
  */
-import { t } from '../i18n';
-import { entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -27,27 +26,24 @@ import {
 import { entreeDeFait, faitDeChargement, faitDeJauge, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { faitsDeCargaison, nomDuNavire } from './carriers';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId } from './compagnies';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
-import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
-import { humanizeFormula } from './codex/humanize';
 import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
 import {
-  addManann,
-  applyManannFactor,
-  findManannFactor,
   meteosActives,
   modificateursActifs,
   rollRandomCargo,
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
+import { compterLeFacteur, etatDeLaJauge, jaugeDuCatalogue, type EtatDeJauge } from '../engine/jauges';
 import { currentSeason } from '../engine/travelStages';
-import { embarquerDesVivres, isRation, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
+import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -74,7 +70,6 @@ import {
   persistHullWounds,
   reparationTemporaireDuNavire,
   setVesselHull,
-  vesselManann,
   voyageShip,
 } from './seaVoyageFlow';
 import { applyLeafOps, indiceDeMembreDuBord, MAIN_RENDUE, scheduleDelayedOps } from './combatEffects';
@@ -137,22 +132,25 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
   switch (o.op) {
     case 'shipMorale':
       return applyShipMoraleDelta(get, set, coque, tirerSigne(o.delta, ctx.rng), sourceDuLot(ctx));
-    case 'manann': {
+    case 'jauge': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const { catalogue } = get();
-      const mood = vesselManann(vessel, catalogue);
+      const jauge = jaugeDuCatalogue(o.jauge.id, get().catalogue);
+      const avant = etatDeLaJauge(vessel.jauges, jauge);
+      const ecrire = (etat: EtatDeJauge) => set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: etat } } });
+      const nommee = { id: jauge.id, nom: jauge.label };
       if ('facteur' in o && o.facteur !== undefined) {
-        const facteur = garanti(findManannFactor(o.facteur.id, catalogue), o.facteur.id, 'facteur de l’Humeur de Manann');
-        if (mood.applied.includes(facteur.id)) return [entreeSansObjet(coque, { op: 'manann' })];
-        const { mood: next, delta } = applyManannFactor(mood, facteur.id, ctx.rng, catalogue);
-        set({ vessel: { ...vessel, manann: next } });
-        return [entreeDeFait(coque, faitDeJauge(coque, 'manann', delta, next.score, { facteur: { id: facteur.id, nom: facteur.label } }), sourceDuLot(ctx))];
+        const { id } = o.facteur;
+        const facteur = garanti(jauge.facteurs.find((f) => f.id === id), id, `facteur de la jauge « ${jauge.id} »`);
+        const compte = compterLeFacteur(avant, jauge, facteur, ctx.rng);
+        ecrire(compte.etat);
+        if ('sansObjet' in compte) return [entreeSansObjet(coque, { op: 'jauge', jauge: jauge.id, facteur: id, cause: compte.sansObjet })];
+        return [entreeDeFait(coque, faitDeJauge(coque, nommee, compte.delta, compte.etat.score, { facteur: { id, nom: facteur.label } }), source)];
       }
       const delta = tirerSigne(o.delta, ctx.rng);
       if (!delta) return [];
-      const next = addManann(mood, delta);
-      set({ vessel: { ...vessel, manann: next } });
-      return [entreeDeFait(coque, faitDeJauge(coque, 'manann', delta, next.score), sourceDuLot(ctx))];
+      const score = avant.score + delta;
+      ecrire({ ...avant, score });
+      return [entreeDeFait(coque, faitDeJauge(coque, nommee, delta, score), source)];
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));
@@ -234,7 +232,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       set({ vessel: { ...vessel, constructeurDEscale: { competence: o.competence, duree: o.duree } } });
-      return [ligneDeTexte(t('eff.constructeurDEscale', { label: nomDeSource(ctx), competence: o.competence, duree: humanizeFormula(o.duree, cat) }))];
+      return poser(o);
     }
     case 'rationsDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
@@ -404,7 +402,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const { crewTestType, stake } = node.test;
   const type = garanti(crewTestType, label, 'type de Test d’équipage');
   const { difficulty } = resoudreFlowTest(node.test, { cc: condCtx(get) });
-  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, extraDR: sommeDesModificateursDR(surLeDRDuJeteur(node.test).surLeDR) });
+  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, ...surLeDRDuJeteur(node.test) });
   if (!st) return false;
   // MDG 13 l.651
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;

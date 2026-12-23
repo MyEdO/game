@@ -28,11 +28,12 @@ import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
+const VIF = 'talent-vif-de-fixture';
 const RIPOSTE = 'talent-riposte-de-fixture';
 const RAPIDE = 'qualite-rapide-de-fixture';
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
 const CAT = catalogueAvec({
-  'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true })],
+  'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true }), { ...talent(VIF, {}), passive: [{ op: 'charMod', characteristic: 'initiative', mod: 5 }] }],
   'qualities.json': [{ id: RAPIDE, type: 'qualities', label: RAPIDE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('5e'), passive: [{ op: 'weaponRollMod', phase: 'initiative', flatMod: 2 }] }],
 } as never, { regles: SANS_DEROUTE, coeur: '5e' }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
@@ -53,14 +54,14 @@ const pnj = (id: string, initiative: number, over: Partial<Combatant> = {}): Com
   ...over,
 }) as unknown as Combatant;
 
-/** Le combat de `combatants` posé sans ordre, comme l'ouverture le pose au cœur 5e, puis sa phase d'Initiative ouverte
- *  sous les dés `faces` (dans l'ordre des tirages). */
+/** Le combat de `combatants`, ses héros au groupe, posé sans ordre, comme l'ouverture le pose au cœur 5e, puis sa phase
+ *  d'Initiative ouverte sous les dés `faces` (dans l'ordre des tirages). */
 function ouvrirLaPhase(combatants: Combatant[], faces: readonly number[]): { d100: () => number } {
   const battle = {
     combatants, order: [], baseOrder: [], turn: -1, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, CAT), party: [], pendingCascade: null });
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, CAT), party: combatants.filter((c) => c.kind === 'heros'), pendingCascade: null });
   const des = desEnSuite(faces, { ensuite: 50 });
   let d100 = 0;
   poserBattleRng(deDeLaPartie({ int: (min, max) => { if (max === 100) d100 += 1; return des.int(min, max); } }));
@@ -88,6 +89,13 @@ describe('La phase d’Initiative s’ouvre avant le premier tour (CRB 033 l.29 
       .toEqual(apres.combatants.map((c) => c.initiative).sort((a, b2) => b2! - a!));
     expect(g().pendingRoundStart, 'la pause de début de Round suit la phase').toEqual({ round: 1 });
     expect(ordreDuRoundSuivant(apres, CAT), 'aucun re-tirage par Round').toEqual(apres.baseOrder);
+  });
+
+  it('le Bonus d’Initiative et le départage comptent le +5 d’un Talent (CRB 021 l.584)', () => {
+    // 35 stocké + 5 : Bonus 4 ; à d10 égaux, il passe devant l'Initiative 38 de l'autre, au Bonus 3 + 1.
+    ouvrirLaPhase([pnj('autre', 38), pnj('vif', 35, { talents: [{ talentId: VIF, times: 1 }] })], [6, 5]);
+    draineEtapes(g);
+    expect({ initiatives: initiatives(), ordre: g().battle!.order }).toEqual({ initiatives: { autre: 9, vif: 9 }, ordre: ['vif', 'autre'] });
   });
 
   it('une monture et un objet inanimé reçoivent leur d10 comme tout combattant de la rencontre', () => {
@@ -120,7 +128,7 @@ describe('Combat Reflexes : deux jets, le porteur garde l’un (CRB 021 l.141)',
   });
 
   it('le porteur qui garde le plus bas joue le plus bas', () => {
-    ouvrirLaPhase([pnj('vif', 40, { talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
+    ouvrirLaPhase([pnj('vif', 40, { kind: 'heros', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
     draineEtapes(g, 20, undefined, (e) => (e.kind === 'deuxJets' ? '0' : undefined));
     expect(initiatives().vif).toBe(7);
   });
@@ -149,10 +157,23 @@ describe('Fast : +2 à l’Initiative de combat pour l’arme de la main princip
 describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit qui agit avant (CRB 033 l.29)', () => {
   it('deux à égalité : le Test opposé, puis le choix du vainqueur, qui décide de l’ordre', () => {
     // d10 : 5, 5 ; Test : jet figé du premier entré (a) 90, raté ; jet de b 10, réussi → b l'emporte.
-    const des = ouvrirLaPhase([pnj('a', 40), pnj('b', 40)], [5, 5, 90, 10]);
+    const des = ouvrirLaPhase([pnj('a', 40), pnj('b', 40, { kind: 'heros' })], [5, 5, 90, 10]);
     const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
     const choix = jouees.find((e) => e.kind === 'initiativeAvantApres')!;
     expect({ jetsDuTest: des.d100(), vainqueur: choix.actorId, ordre: g().battle!.order }).toEqual({ jetsDuTest: 2, vainqueur: 'b', ordre: ['a', 'b'] });
+  });
+
+  it('un vainqueur que personne ne tient agit avant, sans que la séquence du joueur le demande', () => {
+    // d10 : 1 (h, 10), 5, 5 ; Test : jet figé de a 90, raté ; jet de b 10, réussi → b l'emporte.
+    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
+    const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
+    expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
+  });
+
+  it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {
+    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
+    const jouees = draineEtapes(g);
+    expect({ jouees: genres(jouees), ordre: g().battle!.order }).toEqual({ jouees: ['initiativeDeCombat'], ordre: ['h', 'b', 'a'] });
   });
 
   it('M2 — trois à égalité : chaque entrant affronte les membres placés, du premier au dernier', () => {
@@ -161,7 +182,6 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     // Un héros d'Initiative 90 (d10 : 1 → 10) mène, pour que le combat survive à la phase.
     const h = pnj('h', 90, { kind: 'heros' });
     const des = ouvrirLaPhase([pnj('a', 40), pnj('b', 40), pnj('c', 40), h], [5, 5, 5, 1, 10, 90, 10, 90, 90, 10]);
-    banc.setState({ party: [h] });
     draineEtapes(g, 40);
     expect({ tests: des.d100() / 2, ordre: g().battle!.order })
       .toEqual({ tests: 3, ordre: ['h', 'a', 'c', 'b'] });

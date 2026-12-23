@@ -48,6 +48,8 @@ const sorte = { id: BANDE };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: liste } });
 const adhesion = (a: 'aRejoindre' | 'enDette') => ({ kind: 'etablissements', sortes: [BANDE], min: 1, adhesion: a });
 const activite = (id: string, flow: object, when?: object) => ({ type: 'activities', id, label: id, contexts: ['interlude'], source, temps: { activites: 1 }, flow, ...(when ? { when, refus: { texte: `Refus ${id}` } } : {}) });
+/** Le refus que l'Activité `id` déclare. */
+const refusAuthore = (id: string) => ({ motif: 'accesReserve', texte: `Refus ${id}` });
 const objet = (id: string, brass: number) => ({ ...findTrappingById('dague'), id, label: id, price: { gold: 0, silver: 0, brass } });
 const carriere = (tier: StatusTier) => `carriere-${tier}`;
 const TIERS: StatusTier[] = ['bronze', 'argent', 'or'];
@@ -141,7 +143,7 @@ describe('rejoindre', () => {
 
   it('refusé à qui est déjà membre du seul de la ville, à qui en tient un où que ce soit, et hors de toute ville qui en a un', () => {
     const tenus = [monter({ bande: { membres: membre(0) } }), monter({ ailleurs: { tenant: { heros: { id: HEROS } } } }), monter({ ici: CAMPAGNE })];
-    expect(tenus.map((b) => refus(b, REJOINDRE))).toEqual(tenus.map(() => expect.any(String)));
+    expect(tenus.map((b) => refus(b, REJOINDRE))).toEqual(tenus.map(() => refusAuthore(REJOINDRE)));
   });
 
   it('celui que tient un compagnon se rejoint comme un autre', () => {
@@ -182,7 +184,7 @@ describe('le quota', () => {
     pratiquer(endette.getState, HEROS, TRAVAILLER);
     draineCascade(endette.getState);
     expect([membres(endette), quotas(endette), refus(quitte, TRAVAILLER), refus(loin, TRAVAILLER)])
-      .toEqual([{ [cleDuNoeud(NOEUD)]: [[HEROS, 0]] }, [], expect.any(String), expect.any(String)]);
+      .toEqual([{ [cleDuNoeud(NOEUD)]: [[HEROS, 0]] }, [], refusAuthore(TRAVAILLER), refusAuthore(TRAVAILLER)]);
   });
 
   it('un mort ne doit rien ; en réserve, son dû attend son retour', () => {

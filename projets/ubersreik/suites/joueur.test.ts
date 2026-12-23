@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
-import { verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -11,9 +11,16 @@ import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
 import { demarrer } from '../page';
 import { partie } from '../partie';
+import { guerreOuverte } from './guerreOuverte.testkit';
 
-verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire');
-verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz');
+
+describe('La ville en guerre ouverte', () => {
+  let paix: () => void;
+  beforeAll(() => { paix = guerreOuverte(); });
+  afterAll(() => paix());
+  verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+});
 
 describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
   poserLEcranDeJsdom();
@@ -25,7 +32,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
-    joueurDeCampagne(campagne, contenu, null, () => {})(section, depart.id, depart.label, () => {});
+    joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, depart.id, depart.label, () => {});
     clic('[data-jeu*="recruterLeHeros"]:enabled');
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
@@ -41,6 +48,18 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
   }, 120000);
 });
 
+describe('La promenade de la partie joueur', () => {
+  poserLEcranDeJsdom();
+  it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
+    const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
+    expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
+    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    clic('[data-geste=commencer]:enabled');
+    expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
+    page.remove();
+  }, 60000);
+});
+
 describe('Le groupe anéanti hors combat, à la partie joueur', () => {
   poserLEcranDeJsdom();
   it('la bannière « Le groupe a péri » couvre la carte, sans le lieu ; « Retour au menu » quitte la partie joueur, dont la sauvegarde reste celle d’avant la mort (MyEdO/game#7404)', () => {
@@ -54,7 +73,7 @@ describe('Le groupe anéanti hors combat, à la partie joueur', () => {
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
     let retours = 0;
-    joueurDeCampagne(campagne, contenu, stockage, () => {})(section, depart.id, depart.label, () => { retours++; });
+    joueurDeCampagne(campagne, contenu, stockage, () => {}).depuisLaCarte(section, depart.id, depart.label, () => { retours++; });
     $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);

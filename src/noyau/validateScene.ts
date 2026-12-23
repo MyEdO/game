@@ -25,7 +25,8 @@ import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
 import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
 import { individusNommes } from '../engine/psych/ciblage';
-import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
+import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
 import { idsDeLaPortee, ouvrirPortees, porteesDesignees } from '../data/schemas/grammaire/collection-cle';
 import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -61,7 +62,7 @@ import {
 } from './worldMap';
 import { PLAN_DEFECT_FAMILIES, scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
 import { seatAssignmentDefects } from './monde/seating';
-import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
+import { fauteDAppui, solDEtage, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { sceneEnJeu } from './lisiere';
 import { allMusicDefs } from '../data/schemas/sons/musique';
@@ -188,6 +189,7 @@ const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Porte
   documents: () => ({ scope: 'narratif' }),
   etats: () => ({ scope: 'narratif' }),
   ambitions: () => ({ scope: 'narratif' }),
+  clotures: () => ({ scope: 'narratif' }),
   ecartes: () => ({ scope: 'narratif' }),
 };
 
@@ -406,7 +408,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (horsZone.length)
           add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
       }
-      if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
+      if (e.z && !couchesDesEntites.has(e.z) && solDEtage(vue, e, cat) === undefined) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
       const appui = fauteDAppui(vue, e, cat);
       if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
       const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;

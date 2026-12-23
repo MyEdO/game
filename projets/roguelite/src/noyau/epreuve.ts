@@ -14,8 +14,8 @@ import {
   type Combatant,
   type SujetDuJet,
   testSkillLabel,
+  humanizeRefus,
   voiesDuTestDeFlux,
-  refusDit,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -62,7 +62,7 @@ export function conduireLEpreuve(
         const voie = reference.genre === 'competence' ? voies.find((v) => v.skill?.id === reference.id) : undefined;
         if (voie) resolu = { jet, voie };
       }
-      if (r.refus) { refus = refusDit(r.refus); journal.push(refus); }
+      if (r.refus) { refus = humanizeRefus(r.refus); journal.push(refus); }
   });
   const { partie, pomper } = pilote;
   pomper();
@@ -95,5 +95,5 @@ export function partiesDuTest(flux: FluxDEpreuve, cat: Catalogue): { competence:
 export const voiesTentables = (heros: Combatant, flux: FluxDEpreuve): SujetDuJet[] =>
   voiesDuTestDeFlux(flux.test, []).filter((v) => peutTenter(heros, v));
 
-/** Ce qu'un héros vise à un Test : la Compétence testée, la cible du jet, ses chances en pour cent. */
+/** Ce qu'un héros vise à un Test : la Compétence testée, le seuil du jet (`seuilDuJet`), ses chances en pour cent. */
 export interface Visee { competence: string; cible: number; chances: number }

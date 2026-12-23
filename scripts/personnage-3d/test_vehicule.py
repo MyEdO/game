@@ -359,9 +359,11 @@ class Navires(unittest.TestCase):
 
     def test_la_coque_de_chaque_navire_est_close(self):
         for fiche in self.navires_modeles():
-            for famille, mesures in closes(*batir(fiche)).items():
+            D, P, sortie = batir(fiche)
+            parois = any(g in plan_de_jeu.MURS + plan_de_jeu.SABORD for *_, g in P['aretes'])
+            for famille, mesures in closes(D, P, sortie).items():
                 with self.subTest(navire=fiche['id'], famille=famille):
-                    self.assertTrue(mesures, f'{famille} : rien de mesuré')
+                    self.assertEqual(bool(mesures), parois or famille != 'etancheite', f'{famille} : seul un navire sans paroi n’a rien à mesurer')
                     self.assertEqual([ou for e, ou in mesures if e > TOLERANCE], [], f'{famille} : ouvert')
 
 

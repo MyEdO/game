@@ -37,9 +37,9 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { effetsAgissants } from './suspension';
 
 export {
-  baseWithTalents,
   effectiveTalents,
   talentPassiveMods,
   traitGrantedTalents,
@@ -82,7 +82,7 @@ export function appliquerAcquisitions(porteur: Combatant, cat: Catalogue = catal
 /** Σ des `attrMods{attr}` d'effets ACTIFS (op `attrMod` exécutée — buff temporaire, ext. consommables) —
  *  s'ajoute aux `attrMod` passifs dans les maxima dérivés, expire avec l'effet porteur. */
 function activeAttrSum(hero: Combatant, attr: 'fortune' | 'resolve'): number {
-  return (hero.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.[attr] ?? 0), 0);
+  return effetsAgissants(hero).reduce((s, e) => s + (e.attrMods?.[attr] ?? 0), 0);
 }
 
 type Reserve = 'fortune' | 'resolve';
@@ -145,7 +145,7 @@ export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: 
   const champ = champVarie(hero, reserve);
   const avant = hero[champ] ?? 0;
   // CRB 070 l.206
-  const borne = champ === 'fortune' ? Math.min(...(hero.activeEffects ?? []).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
+  const borne = champ === 'fortune' ? Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
   const total = Math.max(0, avant + Math.min(delta, borne));
   if (total === avant) return null;
   hero[champ] = total;

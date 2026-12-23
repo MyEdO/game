@@ -643,6 +643,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Break and Enter* | « Additionally, you have Advantage on Pick Lock Tests, or Strength Tests made to force open doors or windows. » | `CRB 021 l.89` |
 | *Briber* | « You have Advantage on any Bribery Test you make. » | `CRB 021 l.93` |
 | *Carouser* | « You gain Advantage on any Consume Alcohol Test you make, as well as any Endurance Test you make to resist the effects of poison. » | `CRB 021 l.105` |
+| *Catfall* | « You also gain Advantage on Athletics Tests made while falling. » | `CRB 021 l.109` |
 | *Cat-tongued* | « You gain Advantage on any Charm Test you make to lie convincingly. » | `CRB 021 l.113` |
 | *Commanding Presence* | « In addition, you gain Advantage on Leadership Tests. » | `CRB 021 l.145` |
 | *Contortionist* | « You gain Advantage on any Athletics Test made to escape from bonds. » | `CRB 021 l.153` |
@@ -671,6 +672,43 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Super Numerate* | « You gain Advantage on Evaluate Tests, and you can keep track of the passage of time accurately so long as you are conscious. » | `CRB 021 l.668` |
 | *Trapper* | « You gain Advantage on Set Trap Tests. » | `CRB 021 l.696` |
 | *Tunnel Fighter* | « You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are. » | `CRB 021 l.704` |
+
+### Talents qui donnent le dé des unités
+
+Chaque Talent du chapitre 021 dont le texte offre, sur un Test réussi, le DR ou le dé des unités, avec sa phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Attractive* | « When you successfully use Charm to influence those attracted to you, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.55` |
+| *Master of Disguise* | « Furthermore, when you successfully use the Entertain (Acting) Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.410` |
+| *Master Tradesman (Trade)* | « When you successfully use this Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.418` |
+| *Numismatics* | « When you successfully make an Evaluate Test to determine the value of an item, you may use either the rolled SL or the value of your units die. » | `CRB 021 l.448` |
+| *Old Salt* | « When you successfully use the Row or Sail Skill on the ocean, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.452` |
+| *Schemer* | « When you successfully use Gossip or Lore (Politics), you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.558` |
+| *Strong Legs* | « When you successfully use the Athletics Skill to sprint or leap, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.648` |
+| *Surgery* | « When you successfully use the Heal Skill outside of combat, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.680` |
+| *Tower of Memories* | « When you successfully use the Lore Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.692` |
+| *Waterman* | « When you successfully use the Row or Sail Skill on a river or lake, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.732` |
+
+### Talents qui dispensent d'un Test
+
+Les Talents du chapitre 021 qui dispensent d'un Test selon sa Difficulté ou ses conditions, avec leur phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Pure Soul* | « You may gain double the usual number of Corruption Points before having to Test to resist mutation (see page 188). » | `CRB 021 l.494` |
+| *River Guide* | « You need not Test to navigate dangerous waters unless the Difficulty is Difficult (-1 SL) or lower. If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route. » | `CRB 021 l.530` |
+| *Sea Legs* | « Under normal conditions, you need never Test to see if you become seasick, and you gain Advantage on Tests to avoid it should the GM require one. » | `CRB 021 l.562` |
+
+### Talents à usage par séance
+
+Les Talents du chapitre 021 qui s'emploient une fois par séance sur un Test ou pour un objet, avec leur phrase. *Well-prepared* se reprend ensuite contre de la Fortune ; l'Avantage de *Resistant (Threat)* vaut pour « all further Tests », donc après l'usage.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Resistant (Threat)* | « Once per session, before rolling a Test to resist a specific Threat (such as Disease, Magic, Corruption, Poison), you may choose to automatically pass that Test. You gain Advantage on all further Tests to resist that threat. » | `CRB 021 l.514` |
+| *Strong-minded* | « Once per session, before taking a Test, you may choose to take that Test without any negative modifiers. » | `CRB 021 l.652` |
+| *Well-prepared* | « Once per session, you may pull a Trapping required for the current situation from your pockets, as long as it is Encumbrance 0, could feasibly have been bought recently, and does not stretch credulity too far. You can use this Talent more times in the same session by spending Fortune. » | `CRB 021 l.740` |
 
 ### Le `lose Advantage` résiduel du livre, et la clause d'Appendix I qui le réécrit
 
@@ -1109,6 +1147,16 @@ L'**Outcomes Table** est la grille de lecture du SL final d'un Test : elle conve
 | –5 or less | Astounding Failure | No, not in any way!: Everything goes wrong in the worst possible way. The GM will likely add to your woes with unanticipated consequences of your actions. Surely no one is this unlucky; you have clearly offended the gods. |
 
 — `CRB 024 l.97-108`
+
+**Corruption Test : les Points gagnés selon le SL.**
+
+Une table d'outcomes dédiée, que le livre écrit en phrases, une par niveau d'Influence corruptrice (`CRB 043 l.9-40`) ; le reste du chapitre relève de l'aire `corruption`, fiche à extraire.
+
+| Influence | Phrase du livre | Réf |
+|---|---|---|
+| *Minor Corruption* | « If you fail a Test to resist Minor Corruption, gain 1 Corruption Point. » | `CRB 043 l.26` |
+| *Moderate Corruption* | « If you fail the Test, gain 2 Corruption Points. On a Marginal Success (+0 SL), gain 1 Corruption Point. On a Success (1+ SL), you gain no Corruption Points. » | `CRB 043 l.33` |
+| *Major Corruption* | « For each failed Major Corruption Test, gain 3 Corruption Points. If you succeed with a Marginal Success (+0 SL), gain 2 Corruption Points. On a Success (1–3 SL), you gain 1 Corruption Point. Only if you score an Impressive Success (4+ SL) do you gain no Corruption Points. » | `CRB 043 l.40` |
 
 **Sources RAW** :
 - `CRB 024 l.97-108` — l'**OUTCOMES TABLE** intégrale : trois colonnes (`SL`, `Result`, `Have You Succeeded?`), huit lignes de `+5 or more` à `–5 or less`.

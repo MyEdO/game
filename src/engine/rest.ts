@@ -1,10 +1,10 @@
 /**
  * Repos / nuit de sommeil — récupération hors combat.
- * Sources : Exténué LDB 16 l.92, l.101 ; Soin de Blessures LDB 18 l.296 (deux volets par journée de repos) ;
+ * Sources : Exténué LDB 16 l.92, l.101 ; Soin de Blessures LDB 18 l.296 ;
  * Cauchemars LDB 21 l.95, sur le héros marqué `nightmares` par l'auteur.
  * Pur : mute `c`, renvoie le journal. Ne dépend que d'autres modules purs du moteur.
  *
- * 5e : CRB 038 l.13.
+ * 5e : CRB 038 l.13. Récupérer en voyage : EDOC 08 l.176.
  *
  * Faim & Soif : `isDeprived` (`engine/provisions.ts`). LDB 18 l.338
  *
@@ -48,11 +48,12 @@ import {
   type CycleDeFiche,
   type Disease,
 } from './disease';
-import { MINUTES_PER_DAY } from './clock';
+import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
+import { guerisonEnPlus } from './combatFeatures/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -220,35 +221,62 @@ export function solderLaRecuperation(c: Combatant, jour: number): number {
   return solde.manque;
 }
 
-/** CRB 038 l.13, #6164 c.7655114408. La journée écoulée fixe le repos et les Blessures à récupérer.
- *  Le plafond de soin et les verrous demeurent ceux du patient à la validation. */
-interface JourDeRecuperation {
-  blessuresARecuperer: number;
-  journeeDeRepos: boolean;
+/** Le jour `jour` (`dayIndex`) fut-il passé au repos déclaré depuis la minute `reposDepuis`, de son aube à sa fin ?
+ *  CRB 038 l.13 ; CRB 039 l.201 ; #6164 c.7655114408 */
+export const reposeDepuisLAube = (jour: number, reposDepuis: number | undefined, cat: Catalogue): boolean =>
+  reposDepuis !== undefined && reposDepuis <= jour * MINUTES_PER_DAY + dawnMinute(cat);
+
+/** Une journée vécue, telle que la nuit ou la clôture la lit : son `dayIndex`, et la minute depuis laquelle dure le repos
+ *  déclaré, `undefined` sans repos déclaré. CRB 038 l.13 ; LDB 18 l.296 */
+export interface JourneeVecue { jour: number; reposDepuis?: number }
+
+/** La journée compte-t-elle à `c` pour une journée de repos dans la guérison de ses Blessures : passée au repos
+ *  (`reposeDepuisLAube`), ou couverte par l'Étape où il a pris soin de lui (`etapeDeRepos`). Lu à la résolution du Test.
+ *  LDB 18 l.296 ; CRB 038 l.13 ; EDOC 08 l.176 */
+export function journeeDeRepos(c: Combatant, { jour, reposDepuis }: JourneeVecue, cat: Catalogue): boolean {
+  if (reposeDepuisLAube(jour, reposDepuis, cat)) return true;
+  const e = c.etapeDeRepos;
+  return !!e && e.du <= jour && (e.au === undefined || jour <= e.au);
 }
 
-/** CRB 038 l.13 et LDB 18 l.296. Le BE de repos est indépendant du succès. */
-function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour?: JourDeRecuperation): void {
+/** Clôt l'Étape de repos de `c` (`etapeDeRepos`), dont `jour` est le dernier, si elle dure encore. EDOC 08 l.176 */
+export function cloreLEtapeDeRepos(c: Combatant, jour: number): void {
+  const e = c.etapeDeRepos;
+  if (e) e.au ??= Math.max(e.du, jour);
+}
+
+/** Ce que la journée écoulée donne à la guérison : `journeeDeRepos` (`journeeDeRepos`) et, à la clôture d'un jour de 5e
+ *  seulement, les Blessures dues à cette clôture ; le plafond de soin et les verrous demeurent ceux du patient à la
+ *  validation. LDB 18 l.296 ; CRB 038 l.13 ; #6164 c.7655114408 */
+interface JourDeRecuperation {
+  journeeDeRepos: boolean;
+  blessuresARecuperer?: number;
+}
+
+/** CRB 038 l.13 et LDB 18 l.296 ; `guerisonEnPlus` quand un Test a eu lieu et qu'une Blessure guérit, CRB 021 l.534. Le BE de repos est
+ *  indépendant du succès. */
+function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour: JourDeRecuperation): void {
   if (refusDeRecuperation(c, cat) !== null || c.wounds.current >= c.wounds.max) return;
-  const gain = (roll?.success ? Math.max(0, roll.sl) + be : 0) + (jour && !jour.journeeDeRepos ? 0 : be);
-  const montant = cappedHealAmount(c, jour ? Math.min(gain, jour.blessuresARecuperer) : gain, cat) - diseaseBlesseCount(c, cat);
-  if (montant > 0) applyHealWounds(c, montant, a, { wake: !!jour }, cat);
+  const rendues = (roll?.success ? Math.max(0, roll.sl) + be : 0) + (jour.journeeDeRepos ? be : 0);
+  const gain = roll && rendues > 0 ? rendues + guerisonEnPlus(c, cat) : rendues;
+  const montant = cappedHealAmount(c, Math.min(gain, jour.blessuresARecuperer ?? gain), cat) - diseaseBlesseCount(c, cat);
+  if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }
 
 /**
- * En 5e, `jour` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans `jour`, seule
- * la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou `null` si aucun
- * jet n'était requis (LDB 16 l.92 ; LDB 18 l.296, l.28 ; LDB 20 l.145). Mute `c` et émet les faits dans `a`.
- * Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
+ * En 5e, un `jour` à `blessuresARecuperer` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans
+ * elles, seule la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou
+ * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.296, l.28 ; LDB 20 l.145). Mute `c` et émet les faits dans
+ * `a`. Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
  */
 export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
-  jour?: JourDeRecuperation,
+  jour: JourDeRecuperation = { journeeDeRepos: false },
 ): void {
   if (c.dead || c.outOfRencontre || unstable(c, cat)) return;
   const be = bonus(effectiveChar(c, 'endurance', cat));
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
-  if (jour) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
+  if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   // LDB 18 l.338
   const starving = isDeprived(c);
   // LDB 20 l.145, l.188
@@ -259,7 +287,7 @@ export function applyRecoveryDay(
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
   else {
-    rendreLesBlessures(c, recoveryRoll, be, a, cat);
+    rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
     if (c.wounds.current > 0) {
       c.roundsAtZero = 0;
       reprendreConnaissance(c, a, undefined, cat);
@@ -273,26 +301,27 @@ export function applyRecoveryDay(
 
 /** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.296)
  *  et les cauchemars (Calme Facile, LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
- *  la nuit dit pourquoi le dormeur ne récupère pas (`entreeSansRecuperation`). Rend les lignes de ce qu'elle applique.
- *  Partagé par la nuit du groupe (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
-export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+ *  la nuit dit pourquoi le dormeur ne récupère pas (`entreeSansRecuperation`). `journee` : la journée qui finit, dont la
+ *  résolution lit si elle fut de repos (`journeeDeRepos`). Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
+ *  (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
+export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: JourneeVecue, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
-    jet(testDeRecuperation());
+    jet({ ...testDeRecuperation(), meta: { journee } });
   } else {
     const sans = entreeSansRecuperation(c, cat);
-    applyRecoveryDay(c, null, lignes, cat);
+    applyRecoveryDay(c, null, lignes, cat, { journeeDeRepos: journeeDeRepos(c, journee, cat) });
     if (sans) lignes.push(sans);
   }
   if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
   return lignes;
 }
 
-/** Le repos de `c` sur `days` jours : chaque jour, le Test de récupération et sa conséquence (`applyRecoveryDay`), puis
- *  les cauchemars. Rend le journal, jour par jour ; `bilan` reçoit les jets et les constats du séjour, dont un seul fait
+/** Les nuits de `c`, une par rang de `journees`, qui dit si la journée finie avec elle fut une journée de repos
+ *  (`journeeDeRepos`) : chaque nuit, le Test de récupération et sa conséquence (`applyRecoveryDay`), puis les cauchemars. Rend le journal, jour par jour ; `bilan` reçoit les jets et les constats du séjour, dont un seul fait
  *  de Blessures pour tout le gain et le réveil. */
 export function restRecovery(
-  c: Combatant, rng: RNG, days = 1, bilan: { jets: RestRoll[]; constats: EntreeDuJournal[] } | undefined = undefined,
+  c: Combatant, rng: RNG, journees: readonly boolean[] = [false], bilan: { jets: RestRoll[]; constats: EntreeDuJournal[] } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
@@ -310,8 +339,8 @@ export function restRecovery(
   const startPB = c.wounds.current;
   const sejour: EntreeDuJournal[] = [];
 
-  for (let d = 0; d < Math.max(1, days); d++) {
-    // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
+  for (const repos of journees) {
+    // LDB 18 l.296
     let roll: { sl: number; success: boolean } | null = null;
     if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
       const recuperation = testDeRecuperation();
@@ -321,7 +350,7 @@ export function restRecovery(
       roll = { sl: res.sl, success: res.success };
     }
     const sortie: Applique = [];
-    applyRecoveryDay(c, roll, sortie, cat);
+    applyRecoveryDay(c, roll, sortie, cat, { journeeDeRepos: repos });
     if (c.nightmares) {
       const out: { base: number; result: import('./tests').TestResult }[] = [];
       sortie.push(...nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS, undefined, cat), rng, out, cat)); // LDB 21 l.95

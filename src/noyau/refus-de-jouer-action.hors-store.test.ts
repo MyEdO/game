@@ -19,7 +19,6 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { draineCascade } from './cascade.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
-import { t } from '../i18n';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -74,7 +73,7 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
+type ActePayant = Exclude<ActeDuCorps, 'bandage' | 'remede'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67
@@ -153,10 +152,21 @@ describe('l’accès réservé d’une action authorée (`champsDAcces`, #5476)'
     const reservee = (a: ActionAuthoree): ActionAuthoree => ({ ...a, when: { kind: 'flag', expr: 'fidele' }, refus: { texte: RAISON } });
     banc.setState({ scene: { ...sc, entities: sc.entities.map((e) => ({ ...e, usable: { actions: (e.usable?.actions ?? []).map(reservee) } })) } });
     const ferme = jouerLOffre();
-    expect([ferme.refus, ferme.dit, ferme.minutes, banc.getState().flags.recu]).toEqual([RAISON, RAISON, 0, undefined]);
+    expect([ferme.refus, ferme.dit, ferme.minutes, banc.getState().flags.recu]).toEqual([{ motif: 'accesReserve', texte: RAISON }, { motif: 'accesReserve', texte: RAISON }, 0, undefined]);
     banc.setState({ flags: { fidele: true } });
     const ouvert = jouerLOffre();
     expect([ouvert.refus, banc.getState().flags.recu]).toEqual([undefined, true]);
+  });
+});
+
+describe('`jouerAction` d’une action que le porteur n’offre pas (#6853)', () => {
+  it('la nomme par son libellé, d’auteur ou du catalogue ; celle que rien ne nomme se refuse sans dire son id', () => {
+    poser(effet({ type: 'setFlag', flag: 'recu', value: true }), [heros()], soeur(false));
+    jouerLOffre();
+    const dits = ['soigner', 'fouiller', 'inconnue'].map((id) => { banc.getState().jouerAction(SOEUR, id); return derniereLigne(); });
+    expect(dits).toEqual([
+      { motif: 'offreAbsente', action: 'Se faire soigner' }, { motif: 'offreAbsente', action: 'Fouiller' }, { motif: 'offreAbsente', action: null },
+    ]);
   });
 });
 
@@ -168,8 +178,8 @@ describe('`jouerAction` sous une fenêtre qui tient la main', () => {
     const photo = () => { const s = banc.getState(); return structuredClone({ gameTime: s.gameTime, flags: s.flags, medic: s.medic, pendingHeal: s.pendingHeal, party: s.party }); };
     const avant = photo();
     const r = jouerLOffre();
-    expect(r.refus).toBe(t('jouerAction.refus.mainTenue'));
-    expect(r.dit).toBe(r.refus);
+    expect(r.refus).toEqual({ motif: 'mainTenue' });
+    expect(r.dit).toEqual(r.refus);
     expect(photo()).toEqual(avant);
   });
 });

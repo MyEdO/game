@@ -95,6 +95,12 @@ Entre deux aventures, la Downtime rend **tous** les Wounds (`CRB 044 l.19`, fich
 
 La Skill elle-même (Advanced, Int) renvoie à ce chapitre pour ses règles de soin (`CRB 020 l.139-141`, aire `competences`, fiche à extraire).
 
+### Talent qui augmente la guérison
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Robust* | « Whenever you test to heal Wounds you may heal an additional 2 Wounds. » | `CRB 021 l.534` |
+
 ### THE HEAL SKILL AND BLEEDING CONDITIONS
 
 On retire **une** Condition *Bleeding* **par Wound récupéré**. La limite d'un usage de Heal par incident ne vaut que pour la **récupération de Wounds** : on peut **encore** employer Heal pour retirer des *Bleeding* — on en retire alors une **par Wound qui aurait été récupéré** (`CRB 038 l.23`). La Condition *Bleeding* est définie à la fiche [`etats`](etats.md) (`CRB 042 l.51-57`).

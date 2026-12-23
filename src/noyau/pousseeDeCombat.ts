@@ -1,10 +1,9 @@
-import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chebyshev } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
-import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { evDAction, evLines, prolonger } from './combatLog';
+import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';
 import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
@@ -21,10 +20,10 @@ import { pushCrewOk, pushEligible, pushReachable } from './siegePush';
 import { nomDe } from '../engine/nom';
 
 /** ADE II 08 l.233, l.258 ; LDB 13 l.79, l.106. */
-export function preparerPoussee(battle: BattleState, scene: Scene, active: Combatant) {
+export function preparerPoussee(battle: BattleState, scene: Scene, active: Combatant, cat: Catalogue) {
   const origin = active.pos;
   const poste = active.mannedPoste;
-  const movement = mountMovement(battle, active, sceneMetresPerTile(scene));
+  const movement = mountMovement(battle, active, sceneMetresPerTile(scene), cat);
   if (battle.over || !origin || !poste || !pushEligible(active) || (battle.movementUsed ?? 0) >= movement) return null;
   const hull = posteDeLaBataille(poste.item.uid, battle.combatants)?.porteur;
   const arme = mannedPosteWeapon(active, poste);
@@ -39,7 +38,7 @@ const POUSSEE = { kind: 'action', id: 'poussee' } as const;
 export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): boolean {
   const { battle, scene } = get();
   if (!battle || !scene) return false;
-  const plan = preparerPoussee(battle, scene, active);
+  const plan = preparerPoussee(battle, scene, active, get().catalogue);
   if (!plan || !plan.reachable.has(tileKey(to.x, to.y, to.z))) return false;
   const snapshot = (battle.movementUsed ?? 0) === 0 ? captureMoveSnapshot(battle, get().facing) : battle.moveSnapshot ?? null;
   const delta = { x: to.x - plan.origin.x, y: to.y - plan.origin.y };
@@ -51,12 +50,12 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     return servant && !servant.loseNextMovement ? [servant] : [];
   });
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
-  const dist = chebyshev(delta, { x: 0, y: 0 });
-  const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()]);
+  const engin = { id: plan.hull.id, nom: nomDe(plan.hull) };
+  const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'pousser', engin, cases: chebyshev(delta, { x: 0, y: 0 }) }, entiteDAction('poussee')), ...faits.flat()]);
   set({
     battle: {
       ...get().battle!,
-      moveSnapshot: snapshot, movementUsed: plan.movement, action: null, reachable: new Map(), preview: null, log,
+      moveSnapshot: snapshot && { ...snapshot, poussee: engin }, movementUsed: plan.movement, movedPreAction: battle.movedPreAction || !battle.acted, action: null, reachable: new Map(), preview: null, log,
     },
   });
   bus.emit(EVT.SCENE_DIRTY);

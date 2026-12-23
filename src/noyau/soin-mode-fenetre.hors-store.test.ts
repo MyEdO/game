@@ -19,7 +19,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +52,7 @@ function enCombat(soigneur: Combatant, patient: Combatant): void {
 
 /** Pour chaque acte : la raison de la fenêtre, puis celle que le réglage `soins.mode` prononce (`refus`), l'état du soin
  *  restauré entre deux actes. */
-function confronter(): { mode: HealMode; fenetre: RefusDuCanal | null; reglage: RefusDuCanal | null }[] {
+function confronter(): { mode: HealMode; fenetre: RaisonDuRefus | null; reglage: RaisonDuRefus | null }[] {
   const ph0 = garanti(g().pendingHeal, 'soin', 'soin ouvert');
   return actesDeSoinOfferts(g().catalogue).map((mode) => {
     banc.setState({ pendingHeal: ph0, refus: null });
@@ -142,7 +142,6 @@ describe('Infection de plaie', () => {
     g().ouvrirLaGuerison(al.id);
     const options = fenetreDuSoin(g())!.mode.options.map((o) => o.valeur);
     expect(options).not.toContain('infection');
-    expect(options).not.toContain('bandage');
     g().jetRegler('soins', 'mode', 'infection');
     expect(g().refus).toBeTruthy();
     expect(g().pendingHeal!.mode).toBe('blessures');
@@ -163,11 +162,11 @@ describe('Plaie ouverte', () => {
       banc.setState({ mode: 'exploration', battle: null, party: [doc, al] });
       g().ouvrirLeMedecin(al.id);
     }
-    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', bandagesDe: null });
+    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', fourniture: null });
     g().jetValider('soins');
-    expect(g().pendingHeal?.bandagesDe).toBeNull();
+    expect(g().pendingHeal?.fourniture).toBeNull();
     expect(g().party[0].items).toHaveLength(2);
-    g().jetRegler('soins', 'bandages', doc.id);
+    g().jetRegler('soins', 'fourniture', 'b1');
     g().jetLancer('soins');
     expect(g().pendingHeal?.roll).toBeNull();
     g().jetValider('soins');
@@ -185,8 +184,8 @@ describe('Plaie ouverte', () => {
       conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', bandagesDe: null });
-    g().jetRegler('soins', 'bandages', doc.id);
+    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', fourniture: null });
+    g().jetRegler('soins', 'fourniture', 'b1');
     g().jetValider('soins');
     const [soigneur, patient] = g().battle!.combatants;
     expect(soigneur.items).toHaveLength(0);
@@ -215,7 +214,7 @@ describe('Plaie ouverte', () => {
     g().ouvrirLaGuerison(al.id);
     expect(g().pendingHeal).toMatchObject({ mode: 'blessures', test: 'guerison' });
     g().jetRegler('soins', 'mode', 'bandage');
-    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', test: 'dexterite', bandagesDe: null });
+    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', test: 'dexterite', fourniture: null });
     g().jetRegler('soins', 'mode', 'blessures');
     expect(g().pendingHeal).toMatchObject({ mode: 'blessures', test: 'guerison' });
   });

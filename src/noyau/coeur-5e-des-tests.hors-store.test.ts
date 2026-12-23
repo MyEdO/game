@@ -9,9 +9,10 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit'
 import { FLOWS } from './rollFlowSpecs';
 import {
   cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, extendedTestStep, opposedReasons, poserLeModulateurDesJets, resolveOpposed,
-  reverseRoll, slTier, jetPose, ISSUE_AVANT_LE_JET, jeterLeDe, type TestResult,
+  reverseRoll, seuilDeReussite, slTier, jetPose, ISSUE_AVANT_LE_JET, jeterLeDe, type TestResult,
 } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
+import { jetsEnVue } from './jetsEnVue';
 import { rollLine } from './ligneDeJet';
 import { applierDe, opposedCascadeRoll, oppositionDeLEtape } from './cascade';
 import { sequenceCumulsDeLaManche } from './sequenceCore';
@@ -245,7 +246,7 @@ describe('Localisation au 5e (CRB 036 l.19)', () => {
 
 describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; CRB 076 l.91)', () => {
   /** Une Activité sous Difficile (−2 DR), valeur 50, d'un héros qui a 2 points de Fortune. */
-  const ouvrir = () => {
+  const annoncer = () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const ligne = rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'difficile' }, CAT_5E);
     banc.setState({
@@ -255,10 +256,30 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
         roll: null, target: 0, ...ISSUE_AVANT_LE_JET, teste: { skill: { id: 'athletisme' } },
       },
     });
-    banc.getState().jetLancer('activite');
     return banc.getState;
   };
+  const ouvrir = () => {
+    const get = annoncer();
+    get().jetLancer('activite');
+    return get;
+  };
   const pose = (get: ReturnType<typeof ouvrir>) => get().pendingActivity!;
+
+  it('la ligne annonce, avant le dé comme après, le plus haut dé qui réussit sous ses −2 : 39 pour 50 (CRB 024 l.24-27, l.91-93)', () => {
+    const lue = (get: ReturnType<typeof ouvrir>) => jetsEnVue(get())[0].lignes[0];
+    expect(lue(annoncer())).toMatchObject({ cible: 39, jet: null, modsDR: [{ dr: -2 }] });
+    expect(lue(ouvrir())).toMatchObject({ cible: 39, modsDR: [{ dr: -2 }] });
+  });
+
+  it('un dé réussit si et seulement s’il ne dépasse pas le seuil annoncé, à toute Difficulté ; au 4e, le seuil est la cible', () => {
+    for (const valeur of [7, 30, 39, 50, 88]) for (const drComptes of [-6, -2, -1, 0, 2, 6]) {
+      const seuil = seuilDeReussite({ target: valeur, drComptes }, p5());
+      const cible = cibleDuTest(valeur, DIFFICULTE_PAR_DEFAUT, 0, p5(), drComptes);
+      expect(Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, p5()).success), `${valeur} et ${drComptes} DR`).toEqual(Array.from({ length: 100 }, (_, i) => i + 1 <= seuil));
+    }
+    expect(seuilDeReussite({ target: 30, drComptes: 2 }, p5()), 'l’exemple du livre, à 30 (CRB 024 l.120)').toBe(49);
+    expect(seuilDeReussite({ target: 30, drComptes: 2 }, getTestPolicy(ouvrirLeBanc().getState().catalogue))).toBe(30);
+  });
 
   it('un jet rangé se réévalue sur sa cible avec ses −2 : 45 contre 50 reste −1', () => {
     const r = jetPose(jet(45, 50, 'difficile'));

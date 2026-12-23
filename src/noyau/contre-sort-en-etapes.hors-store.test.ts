@@ -260,6 +260,19 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(etats, 'prémisse : l’État pénalise Langue (Magick)').toBeLessThan(0);
     expect(extenuee).toBe(saine + etats);
   });
+
+  it('la porte du groupe et le jet lisent la même valeur, passif de Langue et Avantage compris (LDB 18 l.200-202 ; LDB 46 l.125)', () => {
+    const w1 = lanceur('w1', 'heros', 60, 20, 'feu');
+    const w2 = lanceur('w2', 'heros', 45, 20, 'feu');
+    const w1Sain = castingValue(w1, incantationArcane(), g().catalogue);
+    w1.activeEffects = [{ label: 'Mâchoire de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'skillMod', skill: { id: 'langue' }, mod: -40 }] }] as never;
+    poserLElan(w2, 1);
+    const rangee = rangeeDe([w1, w2], ['soutenu', 'soutenu'], 'w2');
+    expect(bandeDuContreSort().participants!.map((p) => p.id), 'la plus haute valeur testée mène').toEqual(['w2']);
+    expect(rangee.target).toBe(valeur('w2') + 10);
+    expect(valeur('w1')).toBe(w1Sain - 40);
+    expect(w1Sain, 'prémisse : sans le passif, w1 mènerait').toBeGreaterThan(valeur('w2'));
+  });
 });
 
 describe('#6586 — Contre-sort en étapes : la déclaration en coop', () => {
@@ -826,7 +839,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
     contrer(['w1', 'w2', 'w3']);
     declarer('soutenu');
     declarer('soutenu');
-    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toBe(t('jet.refus.participants.plafond', { jeteur: nomDe(combattant('w1')), n: 1 }));
+    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'tropDAidants', jeteur: nomDe(combattant('w1')), n: 1 });
   });
 
   it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.125)', () => {

@@ -7,7 +7,7 @@ import {
   critLocationRoll, critWoundLocation, prendreAmputationsDifferees,
   critEntryCodexCategory, findCritEntrySuffered, critTableRows,
 } from './critical';
-import { removeSurgicalTrauma, permanentAmputations, avecSequelles } from './trauma';
+import { removeSurgicalTrauma, surgeryTraumas, permanentAmputations, avecSequelles } from './trauma';
 import { exposition as expositionDesCritiques } from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps, type GameOp } from './ops';
@@ -278,7 +278,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const c = cible();
     c.traumas = avecSequelles(c.traumas, r.traumas);
     const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
+    expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => 'fiche' in x && x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
   });
 
   it('« Bouche explosée » : le 1d10 de la LIGNE (`unites`) pilote le comptage de bout en bout', () => {
@@ -305,7 +305,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const c = cible(30);
     applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     c.criticalWounds = 1;
-    removeSurgicalTrauma(c); // opère la plaie chirurgicale
+    removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid); // opère la plaie chirurgicale
     expect(c.traumas!.some((t) => t.needsSurgery)).toBe(false); // plaie réparée
     expect(c.traumas!.some((t) => t.ops?.some((o) => o.op === 'moveScale'))).toBe(true); // mobilité réduite à VIE
   });
@@ -730,7 +730,7 @@ describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de
   it('le naturel se tire au dé que porte le tableau de la localisation (LDB 18 l.53 ; AA 07 l.32 ; #1667)', () => {
     setEnTete('aaCriticalsCorps', [{ ancetre: '[criticals-aa-corps]', champ: 'die', valeur: { n: 1, sides: 10 } }]);
     try {
-      const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', makeRNG(s + 1)).naturel);
+      const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', makeRNG(s + 1)).naturel!);
       expect(Math.max(...naturels)).toBeLessThanOrEqual(10);
       expect(Math.min(...naturels)).toBeGreaterThanOrEqual(1);
     } finally {

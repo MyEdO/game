@@ -1,0 +1,7 @@
+*Pages PDF 16*
+
+### <span id="page-15-0" data-folio="15"></span>**Morning Watch**
+
+Svetlana has volunteered to watch over the coffins during this period. She uses this time to open the coffin marked with small Xs, retrieve the stolen goods, stash them in her cabin, and return to the hold to nail shut the coffin again. Every time Svetlana makes a journey from the hold to her cabin, she passes the Characters' cabin. A Character who is awake will hear her on an **Average (+20) Perception**  Test. A Character who is asleep will hear her on a **Very Hard (–30) Perception** Test.
+
+At 4:30 AM, Svetlana pries up the lid of the coffin and unwraps the treasure from the body wrappings. At 4:45 AM, Svetlana carries a brass lantern and a silver candlestick holder from the hold to her cabin. If disturbed, she says she heard some sounds on deck and is going to investigate. At 5 AM, Svetlana carries a box of silver jewellry and a small brass statue of a fish from the hold to her cabin. If disturbed, she repeats her story about noises on deck. At 5:15 AM, Svetlana carries a high quality telescope and cutlass from the hold to her cabin. This time if she is apprehended, she claims that she fell asleep during her watch, and woke to find one of the coffins is open. She fears that one of the dead has risen, and is searching for it. At 5:20 AM, Mieze creeps into the empty coffin, makes a bed from the wrappings, and falls asleep. At 5:30 AM, Svetlana returns to the coffin and taps the lid shut again, unwittingly trapping the sleeping cat within.

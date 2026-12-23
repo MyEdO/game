@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { devisDAchatDeCargaison, generateTradeRumour, ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
 import { entreeDePiste } from '../engine/journal';
@@ -203,8 +203,8 @@ describe('#99 — génération au marché : la rumeur vise un AUTRE Lieu de la c
 describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne (MSRC 13 l.180 ; #7082)', () => {
   it('la piste de la rumeur, et le board qui la garde', () => {
     launchAtA();
-    const entrees = capterLesEntrees(banc);
-    generateTradeRumour(get, set, lieuDeTest('A'), battleRng());
+    const { party: [auteur], compagnieDuGroupe: porteur } = get();
+    const entrees = generateTradeRumour(get, set, { auteur, porteur }, lieuDeTest('A'), battleRng());
     const [rumeur] = get().tradeRumours;
     expect(entrees).toEqual([entreeDePiste({ genre: 'rumeur', biens: rumeur.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieuDeTest('B'), nom: 'Altdorf' } })]);
     expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, rangee: rumeur.rangee, heardDay: rumeur.heardDay });
