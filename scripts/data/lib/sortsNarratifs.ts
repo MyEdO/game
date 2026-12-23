@@ -10,7 +10,7 @@ import { spellSupportOf } from '../../../src/engine/spellspec';
 import { spellEffectOps } from '../../../src/engine/flowCore';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { resoudreProse } from '../../source/resoudre.mjs';
-import { normText } from '../../../src/data/schemas/source/decoupe';
+import { aligner, unitesDuTexte } from '../../../src/data/schemas/source/decoupe';
 import type { LecteurDeLivres } from '../../source/lieux.mjs';
 import type { Site } from '../../guards/lib/stock.mjs';
 import { DECROISSANT, type RegenerationDeStock } from '../../guards/lib/stockDeSites.mjs';
@@ -42,15 +42,15 @@ const proseDe = (p: Porteur, lire?: LecteurDeLivres['lire']): string | undefined
 };
 
 /** Les ops `narrative` qui PARAPHRASENT : leur `text` n'est pas une sous-chaîne de la prose qui les porte (règle 5
- *  d'`AGENTS.md`), à l'emphase et à la typographie près (`normText`), en SITES (`ref` = l'id, une occurrence par op). Une variante
+ *  d'`AGENTS.md`), à l'emphase et à la typographie près (`aligner`), en SITES (`ref` = l'id, une occurrence par op). Une variante
  *  n'est mesurée que si elle porte ses propres `effects`, face à sa propre prose. */
 export const sitesNarratifsParaphrases = (corpus: readonly SpellData[] = spells, lire?: LecteurDeLivres['lire']): Site[] => corpus.flatMap((s) => [
   s, ...((s as { variants?: Porteur[] }).variants ?? []),
 ].flatMap((porteur, i) => {
   if (i > 0 && !porteur.effects) return [];
-  const desc = normText(proseDe(porteur, lire) ?? proseDe(s, lire) ?? '');
+  const prose = unitesDuTexte(proseDe(porteur, lire) ?? proseDe(s, lire) ?? '');
   return spellEffectOps(porteur.effects)
-    .filter((o) => o.op === 'narrative' && !desc.includes(normText(corpsNarratif(o.text, s.label))))
+    .filter((o) => o.op === 'narrative' && !aligner(unitesDuTexte(corpsNarratif(o.text, s.label)), prose))
     .map(() => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
 }));
 
