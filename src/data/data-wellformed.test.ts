@@ -56,11 +56,13 @@ const FORMULA_FIELDS = [
  *  - `qualities.json` : `$indice` SEUL sous `effects`. La branche QUALITÉ d'`effectSourcesOf` passe l'Indice sans arg :
  *    un `$arg` y serait DROPPÉ en silence (l'op rendue inerte, le coût d'un `choix` resté template → nœud non offert).
  *  - `trappings.json` : `$arg` SEUL sous `consumable` — la spécialisation de l'objet (`consommableDe`, `engine/consumables`).
+ *  - `spells.json` : `$arg` SEUL sous `options` — l'entrée d'une source (`parmi`, `deployerLesOptions`).
  *  Ailleurs = bug. PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin du champ, pas le champ de l'op. */
 const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: string }> = {
   'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: 'effects' },
   'qualities.json': { templates: [INDICE_TEMPLATE], sous: 'effects' },
   'trappings.json': { templates: [ARG_TEMPLATE], sous: 'consumable' },
+  'spells.json': { templates: [ARG_TEMPLATE], sous: 'options' },
 };
 const isTemplate = (v: unknown, file: string, path: string): boolean => {
   const porte = TEMPLATES_PAR_FICHIER[file];

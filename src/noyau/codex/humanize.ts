@@ -47,7 +47,7 @@ import {
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { optionDOffice, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { avecLArgument, optionDOffice, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,
@@ -617,10 +617,11 @@ export function coutAvantageTexte(cost: number | typeof INDICE_TEMPLATE | undefi
   return cost === INDICE_TEMPLATE ? 'X' : String(cost);
 }
 
-/** Les options d'un `choix` qui se disent : la dernière se tait quand elle ne joue rien (renoncer). Prédicat PARTAGÉ par
- *  les deux lecteurs. */
-export const optionsDites = <O extends { flow?: Flow }>(options: readonly O[]): readonly O[] =>
-  (optionDOffice(options).flow ? options : options.slice(0, -1));
+/** Les options d'un `choix` qui se disent : la dernière se tait quand elle ne joue rien (renoncer) ; celle qui propose les
+ *  entrées d'une source se dit « au choix », sans les effets que l'entrée remplit. Lecture PARTAGÉE par tous les lecteurs. */
+export const optionsDites = <O extends { label: string; parmi?: unknown; flow?: Flow }>(options: readonly O[]): readonly O[] =>
+  (optionDOffice(options).flow ? options : options.slice(0, -1)).map((o) => (o.parmi
+    ? { ...o, label: t('opt.parmi', { option: o.label, entree: t('codex.flow.choix.parmi') }), ...(o.flow ? { flow: avecLArgument(o.flow, {}) } : {}) } : o));
 
 /** L'effet d'une pénalité d'incantation, phrase du Codex : SOURCE UNIQUE de l'op `castPenalty` et de la
  *  rangée du dialecte miscast (`registry.ts`). */
@@ -1244,6 +1245,7 @@ const marqueNommee = (sortes: readonly string[], id: string, cat: Catalogue): st
  *  payeur, et son payeur. MyEdO/game#5489 ; ADE3 09 l.39 ; ADE3 10 l.31 */
 function prixLisible(prix: PrixDuChoix, cat: Catalogue): string {
   const payeur = libelleDeValeur(payeurSchema, prix.payeur);
+  if (!prix.montant) return t('codex.flow.choix.prix', { montant: (prix.objets ?? []).flatMap((o) => ('objet' in o ? [t('opt.auCout.objet', { nombre: o.count, objet: refLabel('trappings', o.objet, undefined, cat) })] : [])).join(', '), payeur });
   if ('deLEntreprise' in prix.montant) return t('codex.flow.choix.prix', { montant: partDeLEtablissement(prix.montant.deLEntreprise, cat), payeur });
   const { valeur, note } = humanizeQuantite(sansLeNomLie(prix.montant.brass) as Formula, cat);
   return t('codex.flow.choix.prix', { montant: `${t('codex.op.argent.enSous', { valeur })}${note}`, payeur });

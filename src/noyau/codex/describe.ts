@@ -130,7 +130,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       return rows;
     }
     case 'choix': {
-      return f.options.flatMap((o) => {
+      return optionsDites(f.options).flatMap((o) => {
         const rows = o.flow ? flowOpRows(o.flow, etats, cat) : [];
         return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
       });

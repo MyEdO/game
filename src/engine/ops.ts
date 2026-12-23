@@ -1425,7 +1425,7 @@ export type RaisonSansObjet =
 
 /** L'arme tenue du set actif de `c` que l'enchantement `o` admet (`requiresWeapon`), ou `undefined`. LDB 42 l.145 ;
  *  LDB 43 l.252, l.281 */
-function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ItemInstance | undefined {
+export function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ItemInstance | undefined {
   const lo = activeLoadout(c);
   return [lo?.main, lo?.secondaire]
     .map((u) => objetDeSlot(c, u, cat))

@@ -737,10 +737,10 @@ const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
 export const prixDuChoixSchema = nommerChamps(z.strictObject({
   montant: z.union([nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant), montantDeLEntrepriseSchema], {
     error: (iss) => (iss as { errors?: readonly (readonly { message: string }[])[] }).errors?.[estObjet(iss.input) && 'deLEntreprise' in iss.input ? 1 : 0]?.[0]?.message,
-  }),
+  }).optional(),
   objets: objetsDuPrixSchema.optional(),
   payeur: payeurSchema,
-}).refine((p) => !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' }), metaDesChampsDuPrix);
+}).refine((p) => p.montant !== undefined || p.objets !== undefined, { path: ['montant'], message: 'Un prix a un montant, des objets, ou les deux.' }).refine((p) => !p.montant || !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' }), metaDesChampsDuPrix);
 /** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend. DSLF 059 l.13 ; DSLF 060 l.11 */
 export const prixDActiviteSchema = z.union([
   nommerNoeud(prixSchema, { label: 'Un montant' }),
@@ -749,10 +749,12 @@ export const prixDActiviteSchema = z.union([
 ]);
 /** Le prix d'un nœud `choix`. */
 export type PrixDuChoix = z.output<typeof prixDuChoixSchema>;
+/** Le montant d'un prix de nœud `choix`. */
+export type MontantDuChoix = NonNullable<PrixDuChoix['montant']>;
 /** La part lue sur l'Entreprise du payeur, ou sur son établissement de la sorte nommée. */
 export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deLEntreprise'];
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`), à montant en sous de cuivre. */
-export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<PrixDuChoix['montant'], { brass: unknown }> };
+export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<MontantDuChoix, { brass: unknown }> };
 
 const nomDOpJauge = { op: z.literal('jauge') };
 const nomDOpCargaison = { op: z.literal('cargaison') };
@@ -822,7 +824,7 @@ const DECLARATIONS_D_OPS = {
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" } }),
   /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences.
    *  LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement. */
-  freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), surEchecSeulement: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: z.array(ouReserve(idDe('skill'), ARG_TEMPLATE)).min(1).optional(), surEchecSeulement: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
   ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity') }), { op: { label: "opération" } }),
   interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus') }), { op: { label: "opération" } }),
@@ -2003,7 +2005,7 @@ const DECLARATIONS_D_OPS = {
     allyOfCaster: z.boolean().optional(),
     cancelFlag: z.string().optional(),
   }), { op: { label: "opération"  }, creature: { label: "créature" }, delayDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, allyOfCaster: { label: "allié du lanceur" }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} } }),
-  polymorph: nommerChamps(z.strictObject({ op: z.literal('polymorph'), creature: ref('creature') }), { op: { label: "opération"  }, creature: { label: "créature" } }),
+  polymorph: nommerChamps(z.strictObject({ op: z.literal('polymorph'), creature: ref(ouReserve(idDe('creature', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération"  }, creature: { label: "créature" } }),
   testMod: nommerChamps(z.strictObject({
     op: z.literal('testMod'),
     amount: z.number(),
@@ -2286,11 +2288,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   }), 'declarationsDOpsRecursives', 'effetDurable'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
-    addQualities: refs('quality').optional(),
+    addQualities: z.array(ouReserve(idDe('quality'), ARG_TEMPLATE)).optional(),
     damageBonus: formulaSchema.optional(),
     bypass: armourBypassSchema.optional(),
     requiresWeapon: refs('apparence', { sousListe: RACINE_D_APPARENCE }).optional(),
-    removeQualities: refs('quality').optional(),
+    removeQualities: z.array(ouReserve(idDe('quality'), ARG_TEMPLATE)).optional(),
     removeType: z.enum(['atout', 'defaut']).optional(),
     suppressEnchants: z.boolean().optional(),
     passive: liens.passifs().optional(),
@@ -4235,30 +4237,48 @@ function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): voi
 
 /** Chaque option d'un `choix` a son id. La dernière est celle qui se joue quand les autres se ferment ou se refusent
  *  (`optionDOffice`, `engine/flowCore.ts`) : elle reste toujours ouverte. */
-function refuserLesOptions(options: { id: string; quand?: unknown; coutEnAvantage?: unknown; prix?: unknown }[], ctx: z.RefinementCtx): void {
+function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; quand?: unknown; coutEnAvantage?: unknown; prix?: unknown }[], ctx: z.RefinementCtx): void {
+  if (options.length < 2 && !options[0]?.parmi) ctx.addIssue({ code: 'custom', message: 'un choix offre au moins deux options.' });
   options.forEach(({ id }, i) => {
     if (options.findIndex((o) => o.id === id) !== i) ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `« ${id} » dupliqué : l’id identifie l’option dans son choix, il y est unique.` });
   });
   const derniere = options.length - 1;
   const fermante = (['quand', 'coutEnAvantage', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
+  if (options[derniere]?.parmi?.de === 'defauts') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une arme peut n’avoir aucun Défaut.' });
   if (fermante) ctx.addIssue({ code: 'custom', path: [derniere, fermante], message: 'la dernière option d’un choix se joue quand les autres se ferment : sans condition, coût ni prix.' });
 }
 
-/** Les options d'un nœud `choix`, deux au moins : chacune, offerte sous `quand` et payée par `coutEnAvantage` et `prix`,
+/** Le livre des Atouts et des Défauts qu'une option propose : ceux d'une arme, ou de tout objet. LDB 60 ; LDB 62 */
+const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' });
+/** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
+ *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
+ *  `defauts` : ceux de l'arme tenue par la cible. LDB 48 l.23, l.134 */
+const sourceDOptionsSchema = z.discriminatedUnion('de', [
+  variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
+  variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
+  variante('Créatures d’un chapitre', nommerChamps(z.strictObject({ de: z.literal('creatures'), book: idDe('book', undefined, { nue: true }), ch: z.string().min(1) }), { de: { label: 'source' }, book: { label: 'livre', texte: { regime: 'technique' } }, ch: { label: 'chapitre', texte: { regime: 'technique' } } })),
+  variante('Compétences de la cible', nommerChamps(z.strictObject({ de: z.literal('competences') }), { de: { label: 'source' } })),
+  variante('Spécialisations d’un Talent', nommerChamps(z.strictObject({ de: z.literal('specialisations'), talent: ref('talent') }), { de: { label: 'source' }, talent: { label: 'Talent' } })),
+  variante('Vents de Magie', nommerChamps(z.strictObject({ de: z.literal('vents') }), { de: { label: 'source' } })),
+]);
+export type SourceDOptions = z.output<typeof sourceDOptionsSchema>;
+
+/** Les options d'un nœud `choix`, deux au moins ou une source (`parmi`) : chacune, offerte sous `quand` et payée par `coutEnAvantage` et `prix`,
  *  joue `flow` ; sans lui, rien. */
 function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, coutDAvantage: z.ZodType<C>, renvoi: z.ZodType<R>) {
   const option = marquerProduit(nommerNoeud(nommerChamps(z.strictObject({
     id: z.string().min(1),
     label: z.string().regex(/\S/, 'libellé vide.'),
+    parmi: sourceDOptionsSchema.optional(),
     quand: condition.optional(),
     coutEnAvantage: coutDAvantage.optional(),
     prix: prixDuChoixSchema.optional(),
     flow: renvoi.optional(),
   }), {
-    id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, quand: { label: 'offerte si' },
+    id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parmi: { label: 'une option par' }, quand: { label: 'offerte si' },
     coutEnAvantage: { label: 'coût en Avantage' }, prix: { label: 'prix' }, flow: { label: 'effets', transparent: true },
   }), { element: 'option' }), 'arbreDeFlow', 'flow.choix.option');
-  return listeSansCle(z.array(option).min(2, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
+  return listeSansCle(z.array(option).min(1, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
 }
 
 function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, coutDAvantage: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>) {

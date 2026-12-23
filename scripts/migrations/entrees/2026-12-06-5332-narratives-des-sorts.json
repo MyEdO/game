@@ -757,57 +757,45 @@
     "avant": "f82992b32b56c2b0",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quelle forme prendre ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                },
-                {
-                  "op": "castPenalty",
-                  "skill": {
-                    "id": "langue"
+            "id": "forme",
+            "label": "Forme",
+            "parmi": {
+              "de": "creatures",
+              "book": "livre-de-base",
+              "ch": "78"
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                   },
-                  "blocked": true,
-                  "minutes": {
-                    "bonusOf": "force-mentale"
+                  {
+                    "op": "castPenalty",
+                    "skill": {
+                      "id": "langue"
+                    },
+                    "blocked": true,
+                    "minutes": {
+                      "bonusOf": "force-mentale"
+                    }
+                  },
+                  {
+                    "op": "polymorph",
+                    "creature": {
+                      "id": "$arg"
+                    }
                   }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Forme bestiale : Quand vous incantez, choisissez une nouvelle forme parmi les Bêtes du Reikland présentées dans le Bestiaire (voir page 314)."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "polymorph",
-                  "creature": {
-                    "id": "ours"
-                  }
-                }
-              ]
+                ]
+              }
             }
           }
         ]
@@ -830,57 +818,45 @@
             "page": 147
           },
           "effects": {
-            "kind": "sequence",
-            "etapes": [
+            "kind": "choix",
+            "invite": "Quelle forme prendre ?",
+            "options": [
               {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                    },
-                    {
-                      "op": "castPenalty",
-                      "skill": {
-                        "id": "langue"
+                "id": "forme",
+                "label": "Forme",
+                "parmi": {
+                  "de": "creatures",
+                  "book": "livre-de-base",
+                  "ch": "78"
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                       },
-                      "blocked": true,
-                      "minutes": {
-                        "charOf": "force-mentale"
+                      {
+                        "op": "castPenalty",
+                        "skill": {
+                          "id": "langue"
+                        },
+                        "blocked": true,
+                        "minutes": {
+                          "charOf": "force-mentale"
+                        }
+                      },
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "$arg"
+                        }
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Forme bestiale : Quand vous incantez, choisissez une nouvelle forme parmi les **Bêtes du Reikland**  présentées dans le Bestiaire (**WFJDR**, page 314)."
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "ours"
-                      }
-                    }
-                  ]
+                    ]
+                  }
                 }
               }
             ]
@@ -2002,71 +1978,171 @@
     "avant": "37c6646ded330ee3",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "relation",
-              "who": "target",
-              "is": "adversaire"
+        "kind": "si",
+        "condition": {
+          "kind": "relation",
+          "who": "target",
+          "is": "adversaire"
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
             },
-            "alors": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "complexe",
-                "label": "Goinfre costaud",
-                "menace": "magie"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "sbBonus",
-                      "amount": 2
-                    }
-                  ]
-                }
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "sbBonus",
-                    "amount": 2
-                  }
-                ]
-              }
-            }
+            "difficulty": "complexe",
+            "label": "Goinfre costaud",
+            "menace": "magie"
           },
-          {
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Goinfre costaud : Cependant, lorsque le sort prend fin, elle se retrouve envahie par une faim intense et doit immédiatement se gaver d'un repas conséquent ou gagner un État Exténué."
+                  "op": "sbBonus",
+                  "amount": 2
+                },
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "choix",
+                    "invite": "Se gaver d’un repas conséquent ?",
+                    "options": [
+                      {
+                        "id": "vivres",
+                        "label": "Manger ses vivres",
+                        "prix": {
+                          "objets": [
+                            {
+                              "objet": {
+                                "id": "ration"
+                              },
+                              "count": 1
+                            }
+                          ],
+                          "payeur": "heros"
+                        }
+                      },
+                      {
+                        "id": "repas",
+                        "label": "Manger un repas d’auberge",
+                        "prix": {
+                          "objets": [
+                            {
+                              "objet": {
+                                "id": "repas-auberge"
+                              },
+                              "count": 1
+                            }
+                          ],
+                          "payeur": "heros"
+                        }
+                      },
+                      {
+                        "id": "jeuner",
+                        "label": "Rester sur sa faim",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
             }
           }
-        ]
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "sbBonus",
+                "amount": 2
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Se gaver d’un repas conséquent ?",
+                  "options": [
+                    {
+                      "id": "vivres",
+                      "label": "Manger ses vivres",
+                      "prix": {
+                        "objets": [
+                          {
+                            "objet": {
+                              "id": "ration"
+                            },
+                            "count": 1
+                          }
+                        ],
+                        "payeur": "heros"
+                      }
+                    },
+                    {
+                      "id": "repas",
+                      "label": "Manger un repas d’auberge",
+                      "prix": {
+                        "objets": [
+                          {
+                            "objet": {
+                              "id": "repas-auberge"
+                            },
+                            "count": 1
+                          }
+                        ],
+                        "payeur": "heros"
+                      }
+                    },
+                    {
+                      "id": "jeuner",
+                      "label": "Rester sur sa faim",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       },
       "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 02 l.827), #5332.",
       "range": {
@@ -2671,6 +2747,71 @@
                 }
               ]
             }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 3,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Ajouter un Atout ou retirer un Défaut ?",
+              "options": [
+                {
+                  "id": "atout",
+                  "label": "Ajouter l’Atout",
+                  "parmi": {
+                    "de": "atouts",
+                    "subType": "arme"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "addQualities": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "defaut",
+                  "label": "Retirer le Défaut",
+                  "parmi": {
+                    "de": "defauts",
+                    "subType": "arme"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "removeQualities": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "aucun",
+                  "label": "Ne rien changer"
+                }
+              ]
+            }
           }
         ]
       }
@@ -2737,19 +2878,61 @@
     "avant": "8c435b0a0c00f7db",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Ajouter un Atout ou retirer un Défaut ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Forge de Chamon : Vous pouvez ajouter 1 Atout ou retirer 1 Défaut. Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
-                }
-              ]
+            "id": "defaut",
+            "label": "Retirer le Défaut",
+            "parmi": {
+              "de": "defauts",
+              "subType": "objet"
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "removeQualities": [
+                      "$arg"
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Forge de Chamon : Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "atout",
+            "label": "Ajouter l’Atout",
+            "parmi": {
+              "de": "atouts",
+              "subType": "objet"
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "addQualities": [
+                      "$arg"
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Forge de Chamon : Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
+                  }
+                ]
+              }
             }
           }
         ]
@@ -2809,19 +2992,41 @@
     "avant": "299f90f9a4bde057",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quel effet sur la zone ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Plume de plomb : Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas considéré comme Surchargé"
-                }
-              ]
+            "id": "surcharger",
+            "label": "Considéré comme Surchargé de deux paliers supplémentaires",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Plume de plomb : Considéré comme Surchargé de deux paliers supplémentaires"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "alleger",
+            "label": "N'est pas considéré comme Surchargé",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Plume de plomb : N'est pas considéré comme Surchargé"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -4599,19 +4804,41 @@
     "avant": "516f54dad19497ab",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Une Action ou un Mouvement gratuits ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
-                }
-              ]
+            "id": "action",
+            "label": "Une Action",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "mouvement",
+            "label": "Un Mouvement",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
+                  }
+                ]
+              }
             }
           }
         ]
@@ -6156,29 +6383,41 @@
     "avant": "9c0757309d7620e5",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Sans peur : quel ennemi ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "sans-peur"
+            "id": "ennemi",
+            "label": "Ennemi",
+            "parmi": {
+              "de": "specialisations",
+              "talent": {
+                "id": "sans-peur"
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "sans-peur",
+                      "choix": true
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Dévotion de la Vierge Guerrière : Tous les myrmidéens à portée gagnent +1 rang du Talent Sans peur (Ennemi)."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Dévotion de la Vierge Guerrière : Tous les myrmidéens à portée gagnent +1 rang du Talent Sans peur (Ennemi)."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
-                }
-              ]
+                ]
+              }
             }
           }
         ]
@@ -6331,17 +6570,95 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Riche, pauvre, mendiant, voleur : Pour chaque cible affectée, choisissez une option :"
+            "kind": "choix",
+            "invite": "Que percevoir de la cible ?",
+            "options": [
+              {
+                "id": "bourse-vide",
+                "label": "La bourse de la cible semble vide",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble vide."
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "id": "bourse-pleine",
+                "label": "La bourse de la cible semble pleine",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble pleine."
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "tenue-pauvre",
+                "label": "La tenue de la cible semble bon marché et insignifiante",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Riche, pauvre, mendiant, voleur : La tenue de la cible semble bon marché et insignifiante."
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "tenue-riche",
+                "label": "La tenue de la cible semble riche et bien taillée",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Riche, pauvre, mendiant, voleur : La tenue de la cible semble riche et bien taillée."
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "objet-cache",
+                "label": "Le seul objet de valeur disponible est impossible à percevoir",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Riche, pauvre, mendiant, voleur : Le seul objet de valeur disponible est impossible à percevoir."
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -9323,40 +9640,56 @@
     "avant": "bce4727adf923772",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quelle Compétence améliorer ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            "id": "competence",
+            "label": "Compétence",
+            "parmi": {
+              "de": "competences"
+            },
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "narrative",
-                  "text": "Méthode essai-erreur : Choisissez une Compétence à améliorer au moment de l'incantation. Votre cible peut recevoir un bonus de +2 DR la prochaine fois qu'elle s'en sert."
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Méthode essai-erreur : Choisissez une Compétence à améliorer au moment de l'incantation. Votre cible peut recevoir un bonus de +2 DR la prochaine fois qu'elle s'en sert."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 2,
+                    "de": "option"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "freeReroll",
+                          "competences": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 2,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "freeReroll"
-                  }
-                ]
-              }
             }
           }
         ]
@@ -9417,14 +9750,48 @@
                     "spec": "magick"
                   },
                   "bonus": -1
-                },
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Réfraction prismatique de Habermas : Tous les Tests de Focalisation et d'Incantation à l'intérieur de la Zone d'Effet, y compris les vôtres, reçoivent un malus de −1 DR."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Réfraction prismatique de Habermas : Vous pouvez choisir une couleur de magie qui devient un fluide aethyrique en très petite quantité et qui ajoute +1 DR à un seul Test d'Incantation du Domaine qui y est lié. Le fluide aethyrique s'évapore au bout de 2 rounds s'il n'est pas utilisé."
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "choix",
+                    "invite": "Quelle couleur de magie devient un fluide aethyrique ?",
+                    "options": [
+                      {
+                        "id": "couleur",
+                        "label": "Couleur",
+                        "parmi": {
+                          "de": "vents"
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "narrative",
+                                "text": "Réfraction prismatique de Habermas : Vous pouvez choisir une couleur de magie qui devient un fluide aethyrique en très petite quantité et qui ajoute +1 DR à un seul Test d'Incantation du Domaine qui y est lié. Le fluide aethyrique s'évapore au bout de 2 rounds s'il n'est pas utilisé."
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "aucune",
+                        "label": "Aucune"
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -13765,17 +14132,188 @@
         "kind": "sequence",
         "etapes": [
           {
+            "kind": "choix",
+            "invite": "En quelle bête monstrueuse ?",
+            "options": [
+              {
+                "id": "demigriffon",
+                "label": "Demigriffon",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "demigriffon"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "dragon",
+                "label": "Dragon",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "dragon"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "hyppogriffe",
+                "label": "Hippogriffe",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "hyppogriffe"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "grand-aigle",
+                "label": "Grand aigle",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "grand-aigle"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "griffon",
+                "label": "Griffon",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "griffon"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "manticore",
+                "label": "Manticore",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "manticore"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "hydre",
+                "label": "Hydre",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "hydre"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "jabberslythe",
+                "label": "Jabberslythe",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "jabberslythe"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "vouivre",
+                "label": "Vouivre",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "vouivre"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "target",
               "ops": [
-                {
-                  "op": "polymorph",
-                  "creature": {
-                    "id": "griffon"
-                  }
-                },
                 {
                   "op": "narrative",
                   "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :"
@@ -13796,39 +14334,47 @@
     "avant": "ebcb38fd0362b049",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Bon marcheur : quel terrain ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "moveMod",
-                  "mod": 1
-                },
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "grimpeur"
+            "id": "terrain",
+            "label": "Terrain",
+            "parmi": {
+              "de": "specialisations",
+              "talent": {
+                "id": "bon-marcheur"
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "moveMod",
+                    "mod": 1
+                  },
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "grimpeur"
+                    }
+                  },
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "bon-marcheur",
+                      "choix": true
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Traversée rapide : Si vous possédez déjà ces Talents, vous pouvez ajouter +1 niveau temporaire, plus 1 niveau temporaire par tranche de +2 DR obtenus lors de votre Test d'Incantation. Vous bénéficiez également de +10 aux Tests pour éviter l'État *Empêtré*."
                   }
-                },
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "bon-marcheur"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Traversée rapide : Vous gagnez +1 Mouvement ainsi que les Talents *Grimpeur*  et *Bon marcheur (1 terrain au choix)* (**WFJDR**, pages 138 et 133)."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Traversée rapide : Si vous possédez déjà ces Talents, vous pouvez ajouter +1 niveau temporaire, plus 1 niveau temporaire par tranche de +2 DR obtenus lors de votre Test d'Incantation. Vous bénéficiez également de +10 aux Tests pour éviter l'État *Empêtré*."
-                }
-              ]
+                ]
+              }
             }
           }
         ]
@@ -13840,55 +14386,50 @@
     "avant": "705483f5b38eee92",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Que faire du musc ?",
+        "options": [
           {
-            "kind": "choix",
-            "invite": "Que faire du musc ?",
-            "options": [
-              {
-                "id": "asperger",
-                "label": "Asperger une cible",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Vaporisation de musc : Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR."
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
-                      }
-                    ]
+            "id": "asperger",
+            "label": "Asperger une cible",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Vaporisation de musc : Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
                   }
-                }
-              },
-              {
-                "id": "territoire",
-                "label": "Marquer un territoire",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
-                      }
-                    ]
-                  }
-                }
+                ]
               }
-            ]
+            }
+          },
+          {
+            "id": "territoire",
+            "label": "Marquer un territoire",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+                  }
+                ]
+              }
+            }
           }
         ]
       }

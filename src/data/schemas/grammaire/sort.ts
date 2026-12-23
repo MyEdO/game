@@ -10,7 +10,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
-import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import { attendUnArgument, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -93,6 +93,20 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
   });
 }
 
+/** Un gabarit d'option (`avecLArgument`) ne se remplit que sous une option à source (`parmi`). */
+function refuserLeGabaritHorsDUneSource(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {
+  walkFlow(flow, (noeud, ici) => {
+    if (noeud.kind === 'choix') {
+      noeud.options.forEach((o, i) => { if (o.flow && !o.parmi) refuserLeGabaritHorsDUneSource(o.flow, ctx, [...chemin, ...ici, 'options', i, 'flow']); });
+      return 'ignorer';
+    }
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
+    noeud.effet.ops.forEach((o, i) => {
+      if (attendUnArgument(o)) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'effet', 'ops', i], message: 'une valeur au choix se remplit sous une option « parmi ».' });
+    });
+  });
+}
+
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
@@ -101,6 +115,8 @@ export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.resistanceSiAmis': 'admis',
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
+  'grantTalent.talent': 'specOuChoixFacultatifs',
+  'grantTrait.choix': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',
   opsDuWalkerDeCombat: 'admis',
@@ -109,7 +125,11 @@ export const effetsDeSortSchema = mecaniqueDe({
   rebonds: 'admis',
   dureeDeLaSource: 'admis',
 }).flow
-  .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
+  .superRefine((v, ctx) => {
+    if (!isFlowNode(v)) return;
+    refuserLesOpsDuLancerHorsDuLanceur(v, ctx);
+    refuserLeGabaritHorsDUneSource(v, ctx);
+  });
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
 

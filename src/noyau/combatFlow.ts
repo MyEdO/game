@@ -399,6 +399,7 @@ import {
   extraTargetCapacity,
 } from '../engine/overcast';
 import { groupesPris, optionsDuLancement, optionsPrises, type GroupeDuLancement, type OptionDuLancement } from '../engine/optionsDuLancement';
+import { optionDesignee } from '../engine/optionsDuChoix';
 import { slBonus, type DrsDuCtx } from '../engine/formule';
 import {
   certainFlowOps,
@@ -7669,8 +7670,8 @@ export function overcastTargetCandidates(
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427). */
 function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'> = {}, options: readonly OptionDuLancement[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
-  const retenu = e?.kind === 'choix' ? (e.options.find((o) => o.id === choix.effetAuChoix) ?? e.options[0]).flow : e;
   type Effets = NonNullable<SpellData['effects']>;
+  const retenu = e?.kind === 'choix' ? (optionDesignee(e.options, choix.effetAuChoix) ?? e.options[0]).flow as Effets | undefined : e;
   const joues: Effets[] = [options.some((o) => o.remplace) ? undefined : retenu, ...options.map((o) => o.effects)].flatMap((f) => f ?? []);
   const compose: Effets | undefined = joues.length > 1 ? { kind: 'sequence', etapes: joues.flatMap((f) => (f.kind === 'sequence' ? f.etapes : [f])) } : joues[0];
   const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
@@ -7926,7 +7927,7 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
   const lu = resolveSpell(spellId, get().catalogue);
   if (!lu) return [];
-  const spell = choixDuLanceur(lu);
+  const spell = choixDuLanceur(lu, optionDeDepart(get(), caster, target, lu));
   const sl = niSansFocalisation(spell, caster, magieDuLieu(get()), get().catalogue);
   const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
