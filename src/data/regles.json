@@ -2896,6 +2896,79 @@
     ]
   },
   {
+    "id": "configuration-du-terrain-de-bataille",
+    "type": "regles",
+    "label": "Configuration du terrain",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5357fcdc01ce6ee1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.128"
+    },
+    "maison": "Quand une bataille n’écrit pas les Scènes d’un Round et en compte plus qu’il n’en présente, un dé désigne la première ; les suivantes viennent dans l’ordre de leur liste, qui reprend à son début."
+  },
+  {
+    "id": "test-spectaculaire-de-puissance",
+    "type": "regles",
+    "label": "Test spectaculaire de Puissance",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e8a5709ef572c887"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.120"
+    }
+  },
+  {
+    "id": "facteurs-environnementaux",
+    "type": "regles",
+    "label": "Facteurs environnementaux",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41198687627020ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 8 l.309"
+    }
+  },
+  {
     "id": "escarmouche-hors-scene",
     "type": "regles",
     "label": "Issue d’une escarmouche hors scène",
@@ -3010,6 +3083,32 @@
         "famille": "jet"
       }
     ]
+  },
+  {
+    "id": "vent-fluvial",
+    "type": "regles",
+    "label": "Vent sur le fleuve",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "conditions-meteorologiques",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "tableau-des-vents",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ac11352b5f25ff6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-33"
+    }
   },
   {
     "id": "navigation-derive",
@@ -4821,6 +4920,100 @@
         }
       }
     ],
+    "epreuvesDePoursuite": {
+      "maison": "Le livre donne ces Tests en exemples, sans Difficulté ni fréquence : chacun est Intermédiaire (+0). La première manche se court, chaque manche suivante tire son épreuve parmi celles du lieu, la course comprise ; un coureur monté ou attelé y joue sa Compétence de Mouvement. Le bonus de Mouvement ne vaut qu’aux manches courues.",
+      "source": {
+        "book": "livre-de-base",
+        "page": 167,
+        "note": "LDB 15 l.119"
+      },
+      "epreuves": [
+        {
+          "id": "course",
+          "label": "Courir",
+          "skills": [
+            "athletisme"
+          ],
+          "course": true
+        },
+        {
+          "id": "ruisseau",
+          "label": "Sauter un ruisseau",
+          "skills": [
+            "athletisme"
+          ],
+          "milieux": [
+            "prairie",
+            "foret",
+            "clairiere",
+            "marais",
+            "colline",
+            "montagne",
+            "route",
+            "village",
+            "jungle",
+            "toundra"
+          ]
+        },
+        {
+          "id": "faille",
+          "label": "Sauter une faille",
+          "skills": [
+            "athletisme"
+          ],
+          "milieux": [
+            "montagne",
+            "colline",
+            "desert",
+            "souterrain",
+            "ruines",
+            "jungle"
+          ]
+        },
+        {
+          "id": "pont",
+          "label": "Passer un pont",
+          "skills": [
+            "athletisme"
+          ],
+          "milieux": [
+            "ville",
+            "village",
+            "route",
+            "riviere",
+            "montagne",
+            "egouts"
+          ]
+        },
+        {
+          "id": "grille",
+          "label": "Bondir par-dessus une grille",
+          "skills": [
+            "athletisme"
+          ],
+          "milieux": [
+            "ville",
+            "village",
+            "egouts",
+            "ruines",
+            "cimetiere"
+          ]
+        },
+        {
+          "id": "gardes",
+          "label": "Passer une porte gardée",
+          "skills": [
+            "commandement",
+            "intimidation"
+          ],
+          "milieux": [
+            "ville",
+            "village",
+            "route"
+          ]
+        }
+      ]
+    },
     "variants": [
       {
         "when": {
@@ -4894,6 +5087,844 @@
         ],
         "obstaclesDePoursuite": {
           "id": "obstacles-de-poursuite"
+        }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "poursuite-complexe"
+        },
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-poursuites-complexes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 12,
+              "sum": "13a027d0df36c4e9"
+            },
+            {
+              "kind": "blocs",
+              "sec": "les-obstacles",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 4,
+              "sum": "0395728a74062061"
+            },
+            {
+              "kind": "blocs",
+              "sec": "l-epuisement",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "a2047d6f4c8b42b4"
+            }
+          ]
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 128,
+          "note": "AA 10 l.306-421"
+        },
+        "tests": [
+          {
+            "id": "a-pied",
+            "label": "Courir",
+            "source": {
+              "book": "aux-armes",
+              "page": 128,
+              "note": "AA 10 l.324"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "en-selle",
+            "label": "Mener sa monture",
+            "source": {
+              "book": "aux-armes",
+              "page": 128,
+              "note": "AA 10 l.324"
+            },
+            "test": {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "a-l-attelage",
+            "label": "Mener son attelage",
+            "source": {
+              "book": "aux-armes",
+              "page": 128,
+              "note": "AA 10 l.324"
+            },
+            "test": {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "difficulty": "accessible"
+            }
+          }
+        ],
+        "courseComplexe": {
+          "metresParPoint": 10,
+          "ecartDuGroupe": 16,
+          "evasionParDefaut": 10,
+          "contournerDes": 7,
+          "environnements": [
+            {
+              "evasion": 3,
+              "milieux": [
+                "ville",
+                "egouts",
+                "souterrain"
+              ],
+              "trouver": "facile"
+            },
+            {
+              "evasion": 5,
+              "milieux": [
+                "montagne",
+                "foret",
+                "jungle",
+                "ruines"
+              ],
+              "trouver": "accessible"
+            },
+            {
+              "evasion": 7,
+              "milieux": [
+                "village",
+                "clairiere",
+                "marais",
+                "cimetiere"
+              ],
+              "trouver": "intermediaire"
+            },
+            {
+              "evasion": 10,
+              "milieux": [
+                "prairie",
+                "colline",
+                "regions-cotieres",
+                "route",
+                "riviere"
+              ],
+              "trouver": "difficile"
+            },
+            {
+              "evasion": 13,
+              "milieux": [
+                "desert",
+                "toundra",
+                "mer"
+              ]
+            }
+          ],
+          "allures": [
+            {
+              "mouvement": 3,
+              "difficulty": "intermediaire"
+            },
+            {
+              "mouvement": 2,
+              "difficulty": "difficile"
+            },
+            {
+              "mouvement": 1,
+              "difficulty": "tresDifficile"
+            }
+          ],
+          "progression": [
+            {
+              "dr": 4,
+              "ecart": 1
+            },
+            {
+              "dr": 0,
+              "ecart": 0
+            },
+            {
+              "dr": -2,
+              "ecart": -1
+            },
+            {
+              "dr": -4
+            },
+            {
+              "chute": true
+            }
+          ],
+          "deployer": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire",
+            "recul": 1,
+            "pireEchec": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1,
+                "escapeStrength": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10,
+                    "plus": 20
+                  }
+                }
+              }
+            ]
+          },
+          "chuteDeSelle": 2,
+          "epuisement": {
+            "aPied": [
+              {
+                "round": 10,
+                "difficulty": "tresFacile"
+              },
+              {
+                "round": 15,
+                "difficulty": "facile"
+              },
+              {
+                "round": 18,
+                "difficulty": "accessible"
+              },
+              {
+                "round": 20,
+                "difficulty": "intermediaire"
+              },
+              {
+                "round": 21,
+                "difficulty": "complexe"
+              },
+              {
+                "round": 22,
+                "difficulty": "difficile"
+              },
+              {
+                "round": 23,
+                "difficulty": "tresDifficile"
+              },
+              {
+                "round": 24,
+                "difficulty": "presqueImpossible"
+              },
+              {
+                "round": 25,
+                "difficulty": "impossible"
+              },
+              {
+                "round": 26,
+                "difficulty": "impossible",
+                "mod": -10
+              }
+            ],
+            "enSelle": [
+              {
+                "round": 15,
+                "difficulty": "tresFacile"
+              },
+              {
+                "round": 20,
+                "difficulty": "facile"
+              },
+              {
+                "round": 22,
+                "difficulty": "accessible"
+              },
+              {
+                "round": 24,
+                "difficulty": "intermediaire"
+              },
+              {
+                "round": 26,
+                "difficulty": "complexe"
+              }
+            ],
+            "attele": [
+              {
+                "round": 18,
+                "difficulty": "tresFacile"
+              },
+              {
+                "round": 22,
+                "difficulty": "facile"
+              },
+              {
+                "round": 25,
+                "difficulty": "accessible"
+              }
+            ],
+            "betes": {
+              "pireEchec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ],
+              "stupefiant": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": true,
+                  "min": 1
+                }
+              ]
+            }
+          },
+          "relancer": [
+            {
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "difficulty": "intermediaire"
+            },
+            {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "difficulty": "complexe"
+            },
+            {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "difficulty": "difficile"
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "gros-rondin",
+              "label": "Gros rondin",
+              "milieux": [
+                "foret",
+                "clairiere",
+                "jungle",
+                "montagne",
+                "route",
+                "marais"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "tas-de-foin",
+              "label": "Tas de foin",
+              "milieux": [
+                "prairie",
+                "village",
+                "route",
+                "colline"
+              ],
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "difficile",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empetre"
+                  },
+                  "value": 1,
+                  "escapeStrength": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10,
+                      "plus": 20
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flaque-d-eau-sale",
+              "label": "Flaque d’eau sale",
+              "perception": "accessible",
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "inapercu": "difficile",
+              "echec": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "characteristic": "sociabilite",
+                  "effet": "souille",
+                  "durationDays": 1
+                }
+              ]
+            },
+            {
+              "id": "caisses-de-marchandises",
+              "label": "Caisses de marchandises",
+              "milieux": [
+                "ville",
+                "village",
+                "regions-cotieres",
+                "riviere",
+                "souterrain"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "casse": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            {
+              "id": "grille-fermee",
+              "label": "Grille fermée",
+              "milieux": [
+                "ville",
+                "village",
+                "egouts",
+                "ruines",
+                "cimetiere",
+                "souterrain"
+              ],
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "difficile",
+              "echec": [],
+              "pireEchec": [
+                {
+                  "op": "fall",
+                  "hauteur": {
+                    "metres": 2
+                  }
+                }
+              ],
+              "bloque": true
+            },
+            {
+              "id": "nid-de-poule",
+              "label": "Nid-de-poule",
+              "perception": "intermediaire",
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "facile",
+              "inapercu": "difficile",
+              "echec": [
+                {
+                  "op": "blessureCritique",
+                  "lieu": "jambe",
+                  "entree": "cheville-tordue"
+                }
+              ]
+            },
+            {
+              "id": "sables-mouvants",
+              "label": "Sables mouvants",
+              "milieux": [
+                "marais",
+                "desert",
+                "regions-cotieres",
+                "jungle",
+                "riviere"
+              ],
+              "perception": "intermediaire",
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "facile",
+              "inapercu": "difficile",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empetre"
+                  },
+                  "value": 1,
+                  "escapeStrength": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": 20
+                    }
+                  }
+                }
+              ],
+              "enlisement": {
+                "parRound": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "rounds": 6,
+                "epreuve": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "noyade": {
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "echec": [
+                    {
+                      "op": "suffocate"
+                    }
+                  ]
+                }
+              },
+              "maison": "Le livre ne dit pas quel Test empêche de commencer à se noyer : Résistance Intermédiaire (+0), chaque Round où le Calme est raté."
+            },
+            {
+              "id": "troupeau-de-chevres",
+              "label": "Passage d’un troupeau de chèvres",
+              "maison": "Le livre donne l’Arme (Cornes) +6 sans jet d’attaque : 6 Dégâts à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les PA.",
+              "milieux": [
+                "prairie",
+                "colline",
+                "montagne",
+                "village",
+                "route"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "difficile",
+              "echec": [
+                {
+                  "op": "wounds",
+                  "amount": 6,
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "localisationAuHasard": true
+                }
+              ]
+            },
+            {
+              "id": "seau-d-entrailles-de-poisson",
+              "label": "Seau rempli d’entrailles de poisson",
+              "milieux": [
+                "ville",
+                "village",
+                "regions-cotieres",
+                "riviere"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "facile",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "laisse": {
+                "id": "flaque-d-entrailles-de-poisson"
+              }
+            },
+            {
+              "id": "flaque-d-entrailles-de-poisson",
+              "label": "Flaque d’entrailles de poisson",
+              "milieux": [
+                "ville",
+                "village",
+                "regions-cotieres",
+                "riviere"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "difficile",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                },
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "characteristic": "sociabilite",
+                  "effet": "souille",
+                  "durationDays": 1
+                }
+              ],
+              "siBlesse": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "blessure-purulente"
+                  }
+                }
+              ],
+              "maison": "« Des blessures non traitées peu avant ou peu après » : le coureur à qui il manque des Blessures au contact de la flaque."
+            },
+            {
+              "id": "lattes-de-plancher-pourries",
+              "label": "Lattes de plancher pourries",
+              "milieux": [
+                "ruines",
+                "ville",
+                "village",
+                "souterrain"
+              ],
+              "perception": "difficile",
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "inapercu": "tresDifficile",
+              "echec": [
+                {
+                  "op": "fall",
+                  "hauteur": {
+                    "metres": 3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ouvrier-sur-une-echelle",
+              "label": "Ouvrier sur une échelle",
+              "milieux": [
+                "ville",
+                "village"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "facile",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "epreuve": {
+                "test": {
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "difficulty": "difficile"
+                },
+                "passant": {
+                  "id": "citadin"
+                },
+                "echec": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "charrette",
+              "label": "Charrette laissée sans surveillance",
+              "milieux": [
+                "ville",
+                "village",
+                "route"
+              ],
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "accessible",
+              "echec": [],
+              "bloque": true
+            },
+            {
+              "id": "charrette-de-choux",
+              "label": "Charrette laissée sans surveillance remplie de choux",
+              "milieux": [
+                "ville",
+                "village",
+                "route"
+              ],
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "intermediaire",
+              "echec": [],
+              "epreuve": {
+                "test": {
+                  "characteristic": "initiative",
+                  "difficulty": "accessible"
+                },
+                "echec": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "surpris"
+                    },
+                    "value": 1
+                  }
+                ]
+              },
+              "devient": [
+                "charrette",
+                "choux-eparpilles"
+              ]
+            },
+            {
+              "id": "choux-eparpilles",
+              "label": "Pile de choux éparpillés",
+              "milieux": [
+                "ville",
+                "village",
+                "route"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "difficile",
+              "echec": [
+                {
+                  "op": "fall",
+                  "hauteur": {
+                    "metres": 1
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "chausse-trappes",
+              "label": "Chausse-trappes",
+              "source": {
+                "book": "deft-steps-light-fingers",
+                "page": 32,
+                "note": "DSLF 030 l.36-38"
+              },
+              "maison": "Le livre des voleurs donne le Test et ses suites, pas la Perception : elle est celle du nid-de-poule.",
+              "objets": [
+                "chausse-trappes"
+              ],
+              "perception": "intermediaire",
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "inapercu": "difficile",
+              "echec": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "apFrom": "jambe"
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "surpris"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "huile-repandue",
+              "label": "Huile répandue",
+              "source": {
+                "book": "aux-armes",
+                "page": 130,
+                "note": "AA 10 l.369-371"
+              },
+              "maison": "Le livre cite un objet « glissant » sans le chiffrer : le Test et la chute de la flaque d’entrailles, sans ses souillures.",
+              "objets": [
+                "huile-de-lampe"
+              ],
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "difficile",
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          ]
         }
       }
     ]
@@ -5740,6 +6771,32 @@
     }
   },
   {
+    "id": "meteo-en-mer",
+    "type": "regles",
+    "label": "Météo en mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "meteo",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "meteo-de-la-mer-des-griffes",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "25c98dcb10694d14"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182"
+    }
+  },
+  {
     "id": "evenements-de-bord",
     "type": "regles",
     "label": "Événements de bord",
@@ -5761,6 +6818,30 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89"
+    }
+  },
+  {
+    "id": "evenements-de-port",
+    "type": "regles",
+    "label": "Événements de port",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements-pendant-les-sejours-dans-un-port",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99de16f3511fe368"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129"
     }
   },
   {
@@ -9693,7 +10774,7 @@
       "page": 41,
       "note": "CRB 017 l.23, l.25"
     },
-    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, payé aussitôt, et le progrès se paie à la fin de la séance, récompenses « additional » qui se cumulent, 250 + 50 PX (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20)."
+    "maison": "Les livres laissent la table juger d’une Ambition accomplie (LDB 05 l.795-799, l.837-841) et le MJ d’un progrès réel (CRB 017 l.23) ; sans MJ, le jeu constate l’une et l’autre sur une Ambition découpée en étapes, proposée par la campagne. La dernière étape soldée vaut accomplissement, payé aussitôt dans les deux éditions ; en 5e, une étape soldée dans la séance vaut progrès réel, payé à la fin de la séance, et les deux récompenses « additional » se cumulent (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20 ; MyEdO/game#7318, 2026-12-23)."
   },
   {
     "id": "moment-de-seance",
@@ -9721,6 +10802,145 @@
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   },
   {
+    "id": "creation-d-artefact",
+    "type": "regles",
+    "label": "Création d’un artefact magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tres-bien-je-m-en-occuperai-moi-meme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "087c875c58715f15"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-temps-et-l-argent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "782d0efdfb9c7a26"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.92-104"
+    },
+    "alsoIn": [
+      {
+        "book": "zoo-imperial",
+        "page": 115,
+        "note": "ZI 13 l.878",
+        "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
+      }
+    ],
+    "tests": [
+      {
+        "id": "enchanter",
+        "label": "Enchanter l’artefact",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.94"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "achever-la-magie",
+        "label": "Achever l’enchantement",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "achever-l-ouvrage",
+        "label": "Achever l’ouvrage",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "metier"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "creationDArtefact": {
+      "dr": 20,
+      "talent": {
+        "id": "magie-des-arcanes"
+      },
+      "capacitesMax": 5,
+      "produitFini": {
+        "id": "produit-fini"
+      },
+      "ingredient": {
+        "rarete": "limitee",
+        "crans": 1,
+        "parSeance": 1,
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
+      }
+    }
+  },
+  {
+    "id": "recuperation-de-munition-magique",
+    "type": "regles",
+    "label": "Récupérer une munition magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-et-carreaux-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "974ff5a524ddcaba"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.278"
+    },
+    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 04 l.278) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
+    "recuperationDeMunition": {
+      "chance": 90,
+      "chanceSurSolDefavorable": 50,
+      "solsDefavorables": [
+        "boue",
+        "roche",
+        "tourbe"
+      ]
+    }
+  },
+  {
     "id": "justice",
     "type": "regles",
     "label": "Le Guet, le procès et la prison",
@@ -9744,6 +10964,37 @@
       "note": "DSLF 085 « Caught by the Watch »"
     },
     "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "motivation",
+    "type": "regles",
+    "label": "Récupérer de la Détermination",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperer-de-la-resilience-et-de-la-determination",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04fafd1d961e233e"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 172,
+      "note": "LDB 17 l.79-83"
+    },
+    "acteReconnu": {
+      "determination": 1,
+      "uneFoisPar": {
+        "semaines": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
   },
   {
     "id": "chasse-a-l-homme",

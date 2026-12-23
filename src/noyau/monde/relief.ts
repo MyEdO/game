@@ -49,3 +49,8 @@ export const isWalkableGrade = (g: Grade): boolean => g !== 'cliff';
 export function verticalTiles(hA: number, hB: number, metresPerTile: number): number {
   return Math.abs(hA - hB) / metresPerTile;
 }
+
+/** Hauteur de l'œil au-dessus de la surface où se tient le groupe (mètres), debout. */
+export const EYE_H = 1.7;
+/** La marge dont chaque emprise est dilatée, en mètres : le rayon de l'œil. */
+export const RAYON_DE_L_OEIL_M = 0.36;

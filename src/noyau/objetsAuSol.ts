@@ -147,7 +147,7 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
 export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
-  if (!aPorteeDe(s.partyPos, ent)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
+  if (!aPorteeDe(s.scene, s.partyPos, ent, s.catalogue)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
   if (!s.party.some((h) => h.id === receveurId)) return { motif: 'ramasserSansHeros' };
   return null;
 }

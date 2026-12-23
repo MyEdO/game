@@ -6,9 +6,9 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { targetedTrigger, vise, sourceCombattant } from './psychology';
 import { ciblePsy } from './psych/ciblage';
-import { attachMutation } from './corruption';
+import { attacherLaMutation } from './items';
 import type { Relatif } from '../data/schemas/defs/groups';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import type { Combatant } from './types';
@@ -33,6 +33,7 @@ const mutationId = 'rancune-de-test';
 
 const cat = catalogueDeTest({
   ...livre,
+  'trappings.json': [MAINS_NUES_DE_TEST],
   'groups.json': [
     ...Object.values(relatifs),
     { id: raceA, type: 'groups', label: 'Race souterraine du test', race: true },
@@ -137,7 +138,7 @@ describe('Pulsions de haine (LDB 19 l.152 ; EDOC 12 l.219)', () => {
 
   it('la mutation pose un Trait qui se déclenche devant une autre Race, pas devant la sienne', () => {
     const mutant = mk('m', 'heros', { groups: [raceA], pos: { x: 0, y: 0 } });
-    attachMutation(mutant, pulsions, desDuTest, cat);
+    attacherLaMutation(mutant, pulsions, desDuTest, [], cat);
     expect(mutant.psychTraits?.some((t) => t.cible === cible())).toBe(true);
     expect(targetedTrigger(mutant, [sourceCombattant(mk('a', 'ennemi', { groups: [raceA] }))], cat)).toBeNull();
     expect(targetedTrigger(mutant, [sourceCombattant(mk('b', 'ennemi', { groups: [raceB] }))], cat)?.cible).toBe(cible());
@@ -145,7 +146,7 @@ describe('Pulsions de haine (LDB 19 l.152 ; EDOC 12 l.219)', () => {
 
   it('un mutant ne vise pas un allié de sa Race et vise une créature d’une autre Race', () => {
     const mutant = mk('m', 'ennemi', { groups: [raceA], pos: { x: 0, y: 0 } });
-    attachMutation(mutant, pulsions, desDuTest, cat);
+    attacherLaMutation(mutant, pulsions, desDuTest, [], cat);
     expect(targetedTrigger(mutant, [sourceCombattant(mk('allie', 'ennemi', { groups: [raceA] }))], cat)).toBeNull();
     expect(targetedTrigger(mutant, [sourceCombattant(mk('h', 'heros', { groups: [raceB] }))], cat)?.cible).toBe(cible());
   });

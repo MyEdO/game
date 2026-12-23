@@ -707,9 +707,9 @@ Nageur endurant, Pilote
 
 **Compétences :** Langue (Au choix), Savoir (Politique) **Talents :** Âme pure, Chanson de marin, Exaltant, Voyageur aguerri
 
-**Possessions :** flottille de bateaux, relique sacrée,
+**Possessions :** flottille de bateaux, relique sacrée, prêtres capitaines subalternes
 
-prêtres capitaines subalternes
+
 
 <span id="page-80-0" data-folio="77"></span>
 Ceux qui prêchent pour Manann sont attirés vers ce sacerdoce par une profonde affinité avec ce dieu et un grand respect pour la mer. Les gens dont la vie dépend des caprices des vagues et des tempêtes se tournent vers leurs prêtres pour qu'ils implorent la clémence du lunatique Seigneur des océans et qu'ils les protègent contre ses humeurs.

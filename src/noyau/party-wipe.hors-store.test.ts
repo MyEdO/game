@@ -62,7 +62,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['h1']);
     expect(s.possessions.map((p) => p.ownerId)).toEqual(['h1']);
-    expect(s.successionDeDestinee.retires).toEqual({ h2: { damne: true } });
+    expect(s.succession.retires).toEqual({ h2: { sortie: 'damne' } });
     expect(refusDEntree(s, 'h2')).toEqual({ motif: 'herosDamne' });
   });
 

@@ -10,7 +10,8 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { bibliothequeDe, collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { composerLaComposition, texteDuRefus, type Livre } from '../../data/schemas/catalogue/composition';
-import { buildHero, newDraft, rollDraftDetails, withCareer, withSexe, withSpecies, type CreatorDraft } from './brouillon';
+import { buildHero, newDraft, withCareer, withSexe, withSpecies, type CreatorDraft } from './brouillon';
+import { avecLePhysique } from './remplir.testkit';
 import { apresLeGeste, rubriquesDeLaPage, type PageDeCreation, type RubriqueDeCreation } from './vueDeLaCreation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -75,7 +76,7 @@ describe('#5892 — une race ajoutée par un livre donne un héros complet sous 
 
   it('le héros bâti porte son nom, son âge, sa taille, ses deux couleurs d’yeux et ses cheveux, tirés au document', () => {
     const carriere = collectionDuCatalogue('careers', cat)[0].id;
-    const d = rollDraftDetails(apresLeGeste(withCareer(brouillon, carriere), geste(brouillon, 'nom').geste, cat), cat);
+    const d = avecLePhysique(apresLeGeste(withCareer(brouillon, carriere), geste(brouillon, 'nom').geste, cat), cat);
     const heros = buildHero(d, idsDeTest, undefined, cat);
     const yeux = { id: 'yeux-de-test', colonne: RACE };
     expect(heros.label).toBe('Prenom-f Nom');

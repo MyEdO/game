@@ -85,6 +85,7 @@ describe('Portail vivant (EER 103 l.143)', () => {
     expect(chooseEnemyAction(buildAiInput(E, g))).toEqual({ kind: 'manoeuvreSurSoi', maneuverId: PORTAIL });
     deDeCombat(1);
     jouerLeTourDeLIA(banc, H.id, E.id);
+    draineCascade(g, 10);
     expect(demons(E).map((d) => d.kind)).toEqual(['ennemi']);
   });
 });

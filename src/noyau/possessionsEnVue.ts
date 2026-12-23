@@ -5,6 +5,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { nomDe } from '../engine/nom';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
+import { itemLabel } from '../engine/items';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
@@ -114,7 +115,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
     salissures: v?.fouling?.level ?? 0, avaries: v?.criticals?.length ?? 0,
-    lots, objets: (p?.items ?? []).map((i) => i.label),
+    lots, objets: (p?.items ?? []).map((i) => itemLabel(i, cat)),
     embarques: !prive ? [] : s.possessions.filter((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === uid)
       .map((x) => ({ nom: possessionLabel(x, cat), enc: possessionTotalEnc(x, s.possessions, cat),
         geste: { verbe: 'debarquer', args: [x.uid] } satisfies GesteDuNoyau, refus: refusGestePossession(s, x.uid, { kind: 'debarquer' }),

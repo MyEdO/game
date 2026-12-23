@@ -1,7 +1,8 @@
 /**
  * LE GESTE D'UN ACCÈS (`gesteDuPortail`) : la porte fermée s'actionne, l'accès ouvert se franchit en marchant vers sa case
  * d'en face, la marche fermée (dialogue) n'ouvre aucun geste. Les gestes d'exploration (`gestesDExploration`) le lisent ;
- * l'activation de l'écran aussi (`activatePortal`).
+ * l'activation de l'écran aussi (`activatePortal`). En combat, la porte est à l'actif que le siège mène, et ne lui coûte
+ * rien (LDB 13 l.106 ; CRB 034 l.39 ; #6097).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -11,8 +12,13 @@ import { emptyScene, type Dialogue, type Scene } from './monde/scene';
 import type { RoomPortal } from './monde/roomPortals';
 import { aretesUtilisables } from './aretes';
 import { computeStateVisible } from './visionState';
-import { gesteDuPortail } from './marcheDuGroupe';
-import { gestesDExploration } from './gestesDExploration';
+import { gesteDuPortail, portesDuMobile } from './marcheDuGroupe';
+import { gestesDExploration, gestesDuMobileDuTour } from './gestesDExploration';
+import { combatReduit } from './combatDeTest.testkit';
+import { initialNet } from './etat';
+import { intentAllowedFor } from './netOwnership';
+import { nomDe } from '../engine/nom';
+import { testScene } from '../scenes/test-fixture';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,5 +78,53 @@ describe('le geste d’un accès : une source pour le noyau et l’écran', () =
     expect(gesteDuPortail(g(), ouverte)).toBeNull();
     const verbes = gestesDExploration(g()).flatMap((x) => x.gestes.map((y) => y.verbe));
     expect(verbes.filter((v) => v === 'actionnerLaPorte' || v === 'cliquerLaCase')).toEqual([]);
+  });
+});
+
+describe('la porte en combat (#6097)', () => {
+  /** Le combat dans la pièce (1,1), le héros à son tour : la porte fermée du nord, celle ouverte de l'est. */
+  function enCombat() {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const { H: [H], E: [E] } = combatReduit(banc, testScene(), [h], 1);
+    H.pos = { x: 1, y: 1, z: 0 };
+    E.pos = { x: 3, y: 3, z: 0 };
+    banc.setState({ scene: couloir(), refus: null });
+    const auTourDe = (id: string) => banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(id) } });
+    auTourDe(H.id);
+    const nord = () => portesDuMobile(g()).find((p) => p.id === fermee.id)?.kind;
+    const fermee = portesDuMobile(g()).find((p) => p.kind === 'door-closed')!;
+    return { H, E, auTourDe, fermee, nord };
+  }
+
+  it('l’actif l’ouvre et la referme, engagé ou son Mouvement épuisé, sans Action ni Mouvement ; l’offre le suit', () => {
+    const { H, E, fermee, nord } = enCombat();
+    H.engagedWith = [E.id];
+    E.engagedWith = [H.id];
+    banc.setState({ battle: { ...g().battle!, movementUsed: 999 } });
+    const depense = () => { const b = g().battle!; return [b.acted, b.movementUsed, b.action]; };
+    const avant = depense();
+    expect(gestesDuMobileDuTour(g()).flatMap((x) => x.gestes)).toEqual(portesDuMobile(g()).filter((p) => p.kind !== 'passage').map((p) => ({ verbe: 'actionnerLaPorte', args: [p.id] })));
+    expect([g().actionnerLaPorte(fermee.id), nord()]).toEqual([true, 'door-open']);
+    expect([g().actionnerLaPorte(fermee.id), nord()]).toEqual([true, 'door-closed']);
+    expect(depense()).toEqual(avant);
+  });
+
+  it('hors du tour d’un combattant que ce siège mène : refusée, dite, et sans offre', () => {
+    const { E, auTourDe } = enCombat();
+    E.pos = { x: 1, y: 1, z: 0 };
+    auTourDe(E.id);
+    const [porte] = portesDuMobile(g()), scene = g().scene;
+    expect([g().actionnerLaPorte(porte.id), g().refus?.raison, gestesDuMobileDuTour(g())]).toEqual([false, { motif: 'pasLaMain', qui: nomDe(E) }, []]);
+    expect(g().scene).toBe(scene);
+  });
+
+  it('en coop, elle est au siège qui mène l’actif, pas à celui du monde ; hors combat, au siège du monde', () => {
+    const { H, fermee } = enCombat();
+    banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
+    const admis = () => [0, 1].filter((siege) => intentAllowedFor(g(), siege, 'actionnerLaPorte', [fermee.id]));
+    expect(admis()).toEqual([1]);
+    expect([g().actionnerLaPorte(fermee.id), g().refus?.raison.motif]).toEqual([false, 'pasLaMain']);
+    banc.setState({ mode: 'exploration', battle: null });
+    expect(admis()).toEqual([0]);
   });
 });

@@ -28,16 +28,17 @@ import type {
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
   IdDEntrainement,
+  IdDeTalentAApprendre,
   IdDeSort,
-  IdDeTalent,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
   IdDObjet,
   IdDObjetDuCatalogue,
   IdDeSorteDEtablissement,
-  IdDeSorteDeContact,
+  IdDeNiveauDeCarriere,
   IdDeDieu,
   IdDeCreancier,
+  IdDeCompetenceDAtelier,
   IdDeSourceDeRevenu,
   IdDuCoupleMonte,
   IdDePosteDeBataille,
@@ -53,7 +54,10 @@ import type {
   IdDeDisciplineDeDressage,
   IdDeCompagnie,
   IdDePossessionDuCatalogue,
+  IdDeGroupe,
+  IdDeSorteDeContact,
 } from './designations';
+import type { SensDuStatut } from '../engine/social';
 import type { RefusDeLaDette } from './entreprises';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
@@ -181,7 +185,7 @@ export interface ChoixDesFenetres {
     /** LDB 23 l.5 : l'Activité que compose le héros de la rangée. */
     activite: IdDActivite;
     /** LDB 23 l.66-72 */
-    talent: IdDeTalent;
+    talent: IdDeTalentAApprendre;
     /** LDB 23 l.132-136 */
     entrainement: IdDEntrainement;
     /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.364 : la spécialisation de l'objet que donne l'Activité. */
@@ -194,6 +198,8 @@ export interface ChoixDesFenetres {
     objet: IdDObjet;
     /** Le sort à mémoriser. */
     sort: IdDeSort;
+    /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
+    groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;
     /** LDB 23 l.130 ; CRB 048 l.49 */
@@ -202,6 +208,12 @@ export interface ChoixDesFenetres {
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
     contact: IdDeSorteDeContact;
+    /** DSLF 040 l.37 : le héros dont l'Activité change le Statut. */
+    vise: IdDeHeros;
+    /** DSLF 040 l.37 : relever son Statut, ou le rabaisser. */
+    sens: SensDuStatut;
+    /** DSLF 040 l.29 : le Niveau de Carrière de l'identité d'emprunt. */
+    identite: IdDeNiveauDeCarriere | null;
     /** #6733 : la divinité de la structure que bâtit l'Activité. */
     dieu: IdDeDieu;
     /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
@@ -215,10 +227,14 @@ export interface ChoixDesFenetres {
     montant: number;
     /** ADE3 06 l.22, l.24 : l'associé dont la composition règle l'apport. */
     associe: IdDeHeros;
+    /** ADE II 04 l.98 ; ZI 13 : la pièce de créature versée à la séance de l'artefact (`null` : aucune). */
+    ingredient: IdDObjet | null;
     /** ADE3 06 l.24 ; ADE3 08 l.7 : l'apport de l'associé, en sous de cuivre. */
     apport: number;
     /** ADE3 06 l.24 ; ADE3 07 l.7 : le créancier qui prête le reste du coût. */
     creancier: IdDeCreancier;
+    /** ADE3 11 l.19 : la Compétence que sert l'atelier de l'Entreprise fondée. */
+    competence: IdDeCompetenceDAtelier;
     /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise paient l'intérêt à la clôture (`aucun`), le refusent
      *  (`interet`) ou renient la dette (`dette`). */
     refus: RefusDeLaDette | 'aucun';
@@ -259,20 +275,6 @@ export interface ChoixDesFenetres {
     jouer: IdDeGesteDeCreation;
     /** Nom libre du héros. LDB 05 l.701-768 */
     renommer: TexteLibre;
-  };
-  finDeSeance: {
-    /** LDB 05 l.837 */
-    ambitionCourte: boolean;
-    /** LDB 05 l.841 ; CRB 017 l.70 */
-    ambitionLongue: boolean;
-    /** LDB 05 l.795 */
-    ambitionPersonnelleCourte: boolean;
-    /** CRB 017 l.23 */
-    ambitionPersonnelleProgres: boolean;
-    /** LDB 05 l.799 ; CRB 017 l.25 */
-    ambitionPersonnelleLongue: boolean;
-    /** LDB 17 l.81 */
-    motivation: boolean;
   };
 }
 
@@ -358,8 +360,8 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
-    associe: duHeros, apport: duHeros, creancier: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
+    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
+    associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
@@ -367,7 +369,6 @@ export const CHOIX_DES_FENETRES = {
   marcheDeTerre: marche,
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
-  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 
 /** La fenêtre `fenetre` (une donnée de frontière) a-t-elle des choix ? */

@@ -470,7 +470,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
 
 describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () => {
   it('les fiches « Commerce maritime » et « Commerce terrestre et fluvial » sont exposées et ÉDITABLES au Codex', () => {
-    for (const key of ['seaCargo', 'landCargo']) {
+    for (const key of ['seaCargo', 'landCargo', 'contrebande']) {
       expect(categoryByKey(key)!.items, key).toHaveLength(1);
       expect(isEditableCategory(key), key).toBe(true);
     }
@@ -502,6 +502,18 @@ describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () 
     const rumeurs = item.sections!.find((s) => s.title === 'Rumeurs commerciales (1d100)')!;
     expect(rumeurs.rows.filter((r) => r.t === 'text')).toHaveLength(c.rumeurs.entries.length);
     expect(rumeurs.rows.some((r) => r.t === 'ref' && r.category === 'cargoes')).toBe(true);
+  });
+
+  it('la fiche de la contrebande projette ses natures, ses statuts et ses rumeurs liés aux cargaisons', () => {
+    const c = datasetObject('contrebande');
+    const item = categoryByKey('contrebande')!.items[0];
+    expect(item.source?.book).toBe('Salzenmund');
+    const [natures, , statuts, , rumeurs] = item.sections!;
+    expect(natures.rows).toHaveLength(c.natures.length);
+    for (const [section, table] of [[statuts, c.generateur], [rumeurs, c.rumeurs]] as const) {
+      expect(section.rows.filter((r) => r.t === 'sub')).toHaveLength(table.entries.length);
+      expect(section.rows.some((r) => r.t === 'ref' && r.category === 'cargoes' && r.badge !== undefined)).toBe(true);
+    }
   });
 });
 

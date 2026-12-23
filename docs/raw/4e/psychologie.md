@@ -82,6 +82,26 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 
 ---
 
+## Mort héroïque (option)
+
+Qui assiste à une mort héroïque en garde le souvenir : dans une situation semblable, il gagne **+20** à ses Tests de Psychologie.
+
+> « *When a Character encounters a situation similar to the heroic death, they gain a +20 bonus to Psychology Tests as they recall the heroic deed.* » — `GMB 23 l.23`
+
+Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au meneur ce qu'est une mort héroïque et une situation semblable. Valeurs maison, révisables (#7488) :
+- Mort héroïque : le joueur du mort la déclare, à sa mort en combat ; un siège sans joueur la déclare toujours. Sans témoin, ou face à des adversaires sans Groupe, la question ne se pose pas.
+- Témoin : un personnage joueur du même camp, en action, qui a le mort en Ligne de Vue. Un Homme de main n'en est pas un.
+- Situation semblable : un Test de Psychologie contre une source de l'un des Groupes perçus des adversaires présents à la mort. L'exemple du livre le fait des Peaux-Vertes (`GMB 23 l.25`).
+- Le souvenir dure toujours, et deux souvenirs face au même ennemi ne s'ajoutent pas.
+
+**Sources RAW** :
+- `GMB 23 l.23-25` — option et exemple
+
+**Voir aussi** : Destin (`destin.md`)
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiemort-heroique-option)
+
+---
+
 ## Traits Psychologiques courants
 
 ### Animosité (Cible)
@@ -602,7 +622,7 @@ Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool
 
 **L'Ennemi est un Groupe**, lecture recommandée, révisable (Q13 A, #3045) : la spécialisation de Sans Peur est un id de `groups.json` hors des Groupes relatifs (source `groupesDAppartenance`, la sous-liste `CIBLE_D_APPARTENANCE`), lue par `sansPeurVs` comme une Cible de Groupe.
 - Pluriel ramené au Groupe existant : Criminels → `criminel`, Gardes → `garde`, Hommes-bêtes → `homme-bete`, Morts-vivants → `mort-vivant`, Peaux-vertes → `peau-verte`.
-- Groupes de spécialisation : Animaux (`LDB 08 l.3518`), Hors-la-loi (`LDB 08 l.1854`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1732`), Intrus (`LDB 08 l.1203`), Miliciens (`LDB 08 l.490`), Naufrageurs (`LDB 08 l.2930`), Patrouilleurs fluviaux (`LDB 08 l.2584`), Patrouilleurs routiers (`LDB 08 l.3127`), Primes (`LDB 08 l.1559`), Rats (`LDB 08 l.596`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1909`), Chaos (`AA 03 l.420`), Cavalerie (`AA 04 l.204`), Grandes bêtes (`ADE II 02 l.970`).
+- Groupes de spécialisation : Animaux (`LDB 08 l.3518`), Hors-la-loi (`LDB 08 l.1854`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1732`), Intrus (`LDB 08 l.1203`), Miliciens (`LDB 08 l.486`), Naufrageurs (`LDB 08 l.2930`), Patrouilleurs fluviaux (`LDB 08 l.2584`), Patrouilleurs routiers (`LDB 08 l.3127`), Primes (`LDB 08 l.1559`), Rats (`LDB 08 l.596`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1909`), Chaos (`AA 03 l.420`), Cavalerie (`AA 04 l.204`), Grandes bêtes (`ADE II 02 l.970`).
 - Composites (`inclut`) : Animaux = bêtes et animaux domestiques ; Animaux sauvages = bêtes, hormis les animaux domestiques et les monstres (`LDB 78 l.5`, `LDB 79 l.5`), donc hormis toute bête Dressée ; Chaos = démons, cultistes et mutants. Tout Groupe-cible, joker ou composite, retranche les porteurs de ses Groupes exclus (`exceptGroups`). Lecture contraire : les hommes-bêtes dans Chaos (« les véritables enfants du Chaos », `LDB 83 l.11`).
 - Cavalerie : tout combattant monté (`mountId`), dérivée comme Mutants. Lecture contraire : un Groupe déclaré par les seules troupes montées du bestiaire.
 - Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 12 l.170`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1051`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.

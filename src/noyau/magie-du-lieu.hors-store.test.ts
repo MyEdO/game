@@ -273,7 +273,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     entrer(PUITS, mage('m'));
     g().incanterLeSort('m', BETE.id);
     const fenetre = garanti(fenetreDIncantation(g()), 'fenetre', 'fenêtre d’incantation');
-    expect([fenetre.ni, fenetre.ligne.label]).toEqual([ni, `Incantation / NI ${ni}`]);
+    expect([fenetre.ni, fenetre.ligne?.label]).toEqual([ni, `Incantation / NI ${ni}`]);
     expect(jetsEnVue(g()).find((j) => j.flux === 'incantation')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
     const lues = voies(PUITS, BETE.id, DE);
     expect(tableTotale(DES_VOIES, (v) => lues[v].ni)).toEqual(surChaqueVoie(ni));

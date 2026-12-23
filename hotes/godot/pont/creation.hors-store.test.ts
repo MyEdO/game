@@ -95,7 +95,7 @@ describe('la création d’un héros par le pont', () => {
       let y = x;
       for (let n = 0; boutonDe(y, 'creation.gestes', 'suivante').refus && n < 40; n++) {
         const ouvert = y.vue.zones['creation.corps'].find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && !e.valeurs.some((v) => v.presse));
-        y = jouer(ouvert ? ouvert.valeurs.find((v) => !v.refus)! : y.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus)!);
+        y = fenetresVidees(appel, jouer(ouvert ? ouvert.valeurs.find((v) => !v.refus)! : y.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus)!));
       }
       return y;
     };
@@ -112,14 +112,14 @@ describe('la création d’un héros par le pont', () => {
 
     // Possessions : la bourse tirée, chaque dotation tranchée.
     expect(titre(s)).toBe('Possessions · 8/10');
-    s = trancher(jouer(boutonDe(s, 'creation.corps', 'bourse')));
+    s = trancher(fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'bourse'))));
     expect(elementDe(s, 'bourse')?.type, 'la bourse tombée se dit').toBe('jet');
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 
     // Identité : le nom aux dés, le physique aux dés.
     expect(titre(s)).toBe('Identité · 9/10');
     expect(boutonDe(s, 'creation.gestes', 'suivante').refus).toBe('Donnez un nom à votre personnage.');
-    s = jouer(boutonDe(s, 'creation.corps', 'nom'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'nom')));
     const formulaire = elementDe(s, 'nomDuHeros');
     if (formulaire?.type !== 'formulaire') throw new Error('formulaire du nom absent');
     const champ = formulaire.champs.find(c => c.type === 'saisieTexte');
@@ -128,7 +128,7 @@ describe('la création d’un héros par le pont', () => {
     const nom = 'Frieda von Bär';
     s = suiteDe(appel('jouer', { type: formulaire.verbe, args: formulaire.champs.map(c => c.type === 'fixe' ? c.valeur : nom) }));
     expect(elementDe(s, 'nomDuHeros')).toMatchObject({ champs: expect.arrayContaining([expect.objectContaining({ valeur: nom })]) });
-    s = jouer(boutonDe(s, 'creation.corps', 'physique'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'physique')));
     expect((elementDe(s, 'age') as Puce).valeur, 'le physique tombé dit l’âge').toMatch(/^\d+\b/);
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 

@@ -15,7 +15,7 @@ import { degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '
 import { facteurDePrixALaNaissance, facteurDePrixDeLObjet, tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
 import { isHeld } from '../engine/weaponLoad';
 import {
-  bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
+  bargainBuyFactor, bargainSellFactor, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, variationDuNegoce, type BargainOutcome, type TermesDuNegoce,
 } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -131,6 +131,7 @@ import {
 import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
+import type { PossessionInput } from '../engine/possession';
 import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
@@ -403,11 +404,11 @@ const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money
   payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(party, montant);
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
- *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
- *  négociateur. Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
-export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
-  const stupefiant = getTestPolicy(cat).paliers.stupefiant;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => bargainPct(true, stupefiant, hasBargainBonus(h, cat))));
+ *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818). 0 sans
+ *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
+export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
+  const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
+  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -1015,9 +1016,14 @@ function quitterLeMarchand(get: Get, set: Set): void {
  *  appris sans dé. ADE3 69 l.13 */
 export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
   const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
-  const uid = ajouterLaPossession(get, set, unit.kind === 'bete'
-    ? { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true as const } : {}), ...commun }
-    : { nature: 'vehicule', vehicleId: unit.id, ...commun });
+  const livree = ((): PossessionInput => {
+    switch (unit.kind) {
+      case 'bete': return { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true } : {}), ...commun };
+      case 'vehicule-terrestre': return { nature: 'vehicule', vehicleId: unit.id, ...commun };
+      case 'engin': return { nature: 'engin', trappingId: unit.id, ...commun };
+    }
+  })();
+  const uid = ajouterLaPossession(get, set, livree);
   const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
   const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
   return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };
@@ -1185,10 +1191,10 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   const lecons: EntreeDuJournal[] = [];
   for (const d of dist) {
     if ('item' in d) {
-      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label]);
+      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label, d.item.spec]);
       const recu = recus.get(cle);
       if (recu) recu.n += unitesDeLObjet(d.item);
-      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item), n: unitesDeLObjet(d.item) });
+      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item, cat), n: unitesDeLObjet(d.item) });
       continue;
     }
     const { uid, appris } = livrerLUnite(get, set, d.unit, d.heroId, 'sequence');
@@ -1285,7 +1291,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  d'abord la Disponibilité pour un acheteur de la même façon que vous vérifiez un stock » — sans
  *  Disponibilité au catalogue, cette vérification n'a pas d'entrée et l'objet est hors commerce
  *  (`isTradable`). Deux cas restent vendables : l'objet CUSTOM (hors catalogue, il n'a pas de ligne à
- *  consulter) et l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de monstre récoltées ZI, Carte marine
+ *  consulter) et l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
  *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const t = ficheDObjetPorte(item, resolveTrapping);
@@ -1449,7 +1455,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const cedant: Combatant = structuredClone(garanti(membreParId(get(), hero.id), hero.id, 'troc — héros cédant'));
   if (!transfert) retirerLesUnites(cedant, Object.fromEntries(cedes.map((i) => [i.uid, unitesDeLObjet(i)])), faits, source, cat); // biens cédés
   const preneur = acquis.reduce((porteur, objet) => avecObjet(porteur, objet, cat), cedant); // biens acquis
-  if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0]), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
+  if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0], cat), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
   set((s) => {
     const eid = s.merchant!.entityId;
     const persisted = s.merchantStocks[eid];

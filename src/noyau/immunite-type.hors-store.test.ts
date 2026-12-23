@@ -153,6 +153,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     poserLEtat(E, 'en-flammes', 2, catalogueDuProcessus(), { auteur: null });
     const avant = E.wounds.current;
     finDeRound();
+    draineCascade(banc.getState);
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);
   });
 });

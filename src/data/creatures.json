@@ -921,7 +921,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -2218,7 +2220,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "milieux": [
       "foret",
@@ -2361,7 +2364,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "dragons"
     ],
     "milieux": [
       "montagne"
@@ -2454,7 +2458,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "fimir"
     ],
     "milieux": [
       "marais"
@@ -2570,7 +2575,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "geants"
     ],
     "milieux": [
       "montagne",
@@ -2685,7 +2691,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "competenceDuCavalier": {
       "id": "chevaucher",
@@ -2805,7 +2812,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "competenceDuCavalier": {
       "id": "chevaucher",
@@ -3035,7 +3043,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "jabberslythes"
     ],
     "milieux": [
       "foret"
@@ -3158,7 +3167,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "manticores-et-chimeres"
     ],
     "milieux": [
       "montagne"
@@ -3259,7 +3269,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "sujets-de-dressage"
+      "sujets-de-dressage",
+      "pegases"
     ],
     "milieux": [
       "montagne"
@@ -3630,7 +3641,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -3866,7 +3878,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -3980,7 +3993,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -4077,7 +4091,8 @@
       "tenue": "nu"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -4147,7 +4162,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne",
@@ -4386,7 +4402,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -4607,7 +4624,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -4911,7 +4929,8 @@
       "species": "spectre-de-cairn"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere"
@@ -5025,7 +5044,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -5278,7 +5298,8 @@
       "tenue": "mendiant"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -6113,7 +6134,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -6208,7 +6230,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -6461,7 +6484,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -6575,7 +6599,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -6676,7 +6701,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ]
   },
   {
@@ -6776,7 +6802,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ]
   },
   {
@@ -8585,7 +8612,7 @@
     },
     "harvest": {
       "rarity": "unique",
-      "danger": "mortelle",
+      "danger": "menacante",
       "uses": "La corne broyée d'un grand rhinox guérit tous les maux"
     },
     "genre": {
@@ -9277,7 +9304,7 @@
       "page": 36
     },
     "harvest": {
-      "rarity": "unique",
+      "rarity": "commune",
       "danger": "inoffensive",
       "uses": "On peut prédire l'avenir en jetant ses écailles dans l'eau"
     },
@@ -11644,7 +11671,8 @@
     "grantGroups": [
       "predateur",
       "bete",
-      "monstres"
+      "monstres",
+      "manticores-et-chimeres"
     ],
     "milieux": [
       "montagne"
@@ -14479,7 +14507,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14546,7 +14574,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14623,7 +14651,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Middenheim ne place pas le spectre ; esprit mort-vivant, rangé comme le fantôme."
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "loup-blanc",
@@ -15596,7 +15627,10 @@
     },
     "appearance": {
       "species": "babrakkos"
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "grain-d-achillee",
@@ -21522,7 +21556,10 @@
         "page": 145,
         "note": "MDG 16 l.197"
       }
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "hydre-d-os",
@@ -22532,7 +22569,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       },
       {
         "id": "pistolet"
@@ -22867,7 +22904,28 @@
       }
     ],
     "spells": [],
-    "desc": "*« J'te tirerai dessus d'puis les halles de Grimnir, salopard ! »*\n\n– Long Drong Silver\n\nLong Drong Silver, chef des Pirates Tueurs, est l'un des capitaines les plus respectés de Sartosa, même si ce respect se rapproche sans doute davantage de celui accordé à un baril de poudre noire. Aucun autre marin ne se rendrait volontairement là où Long Drong s'aventure, poursuivant les monstres les plus terrifiants de l'océan dans son voyage en mer vers une mort glorieuse.\n\nLong Drong (appelé ainsi, car pour un nain, il est très grand) était autrefois un marin de Barak Varr. Il n'a jamais recherché une vie d'aventure. Il était capitaine du *Tonneau de bière* et transportait les meilleures cuvées jusqu'aux nains assoiffés partout où il accostait. « *Lentement, mais sûrement* » était sa devise et il avait acquis une réputation de fiabilité. Jusqu'à ce qu'une tempête écrase le *Tonneau* contre les falaises de Sartosa. L'équipage n'a dû sa survie qu'à l'esprit vif de Long Drong et a tout de même été forcé d'abandonner son navire bien-aimé empalé sur les rochers, sa précieuse cargaison de bière teintant les vagues d'or. Pour Long Drong, c'était une honte insupportable. Ses camarades et lui ont prêté le Serment du Tueur et sont partis rencontrer leur destin sinistre à Sartosa.\n\nSa première action a été de prendre d'assaut la forteresse du seigneur pirate, le capitaine Sissico. En entendant les histoires qui parlaient de ce tyran cruel, Drong a cru voir en lui sa chance de recevoir une mort glorieuse. Malheureusement, les choses ne se sont pas passées ainsi. Ce qu'il a en réalité reçu, c'est une forteresse où s'installer, le perroquet de Sissico (qu'il a appelé Gelty, car l'animal répète souvent « Pièces d'or »), le navire de Sissico et assez de butin pillé pour acheter quelque chose qu'un nain pourrait être fier de faire voguer sur les flots. La *Belle Fregar* est à présent une merveille d'ingénierie naine, instantanément reconnaissable à sa figure de proue, forgée à l'image d'une jeune fille naine d'une grande beauté. Cette figure sert aussi de bélier.\n\nLes Pirates Tueurs ont acquis une réputation de guerriers talentueux et ont rejoint les rangs de compagnies de mercenaires allant de la Tilée à l'Empire. Ils sont passés maîtres dans l'art de s'emparer des coffres de paie utilisés pour rémunérer les armées de mercenaires rivales en brisant la ligne de soldats d'élite qui les garde par un barrage frénétique de tirs de pistolet et d'insultes. Et ils sont bien payés pour ce qu'ils font, car Long Drong n'a pas perdu son sens des affaires. Mais en vérité, leur travail de mercenaires leur permet juste de s'approvisionner en rhum et en poudre noire. Leur objectif réel, celui qui envoie la *Belle Fregar* charger aux quatre coins du monde, est de combattre les monstres marins.\n\nLong Drong n'a pas encore rencontré de créature qu'il n'est pas parvenu à vaincre. Les flancs de la *Belle Fregar* portent des entailles venant des batailles contre un léviathan, tandis que des lambeaux de cuir écailleux de wyrm des mers battent au vent sous la bannière personnelle de Drong, une cruche et deux pistolets croisés. Ces victoires ont coûté cher : Drong a perdu une main à cause d'une baudroye, une jambe à cause d'un dragon des mers et un œil à cause d'un pari (c'est une longue histoire). Sa destinée fatale ne cesse de lui échapper, même s'il est satisfait de savoir que beaucoup des membres de son équipage ont regagné leur honneur à son service, puis ont été remplacés par d'autres recherchant la mort en mer.\n\nLes capitaines pirates de Sartosa qui se joignent parfois à Long Drong pour un verre décrivent quelque chose de sombre qui le dévore petit à petit. Drong continue de boire de la bière, de chanter des chansons de marins et de raconter ses dernières victoires en parlant très fort pour récolter des rugissements d'approbation. Mais au fur et à mesure que la nuit avance, la mélancolie s'empare de lui. Il reste assis à sa table à frotter la courbe de son crochet et à regarder fixement la mer. Drong sait qu'il ne pourra pas poursuivre sa chasse éternellement, à cause du grand âge. Combien de temps lui reste-t-il avant d'être privé d'une mort glorieuse ?\n\nAvec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manque des membres (voir page 308 de **WFJDR** pour plus de détails).\n\n**Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistance à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "b97d7c6370065ad4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "019542142e77910d"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 152
@@ -27464,7 +27522,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ]
   },
   {
@@ -27545,7 +27604,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ]
   },
   {
@@ -51777,7 +51837,8 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees"
     ],
     "milieux": [
       "foret",
@@ -51932,7 +51993,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -52090,7 +52153,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -52274,7 +52339,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -57396,7 +57463,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57532,7 +57600,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57671,7 +57740,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57819,7 +57889,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57970,7 +58041,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58109,7 +58181,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58266,7 +58339,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58431,7 +58505,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58605,7 +58680,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58779,7 +58855,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58883,7 +58960,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58986,7 +59064,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59108,7 +59187,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59255,7 +59335,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59411,7 +59492,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59578,7 +59660,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59745,7 +59828,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59938,7 +60022,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60054,7 +60139,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60192,7 +60278,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60327,7 +60414,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60479,7 +60567,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60643,7 +60732,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60804,7 +60894,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -60966,7 +61057,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -68348,7 +68440,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68528,7 +68621,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68709,7 +68803,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68893,7 +68988,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69076,7 +69172,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69286,7 +69383,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69645,7 +69743,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69876,7 +69975,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70151,7 +70251,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70339,7 +70440,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70568,7 +70670,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -70874,7 +70977,8 @@
       "species": "snotling"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -71058,7 +71162,8 @@
       "species": "snotling"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -71222,7 +71327,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71408,7 +71514,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71599,7 +71706,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71777,7 +71885,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72013,7 +72122,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72288,7 +72398,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72488,7 +72599,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -72708,7 +72820,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -73109,7 +73222,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -73293,7 +73407,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -73511,7 +73626,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -73744,7 +73860,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -73974,7 +74091,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -74230,7 +74348,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -74513,7 +74632,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -76600,7 +76720,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -76729,7 +76850,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -76869,7 +76991,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -77006,7 +77129,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -77201,7 +77325,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -77410,7 +77535,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -77755,7 +77881,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -77927,7 +78054,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78129,7 +78257,8 @@
       "species": "spectre-middenheim"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78304,7 +78433,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78527,7 +78657,8 @@
       "species": "spectre-middenheim"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -78837,7 +78968,8 @@
       "species": "cheval"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
@@ -80921,7 +81053,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "tigres-a-dents-de-sabre",
@@ -81181,7 +81316,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "skinks",
@@ -81264,7 +81402,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "cameleons",
@@ -81356,7 +81497,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "slann",
@@ -81426,7 +81570,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "terradons",
@@ -83553,7 +83700,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Homme-lézard de Lustrie, de la jungle (Lustria 82 l.9)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "momies",
@@ -84755,7 +84905,8 @@
       "species": "homme-arbre"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
@@ -85344,7 +85495,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85428,7 +85580,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85527,7 +85680,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85624,7 +85778,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85725,7 +85880,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85817,7 +85973,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85901,7 +86058,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -86079,7 +86237,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -86186,7 +86345,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -86291,7 +86451,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -87911,7 +88072,8 @@
       "species": "choses-du-bois-mort"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
@@ -89306,7 +89468,8 @@
       "species": "farfadet"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
@@ -89389,7 +89552,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "souterrain"
@@ -89679,7 +89843,9 @@
       "species": "dragon"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies",
+      "dragons"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante d’un seigneur vampire : jamais rencontrée au hasard."
@@ -92842,7 +93008,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "jungle",
@@ -93359,7 +93526,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "lockhund-du-hochland",
@@ -95654,11 +95824,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -95932,9 +96098,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "massue"
-        }
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96484,11 +96648,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96595,7 +96755,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "spells": [],
@@ -96669,11 +96829,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97045,11 +97201,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -97247,11 +97399,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97472,11 +97620,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98381,11 +98525,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98606,11 +98746,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "drakesmalice"
       }
     ],
     "optionals": [],
@@ -99657,7 +99793,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ]
   },
   {
@@ -99872,7 +100009,10 @@
     "appearance": {
       "species": "skink"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "crotaz-l",
@@ -100048,7 +100188,10 @@
     "appearance": {
       "species": "homme-lezard"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "serpents-de-sotek",
@@ -100262,7 +100405,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ]
   },
   {
@@ -102174,7 +102318,10 @@
     "appearance": {
       "species": "skink"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "tlat-l",
@@ -102627,7 +102774,9 @@
       "species": "araignee-geante"
     },
     "grantGroups": [
-      "bete"
+      "bete",
+      "araignees",
+      "araignees-geantes"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -104553,7 +104702,7 @@
           "sec": "molosse-du-chaos-a-trois-tetes",
           "secOcc": 1,
           "b0": 3,
-          "b1": 3,
+          "b1": 4,
           "sum": "01617ed698b231eb"
         }
       ]
@@ -107436,11 +107585,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -107729,11 +107874,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -107970,6 +108111,1854 @@
       "criminel",
       "humain"
     ]
+  },
+  {
+    "id": "aubergiste-mediocre",
+    "type": "creatures",
+    "label": "Aubergiste médiocre",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste",
+    "type": "creatures",
+    "label": "Aubergiste",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 35,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-de-qualite",
+    "type": "creatures",
+    "label": "Aubergiste de qualité",
+    "title": "Argent 5",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 30,
+      "sociabilite": 50,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "subornation",
+        "value": 55
+      },
+      {
+        "id": "charme",
+        "value": 60
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 60
+      },
+      {
+        "id": "marchandage",
+        "value": 65
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 25
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-excellent",
+    "type": "creatures",
+    "label": "Aubergiste excellent",
+    "title": "Or 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 45,
+      "intelligence": 45,
+      "force-mentale": 45,
+      "sociabilite": 55,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "subornation",
+        "value": 60
+      },
+      {
+        "id": "charme",
+        "value": 65
+      },
+      {
+        "id": "escalade",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "resistance",
+        "value": 60
+      },
+      {
+        "id": "evaluation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 60
+      },
+      {
+        "id": "ragot",
+        "value": 70
+      },
+      {
+        "id": "marchandage",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 55
+      },
+      {
+        "id": "commandement",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "loi",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 60
+      },
+      {
+        "id": "recherche",
+        "value": 50
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 60
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "brasseur"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.49"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "domestique-de-taverne",
+    "type": "creatures",
+    "label": "Domestique de taverne",
+    "title": "Bronze 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "escalade",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "serviteur-de-taverne",
+    "type": "creatures",
+    "label": "Serviteur de taverne",
+    "title": "Bronze 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 35
+      },
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 50
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 1
+        }
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-taverne",
+    "type": "creatures",
+    "label": "Cuisinier de taverne",
+    "title": "Bronze 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 35,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 35
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-qualite",
+    "type": "creatures",
+    "label": "Cuisinier de qualité",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 45,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-excellent",
+    "type": "creatures",
+    "label": "Cuisinier excellent",
+    "title": "Argent 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 50,
+      "intelligence": 30,
+      "force-mentale": 45,
+      "sociabilite": 45,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "evaluation",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "recherche",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 45
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "licence-de-guilde"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 15
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur",
+    "type": "creatures",
+    "label": "Videur",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.7"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-de-qualite",
+    "type": "creatures",
+    "label": "Videur de qualité",
+    "title": "Argent 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.21"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-excellent",
+    "type": "creatures",
+    "label": "Videur excellent",
+    "title": "Argent 4",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 60
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "guerison",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.35"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
   },
   {
     "id": "humain-guet",
