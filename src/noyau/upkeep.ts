@@ -179,10 +179,10 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
  *  `vieillissement-au-nouvel-an`). */
 export function vieillirAuNouvelAn(get: Get, set: Set, depuis: number): void {
   const { catalogue: cat, gameTime } = get();
-  const ans = toDate(gameTime, cat).year - toDate(depuis, cat).year;
-  if (ans <= 0 || !regle('vieillissement-au-nouvel-an', cat)) return;
   surLesPorteursDHorloge(get, set, (h) => {
     if (h.dead || h.details?.age === undefined) return false;
+    const ans = toDate(gameTime, cat).year - toDate(depuis, cat).year;
+    if (ans <= 0 || !regle('vieillissement-au-nouvel-an', cat)) return false;
     h.details = { ...h.details, age: h.details.age + ans };
     return true;
   });
