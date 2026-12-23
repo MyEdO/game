@@ -86,6 +86,7 @@ import type {
 import { bypassedAP } from './armourBypass';
 import {
   bouclierQuiCompte,
+  griefsDeLObjet,
   passifsDeLaFiche,
   qualiteRefusee,
   qualiteSuperflue,
@@ -782,6 +783,9 @@ export interface PerteHorsCoup {
   source?: SourceDuFait;
 }
 
+/** Une op que joue l'occupant d'un objet. ADE II 04 l.179 */
+export type OpDeLOccupant = Extract<GameOp, { op: 'empriseDeLOccupant' | 'sortDeLOccupant' }>;
+
 export interface OpsCtx {
   rng: RNG;
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
@@ -1008,6 +1012,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combatFlow.crochetDImparfaite`) : JOUE l'op `incantationImparfaite` sur `cible`. Sans crochet
    *  (moteur pur), l'op reste inerte. ADE II 04 l.162 */
   onImparfaite?: (op: Extract<GameOp, { op: 'incantationImparfaite' }>, cible: Combatant) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/combatEffects.crochetDeLOccupant`) : JOUE les ops de l'occupant des objets de `cible` qui
+   *  portent la Qualité `ctx.source`. Sans crochet (moteur pur), l'op reste inerte. ADE II 04 l.179 */
+  onOccupant?: (op: OpDeLOccupant, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
    *  rend la distance parcourue en mètres et ce qu'elle heurte. Sans crochet (moteur pur), l'op reste inerte. #5698 */
   onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
@@ -1227,7 +1234,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onChute', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'nomDIndividu', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onChute', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOccupant', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'nomDIndividu', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1620,8 +1627,9 @@ export function* tirerLaTable(
 export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>
   ctx.source ?? (ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined);
 
-/** Les objets que l'op `objetPerdu` `o` prend à `c`. CRB 047 l.69 ; LDB 22 l.107 ; Lustria 83 l.120 */
+/** Les objets que l'op `objetPerdu` `o` prend à `c`. CRB 047 l.69 ; LDB 22 l.107 ; Lustria 83 l.120 ; ADE II 04 l.160 */
 function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, rng: RNG, cat: Catalogue): ItemInstance[] {
+  if (o.tirage === 'reclames') return (c.items ?? []).filter((it) => griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
   if (o.tirage === 'plusLourds') return objetsADelester(c, garanti(o.encGarde, o.tirage, 'Encombrement gardé'), cat);
   const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(c, cat) : objetAuHasard(c, rng, cat);
   return objet ? [objet] : [];
@@ -2799,6 +2807,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       case 'incantationImparfaite':
         if (ctx.onImparfaite) lines.push(...ctx.onImparfaite(o, target));
+        break;
+      case 'empriseDeLOccupant':
+      case 'sortDeLOccupant':
+        if (ctx.onOccupant) lines.push(...ctx.onOccupant(o, target, ctx));
         break;
       case 'scheduleRespawn': {
         if (!ctx.onReconstitution) break;

@@ -53,6 +53,7 @@ import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
+import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
 import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
@@ -121,6 +122,7 @@ function assembler() {
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
+    jouerLOccupant,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

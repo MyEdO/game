@@ -1827,6 +1827,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.agit'), q.agit ? libelleDeValeur(porteeDeLaQualiteSchema, q.agit) : null),
         fact(tr('codex.fiche.magieSi'), q.magieSi ? humanizeCondition(q.magieSi, [], false, cat) : null),
         fact(tr('codex.fiche.entretien'), q.entretien ? tr('codex.fiche.entretien.blessures', { n: q.entretien.blessures, reprise: q.entretien.reprise }) : null),
+        fact(tr('codex.fiche.grief'), q.grief ? tr(q.grief.sauf ? 'codex.fiche.grief.sauf' : 'codex.fiche.grief.peuple', { peuple: refLabelAuCatalogue('groups', q.grief.peuple, undefined, cat), visite: refLabelAuCatalogue('effectTables', q.grief.visite, undefined, cat), sauf: (q.grief.sauf ?? []).map((s) => refLabelAuCatalogue('qualities', { id: s }, undefined, cat)).join(', ') }) : null),
       ),
       sections: sections(chips(tr('codex.fiche.qualitesConferees'), rangeesDeQualites(q.confere, cat)), passiveSection(q.passive, undefined, cat),
         ...(q.selonLObjet ?? []).flatMap((c) => {

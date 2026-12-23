@@ -228,6 +228,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suppressTalents': return { op: 'suppressTalents', talents: [{ id: '' }], durationDays: 1 };
     case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
     case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, valeur: 50, tailleMin: 'petite' };
+    case 'empriseDeLOccupant': return { op: 'empriseDeLOccupant', skill: { id: '' }, valeur: 50, difficulty: 'intermediaire', heures: 24, sorts: 1, bruit: '' };
+    case 'sortDeLOccupant': return { op: 'sortDeLOccupant', valeur: 50, parmi: [{ sort: { id: '' }, cible: 'adversaire' }] };
     case 'immunitePsy': return { op: 'immunitePsy', psych: [''] };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
     case 'deityBan': return { op: 'deityBan', durationDays: 1 };

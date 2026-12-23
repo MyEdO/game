@@ -18,6 +18,7 @@ import {
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   entretienDObjetSchema,
+  griefDeQualiteSchema,
   protectriceMajoreeSchema,
   porteeDeLaQualiteSchema,
   sauvegardeDObjetSchema,
@@ -234,6 +235,8 @@ const doc = document(
     magieSi: conditionDeMagieSchema.optional(),
     /** ADE II 04 l.172 */
     entretien: entretienDObjetSchema.optional(),
+    /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
+    grief: griefDeQualiteSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
@@ -254,6 +257,7 @@ const doc = document(
     agit: { label: 'Agit', hint: 'Vide : l’objet porté ou tenu ; au fourreau : l’arme rangée comprise ; au sac : où que le porteur l’ait' },
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
+    grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
   },
   {
     codex: { keys: ['qualities'] },

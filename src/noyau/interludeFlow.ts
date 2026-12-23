@@ -93,6 +93,7 @@ import {
   type IdDeSource,
   type RefusDeLaDette,
 } from './entreprises';
+import { visitesDesGriefs } from './griefs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
@@ -551,14 +552,22 @@ function appliquerLExpedition(get: Get, set: Set, step: CascadeStep, hero: Comba
 
 /** Étape de la suite d'un Événement d'Entreprise (`Entreprise.suites`) : la rangée `rangee` jouée pour `hero` à son
  *  rang (`suiteDEvenement`). ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
-function etapeDeLaSuite(hero: Combatant, rangee: string): CascadeStep {
+function etapeDeLaSuite(hero: Combatant, rangee: string, label = t('step.suiteDEvenement')): CascadeStep {
   return {
     id: `interlude-suite-${hero.id}-${rangee}`,
     kind: 'suiteDEvenement', actorId: hero.id, icon: 'navigation/des',
-    label: t('step.suiteDEvenement'),
+    label,
     meta: { rangeeDeSuite: rangee },
   };
 }
+
+/** Les étapes des visites que valent aux `participants` les griefs de leurs objets (`visitesDesGriefs`) : la première rangée
+ *  de la table de la visite, jouée comme une suite. ADE II 04 l.160, l.361 */
+const etapesDesVisites = (participants: readonly Combatant[], cat: Catalogue): CascadeStep[] =>
+  visitesDesGriefs(participants, cat).map(({ hero, visite }) => {
+    const table = findEffectTableById(visite, cat);
+    return etapeDeLaSuite(hero, garanti(table.entries[0]?.id, visite, 'première rangée de la visite'), dataLabel(table.label));
+  });
 
 /** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand: 'interludeSuivant'`), chacune
  *  retirée de son Entreprise : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
@@ -667,7 +676,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // dénouement de GROUPE la ferme. Seule l'étape du premier héros s'ouvre ici : celle de chaque suivant se juge à son
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
-  const suites = etapesDesSuites(get, set, party);
+  const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat)];
   const steps: CascadeStep[] = [...livraisons, ...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13

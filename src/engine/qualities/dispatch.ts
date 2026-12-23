@@ -26,6 +26,7 @@ import { refKey } from '../careerSlots';
 import { avecLArgument, evalCondition, flowFromEffects, spellEffectOps, type ArgumentDInstance, type ConditionCtx } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
+type GriefDeQualite = NonNullable<QualityData['grief']>;
 type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
 
 /** Tout porteur de qualités (Weapon ou ItemInstance) — seul `qualities` est requis ; `weaponGroup`/
@@ -90,6 +91,14 @@ export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieE
 /** La Particularité qui endort la magie de l'objet `it`, si le groupe la connaît. */
 export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie'>): { id: string } | null =>
   (it.magieEndormie === undefined || it.identified === false ? null : { id: it.magieEndormie });
+
+/** Les griefs que valent à son porteur les Qualités de l'objet `it`, sa magie endormie comprise : aucun de celles qu'une
+ *  Qualité `sauf` de l'objet délie. ADE II 04 l.160, l.361, l.363 */
+export const griefsDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): GriefDeQualite[] =>
+  it.qualities.flatMap((q) => {
+    const grief = entreeDe('qualities', q.id, cat)?.grief;
+    return grief && !grief.sauf?.some((s) => it.qualities.some((autre) => autre.id === s)) ? [grief] : [];
+  });
 
 /** Les ops passives que la fiche de l'objet `it` donne à son porteur ; aucune d'un artefact dont la magie dort. */
 export const passifsDeLaFiche = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie' | 'passive'>): readonly OpPassive[] =>
