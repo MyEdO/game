@@ -117,7 +117,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
-      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
+      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
     combat: {
       label: 'Fonction de combat',

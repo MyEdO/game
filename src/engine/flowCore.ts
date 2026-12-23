@@ -883,8 +883,15 @@ export function issuesDuFlow(flow: Flow | undefined, ouvrir: (noeud: NoeudABranc
     .flatMap((b) => issuesDuFlow(b.flow, ouvrir, b.defavorable ?? defavorable).map((i) => ({ ...i, poids: i.poids * b.poids })));
 }
 
-/** Le Flow porte-t-il un Test que jette son auteur (`FlowTest.jeteur`) ? #7491 */
-export const flowJeteParLAuteur = <E = EffectOp>(flow: Flow<E>): boolean => !walkFlow(flow, (n) => (n.kind === 'test' && n.test.jeteur ? 'stop' : undefined));
+/** Le premier Test de `flow` que jette son auteur (`FlowTest.jeteur`). #7491 */
+export function testDeLAuteur<E = EffectOp>(flow: Flow<E>): FlowTest | undefined {
+  let test: FlowTest | undefined;
+  walkFlow(flow, (n) => (n.kind === 'test' && n.test.jeteur ? (test = n.test, 'stop') : undefined));
+  return test;
+}
+
+/** Le Flow porte-t-il un Test que jette son auteur ? #7491 */
+export const flowJeteParLAuteur = <E = EffectOp>(flow: Flow<E>): boolean => !!testDeLAuteur(flow);
 
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son
  *  exécution doit passer par l'exécuteur interactif (`runFlow`/`runCombatFlow`), pas un aplatissage. */

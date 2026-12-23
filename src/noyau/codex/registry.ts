@@ -1872,16 +1872,27 @@ const CODEX_SPECS = {
     label: 'codex.fiche.manoeuvres', genre: 'codex.genre.manoeuvres', group: 'effets',
     // Une manœuvre est la PROJECTION mécanique d'un Trait de créature (#1226) : la prose affichée est le
     // VERBATIM du trait projetant (`traitProjectingManeuver`), jamais un résumé recopié dans la manœuvre.
-    build: (bibliotheque, cat) => collectionDuCatalogue('maneuvers', cat).map((m) => depuisEnveloppe(m, {
-      sub: libelleDeValeur(attackKindSchema, m.kind), desc: traitProjectingManeuver(m.id, cat)?.desc,
-      meta: facts(
-        fact(tr('codex.fiche.activation'), valeurFR(fichierManoeuvres, 'activation', m.activation)),
-        fact(libelleDElan('enTeteDeCout', undefined, cat), m.coutEnAvantage),
-        fact(tr('codex.fiche.portee'), m.range ? formatManeuverMeasure(m.range) : null),
-        fact(tr('codex.fiche.cible'), valeurFR(fichierManoeuvres, 'ciblage', m.ciblage)),
-      ),
-      sections: sections(...reverseSections('maneuvers', m.id, bibliotheque, cat)),
-    }, cat)),
+    build: (bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierManoeuvres);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      return collectionDuCatalogue('maneuvers', cat).map((m) => depuisEnveloppe(m, {
+        sub: libelleDeValeur(attackKindSchema, m.kind), desc: traitProjectingManeuver(m.id, cat)?.desc,
+        meta: facts(
+          fact(tr('codex.fiche.activation'), valeurFR(fichierManoeuvres, 'activation', m.activation)),
+          fact(libelleDElan('enTeteDeCout', undefined, cat), m.coutEnAvantage),
+          fact(tr('codex.fiche.portee'), m.range ? formatManeuverMeasure(m.range) : null),
+          fact(tr('codex.fiche.cible'), valeurFR(fichierManoeuvres, 'ciblage', m.ciblage)),
+          fact(nom('damage'), m.damage ? damageString(m.damage) : null),
+          fact(nom('subType'), m.subType ? refLabelAuCatalogue('weaponGroups', m.subType, undefined, cat) : null),
+          fact(nom('blast'), m.blast && m.ciblage === 'zone' ? formatManeuverMeasure(m.blast) : null),
+          fact(nom('ouverte'), m.ouverte ? humanizeCondition(m.ouverte, ETATS_DU_CODEX, false, cat, tr('codex.qui.porteur')) : null),
+          fact(nom('difficulty'), m.difficulty && m.difficulty !== DIFFICULTE_PAR_DEFAUT ? libelleDeDifficulte(m.difficulty, coeurDeLaPartie(cat)) : null),
+          ...(['mouvement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => fact(nom(cle), m[cle] ? valeurFR(fichierManoeuvres, cle, m[cle]) : null)),
+          ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic', 'fumee'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
+        ),
+        sections: sections(effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
+      }, cat));
+    },
   },
   doctrines: {
     label: 'codex.fiche.doctrines', genre: 'codex.genre.doctrines', group: 'effets',

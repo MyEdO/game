@@ -50,7 +50,7 @@ import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
-import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
+import { spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
 import { corpsQuiPorte, mountOf, mouvementDonne, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
@@ -142,8 +142,8 @@ export type HoverTargeting =
       line: 'dashed' | 'solid';
       /** Nom de l'arme ou du sort. */
       title: string;
-      /** Libellé de la compétence employée (« Projectiles (Arcs) », « Langue (Magick) »…). */
-      skill: string;
+      /** Libellé de la compétence employée (« Projectiles (Arcs) », « Langue (Magick) »…) ; absent, le geste ne jette aucun Test. */
+      skill?: string;
       /** Valeur de compétence NUE, et l'écart `base → cible` que le réticule affiche à côté : `mod`
        *  couvre TOUT ce qui sépare les deux — modificateurs situationnels, Difficulté, plafond des
        *  Difficultés et écrêtage de la cible (peut être 0). */
@@ -492,7 +492,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    return { kind: 'ok', line: 'dashed', title: option.label, skill: 'Capacité de Combat', base: 0, mod: 0, dmg: null };
+    return { kind: 'ok', line: 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null };
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return auContactEligible(active, target)
       ? { kind: 'ok', line: 'dashed', title: 'Au contact', skill: 'Corps à corps', base: 0, mod: 0, dmg: null }
@@ -607,12 +607,23 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 // Commit COMBATTANT (clic-token)
 // ───────────────────────────────────────────────────────────────────────────
 
+/** Le genre d'attaque que jette la `stat` d'une manœuvre. */
+const genreDuTest = (stat: EntreeDuDataset<'maneuvers'>['stat']): 'melee' | 'distance' => (stat === 'capacite-de-combat' ? 'melee' : 'distance');
+
+/** Le Test que jette `active` pour la manœuvre `option`, nommé : son attaque (`stat`), à défaut le Test de l'auteur que
+ *  porte son Flow (`testDeLAuteur`), sinon aucun. #7491 */
+function testDeLaManoeuvre(active: Combatant, { def }: AttackOption, cat: Catalogue): { skill?: string } {
+  if (def?.stat) return { skill: attackTestLabel(active, undefined, genreDuTest(def.stat), cat) };
+  const test = def?.effects.map((e) => testDeLAuteur(e.flow)).find(Boolean);
+  return test ? { skill: testSkillLabel(test, cat) } : {};
+}
+
 /** L'étape du Test de CC ou de CT, non opposé, de l'attaquant `attacker` qui active la manœuvre de créature `option` sur
  *  `cible`, ou sans cible désignée, `avantage` dépensé. LDB 85 l.290, l.318, l.445 ; CRB 115 l.374 */
 function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant | undefined, avantage: number): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), option.id, cat), attacker.id, 'manœuvre armée');
-  const kind = a.stat === 'capacite-de-combat' ? 'melee' : 'distance';
+  const kind = genreDuTest(a.stat);
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   return monoStep({
     id: idDansLaSequence(get, 'manoeuvre'), kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
