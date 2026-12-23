@@ -178,6 +178,7 @@ import {
   objetTenu,
   uidDArme,
   objetAuHasard,
+  maintenirLesPieces,
   objetLePlusPrecieux,
   objetsADelester,
   prisesEntieres,
@@ -1092,9 +1093,9 @@ function durationFromOp(o: OpDuree, ctx: OpsCtx, sujets: SujetsDeFormule): Durat
 
 /** La durée que l'op `o` déclare en donnée : jusqu'à la fin du prochain Tour de l'auteur des ops (`OpsCtx.tourDeLAuteur`),
  *  ses Rounds, ses heures, sinon `sansEcheance`. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
-function dureeDeclaree(o: { durationRounds?: Formula; durationHours?: Formula; jusquALaFinDuProchainTour?: true }, ctx: OpsCtx, sujets: SujetsDeFormule, sansEcheance: Duration): Duration {
+function dureeDeclaree(o: { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; jusquALaFinDuProchainTour?: true }, ctx: OpsCtx, sujets: SujetsDeFormule, sansEcheance: Duration): Duration {
   if (o.jusquALaFinDuProchainTour) return jusquALaFinDuProchainTourDe(garanti(ctx.auteurId, 'échéance', 'auteur de l’op'), !!ctx.tourDeLAuteur);
-  return o.durationRounds != null || o.durationHours != null ? durationFromOp(o, ctx, sujets) : sansEcheance;
+  return o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : sansEcheance;
 }
 
 /** L'op telle qu'elle vit en PASSIF : ses champs de durée sont consommés à la pose (l'`ActiveEffect`
@@ -2602,8 +2603,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rachat': {
-        const duree = durationFromCtx(ctx);
-        poserUnPorteur(target, { rachat: { flow: o.flow, minutes: o.minutes } }, ctx, garanti(duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance d’horloge de la source'));
+        const duree: Duration = o.sansEcheance ? { scale: 'permanent' } : durationFromCtx(ctx);
+        poserUnPorteur(target, { rachat: { flow: o.flow, ...(o.minutes !== undefined ? { minutes: o.minutes } : {}) } }, ctx, garanti(o.sansEcheance || duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance d’horloge de la source'));
         break;
       }
       case 'fermerLeRachat': {
@@ -3077,7 +3078,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
         }, remplaces, cat);
         absorber(remplaces);
-        const { durationRounds: _rounds, durationHours: _heures, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
+        const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
         appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
         break;
       }
@@ -3136,6 +3137,26 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
+        appliquer(o, duree);
+        break;
+      }
+      // ZI 13 l.407
+      case 'piecesMaintenues': {
+        const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
+        if (enc) appliquer({ ...o, enc });
+        break;
+      }
+      // ZI 13 l.905
+      case 'sansVoix': {
+        const duree = durationFromCtx(ctx);
+        applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(ctx.source ? { source: ctx.source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
+        appliquer(o, duree);
+        break;
+      }
+      // ZI 13 l.972
+      case 'etatRetenu': {
+        const duree = durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(ctx.source ? { source: ctx.source } : {}) });
         appliquer(o, duree);
         break;
       }
@@ -3274,6 +3295,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
       case 'immunitePsy':
+      case 'peurInspiree':
+      case 'tailleEnForceOpposee':
       case 'incomingTestMod':
       case 'sentinelle':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
@@ -3283,6 +3306,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
+        // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.
         // `immunitePsy` : lu par `psychImmuneToFrom` ; `incomingTestMod` : par
         // `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
         break;

@@ -229,6 +229,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
     case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, valeur: 50, tailleMin: 'petite' };
     case 'immunitePsy': return { op: 'immunitePsy', psych: [''] };
+    case 'peurInspiree': return { op: 'peurInspiree', indice: 1, creatures: [''] };
+    case 'tailleEnForceOpposee': return { op: 'tailleEnForceOpposee', crans: 1 };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
     case 'deityBan': return { op: 'deityBan', durationDays: 1 };
     case 'prayerForAction': return { op: 'prayerForAction', durationRounds: 1 };
@@ -240,6 +242,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
+    case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
+    case 'sansVoix': return { op: 'sansVoix' };
+    case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
     case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };

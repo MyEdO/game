@@ -235,6 +235,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/waterExposure.ts', "Exposition à l'eau"],
   ['src/engine/weaponDamage.ts', "Dégâts d'arme"],
   ['src/engine/weaponGroup.ts', "Groupe d'arme"],
+  ['src/engine/voix.ts', 'La voix d’un combattant et ce qui l’en prive'],
   ['src/engine/weaponLoad.ts', "Chargement d'arme (munition, chambre)"],
   ['src/engine/weaponStats.ts', "Stats d'affichage d'arme"],
   ['src/engine/wearPenalty.ts', 'Pénalité de port (armure)'],

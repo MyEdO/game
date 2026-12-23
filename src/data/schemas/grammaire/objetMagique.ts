@@ -4,7 +4,7 @@ import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
-import { passifsDe } from './mecanique';
+import { passifQuiSuspend } from './mecanique';
 import { refs } from './ref';
 import { qualityRefSchema } from './reference';
 import { diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
@@ -55,7 +55,7 @@ export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.st
 
 /** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239 */
 export const donsDeLaQualite = () => ({
-  passive: passifsDe().optional(),
+  passive: passifQuiSuspend().optional(),
   confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
 });
 

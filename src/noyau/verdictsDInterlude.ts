@@ -26,7 +26,15 @@ import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { settlementSchema, type SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { capacitesMagiques, findTrappingEnVente, groupeDeLArme, qualitesDArtisanat, qualityInstance } from '../data/schemas/catalogue/objets';
+import {
+  capacitesMagiques,
+  findTrappingEnVente,
+  groupeDeLArme,
+  matieresDeLObjet,
+  matieresDOuvrage,
+  qualitesDArtisanat,
+  qualityInstance,
+} from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
@@ -135,7 +143,8 @@ import {
   activityRolls,
   classGatedDifficulty,
   cleDEntrainement,
-  composantACommander,
+  composantsACommander,
+  composantsDeLOuvrage,
   cransDeLIngredient,
   creationDArtefact,
   enseignementDeLaGeole,
@@ -166,7 +175,7 @@ import {
   porteUnSort,
   viseUnGroupe,
   metiersDeLaPreparation,
-  prisesDuComposant,
+  prisesDesComposants,
 } from '../engine/activities';
 import { outOfTradeReason } from '../engine/disponibilite';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -838,14 +847,16 @@ export function refusDArtisanat(
   const sortImpose = sortDeLaFiche(tr);
   const cible = sortImpose || porteUnSort(tr) ? refusDuSortALier(s, h, sortImpose ?? c.cibles.spellId, c, conclue)
     : viseUnGroupe(tr) ? refusDuGroupeAViser(c.ouvrage, c.cibles.groupId, conclue, cat) : null;
-  const manque = cible ?? refusDuComposant(h, tr.id, tr.fabrication?.composant, cat);
+  const manque = cible ?? refusDesComposants(h, tr.id, composantsDeLOuvrage(tr, [...c.atouts, ...c.defauts], cat), cat);
   if (manque || spec.materialsBrass === null) return manque;
   return refusDeBourse(h, fromBrass(spec.materialsBrass), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
-/** Refus du `composant` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDuComposant`). ZI 13 l.761 */
-const refusDuComposant = (h: Combatant, ouvrage: string, composant: ComposantEssentiel | undefined, cat: Catalogue): RaisonDuRefus | null =>
-  (composant && !prisesDuComposant(h, composant, cat) ? { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: composant.creatures, unites: composant.unites } : null);
+/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.761 */
+const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
+  const lu = prisesDesComposants(h, composants, cat);
+  return 'manque' in lu ? { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: lu.manque.creatures, unites: lu.manque.unites } : null;
+};
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */
 export const ingredientsDeLaSeance = (h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
@@ -993,7 +1004,7 @@ export function refusDEntrainement(s: EtatDInterlude, heroId: string, activiteId
 
 /** Refus de Passer commande de l'article `articleId` : Activité (celle de l'édition du héros, `activiteDeLEdition`), expert, puis le
  *  prix de la Construction de l'invention planifiée (`prixDeLaCommande`) hors de la bourse, ou un article inconnu, hors
- *  commerce ou tenu en boutique (`articleACommander`, `orderBlockOf`), un composant absent du sac (`composantACommander`), puis un prix hors de la bourse.
+ *  commerce ou tenu en boutique (`articleACommander`, `orderBlockOf`), un composant absent du sac (`composantsACommander`), puis un prix hors de la bourse.
  *  Verdict UNIQUE de `orderItem` et du volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 ; ZI 13 l.761 */
 export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: IdDArticle): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
@@ -1008,7 +1019,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
     const block = orderBlockOf(article);
     if (block === 'sans-prix') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
     if (block === 'stock-ordinaire' && isTradable(article.availability)) return { motif: 'orderInShops', objet: dataLabel(article.label), disponibilite: article.availability };
-    const manque = refusDuComposant(h, articleId, composantACommander(article), cat);
+    const manque = refusDesComposants(h, articleId, composantsACommander(article), cat);
     if (manque) return manque;
   }
   return refusDeBourse(h, fromBrass(prixDeLaCommande(h, articleId, cat)), (_, cout) => ({ motif: 'orderTooExpensive', cout }));
@@ -1318,7 +1329,7 @@ function refusDeCommanderUnArtefact(s: EtatDInterlude, heroId: string, def: Acti
   const ouvrage = ouvrageACommander(def, c, cat);
   if (!ouvrage) return conclue ? { motif: 'choixAFaire', choix: 'capacite' } : null;
   if (prixDeLaComposition(s, heroId, def, c) === undefined) return { motif: 'orderRefused', raison: outOfTradeReason(t.label) };
-  return refusDuComposant(garanti(herosDe(s, heroId), heroId, 'héros qui commande'), t.id, composantACommander(t), cat) ?? refusDuPrixDeLaComposition(s, heroId, def, c);
+  return refusDesComposants(garanti(herosDe(s, heroId), heroId, 'héros qui commande'), t.id, composantsACommander(t), cat) ?? refusDuPrixDeLaComposition(s, heroId, def, c);
 }
 
 /** Le genre d'artefact de `t` a-t-il un prix et un temps de création ? ADE II 04 l.71 */
@@ -1880,12 +1891,13 @@ const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', g
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
-/** Le brouillon `c` où l'axe `axe` pose `valeur` ; un autre ouvrage perd les capacités magiques que son genre n'a pas. */
+/** Le brouillon `c` où l'axe `axe` pose `valeur` ; un autre ouvrage perd les capacités magiques que son genre n'a pas, et
+ *  les matières qu'il ne reçoit pas. */
 export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillon, valeur: string, cat: Catalogue): CompositionDActivite {
   const cle = POSE_DE_L_AXE[axe];
   if (axe === 'ouvrage') {
-    const permises = capacitesDeLOuvrage(valeur, cat);
-    const interdites = capacitesMagiques(cat).filter((q) => !permises.includes(q));
+    const permises = [...capacitesDeLOuvrage(valeur, cat), ...matieresDeLObjet(entreeDe('trappings', valeur, cat), cat)];
+    const interdites = [...capacitesMagiques(cat), ...matieresDOuvrage(cat)].filter((q) => !permises.includes(q));
     return { ...c, ouvrage: valeur, atouts: c.atouts.filter((q) => !interdites.some((x) => x === q)) };
   }
   if (axe === 'batiment') {

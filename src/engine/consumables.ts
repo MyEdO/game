@@ -16,12 +16,13 @@ import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { pieceDUneDesCreatures } from './harvest';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
 import { testDeSoinDe } from './healing';
-import type { PreparationId } from '../data/schemas/grammaire/valeurs';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
 import {
   objetAgissant,
@@ -70,7 +71,7 @@ export function usagesDe(t: FicheDeConsommable | undefined): UsageDeConsommable[
   const { consumable, consumableDuration, dose } = t;
   return [
     { consumable, ...(consumableDuration ? { consumableDuration } : {}), ...(dose ? { dose } : {}) },
-    ...(t.preparations ?? []).map(({ id, ...usage }) => ({ ...usage, preparation: id })),
+    ...(t.preparations ?? []).map(({ id, ...usage }) => ({ ...(usage.consumable ? { ...usage, consumable: usage.consumable } : { consumable, consumableDuration, dose }), preparation: id })),
   ];
 }
 
@@ -79,6 +80,34 @@ export function usagesDe(t: FicheDeConsommable | undefined): UsageDeConsommable[
 export function usageDe(t: FicheDeConsommable | undefined, preparation?: PreparationId): UsageDeConsommable | undefined {
   const visee = preparation === t?.preparation ? undefined : preparation;
   return usagesDe(t).find((u) => u.preparation === visee);
+}
+
+/** Un usage qu'une pièce récoltée donne sans préparation : celui de l'objet `produit` sous sa forme `preparation`, contre
+ *  `unites` pièces. ZI 13 l.459-462 */
+export interface UsageBrut { produit: TrappingData['id']; preparation: PreparationId; unites: number; usage: UsageDeConsommable }
+
+/** L'usage de la pièce récoltée `item`, telle quelle : le premier des objets faits d'elle (`fabrication.composant`) dont une
+ *  forme sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état ; `undefined` sans lui. ZI 13 l.459-462 */
+export function usageBrutDe(item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, cat: Catalogue): UsageBrut | undefined {
+  const etat = item.recolte?.etat;
+  if (!etat || etat === 'perdu') return undefined;
+  const regles = entreeDe('regles', 'preparation-alchimique', cat)?.preparations;
+  const formes = preparationSchema.options.filter((p) => regles?.[p] && !regles[p].voies && regles[p].jours[etat] !== undefined);
+  for (const t of collectionDuCatalogue('trappings', cat)) {
+    const composant = t.fabrication?.composant;
+    if (!composant || !pieceDUneDesCreatures(item, composant.creatures, cat)) continue;
+    for (const preparation of formes) {
+      const usage = usageDe(t, preparation);
+      if (usage) return { produit: t.id, preparation, unites: composant.unites, usage };
+    }
+  }
+  return undefined;
+}
+
+/** La fiche qui porte les usages de `item` : la sienne, ou, d'une pièce récoltée, l'usage qu'elle donne telle quelle
+ *  (`usageBrutDe`). ZI 13 l.459-462 */
+export function ficheDUsage(item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue): FicheDeConsommable & { specsSource?: TrappingData['specsSource'] } | undefined {
+  return usageBrutDe(item, cat)?.usage ?? ficheDObjetPorte(item, resolveTrapping);
 }
 
 /** Les préparations de la fiche `t` entre lesquelles un porteur choisit, celle par défaut en tête ; aucune quand il n'a pas
@@ -118,9 +147,9 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
  *  (`argumentDeLObjet`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
 export function flowDUsage(
-  item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
+  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
 ): Flow | undefined {
-  const fiche = ficheDObjetPorte(item, resolveTrapping);
+  const fiche = ficheDUsage(item, resolveTrapping, cat);
   const flow = usageDe(fiche, preparation)?.consumable;
   if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
   return avecLArgument(flow, argumentDeLObjet(item, fiche, cat));
@@ -129,7 +158,7 @@ export function flowDUsage(
 /** Le Flow de l'usage `preparation` que le porteur PREND lui-même (`flowDUsage`) ; `undefined` pour un objet qui s'ouvre sur
  *  un Test de soin (`testDeSoinDe`) : l'acte de soin `remede` seul le joue. LDB 13 l.106 ; CRB 034 l.37-39 */
 export function consommableDe(
-  item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
+  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
 ): Flow | undefined {
   const flow = flowDUsage(item, resolveTrapping, cat, preparation);
   return flow && !testDeSoinDe(flow) ? flow : undefined;
@@ -214,8 +243,8 @@ export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping
   ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
 
 /** L'objet offre-t-il un usage de consommable en combat comme hors combat ? Un gibier se dépèce hors combat. */
-export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
-  return !seDepece(item, resolveTrapping) && consommableDe(item, resolveTrapping) !== undefined;
+export function isConsumable(item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !seDepece(item, resolveTrapping) && consommableDe(item, resolveTrapping, cat) !== undefined;
 }
 
 /** Échéance d'horloge des effets durables du consommable : `now + durée résolue` (minutes/heures/jours,

@@ -73,10 +73,10 @@ describe('armures — le PA annoncé dans la desc concorde avec le champ `pa` d�
 
   // NON-VACUITÉ : les `it()` ci-dessous ne naissent que des armures dont la desc ANNONCE un PA — sans
   // ce gel, un filtre qui ne sélectionne plus rien (renommage de champ, valeur déplacée) rendrait la
-  // garde VERTE et MUETTE. Population mesurée le 2026-12-22 : 8 armures pourvues d'un `pa` numérique et
+  // garde VERTE et MUETTE. Population mesurée le 2026-12-23 : 7 armures pourvues d'un `pa` numérique et
   // d'une `desc`, dont 2 annoncent un PA en toutes lettres. Égalité STRICTE : tout retrait se motive ici.
-  it('la population sous garde est celle mesurée (8 armures ; le filtre ne s’est pas vidé)', () => {
-    expect(armures.length).toBe(8);
+  it('la population sous garde est celle mesurée (7 armures ; le filtre ne s’est pas vidé)', () => {
+    expect(armures.length).toBe(7);
     expect(armures.filter((t) => [...t.desc.matchAll(new RegExp(PA_MENTION.source, 'gi'))].length > 0).map((t) => t.id))
       .toEqual(['cotte-de-mailles-de-bravoure-usurpee', 'plateloup']);
   });

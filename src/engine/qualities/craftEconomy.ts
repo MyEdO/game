@@ -1,14 +1,16 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
 import type { TrappingData } from '../../data/schemas/trappings.types';
-import { qualitesDeLObjet, type QualityCarrier } from './dispatch';
+import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 
+/** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.816, l.855 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
-  qualitesDeLObjet(c, cat).filter((r) => r.data?.subType === 'objet');
+  qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.matiere) }, cat).filter((r) => r.data?.subType === 'objet');
 
 /** LDB 60 l.11, l.30-32 */
 export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -31,6 +33,16 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   if (!t.price || typeof t.price !== 'object') return null;
   const brass = toBrass(priceToMoney(t.price)) * craftPriceFactor({ qualities: t.qualities ?? [] }, cat) * facteur;
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
+}
+
+/** Les matières employées à l'objet `i` (`qualities.json`, `matiere`), chacune aux unités que demande son Encombrement, une au
+ *  moins, et leur prix en sous de cuivre. ZI 13 l.763-773, l.808-818, l.855 */
+export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): { creatures: Id<'creature'>[]; unites: number; prix: number }[] {
+  const unites = Math.max(1, encDeLObjet(i, cat));
+  return (i.qualities ?? []).flatMap((q) => {
+    const m = entreeDe('qualities', q.id, cat)?.matiere;
+    return m ? [{ creatures: m.creatures, unites, prix: m.prixParEnc ? toBrass(m.prixParEnc) * unites : 0 }] : [];
+  });
 }
 
 /** LDB 60 l.11, l.36-38, l.42-44 */

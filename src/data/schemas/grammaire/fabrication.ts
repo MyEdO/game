@@ -6,30 +6,42 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
-import { enumNomme } from './valeurs';
-
-/** Ce que fabrique l'alchimiste, l'apothicaire, l'herboriste ou l'empoisonneur. ZI 13 l.443-468 */
-export const formeDePreparationSchema = enumNomme({ potion: 'Potion', onguent: 'Onguent', poison: 'Poison' });
+import { conservationSchema, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */
 const composantSchema = nommerChamps(z.strictObject({
   creatures: refs('creature', { min: 1 }),
   unites: z.number().int().positive(),
+  prisDeForce: refs('quality', { min: 1 }).optional(),
 }), {
   creatures: { label: 'Créatures', inverseCodex: true, hint: 'La pièce d’une seule d’entre elles, ou d’une créature de leur genre, suffit' },
   unites: { label: 'Unités', hint: 'Points d’Encombrement de pièces que consomme l’ouvrage' },
+  prisDeForce: { label: 'Pris de force', hint: 'Les Qualités de l’ouvrage dont une pièce au moins a été récoltée sur une dépouille' },
 });
+
+/** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
+ *  d'Encombrement de l'objet à créer. ZI 13 l.763-773, l.808-818, l.855 */
+export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  type: genreDArmeSchema.optional(),
+  groupes: refs('weaponGroup', { min: 1 }).optional(),
+  matiere: matiereDArmureSchema.optional(),
+  creatures: refs('creature', { min: 1 }),
+  prixParEnc: moneySchema.optional(),
+}).refine((m) => m.type !== undefined || m.groupes !== undefined, { message: 'Une matière nomme le type ou les Groupes de l’objet qu’elle fait.' }), {
+  type: { label: 'Type d’arme' },
+  groupes: { label: 'Groupes de l’objet' },
+  matiere: { label: 'Matière de l’arme', hint: 'Seule une arme de cette matière la reçoit' },
+  creatures: { label: 'Créatures', inverseCodex: true, hint: 'La pièce d’une seule d’entre elles, ou d’une créature de leur genre, suffit' },
+  prixParEnc: { label: 'Prix par point d’Encombrement', hint: 'S’ajoute au prix de l’objet' },
+}), { raison: 'la matière qu’un artisan emploie à un ouvrage : seule une Qualité la déclare', ticket: 738 });
 
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),
-  /** ZI 13 l.437-468 */
-  formes: z.array(formeDePreparationSchema).min(1).optional(),
   /** ZI 13 l.884 */
   dr: z.number().int().positive().optional(),
   modele: ref('trapping').optional(),
 }), {
   composant: { label: 'Composant essentiel', hint: 'Les pièces de créature que l’ouvrage exige en plus de ses matériaux' },
-  formes: { label: 'Formes de préparation', hint: 'Présentes : une préparation, dont chaque forme ouvre ses Métiers ; elle se commande toute faite' },
   dr: { label: 'DR nécessaires', hint: 'Les DR du Test étendu de l’artefact, à la place de ceux de la règle' },
   modele: { label: 'Objet ordinaire', hint: 'L’objet dont le prix et la disponibilité cotent l’ouvrage quand sa fiche n’en imprime pas' },
 });
@@ -38,10 +50,21 @@ export const fabricationSchema = nommerChamps(z.strictObject({
 const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   metier: specDe('skill', 'metier'),
   mod: z.number().int().multipleOf(10).optional(),
+  subType: ref('weaponGroup').optional(),
 }), {
   metier: { label: 'Métier' },
   mod: { label: 'modificateur' },
+  subType: { label: 'Sous-type', hint: 'Seulement pour une préparation de ce sous-type' },
 }), { raison: 'un Métier d’une forme de préparation : seule sa fiche de `regles.json` les déclare', ticket: 738 });
 
-/** Les Métiers de chaque forme de préparation. ZI 13 l.447, l.457, l.468 */
-export const preparationsSchema = z.record(formeDePreparationSchema, z.array(voieDePreparationSchema).min(1));
+/** Qui prépare une forme, et combien de jours elle se garde selon l'état de son composant. ZI 13 l.447-468 */
+const formeDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  voies: z.array(voieDePreparationSchema).min(1).optional(),
+  jours: z.partialRecord(conservationSchema, z.number().int().positive()),
+}), {
+  voies: { label: 'Métiers', hint: 'Vide : aucune Compétence ne la prépare, et elle ne s’achète pas' },
+  jours: { label: 'Conservation (jours)', hint: 'Par état du composant ; un état absent ne donne pas cette forme' },
+}), { raison: 'une forme de préparation : seule la fiche `preparation-alchimique` de `regles.json` les déclare', ticket: 738 });
+
+/** Les formes de préparation. ZI 13 l.443-468 */
+export const preparationsSchema = z.partialRecord(preparationSchema, formeDePreparationSchema);

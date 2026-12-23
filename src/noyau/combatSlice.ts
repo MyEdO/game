@@ -189,7 +189,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
-import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
+import { backstabWeapon, issuesSelonLaTaille, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import {
   setContact,
   setEngaged,
@@ -223,13 +223,13 @@ import {
   setCompatibleAvecSangle,
   objetTenu,
   bouclierUtilisable,
-  ficheDObjetPorte,
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import {
   consommableDe,
+  ficheDUsage,
   usageDe,
 } from '../engine/consumables';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
@@ -524,15 +524,17 @@ function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: strin
   const entrave = rt.opposition;
   // Le jet de l'entrave, figé à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66 ;
   // LDB 12 l.160, l.166
+  const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
+  const selonLaTaille = source && issuesSelonLaTaille(source, active, cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));
+    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));
   const step = monoStep({
     id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
     ligne: { test: rt.teste }, difficulty: rt.difficulty,
     stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-    meta: { etat, source: entiteDAction(actionDuVerbe(cat, 'seRemettre', etat)), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+    meta: { etat, source: entiteDAction(actionDuVerbe(cat, 'seRemettre', etat)), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
     annulable: {},
   }, cat);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
@@ -2357,7 +2359,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       const it = (porteur.items ?? []).find((i) => i.uid === uid)!;
       const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
-      const usage = usageDe(ficheDObjetPorte(it, resolveTrapping), preparation);
+      const usage = usageDe(ficheDUsage(it, resolveTrapping, get().catalogue), preparation);
       const flow = usage && consommableDe(it, resolveTrapping, get().catalogue, usage.preparation);
       if (!flow) return void refuserGesteDuSiege(get, set, { motif: 'objetNonConsommable', objet: dataLabel(it.label) });
       if (refuseSi(get, set, (s) => refusDeConsommer(s, porteur, it, flow, usage.preparation))) return;

@@ -21,11 +21,11 @@ import {
   canStow,
   itemLabel,
   seMetEnUsage,
-  ficheDObjetPorte,
 } from '../engine/items';
 import {
   attendUnPoison,
   consommableDe,
+  ficheDUsage,
   seDepece,
   preparationsDe,
   usageDe,
@@ -123,7 +123,7 @@ export function gestesDeLObjet(
     return { tenue, geste: { verbe: 'garnirLaPanoplie', args: [porteurId, set!.id, slot, vise] }, refus: refusEmplacementDeMain(s, hero!, set!.id, slot, vise) };
   };
   const utiliser = (h: Combatant, defaut: Flow): NonNullable<GestesDeLObjet['utiliser']> => {
-    const fiche = ficheDObjetPorte(it, resoudre);
+    const fiche = ficheDUsage(it, resoudre, cat);
     const preparations = preparationsDe(fiche);
     if (!preparations.length) return { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut)), depece: seDepece(it, resoudre) };
     return { refus: verrou, choix: preparations.map((id) => {

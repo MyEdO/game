@@ -43,7 +43,7 @@ import {
   type ActivityDef,
 } from '../engine/activities';
 import { describeQuality } from '../engine/qualities/describe';
-import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
+import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
@@ -459,10 +459,10 @@ const coutsDe = <T>(c: CibleACout<T>) => (
 const qualite = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label);
 /** Les qualités qu'offre encore à la composition `c` l'ouvrage que `lue` retient. */
 interface OffreDeQualites { lue: LueDeLaComposition; offertes: (c: CompositionDActivite, cat: Catalogue) => readonly string[] }
-/** L'Artisanat vise les Atouts, les Défauts et les capacités magiques (`capacitesDeLOuvrage`) ; une commande, ces capacités
- *  seules ; l'objet à composer, les Atouts seuls. LDB 23 l.95 ; ADE II 04 l.25-36, l.83 ; AA 12 l.53 */
+/** L'Artisanat vise les Atouts, les Défauts, les capacités magiques (`capacitesDeLOuvrage`) et les matières (`matieresDeLObjet`) ; une commande, ces capacités
+ *  seules ; l'objet à composer, les Atouts seuls. LDB 23 l.95 ; ADE II 04 l.25-36, l.83 ; AA 12 l.53 ; ZI 13 l.763-773, l.808-818 */
 const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
-  { lue: aEngager, offertes: (c, cat) => { const { atouts, defauts } = qualitesDArtisanat(cat); return [...atouts, ...defauts, ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts)]; } },
+  { lue: aEngager, offertes: (c, cat) => { const { atouts, defauts } = qualitesDArtisanat(cat); return [...atouts, ...defauts, ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts), ...matieresDeLObjet(entreeDe('trappings', c.ouvrage, cat), cat)]; } },
   { lue: aCommander, offertes: (c, cat) => capacitesDeLOuvrage(c.ouvrage, cat, c.atouts) },
   { lue: aComposer, offertes: (_c, cat) => qualitesDArtisanat(cat).atouts },
 ];

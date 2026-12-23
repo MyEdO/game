@@ -60,10 +60,12 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   diseases?: readonly Disease[];
 }
 
-/** Talents qu'un symptôme déclaré suspend tant qu'il dure (`suppressTalents` passif, lu par `diseasePassiveOps`) :
- *  lecture ciblée d'un passif STRUCTUREL, comme `talentsOctroyes`. CRB 039 l.187 */
-function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, cat: Catalogue): Set<string> {
-  return new Set(diseasePassiveOps(c, cat).flatMap(({ op }) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
+/** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un objet porté ou tenu suspend
+ *  (`passifsDesObjetsPortes`), par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
+ *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.907 */
+function talentsSuspendusParUnPassif(c: Omit<PorteurDeTalents, 'talents' | 'traits'>, cat: Catalogue): Set<string> {
+  const ops = [...diseasePassiveOps(c, cat).map(({ op }) => op), ...passifsDesObjetsPortes(c, cat).flatMap((p) => p.ops)];
+  return new Set(ops.flatMap((op) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
@@ -95,8 +97,8 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
  *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
  *  octroyés par un effet ACTIF (`effectGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
- *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
- *  suspend (`suppressTalents` passif, CRB 039 l.187) —
+ *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré ou
+ *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 13 l.907) —
  *  PORTE UNIQUE de la POSSESSION effective : tout lecteur qui demande « le porteur a-t-il ce Talent, à
  *  quel niveau ? » (capacités de combat, +DR, passifs, Groupes, Conditions `has`, fiche) passe par elle.
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une
@@ -114,9 +116,9 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
   }
-  const parLesMaladies = talentsSuspendusParLesMaladies(c, cat);
+  const parUnPassif = talentsSuspendusParUnPassif(c, cat);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
-    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parLesMaladies.has(t.talentId))
+    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parUnPassif.has(t.talentId))
     .map((t) => {
       if (!('times' in t)) return t;
       const times = niveauBorne(t, cat);
