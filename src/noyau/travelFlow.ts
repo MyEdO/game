@@ -28,7 +28,7 @@ import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { bandesDeContagion } from './contagion';
+import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
 import { porteursABord, porteursDesBetes } from './shipCrew';
 
@@ -1292,7 +1292,7 @@ function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet
   ];
   const dus = trajet === 'naufrage' ? [] : calculerLesTestsDExposition(get, set, duree, [voyageurs], incubationPendantLeVoyage(get));
   get().avancerLHorloge(duree);
-  return bandesDeContagion(get, set, dus);
+  return etapesDeContagion(get, set, dus);
 }
 
 /** Clôt la chaîne de Conduite d'attelage du jour : les km acquis, puis les Étapes que le jour ouvre et clôt

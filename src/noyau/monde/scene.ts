@@ -33,14 +33,16 @@ import type {
   Terrain,
 } from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
   architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
   dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, offreDeTaverneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
+  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
   victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
+import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
@@ -147,6 +149,8 @@ export interface SceneEntity {
   talentsDeCarriere?: ParcoursDeCarriere['talentsDeCarriere'];
   competencesDeCarriere?: ParcoursDeCarriere['competencesDeCarriere'];
   dotationsDeCarriere?: ParcoursDeCarriere['dotationsDeCarriere'];
+  /** PERSONNAGE : le tirage du générateur dont il est né (`avecLePnj`, `noyau/generateur.ts`). MyEdO/game#7489 */
+  tirage?: TirageDuGenerateur;
   /** Source de lumière (brouillard de guerre) : rayon d'éclairage en MÈTRES, la même unité qu'au
    *  catalogue (`PropData.light`, #1507) — c'est `rayonEnCases` (`noyau/monde/vision.ts`) qui le ramène aux
    *  cases de la scène. Override de l'instance ; sinon le rayon vient du TYPE de prop
@@ -951,6 +955,10 @@ export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<Porte
 /** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
 export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
   ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
+
+/** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
+export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
+  ({ ...scene, flags: { ...scene.flags, ...Object.fromEntries(portes.map((p) => [porteBatieKey(p.id), true])) } });
 
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 

@@ -19,10 +19,9 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
-import { drainPendingLog } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, drainPendingLog } from './combatEffects';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
-import type { RNG } from '../engine/dice';
 import {
   defenseValue,
   defenseBaseValue,
@@ -154,34 +153,41 @@ function floatTag(tgt: Combatant, text: string): void {
  *  voie SILENCIEUSE (non-héros/Surpris) ET la voie CASCADE (héros influençable) tirent à l'identique. */
 export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number) => EntreeDuJournal[] | void;
 
-/**
- * Application des EFFETS d'une manœuvre à UNE cible qui a PERDU l'opposition (ou n'en avait pas) — la
- * conséquence de `hitOne`, extraite en fonction PARTAGÉE : les effets AUTHORÉS (`def.effects`, GameOp :
- * Dégâts `wounds` + États + pétrification) sont appliqués avec la marge (`margin` : DR net + Avantage
- * variable) et l'`indice`, puis le chiffre flottant de Dégâts + la mise à 0 PB + la conséquence post-touche
- * (entraînement de la Langue). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
- * par l'applier de cascade `defenseDeManoeuvre` (héros influençable). Renvoie les lignes de journal.
- */
-export function applyManeuverEffects(
-  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined, rng: RNG,
+/** Les effets authorés d'une manœuvre (`def.effects`, et ceux des Traits qu'elle confère) sur UNE cible qui a perdu
+ *  l'opposition ou n'en avait pas, à la marge et à l'Indice de sa `touche`, puis ce que la touche en fait
+ *  (`acheverLaManoeuvre`), confié au dé quand un effet en ouvre un. Lu par la voie silencieuse (`resolveManeuver`) et par
+ *  l'applier `defenseDeManoeuvre`. */
+function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche: ToucheDeManoeuvre, tgt: Combatant): EntreeDuJournal[] {
+  const { def, indice, margin } = touche;
+  const cat = get().catalogue;
+  const empetre = stacks(tgt, COND.empetre, cat);
+  const avant = { pb: tgt.wounds.current, empetre };
+  // ZI 03 l.75, l.77
+  const effets = [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
+  const porteurs = comptePorteursDeSuite(get());
+  const lines = applyTriggeredEffects(get, attacker, effets, 'onHit', { victim: tgt, margin, indice, rng: battleRng(), set, attackKind: def.kind });
+  if (comptePorteursDeSuite(get()) > porteurs) {
+    confierLaSuite(set, [{ verbe: 'acheverLaManoeuvre', touche, avant }]);
+    return lines;
+  }
+  return [...lines, ...acheverLaManoeuvre(get, set, attacker, touche, tgt, avant)];
+}
+
+/** Ce que joue la touche d'une manœuvre une fois ses effets appliqués, `avant` : les Blessures et l'État Empêtré de la
+ *  cible avant eux (clôture `acheverLaManoeuvre` quand un dé les faisait attendre). */
+function acheverLaManoeuvre(
+  get: Get, set: SetFn, attacker: Combatant, { def, margin }: ToucheDeManoeuvre, tgt: Combatant, avant: { pb: number; empetre: number },
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const lines: EntreeDuJournal[] = [];
-  const hadEmpetre = stacks(tgt, COND.empetre, cat);
-  const before = tgt.wounds.current;
-  // ZI 03 l.75, l.77
-  const effets = [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
-  lines.push(...applyTriggeredEffects(get, attacker, effets, 'onHit', { victim: tgt, margin, indice, rng, set, attackKind: def.kind }));
-  const wl = before - tgt.wounds.current;
+  const wl = avant.pb - tgt.wounds.current;
   // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
-  if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });
+  if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng: battleRng() } });
   if (wl > 0) floatDamage(tgt, wl);
   const consequences: Applique = [];
   if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, cat);
   lines.push(...consequences);
-  const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
-  if (pull && pull.length) lines.push(...pull);
-  return lines;
+  return [...lines, ...(tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? [])];
 }
 
 /** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : une attaque qui la touche, son Destin s'offre avant les
@@ -198,7 +204,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
     return [];
   }
   if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, undefined) }];
-  return applyManeuverEffects(get, set, attacker, touche.def, tgt, touche.indice, touche.margin, battleRng());
+  return applyManeuverEffects(get, set, attacker, touche, tgt);
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -474,7 +480,7 @@ function measureMeters(spec: ManeuverMeasure | undefined, ref: Combatant, cat: C
 }
 
 /** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
- *  LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.198 */
+ *  LDB 85 l.170 ; Middenheim 04 l.22 ; CRB 115 l.198 */
 const vivante = (c: Combatant, cat: Catalogue): boolean => !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : une cible non vivante quand elle n'en vise que de vivantes
@@ -534,7 +540,7 @@ function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: C
   }
   if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     // Hurlement fantomatique (LDB 85 l.170) : `toutAutour`, aucun camp ; `adversairesAutour` sert les textes qui
-    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.11). Les vivantes seules : `cibleVivante`.
+    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.22). Les vivantes seules : `cibleVivante`.
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
     const affected = combatantsWithinRadius(scene, attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat));
@@ -1157,4 +1163,14 @@ export const TABLES = {
       return { applique: journal };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: {
+    acheverLaManoeuvre: (get, set, { touche, avant }) => {
+      const attacker = inBattleId(get().battle, touche.attackerId);
+      const tgt = inBattleId(get().battle, touche.targetId);
+      if (!attacker || !tgt) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(touche.def.label) }, 'cible')], 'information'); return; }
+      journaliser(get, set, acheverLaManoeuvre(get, set, attacker, touche, tgt, avant), 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
+      set(touchActors(get()));
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+  },
 } satisfies FragmentDeTables;

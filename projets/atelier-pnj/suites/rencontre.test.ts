@@ -23,7 +23,7 @@ const premiereCarriere = carrieresOuvertes(especeDuPersonnage(personnageDuProfil
 
 /** Un PNJ de carrière et un profil du bestiaire. */
 const CARRIERE = { ...auProfil(personnageDuProfil(humanoide, 'pnj-carriere'), humanoide, { [premiereCarriere]: 1 }), label: 'Carrière de test' };
-const PROFIL = { ...personnageDuProfil(profils[Math.floor(profils.length / 2)].id, 'pnj-profil'), label: 'Profil de test' };
+const PROFIL = { ...personnageDuProfil(humanoide, 'pnj-profil'), label: 'Profil de test' };
 
 /** La page dont le document garde `pnj` et `rencontres`, au lieu Rencontres, celle de nom `nom` ouverte. */
 function ouverte(pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[], nom?: string): HTMLElement {

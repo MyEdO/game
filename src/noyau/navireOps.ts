@@ -94,15 +94,16 @@ export function navireVise(s: EtatDeJeu): { coque: Combatant; enVoyage: boolean 
   return bati ? { coque: bati.hull, enVoyage: false } : null;
 }
 
-/** La coque visée par `navire`, et l'écriture qui la persiste ; `null` sans navire de campagne à coque. */
-function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: () => void } | null {
+/** La coque visée par `navire`, et l'écriture qui la persiste, avec au recap du jour en mer les lignes que ses ops ont
+ *  dites ; `null` sans navire de campagne à coque. */
+export function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: (lignes: EntreeDuJournal[]) => void } | null {
   const visee = navireVise(get());
   if (!visee) return null;
   const { coque } = visee;
-  if (visee.enVoyage) {
-    return { coque, persister: () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); } };
-  }
-  return { coque, persister: () => setVesselHull(get, set, coque.wounds.current, coque.wounds.max) };
+  const ecrire = visee.enVoyage
+    ? () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); }
+    : () => setVesselHull(get, set, coque.wounds.current, coque.wounds.max);
+  return { coque, persister: (lignes) => { ecrire(); noteSeaLine(get, set, lignes); } };
 }
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
@@ -218,7 +219,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
         ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx), cat)
         : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng, sourceDuLot(ctx), cat);
     case 'perilDeMer':
-      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
+      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
       return navireHostileEnVue(get, set, coque, o, nomDeSource(ctx));
     case 'combatEnMer':
@@ -425,28 +426,32 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx)
   const ctx: OpsCtx = { ...base, hull: coque, catalogue: get().catalogue };
   const lignes: EntreeDuJournal[] = [];
   let pures: GameOp[] = [];
-  const viderLesPures = (): void => {
-    if (!pures.length) return;
+  const file = [...e.ops];
+  const confierLeReste = (): void => {
+    if (file.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
+  };
+  /** `false` : leurs dés sont à la porte, le reste de la file leur est confié. */
+  const jouerLesPures = (): boolean => {
+    if (!pures.length) return true;
     const issue = applyLeafOps(get, set, coque, { ...e, ops: pures }, ctx);
-    if (issue === MAIN_RENDUE) throw new Error(`#1652 — une op à dé ouvert à la porte vise le navire (${pures.map((o) => o.op).join(', ')}) : son applier ne retrouverait pas la coque.`);
+    if (issue === MAIN_RENDUE) { persister([]); return false; }
+    persister(issue);
     lignes.push(...issue);
     pures = [];
-    persister();
+    return true;
   };
-  const file = [...e.ops];
   while (file.length) {
     const o = file.shift()!;
     if (estTableDuNavire(o)) { file.unshift(...[...tirerLaTable(o, ctx, ctx.rng)].flatMap((r) => r.ops)); continue; }
     if (o.op === 'delayed') { scheduleDelayedOps(get, set, coque, o, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
     if (!estOpABord(o)) { pures.push(o); continue; }
-    viderLesPures();
+    if (!jouerLesPures()) { file.unshift(o); confierLeReste(); return lignes; }
     const avant = comptePorteursDeSuite(get());
-    lignes.push(...appliquerOpDuNavire(get, set, coque, o, ctx));
-    if (comptePorteursDeSuite(get()) > avant && file.length) {
-      confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
-    }
+    const dites = appliquerOpDuNavire(get, set, coque, o, ctx);
+    noteSeaLine(get, set, dites);
+    lignes.push(...dites);
+    if (comptePorteursDeSuite(get()) > avant) confierLeReste();
   }
-  viderLesPures();
-  noteSeaLine(get, set, lignes);
+  jouerLesPures();
   return lignes;
 }

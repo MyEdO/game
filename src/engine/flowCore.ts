@@ -551,7 +551,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'presenceDuGuet': return lieuDeLaCondition(cond.lieu, ctx.monde)?.presenceDuGuet !== undefined;
     case 'lotsIllicites': {
-      if (!ctx.monde) return false;
+      if (!ctx.monde || (cond.couverts && !ctx.monde.cargaisonCouverte())) return false;
       const seuil = cond.nature ? rangDeLaNature(cond.nature.id, ctx.monde.cat) : 0;
       return ctx.monde.naturesIllicites().some((nature) => rangDeLaNature(nature, ctx.monde!.cat) >= seuil);
     }

@@ -250,6 +250,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
     case 'preventInfection': return { op: 'preventInfection' };
     case 'aideMedicale': return { op: 'aideMedicale' };
+    case 'nourrir': return { op: 'nourrir' };
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
     case 'amputer': return { op: 'amputer', sequels: [] };
@@ -335,7 +336,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'demarquer': return { op: 'demarquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marques: [marqueSemee(cat)?.marque ?? ''] };
     case 'adherer': return { op: 'adherer', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     case 'quotaAcquitte': return { op: 'quotaAcquitte', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
-    // L'op exige l'un de ses trois effets (`mod`, `dr` ou `pctDuTuteur`) : la neuve naît par le premier.
+    // L'op exige l'un de ses effets : la neuve naît par le premier, `mod`.
     case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };
     case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
     case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };

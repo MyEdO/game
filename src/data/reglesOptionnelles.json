@@ -2593,5 +2593,19 @@
     "default": false,
     "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
+  },
+  {
+    "id": "conscience-des-mineurs",
+    "type": "reglesOptionnelles",
+    "label": "Conscience professionnelle des mineurs",
+    "ref": "AA 09 l.454",
+    "source": {
+      "book": "aux-armes",
+      "page": 116
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée par défaut. Active, chaque mineur embauché tire sa Conscience professionnelle : il peut exiger davantage, ne pas venir, ou ne travailler que commandé ou surveillé. Un contremaître rend tous les mineurs productifs."
   }
 ]

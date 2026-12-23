@@ -152,6 +152,7 @@ import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -273,6 +274,7 @@ import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
+import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
 import jaugesJson from './jauges.json';
@@ -910,7 +912,7 @@ const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 export function findNavalTrait(id: string): NavalTraitData | undefined {
   return traitNavalParId(id);
 }
-/** Index des ports de la Mer des Griffes (#217, MDG 15 l.439-506) — catalogue app-owned éditable au
+/** Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) — catalogue app-owned éditable au
  *  Codex, consommé PAR RÉFÉRENCE depuis un lieu de la carte du monde (`MapPlace.port.ref`,
  *  `noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie `mer` de `cargoes.json`
  *  (+ marqueurs `commerce-mer`/`minimum-vital`), même vocabulaire que `PortProfile` (`engine/seaVoyage.ts`). */
@@ -1135,6 +1137,8 @@ export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
+export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */

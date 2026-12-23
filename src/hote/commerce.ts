@@ -21,7 +21,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { deElide, t } from '../i18n';
-import type { ZonesDeLEcran } from './ecran';
+import { pucesDeContrebande, type ZonesDeLEcran } from './ecran';
 import {
   bouton, boutonDeGeste, boutonDuNoyau, choix, entite, formulaireDuNoyau, jauge, ligne, puce, saisieDeValeurs,
   type Bouton, type Curseur, type Element, type Entite, type Jauge, type Jeu as JeuDeLElement, type Puce,
@@ -81,7 +81,7 @@ function offre(cat: Catalogue, cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, r
   const sous = o.nature !== null ? t('ecran.commerce.contrebandier', { nature: o.nature }) : o.qualite ? t('ecran.commerce.vigneron', { qualite: o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom }) })
     : t(o.evaluer ? 'ecran.commerce.vigneronSansAvis' : cle === 'port' ? 'ecran.commerce.negociantDuQuai' : 'ecran.commerce.negociant');
   const e = avecIcone(entite(`offre/${o.id}`, o.nom, [
-    ligne('sous', sous), ...(o.surplus ? [puce('marque', t('ecran.commerce.surplus'), null)] : []),
+    ligne('sous', sous), ...(o.nature !== null || o.surplus ? [puce('marque', t(o.nature !== null ? 'ecran.marche.nature' : 'ecran.commerce.surplus'), null)] : []),
     puce('dispo', t('ecran.marche.dispo'), enc(o.dispo)), puce('prix', t('ecran.marche.prix'), t('ecran.marche.parEnc', { prix: formatMoney(o.prixParEnc) })),
     puce('estimation', t('ecran.commerce.estimation'), formatMoney(o.acheter.estimation)),
     ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') }, cat)] : []),
@@ -135,7 +135,7 @@ function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
   ];
   return { ...avecIcone(entite(`lot/${l.uid}`, l.nom, [puce('quantite', t('ecran.marche.quantite'), enc(l.enc))]), l.icone), page: page(l.nom, t('ecran.commerce.leLot'), t('ecran.commerce.encSur', { enc: l.enc, porteur: p.nom }), [
     puce('base', t('ecran.marche.prix'), base, t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) })),
-    ...(l.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), l.nature)]), ...(l.enRegle ? [puce('papiers', t('ecran.marche.papiers'), t('ecran.marche.enRegle'))] : []),
+    ...pucesDeContrebande(l),
     ...(devis ? [puce('mise', t('ecran.commerce.mise'), formatMoney(devis.estimation))] : []),
     choix('voies', t('ecran.commerce.leLot'), voies),
   ], t(NOTE_DU_LOT[cle])) };

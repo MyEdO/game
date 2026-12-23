@@ -142,8 +142,10 @@ export {
   tirerUn,
   type RNG,
   rollDice,
+  roll,
 } from '../engine/dice';
 export { chebyshev } from '../engine/grid';
+export { rangeesImposables } from './generateur';
 export {
   COND,
   hasCondition,
@@ -540,6 +542,8 @@ export {
   refusDeLaValeur,
   refusDeRetrait,
   refusDuRenommage,
+  refusDuTirage,
+  tirageOffert,
   idDeLaSceneEditee,
   projetEdite,
   sceneEditee,
@@ -875,7 +879,7 @@ export {
 export { RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
-export { TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
+export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
@@ -901,7 +905,13 @@ export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
-export { facesDuDe, findTierEntry, fourchette, type DeDeTable } from '../engine/tables';
+export {
+  facesDuDe,
+  findTierEntry,
+  fourchette,
+  type DeDeTable,
+  findTableEntry,
+} from '../engine/tables';
 export { charAbr } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
@@ -960,6 +970,7 @@ export {
   type StepId,
 } from './creation/brouillon';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {

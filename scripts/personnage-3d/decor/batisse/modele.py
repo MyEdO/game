@@ -12,14 +12,14 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, appareil, autour, brins, chaine,
-                       charbons, cheville, claveau, clou, coque, decoupee, normales, pave, planche, profilee, rampant,
-                       rond, tournee)
+from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, appareil, autour, brins, cercle,
+                       chaine, charbons, cheville, claveau, clou, coque, courbee, decoupee, fil, lisse, normales, pave,
+                       planche, profilee, rampant, rond, tore, tour, tournee)
 from gabarit import NOEUD_EMISSIF
 from maille import poutre
 
 DECORS = ("cheminee", "cheminee-interieure", "clocheton", "arche-ruine", "escalier-bois", "stalle-ecurie", "grille",
-          "paravent")
+          "paravent", "atre-a-chaudron", "atre-a-broche")
 
 
 def pan(m, milieu, dehors, u, du, dv, queue, assises, pierres, ecart, K, a):
@@ -58,11 +58,11 @@ def cheminee(D, G, pieces, a):
                 cotes_pied, "fer")
 
 
-def atre(D, G, pieces, a):
-    """Une cheminée intérieure d'après `ATRE` : sole dallée sur son socle ; deux jambages en assises harpées, dressés
+def maconnerie_d_atre(D, G, pieces, a):
+    """La maçonnerie d'un âtre d'après `ATRE` : sole dallée sur son socle ; deux jambages en assises harpées, dressés
     du fond des dalles ; contrecœur à deux parements devant son blocage, sa taque de fer ; linteau en plate-bande à
-    clé pendante entre les jambages, sous une tablette moulurée posée sur leur blocage ; deux chenets ; lit de
-    braises, charbons et bûches ardentes couchées sur les chenets."""
+    clé pendante entre les jambages, sous une tablette moulurée posée sur leur blocage. Rend la hauteur du fond de ses
+    dalles, le sens de son front le long de y et l'abscisse du milieu de son foyer."""
     A, pierre, fer, K = D["ATRE"], pieces["pierre"], pieces["fer"], D["TAILLE"]
     c, (lx, ly, lz) = pave(G.primitives[A["sole"]])
     S = A["dallage"]
@@ -107,7 +107,22 @@ def atre(D, G, pieces, a):
         bas = intrados - (extrados - intrados) * chute - foyer.z
         claveau(pierre, foyer, lambda t, bas=bas: (bas / math.sin(t), (extrados - foyer.z) / math.sin(t)), paire,
                 demi * avance, K, a)
+    return fond, devant, foyer.x
 
+
+def lit_de_braises(G, emet, primitive, fond, F, a):
+    """Le lit de braises et ses charbons d'après `F` dans la boîte `primitive`, posé à la hauteur `fond`."""
+    cb, (bx, by, bz) = pave(primitive)
+    dessus = Vector((cb.x, cb.y, fond + bz * F["hauteur"]))
+    profilee(emet, Vector((cb.x, cb.y, fond)), dessus, (bx / 2, by / 2), F["lit"], BRAISES)
+    charbons(emet, dessus, bx / 2 * F["semis"], by / 2 * F["semis"], F, a)
+
+
+def atre(D, G, pieces, a):
+    """Une cheminée intérieure d'après `ATRE` : sa maçonnerie (`maconnerie_d_atre`) ; deux chenets ; lit de braises,
+    charbons et bûches ardentes couchées sur les chenets."""
+    A, fer = D["ATRE"], pieces["fer"]
+    fond, devant, milieu = maconnerie_d_atre(D, G, pieces, a)
     N = A["chenet"]
     chenets = [pave(G.primitives[rang]) for rang in A["chenets"]]
     _, (hx, hy, hz) = chenets[0]
@@ -124,16 +139,105 @@ def atre(D, G, pieces, a):
                 "fer")
 
     F, emet = A["feu"], pieces[NOEUD_EMISSIF]
-    cb, (bx, by, bz) = pave(G.primitives[A["braises"]])
-    dessus = Vector((cb.x, cb.y, fond + bz * F["hauteur"]))
-    profilee(emet, Vector((cb.x, cb.y, fond)), dessus, (bx / 2, by / 2), F["lit"], BRAISES)
-    charbons(emet, dessus, bx / 2 * F["semis"], by / 2 * F["semis"], F, a)
+    lit_de_braises(G, emet, G.primitives[A["braises"]], fond, F, a)
     debord, pose, cotes_buche = F["couche"]
     for place, part in F["buches"]:
         rayon = hx * part
-        axe = Vector(((g.x + d.x) / 2, chenets[0][0].y + hy / 2 * place, sur_barre + rayon * pose))
+        axe = Vector((milieu, chenets[0][0].y + hy / 2 * place, sur_barre + rayon * pose))
         portee_buche = X * (abs(chenets[1][0].x - chenets[0][0].x) / 2 + hx * debord)
         tournee(emet, axe - portee_buche, axe + portee_buche, Y, HAUT, rayon, F["buche"], cotes_buche, BRAISES)
+
+
+def hotte(D, G, pieces, a):
+    """Le bas de la gaine d'un âtre d'après `HOTTE`, en assises harpées dans la boîte de sa recette."""
+    H = D["HOTTE"]
+    c, cotes = pave(G.primitives[H["rang"]])
+    appareil(pieces["pierre"], c, cotes, c.z - cotes[2] / 2, c.z + cotes[2] / 2, H["parement"], D["TAILLE"], a, {})
+
+
+def atre_a_chaudron(D, G, pieces, a):
+    """Un âtre de cuisine d'après `CHAUDRON` : sa maçonnerie, sa hotte, son lit de braises ; un chaudron de fer à trois
+    pieds pendu par son anse à une crémaillère, plein de soupe ; une tringle d'ustensiles devant le foyer, une louche
+    et une cuiller."""
+    C, fer, P = D["CHAUDRON"], pieces["fer"], G.primitives
+    fond, devant, _ = maconnerie_d_atre(D, G, pieces, a)
+    hotte(D, G, pieces, a)
+    lit_de_braises(G, pieces[NOEUD_EMISSIF], P[C["braises"]], fond, D["ATRE"]["feu"], a)
+    pot, rayon, haut = rond(P[C["pot"]])
+    pied = pot - HAUT * (haut / 2)
+    tour(fer, [(pied.z + h * haut, r * rayon) for h, r in C["panse"]], "z", (pot.x, pot.y, 0), 20, "fer")
+    for k in range(3):
+        p = pied + autour(X, Y, math.pi / 2 + 2 * math.pi * k / 3) * (rayon * 0.55)
+        fil(fer, p + HAUT * 0.03, p - HAUT * C["patte"], 0.018, 7, "fer")
+    e, r, h = rond(P[C["soupe"]])
+    fil(pieces["potage"], e - HAUT * (h / 2), e + HAUT * (h / 2), r, 18, "potage")
+    c, (lx, _, lz) = pave(P[C["anse"]])
+    bord, sommet, demi = pied.z + haut * 0.94, c.z + lz / 2, rayon * 0.86
+    arc = [Vector((c.x + demi * math.cos(t), c.y, bord + (c.z - bord + lz * 0.1) * math.sin(t))) for t in (math.pi * k / 10 for k in range(11))]
+    courbee(fer, arc, Y, (0.011, 0.011), 6, "fer")
+    haut_de_l_anse = arc[5]
+    planche(fer, haut_de_l_anse + HAUT * 0.02, Vector((c.x, c.y, sommet)), X, Y, 0.016, 0.006, 0.002, "fer")
+    courbee(fer, lisse([haut_de_l_anse + HAUT * z + X * x for x, z in ((0.0, 0.05), (0.03, 0.03), (0.022, -0.012), (-0.012, -0.018))], 3), Y, (0.009, 0.006), 6, "fer")
+    ustensiles(D, G, pieces, a)
+
+
+def ustensiles(D, G, pieces, a):
+    """La tringle d'ustensiles d'après `CHAUDRON`, scellée aux jambages : une louche de fer, une cuiller de bois."""
+    C, fer, P = D["CHAUDRON"], pieces["fer"], G.primitives
+    t, (long, _, _) = pave(P[C["tringle"]])
+    fil(fer, t - X * (long / 2), t + X * (long / 2), 0.011, 8, "fer")
+    for rang, mat in ((C["louche"], "fer"), (C["cuiller"], MAT)):
+        m = pieces[mat]
+        c, (lx, ly, lz) = pave(P[rang])
+        tete, bas = c.z + lz / 2, c.z - lz / 2
+        cuilleron = lx * 0.46
+        q = Vector((c.x, c.y, bas + cuilleron))
+        fil(m, q + HAUT * (cuilleron * 0.5), Vector((c.x, c.y, tete - 0.02)), 0.008, 7, mat)
+        tournee(m, q + Y * (ly * 0.42), q - Y * (ly * 0.42), X, HAUT, cuilleron, C["cuilleron"], 12, mat)
+        tore(fer, "x", Vector((c.x, c.y, tete - 0.005)), 0.016, 0.004, 10, 4, "fer")
+
+
+def atre_a_broche(D, G, pieces, a):
+    """Un âtre de cuisine d'après `BROCHE` : sa maçonnerie, sa hotte, son lit de braises ; deux hâtiers à crochets ; une
+    broche et sa manivelle, un cochon de lait ficelé dessus ; une lèchefrite dessous."""
+    C, fer, P = D["BROCHE"], pieces["fer"], G.primitives
+    fond, devant, _ = maconnerie_d_atre(D, G, pieces, a)
+    hotte(D, G, pieces, a)
+    lit_de_braises(G, pieces[NOEUD_EMISSIF], P[C["braises"]], fond, D["ATRE"]["feu"], a)
+    axe, _, long = rond({**P[C["broche"]], "axis": "h"})
+    fer_de_broche = C["fer"]
+    for rang in C["hatiers"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        sol, tete = c.z - lz / 2, c.z + lz / 2
+        for cote in COTES:
+            planche(fer, Vector((c.x, c.y + cote * ly * 0.46, sol)), Vector((c.x, c.y + cote * ly * 0.06, tete - 0.02)), X, Y, lx * 0.24, 0.016, 0.004, "fer")
+        planche(fer, Vector((c.x, c.y - ly * 0.32, sol + lz * 0.32)), Vector((c.x, c.y + ly * 0.32, sol + lz * 0.32)), X, HAUT, lx * 0.2, 0.01, 0.003, "fer")
+        for z in (axe.z, sol + lz * 0.6):
+            courbee(fer, lisse([Vector((c.x, axe.y + devant * y, z + h)) for y, h in ((-0.05, 0.0), (-0.01, -0.028), (0.03, -0.024), (0.046, 0.012))], 3), X, (0.011, 0.008), 6, "fer")
+        tournee(fer, Vector((c.x, c.y, tete - 0.05)), Vector((c.x, c.y, tete)), X, Y, lx / 2, ((0.0, 0.4), (0.3, 1.0), (0.7, 1.0), (1.0, 0.5)), 9, "fer")
+    fil(fer, axe - X * (long / 2), axe + X * (long / 2), fer_de_broche, 8, "fer")
+    m, (_, _, mz) = pave(P[C["manivelle"]])
+    planche(fer, Vector((m.x, axe.y, axe.z + 0.02)), Vector((m.x, axe.y, m.z - mz / 2 + 0.02)), X, Y, 0.007, 0.014, 0.003, "fer")
+    fil(fer, Vector((m.x - 0.022, axe.y, m.z - mz / 2 + 0.028)), Vector((m.x + 0.024, axe.y, m.z - mz / 2 + 0.028)), 0.014, 8, "fer")
+    c, rayon, corps = rond({**P[C["roti"]], "axis": "h"})
+    chair = pieces["chair"]
+    tournee(chair, c - X * (corps / 2), c + X * (corps / 2), Y, HAUT, rayon, C["corps"], 14, "chair")
+    for x, sens in C["pattes"]:
+        for cote in COTES:
+            q = c + X * (corps * x) + Y * (cote * rayon * 0.42) - HAUT * (rayon * 0.5)
+            tournee(chair, q, q + X * (corps * 0.17 * sens) - HAUT * (rayon * 0.42), Y, HAUT, rayon * 0.22, ((0.0, 0.6), (0.2, 1.0), (0.7, 0.62), (1.0, 0.5)), 8, "chair")
+    for cote in COTES:
+        q = c + X * (corps * 0.3) + Y * (cote * rayon * 0.42) + HAUT * (rayon * 0.45)
+        tournee(chair, q, q - X * (corps * 0.07) + Y * (cote * rayon * 0.18) + HAUT * (rayon * 0.26), Y, HAUT, rayon * 0.2, ((0.0, 0.8), (0.4, 1.0), (1.0, 0.1)), 6, "chair")
+    for x, part in C["ficelles"]:
+        cercle(pieces["corde"], "x", c + X * (corps * x), rayon * part, 0.012, 0.008, 14, "corde")
+    l, demi, large = rond({**P[C["lechefrite"]], "axis": "h"})
+    planche(fer, l - X * (large / 2) - HAUT * (demi * 0.4), l + X * (large / 2) - HAUT * (demi * 0.4), Y, HAUT, demi * 0.8, 0.006, 0.003, "fer")
+    for cote in COTES:
+        q = l + Y * (cote * demi * 0.8) - HAUT * (demi * 0.18)
+        planche(fer, q - X * (large / 2), q + X * (large / 2), Y, HAUT, 0.006, demi * 0.26, 0.003, "fer")
+        q = l + X * (cote * (large / 2 - 0.006)) - HAUT * (demi * 0.18)
+        planche(fer, q - Y * (demi * 0.8), q + Y * (demi * 0.8), X, HAUT, 0.006, demi * 0.26, 0.003, "fer")
 
 
 def clocheton(D, G, pieces, a):
@@ -527,7 +631,8 @@ def paravent(D, G, pieces, a):
 
 
 BATIR = {"cheminee": cheminee, "cheminee-interieure": atre, "clocheton": clocheton, "arche-ruine": arche,
-         "escalier-bois": escalier, "stalle-ecurie": stalle, "grille": grille, "paravent": paravent}
+         "escalier-bois": escalier, "stalle-ecurie": stalle, "grille": grille, "paravent": paravent,
+         "atre-a-chaudron": atre_a_chaudron, "atre-a-broche": atre_a_broche}
 
 
 def construire(D, id_):

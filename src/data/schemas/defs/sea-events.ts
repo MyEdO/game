@@ -45,7 +45,7 @@ const seaEventDef = nommerChamps(z.strictObject({
   source: { label: 'Source' },
 });
 
-/** Palier du VOYAGE RAPIDE (`FastVoyagePalier`, `src/engine/seaVoyage.ts`) — cran du dé de sa table (l.33-37) :
+/** Palier du VOYAGE RAPIDE — cran du dé de sa table (l.33-37) :
  *  fourchette `[min,max]` (`findTableEntry`) et `consequence`, ses pertes en grammaire (`Flow`, ops du navire),
  *  absente pour un palier sans perte. `desc` = verbatim RAW (règle 5). */
 const fastVoyagePalier = nommerChamps(z.strictObject({

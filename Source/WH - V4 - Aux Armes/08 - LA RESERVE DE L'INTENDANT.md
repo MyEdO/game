@@ -183,7 +183,7 @@ Si celui qui manie le pavois reste à 1 mètre maximum derrière le pavois, ce d
 
 Les armes de cavalerie sont traditionnellement utilisées pour le combat monté. Les lances de cavalerie sont spécialement conçues pour être utilisées sur le dos d'un cheval (ou d'un demigriffon) qui charge. Les marteaux à bec-de-corbin et les sabres ont tendance à être maniés par les troupes de cavaliers, mais davantage par coutume que par réelle nécessité.
 
-**Lance de cavalerie et demi-lance de cavalerie :** les lances de cavalerie ressemblent à des lances ordinaires, mais avec une lourde poignée conçue pour caler l'arme contre le bras et le torse d'un chevalier qui charge. La demi-lance de cavalerie est similaire, mais plus courte et plus légère.
+**Lance de cavalerie et demi-lance de cavalerie :** les lances de cavaleries ressemblent à des lances ordinaires, mais avec une lourde poignée conçue pour caler l'arme contre le bras et le torse d'un chevalier qui charge. La demi-lance de cavalerie est similaire, mais plus courte et plus légère.
 
 **Marteau à bec-de-corbin :** les marteaux à bec-de-corbin sont de grandes armes lourdes, appréciées par les Chevaliers du Loup Blanc. À pied, ils peuvent être utilisés avec la Compétence Corps à Corps (Deux mains).
 
