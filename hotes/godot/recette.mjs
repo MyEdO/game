@@ -575,8 +575,22 @@ async function choisirLaValeur(deroulante, liste, valeurs, id, fait) {
   await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
   await waitFor(session, fait)
 }
-/** Tape `texte` dans la saisie publiée `c`, d'élément `element`, à la place du sien. */
-async function taperDans(c, element, texte) {
+/** Une lecture de l'écran après la précédente, le temps qu'un écran encore mis en page se republie. */
+const REPUBLICATION_MS = 200
+/** La saisie publiée `c`, d'élément `element`, une fois posée : au même point à deux lectures de suite. */
+async function saisiePosee(c, element) {
+  for (let avant = c; ;) {
+    await sleep(REPUBLICATION_MS)
+    const [, la] = await attendreALEcran((e) => e.saisies.find((x) => x.element === element))
+    assert.ok(la, `la saisie ${element} reste à l'écran le temps qu'il se pose`)
+    if (la.x === avant.x && la.y === avant.y) return la
+    avant = la
+  }
+}
+/** Tape `texte` dans la saisie publiée `publiee`, d'élément `element`, une fois posée (`saisiePosee`), à la place du
+ *  sien. */
+async function taperDans(publiee, element, texte) {
+  const c = await saisiePosee(publiee, element)
   await geste(session, { surface: 'canvas', x: c.x, y: c.y }, { qui: element }, clic())
   await realKey(session, { key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
   for (let n = 0; n < c.texte.length; n++) await realKey(session, { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 })
