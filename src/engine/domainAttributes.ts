@@ -9,7 +9,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { applyOps } from './ops';
-import type { Environnement } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { resolveFormula } from './formule';
 import type { EntreeDuJournal } from './journal';
 
@@ -56,7 +56,7 @@ export function domainOnHitEffects(spell: SpellDomainRef, cat: Catalogue = catal
 
 /** Le bonus d'incantation que le Domaine du Sort tire de l'environnement `env` de la Scène
  *  (`DomainData.environmentBonus`), 0 hors de ceux qu'il nomme. LDB 48 l.690 */
-export function domainEnvironmentBonus(spell: SpellDomainRef, env: Environnement | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function domainEnvironmentBonus(spell: SpellDomainRef, env: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const eb = entreeDe('domains', spell.domainId?.id, cat)?.environmentBonus;
   if (!eb || !env) return 0;
   return eb.environments.includes(env) ? eb.mod : 0;

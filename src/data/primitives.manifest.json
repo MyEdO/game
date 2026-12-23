@@ -113,7 +113,7 @@
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",
     "fichier": "src/engine/ops.ts",
     "concept": "pourquoi une op, un Effet, un événement tiré ou une étape a eu lieu sans rien trouver à changer ni personne à viser, en raison typée produite à sa source (`op` pour une op du moteur, `motif` pour un flux ; `nom`, son sujet figé par `nomDe`) ; l'entrée `sansObjet` du journal la porte (`entreeDeSansObjet`, `src/engine/journal.ts`), et la table unique `humanizeSansObjet` (`src/noyau/codex/humanize.ts`) la rédige pour le journal de l'hôte comme pour les verdicts",
-    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité de Domaine et Prière interdite, Sort résisté, Sort sous son NI, Souffle sans Type, Imparfaite évitée par une capacité, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
+    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité à un État, immunité de Domaine et Prière interdite, Sort résisté, Sort sous son NI, Souffle sans Type, Imparfaite évitée par une capacité, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
     "verrou": "raison-sans-objet.hors-store.test.ts, journal.test.ts"
   },
   {
@@ -301,9 +301,9 @@
     "type": "primitives.manifest",
     "label": "poserLEtat/retirerLEtat/purgerLesEtats/projeterLesEtats",
     "fichier": "src/engine/conditions.ts",
-    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'`, natifs libres ou verrou compris, et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
+    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites, ou, sur un porteur que l'op `conditionWard` immunise à l'État (`immuniseALEtat`, lue aussi par `opSansObjet` et la réconciliation), la seule raison du refus ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'`, natifs libres ou verrou compris, et tout entiers les États déclarés retirés avec lui (`EtatData.retireAvec`), et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
     "perimetre": "toute pose, tout retrait et toute purge d'État du moteur et du noyau ; le recueil requis de `removeActiveEffects`, `echoirLesEffets` et `dissipateSpell`",
-    "verrou": "poser-et-retirer-un-etat.test.ts (engine) ; conditions-champ-ferme.test.ts (engine) ; etats-de-rencontre-dits.hors-store.test.ts ; sortie-d-etat.hors-store.test.ts"
+    "verrou": "poser-et-retirer-un-etat.test.ts (engine) ; immunite-a-un-etat.hors-store.test.ts ; conditions-champ-ferme.test.ts (engine) ; etats-de-rencontre-dits.hors-store.test.ts ; sortie-d-etat.hors-store.test.ts"
   },
   {
     "id": "referentAuGroupe",
@@ -1510,6 +1510,15 @@
     "concept": "Trait psy accordé (#1463) : `grantPsychTrait` le pose et rend l’instance posée, `memeTraitPsy` la retrouve (identité de ciblage et provenance), `dropExpiredGrantedPsych` le retire à l’expiration de son effet porteur (`ActiveEffect.grantedPsychTrait`), suspendu compris, avec l’affliction de même identité (`desactiverLAfflictionSansTrait`, partagée avec le Trait acquis qui en remplace un autre)",
     "perimetre": "op `grantPsychTrait` à durée et `removePsychTrait` (`engine/ops.ts`), `attachMutation`, retrait d’effets actifs (`removeActiveEffects` : Rounds, horloge, dissipation), Trait acquis (`poserLeTraitAcquis`, `noyau/cibleAcquise.ts`)",
     "verrou": "src/engine/psych-horloge.test.ts, src/noyau/colerique.hors-store.test.ts, src/noyau/psych-acquisition.hors-store.test.ts"
+  },
+  {
+    "id": "surLesIndicesPropres",
+    "type": "primitives.manifest",
+    "label": "surLesIndicesPropres",
+    "fichier": "src/engine/grantedTraits.ts",
+    "concept": "Indice de Trait changé pour une durée (op `indiceMod`, #7422) : joue un geste sur un porteur dont chaque Trait a repris son Indice propre, puis rejoue dans l’ordre de pose les effets `ActiveEffect.indiceMod` restants, leur écart gardé par instance ; armes de Trait et Peur ou Terreur causées suivent. À la fin de l’effet, l’Indice est celui d’avant, quel que soit l’ordre des retraits",
+    "perimetre": "op `indiceMod` et `removeTrait` (`engine/ops.ts`), octroi (`grantTrait`), retrait d’effets actifs (`removeActiveEffects` : Rounds, horloge, dissipation), repose d’un état sauvegardé (`reposerLesEffetsActifs`)",
+    "verrou": "src/noyau/indice-mod.hors-store.test.ts"
   },
   {
     "id": "personneChoisie",

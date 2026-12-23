@@ -153,7 +153,7 @@ describe('les atouts de bouclier (ADE II 04 l.392-396)', () => {
     expect(c.items![0].equipped).toBe(false);
     expect(sauvegardesDesObjets(c, 'jambes-gauche' as HitLocation, true)).toEqual([{ id: 'bouclier-de-sort', sauvegarde: { faces: 100, sens: 'auPlus', indice: 30, contre: 'projectileMagique' } }]);
     expect(sauvegardesDesObjets(c, 'corps', false)).toEqual([]);
-    const dissipe = (id: string) => castTestDRModsInconditionnels(c, 'dissipation', { dissipe: garanti(findSpellById(id), id, 'sort') });
+    const dissipe = (id: string) => castTestDRModsInconditionnels(c, 'dissipation', { env: {}, dissipe: garanti(findSpellById(id), id, 'sort') });
     expect([dissipe('tete-enflammee'), dissipe('embrasement')]).toEqual([3, 0]);
   });
 });

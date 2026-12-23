@@ -1,11 +1,10 @@
 /* La carte du Reikland, à l'encre sur le parchemin (1225 × 572) : le Reik et le Talabec, le Reikwald et le Drakwald, la
-   grand-route d'Altdorf au trait rouge, et les lieux connus du groupe, l'emplacement de chacun et son pictogramme ;
-   `etape`, un croisement sans étiquette. `dessinerLeReikland(svg, ici)` la trace dans `svg`, le lieu `ici` en rouge.
+   grand-route d'Altdorf au trait rouge, et l'emplacement de chaque lieu connu du groupe ; `etape`, un croisement sans
+   étiquette. `dessinerLeReikland(svg, ici)` la trace dans `svg`, le lieu `ici` en rouge.
    Posé par `../rendu.js` (écran `carte-du-monde`). Maquette hors du jeu. */
 const CW = 1225, CH = 572;
 const LIEUX_DU_REIKLAND = {
-  diligence: { x: 318, y: 389, icone: 'lit' }, route: { x: 441, y: 337, etape: true },
-  rayons: { x: 539, y: 292, icone: 'lit' }, altdorf: { x: 882, y: 149, icone: 'ville' },
+  diligence: { x: 318, y: 389 }, route: { x: 441, y: 337, etape: true }, rayons: { x: 539, y: 292 }, altdorf: { x: 882, y: 149 },
 };
 const dessinerLeReikland = (M, ici) => {
   const encre = '#3a2a18';
@@ -50,4 +49,4 @@ const dessinerLeReikland = (M, ici) => {
   { const c = el(M, 'g', { transform: 'translate(1140,490)', stroke: encre, fill: 'none', 'stroke-width': 1, opacity: .7 }); el(c, 'circle', { r: 20 }); el(c, 'circle', { r: 27, 'stroke-dasharray': '2 4' }); el(c, 'path', { d: 'M0,-36L6,0L0,36L-6,0ZM-36,0L0,-6L36,0L0,6Z' }); el(c, 'text', { x: 0, y: -41, 'text-anchor': 'middle', 'font-family': 'Fell SC', 'font-size': 12, fill: encre, stroke: 'none' }, 'N'); }
   { const g = el(M, 'g', { transform: 'translate(64,500)', stroke: encre, 'stroke-width': 1.2, fill: 'none', opacity: .75 }); el(g, 'path', { d: 'M0,0h120M0,-5v10M60,-4v8M120,-5v10' }); el(g, 'text', { x: 60, y: 22, 'text-anchor': 'middle', 'font-family': 'Fell SC', 'font-size': 11, 'letter-spacing': 1, fill: encre, stroke: 'none' }, '50 kilomètres'); }
 };
-Object.assign(globalThis, { LIEUX_DU_REIKLAND, dessinerLeReikland });
+globalThis.dessinerLeReikland = dessinerLeReikland;

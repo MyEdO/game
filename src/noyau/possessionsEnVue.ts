@@ -3,6 +3,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nomDe } from '../engine/nom';
+import { scoreDuMoral } from '../engine/crewMorale';
 import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
 import { itemLabel } from '../engine/items';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
@@ -45,14 +46,14 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
       lieu: location.kind === 'au-lieu' ? nomDuLieu(s.worldMap, location.ref.lieu) : undefined,
       aBord: hote ? possessionLabel(hote, cat) : undefined,
       blessures: p.nature === 'bete' ? porteurParId(s, p.uid)?.wounds : 'wounds' in p ? p.wounds : undefined,
-      ...(p.nature === 'navire' ? { moral: p.naval.morale.score } : {}),
+      ...(p.nature === 'navire' ? { moral: scoreDuMoral(p.jauges, cat) } : {}),
     };
   });
   const v = s.vessel;
   if (v) biens.push({
     uid: v.uid, nature: 'campagne', nom: nomDuNavire(v, cat),
     charge: chargeDuNavireDeCampagne(s, cat), capacite: entreeDe('vehicles', v.vehicleId, cat)?.ship?.capacity,
-    lieu: v.escale && nomDuLieu(s.worldMap, v.escale), blessures: v.wounds, moral: v.morale.score, eau: v.waterLitres,
+    lieu: v.escale && nomDuLieu(s.worldMap, v.escale), blessures: v.wounds, moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
   });
   return biens;
 }

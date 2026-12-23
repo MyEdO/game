@@ -11,7 +11,7 @@ import { document } from '../grammaire/document';
 import { ref, refs } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
+import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../grammaire/etablissement';
 import { geoleSchema } from '../grammaire/justice';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { refusDAccesSchema, refuserLAccesMuet } from '../grammaire/acces';
@@ -115,6 +115,7 @@ const doc = document(
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const { avisSous: when, refusDesAvis: refus } = v as { avisSous?: unknown; refusDesAvis?: { texte: string } };
+        refuserLesMarquesEtrangeres(v, ctx);
         refuserLAccesMuet({ when, ...(refus ? { refus } : {}) }, ctx, 'un avis', { when: 'avisSous', refus: 'refusDesAvis' });
       }),
   },

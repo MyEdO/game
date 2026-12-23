@@ -14,6 +14,7 @@ import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
 import { isOutOfAction, stacks } from '../../engine/conditions';
+import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
 import { chebyshev } from '../../engine/grid';
@@ -58,12 +59,12 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
-/** Les alliés à portée de voix de `chef` qui portent l'État `etat`, le plus proche en tête, que `chef` peut encourager
- *  s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27. PURE. */
+/** Les alliés à portée de voix de `chef` à qui le retrait de l'État `etat` ôte un État (`opSansObjet`), le plus proche en
+ *  tête, que `chef` peut encourager s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27 ; EER 084 l.77-85. PURE. */
 export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {
   if (!chef.pos || stacks(chef, etat, cat)) return [];
   const depuis = chef.pos;
-  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => stacks(c, etat, cat) > 0).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
 }
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une

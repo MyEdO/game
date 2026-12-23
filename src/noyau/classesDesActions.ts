@@ -103,7 +103,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
   acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
   fixerLAmbition: 'invité',
-  changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', ecrireLHistorique: 'invité',
+  changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
   equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',

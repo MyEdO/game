@@ -19,34 +19,38 @@ import { degatsDeChute } from './movement';
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
  *  #5663 */
-const OPS_DU_NAVIRE = ['shipMorale', 'jauge', 'shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_NAVIRE = ['shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
 export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
 export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
-export const estOpDuNavire = (o: GameOp): o is OpDuNavire => estNomDOpDuNavire(o.op);
+/** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, et l'op `jauge` d'une jauge
+ *  que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
+const estNomDOpABord = (op: string): boolean => op === 'jauge' || estNomDOpDuNavire(op);
+export type OpABord = OpDuNavire | Extract<GameOp, { op: 'jauge' }>;
+export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op);
 
-/** Une op lue par `opsJoueesEnPlace` : celle du moteur comme celle de l'auteur. */
-type OpParcourue = { readonly op: string; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
+/** Une op dont se lisent les listes imbriquées (`opsJoueesEnPlace`) : celle du moteur comme celle de l'auteur. */
+export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly thresholds?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
 
 /** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
  *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`
  *  (`noyau/navireOps.ts`), qui déplie et programme, et par la feuille de scène de la grammaire
  *  (`data/schemas/grammaire/mecanique.ts`), qui refuse une op de navire hors de `on: 'navire'`. #5663 */
-export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (string | number)[] = []): { op: string; chemin: (string | number)[] }[] {
+export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (string | number)[] = []): { o: OpParcourue; chemin: (string | number)[] }[] {
   return ops.flatMap((o, i) => {
     const ici = [...chemin, i];
     const imbriquees = o.op === 'rollTable' ? (o.entries ?? []).flatMap((r, j) => opsJoueesEnPlace(r.ops, [...ici, 'entries', j, 'ops']))
       : o.op === 'delayed' ? opsJoueesEnPlace(o.ops ?? [], [...ici, 'ops'])
         : [];
-    return [{ op: o.op, chemin: ici }, ...imbriquees];
+    return [{ o, chemin: ici }, ...imbriquees];
   });
 }
 
-/** Une table à rangées en ligne qui joue en place une op de NAVIRE (`opsJoueesEnPlace`) : `appliquerAuNavire`
+/** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
  *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.213-218, l.258 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
-  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ op }) => estNomDOpDuNavire(op));
+  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 
 /** Le chemin de chaque `delayed` d'une rangée en ligne qu'aucun exécuteur ne programme : seul `appliquerAuNavire` en
  *  programme un, dans une table du navire (`estTableDuNavire`) que déplie une feuille `on: 'navire'` (`auNavire`). #5676 */
@@ -67,7 +71,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -159,10 +163,10 @@ export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'ran
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, de l'entrée en Carrière, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
@@ -330,7 +334,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
 }
 
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
-type ContexteDuTirage = Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls'>;
+type ContexteDuTirage = Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 'chosenTableRolls'>;
 
 const tableAvecIssue = (o: OpDeTirage, cat: Catalogue) => {
   const table = o.table && entreeDe('effectTables', o.table.id, cat);
@@ -347,7 +351,7 @@ export function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
 
 /** Modificateur fixe du tirage, augmenté de l’ampleur des DR négatifs si l’op le demande. */
 export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
-  (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.sl ?? 0)) : 0);
+  (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
 
 /** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
 export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
@@ -420,7 +424,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
     const cat = catalogueDu(ctx);
     const verres = avant.filter((v) => v.op === 'intoxicate');
-    return tireLeTableau(target, o, ctx.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(cat), libelle: t('op.ivresse.de') }] : [];
+    return tireLeTableau(target, o, ctx.issue?.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(cat), libelle: t('op.ivresse.de') }] : [];
   },
   rollTable: (o, _target, ctx) => {
     const cat = catalogueDu(ctx);

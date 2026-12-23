@@ -1,6 +1,8 @@
 import { HORS_PROJET } from './idsDEntites';
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant, statblockToCombatant, skillsFromBook, spawnEnemy } from './spawn';
+import { creatureToCombatant, projeterLaBete, statblockToCombatant, skillsFromBook, spawnEnemy, type SpawnExtras } from './spawn';
+import { profilDeLaBete, type Possession } from '../../engine/possession';
+import { isTerritorial } from '../../engine/traits/dispatch';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
 import { weaponFromTrait, weaponsFromTraits } from '../../engine/creatureEquip';
 import type { CustomStatblock } from '../../engine/statblock';
@@ -40,7 +42,7 @@ import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { estUnHeros } from '../../engine/relations';
 import { listesDeSorts } from '../../engine/sortsDuPnj';
 import { catalogueDuBanc } from '../banc.testkit';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 
@@ -441,6 +443,57 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
       const c = creatureToCombatant(entreeDe('creatures', 'loup', cat)!, 'e1', at, { learnedTraits: ['dresse-monture'] }, cat);
       expect(c.traits?.some((t) => t.id === 'dresse-monture')).toBe(true);
     });
+  });
+});
+
+describe('Trait conféré (`confereTrait`) — LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59', () => {
+  const at = { x: 0, y: 0 };
+  const source = { book: 'livre-de-base', page: 1 } as const;
+  const TERRITOIRE = { id: 'territoire-de-test' };
+  const GARDE = { id: 'garde-de-test' };
+  const trait = (id: string, champs: object = {}) => ({ id, type: 'traits', label: id, desc: 'Un Trait.', source, ...champs });
+  const livre = catalogueDeTest({
+    ...documents,
+    'traits.json': [...documents['traits.json'] ?? [], trait(TERRITOIRE.id, { capabilities: { territorial: true } }), trait(GARDE.id, { confereTrait: TERRITOIRE })],
+  } as LivreDeTest);
+  const bete = (...traits: { id: string }[]): CreatureData => ({
+    id: 'bete-de-test', type: 'creatures', label: 'Bête de test', title: null, folder: null, char: { force: 30, endurance: 30 },
+    traits, optionals: [], skills: [], talents: [], trappings: [], spells: [], source,
+  } as unknown as CreatureData);
+  const swap = (...remove: string[]): SpawnExtras => ({ optionals: [{ note: 'swap', label: 'Variante', remove, grant: [] }] } as unknown as SpawnExtras);
+  const naitre: [string, (traits: { id: string }[], extras?: SpawnExtras) => Combatant][] = [
+    ['créature', (traits, extras) => creatureToCombatant(bete(...traits), 'e1', at, extras, livre)],
+    ['statbloc', (traits, extras) => statblockToCombatant({ type: 'statblock', label: 'Bête', char: {}, traits }, 'e1', at, undefined, extras, livre)],
+  ];
+  const portes = (c: Combatant) => c.traits?.map((t) => t.id);
+
+  describe.each(naitre)('%s', (_voie, ne) => {
+    it.each<[string, { id: string }[], SpawnExtras | undefined]>([
+      ['inné', [GARDE], undefined],
+      ['facultatif retenu', [], { optionals: [GARDE] }],
+      ['appris', [], { learnedTraits: [GARDE.id] }],
+    ])('un Trait %s confère le sien', (_cas, traits, extras) => {
+      const c = ne(traits, extras);
+      expect(portes(c)).toEqual([GARDE.id, TERRITOIRE.id]);
+      expect(isTerritorial(c.traits, livre)).toBe(true);
+    });
+
+    it('un Trait déjà porté, ou conféré par deux voies, ne se double pas', () => {
+      expect(portes(ne([TERRITOIRE, GARDE]))).toEqual([TERRITOIRE.id, GARDE.id]);
+      expect(portes(ne([GARDE], { learnedTraits: [GARDE.id, TERRITOIRE.id] }))).toEqual([GARDE.id, TERRITOIRE.id]);
+    });
+
+    it('un Trait retiré par une variante ne confère plus rien, et un Trait conféré se retire aussi (ZI 02 l.138-140)', () => {
+      expect(portes(ne([GARDE], swap(GARDE.id)))).toEqual([]);
+      expect(portes(ne([], { ...swap(GARDE.id), learnedTraits: [GARDE.id] }))).toEqual([]);
+      expect(portes(ne([GARDE], swap(TERRITOIRE.id)))).toEqual([GARDE.id]);
+    });
+  });
+
+  it('la fiche d’une bête possédée porte les mêmes Traits que son spawn', () => {
+    const p = { uid: 'pos', ownerId: 'h', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Bête', char: {}, traits: [GARDE] } }, location: { kind: 'avec-son-proprietaire' }, items: [] } as const satisfies Possession;
+    expect(profilDeLaBete(p, livre).traits.map((t) => t.id)).toEqual(portes(projeterLaBete(p, at, livre)));
+    expect(profilDeLaBete(p, livre).traits).toContainEqual(TERRITOIRE);
   });
 });
 

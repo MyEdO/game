@@ -438,9 +438,9 @@ Vous gagnez +1 Point de Chance. Pour chaque +2 DR, vous gagnez 1 Point de Chance
 
 Vous voyez l'avenir à travers l'espace et le temps. Choisissez l'un des 3 effets suivants :
 
-- 0 Connaître le moment le plus opportun pour une action future. Le MJ effectue secrètement pour vous un Test d'**Intelligence Intermédiaire (+0)**, afin de déterminer l'exactitude de votre prédiction. À titre d'exemple : prévoir une météo favorable, les Vents de Magie ou la relève d'une garde.
-- 0 Localiser un objet perdu ou volé. Vous devez avoir vu l'objet auparavant. Le Sort indique sa direction, mais pas sa distance.
-- 0 Modifier un prochain lancer de dés de + ou − 10. Vous devez être très précis quant aux conditions : par exemple la prochaine attaque qu'une créature portera contre vous ou bien le prochain Test d'Esquive que vous effectuerez. Vous ne pouvez avoir qu'un seul effet de ce type à la fois.
+- Connaître le moment le plus opportun pour une action future. Le MJ effectue secrètement pour vous un Test d'**Intelligence Intermédiaire (+0)**, afin de déterminer l'exactitude de votre prédiction. À titre d'exemple : prévoir une météo favorable, les Vents de Magie ou la relève d'une garde.
+- Localiser un objet perdu ou volé. Vous devez avoir vu l'objet auparavant. Le Sort indique sa direction, mais pas sa distance.
+- Modifier un prochain lancer de dés de + ou − 10. Vous devez être très précis quant aux conditions : par exemple la prochaine attaque qu'une créature portera contre vous ou bien le prochain Test d'Esquive que vous effectuerez. Vous ne pouvez avoir qu'un seul effet de ce type à la fois.
 
 #### **Projection astrale**
 

@@ -326,8 +326,8 @@ La valeur de Mouvement de l'élémentaire est égale à 3 et sa Capacité de Com
 
 <span id="page-138-0" data-folio="135"></span>(**WFJDR**, page 190) envers une personne de votre choix pendant (Bonus de Force Mentale) heures. Vous devez nommer ou désigner la personne visée par la colère de la cible. Si les deux personnes sont amies, la cible peut résister au Sort avec un Test de **Calme Accessible (+20)**.
 
-- 0 Si vous obtenez +4 DR lors de votre Test d'Incantation, vous pouvez amener la cible à être sujette à l'*Animosité* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) jours.
-- 0 Si vous obtenez +8 DR lors de votre Test d'Incantation, la cible peut être soumise à la *Haine* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) semaines.
+- Si vous obtenez +4 DR lors de votre Test d'Incantation, vous pouvez amener la cible à être sujette à l'*Animosité* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) jours.
+- Si vous obtenez +8 DR lors de votre Test d'Incantation, la cible peut être soumise à la *Haine* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) semaines.
 
 Jusqu'à ce que cette malédiction prenne fin ou qu'elle soit dissipée, la cible suit les règles habituelles pour résister aux effets de Préjugé, d'Animosité ou de Haine.
 
@@ -464,9 +464,9 @@ Les cibles que le feu touche (même une bougie) reçoivent automatiquement un É
 
 Vous relevez des aliments ou un liquide pour les rendre brûlants. Choisissez l'un des effets suivants :
 
-- 0 Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion.
-- 0 Une cruche d'1 litre de n'importe quel liquide se transforme en un alcool fort. Une trace du goût du liquide d'origine subsiste.
-- 0 Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes.
+- Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion.
+- Une cruche d'1 litre de n'importe quel liquide se transforme en un alcool fort. Une trace du goût du liquide d'origine subsiste.
+- Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes.
 
 #### **Grands feux d'U'Zhul**
 

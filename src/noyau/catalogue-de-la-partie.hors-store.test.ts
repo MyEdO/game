@@ -25,6 +25,7 @@ import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveurs
 import { recruterLEquipage } from './portFlow';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /** Une règle booléenne de fixture, déclarée par la suite. */
 const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] = {
@@ -97,7 +98,7 @@ describe('le catalogue de la partie', () => {
         id: 'mer-du-banc', label: 'Mer du banc', places: [{ id: lieuDeTest('quai'), label: 'Quai', pos: { x: 0, y: 0 }, scene: { id: 'quai' } }], routes: [],
       },
       vessel: {
-        uid: 'navire-1', vehicleId: profil.id, escale: lieuDeTest('quai'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-1', vehicleId: profil.id, escale: lieuDeTest('quai'), jauges: moralDeTest(),
         crew: [{ roleId: 'mousse', count: coque.crew - 1 }], recueillisSansSolde,
       },
     });

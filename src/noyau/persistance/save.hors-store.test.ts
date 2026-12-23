@@ -42,6 +42,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../../engine/moralDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -192,7 +193,7 @@ describe('lireSave — reprise ou refus', () => {
   it('reprend la coque de voyage dans son milieu et refuse le format antérieur au regroupement', () => {
     const base = etatInitialDuJeu();
     const vehicleId = 'barge-fluviale';
-    const vessel = { vehicleId, uid: 'barge-du-groupe', morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
+    const vessel = { vehicleId, uid: 'barge-du-groupe', jauges: moralDeTest() };
     const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',

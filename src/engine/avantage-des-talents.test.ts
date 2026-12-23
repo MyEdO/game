@@ -1,7 +1,7 @@
 /**
  * La ligne « Tests » d'un Talent qui donne l'Avantage, et son Maxi : un seul lieu rend les sources du porteur
  * (`sourcesDAvantage`), un seul juge un `match` (`matchApplies`), un seul borne le Niveau (`effectiveTalents`,
- * `baseWithTalents`). CRB 021 l.5, l.13 ; CRB 024 l.50-54 ; LDB 10 l.18-19
+ * `caracDeProfil`). CRB 021 l.5, l.13 ; CRB 024 l.50-54 ; LDB 10 l.18-19
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -11,7 +11,8 @@ import { acquerirTalent, talentMaxReached } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage, type SujetDAvantage } from './conditions';
 import { talentTestSLBonus } from './magic';
-import { baseWithTalents, effectiveTalents } from './talentsPossedes';
+import { caracDeProfil } from './characteristics';
+import { effectiveTalents } from './talentsPossedes';
 import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
 import type { Combatant, LigneDeSource } from './types';
 
@@ -90,7 +91,7 @@ describe('le Maxi (CRB 021 l.5, l.13 ; LDB 10 l.18)', () => {
   it.each<[string, number, number]>([['unique', 1, 35], ['par-spec', 1, 30], ['par-bonus', 3, 45]])('%s pris trois fois se lit au Niveau %i', (id, niveau, endurance) => {
     const c = porteur(id, id === 'par-spec' ? 'vue' : undefined, 3);
     expect(effectiveTalents(c, cat).map((t) => t.times)).toEqual([niveau]);
-    expect(baseWithTalents(c, 'endurance', cat)).toBe(endurance);
+    expect(caracDeProfil(c, 'endurance', cat)).toBe(endurance);
   });
 });
 

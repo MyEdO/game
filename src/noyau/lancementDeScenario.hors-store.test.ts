@@ -13,8 +13,13 @@ import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import {
+  campaignStart,
+  MINUTES_PER_DAY,
+  dayIndex,
+} from '../engine/clock';
 import { positionDuGroupe } from './compagnies';
+import { moralDe, semaineDuMoral } from '../engine/moralDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -56,8 +61,8 @@ describe('le navire d’un scénario au lancement', () => {
   it('reçoit la semaine de sa pose (MDG 14 l.143), quelle que soit la semaine de la donnée', () => {
     lancer('voyage-maritime');
     const s = banc.getState();
-    expect(s.vessel?.morale.lastMoraleWeek).toBe(Math.floor(dayIndex(s.gameTime) / 8));
-    expect(s.vessel?.morale.lastMoraleWeek).toBeGreaterThan(0);
+    expect(moralDe(s.vessel).depuis).toBe(s.gameTime);
+    expect(semaineDuMoral(s.vessel)).toBeGreaterThan(1);
   });
 
   it('est à quai au lieu portuaire où le lancement pose le groupe (MDG 15 l.129)', () => {

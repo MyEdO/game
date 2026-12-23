@@ -50,10 +50,10 @@ Au sein du Cercle intérieur, les chefs de chacun des Ordres forment un conseil 
 
 Les membres du Cercle intérieur de la secte ignorent généralement l'identité de chacun d'entre eux. Ils ne se réunissent que deux fois par an, à l'occasion du *Hexenstag* et de la *Geheimisnacht*, lorsque Morrslieb est pleine. Vêtus de robes de culte et de masques élaborés, ils partagent leurs réalisations et élaborent des plans pour la phase suivante. À la fin de leurs activités, ils entreprennent des rites interdits, chantent des louanges à Tzeentch et concluent la session avec un sacrifice humain.
 
-- 0 Il existe de nombreuses sociétés secrètes dans l'Empire qui travaillent en toute bonne foi pour promouvoir les réformes nécessaires. Malheureusement, ces groupes offrent à la Main Pourpre de bonnes opportunités de recrutement, ainsi qu'une bonne couverture pour leurs complots les plus sinistres. Trop souvent, les répurgateurs ont poussé dans les flammes des révolutionnaires naïfs, tandis que les vrais cultistes du Chaos s'échappaient. Les Personnages peuvent se trouver attirés par des mouvements réformistes et découvrir qu'ils sont manipulés par des desseins plus sombres.
-- 0 Les réunions de sectes qui ont lieu les nuits où Morrslieb est pleine offrent aux répurgateurs leur seule véritable opportunité d'attraper un certain nombre de sectateurs en même temps. Si les Personnages apprenaient l'existence d'une telle réunion de secte, ils pourraient être richement récompensés et se voir offrir une chance de se joindre à l'effort pour capturer le Cercle intérieur en pleine activité.
-- 0 Les réunions de la secte sont l'occasion pour les membres de la Main Pourpre de mettre à jour leurs codes de reconnaissance, une série de gestes par lesquels ils identifient les co-conspirateurs. Certains cultistes à la mémoire imparfaite peuvent prendre note de ces codes. Si les Personnages tombaient sur de tels écrits, ils pourraient commencer à infiltrer le culte de manière approfondie.
-- 0 Des *Magisters Magistri* coordonnent les opérations de la secte dans une région ou une ville donnée, mais il n'existe aucune trace de consultation formelle entre eux. La Main Pourpre est-elle un réseau informel de cultes qui partagent leurs insignes et leur *modus operandi*, ou existe-t-il une autorité supérieure à laquelle les *Magisters Magistri* sont subordonnés ?
+- Il existe de nombreuses sociétés secrètes dans l'Empire qui travaillent en toute bonne foi pour promouvoir les réformes nécessaires. Malheureusement, ces groupes offrent à la Main Pourpre de bonnes opportunités de recrutement, ainsi qu'une bonne couverture pour leurs complots les plus sinistres. Trop souvent, les répurgateurs ont poussé dans les flammes des révolutionnaires naïfs, tandis que les vrais cultistes du Chaos s'échappaient. Les Personnages peuvent se trouver attirés par des mouvements réformistes et découvrir qu'ils sont manipulés par des desseins plus sombres.
+- Les réunions de sectes qui ont lieu les nuits où Morrslieb est pleine offrent aux répurgateurs leur seule véritable opportunité d'attraper un certain nombre de sectateurs en même temps. Si les Personnages apprenaient l'existence d'une telle réunion de secte, ils pourraient être richement récompensés et se voir offrir une chance de se joindre à l'effort pour capturer le Cercle intérieur en pleine activité.
+- Les réunions de la secte sont l'occasion pour les membres de la Main Pourpre de mettre à jour leurs codes de reconnaissance, une série de gestes par lesquels ils identifient les co-conspirateurs. Certains cultistes à la mémoire imparfaite peuvent prendre note de ces codes. Si les Personnages tombaient sur de tels écrits, ils pourraient commencer à infiltrer le culte de manière approfondie.
+- Des *Magisters Magistri* coordonnent les opérations de la secte dans une région ou une ville donnée, mais il n'existe aucune trace de consultation formelle entre eux. La Main Pourpre est-elle un réseau informel de cultes qui partagent leurs insignes et leur *modus operandi*, ou existe-t-il une autorité supérieure à laquelle les *Magisters Magistri* sont subordonnés ?
 
 ### **Symbole**
 
@@ -107,8 +107,8 @@ La Main Pourpre a le bras long, influençant la vie des grands et des plus humbl
 Une fois que le cultiste est infiltré au sein du groupe, toutes les actions des Personnages sont soumises à l'examen de la Main Pourpre. La taupe fait des rapports à des maîtres éloignés chaque fois que le groupe traverse une ville ou un village. Les plans de la Main Pourpre sont nombreux et subtils. Parfois, la secte veut s'assurer que les Personnages réussissent, d'autres fois, elle peut s'y opposer. Dans les deux cas, les Personnages ont le sentiment désagréable que chacun de leurs mouvements est surveillé et chacune de leurs décisions anticipée. Et c'est bien le cas !
 
 
-- <span id="page-76-0" data-folio="76"></span>0 Les Personnages sur la piste d'un culte du Chaos peuvent se rendre compte qu'on leur laisse des indices évidents sur la façon de passer à l'action contre leur ennemi. Leur informateur peut être un membre de la Main Pourpre, qui souhaite donner au groupe la fausse impression qu'ils ont traqué et démasqué tous les adorateurs du Chaos dans leur zone d'opération.
-- 0 Certains groupes peuvent constater qu'un endroit particulier est si profondément corrompu par le Chaos que les autorités de la ville ne prennent pas leurs plaintes au sérieux. Dans une telle situation, ils peuvent même être approchés par des agents de la Main Pourpre, qui souhaitent que le culte existant dans la ville soit éliminé, afin de pouvoir s'installer à sa place. Ces cultistes peuvent s'avérer des alliés précieux pour le groupe lorsqu'ils entreprennent des actions contre le culte local, pour ensuite se transformer en ennemis acharnés une fois le travail terminé.
+- <span id="page-76-0" data-folio="76"></span>Les Personnages sur la piste d'un culte du Chaos peuvent se rendre compte qu'on leur laisse des indices évidents sur la façon de passer à l'action contre leur ennemi. Leur informateur peut être un membre de la Main Pourpre, qui souhaite donner au groupe la fausse impression qu'ils ont traqué et démasqué tous les adorateurs du Chaos dans leur zone d'opération.
+- Certains groupes peuvent constater qu'un endroit particulier est si profondément corrompu par le Chaos que les autorités de la ville ne prennent pas leurs plaintes au sérieux. Dans une telle situation, ils peuvent même être approchés par des agents de la Main Pourpre, qui souhaitent que le culte existant dans la ville soit éliminé, afin de pouvoir s'installer à sa place. Ces cultistes peuvent s'avérer des alliés précieux pour le groupe lorsqu'ils entreprennent des actions contre le culte local, pour ensuite se transformer en ennemis acharnés une fois le travail terminé.
 
 ### **CULTISTES DE LA MAIN POURPRE**
 
@@ -214,12 +214,12 @@ Savant (Tzeentch)
 
 Voici une brève liste d'exemples de sources de *Dhar*, qui offrent généralement un Bonus de +1 à +3 DR (déterminé par le MJ) à tous les Tests de **Focalisation (***Dhar***)** à proximité, selon la puissance de la source.
 
-- 0 Malepierre
-- 0 Sort de Magie noire, skaven ou Chaos
-- 0 Temple, monolithe ou site sacré du Chaos
-- 0 Pierre gardienne brisée (ou pierre des hardes des hommes bêtes)
-- 0 Créatures ou artefacts imprégnés de *Dhar*
-- 0 Repaire de skavens, de nécromancien ou de vampire
+- Malepierre
+- Sort de Magie noire, skaven ou Chaos
+- Temple, monolithe ou site sacré du Chaos
+- Pierre gardienne brisée (ou pierre des hardes des hommes bêtes)
+- Créatures ou artefacts imprégnés de *Dhar*
+- Repaire de skavens, de nécromancien ou de vampire
 
 ### **Canaliser** *Dhar*
 

@@ -17,6 +17,7 @@ import { applyOps } from './ops';
 import type { Combatant } from './types';
 import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const groupeRedoute = 'fauves-du-test';
 const talentBrave = 'bravoure-du-test';
@@ -64,11 +65,11 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
 
   it('TERREUR : réussite → la Peur héritée naît surmontée ; échec → Brisé + Peur subie (LDB 21 l.56)', () => {
     const ok = mk({ id: 'h', kind: 'heros' });
-    applyOps(ok, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), sl: 1 });
+    applyOps(ok, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), issue: issueDeMarge(1) });
     expect(ok.conditions).toEqual([]);
     expect(sousPeur(ok.psychState!.find((p) => p.type === 'peur')!)).toBe(false);
     const ko = mk({ id: 'h', kind: 'heros' });
-    applyOps(ko, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: false, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), sl: -1 });
+    applyOps(ko, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: false, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), issue: issueDeMarge(-1) });
     expect(ko.conditions.find((k) => k.id === 'brise')?.value).toBe(3);
     expect(sousPeur(ko.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });

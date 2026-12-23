@@ -6,6 +6,7 @@ import { paDuBouclier, paPortes } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
+import { actorStatus } from './social';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
@@ -16,7 +17,7 @@ export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' 
 
 /** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation et
  *  ceux alloués à l'option du Sort. */
-export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'drDOption'>;
+export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'>;
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -24,12 +25,12 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
-  cransSousLaTaille?: (taille: SizeCategory) => number;
+  cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
   cible?: Referent;
 }
 
@@ -50,6 +51,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
+  standing: () => actorStatus(ref, cat).standing,
 });
 
 /** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
@@ -91,6 +93,7 @@ export function evaluer<J>(
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('tailleDuLieu' in f) return 0;
+  if ('standing' in f) return ref.standing?.() ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
@@ -118,10 +121,17 @@ export function resolveFormula(
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
  *  l'ordre d'évaluation : la valeur d'une définition liée sur les dés que la porte a posés. Hors Test, `{rolled}` et
- *  `{sl}` valent 0. PUR. */
-export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus()): number {
+ *  `{sl}` valent 0 ; `indice`, `stacks`, `gap`, `woundsDealt` et `drs` sont ceux de `resolveFormula`. PUR. */
+export function valeurAuxDes(
+  f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus(),
+  indice: number | undefined = undefined,
+  stacks: number | undefined = undefined,
+  gap: number | undefined = undefined,
+  woundsDealt: number | undefined = undefined,
+  drs: DrsDuCtx = {},
+): number {
   let rang = 0;
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++)), undefined, undefined, undefined, undefined, cat);
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++), undefined, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
@@ -131,7 +141,7 @@ const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: n
 /** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */
 export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
-  if (de === undefined) return drs.sl;
+  if (de === undefined) return drs.issue?.sl;
   const champ = CHAMP_DU_DR[de];
   return drs[champ] ?? drDuLancerNonLie(champ);
 }

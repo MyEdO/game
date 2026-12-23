@@ -133,7 +133,7 @@ const estRangeeDeBande = (lit: string): boolean => hasTopLevelKey(lit, 'result')
 /** Les bandes du fichier — `bandStep({…})` et les déclarations `makeBandFactory({…})`, dont la
  *  `situation` pose l'étape — portent-elles toutes un enjeu ? Faux sans aucune bande : une rangée sans
  *  étape qui la monte n'a d'enjeu nulle part. Mesure au FICHIER, la rangée étant montée par une
- *  fonction que la bande appelle (`pursuitRow` → `pursuitRoundBand`). */
+ *  fonction que la bande appelle (`rangeeDeCourse` → `pursuitRoundBand`). */
 function bandesAvecEnjeu(s: string): boolean {
   let bandes = 0;
   for (const m of s.matchAll(/\b(?:bandStep|makeBandFactory)\s*(?:<[^>(]*>)?\s*\(\s*\{/g)) {

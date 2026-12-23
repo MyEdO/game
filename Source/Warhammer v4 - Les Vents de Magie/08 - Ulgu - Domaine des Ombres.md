@@ -282,9 +282,9 @@ Une source de lumière ou une lumière naturelle est nécessaire pour voir les o
 
 Vous modifiez l'apparence d'une cible. Si elle est réticente, elle peut résister au Sort avec un Test opposé de **Force Mentale**. Choisissez l'un des effets suivants :
 
-- 0 Augmentez ou réduisez le charme de la cible ; ajustez sa Sociabilité de + ou − 10.
-- 0 La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.
-- 0 La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.
+- Augmentez ou réduisez le charme de la cible ; ajustez sa Sociabilité de + ou − 10.
+- La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.
+- La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.
 
 # **Chut !**
 
@@ -298,9 +298,9 @@ Vous modifiez l'apparence d'une cible. Si elle est réticente, elle peut résist
 
 Vous créez une aura d'*Ulgu* qui étouffe les sons et qui se déplace avec la cible. *Chut !* ne peut pas être lancé sur une cible qui ne le souhaite pas, mais un objet ciblé par le Sort peut être récupéré après qu'il a été lancé. Le Sort prend trois formes, choisissez-en une au moment de l'incantation :
 
-- 0 Aucun son ne s'échappe de la Zone d'Effet, mais ils peuvent toujours y entrer.
-- 0 Aucun son n'entre dans la Zone d'Effet, mais ceux produits à l'intérieur peuvent être entendus.
-- 0 Aucun son n'est produit à l'intérieur de la Zone d'Effet.
+- Aucun son ne s'échappe de la Zone d'Effet, mais ils peuvent toujours y entrer.
+- Aucun son n'entre dans la Zone d'Effet, mais ceux produits à l'intérieur peuvent être entendus.
+- Aucun son n'est produit à l'intérieur de la Zone d'Effet.
 
 #### **Corne d'Andar**
 

@@ -6,7 +6,22 @@
     "variant": "Reiklander",
     "refChar": "humain",
     "refCareer": "humain",
-    "desc": "Les humains constituent la race civilisée la plus répandue du Vieux Monde. Depuis les plaines des Royaumes estaliens aux provinces gelées de Kislev, les humains occupent chaque région du continent, et ils y prospèrent. Le plus grand et le plus puissant royaume humain est l'Empire, une mosaïque de provinces puissantes couvertes de forêts apparemment sans fin. Situé au cœur de l'Empire, le Reikland en est la région la plus riche et la plus cosmopolite.\n\nBeaucoup de Reiklanders estiment qu'il leur revient de gouverner de droit divin, car Sigmar, le dieu protecteur de l'Empire, était lui-même un Reiklander avant de s'élever au rang de divinité, il y a plusieurs siècles. Les temples et sanctuaires dédiés à ce dieu sont légion dans l'Empire, et la majorité des Reiklanders croient pieusement au message de Sigmar, qui promeut l'Empire et son unité. Pour cette raison, ils sont beaucoup plus amicaux, ouverts et optimistes que les autres peuples, car qu'est-ce qui pourrait mal tourner sur une terre qui a donné naissance à un dieu ? En comparaison, les étrangers les considèrent souvent comme d'insupportables fouineurs arrogants qui mettent partout leur nez indésirable.\n\nAu-delà de leur style de vie aisé et de leur personnalité arrogantes, les Reiklanders sont en tous points identiques aux autres humains. Si les humains ont une espérance de vie plus courte que celles des autres races, ils sont en revanche plus vigoureux, plus ambitieux et pleins de ressources. Ils ont également un lien apparemment inextricable avec les horreurs insidieuses des Puissances de la Ruine, puisque plus d'humains succombent à la corruption que n'importe quelle autre race. Ce n'est sans doute pas une surprise si les races anciennes en déclin se préoccupent de plus en plus de la montée spectaculaire de l'humanité, qui pourrait mener à un cataclysme.\n\n### Points de vue\n\n*Sur les nains...*\n\n« Ce sont nos alliés depuis que Sigmar a parcouru cette cité ; j'ai même combattu avec eux en '05. Bien sûr, ils sont un poil têtus, très vindicatifs et plutôt brusques, mais je ne veux pas entendre un seul mot contre eux. »\n\n– Reikäger Jungling, soldat d'Altdorf\n\n*Sur les halflings...*\n\n« Si je devais manger et fumer toute la journée, je serais heureux comme Ranald devant son herbe à chat. C'est quand ils débarquent en oubliant les bonnes manières et qu'ils me cassent la vaisselle, que j'peux pas les supporter ! Ils sourient et haussent les épaules quand la garde vient les ramasser, comme s'ils ne comprenaient pas ce qu'ils avaient fait de mal. »\n\n– Stefan Krause, tavernier à Stirgau\n\n*Sur les hauts elfes...*\n\n« Oui, je fais du commerce avec eux. Et, non, ne soyez pas ridicule, je n'ai jamais été changée en statue de sel rien qu'en les regardant. Vraiment, je les trouve gracieux et courtois. Parfaitement civilisés. Mais, de vous à moi, si Verena posait la question, je pourrais aussi dire que je les trouve tout simplement... étranges. Tellement intenses. Comme si chaque transaction que nous faisions comptait vraiment. »\n\n– Dorothea Taalenstein, marchande à Kemperbad\n\n*Sur les elfes sylvains...*\n\n« Les elfes de la forêt vous dites ? Y'en a pas ici, mon gars. Tu d'vrais aller au sud de la Bretonnie. J'ai entendu dire qu'y en avaient des tas, et qu'y-z étaient vraiment horribles ! »\n\n– Siggina Gerster, racoleuse d'Ubersreik",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humains-reiklanders",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "sur-les-elfes-sylvains",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "92405d59a1253096"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -1503,7 +1518,22 @@
     "label": "Halflings",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Les halflings se rencontrent partout à travers le Reikland, travaillant au service des commerces dans toutes les villes. Un quartier entier de la capitale du Reikland, Altdorf, connu sous le nom de Haffenstadt, regroupe même des centaines de familles élargies de halflings venant en aide aux restaurants, aux tavernes, aux échoppes de pipes et à un nombre impressionnant de gargotes ambulantes. Les halflings sont aussi très présents dans beaucoup de villages du Reikland, où ils travaillent souvent en tant qu'employés d'une auberge ou d'une ferme. Ce sont des créatures grégaires, qui préfèrent vivre en groupes familiaux très soudés, partageant maisons, chambres et lits avec des douzaines d'amis et de parents ; tout le monde contribue et tout le monde partage. Ce style de vie interdépendant laisse désemparés nombre de halflings, aux prises avec le concept de propriété et d'espace privés.\n\nIl est de notoriété publique que les halflings se passionnent pour la généalogie de leur famille, et beaucoup de clans halflings peuvent retracer leurs origines sur plusieurs siècles, jusqu'à la fondation même du Moot (leur grande province autogouvernée dans l'Empire). Le doyen du Moot, actuellement Hisme Fiercoeur, est le conservateur du Haffenlyver, un ancien rouleau brodé détaillant les principales lignées de leurs clans fondateurs, considéré comme le plus grand trésor des halflings.\n\nUne autre particularité est l'étrange affinité des halflings avec les ogres. Malgré leur appétit vorace, et un penchant à dévorer tout ce qui leur tombe sous la main, les ogres ont tendance à respecter les halflings. De fait, les équipes de manœuvres ogres sont souvent supervisées par des contremaîtres halflings, et la plupart des bandes d'ogres mercenaires ont un cuisinier halfling dans leur équipe.\n\nLes halflings sont de petite taille, arborent des joues roses et imberbes, semblables à des enfants humains aux grands yeux et au visage (et corps) potelé, impression renforcée par leur bonne humeur et leurs cheveux bouclés. Ils sont réputés pour leur énorme appétit pour toutes choses et leur manque de préoccupation pour l'espace personnel (ils sont tactiles), pour les limites sociales (« Eh bien, ma grande tante s'est juste mise en ménage avec mon meilleur ami, si vous saviez ce qu'ils font ! »), et pour les droits de propriété (« Ce n'est pas comme s'il l'utilisait ! »), ce qui a d'ailleurs envoyé plus d'un halfling en prison pour vol.\n\n### Points de vue\n\n*Sur les humains reiklanders...*\n\n« Bornés et pieux, belliqueux et jaloux... Je pourrais continuer, mais les bonnes manières m'en empêchent, et, d'ailleurs, je les aime bien, et puis ils aiment mes tartes. Tant que vous restez loin de leurs temples et de leurs extrémistes, ils forment un groupe ouvert et plutôt accueillant. Bon peuple, excellent pour les affaires. »\n\n– « Tubs » Samworth Rumster XVI, vendeur de tartes à Kalegan\n\n*Sur les nains...*\n\n« Ma tante Bessie était on ne peut plus cupide, tout comme ses six fils. Mais Bessie n'est rien à côté des nains. Leurs yeux deviennent aussi grands que Mannslieb même devant un gramme d'or. Mais si vous le leur dites, ils vous grogneront après comme si vous aviez volé le dernier gâteau au miel, et commenceront à gribouiller des notes dans leur satané livre à propos de l'insulte que vous avez fait à l'honneur de leur famille ou autres joyeusetés. »\n\n– « Lilly » Joseppinalina Piedfoin, colporteuse du Reikland\n\n*Sur les hauts elfes...*\n\n« Je les ai vus sur les rivières dans leurs bateaux blancs. Comment les gardent-ils aussi propres ? Et leurs cheveux... oh, leurs cheveux... ils luisent comme des rayons de soleil, si, si. Je me suis faufilée une fois sur un bateau pour voir ce qu'ils font. La même chose que les autres, cela semble juste plus... sérieux. »\n\n– « Délicate » Cordelineth Tuilecaramel IV, roublarde d'Altdorf\n\n*Sur les elfes sylvains...*\n\n« Des elfes qui vivent dans les bois ? Ne sois pas ridicule. Les elfes vivent dans des tours blanches et de jolis bateaux dans la ville d'Altdorf, imbécile. »\n\n– « Jammy » Mercimaus Fleurdaulne II, érudit de Fielbach",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "halflings",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "sur-les-elfes-sylvains",
+          "finSecOcc": 3,
+          "b1": 1,
+          "sum": "3ce2d1b6a91e4071"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -1604,7 +1634,20 @@
     "variant": "Cendreplaine",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Le clan Cendreplaine possède une histoire étendue et auguste. Autrefois, les Cendreplaine patrouillaient les frontières du Mootland sous le nom Gardechamps (voir p. 89). Ils repoussaient toutes les menaces, des voleurs de bétails humains aux morts-vivants de Sylvanie. Au cours des siècles, le clan est devenu célèbre pour son regard vif, son cœur vaillant et son endurance.\n\nDepuis que Ludwig le Gros a officiellement reconnu le Moot il y a mille cinq cents ans, les archers halflings ont défendu les frontières de l'Empire aux côtés des soldats humains. Certains des archers les plus compétents et les plus braves appartenaient au clan Cendreplaine. Quelques uns ont été acclamés comme des Héros de l'Empire, et ont reçu une Croix impériale en or en reconnaissance de leurs précieux et courageux services.\n\nDans le Reikland, de nombreux soldats, éclaireurs et chasseurs halflings sont des Cendreplaine. La plupart d'entre eux sont basés dans les casernes halflings d'Altdorf, à proximité des Casernes de l'armée régulière, dont les détachements de soutien sont rattachés aux unités de l'armée de l'État. Les Cendreplaine vivant dans les confins de la campagne du Reikland sont souvent au service de seigneurs humains en tant que grands veneurs, ou à leur compte dans la Reikwald comme braconniers et hors-la-loi. Dans les villes et les cités, les yeux vifs des Cendreplaine (et leur petite taille) en font de parfaits ratiers, une compétence très recherchée dans le Reikland! Ces Cendreplaine, davantage mus par l'appât du gain, se retrouvent souvent à travailler comme chasseurs de primes, où la probabilité que leur cible les sous-estime est directement proportionnelle à leur succès.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cendreplaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "920b5c8d02d11bfc"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -1716,7 +1759,20 @@
     "variant": "Basseronce",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Les halflings du clan Basseronce sont ceux que l'on rencontre le plus fréquemment dans le Reikland, surtout parmi les riverains de la province. Même si les halflings vivent une vie sédentaire et s'installent quelque part avec quelques douzaines de leurs proches, d'autres sont plus enclins à partir à la recherche de travail (ou d'aventure). Uniques parmi les clans halflings du Reikland, les Basseronce apprécient un style de vie nomade et s'aventurent souvent assez loin, juste pour le plaisir du voyage. Les Basseronce rejoignent souvent des mercenaires ogres en tant que cuisiniers et brocanteurs. Leur nature itinérante convient naturellement à l'envie de voyager des ogres.\n\nCe sont des gens simples, aux désirs ordinaires, et il n'ont pas peur de travailler dur, mais n'hésitent pas non plus à se défiler s'ils en ont l'opportunité. Les Basseronce naviguent souvent sur le Reik en tant que bateliers ou nautoniers, où leurs doigts de fée et leurs yeux vifs constituent de grands atouts. Certains cherchent du travail comme patrouilleurs fluviaux, mais ils sont davantage susceptibles d'être du mauvais côté de la loi en introduisant et en transportant clandestinement des marchandises. Certains Basseronce font office de colporteurs, de serviteurs ou de cuisiniers pour les marchands ou nobles humains, et voyagent avec eux à travers le Reikland.\n\nLes Basseronce ne voyagent pas tous sans arrêt. Beaucoup d'entre eux passent leur vie au même endroit, même s'ils se jettent sur les voyageurs, avides d'histoires de pays lointains et de nouvelles de leur petit-cousin qui « est parti dans cette direction, mais il y a vingt ans ». Les Basseronce font preuve d'une curiosité attachante et d'une nature franche, et estiment que les sous doivent être dépensés. Par conséquent, ils sont souvent populaires, mais rarement nantis.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "basseronce",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "548bbb0a6c47b631"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -1826,7 +1882,28 @@
     "variant": "Tuilecaramel",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "La lignée des Tuilecaramel remonte à la plus ancienne famille fermière du Mootland. Ils entretiennent une profonde affinité avec la terre riche et fertile, et les cultures. À l'instar des habitants typiques du Stirland (voir p. 15), les Tuilecaramel parlent généralement lentement, réfléchissent intensément, et ont la réputation d'être terriblement feignants. En vérité, ils sont plus adaptés au train de vie tranquille et bucolique d'une vie à la ferme, rythmée non par les minutes et les heures, mais par le lever du soleil et les saisons, là où chacun coopère pour le bien commun sans se soucier d'abstractions idéalistes comme l'espace personnel et la propriété privée. À bien des égards, les Tuilecaramel enjoués et indolents, avec leur visage ouvert et leurs tendances chapardeuses, sont l'archétype des halflings souvent caricaturé dans les journaux d'Altdorf.\n\nLes Tuilecaramel qui vivent dans les villages, les hameaux et dans la campagne du Reikland travaillent comme fermiers, brasseurs ou artisans, et fabriquent des œuvres raffinées de leurs doigts délicats et habiles. Certains sont des serviteurs pour des marchands prospères ou des nobles, et s'occupent de leurs terres et de leurs jardins, ou travaillent dans les cuisines. Leur capacité à faire pousser des choses en fait d'excellents herboristes et apothicaires, même s'ils cultivent des herbes à des fins récréatives aussi souvent qu'à des fins médicales. Ces Tuilecaramel qui vivent dans des environnements urbains plus denses acceptent n'importe quel type de travail, de préférence des tâches qui demandent peu d'effort et rapportent une belle récompense. Par conséquent, bon nombre des voleurs et pickpockets halflings du Reikland sont des Tuilecaramel.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tuilecaramel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3f2c8895635d6002"
+        },
+        {
+          "kind": "blocs",
+          "sec": "tuilecaramel",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "2732daeaec71cacf"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -2171,7 +2248,20 @@
     "variant": "Piedfoin-Piedpaille",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Le clan Piedfoin-Piedpaille s'est formé assez récemment (d'un point de vue d'halfling) suite à un conflit lié aux lignées. Les détails précis du schisme ont été oubliés après des siècles de querelles internes et d'accusations, mais les Piedfoin-Piedpaille sont persuadés d'être le véritable clan, et que les clans Piedfoin et Piedpaille sont la descendance illégitime de leur propre et authentique lignée. La plupart des Piedfoin et Piedpaille répondent à cette opinion avec des sourires condescendants et des yeux levés au ciel. Mais les halflings Piedfoin-Piedpaille sont terriblement pédants et ignorent ces réactions. Ils sont pointilleux, maniaques, mesquins, orgueilleux, susceptibles, prompts à la colère et procéduriers.\n\nLes Piedfoin-Piedpaille vivent presque exclusivement dans le secteur Haffenstadt, à Altdorf, même si certains d'entre eux ont émigré à Ubersreik et Bögenhafen. Ils sont généralement plaideurs, prêteurs sur gages et usuriers, même s'ils empiètent souvent sur les intérêts des clans Piedfoin et Piedpaille. Par conséquent, ils travaillent souvent comme marchands pingres et sans scrupules, ou propriétaires d'ateliers produisant des marchandises bon marché et de mauvaise qualité pour sous-coter le travail soigné des Piedpaille. Ils sont rarement impliqués dans des crimes plus graves ; pas par scrupules moraux, mais par crainte des Havrebas, qui ne tolèrent aucune concurrence.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "piedfoin-piedpaille",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0dc47038f806c9d5"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -2280,7 +2370,20 @@
     "variant": "Pochégarée",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Les Pochégarée vivent une vie de misère et d'isolement. Pochégarée est le nom donné à un halfling sans clan. Même si, à de rares occasions, il peut s'agir d'une punition officielle infligée par les anciens des clans pour de graves transgressions, les Pochégarée sont généralement des enfants abandonnés ou des orphelins dépossédés dont aucune famille n'a voulu. Les raisons qui pousseraient une créature aussi compatissante qu'un halfling à abandonner son enfant font l'objet de nombreuses spéculations: le scandale, la peur de représailles ou la mort sont les plus probables. L'isolement imposé des Pochégarée produit souvent de jeunes halflings endurcis et indépendants, même si leur apparence confiante cache un désir douloureux pour la chaleur, l'intimité et la sécurité d'une famille qui leur sont à jamais refusées.\n\nLa plupart des Pochégarée commencent leur vie comme indigents et mendiants dans les rues d'Altdorf, ou dans les villes les plus importantes du Reikland. Ils y mènent une vie de souffrance auprès de gangs d'enfants humains qui les surpassent et les dépassent sans cesse. Même si les Pochégarée mettent les autres halflings mal à l'aise, de rares chanceux peuvent être adoptés dans un autre clan grâce à la nature indulgente et sociable de leur espèce. Cependant, de nombreux Pochégarée ne parviennent pas à échapper aux yeux remplis de pitié de leurs pairs, forçant beaucoup d'entre eux à s'installer parmi les grands. Par conséquent, les Pochégarée qui échappent aux rues et taudis d'Altdorf vivent un peu partout et travaillent comme saltimbanques, serviteurs, cuisiniers, entremetteurs ou d'autres métiers qui leur rapportent une situation stable et une place parmi les humains, constamment à la recherche de l'affection qui leur a été refusée au cours de leur enfance.\n\nLa honte des Pochégarée est telle que peu d'entre eux osent avoir des enfants. Toutefois, un « clan » de ces malheureux est en train de se développer dans les taudis d'Altdorf et suscite l'inquiétude des halflings bien-pensants.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pochegaree",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "bcd964b09a459829"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -2388,7 +2491,20 @@
     "variant": "Havrebas",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Le clan Havrebas est le plus important de Nuln, et vient tout juste d'arriver à la capitale impériale par le Reik. Cependant, même si cela ne fait que quelques décennies que le clan s'est installé dans le Reikland, il s'est rapidement développé dans la province, et a étendu son influence dans le secteur d'Haffenstadt et la plupart des grandes villes du Reikland. Les Havrebas sont la conséquence logique du mépris naturel des halflings pour le caractère sacré de la propriété privé. Cette famille de criminels forme un réseau étroit d'intérêts qui se soutiennent mutuellement, un groupe bien plus organisé et solidaire que n'importe quel autre clan. Comme un halfling perd de façon quasi systématique face à un adversaire humain, les Havrebas font en sorte de se déplacer en masse. En cas de recours à la violence, ils attaquent toujours en groupe. Maintenant qu'ils se sont fait une place dans la pègre du Reikland, une rivalité tendue est apparue entre le clan et les autres organisations criminelles, comme le Poisson et les Crochets (les gangs des docks d'Altdorf) ou les familles criminelles Selblich et Barbieri.\n\nBien que la plupart des Havrebas soient des voleurs et des rançonneurs, d'autres maintiennent une apparence de respectabilité et travaillent comme enquêteurs, plaideurs, receleurs et marchands, uniquement des rôles leur permettant d'accomplir les objectifs du clan. À ces fins, beaucoup d'entre eux se font appeler « Basfond », le nom d'un clan disparu, annexé depuis des siècles par les Havrebas. Même si tous les halflings ont conscience de la supercherie, ils ne songent jamais à la partager avec les « grands », qui pensent que les deux clans sont complètement distincts. D'autres Havrebas travaillent aussi comme espions et infiltrent des syndicats de crime organisé humains pour les saboter de l'intérieur. Certains rejoignent même le Guet d'Altdorf, qui est sans doute le plus grand groupe criminel de la ville! S'il y a un profit à se faire du mauvais côté de la loi, un Havrebas est prêt à se porter volontaire.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "havrebas-dit-basfond",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "4c00c0aca52e7151"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -2501,7 +2617,20 @@
     "variant": "Rumster",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Rumster est probablement le clan de halflings le plus connu du Reikland. Les Rumster (et leurs fameuses tourtes et pâtisseries) sont répandus dans l'ensemble de la province et de l'Empire. Les humains, les halflings et les nains consomment régulièrement leurs marchandises auprès de vendeurs de rue et de petites boulangeries, même si leur tendance à préparer des pâtisseries épaisses est moins adaptée aux papilles gustatives elfiques. Les humains pensent que toutes les tourtes portant le nom « Rumster » proviennent du même endroit, mais en réalité, il existe des centaines d'entreprises Rumster distinctes actives rien qu'à Altdorf. Comme la plupart des tourtes Rumster sont de bonne qualité, cela peut endormir la méfiance des humains (dont la robustesse intestinale ne vaut pas celle des halflings) face à une tourte Rumster de qualité douteuse, ce qui peut provoquer une « Vengeance des Rumster » (voir Courante galopante WFJDR, p. 186).\n\nPresque tous les halflings Rumster sont des cuisiniers ou des marchands, et préparent des tourtes ou les vendent. Quelques Rumster travaillent dans les champs pour contribuer à leur hégémonie montante sur le marché de la tourte. Certains sont des serviteurs ou des cochers, et livrent des tourtes chaudes dans tout le Reikland, tandis que d'autres sont des gardes et protègent le secret de leurs recettes de la concurrence et ainsi que les vendeurs de tourtes contre les clients furieux et mécontents. Cependant, on peut trouver des Rumster dans d'autres occupations plus variées, comme ratiers ou pilleurs de tombes. Après tout, il faut bien que la viande vienne de quelque part!",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rumster",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "623fb155cfb60cae"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -2721,7 +2850,20 @@
     "variant": "Pavéderonces",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Les halflings n'ont pas de nobles au même sens que les humains ou les autres races. En règle générale, ils obtiennent un statut en fonction de leurs accomplissements, pas de l'identité de leurs parents, et même si leurs origines sont importantes (et remontent souvent jusqu'à l'époque de Ludwig le Gros), elles ne garantissent ni le respect ni le privilège. Ceci dit, le clan Pavéderonces est ce qui se rapproche le plus de la noblesse dans la société halfling. Leur lignée est aussi ancienne que celle des Fiercœur (les anciens du Mootland), les Pavéderonces se considèrent comme supérieurs aux autres clans: plus anciens, plus sages, plus instruits. Ce clan nanti, qui s'est développé grâce au commerce et à l'exploitation d'autres clans halflings inférieurs, s'est installé il y a plus d'un millénaire à Altdorf. Ils sont bien intégrés à la Cour impériale d'Altdorf, et parlent avec un accent de la haute société qui choque ceux qui les rencontrent pour la première fois.\n\nLes Pavéderonces œuvrent généralement pour les intérêts du clan (et les leurs) et cherchent à obtenir du profit, de l'influence et un statut. La majorité d'entre eux sont des courtisans à Altdorf, que ce soit à part entière ou rattachés à des familles de Comtes Électeurs et d'autres nobles humains influents. Certains travaillent comme marchands, banquiers ou membres de guildes, et achètent souvent des licences de Guilde alors qu'ils ne possèdent aucune aptitude pour l'artisanat concerné, uniquement dans le but d'obtenir l'influence politique associée au fait d'appartenir à une guilde, ou de la diriger. Les Pavéderonces sont généralement bien éduqués, et travaillent parfois dans les universités et établissements d'enseignement du Reikland. À l'instar des humains, de nombreux Pavéderonces ont des serviteurs: les serviteurs Bordécharde et Tuilecaramel sont aussi courants que les gardes Cendreplaine.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pavederonces",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "803524d09bc59527"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -2835,7 +2977,20 @@
     "variant": "Fraisedébois",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Les Fraisedébois sont probablement le clan halfling le mieux intégré de l'Empire. Ils se mêlent aisément à la classe moyenne florissante, et exercent une influence raisonnable, mais sans les airs pincés et les aspirations des Pavéderonces pour la noblesse. Ils ont toutes les caractéristiques des halflings amicaux: charmants, sympathiques et plaisants, et ne tolèrent pas les mauvaises manières. Ils font grand cas de l'art de la conversation et sont facilement offensés si les mondanités du discours civilisé sont ignorées. Les Fraisedébois sont également plus studieux que la plupart des autres halflings, leur intérêt pour l'apprentissage et l'érudition les amène à se faire une place dans les écoles et université du Reikland, ou à apporter leur aide dans les temples dédiés à Verena (où leur manque de foi personnelle est moins important que leur intérêt pour la connaissance).\n\nLes Fraisedébois sont généralement des commerçants, des marchands et des membres de guildes dans les villes et cités du Reikland. Ils tiennent souvent leur propre petit commerce en tant que boulangers, tailleurs et avocats, ou gèrent des restaurants ou des tavernes respectables. Certains travaillent comme érudits ou scribes et sont réputés pour l'allure soignée de leur écriture manuscrite. Étant donné la politesse presque oppressante de leur clan, les jeunes Fraisedébois partent parfois à l'aventure, avec la certitude qu'ils peuvent revenir se réfugier plus tard dans leur famille (et leur bonne réputation).",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fraisedebois",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5ca670743cef7a19"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3562,7 +3717,22 @@
     "refChar": "haut-elfe",
     "refCareer": "haut-elfe",
     "arcaneDomainsBonusOf": "force-mentale",
-    "desc": "Les hauts elfes sont relativement nombreux sur les rivières du Reikland. Altdorf et Nuln sont fières de leurs quartiers peuplés de hauts elfes marchands qui transportent des denrées sur le Reik en passant par Marienburg, jusqu'à la mer. Ces marchands sont de loin les plus nombreux des hauts elfes que l'on rencontre dans le Reikland, en plus des escortes diplomatiques et équipes de soutien. Réservés, étranges et d'une grande longévité, ils forment un peuple sensible et passionné, généralement perçu dans le Reikland comme la plus belle des races, mais aussi la plus arrogante.\n\nGrands et élancés, avec de délicates oreilles pointues, la plupart des elfes sont dotés de longs cheveux fins et d'une voix mélodieuse. Bien qu'ils puissent sembler fragiles, leur physiologie n'est pas simplement puissante, mais aussi extraordinairement agile et adroite. Il y a peu de dimorphisme sexuel entre les elfes, ce qui provoque souvent de la confusion chez les humains qui interagissent avec eux.\n\nLes hauts elfes, qui s'appellent eux-mêmes Asur, sont originaires d'Ulthuan, une île magique à l'ouest du Vieux Monde. Race fière, ils se vantent de faire partie des plus anciennes civilisations du monde. Les hauts elfes font preuve d'un mépris considérable pour les nains, avec lesquels ils ont un long passif de conflits. Depuis qu'ils ont abandonné le Vieux Monde au lendemain de la Guerre de la Barbe, les Asur se sont déchirés au cours d'une guerre civile, la « guerre fratricide », même s'ils n'en parlent pas ouvertement avec les étrangers. À cause de ce conflit qui dure depuis des millénaires, les elfes du Nord, déchirés par la guerre d'Ulthuan ont tendance à être des durs à cuire, pragmatiques et impitoyables.\n\nLa société des hauts elfes est étroitement liée aux rituels et à la discipline, pour éviter de se laisser submerger par de trop fortes émotions et de tirer le maximum de leurs intellects si complexes. En même temps, certains Asur se délectent d'aventures. Le terme « elfe des mers » est souvent utilisé par les autres races pour désigner les intrépides hauts elfes qui s'aventurent au-delà de la sécurité des côtes d'Ulthuan, en tant que marins, marchands et diplomates, et qui contrastent fortement avec les sombres Asur qui les accompagnent et qui suivent un style de vie plus guerrier.\n\n### Points de vue\n\n*Sur les humains reiklanders...*\n\n« Leurs envies éphémères en font des êtres jaloux et corrompus. Mais, lorsqu'ils prennent conscience de l'insignifiance de leurs besoins et de la crainte que nous leur inspirons, ils sont facilement influençables. »\n\n– Imryth Pluidebraise, ambassadeur de Caledor\n\n*Sur les nains...*\n\n« Je vous suggère de les éviter. Ils se sont perdus dans le passé, ce qui les empêche de voir le futur. Hochez poliment la tête, acceptez les reproches, et partez. Il ne sert à rien de discuter, ils ne changeront jamais d'avis. »\n\n– Alathan Montecrête, matelot de Cothique\n\n*Sur les halflings...*\n\n« Je trouve ces joyeuses créatures réellement intéressantes. J'ai vécu dans l'un de leurs groupes familiaux pendant un moment, et je les ai trouvés ouverts, accueillants, stimulants et tellement touchants. Mais j'ai dû finalement partir, l'odeur était bien trop puissante, et ils n'ont aucune compréhension de l'espace personnel, ce qui leur fait rapidement perdre tout leur charme. »\n\n– Hoelistor Oeilcourbe, sorcier de Saphery\n\n*Sur les elfes sylvains...*\n\n« Si les Asrai se donnaient la peine de regarder plus loin que leurs nez sales, ils pourraient voir ce à quoi nous sommes tous confrontés. Des isolationnistes idiots qui méritent tout ce qu'il leur arrive. Je doute que les Éonir vaillent guère mieux. »\n\n– Anaw-Alina Sombrepas, veilleuse de Nagarythe",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hauts-elfes",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "sur-les-elfes-sylvains",
+          "finSecOcc": 4,
+          "b1": 1,
+          "sum": "4a0c84e0b4a2a575"
+        }
+      ]
+    },
     "movement": 5,
     "fate": {
       "fate": 0,

@@ -140,14 +140,14 @@ Si les Personnages ont parlé aux chasseurs de primes, ou qu'ils ont fouillé le
 
 Le plan de l'allée de la Flûte en Os peut être utilisé pour toute scène se déroulant dans une ruelle. Les deux amorces d'aventures qui suivent proposent des exemples permettant de le réutiliser.
 
-- 0 Wilhelm Jardich, un médecin Nordlander qui est devenu trafiquant de drogue, vend de la « bave », un puissant hallucinogène, et opère dans une ruelle d'Ubersreik. Cependant, le Baron, un seigneur du crime en pleine ascension dans la ville fortifiée, prétend que l'endroit se trouve sur son territoire, et il envoie des rançonneurs pour secouer Wilhelm. Celui-ci est effrayé, mais n'aime pas qu'on lui force la main, et cherche alors à embaucher des personnes pour sa protection. Si les Personnages acceptent de l'aider, l'affrontement est inévitable, mais comment réagiront-ils lorsque le Guet surgira sur les lieux peu après le début du combat contre les rançonneurs ?
-- 0 Chirurgienne de fond de cour au sens littéral, Jennidder Achtin offre ses services, et de l'alcool bon marché par la même occasion, depuis un stand entouré de lourdes tentures. Elle s'est installée dans le bidonville de Schwarzehalle, non loin des docks d'Ubersreik. Le doktor Otto Krupp, en tant que maître de la Guilde des Médecins, a appris l'existence de ce concurrent non agréé, mais le Guet est soit trop paresseux, soit trop corrompu pour faire quoi que ce soit. Il est donc contraint de se tourner vers des mercenaires pour qu'Achtin cesse ses activités. Les Personnages préféreront-ils pouvoir bénéficier de soins chirurgicaux bon marché dans le futur, ou se contenteront-ils de l'argent facile que leur versera Krupp ici et maintenant ?
+- Wilhelm Jardich, un médecin Nordlander qui est devenu trafiquant de drogue, vend de la « bave », un puissant hallucinogène, et opère dans une ruelle d'Ubersreik. Cependant, le Baron, un seigneur du crime en pleine ascension dans la ville fortifiée, prétend que l'endroit se trouve sur son territoire, et il envoie des rançonneurs pour secouer Wilhelm. Celui-ci est effrayé, mais n'aime pas qu'on lui force la main, et cherche alors à embaucher des personnes pour sa protection. Si les Personnages acceptent de l'aider, l'affrontement est inévitable, mais comment réagiront-ils lorsque le Guet surgira sur les lieux peu après le début du combat contre les rançonneurs ?
+- Chirurgienne de fond de cour au sens littéral, Jennidder Achtin offre ses services, et de l'alcool bon marché par la même occasion, depuis un stand entouré de lourdes tentures. Elle s'est installée dans le bidonville de Schwarzehalle, non loin des docks d'Ubersreik. Le doktor Otto Krupp, en tant que maître de la Guilde des Médecins, a appris l'existence de ce concurrent non agréé, mais le Guet est soit trop paresseux, soit trop corrompu pour faire quoi que ce soit. Il est donc contraint de se tourner vers des mercenaires pour qu'Achtin cesse ses activités. Les Personnages préféreront-ils pouvoir bénéficier de soins chirurgicaux bon marché dans le futur, ou se contenteront-ils de l'argent facile que leur versera Krupp ici et maintenant ?
 
 Les Personnages peuvent retrouver l'apothicaire de plusieurs façons :
 
-- 0 Un Personnage peut effectuer un Test Opposé de **Pistage**  contre l'**Intelligence** de Cordélia pour suivre sa piste. En effet, bien qu'elle ait embauché le groupe, elle n'a pas une totale confiance en leur capacité à se débarrasser des « répurgateurs » ; elle emprunte donc de nombreuses ruelles et tente de faire tout son possible pour semer d'éventuels poursuivants. Un Personnage qui est surpris dans les rues d'Ubersreik en train de suivre une piste attirera à coup sûr l'attention du Guet !
-- 0 Un Personnage peut se renseigner auprès des voisins de Cordélia pour savoir si l'un d'entre eux l'a déjà entendue évoquer son ami auparavant. Elle est d'un naturel prudent, en raison de son passé d'apprenti sorcier, ce qui fait que le Test de **Ragot** sera **Difficile (-20)**. Si un Personnage mentionne la direction dans laquelle elle est partie, et ajoute qu'elle rend sans doute visite à quelqu'un qui ne vit pas à Ubersreik, la difficulté du Test passe à **Intermédiaire (+0)**, car la pension de Rugger est un endroit bien connu pour être fréquenté par les voyageurs.
-- 0 Sinon, Wendlin le gamin des rues peut avoir monté la garde depuis les toits, auquel cas il sait où Cordélia s'est rendue. Il est d'accord pour donner cette information en échange d'une pistole d'argent, ainsi que d'une Faveur Mineure (**WFJDR**, page 198).
+- Un Personnage peut effectuer un Test Opposé de **Pistage**  contre l'**Intelligence** de Cordélia pour suivre sa piste. En effet, bien qu'elle ait embauché le groupe, elle n'a pas une totale confiance en leur capacité à se débarrasser des « répurgateurs » ; elle emprunte donc de nombreuses ruelles et tente de faire tout son possible pour semer d'éventuels poursuivants. Un Personnage qui est surpris dans les rues d'Ubersreik en train de suivre une piste attirera à coup sûr l'attention du Guet !
+- Un Personnage peut se renseigner auprès des voisins de Cordélia pour savoir si l'un d'entre eux l'a déjà entendue évoquer son ami auparavant. Elle est d'un naturel prudent, en raison de son passé d'apprenti sorcier, ce qui fait que le Test de **Ragot** sera **Difficile (-20)**. Si un Personnage mentionne la direction dans laquelle elle est partie, et ajoute qu'elle rend sans doute visite à quelqu'un qui ne vit pas à Ubersreik, la difficulté du Test passe à **Intermédiaire (+0)**, car la pension de Rugger est un endroit bien connu pour être fréquenté par les voyageurs.
+- Sinon, Wendlin le gamin des rues peut avoir monté la garde depuis les toits, auquel cas il sait où Cordélia s'est rendue. Il est d'accord pour donner cette information en échange d'une pistole d'argent, ainsi que d'une Faveur Mineure (**WFJDR**, page 198).
 
 Si les chasseurs de primes sont toujours vivants, ils se rendent à l'auberge la plus proche, et passent le reste de la journée à se disputer en s'accusant mutuellement d'être responsable de l'embuscade qu'ils ont subie.
 
@@ -274,13 +274,13 @@ Si les Personnages demandent à Cordélia la raison pour laquelle Hannah pense q
 
 Les Points d'Expérience suivants devraient être accordés à la fin de l'aventure, en plus de toute autre récompense que vous pourriez offrir à la fin de chaque session pour une bonne interprétation ou de bonnes idées :
 
-- 0 10 points pour s'être occupé des chasseurs de primes.
-- 0 5 points par chasseur de primes qui survit à la rencontre.
-- 0 15 points pour avoir remonté la piste de Cordélia jusqu'à la pension de famille de Rugger.
-- 0 15 points si Cordélia survit.
-- 0 10 points si Alexander survit.
-- 0 50 points pour avoir capturé Hannah vivante et l'avoir livrée aux autorités.
-- 0 10 points si Hannah est tuée.
+- 10 points pour s'être occupé des chasseurs de primes.
+- 5 points par chasseur de primes qui survit à la rencontre.
+- 15 points pour avoir remonté la piste de Cordélia jusqu'à la pension de famille de Rugger.
+- 15 points si Cordélia survit.
+- 10 points si Alexander survit.
+- 50 points pour avoir capturé Hannah vivante et l'avoir livrée aux autorités.
+- 10 points si Hannah est tuée.
 
 En supposant que le groupe n'insiste pas sur le sujet de la magie, Cordélia se montre très reconnaissante envers les Personnages. En plus de payer la somme convenue et de leur accorder une réduction de 10 % sur les produits de sa boutique, elle leur offrira une dose gratuite de son nouveau breuvage de guérison, qu'elle peut préparer maintenant qu'elle est en possession des herbes fournies par Alex.
 
