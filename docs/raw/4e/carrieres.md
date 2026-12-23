@@ -213,6 +213,8 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 2. Talent qui modifie le Statut.
 3. Décision du MJ liée aux événements de jeu.
 
+**Statut devant un seul public** : un Statut peut ne valoir que devant certains interlocuteurs. Le Nain Longue-barbe compte Or 1 devant les autres Nains s'il est de l'Échelon Bronze ou Argent, un Standing de plus s'il est de l'Échelon Or ; ce Statut modifie ses Tests sociaux, jamais ses revenus (DPG 19 l.101).
+
 ### Conserver son Statut
 
 - Agir en adéquation avec son rôle social est requis pour bénéficier du Statut (LDB 08 l.87-89).
@@ -250,7 +252,7 @@ Implémenté en donnée : chaque effet est une rangée de la règle `statut` de 
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecarriereseffets-du-statut)
 
-**Sources RAW** : `LDB 08 l.5-103`
+**Sources RAW** : `LDB 08 l.5-103`, `DPG 19 l.101`
 
 ---
 
