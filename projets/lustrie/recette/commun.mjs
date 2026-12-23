@@ -2,8 +2,9 @@
 // contexte du navigateur épinglé par l'interception de ses requêtes (`pageServie`, scripts/recette/navigateur.mjs), sans
 // serveur ni port ; un contexte neuf est un stockage vide. Chaque script reçoit en argument le dossier des captures.
 // Usage : npm run lustrie:recette, ou node projets/lustrie/recette/<script>.mjs <dossier-des-captures>
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runnerImport } from 'vite';
+import { entreeDHote } from '../../../scripts/entree-d-hote.mjs';
 import { lancerSousLesPolices, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 
@@ -13,9 +14,15 @@ const CAPTURES = process.argv[2] ?? '.';
 /** Les erreurs de page de toutes les pages du script. */
 const erreurs = [];
 
-/** Ce que le script `nom` du dossier, joué au pilote dans Node, écrit de la partie en JSON. */
-const joueAuPilote = (nom) => JSON.parse(execFileSync(process.execPath,
-  ['--import', 'tsx', fileURLToPath(new URL(`./${nom}.ts`, import.meta.url))], { encoding: 'utf8', maxBuffer: Infinity }));
+/** Ce que rend `parties` du module `nom` du dossier, joué au pilote dans Node par l'entrée d'hôte (`entreeDHote`) : le catalogue
+ *  y a la prose des livres, que les fenêtres disent. */
+const joueAuPilote = async (nom) => {
+  const { id, greffons } = entreeDHote(`lustrie-${nom}`, [`export { parties } from '/projets/lustrie/recette/${nom}.ts';`]);
+  const { module } = await runnerImport(id, {
+    root: fileURLToPath(new URL('../../..', import.meta.url)), configFile: false, logLevel: 'silent', plugins: greffons, server: { fs: { strict: false } },
+  });
+  return module.parties();
+};
 
 /** Le navigateur de la recette, ses barres de défilement visibles comme chez le joueur. */
 const lancer = () => lancerSousLesPolices({ ignoreDefaultArgs: ['--hide-scrollbars'] });
