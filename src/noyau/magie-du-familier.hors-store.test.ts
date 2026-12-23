@@ -261,7 +261,7 @@ describe('la donnée', () => {
     expect(domaines).toHaveLength(8);
     for (const d of domaines) {
       expect(entreeDe('talents', d.empreinte!.id, cat())!.aura).toEqual({
-        rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1 }],
+        rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1, surReussite: true }],
       });
     }
   });
