@@ -29,7 +29,6 @@ import type {
   PendingSurgery,
   PendingCorruption,
   PendingAttack,
-  PendingHandGate,
   PendingDefense,
   PendingCast,
   PendingDisengage,
@@ -55,6 +54,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ActiviteDuTest } from '../engine/flowCore';
 import { soinSansTest, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
@@ -84,7 +84,6 @@ import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
-import { rollOups } from '../engine/oups';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -175,10 +174,8 @@ import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import {
   deDEtape,
-  maladresseCourante,
   poserLeDeDEtape,
   refusDuDeDEtape,
-  refusHorsDeLEtapeCourante,
   tirerLeDeDEtape,
   refusDuJetDEtape,
   toutResoudre,
@@ -231,6 +228,7 @@ import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -263,11 +261,11 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
-    { rng: battleRng(), fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
+    { fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon la main principale (`defaultParryWeapon`). Lue par le jet et par sa fenêtre,
@@ -288,7 +286,7 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif
   const parry = parryWeaponOf(defender, p, cat);
   const atk = forcedOpposedAtk(p, def);
   // LDB 18 l.53 ; AA 07 l.32
-  const tirage = { rng: battleRng(), fige: p.result?.critLocation ?? p.critLocation };
+  const tirage = { fige: p.result?.critLocation ?? p.critLocation };
   // La Difficulté de l'attaque a été FIGÉE à l'ouverture de la fenêtre (`atkCompo`) : le jet est
   // antérieur, et son contexte (flanc/dos notamment) ne voyage pas jusqu'ici.
   return p.weapon.type === 'distance'
@@ -361,16 +359,15 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
  *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`,
  *  MDG 09 l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), le −DR hors de son terrain
  *  (MDG 16 l.17), et le Niveau du Chef de guerre en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu par le jet naturel
- *  et par l'inversion, du Test de scène comme du soin. */
-function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant, test: SujetDuJet): number {
+ *  et par l'inversion, du Test de scène comme du soin, et par la bande des postes d'une Étape (`bandeDePostes`). */
+export function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant, test: SujetDuJet, activiteDuTest?: ActiviteDuTest): number {
   const cat = catalogueDu(s);
-  return talentTestSLBonus(actor, test, conditionsTenues(s), cat)
-    + (test.skill ? skillDRBonus(actor, test.skill, undefined, cat) : 0)
+  return talentTestSLBonus(actor, test, conditionsTenues(s, activiteDuTest), cat)
+    + (test.skill ? skillDRBonus(actor, test.skill, { milieux: milieuxDuTest(s, actor.id, test, activiteDuTest) }, cat) : 0)
     + charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat)
     + offTerrainTestDR(actor, cat)
     + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);
 }
-
 
 /** Ce que teste le soin `test` : Guérison, ou Dextérité. LDB 09 */
 const testeDuSoin = (test: TestDeSoin): TestDesigne => designeGaranti(IDS_DU_TEST_DE_SOIN[test], test);
@@ -782,7 +779,7 @@ function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: T
 /** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : +DR de réussite (`drDeReussiteDuTest`, LDB 10) sur un d100
  *  réussi, Capricieux (MSRC 15 l.149-159). */
 const avantLOutil = (s: Jeu, p: PendingTest, actor: Combatant | undefined, d: TestResult): TestResult =>
-  bumpSL(d, (d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}) : 0) + (p.capriciousDR ?? 0));
+  bumpSL(d, (d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}, p.porteur?.activiteDuTest) : 0) + (p.capriciousDR ?? 0));
 
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé
  *  imposé et de l'inversion : issue d'avant l'outil (`avantLOutil`), puis l'outil et le seuil (`issueApresLOutil`). */
@@ -874,9 +871,6 @@ const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGarant
 export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   return rollLine({ actor, test, difficulty: test.difficulty }, cat);
 }
-
-/** Test de Dextérité de la main ensanglantée. AA 07 l.117 */
-const TEST_DE_LA_MAIN: TestDesigne = { characteristic: 'dexterite' };
 
 /** Le d100 du battle RNG jeté pour `jet` contre la cible d'une ligne (`rollLine`) : la cible que la fenêtre annonce est
  *  celle du jet. */
@@ -1513,18 +1507,6 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** MALADRESSE (LDB 14) de l'étape COURANTE (`jet:'maladresse'`) : le tirage sur le Tableau des Oups !, sans cible ni
-   *  influence ; sa clôture applique les Oups ! (`jetValider('maladresse')`). */
-  maladresse: () => makeRollFlow<PendingCascade, CascadeStep>({
-    key: 'pendingCascade',
-    multi: { slots: (p) => { const m = maladresseCourante(p); return m ? [m] : []; }, idOf: (st) => st.id, replace: remplacerLEtape, refusDuSlot: refusHorsDeLEtapeCourante },
-    cloture: (p) => (maladresseCourante(p) ? null : 'sansJet'),
-    rolled: (st) => !!st.maladresse?.result,
-    actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
-    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s), st.maladresse.tableau) } } : null),
-    outcome: (st) => sealOutcome(true, 0, st.maladresse?.result?.roll ?? 0, 100),
-  }),
-
   /**
    * Enfoncer une porte À PLUSIEURS (EDO 11 l.89-95) — flux multi PARALLÈLE (même fabrique que le
    * Contre-sort, métier = DÉGÂTS sur objet). Test : `valeurDEnfoncement` ; bilan du Round :
@@ -1638,7 +1620,7 @@ export const FLOWS = paresseux({
         if (slot.kind === 'touche') return { jet: jetPose(tr) };
         const t = p ? actorIn(s, p.moverId) : undefined;
         return actor && t ? { result: rederivePassiveAttack(actor, t, backstabWeapon(actor, get().catalogue), tr, 'melee',
-          { rng: battleRng(), fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(slot.result?.attackerDetail)) } : null;
+          { fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(slot.result?.attackerDetail)) } : null;
       },
     },
     resolve: (s, slot, actor, get, forced, p) => {
@@ -1661,7 +1643,7 @@ export const FLOWS = paresseux({
         const bDie = bestForcedRoll(ad.target);
         const atk2 = forcedTR({ porteur: actor.id, teste: attackTestOf(actor, weapon, 'melee', { cat: catalogueDu(s) }) }, bDie, cibleBrute(ad), Math.max(evaluateTest(bDie, cibleBrute(ad)).sl, 1));
         return { result: rederivePassiveAttack(actor, target, weapon, atk2, 'melee',
-          { rng: battleRng(), fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad)) };
+          { fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad)) };
       }
       return { result: resolveBackstabAttack(actor, target, battleRng(), get().catalogue) };
     },
@@ -1677,7 +1659,7 @@ export const FLOWS = paresseux({
         if (!target) return null;
         const atk2 = bumpSL(hydrateAttackTR(slot.result!.attackerDetail!, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor, catalogueDu(s)), atk2, 'melee',
-          { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
+          { fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
       },
     },
   }),
@@ -1870,20 +1852,6 @@ export const FLOWS = paresseux({
       },
     },
     touch: touchActors,
-  }),
-
-  /** Main ensanglantée (AA 07 l.117) : Test de Dextérité Accessible (+20) PAR ACTION, AVANT d'ouvrir une
-   *  attaque avec l'arme tenue dans la main gatée. Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via
-   *  la lentille (`caps.forced` + verbe `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL`.
-   *  L'issue (RÉUSSITE → ouvre l'attaque ; ÉCHEC → `disarm` + Action consommée) vit dans `jetValider('mainEnsanglantee')`. */
-  mainEnsanglantee: () => makeRollFlow<PendingHandGate>({
-    key: 'pendingHandGate',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.attackerId),
-    caps: { forcer: true },
-    resolve: (_s, p) => jetPose(jetDeLaLigne({ porteur: p.attackerId, teste: TEST_DE_LA_MAIN }, p.ligne)) as Partial<PendingHandGate>, // ligne FIGÉE à l'ouverture
-    outcome: (p) => rollOutcome(p),
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), () => TEST_DE_LA_MAIN),
   }),
 
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */

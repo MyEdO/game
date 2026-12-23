@@ -7,8 +7,8 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { enumNomme } from './valeurs';
-import { ref } from './ref';
+import { enumNomme, maisonSchema } from './valeurs';
+import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Ce qu'une faction pense d'une autre : un cran, du moins grave au plus grave (`cranEntre`). MyEdO/game#7191 */
@@ -18,6 +18,22 @@ export type Attitude = z.output<typeof attitudeSchema>;
 /** Ce que pense une faction de la faction `faction`. */
 export const relationSchema = nommerChamps(z.strictObject({ faction: ref('faction'), attitude: attitudeSchema }), { faction: { label: 'envers' }, attitude: { label: 'attitude' } });
 export type Relation = z.output<typeof relationSchema>;
+
+/** Les Activités d'interlude que la règle optionnelle `regle` ouvre à qui l'accueil refuse. LSS 40 l.9 */
+const exceptionsDAccueilSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ regle: ref('regleOptionnelle'), activites: refs('activity', { min: 1 }) }),
+  { regle: { label: 'Règle optionnelle' }, activites: { label: 'Activités ouvertes aux autres' } },
+), { raison: 'les exceptions d’un accueil : seul l’accueil d’une faction les déclare', ticket: 7493 });
+
+/** L'accueil des lieux que tient une faction, réservé aux membres de `groupes`, sauf ses `exceptions`. LSS 40 l.7-9 */
+export const accueilSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({
+    groupes: refs('groupe', { min: 1 }),
+    exceptions: exceptionsDAccueilSchema.optional(),
+    maison: maisonSchema.optional(),
+  }),
+  { groupes: { label: 'Groupes accueillis' }, exceptions: { label: 'Exceptions' }, maison: { label: 'Arbitrage maison' } },
+), { raison: 'l’hospitalité d’une faction : seule son entrée de catalogue la déclare', ticket: 7493 });
 
 /** Le tenant qu'un auteur écrit sur un lieu ou un établissement : une faction du catalogue. MSRC 13 l.185 ; MDG 15 l.479 */
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });

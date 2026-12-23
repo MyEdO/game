@@ -10,8 +10,8 @@ L'exposition à ce matériau provoque des mutations chez ceux qui habitent sous 
 
 # FUITES SECRÈTES
 
-- 0 Les nains sont très fiers de leur ingénierie, surtout quand il s'agit de vieilles machines construites par leurs ancêtres vénérés. Mais il existe une machine qui leur fait secrètement honte. Sa conception est imparfaite : elle ne fonctionne pas bien, et provoque des inondations au nord de leur district quand le Reik est en cru. Comme ils se sentent responsables du mauvais fonctionnement de la machine, ils s'occupent stoïquement (mais discrètement) de nettoyer les dégâts des inondations. Si des étrangers venaient à découvrir ces imperfections, c'est toute la communauté naine d'Altdorf qui serait mis dans l'embarras.
-- 0 Ceux qui ont exploré la Cité souterraine affirment qu'une créature monstrueuse hante ses tunnels. Ils l'appellent « Longue tête ». D'après eux, elle a d'énormes yeux verts qui brillent dans le noir et trois bouches : une en bas du visage, et deux autres sur les pommettes. Ses dents mesurent plusieurs centimètres de long, et son haleine brûlante est empoisonnée. Cette créature rôde parfois dans le lagon, et elle n'hésite pas à tuer ceux qui s'aventurent sur son territoire.
+- Les nains sont très fiers de leur ingénierie, surtout quand il s'agit de vieilles machines construites par leurs ancêtres vénérés. Mais il existe une machine qui leur fait secrètement honte. Sa conception est imparfaite : elle ne fonctionne pas bien, et provoque des inondations au nord de leur district quand le Reik est en cru. Comme ils se sentent responsables du mauvais fonctionnement de la machine, ils s'occupent stoïquement (mais discrètement) de nettoyer les dégâts des inondations. Si des étrangers venaient à découvrir ces imperfections, c'est toute la communauté naine d'Altdorf qui serait mis dans l'embarras.
+- Ceux qui ont exploré la Cité souterraine affirment qu'une créature monstrueuse hante ses tunnels. Ils l'appellent « Longue tête ». D'après eux, elle a d'énormes yeux verts qui brillent dans le noir et trois bouches : une en bas du visage, et deux autres sur les pommettes. Ses dents mesurent plusieurs centimètres de long, et son haleine brûlante est empoisonnée. Cette créature rôde parfois dans le lagon, et elle n'hésite pas à tuer ceux qui s'aventurent sur son territoire.
 
 # **NEIDERWIND**
 
@@ -42,7 +42,7 @@ Breda Roreksdottir du clan de brasseurs Fût-de-chêne et la propriétaire et la
 
 # LA PINTE DE TROP
 
-0 Un des clients de la taverne s'est mis à cracher du sang après sa quatrième pinte, il est tombé de sa chaise, puis il est mort. C'était clairement l'œuvre d'un assassin ; Breda veut que le coupable soit démasqué et poursuivi en justice avant que cette histoire ne ternisse la réputation de sa taverne.
+- Un des clients de la taverne s'est mis à cracher du sang après sa quatrième pinte, il est tombé de sa chaise, puis il est mort. C'était clairement l'œuvre d'un assassin ; Breda veut que le coupable soit démasqué et poursuivi en justice avant que cette histoire ne ternisse la réputation de sa taverne.
 
 # LA BIÈRE NAINE
 
@@ -50,7 +50,7 @@ La renommée des bières de Bugman n'est plus à faire : elles sont appréciées
 
 ### LE RAKI DÉGOÛTANT ET LE CAMBRIOLAGE
 
-0 Quelque chose d'assez gros s'est infiltré dans les archives de Gramen, a survécu aux *Runes de Tuevermine*, et a volé un livre qui contient des informations sensibles sur l'emplacement de certaines tanières de Rakis. Gramen cherche à engager un groupe discret pour retrouver son livre et punir sévèrement les coupables.
+- Quelque chose d'assez gros s'est infiltré dans les archives de Gramen, a survécu aux *Runes de Tuevermine*, et a volé un livre qui contient des informations sensibles sur l'emplacement de certaines tanières de Rakis. Gramen cherche à engager un groupe discret pour retrouver son livre et punir sévèrement les coupables.
 
 # **Les Coureurs de Bugonstrataz**
 
@@ -58,7 +58,7 @@ La renommée des bières de Bugman n'est plus à faire : elles sont appréciées
 
 Les Coureurs s'occupent aussi d'allumer et d'éteindre plus de la moitié des lanternes du district (chacune munie d'un quartz gravé d'une rune) pour reproduire le jour et la nuit sous terre. Une grande horloge mécanique sur la façade de leurs bureaux permet de savoir quand elles doivent être allumées ou éteintes.
 
-0 Longazor Kallonsson du clan Marteau-de-Pierre est enfermé dans une cellule, accusé de violence contre un membre du clan Poing-de-fer. Les Poing-de-fer exigent que justice soit faite, et menacent de lancer une vendetta. Comme Logazor fait partie de sa famille, le Capitaine Hergar doit faire appel à des individus compétents externes aux Coureurs pour mener l'enquête.
+- Longazor Kallonsson du clan Marteau-de-Pierre est enfermé dans une cellule, accusé de violence contre un membre du clan Poing-de-fer. Les Poing-de-fer exigent que justice soit faite, et menacent de lancer une vendetta. Comme Logazor fait partie de sa famille, le Capitaine Hergar doit faire appel à des individus compétents externes aux Coureurs pour mener l'enquête.
 
 
 <span id="page-204-0" data-folio="202"></span># **Le Palais du Temps**
@@ -71,8 +71,8 @@ Le responsable des calendriers a un deuxième rôle : prévenir les dirigeants d
 
 ### CALENDRIER DU CHAOS.
 
-- 0 Gaspar a des loyautés conflictuelles. Il a une relation établie avec un homme appelé Kurt Prochnow, un résident d'Ubersreik très informé sur les savoirs ésotériques. Kurt fait partie de l'Œil Fracturé, un culte de Tzeentch dédié à l'information. Sous l'influence de Kurt, Gaspar n'est plus très impartial quant aux célébrations qu'il condamne et celles qu'il ignore.
-- 0 Gaspar peut vouloir engager les Personnages pour enquêter sur d'étranges festivités dans des villages isolés. Ils finiront peut-être par se rendre compte que leur employeur est très bon pour organiser l'espionnage de culte de Nurgle, mais que le reste ne l'intéresse pas trop.
+- Gaspar a des loyautés conflictuelles. Il a une relation établie avec un homme appelé Kurt Prochnow, un résident d'Ubersreik très informé sur les savoirs ésotériques. Kurt fait partie de l'Œil Fracturé, un culte de Tzeentch dédié à l'information. Sous l'influence de Kurt, Gaspar n'est plus très impartial quant aux célébrations qu'il condamne et celles qu'il ignore.
+- Gaspar peut vouloir engager les Personnages pour enquêter sur d'étranges festivités dans des villages isolés. Ils finiront peut-être par se rendre compte que leur employeur est très bon pour organiser l'espionnage de culte de Nurgle, mais que le reste ne l'intéresse pas trop.
 
 # **Le Lagon des contrebandiers**
 
@@ -90,12 +90,12 @@ Par la nature même de ces tunnels, le vent pourpre y souffle fortement. Les sor
 
 ### GOULES ET TRÉSORS DE TOMBEAUX
 
-- 0 D'après la rumeur, les possessions les plus précieuses de nombreux altdorfers défunts ont été enterrées avec eux, et certains de ces trésors n'attendent que d'être exhumés. Cela tente beaucoup d'aventuriers courageux ou désespérés.
-- 0 Les catacombes abritent des personnes et des créatures qui ne trouvent pas leur place à la surface. Elles sont une tanière idéale pour les mutants qui fuient la persécution. Des groupes de bandits et de Goules y ont aussi trouvé refuge.
+- D'après la rumeur, les possessions les plus précieuses de nombreux altdorfers défunts ont été enterrées avec eux, et certains de ces trésors n'attendent que d'être exhumés. Cela tente beaucoup d'aventuriers courageux ou désespérés.
+- Les catacombes abritent des personnes et des créatures qui ne trouvent pas leur place à la surface. Elles sont une tanière idéale pour les mutants qui fuient la persécution. Des groupes de bandits et de Goules y ont aussi trouvé refuge.
 
 # LE LAGON DE L'ÉQUIPAGE
 
-0 Voilà une génération qu'aucun contrebandier n'a utilisé le lagon, encore inoccupé à ce jour. Il ferait un repaire souterrain idéal, soit pour un gang de criminels ou pour une opération secrète du gouvernement. Les chanceux qui découvriront cette propriété pourraient toucher une généreuse commission en lui trouvant le bon acheteur.
+- Voilà une génération qu'aucun contrebandier n'a utilisé le lagon, encore inoccupé à ce jour. Il ferait un repaire souterrain idéal, soit pour un gang de criminels ou pour une opération secrète du gouvernement. Les chanceux qui découvriront cette propriété pourraient toucher une généreuse commission en lui trouvant le bon acheteur.
 
 
 # <span id="page-205-0" data-folio="203"></span>**LE REPAIRE SKAVEN DE SOUS-ALTDORF**
@@ -112,7 +112,7 @@ Le clan Mors voudrait déplacer leur repaire dans des tunnels nains abandonnés,
 
 ## INCITATIONS INSIDIEUSES
 
-0 Une rivalité terrible déchire les clans Scruten et Eshin. Les deux clans sont persuadés d'avoir la meilleure méthode pour entraîner leurs espions et développer leur réseau d'informateurs. Pour que les différents groupes se concentrent sur leur travail plutôt que de s'entretuer, le chef de guerre Chittirr a mis en place une chose inédite dans la société skaven : une forme de renforcement positif. Tous les treize mois, un concours est organisé pour récompenser l'espion qui a rapporté l'information la plus utile. Le gagnant reçoit un gros sac de grain noir, un tonneau d'alcool skaven, une bourse remplie de poussière de malepierre, et dix minutes dans la fosse de reproduction personnelle de Brruxx. Cette recherche d'information effrénée a poussé l'un des meilleurs agents du clan Eshin à s'intéresser aux Personnages.
+- Une rivalité terrible déchire les clans Scruten et Eshin. Les deux clans sont persuadés d'avoir la meilleure méthode pour entraîner leurs espions et développer leur réseau d'informateurs. Pour que les différents groupes se concentrent sur leur travail plutôt que de s'entretuer, le chef de guerre Chittirr a mis en place une chose inédite dans la société skaven : une forme de renforcement positif. Tous les treize mois, un concours est organisé pour récompenser l'espion qui a rapporté l'information la plus utile. Le gagnant reçoit un gros sac de grain noir, un tonneau d'alcool skaven, une bourse remplie de poussière de malepierre, et dix minutes dans la fosse de reproduction personnelle de Brruxx. Cette recherche d'information effrénée a poussé l'un des meilleurs agents du clan Eshin à s'intéresser aux Personnages.
 
 ### **L'Empire souterrain et Sous-Altdorf**
 

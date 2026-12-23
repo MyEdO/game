@@ -2,43 +2,45 @@
  * La poursuite terrestre (#4411) : le groupe fuit trois Brigands dans la forêt. Le Test de Mouvement de la manche, puis,
  * rattrapé, ce que fait le groupe (LDB 15 l.88-108) (`../../combat-suite.md`, sections `poursuite-terrestre*`).
  */
-import { avantLeDe, reserves } from './dome.ts';
-import { combattants, RESERVES } from './compagnie.ts';
-import type { Ecran, Fenetre, Poursuite } from './maquette.ts';
+import type { Element } from '../../../../../../src/hote/elements.ts';
+import { RESERVES } from './compagnie.ts';
+import { avantLeDe } from './dome.ts';
+import { bouton, choix, jet, ligne, portrait } from './elements.ts';
+import type { Ecran } from './maquette.ts';
+import { carte, commettre, decideur, enBande, evenement, poursuite, voyage } from './route.ts';
 
-const ISSUES = [{ distance: 0, issue: 'rattrapés' }, { distance: 10, issue: 'semés' }];
+const BRIGANDS = { brigands: { nom: '3 Brigands', buste: 'bjorn', ennemi: true, blessures: 10, max: 10, etats: [] } };
+const ABANDON = bouton('jetRegler@cascade#abandon', 'Abandonner la fuite', { type: 'jetRegler', args: ['cascade', 'abandon'] });
+/** La fuite à la Distance `distance` : la manche, le récit. */
+const fuite = (distance: number, manche: string, rubrique: string, recit: string): Element[] => [
+  poursuite('terre', manche, [distance, 10], 'Brigand ×3', ['rattrapés', 'semés']), ...evenement(rubrique, recit),
+];
 
-/** La manche 2 de la fuite, à la Distance `distance`. */
-const manche = (nom: string, distance: number, sous: string, recit: string, fenetre: Fenetre): Poursuite => ({
-  nom, gabarit: 'lieu-et-voyage', decor: 'foret',
-  titre: { nom: 'Poursuite', sous },
-  recit: { rubrique: `Poursuite — ${sous.toLowerCase()}`, texte: recit },
-  panneau: { role: 'poursuite', poursuivant: '3 Brigands', distance, sur: 10, manche: { libelle: 'Test de Mouvement', test: 'Athlétisme' }, issues: ISSUES, abandon: 'Abandonner la fuite' },
-  combattants: combattants({ brigands: { nom: '3 Brigands', buste: 'bjorn', ennemi: true, blessures: 10, max: 10, etats: [] } }),
-  fenetre,
-});
+const aldric = carte('choix', 'sacrifier', 'Abandonner Aldric', ['Laissé derrière, il ralentit les poursuivants']);
 
 export default {
   etats: [
-    manche('poursuite-terrestre', 4, 'Manche 2', 'Le groupe prend la fuite. Trois Brigands dévalent le chemin derrière lui, leurs torches dansent entre les troncs.', {
-      titre: 'Poursuite — manche 2',
-      heros: { role: 'testeur', qui: 'mira', test: 'Athlétisme · Mouvement 5', seuil: 52 },
-      centre: { role: 'tests', nom: 'Test de Mouvement', test: 'chacun son Athlétisme', lignes: [
-        { qui: 'bjorn', test: 'Athlétisme', seuil: 45, attente: 'à lancer' },
-        { qui: 'mira', test: 'Athlétisme', seuil: 52, attente: 'à lancer', bonus: { mouvement: 5, dr: 1 }, courant: true },
-        { qui: 'aldric', test: 'Athlétisme', seuil: 31, attente: 'à lancer' },
-        { qui: 'greta', test: 'Athlétisme', seuil: 40, attente: 'à lancer' },
-        { qui: 'brigands', test: 'Athlétisme', seuil: 35, attente: 'à la clôture' }],
-        regle: { texte: 'Le DR le plus bas du groupe contre le plus haut des Brigands', effet: '± Distance' } },
-      gestes: [...avantLeDe(RESERVES.mira), { libelle: 'Tout lancer' }], reserves: reserves(RESERVES.mira),
+    voyage('poursuite-terrestre', 'foret', [
+      ...fuite(4, 'Manche 2', 'Poursuite — manche 2', 'Le groupe prend la fuite. Trois Brigands dévalent le chemin derrière lui, leurs torches dansent entre les troncs.'),
+      ligne('sorte', 'Test de Mouvement'), ligne('cascade/enjeu', 'Le DR le plus bas du groupe contre le plus haut des Brigands : ± Distance'),
+      jet('jets/0/4', { qui: 'Brigands', combattant: 'brigands', libelle: 'Athlétisme', cible: '≤ 35' }),
+    ], {
+      combattants: BRIGANDS,
+      portes: { bjorn: enBande('bjorn', 'Athlétisme', 45), mira: enBande('mira', 'Athlétisme', 52, { gestes: avantLeDe(RESERVES.mira) }), aldric: enBande('aldric', 'Athlétisme', 31), greta: enBande('greta', 'Athlétisme', 40) },
+      zones: {
+        'fenetre.titre': [ligne('titre', 'Poursuite')], 'fenetre.etape': [ligne('etape', 'Poursuite — manche 2')], 'fenetre.reglages': [ABANDON],
+        'fenetre.gestes': [bouton('jetLancer@cascade*', 'Tout lancer', { type: 'jetLancer', args: ['cascade'] })],
+      },
     }),
-    manche('poursuite-terrestre-rattrapes', 0, 'Rattrapés !', 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10). Aldric, à bout de souffle, traîne derrière les autres.', {
-      titre: 'Rattrapés — que fait le groupe ?',
-      heros: { role: 'heros', qui: 'bjorn', mise: { decidePour: 'le groupe' } },
-      centre: { role: 'choix', groupes: [{ cartes: [
-        { nom: 'Abandonner Aldric', qui: 'aldric', detail: ['Laissé derrière, il ralentit', 'les poursuivants'], funeste: true },
-        { nom: 'S’arrêter et les affronter', detail: ['Le groupe fait face aux poursuivants'], choisie: true }] }] },
-      gestes: [{ libelle: 'Faire face', principal: true }], reserves: [],
-    }),
+    voyage('poursuite-terrestre-rattrapes', 'foret', [
+      ...fuite(0, 'Rattrapés !', 'Poursuite — rattrapés !', 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10). Aldric, à bout de souffle, traîne derrière les autres.'),
+      decideur('bjorn', 'Bjorn', 'décide pour le groupe'),
+    ], { zones: {
+      'fenetre.titre': [ligne('titre', 'Poursuite')], 'fenetre.etape': [ligne('etape', 'Rattrapés — que fait le groupe ?')],
+      'fenetre.reglages': [ABANDON, choix('jetRegler@cascade#choix', 'Rattrapés', [
+        { ...aldric, page: { ...aldric.page!, ton: 'alerte', elements: [portrait('aldric'), ...aldric.page!.elements] } },
+        carte('choix', 'affronter', 'S’arrêter et les affronter', ['Le groupe fait face aux poursuivants'], { presse: true })])],
+      'fenetre.gestes': [commettre('Faire face')],
+    } }),
   ],
 } satisfies Ecran;

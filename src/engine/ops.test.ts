@@ -445,6 +445,12 @@ describe('applyOps — opérations unitaires', () => {
     expect(rations.length).toBe(3);
   });
 
+  it('giveTrapping `aLUnite` : le nombre compte les unités d’une munition vendue par lot, une seule pile (LSS 42 l.79)', () => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'fleche' }, count: 12, perSL: { every: 1, amount: 1 }, aLUnite: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 3 });
+    expect((c.items ?? []).map((it) => it.qty)).toEqual([15]);
+  });
+
   it.each([[0, 1], [1, 1], [2, 2], [3, 2], [4, 3]])('giveTrapping `parTranche` : à %i DR, 2 et 2 par DR font %i objets par tranche de 3, un au moins', (sl, objets) => {
     const c = hero({ items: [] });
     applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, perSL: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl });

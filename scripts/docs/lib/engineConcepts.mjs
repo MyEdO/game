@@ -118,6 +118,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/magicEnvironment.ts', "Environnement magique (Aethyr)"],
   ['src/engine/massBattle.ts', 'Bataille de masse'],
   ['src/engine/menace.ts', 'Menace (psychologie)'],
+  ['src/engine/milieux.ts', 'Milieux : inclusion d’un milieu dans un autre'],
   ['src/engine/miscast.ts', 'Incantation ratée (Fiasco)'],
   ['src/engine/money.ts', 'Argent, monnaie'],
   ['src/engine/bourse.ts', 'Argent, monnaie'],

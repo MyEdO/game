@@ -10,12 +10,12 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bosselee, bossue, bouts, cap, clou,
-                       coque, fil, froncee, onde, pave, profile, rond, tourne, tournee)
+from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bosselee, bossue, bouts, cadre, cap,
+                       clou, coque, fil, froncee, onde, pave, profile, rond, tourne, tournee)
 from maille import tube
 
 DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", "oie", "poule", "meule-de-foin",
-          "tas-de-fumier", "linge-tendu", "filet")
+          "tas-de-fumier", "linge-tendu", "filet", "tas-de-charbon", "gibier-pendu", "affut-de-chasse")
 
 
 def motte(m, a, pied, demi, F, mat):
@@ -212,15 +212,21 @@ def meule(D, G, pieces, a):
     tourne(pieces[MAT], G.primitives[M["perche"]], profil, cotes, MAT, (ancrage, 0.0))
 
 
+def tas(D, G, m, rangs, enfonces, a, mat):
+    """Des mottes de terre (`TERREAU`) l'une sur l'autre, une par cylindre de `rangs` de la recette, chacune descendue de
+    la part `enfonces` de sa hauteur dans celle qui la porte."""
+    for rang, enfonce in zip(rangs, enfonces):
+        assise = G.primitives[rang]
+        c, _, haut = rond(assise)
+        motte(m, a, c - HAUT * (haut / 2 + haut * enfonce), (apotheme(assise), apotheme(assise), haut * (1 + enfonce)),
+              D["TERREAU"], mat)
+
+
 def fumier(D, G, pieces, a):
     """Un tas de fumier d'après `FUMIER` : deux mottes de terre, litière de paille et ses brins."""
     F, paille = D["FUMIER"], pieces["paille"]
     bas, sous = F["enfonce"]
-    for rang, enfonce in zip(F["mottes"], (0.0, bas)):
-        tas = G.primitives[rang]
-        c, _, haut = rond(tas)
-        motte(pieces["terre"], a, c - HAUT * (haut / 2 + haut * enfonce), (apotheme(tas), apotheme(tas), haut * (1 + enfonce)),
-              D["TERREAU"], "terre")
+    tas(D, G, pieces["terre"], F["mottes"], (0.0, bas), a, "terre")
     litiere = G.primitives[F["litiere"]]
     c, _, haut = rond(litiere)
     rayon = apotheme(litiere)
@@ -291,9 +297,96 @@ def filet(D, G, pieces, a):
             "corde")
 
 
+def charbon(D, G, pieces, a):
+    """Un tas de charbon d'après `CHARBON` : mottes l'une sur l'autre, blocs semés sur leurs pentes."""
+    C, m = D["CHARBON"], pieces["charbon"]
+    tas(D, G, m, C["mottes"], C["enfonces"], a, "charbon")
+    B, profil = C["blocs"], D["TERREAU"]["profil"]
+    for rang, nombre, enfonce in zip(C["mottes"], B["nombres"], C["enfonces"]):
+        c, _, haut = rond(G.primitives[rang])
+        rayon, total = apotheme(G.primitives[rang]) * B["assise"], haut * (1 + enfonce)
+        for _ in range(nombre):
+            dehors, monte = cap(a.uniform(0, 360)), a.uniform(enfonce / (1 + enfonce), profil[-1][0])
+            (h0, r0), (h1, r1) = next(z for z in zip(profil, profil[1:]) if monte <= z[1][0])
+            large = r0 + (r1 - r0) * (monte - h0) / (h1 - h0)
+            clou(m, c + HAUT * (haut / 2 - total * (1 - monte)) + dehors * (rayon * large),
+                 (dehors * (1 - monte) + HAUT * (monte + B["leve"])).normalized(), B["bloc"],
+                 rayon * a.uniform(*B["grosseur"]) / B["reduit"] ** rang, "charbon")
+
+
+def bete(m, boite, B, mat):
+    """Une bête pendue dans la `boite` de la recette d'après `B` : ses pièces fuselées (`fuselee`), leurs positions en
+    demi-côtés de la boîte (`geometrie.cadre`), leurs rayons en demi-largeurs d'elle, les pièces `paires` de chaque
+    côté."""
+    _, (large, _, _) = pave(boite)
+    lieu = cadre(boite, 1)
+    for nom, (stations, pointe) in B["pieces"].items():
+        for cote in COTES if nom in B["paires"] else (1,):
+            fuselee(m, [lieu((x, cote * y, z)) for (x, y, z), _, _ in stations],
+                    [(ru * large / 2, rv * large / 2) for _, ru, rv in stations], B["cotes"], mat,
+                    pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
+
+
+def gibier(D, G, pieces, a):
+    """Du gibier pendu d'après `GIBIER` : deux perches et leur traverse ; un chevreuil, un lièvre et un faisan, la tête en
+    bas, chacun à sa corde."""
+    B, bois = D["GIBIER"], pieces[MAT]
+    fut, ancrage, cotes = B["fut"]
+    for rang in B["perches"]:
+        tourne(bois, G.primitives[rang], fut, cotes, MAT)
+    t, (lx, _, lz) = pave(G.primitives[B["traverse"]])
+    fil(bois, t - X * (lx / 2), t + X * (lx / 2), lz / 2, cotes)
+    for rang, mat, forme in B["betes"]:
+        bete(pieces[mat], G.primitives[rang], D[forme], mat)
+    for rang in B["cordes"]:
+        tourne(pieces["corde"], G.primitives[rang], CYLINDRE, B["cotes_corde"], "corde", ancrage)
+
+
+def rameau(m, bois, pied, tete, rayon, cotes, dehors, haut, F, a):
+    """Un rameau feuillu de `pied` à `tete`, sa tige de `rayon` à `cotes` côtés, d'après `F` (`AFFUT["feuilles"]`) : ses
+    feuilles d'un côté puis de l'autre, dans le plan normal à `dehors` ; `haut` : la hauteur dont leurs cotes sont
+    fraction."""
+    fil(bois, pied, tete, rayon, cotes)
+    travers = dehors.cross((tete - pied).normalized())
+    for k in range(F["nombre"]):
+        part = F["pied"] + (1 - F["pied"]) * (k + a.random()) / F["nombre"]
+        d = (travers * COTES[k % 2] + HAUT * a.uniform(*F["monte"]) + dehors * a.uniform(*F["sort"])).normalized()
+        plat = d.cross(dehors).normalized()
+        dessus = plat.cross(d)
+        base, long, large = pied.lerp(tete, part), haut * a.uniform(*F["longueur"]), haut * F["largeur"]
+        section = lambda p, r: [p + plat * r, p + dessus * (r * F["pli"]), p - plat * r]
+        coque(m, [section(base, large * F["pli"]), section(base + d * (long * F["ventre"]), large)], "feuillage", base + d * long)
+
+
+def affut(D, G, pieces, a):
+    """Un affût de chasse d'après `AFFUT` : claies de rameaux feuillus entre leurs gaules, deux poteaux, la lisse de tir,
+    un tronc pour siège."""
+    A, bois = D["AFFUT"], pieces[MAT]
+    r_rameau, r_gaule, cotes = A["perches"]
+    for rang in A["poteaux"]:
+        c, (lx, _, lz) = pave(G.primitives[rang])
+        fil(bois, c - HAUT * (lz / 2), c + HAUT * (lz / 2), lx / 2, cotes)
+    c, (lx, _, lz) = pave(G.primitives[A["lisse"]])
+    fil(bois, c - X * (lx / 2), c + X * (lx / 2), lz / 2, cotes)
+    for rang, nombre in A["claies"]:
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        long, travers, epais = (X, Y, ly) if lx > ly else (Y, X, lx)
+        portee, sol, pas = max(lx, ly), c - HAUT * (lz / 2), max(lx, ly) / nombre
+        for k in range(nombre):
+            pied = sol + long * (pas * (k + 1 / 2) - portee / 2) + travers * (epais / 4 * COTES[k % 2])
+            tete = pied + long * (pas * a.uniform(-A["penche"], A["penche"])) + HAUT * (lz * a.uniform(*A["rameau"]))
+            rameau(pieces["feuillage"], bois, pied, tete, epais * r_rameau, cotes, travers, lz, A["feuilles"], a)
+        for part in A["gaules"]:
+            for cote in COTES:
+                axe = sol + HAUT * (lz * part) + travers * (cote * epais / 2 * A["parement"])
+                fil(bois, axe - long * (portee / 2), axe + long * (portee / 2), epais * r_gaule, cotes)
+    grume(pieces, *couchee(G.primitives[A["siege"]]), D["TRONC"]["grume"], a)
+
+
 BATIR = {"epouvantail": epouvantail, "haie-vive": haie, "tronc-couche": tronc, "tas-de-bois": bucher,
          "bruyere": bruyere, "oie": oiseau, "poule": oiseau, "meule-de-foin": meule, "tas-de-fumier": fumier,
-         "linge-tendu": linge, "filet": filet}
+         "linge-tendu": linge, "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
+         "affut-de-chasse": affut}
 
 
 def construire(D, id_):

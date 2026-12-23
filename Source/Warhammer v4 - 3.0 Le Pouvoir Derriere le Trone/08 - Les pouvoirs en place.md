@@ -223,9 +223,9 @@ Elle peut aider les Personnages en leur envoyant, entre autres, des notes et des
 
 Par exemple, elle peut être au courant de ce qui suit :
 
-- 0 Ar-Ulric et la Favorite ont une liaison, et le Grand Prêtre montre des signes d'anxiété.
-- 0 Le Chancelier est un toxicomane et Brunhilde Klaglich (aussi connue sous le nom de « Frau Kenner ») est son fournisseur : elle achète la préparation illicite dans un endroit appelé « La Fosse ».
-- 0 On peut faire confiance à Luigi Pavarotti (je l'ai rencontré lors d'une visite dans les cités-États de Tilée).
+- Ar-Ulric et la Favorite ont une liaison, et le Grand Prêtre montre des signes d'anxiété.
+- Le Chancelier est un toxicomane et Brunhilde Klaglich (aussi connue sous le nom de « Frau Kenner ») est son fournisseur : elle achète la préparation illicite dans un endroit appelé « La Fosse ».
+- On peut faire confiance à Luigi Pavarotti (je l'ai rencontré lors d'une visite dans les cités-États de Tilée).
 
 ... et ainsi de suite.
 

@@ -32,12 +32,12 @@ Une fois la suggestion implantée, le sujet s'attellera à la tâche jusqu'à ce
 
 Le MJ peut autoriser les Personnages à prendre la Compétence Hypnotisme s'ils choisissent les Carrières suivantes :
 
-- 0 **Médecin** (**WFJDR**, p. 89), en particulier si le Personnage est intéressé par le fonctionnement de l'esprit.
-- 0 **Prêtre** (**WFJDR**, p. 91), pour des dieux de guérison (afin d'aider le sujet avec ses traumatismes) et de vérité (pour interroger des témoins et faire resurgir des souvenirs perdus).
-- 0 **Érudit** (**WFJDR**, p. 86), en particulier si le Personnage est intéressé par le fonctionnement de l'esprit.
-- 0 **Sorcier** (**WFJDR**, p. 92), Gris (pour tromper l'esprit), et Lumière (pour aider à réfléchir et accéder à la clarté). En plus des sorciers des cultes de Slaanesh et Tzeentch.
-- 0 **Espion** (**WFJDR**, p. 65).
-- 0 **Sorcier de village** (**WFJDR**, p. 115).
-- 0 **Mystique** (**WFJDR**, p. 114).
-- 0 **Saltimbanque** (**WFJDR**, p. 84).
-- 0 **Charlatan** (**WFJDR**, p. 101).
+- **Médecin** (**WFJDR**, p. 89), en particulier si le Personnage est intéressé par le fonctionnement de l'esprit.
+- **Prêtre** (**WFJDR**, p. 91), pour des dieux de guérison (afin d'aider le sujet avec ses traumatismes) et de vérité (pour interroger des témoins et faire resurgir des souvenirs perdus).
+- **Érudit** (**WFJDR**, p. 86), en particulier si le Personnage est intéressé par le fonctionnement de l'esprit.
+- **Sorcier** (**WFJDR**, p. 92), Gris (pour tromper l'esprit), et Lumière (pour aider à réfléchir et accéder à la clarté). En plus des sorciers des cultes de Slaanesh et Tzeentch.
+- **Espion** (**WFJDR**, p. 65).
+- **Sorcier de village** (**WFJDR**, p. 115).
+- **Mystique** (**WFJDR**, p. 114).
+- **Saltimbanque** (**WFJDR**, p. 84).
+- **Charlatan** (**WFJDR**, p. 101).

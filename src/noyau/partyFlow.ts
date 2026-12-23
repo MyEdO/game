@@ -8,7 +8,7 @@ import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main }
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import {
   avecObjet,
@@ -53,7 +53,7 @@ import {
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
+import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
   entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
@@ -67,11 +67,14 @@ import {
   changeCareer as engineChangeCareer,
   niveauNeuf,
   carrieresAtteintes,
+  poserLaCarriere,
   niveauValide,
   inCareerChar,
   coutDuTalent,
   talentSlotsAchetables,
 } from '../engine/advancement';
+import { entreeSansObjet, type GameOp } from '../engine/ops';
+import { valeurSansTirage } from '../engine/formule';
 import { cocherUnAchat } from '../engine/casesDeCarriere';
 import {
   skillSlots,
@@ -794,10 +797,15 @@ export function coutDuComposant(sp: EntreeDuDataset<'spells'>, cat: Catalogue = 
   return toMoney(isSorceryDomain(sp, cat) ? { brass: ni } : { silver: ni });
 }
 
-/** Sorts CONNUS du héros pour lesquels la fiche offre un composant : ceux que `refusAchatDeComposant`
- *  ne refuse que par la bourse. LDB 46 l.107-113 */
-export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'spells'>[] {
-  return (hero.spells ?? []).map((id) => entreeDe('spells', id, cat)).filter((sp): sp is EntreeDuDataset<'spells'> => !!sp && prendUnComposant(sp));
+/** Le composant que la fiche offre pour chaque Sort CONNU du héros qui en prend un : son prix (`coutDuComposant`), le
+ *  geste qui l'achète et son refus (`refusAchatDeComposant`, la bourse). LDB 46 l.107-113 */
+export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()) {
+  return (hero.spells ?? []).flatMap((id) => {
+    const sp = entreeDe('spells', id, cat);
+    return sp && prendUnComposant(sp)
+      ? [{ id, prix: coutDuComposant(sp, cat), geste: { verbe: 'acheterLaComposante', args: [hero.id, id] } satisfies GesteDuNoyau, refus: refusAchatDeComposant(hero, id, cat) }]
+      : [];
+  });
 }
 
 /** Refus de lier un composant au Sort `spellId` : introuvable, hors Arcane/Domaine, inconnu du héros. LDB 46 l.113 */
@@ -1199,6 +1207,30 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
   const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
   if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel] }) && activite) depenserDesActivites(get, set, heroId, activite);
+}
+
+/** Le héros `heroId`, vivant, entre dans la Carrière de l'op `o` propre à l'édition de la partie, au premier Niveau ou, s'il
+ *  en a les PX, à `plusHaut` : la dépense passe par `depenserPx`, dont le refus retient l'entrée. LSS 42 l.122-128 */
+export function entrerEnCarriere(get: Get, set: Set, heroId: string, o: Extract<GameOp, { op: 'entrerEnCarriere' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const heros = membreParId(get(), heroId);
+  if (!heros || heros.dead) return [];
+  const cat = catalogueDu(get());
+  const careers = collectionDuCatalogue('careers', cat);
+  const carriere = o.carrieres.flatMap((id) => entreeDe('careers', id, cat) ?? []).find((c) => entreeDeLEdition(c, careers, coeurDeLaPartie(cat), cat));
+  if (!carriere || heros.career === carriere.id) return [entreeSansObjet(heros, { op: 'entrerEnCarriere' })];
+  const vise = o.plusHaut ? valeurSansTirage(o.plusHaut.niveau, heros, cat) : 1;
+  const cout = vise > 1 ? o.plusHaut?.px ?? 0 : 0;
+  const niveau = (heros.xp ?? 0) >= cout ? vise : 1;
+  const entre = (h: Combatant): Combatant => {
+    const clone = structuredClone(h);
+    poserLaCarriere(clone, carriere.id, niveau);
+    return clone;
+  };
+  if (niveau > 1) {
+    if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];
+  } else set((s) => ecrireActeur(s, heroId, entre));
+  const apres = garanti(membreParId(get(), heroId), heroId, 'héros entré en Carrière');
+  return [entreeDeFait(apres, faitDAcquis(apres, { quoi: 'carriere', carriere: { id: carriere.id, nom: careerLabelFor(apres, cat) }, niveau }, false), source)];
 }
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer` avec ses PX et les refus de l'état `s` : le héros

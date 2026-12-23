@@ -195,9 +195,19 @@ const gesteDObjet = (e: Element) => {
 const valeursDu = (c: Choix, note: string, d: DessinsDeLHote) =>
   `${rubrique({ texte: esc(c.libelle), note })}<div${c.id === 'lier' ? ' class="deux"' : ''}>${c.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? d.icone('interface/fait') : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refus: s.refus, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>`;
 
+/** Ce qu'un niveau de carrière demande encore (`passage`) : chaque condition en ligne, cochée une fois remplie, et où le
+ *  héros en est. */
+const passageDu = (e: Entite, d: DessinsDeLHote) =>
+  `${rubrique({ texte: esc(e.nom) })}<div class="passage">${e.elements.filter((x): x is Puce => x.type === 'puce').map((c) =>
+    ligneDeListe({ marque: puceDeListe(c.ton === 'reussite' ? d.icone('interface/fait') : undefined), nom: esc(c.libelle), cle: esc(c.libelle), fin: `<span class="val chiffres">${esc(c.valeur ?? '')}</span>` })).join('')}</div>`;
+/** Une part de ce qu'un niveau de carrière ouvre et donne (`apport/<k>`) : son nom, chaque chose en mention. */
+const apportDu = (e: Entite) =>
+  `${rubrique({ texte: esc(e.nom) })}<div class="mentions">${e.elements.filter((x): x is Puce => x.type === 'puce').map((p) => mentionDe(p, genreDe(p.id)!)).join('')}</div>`;
+
 /** La chose ouverte (`fiche.objet`), une seule forme pour toute chose de la fiche (possession, Talent, Compétence,
  *  Sort, Trait, Atout, État, Caractéristique, espèce, carrière, localisation) : son cartouche (le dessin, le nom et
- *  ce qu'elle est, de sa `page`), ses faits (`fait/`), le texte du livre (`texte`) qui défile, sa `source` et ses
+ *  ce qu'elle est, de sa `page`), ses faits (`fait/`), ce qu'un niveau de carrière demande encore et ce qu'il donne
+ *  (`passage`, `apport/`), les niveaux de sa carrière (`parcours`), le texte du livre (`texte`) qui défile, sa `source` et ses
  *  listes à choisir à sa suite (les carrières où passer), ses gestes restant en vue ; sans texte, ses listes sous ses
  *  faits (les Sorts auxquels la lier, `lier` ; ce qu'une localisation peut porter) ; son entraînement
  *  (`entrainement`), la nature d'une Faveur, son solde et ce que coûte la rompre ; ses gestes, deux par rang, celui
@@ -215,10 +225,14 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const rompre = puceDe(els, 'rompre');
   const coche = d.icone('interface/fait');
   const renvoi = boutonDe(o.elements, 'renvoi');
-  const choisir = listes.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('');
+  const choix = (ls: readonly Choix[]) => ls.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('');
+  const choisir = choix(listes.filter((l) => l.id !== 'parcours'));
+  const passage = entiteDe(els, 'passage');
+  const apports = els.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('apport/'));
+  const enTete = `${passage ? passageDu(passage, d) : ''}${apports.map(apportDu).join('')}${choix(listes.filter((l) => l.id === 'parcours'))}`;
   return `<div class="chose-ouverte">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${texte ? defile(`${prose([texte.texte], 'texte du livre', { table: d.table })}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre' }) : choisir}
+    ${texte || enTete ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !!enTete }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteOuRefus(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
@@ -364,7 +378,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const prises = Object.values(sections.places).flatMap((p) => elementsDeLaPlace(p, z));
   const autres = toutes.filter((e) => !prises.includes(e));
   const ouverte = toutes.find((e) => e.id === o.pressee) ?? placees[0]?.[1] ?? toutes[0];
-  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', Object.keys(sections.places)[placees.findIndex(([, e]) => e.id === id)], 'ficheDuHeros', [21, -18]));
+  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', Object.keys(sections.places)[placees.findIndex(([, e]) => e.id === id)], 'ficheDuHeros'));
   const tetes: [string, string][] = [...placees.map(([, e]) => e), ...autres].map((e) => [e.id, esc(e.nom)]);
   const objet = z['fiche.objet']?.[0];
   const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];

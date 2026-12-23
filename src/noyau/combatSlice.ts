@@ -46,8 +46,6 @@ import {
   entrerEnFrenesieSansTest,
   firedWeapon,
   openAttackCascade,
-  glisseDeLaMain,
-  poserLeTestDeMain,
   fermerLEnchainement,
   startDisengage,
   sacrifierLAvantagePourPartir,
@@ -82,13 +80,9 @@ import {
   resumeSuspendedAI,
   resumeManeuverDefense,
   attackerFumbled,
-  applyOups,
-  jouerLApresCoup,
   ciblesDuBalayage,
-  ciblesDeLaDoubleFrappe,
-  resolveDualSecond,
+  frapperDeLaSeconde,
   paireDesDeuxArmes,
-  seuleLaSecondeMainGatee,
   overcastTargetCandidates,
   overcastReset,
   attackWeaponOf,
@@ -178,7 +172,6 @@ import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './o
 import {
   nePeutPasDifferer,
   jouerFlowEntier,
-  MAIN_RENDUE,
   entityPickables,
   cleFeuilleRamassee,
   applyEffects,
@@ -386,7 +379,6 @@ import { bus, EVT } from './bus';
 import {
   advanceCascade,
   parqueeHorsDeSaScene,
-  maladresseCourante,
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
@@ -412,7 +404,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { campDuJet, entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -1098,29 +1090,6 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
  *  `cascade` (`jetValider('cascade')`), et la suite d'un geste de combat qui rend la main au curseur. */
 function validerLEtape(get: Get, set: Set): void {
   dispatchCascadeDone(get, set, advanceCascade(get, set));
-}
-
-/** La 2ᵉ frappe du Maniement de deux armes sur `targetId` (LDB 10 l.767-773) ; `testPasse` : le Test de main de
- *  l'Action est déjà passé (reprise de `jetValider('mainEnsanglantee')`). */
-function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boolean): void {
-  const { battle, pendingDualStrike: ds } = get();
-  if (!battle || !ds) return;
-  const attacker = inBattleId(battle, ds.attackerId);
-  const target = inBattleId(battle, targetId);
-  if (!attacker || !target) return;
-  const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
-  if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
-  // AA 07 l.117 : la main directrice est testée à la déclaration (`openAttackCascade`).
-  if (!testPasse && off.uid && seuleLaSecondeMainGatee(attacker, off.uid)) {
-    poserLeTestDeMain(set, attacker, 'secondaire', { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true }, 'Des deux armes', 'action/attaquer', get().catalogue);
-    return;
-  }
-  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
-  const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
-  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
-  // défense que le jet a lues.
-  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
 }
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
@@ -2084,19 +2053,20 @@ export function createCombatSlice(get: Get, set: Set) {
         return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
       });
       const ancre = camps ? garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire') : null;
+      const depart = (enc.depart && scene.entryPoints?.[enc.depart.id]) ?? partyPos;
       // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
-      // depuis `depart` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
-      const former = (heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt): Combatant[] => {
+      // depuis `ici` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
+      const former = (heros: readonly Combatant[], kind: Combatant['kind'], ici: Pt): Combatant[] => {
         const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
-        const cibles = kind === 'ennemi' ? [partyPos] : ancre ? [ancre] : adversaires;
-        const cap = capDeLaFormation(depart, cibles, capDuGroupe(get()) ?? 'S');
-        const cases = formationDeCombat(scene, depart, vivants, prises, cap);
+        const cibles = kind === 'ennemi' ? [depart] : ancre ? [ancre] : adversaires;
+        const cap = capDeLaFormation(ici, cibles, capDuGroupe(get()) ?? 'S');
+        const cases = formationDeCombat(scene, ici, vivants, prises, cap);
         for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
         return vivants.map((h, i) => entree(h, { kind, pos: cases[i] }));
       };
-      // Le camp du groupe, au départ de la scène : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
+      // Le camp du groupe, au départ de la rencontre (`EncounterDef.depart`), sinon où il se tient : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
       // l'ancre de la rencontre.
-      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', partyPos);
+      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', depart);
       const adverses = camps && ancre ? former(engages(camps.adverses), 'ennemi', ancre) : [];
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
@@ -3028,32 +2998,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
   return {
     // Valider l'étape courante de la cascade, quelle que soit son interaction.
     cascade: () => validerLEtape(get, set),
-    // Maladresse (LDB 14) : les Oups ! tirés sur l'étape COURANTE (`step.maladresse`) s'appliquent.
-    maladresse: () => {
-      const step = maladresseCourante(get().pendingCascade);
-      if (!step) return;
-      const oups = garanti(step.maladresse.result, step.actorId, 'tirage des Oups !');
-      const c = step.actorId ? porteurParId(get(), step.actorId) : undefined;
-      // La queue du coup dont cette Maladresse est un temps d'après-coup (#1508 T3b-4) : elle reprend
-      // une fois la Maladresse appliquée — ou voyage avec le dé de casse qui la diffère.
-      const coup = step.maladresse.coup;
-      if (!c) journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(step.maladresse.weapon.label) }, 'cible')], 'information');
-      // Une casse d'arme peut partir à la porte (#1508 T3b-4) : la Maladresse n'est alors PAS appliquée,
-      // son dé l'appliquera. L'étape de casse s'APPEND DERRIÈRE cette étape (`cascade.pushStep`), donc
-      // le curseur y ARRIVE — la suite de ce verbe est le curseur, jamais une application.
-      const issue = c ? applyOups(get, set, c, step.maladresse.weapon, oups, new Map(), coup) : undefined;
-      const differee = issue === MAIN_RENDUE;
-      const suite = get().pendingCascade;
-      // Fail-fast : une casse différée sans étape derrière elle ferait FERMER la cascade au curseur
-      // (`advanceCascade`, curseur au bout) — le dé en vol serait perdu avec sa Maladresse.
-      if (differee && (suite ? suite.participants.length - (suite.cursor + 1) : 0) <= 0) {
-        throw new Error('#1508 — casse d’arme différée sans étape derrière la Maladresse : le curseur fermerait la cascade sur un dé jamais servi.');
-      }
-      // L'après-coup qui tient la main a poussé ses étapes DERRIÈRE celle-ci : la suite est le curseur.
-      if (!differee && coup) jouerFlowEntier(jouerLApresCoup(get, set, coup) ? MAIN_RENDUE : undefined);
-      // La Maladresse est l'étape COURANTE de la cascade combat → enchaîner le curseur (sa clôture reprend l'IA).
-      validerLEtape(get, set);
-    },
     // LDB 15 l.49
     desengagement: () => {
       const { battle, scene, pendingDisengage: pd } = get();
@@ -3173,34 +3117,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ battle: { ...get().battle! } });
       journaliser(get, set, lignes, 'information', { actorId: singer.id, entite: entiteDAction('chanson-de-marin') });
       bus.emit(EVT.SCENE_DIRTY);
-    },
-    // Main ensanglantée (AA 07 l.117) : « Appliquer » le Test de Dextérité PAR ACTION.
-    mainEnsanglantee: () => {
-      const { battle, pendingHandGate: pg } = get();
-      if (!battle || !pg) return;
-      const attacker = inBattleId(battle, pg.attackerId);
-      set({ pendingHandGate: null });
-      if (!attacker) return;
-      if (!pg.success) {
-        // Échec : l'objet glisse (`glisseDeLaMain`, main gatée). Comme le gate de Bénédiction (`attackWardGate`),
-        // rien d'AUTRE n'est consommé — le joueur choisit une autre cible ou Action (mais l'arme est perdue).
-        const { lignes, tient } = glisseDeLaMain(get, set, attacker, pg.hand);
-        const b1 = get().battle!;
-        set({ battle: { ...touchActors(get()).battle!, log: prolonger(get(), b1.log, evLines(lignes, 'attaque', attacker.id)) } });
-        bus.emit(EVT.SCENE_DIRTY);
-        if (!tient) {
-          // 2ᵉ frappe « des deux armes » ratée : la 2ᵉ est renoncée (l'Action reste dépensée par la 1ʳᵉ frappe),
-          // l'enchaînement se ferme avec son offre (calque `fenetreFermer('secondeFrappe')`).
-          if (pg.pa.dualSecond) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
-          // Héros PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise.
-          if (aiDriven(get(), attacker) && get().battle) resumeEnemyTurn(get, set);
-          return;
-        }
-      }
-      // Réussite, ou rien n'a glissé : l'Action déclarée s'ouvre TELLE QUELLE (`skipGate` pour ne pas re-tester). Une 2ᵉ
-      // frappe « des deux armes » reprend sa résolution pré-figée (`frapperDeLaSeconde`) ; sinon la cascade d'attaque.
-      if (pg.pa.dualSecond) frapperDeLaSeconde(get, set, pg.pa.targetId, true);
-      else openAttackCascade(get, set, pg.pa, pg.title, pg.icon, true);
     },
     attaque: () => {
       const { battle, pendingAttack: pa } = get();

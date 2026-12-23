@@ -49,7 +49,6 @@ import type {
   PendingLoot,
   PendingTest,
   PendingAttack,
-  PendingHandGate,
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
@@ -259,9 +258,9 @@ export interface BattleState {
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
-   *  `siegeActif` et lue par `buildAiInput` (vivier de structures offert à l'IA ennemie).
-   *  Absent/false = pas de siège. */
-  siege?: boolean;
+   *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).
+   *  Absent = pas de siège. */
+  siege?: import('./monde/scene').EncounterDef['siege'];
   /** Rencontre marquée dangereuse (`EncounterDef.dangereuse`), copiée au démarrage du combat. LDB 75 l.7 */
   dangereuse?: true;
   /** Le butin des vaincus de la rencontre (`EncounterDef.butinDesVaincus`), copié au démarrage du combat. #5201 § 7 */
@@ -610,6 +609,10 @@ export interface Compagnie {
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
   readonly flags?: Record<string, boolean>;
+  /** Absent : aucun trajet fini. Les routes que la compagnie a finies et dont l'entretien n'avait pas jugé le jour à la
+   *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
+   *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
+  readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
 }
 
 /** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
@@ -875,9 +878,6 @@ export interface EtatDeJeu {
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
   pendingAttack: PendingAttack | null;
-  /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
-   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */
-  pendingHandGate: PendingHandGate | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;

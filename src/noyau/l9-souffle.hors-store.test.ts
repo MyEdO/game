@@ -8,7 +8,7 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyCast, castOvercastAxes, castSpell } from './combatFlow';
 import { resolveManeuver, maneuverAttackerDifficulty } from './combatManeuvers';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -111,9 +111,12 @@ function combat(kind: Combatant['kind'], victimes: Combatant[], over: Partial<Co
 }
 
 const lance = (sl: number, niRequired?: number): CastResult => ({ cast: true, roll: 30, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false, ...(niRequired !== undefined ? { niRequired } : {}) });
-/** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts, `drDOption` DR à son option. */
-const incanter = (lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0, drDOption = 0) =>
+/** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts, puis
+ *  son Test de CT à l'étape `souffleDeSort`, au dé `de`, `drDOption` DR à son option. */
+function incanter(lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0, de = 10, drDOption = 0): void {
   applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats, drDOption });
+  expect(avanceEtapeCascade(get, (e) => (e.kind === 'souffleDeSort' ? de : undefined))).toBe('souffleDeSort');
+}
 const perdues = (id: string, avant = 40) => avant - relu(id).wounds.current;
 
 /** Les Tests de Résistance joués et leur issue : au puits du journal (victime silencieuse) et au journal du combat
@@ -148,8 +151,17 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   });
 
   it.each([[0, 0], [2, 2], [4, 4]])('%i DR alloués à l’option : +%i Dégâts à la touche (LDB 51 l.17)', (dr, degats) => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, dr);
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, 10, dr);
     expect(perdues('t1')).toBe(6 + 4 + 4 - 3 + degats);
+  });
+
+  it('le Test de CT du lanceur, joué à l’étape, décide de la touche (LDB 85 l.318)', () => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-de-test', relu('t1'), 3, undefined, 0, 1);
+    expect(perdues('t1')).toBeGreaterThan(0);
+    const agile = victime('t1', 'ennemi', 5);
+    agile.characteristics.agilite = 95;
+    incanter(combat('heros', [agile]), 'souffle-de-test', relu('t1'), 3, undefined, 0, 99);
+    expect(perdues('t1')).toBe(0);
   });
 
   it('castSpell : le Projectile d’un Sort Souffle ne touche pas par l’Incantation', () => {
@@ -189,7 +201,7 @@ describe('Projectile d’un Sort Souffle sur un héros — étape de défense (L
   it('le héros touché subit les Dégâts du Projectile au DR qu’il en subit, comme une victime silencieuse', () => {
     const h = victime('h', 'heros', 5, { traits: [{ id: 'resistance-magique-de-test' }] });
     incanter(combat('ennemi', [h]), 'poison-de-test', relu('h'), 4);
-    expect(get().pendingCascade?.participants.map((p) => p.kind)).toEqual(['defenseDeManoeuvre']);
+    expect(get().pendingCascade?.participants.map((p) => p.kind)).toEqual(['souffleDeSort', 'defenseDeManoeuvre']);
     draineCascade(get);
     expect(perdues('h')).toBe(6 + 2 + 4 - 3);
   });
@@ -239,7 +251,9 @@ describe('la défense d’une victime silencieuse se dit par l’opposition, qu�
 
   it('l’attaquant l’emporte : la même opposition, puis les effets', () => {
     const { suite, opposition } = vomir({ roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false });
-    expect(suite).toEqual([opposition('attaquant')]);
+    expect(suite[0]).toEqual(opposition('attaquant'));
+    expect(suite.slice(1).filter((e) => e.sorte === 'opposition')).toEqual([]);
+    expect(suite.slice(1).some((e) => e.sorte === 'fait' && e.fait.cible === 't1'), 'les effets se disent au journal').toBe(true);
     expect(perdues('t1'), 'les Dégâts du Vomi appliqués').toBeGreaterThan(0);
   });
 });
@@ -316,12 +330,10 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
         const lanceur = combat('heros', [victime('v', 'ennemi', 5, { followsCharacterRules: true })], SOUFFLEUR);
         get().ensemencerLeTirage(graine);
         souffler(lanceur, 'v');
-        if (testsDeLaVictime()[0] === reussi) return;
+        if (testsDeResistance()[0] === reussi) return;
       }
       throw new Error('aucune graine à cette issue');
     }
-    /** Les Tests de Résistance de la victime, la file différée d'une manœuvre comprise. */
-    const testsDeLaVictime = (): boolean[] => [...testsDeResistance(), ...get().pendingLogQueue.flatMap(({ entree }) => (entree.sorte === 'jet' ? [entree.reussi] : []))];
     const issue = (reussi: boolean) => {
       expect(perdues('v')).toBe(reussi ? 0 : degats);
       expect(etats('v').includes('en-flammes')).toBe(!reussi);
@@ -333,7 +345,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
       setCadence('rapide');
       surUnEnnemi(reussi);
       issue(reussi);
-      expect(testsDeLaVictime()).toHaveLength(2);
+      expect(testsDeResistance()).toHaveLength(2);
     });
 
     it.each([true, false])('héros tenu par un humain, Test réussi = %s : l’issue, puis la fenêtre d’exposition Modérée', (reussi) => {

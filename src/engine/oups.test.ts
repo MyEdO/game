@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { makeRNG } from './dice';
-import { isFumble, incidentDeTir, rollOups, type DemandeDeCasse, type OupsResolved } from './oups';
+import { estATirer, isFumble, incidentDeTir, lireLesOups, oupsTire, desDOups, CLE_TIRAGE, type DemandeDeCasse, type OupsResolved } from './oups';
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from './oups.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { oupsTable, oupsMisfire } from '../data/schemas/catalogue/oups';
-import type { Weapon } from './types';
+import type { Combatant, Weapon } from './types';
 import { t } from '../i18n';
 
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
@@ -22,7 +21,7 @@ const CAT = catalogueAuCoeur('4e');
 const CAT5 = catalogueAuCoeur('5e');
 const resolu = (jet: number, arme: Weapon = pistol): OupsResolved | null => {
   const r = incidentDeTir(arme, jet, CAT);
-  if (r === 'aTirer') throw new Error('incident sans table attendu');
+  if (estATirer(r)) throw new Error('incident sans table attendu');
   return r;
 };
 
@@ -53,22 +52,13 @@ describe('isFumble — escalade Doigts amputés (LDB 18 l.251, #144)', () => {
   });
 });
 
-describe('rollOups (Tableau des Oups !, LDB 14 l.21-30)', () => {
-  it('tire le dé du catalogue et rend la bande obtenue', () => {
-    for (let s = 1; s <= 300; s++) {
-      const r = rollOups(makeRNG(s), CAT);
-      expect(r.roll).toBeGreaterThanOrEqual(1);
-      expect(r.roll).toBeLessThanOrEqual(8);
-      const band = oupsTable(CAT).find((e) => r.roll >= e.min && r.roll <= e.max)!;
-      expect(r.kind).toBe(band.kind);
-      expect(r.label).toBe(band.label);
-      expect(r.mod).toBe(band.mod);
-    }
-  });
-  it('couvre plusieurs bandes du tableau', () => {
-    const kinds = new Set<string>();
-    for (let s = 1; s <= 300; s++) kinds.add(rollOups(makeRNG(s), CAT).kind);
-    expect(kinds.size).toBeGreaterThanOrEqual(4);
+const DU_D8 = Array.from({ length: 8 }, (_, i) => i + 1);
+describe('lireLesOups (Tableau des Oups !, LDB 14 l.21-30)', () => {
+  it('chaque face du dé rend sa bande', () => {
+    expect(DU_D8.map((die) => lireLesOups(die, 'oups', CAT))).toEqual(DU_D8.map((die) => {
+      const { id, kind, label, mod } = oupsTable(CAT).find((e) => die >= e.min && die <= e.max)!;
+      return { id, roll: die, kind, label, ...(mod !== undefined ? { mod } : {}) };
+    }));
   });
   it('l’Incident de Tir reste hors des bandes tirées', () => {
     expect(oupsMisfire(CAT).kind).toBe('misfire');
@@ -118,22 +108,31 @@ describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
 
 describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
   it('99 ou 00 se tire sur la table de l’Incident ; tout autre jet va au Tableau des Oups !', () => {
-    for (const jet of [99, 100]) expect(incidentDeTir(pistol, jet, CAT5), `jet ${jet}`).toBe('aTirer');
+    for (const jet of [99, 100]) expect(incidentDeTir(pistol, jet, CAT5), `jet ${jet}`).toEqual({ tableau: 'incidentDeTir', jetDuTest: jet });
     for (const jet of [11, 22, 44, 66, 88, 98]) expect(incidentDeTir(pistol, jet, CAT5), `jet ${jet}`).toBeNull();
     expect(incidentDeTir(sword, 100, CAT5)).toBeNull();
   });
   it('la table rend le raté (1-8) sans explosion, l’explosion (9-10) à son DR', () => {
-    const vus = Object.fromEntries(Array.from({ length: 200 }, (_, s) => rollOups(makeRNG(s + 1), CAT5, 'incidentDeTir')).map((r) => [r.roll, r]));
-    expect(Object.keys(vus)).toHaveLength(10);
-    for (const [roll, r] of Object.entries(vus)) {
-      expect(r).toEqual(Number(roll) >= 9
-        ? { id: 'explosion-de-test', roll: Number(roll), kind: 'misfire', label: EXPLOSION_DE_TEST, explosion: { dr: 0 } }
-        : { id: 'rate-de-test', roll: Number(roll), kind: 'misfire', label: RATE_DE_TEST });
+    for (let die = 1; die <= 10; die++) {
+      expect(lireLesOups(die, 'incidentDeTir', CAT5)).toEqual(die >= 9
+        ? { id: 'explosion-de-test', roll: die, kind: 'misfire', label: EXPLOSION_DE_TEST, explosion: { dr: 0 } }
+        : { id: 'rate-de-test', roll: die, kind: 'misfire', label: RATE_DE_TEST });
     }
   });
 });
 
 describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
+  const porteur = { id: 'p', label: 'p', kind: 'heros', items: [], weapons: [] } as unknown as Combatant;
+
+  it('la table se tire d’abord, seule ; tirée, la Maladresse est sa rangée', () => {
+    const d = desDOups(porteur, sword, 'oups', new Map(), CAT);
+    expect(d.map(({ cle, lecture }) => ({ cle, lecture }))).toEqual([{ cle: CLE_TIRAGE, lecture: { kind: 'table', tableId: 'oups' } }]);
+    expect(oupsTire('oups', new Map(), CAT)).toBeNull();
+    const des = new Map([[CLE_TIRAGE, 5]]);
+    expect(oupsTire('oups', des, CAT)).toEqual(lireLesOups(5, 'oups', CAT));
+    expect(desDOups(porteur, sword, 'oups', des, CAT), 'arme ni Bâclée ni Solide : plus aucun dé').toEqual([]);
+  });
+
   it('une demande lue en TABLE ne porte aucun dé : sa table est le seul porteur du sien (#1667)', () => {
     // @ts-expect-error -- `spec` refusé sur le membre table de `DemandeDeCasse`
     const fautive: DemandeDeCasse = { cle: 'salve-table', spec: { n: 1, sides: 10 }, libelle: t('step.salveMisfire', { weapon: 'x' }), lecture: { kind: 'table', tableId: 'artillerie-salve-incident' } };

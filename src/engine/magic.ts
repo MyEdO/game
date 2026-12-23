@@ -520,7 +520,7 @@ export function talentTestSLBonus(
  *  casting n'a pas de vue de combat → les `when` ne s'appliquent pas (aucun talent d'incantation n'en a). */
 export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): number {
   // + hors de son terrain : −DR à TOUS les Tests, l'incantation comprise (Créature marine, MDG 16 l.17).
-  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill, domaine, cat) + offTerrainTestDR(c, cat);
+  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill, { domaine }, cat) + offTerrainTestDR(c, cat);
 }
 
 /**

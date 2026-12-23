@@ -84,7 +84,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     },
-    pendingHeal: null, pendingHandGate: null, pendingCascade: null,
+    pendingHeal: null, pendingCascade: null,
   } as never);
 }
 
@@ -110,7 +110,7 @@ describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LD
   });
 });
 
-describe('Main ensanglantée (`poserLeTestDeMain`) — cible montée sur la valeur de Test', () => {
+describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de Test', () => {
   it('le gate de Dextérité se jette sur sa valeur de Test (`testValue`, États compris, LDB 16 l.125), cible = valeur + Accessible', () => {
     const brute = hero({ id: 'br', label: 'Brute', conditions: ETAT, handGates: ['main'] as never, weapons: [] });
     setBattle([brute], 'br');
@@ -118,11 +118,10 @@ describe('Main ensanglantée (`poserLeTestDeMain`) — cible montée sur la vale
     expect(dex, 'l’État sépare la Dextérité nue de la valeur jetée').toBeLessThan(effectiveChar(brute, 'dexterite'));
 
     openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, 'Attaquer', 'action/attaquer');
-    const pg = get().pendingHandGate!;
-    expect(pg.ligne.base + pg.ligne.mods.reduce((n, m) => n + m.value, 0)).toBe(dex);
-    expect(pg.target).toBe(clampTarget(cibleDuTest(dex + modificateurDeDifficulte('accessible', '4e'))).target);
-    expect(pg.ligne.target).toBe(pg.target);
-    expect(inexplique(pg.ligne), 'aucun écart muet').toBe(0);
+    const e = garanti(etapeDuGenre(get, 'mainEnsanglantee'), 'mainEnsanglantee', 'étape');
+    expect((e.base ?? 0) + (e.mods ?? []).reduce((n, m) => n + m.value, 0)).toBe(dex);
+    expect(e.target).toBe(clampTarget(cibleDuTest(dex + modificateurDeDifficulte('accessible', '4e'))).target);
+    expect(inexplique(e), 'aucun écart muet').toBe(0);
   });
 });
 

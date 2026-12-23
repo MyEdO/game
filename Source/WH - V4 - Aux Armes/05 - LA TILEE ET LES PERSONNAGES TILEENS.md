@@ -134,10 +134,10 @@ Le rituel de la Destinée est une coutume impériale qui n'est pas pratiquée en
 
 Quand vous générez une Carrière pour un Personnage tiléen, utilisez le *Tableau des Classes et Carrières aléatoires*  des pages 30-31 du **Livre de Règles WFJDR**, mais avec les modifications suivantes.
 
-- 0 Un flagellant a peu de chances de venir de Tilée, ou de s'y rendre. Si un Joueur génère un Personnage flagellant, il peut choisir une nonne ou un prêtre vénérant Myrmidia, Morr, Verena, Shallya ou Ranald.
-- 0 Un cavalier peut choisir d'être plutôt un cavalier léger.
-- 0 Un soldat peut choisir d'être plutôt un piquier.
-- 0 Un prêtre guerrier peut choisir d'être plutôt un prêtre de Myrmidia.
+- Un flagellant a peu de chances de venir de Tilée, ou de s'y rendre. Si un Joueur génère un Personnage flagellant, il peut choisir une nonne ou un prêtre vénérant Myrmidia, Morr, Verena, Shallya ou Ranald.
+- Un cavalier peut choisir d'être plutôt un cavalier léger.
+- Un soldat peut choisir d'être plutôt un piquier.
+- Un prêtre guerrier peut choisir d'être plutôt un prêtre de Myrmidia.
 
 #### **Noms tiléens Prénoms féminins**
 

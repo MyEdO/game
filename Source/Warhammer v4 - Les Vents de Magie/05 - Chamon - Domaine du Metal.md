@@ -457,9 +457,9 @@ Vous tissez *Chamon* dans un objet non magique constitué de métal, modifiant f
 
 En faisant appel à *Chamon*, vous modifiez la densité des biens de votre cible, augmentant ou diminuant leur poids. Pendant la Durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :
 
-0 Est considéré comme Surchargé de deux paliers supplémentaires
+- Est considéré comme Surchargé de deux paliers supplémentaires
 
-0 N'est pas considéré comme Surchargé
+- N'est pas considéré comme Surchargé
 
 Voir **WFJDR**, page 293 pour plus de détails sur l'Encombrement.
 

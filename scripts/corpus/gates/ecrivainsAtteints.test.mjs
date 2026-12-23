@@ -845,6 +845,10 @@ const ATTENDU = {
     // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `reparer`,
     // PURE, sur des textes en mémoire, l'arbre n'est jamais écrit.
     'scripts/raw/reparer-profils.mjs',
+    // +1 le 2026-12-23 (#7590) : la réparation des puces, ACQUISE par l'import de son banc — son unique `writeFileSync`
+    // vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que ses fonctions PURES
+    // (`sansPuce`, `estAtteste`, `reparer`) sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-puces.mjs',
     // +1 le 2026-12-22 (#7482) : les corrections à la main d'un livre, ACQUISES par l'import de leur banc — leur unique
     // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `corriger`,
     // PURE, sur un livre en mémoire, l'arbre n'est jamais écrit.

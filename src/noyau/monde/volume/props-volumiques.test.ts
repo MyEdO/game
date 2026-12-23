@@ -238,10 +238,14 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
       // #7260 — l'auberge de la Lune Rouge.
       'rideau-de-box',
+      // #7260 — les forges des guildes d'Ubersreik.
+      'bac-de-trempe', 'meule-de-remouleur', 'outils-muraux', 'presentoir-de-lames', 'bas-fourneau',
       // #7460 — la jungle et les cités-temples de Lustrie.
       'fromager', 'fougere-arborescente', 'palmier', 'bananier', 'fougeres', 'blocs-moussus', 'stele-glyphee',
       'serpent-de-pierre', 'pilier-glyphe', 'poteau-sculpte', 'pierre-runique', 'recif-de-corail', 'recif-d-ossements',
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
+      // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
+      'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson'], () => ({ ns: [2, 1], eo: [1, 2] })),

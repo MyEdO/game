@@ -4,6 +4,7 @@
  */
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import type { PossessionInput } from '../engine/possession';
 import { profilDeStatbloc } from './pnjPriant.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -27,6 +28,18 @@ export const LIVRE_DE_LA_BETE: Pick<LivreDeTest, 'creatures.json' | 'montures.js
     m: 4, e: 20, trot: false, encPortee: 8, source: SOURCE,
   }],
 };
+
+/** Les Traits de dressage de fixture : la discipline de chasse, et l'apprivoisement, qui n'en est pas une. DSLF 126 l.45 */
+export const DRESSE_A_LA_CHASSE = 'dresse-a-la-chasse-de-fixture';
+export const APPRIVOISEE = 'apprivoisee-de-fixture';
+export const TRAITS_DE_DRESSAGE: NonNullable<LivreDeTest['traits.json']> = [
+  { id: DRESSE_A_LA_CHASSE, type: 'traits', label: 'Dressée à la chasse', desc: 'Texte.', source: SOURCE, disciplineDeDressage: true, disciplineDeChasse: { specialisations: ['chien'], difficulty: 'complexe' } },
+  { id: APPRIVOISEE, type: 'traits', label: 'Apprivoisée', desc: 'Texte.', source: SOURCE, disciplineDeDressage: true },
+];
+
+/** La bête de fixture `label` de `ownerId`, qui le suit et a appris `appris`, la discipline de chasse par défaut. */
+export const beteDressee = (ownerId: string, label: string, appris: readonly string[] = [DRESSE_A_LA_CHASSE]): PossessionInput =>
+  ({ ownerId, nature: 'bete', ref: { id: BETE_DE_FIXTURE }, label, location: { kind: 'avec-son-proprietaire' }, items: [], learnedTraits: [...appris] });
 
 /** L'id de la manœuvre du Souffle de fixture, clé de son attaque. */
 export const SOUFFLE_DE_FIXTURE = idDeFixture('maneuver', 'souffle-de-fixture');

@@ -93,7 +93,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
       expect(affiche).toBeDefined();
       g().jetValider('attaque');
     } else {
-      doAttack(g, banc.setState, enemy, hero, undefined, arme.uid);
+      doAttack(g, banc.setState, enemy, hero);
     }
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
@@ -127,7 +127,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     expect(apercu).toMatchObject({ blocked: null, inRange: true });
     expect(apercu.modsDR).toBeUndefined();
 
-    doAttack(g, banc.setState, enemy, hero, undefined, arme.uid);
+    doAttack(g, banc.setState, enemy, hero);
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
     expect(p.distanceTiles).toBe(5);
@@ -379,7 +379,7 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
   it('défenseur qui SURVIT au coup : son Oups! remonte à SON nom (contrat positif)', () => {
     const { hero, confirm, state } = playToFumble(seed, 18);
     confirm();
-    expect(state().pendingCascade?.participants.some((s) => s.jet === 'maladresse' && s.actorId === hero.id)).toBe(true);
+    expect(state().pendingCascade?.participants.some((s) => s.kind === 'jetDeMaladresse' && s.actorId === hero.id)).toBe(true);
   });
 
   it('l’Oups! du défenseur est appendu APRÈS les conséquences de l’attaque (ordre de référence = chemin réactif)', () => {
@@ -388,13 +388,13 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
     // La Blessure critique est une étape JOUÉE (tirage de sévérité, #1426) : l'Oups! du défenseur ne
     // s'appende qu'APRÈS sa résolution — on joue donc la fenêtre avant de mesurer l'ordre.
     for (let i = 0; i < 6 && state().pendingCascade
-      && !state().pendingCascade!.participants.some((s) => s.jet === 'maladresse'); i++) avanceEtapeCascade(state);
+      && !state().pendingCascade!.participants.some((s) => s.kind === 'jetDeMaladresse'); i++) avanceEtapeCascade(state);
     const steps = state().pendingCascade!.participants;
     // La conséquence empilée par l'attaque est l'étape « Blessure critique » (#1426 : le tirage de
     // sévérité et la décision Dévier/Subir y sont UNE fenêtre) — ou sa révélation quand le Critique
     // arrive déjà tiré. C'est APRÈS elle que l'Oups! du défenseur se pose.
     const iCrit = steps.findIndex((s) => s.kind === 'deviation' || s.kind === 'critique');
-    const iFumble = steps.findIndex((s) => s.jet === 'maladresse' && s.actorId === hero.id);
+    const iFumble = steps.findIndex((s) => s.kind === 'jetDeMaladresse' && s.actorId === hero.id);
     expect(iCrit, 'l’attaque a bien empilé sa conséquence').toBeGreaterThanOrEqual(0);
     expect(iFumble, 'l’Oups! du défenseur est là').toBeGreaterThanOrEqual(0);
     expect(iFumble, 'appendu APRÈS l’application de l’attaque, jamais avant').toBeGreaterThan(iCrit);
@@ -576,7 +576,7 @@ describe('#989 B3 — Maladresse de défense d’un héros d’un AUTRE siège (
     banc.getState().jetLancer('defense');
     banc.getState().jetValider('defense');
     const c = banc.getState().pendingCascade;
-    expect(c?.participants.some((s) => s.jet === 'maladresse' && s.actorId === hero.id),
+    expect(c?.participants.some((s) => s.kind === 'jetDeMaladresse' && s.actorId === hero.id),
       'le héros d’un autre siège joue SA Maladresse (surfaçage, pas affordance locale)').toBe(true);
   });
 });

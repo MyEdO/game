@@ -702,7 +702,20 @@
     ],
     "enc": 30,
     "chargement": 30,
-    "desc": "Les chariots sont de grands véhicules ouverts destinés à transporter tout type de marchandises, y compris, dans certains cas, des personnes. Selon leur taille, ils sont tirés par plusieurs chevaux ou bœufs. À l'avant se trouve une banquette assez large pour trois personnes, bien qu’ils ne nécessitent qu’un seul conducteur. Certains chariots sont équipés de toiles amovibles en forme de tente pour protéger la cargaison des intempéries et des regards indiscrets. Certains voyageurs, notamment les Strigany, utilisent de grands wagons appelés « roulottes » avec des toits en bois permanents. L’intérieur de ces caravanes est souvent somptueux, renfermant tout ce dont une famille nombreuse pourrait avoir besoin.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chariots",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9b3aa3d1e996dd9a"
+        }
+      ]
+    },
     "purchase": {
       "price": {
         "gold": 75,
@@ -745,7 +758,20 @@
     ],
     "enc": 50,
     "chargement": 60,
-    "desc": "Les chariots sont de grands véhicules ouverts destinés à transporter tout type de marchandises, y compris, dans certains cas, des personnes. Selon leur taille, ils sont tirés par plusieurs chevaux ou bœufs. À l'avant se trouve une banquette assez large pour trois personnes, bien qu’ils ne nécessitent qu’un seul conducteur. Certains chariots sont équipés de toiles amovibles en forme de tente pour protéger la cargaison des intempéries et des regards indiscrets. Certains voyageurs, notamment les Strigany, utilisent de grands wagons appelés « roulottes » avec des toits en bois permanents. L’intérieur de ces caravanes est souvent somptueux, renfermant tout ce dont une famille nombreuse pourrait avoir besoin.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chariots",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9b3aa3d1e996dd9a"
+        }
+      ]
+    },
     "purchase": {
       "price": {
         "gold": 100,
@@ -788,7 +814,20 @@
     ],
     "enc": 75,
     "chargement": 100,
-    "desc": "Les chariots sont de grands véhicules ouverts destinés à transporter tout type de marchandises, y compris, dans certains cas, des personnes. Selon leur taille, ils sont tirés par plusieurs chevaux ou bœufs. À l'avant se trouve une banquette assez large pour trois personnes, bien qu’ils ne nécessitent qu’un seul conducteur. Certains chariots sont équipés de toiles amovibles en forme de tente pour protéger la cargaison des intempéries et des regards indiscrets. Certains voyageurs, notamment les Strigany, utilisent de grands wagons appelés « roulottes » avec des toits en bois permanents. L’intérieur de ces caravanes est souvent somptueux, renfermant tout ce dont une famille nombreuse pourrait avoir besoin.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chariots",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9b3aa3d1e996dd9a"
+        }
+      ]
+    },
     "purchase": {
       "price": {
         "gold": 125,

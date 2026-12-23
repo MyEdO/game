@@ -6,8 +6,11 @@ Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de s
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
 `marchandage`) et `port` (`port`, `port-negoce`, `port-achat`, `port-chantier`, `port-recrutement`,
-`port-recrutement-surcharge`, `port-avitaillement`). Les décors de la halle et du quai et la carte du port vivent dans `sources/commerce/commerce.js` ;
-le Marchandage prend le jet opposé des pièces du jet du kit (`hotes/kit/jet.ts`, `jet.css`).
+`port-recrutement-surcharge`, `port-avitaillement`). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
+`src/hote/arrivee.ts`) : gabarits `commerce` (`hotes/kit/commerce.ts`) et `escale` (`hotes/kit/escale.ts`, le port vu comme
+un lieu et les trois arrivées de `voyage.md`), l'achat et la vente composés par `sources/maquettes/negoce.ts` ; le Marchandage
+est la fenêtre du jet du kit (`hotes/kit/tour.ts`) à la place du groupe. Les décors de la halle et du quai et la carte du
+port vivent dans `sources/commerce/commerce.js`.
 Premières maquettes : chaque « choix à valider » attend l'utilisateur.
 - À valider (#4585) : la page d'un service garde au pied de son corps une place fixe (`page/pied`, 50 de haut),
   vide quand rien n'y va ; les bourses du groupe y tiennent en une rangée de cinq cases : chaque héros par son

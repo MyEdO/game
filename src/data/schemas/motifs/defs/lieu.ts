@@ -1,7 +1,7 @@
 import type { FamilleDeMotifs } from '../types';
 import { n } from '../../paysages/formes';
 import {
-  ARDOISE, baieDroite, baieGauche, bloc, BOIS, butte, cerne, CREPI, feuillu, iso, ligne, maison, menhir, merlons, ombre, ombreAuSol, p, PIERRE, pointe, poly, pt, rocher,
+  ARDOISE, baieDroite, baieGauche, bloc, BOIS, butte, cerne, CREPI, feuillu, iso, ligne, maison, menhir, merlons, ombre, ombreAuSol, p, PIERRE, pointe, poly, pt, rocher, sapin,
   toit, tourCarree, tourRonde, TUILE, variantes,
 } from '../formes';
 import type { Iso, Pans, Tons } from '../formes';
@@ -301,6 +301,38 @@ export const motifs: FamilleDeMotifs = [
         + pierres.filter(([, y]) => y < 64).map(pose).join('')
         + ombre(53, 67, 13, 4.5) + bloc(iso(50, 64, 2), -3.4, -2, 3.4, 2, 0, 2.2, PIERRE, W)
         + pierres.filter(([, y]) => y >= 64).map(pose).join('');
+    }),
+  },
+  {
+    id: 'lieu/mine',
+    nature: 'symbole',
+    label: 'Mine',
+    variantes: variantes(416, 1, () => {
+      const P = iso(66, 70, 2.5), pied = (u: number, v: number, w: number, z: number) => `M${P(u, v)}L${P(w, v * 0.35, z)}`;
+      const charpente = `${pied(-5, -3, -1.6, 13)}${pied(5, -3, 1.6, 13)}${pied(-5, 3, -1.6, 13)}${pied(5, 3, 1.6, 13)}`
+        + `M${P(-3.9, 2.3, 4.4)}L${P(3.9, 2.3, 4.4)}M${P(-2.8, 1.7, 8.8)}L${P(2.8, 1.7, 8.8)}M${P(-2.2, 1, 13)}L${P(2.2, 1, 13)}`;
+      const roue = `<circle cx="66" cy="33" r="7.4" fill="var(--carte-bois-sombre)" ${cerne(W)}/><circle cx="66" cy="33" r="4.2" fill="var(--carte-bois-clair)" ${cerne(W * 0.7)}/>`
+        + ligne('M66 25.6v14.8M58.6 33h14.8', 'encre', W * 0.8);
+      return butte(37, 84, 54, 50, W) + rocher(60, 84, 0.34, W)
+        + p('M22 83V60h22v23Z', 'encre') + p(poly('17 84', '17 58', '22 58', '22 84'), 'bois-clair', W) + p(poly('44 84', '44 58', '49 58', '49 84'), 'bois-sombre', W)
+        + p(poly('14 58', '14 52', '52 52', '52 58'), 'bois-clair', W)
+        + ombreAuSol(P, -5, -3, 5, 3, 2.5) + ligne(charpente, 'encre', 4.6) + ligne(charpente, 'bois-clair', 2.4) + roue
+        + p('M22 95q8 -13 18 -12q9 2 13 12q-16 5 -31 0Z', 'ardoise-sombre', W) + p('M31 90l4 -3l4 3l-4 3ZM41 92l3 -3l4 3l-3 2Z', 'ardoise-clair');
+    }),
+  },
+  {
+    id: 'lieu/pavillon-de-chasse',
+    nature: 'symbole',
+    label: 'Pavillon de chasse',
+    variantes: variantes(417, 1, () => {
+      const P = iso(48, 68, 2.7);
+      const bois = 'M50 47v-5M50 45q-9 -1 -10 -11M43 41l-6 0M41 38l2 -6M50 45q9 -1 10 -11M57 41l6 0M59 38l-2 -6';
+      return sapin(16, 72, 46, 0.3, W) + sapin(86, 66, 50, 0.3, W)
+        + maison(P, -7, -4.6, 5.4, 3, 6, 6.4, 'u', W, BOIS, ARDOISE)
+        + bloc(P, 2.6, -2.8, 4.2, -1.2, 10, 14.6, PIERRE, W)
+        + baieGauche(P, 3, -1.8, 0.4, 0, 4.4) + baieGauche(P, 3, -5.8, -4.4, 2.2, 4.4) + baieGauche(P, 3, 2.8, 4.2, 2.2, 4.4)
+        + `<g transform="translate(-6 17)">${ligne(bois, 'encre', 4)}${ligne(bois, 'mur-clair', 2)}</g>`
+        + sapin(12, 94, 32, 0.32, W);
     }),
   },
   {

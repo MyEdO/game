@@ -30,7 +30,6 @@ import type { RNG } from '../engine/dice';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
 import { type RollBreakdown } from '../engine/combat';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
-import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireWakeTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
@@ -123,7 +122,7 @@ import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDeP
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
-import { tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
+import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
@@ -1535,7 +1534,7 @@ export const TABLES = {
     'localisation-de-maladie': (get, set, step, hero) => {
       const rangee = step.table?.result?.id;
       if (!hero || !rangee) return;
-      const lieu = garanti(LOCALISATIONS_DE_COUP.find((l) => l === rangee), rangee, 'Localisation tirée');
+      const lieu = localisationTiree(rangee);
       const source = { kind: 'maladie' as const, id: String(step.meta?.diseaseName) };
       const ops = localiserLaMaladie(hero, source.id, lieu, get().catalogue);
       return { applique: [

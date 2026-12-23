@@ -37,6 +37,7 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 | remettre les titres à leur place | `node scripts/raw/sonde-titres.mjs <id>`, puis `node scripts/raw/reparer-titres.mjs <id> [--apply]` | § 2 |
 | rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
 | rendre les traits d'union perdus | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
+| retirer le code des puces (`- 0 Texte`) | `node scripts/raw/reparer-puces.mjs <clé> [--jeton <c>] [--apply]` | « Gardes » |
 | remettre en table les profils à plat | `node scripts/raw/reparer-profils.mjs <clé> [--apply]` | § 0 |
 | écrire les schémas de progression | `node scripts/raw/reparer-schemas-de-progression.mjs <clé> [--releve <json>] [--apply]` | § 0 |
 | lister les tables à relire au PDF | `node scripts/raw/check-source-tables.mjs <clé>` | § 7 |
@@ -1064,6 +1065,12 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
   jeton de ponctuation OUVRANTE — `Pi`/`Ps` : `«`, `“`, `‹`, `(`, `[`… — ouvre une citation, pas un
   item). COUVERTURE : l'item ISOLÉ et la puce INTERNE à une ligne (colonnes effondrées) restent
   invisibles à la garde ; ils se tranchent à la page, pas au stock.
+  **La réparation** : `node scripts/raw/reparer-puces.mjs <clé>`, puis `--apply`. Dans un livre où la garde voit le
+  jeton, elle répare toutes ses lignes, items isolés et titres (`#### 0 **Titre**`) compris, sans bouger un numéro de
+  ligne. Un autre jeton que `0` se juge d'abord à la page, puis se nomme (`--jeton M`). L'item isolé d'un livre sans
+  site passe par `corriger-livre.mjs` (§ 7). Une adresse dont le passage perd une puce est dite `PERDUE` par
+  `reparer-adresses` : son empreinte se recalcule par une migration datée
+  (`scripts/migrations/2026-12-23-7590-empreintes-sans-puce.mjs`).
   `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs` régénère le stock après une correction.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun

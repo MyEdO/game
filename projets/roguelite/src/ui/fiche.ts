@@ -10,6 +10,7 @@ import {
   ficheDuSort,
   fromBrass,
   libelleDeCarac,
+  libelleDeLaCondition,
   nomDeCarriere,
   PAS,
   planDuNiveau,
@@ -45,8 +46,6 @@ type Offres = ReturnType<typeof J.offresDeCarriere>;
 export const CARACS_DU_PROFIL: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'];
 /** Les Caractéristiques dont le Bonus compte en combat : Dégâts, Blessures. */
 const CARACS_A_BONUS: ReadonlySet<CharKey> = new Set(['force', 'endurance', 'force-mentale']);
-/** Les points d'une Caractéristique ou d'une Compétence de carrière tiennent-ils l'exigence `completion` du niveau ? */
-const tient = (points: number, x: Exigence | null): boolean => x?.type === 'completion' && points >= x.points;
 
 const augmentations = (points: number, x: Exigence | null, achat?: Piece): Augmentations =>
   ({ points, objectif: x?.type === 'completion' ? x.points : undefined, pas: PAS, achat });
@@ -79,20 +78,9 @@ function pasAAcheter(e: J.PartieDuRoguelite, h: J.Heros, cible: J.CibleDuPas, no
   });
 }
 
-/** L'exigence du niveau selon le passage du modèle du héros (`Exigence`), une ligne cochée par condition, et où le
- *  héros en est. LDB 07 l.124-131 ; CRB 048 l.45 */
-function exigencesDuNiveau(o: Offres): ConditionDuNiveau[] {
-  const x = o.exigence;
-  if (!x) return [];
-  if (x.type === 'cases') return [{ fait: o.complet, texte: 'Cases de carrière cochées à ce niveau', compte: `${x.cases} / ${x.seuil}` }];
-  const caracsFaites = o.caracs.filter((k) => tient(k.points, x)).length;
-  const compsFaites = Math.min(x.competences, o.competencesDeCompletionValidees);
-  return [
-    { fait: caracsFaites >= o.caracs.length, texte: `${o.caracs.map((k) => libelleDeCarac(k.id).abr).join(', ')} : +${x.points} chacune`, compte: `${caracsFaites} / ${o.caracs.length}` },
-    { fait: compsFaites >= x.competences, texte: `${x.competences} Compétences à +${x.points}`, compte: `${compsFaites} / ${x.competences}` },
-    { fait: o.talentDuNiveauAcquis, texte: 'Un Talent de ce niveau' },
-  ];
-}
+/** Ce que le niveau demande (`conditionsDuNiveau`), une ligne cochée par condition, et où le héros en est. */
+const exigencesDuNiveau = (e: J.PartieDuRoguelite, o: Offres): ConditionDuNiveau[] =>
+  o.conditions.map((c) => ({ fait: c.n >= c.sur, texte: libelleDeLaCondition(c, e.etat.catalogue), compte: `${c.n} / ${c.sur}` }));
 
 /** Le niveau suivant : ce qu'il exige (`exigencesDuNiveau`), où le héros en est, et son geste, ouvert par `complet` ;
  *  fermé, il renvoie à ces exigences sans les redire. */
@@ -101,7 +89,7 @@ function niveauSuivant(e: J.PartieDuRoguelite, h: J.Heros, o: Offres) {
   if (!suivant) return 'Sommet de la carrière.';
   const refus = suivant.niveau > J.niveauMaximal(e) ? 'La salle d’armes n’enseigne pas encore ce niveau : agrandissez-la.' : o.complet ? null : 'Les exigences du niveau ne sont pas toutes remplies.';
   return {
-    titre: `Niveau ${suivant.niveau} · ${suivant.titre}`, exigences: exigencesDuNiveau(o),
+    titre: `Niveau ${suivant.niveau} · ${suivant.titre}`, exigences: exigencesDuNiveau(e, o),
     achat: achatEnPX(achat, h.c.id, { verbe: `Passer ${suivant.titre}`, prix: suivant.cout, avoir: h.c.xp ?? 0, geste: { action: 'niveau' }, refus }),
   };
 }

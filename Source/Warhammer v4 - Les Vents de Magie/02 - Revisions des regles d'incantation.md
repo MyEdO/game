@@ -51,9 +51,9 @@ S'il est réussi, calculez le DR et comparez-le au NI du Sort. Si le DR est sup�
 
 Si un lanceur de sorts obtient un double sur un Test d'Incantation réussi, ceci entraîne une Incantation Critique. Le Personnage doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (voir **WFJDR**, page 234) à moins qu'il ne dispose du Talent *Diction instinctive*. Un Personnage qui obtient une Incantation Critique peut également choisir l'un des trois effets supplémentaires suivants :
 
-- 0 **Incantation Critique :** si le Sort inflige des Dégâts, il inflige aussi une Blessure Critique.
-- 0 **Puissance totale :** le Sort est lancé. Le lanceur peut ajouter le chiffre des dizaines de son lancer d'Incantation à son DR pour obtenir une Surincantation (voir page 23).
-- 0 **Force inéluctable :** le Sort ne peut pas être Dissipé.
+- **Incantation Critique :** si le Sort inflige des Dégâts, il inflige aussi une Blessure Critique.
+- **Puissance totale :** le Sort est lancé. Le lanceur peut ajouter le chiffre des dizaines de son lancer d'Incantation à son DR pour obtenir une Surincantation (voir page 23).
+- **Force inéluctable :** le Sort ne peut pas être Dissipé.
 
 #### **Incantations Imparfaites**
 
@@ -106,8 +106,8 @@ Certains objets magiques, comme des bâtons enchantés, permettent à un lanceur
 
 Les lanceurs de sorts peuvent utiliser un composant durant le lancement de sorts afin de réduire le risque d'Incantation Imparfaite. Dans ce cas, ils peuvent soit :
 
-- 0 Transformer une Incantation Imparfaite Majeure en une Incantation Imparfaite Mineure.
-- 0 Rendre sans effet une Incantation Imparfaite Mineure.
+- Transformer une Incantation Imparfaite Majeure en une Incantation Imparfaite Mineure.
+- Rendre sans effet une Incantation Imparfaite Mineure.
 
 Utilisé ainsi, le composant est consumé ou détruit par le processus, même si aucune Incantation Imparfaite n'a été obtenue. Certains Sorts exigent d'acheter des composants et coûtent leur NI en pistoles d'argent.
 
@@ -195,10 +195,10 @@ N'importe quel lanceur de sorts peut apprendre un unique Domaine sombre en plus 
 
 Si un lancer d'Incantation génère des DR au-delà de ceux requis pour lancer un Sort, le lanceur de sorts peut dépenser les DR restants en Surincantation. Ceci suppose d'imprégner le Sort d'une meilleure efficacité, mais elle est sujette à plusieurs restrictions :
 
-- 0 La Surincantation peut être employée pour augmenter la Portée, la Zone d'Effet, la Durée ou le nombre de Cibles du Sort. Si celui-ci est un *Projectile magique*, la Surincantation peut également s'ajouter aux Dégâts qu'il inflige.
-- 0 Les Sorts indiquant « Vous » en Portée ne ciblent que le lanceur de sorts qui effectue le Test d'Incantation. Ceux dont la Portée indique « Contact » ne peuvent pas être étendus. Il en va de même pour les Sorts qui n'ont pas de Durée, ou si celle-ci indique « Instantané ». Les Sorts sans Zone d'Effet ne peuvent pas s'agrandir.
-- 0 Le Tableau de Surincantation indique comment des DR supplémentaires peuvent être dépensés. Il est relativement aisé d'obtenir de petites améliorations, mais les plus conséquentes demandent énormément d'énergie magique.
-- 0 Les effets peuvent être choisis dans plusieurs colonnes, mais chacune ne peut être choisie qu'une seule fois par incantation. Tout DR restant est perdu.
+- La Surincantation peut être employée pour augmenter la Portée, la Zone d'Effet, la Durée ou le nombre de Cibles du Sort. Si celui-ci est un *Projectile magique*, la Surincantation peut également s'ajouter aux Dégâts qu'il inflige.
+- Les Sorts indiquant « Vous » en Portée ne ciblent que le lanceur de sorts qui effectue le Test d'Incantation. Ceux dont la Portée indique « Contact » ne peuvent pas être étendus. Il en va de même pour les Sorts qui n'ont pas de Durée, ou si celle-ci indique « Instantané ». Les Sorts sans Zone d'Effet ne peuvent pas s'agrandir.
+- Le Tableau de Surincantation indique comment des DR supplémentaires peuvent être dépensés. Il est relativement aisé d'obtenir de petites améliorations, mais les plus conséquentes demandent énormément d'énergie magique.
+- Les effets peuvent être choisis dans plusieurs colonnes, mais chacune ne peut être choisie qu'une seule fois par incantation. Tout DR restant est perdu.
 
 **Exemple :** *Hengus le Sorcier de village souhaite lancer le Sort Fléchette. Il réussit un Test d'Incantation qui produit 5 DR. Le NI de Fléchette est de 0, ce qui signifie que Hengus a 5 DR à dépenser en Surincantation. Fléchette n'a pas de Zone d'Effet et sa Durée est Instantané, il ne peut donc pas les améliorer. Le Sort est un Projectile magique, ainsi Hengus pourrait améliorer les Dégâts, la Portée ou le nombre de Cibles. Il dépense 3 DR pour donner au Sort des Dégâts égaux à 0 + BFM + 3 et 1 DR pour doubler la Portée (2 × (Force Mentale) mètres). Le DR restant est perdu.*
 
@@ -784,10 +784,10 @@ Pour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activ
 
 Le familier peut immédiatement entreprendre l'une des Activités suivantes chaque fois que son créateur accomplit l'Activité *Améliorer un familier* :
 
-- 0 Entraînement (voir **WFJDR**, page 197)
-- 0 Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)
-- 0 Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)
-- 0 Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)
+- Entraînement (voir **WFJDR**, page 197)
+- Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)
+- Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)
+- Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)
 
 #### **Brasser une potion**
 

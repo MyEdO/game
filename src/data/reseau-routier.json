@@ -118,7 +118,20 @@
       "page": 20,
       "note": "EDOC 06 l.55 — section « Les Lignes Rochet » ; la surcote de 10 % est l.57."
     },
-    "desc": "Il s'agit d'une plus petite compagnie, mais comme elle est plus ancienne que les Quatre Saisons certains nobles la préfèrent en raison de son histoire et parce qu'elle est considérée comme une façon plus respectable de voyager.\n\nDe conception identique depuis des décennies, les diligences des Lignes Rochet paraissent démodées et un peu minables par rapport à leurs concurrents modernes. Bien que le succès d'autres compagnies fasse pression sur la vieille garde, ses employés sont fiers de la qualité de leur service ; en effet, les prix sont 10 % plus élevés car la compagnie cherche à se positionner comme un transporteur exclusif et de classe supérieure. Ses diligences fonctionnent sur la base de la réservation : les diligences affrétées par des passagers nobles partent dès que possible, quelle que soit l'heure, tandis que les autres ne se mettent en route que lorsque toutes les places sont achetées.\n\nEn théorie, la ligne assure des services réguliers d'Altdorf vers toutes les grandes villes de l'Empire en plus de ses affrètements privés, mais la concurrence croissante a conduit la compagnie à se reposer sur ses activités privées et ses liens de longue date avec la noblesse. Ses lignes régulières couronnées de succès comprennent un service hebdomadaire vers Helmgart, puis vers Montfort en Bretonnie par le Défilé de la Hache."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-lignes-rochet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "ea87747f74635e6e"
+        }
+      ]
+    }
   },
   {
     "id": "lignes-cartak",
@@ -152,7 +165,20 @@
       "page": 20,
       "note": "EDOC 06 l.47 — section « Les Diligences de la Tour du Roc »."
     },
-    "desc": "Cette compagnie se bat avec acharnement pour conserver sa part sur les routes à mesure que les Quatre Saisons s'étendent. Elle a conclu des accords avec de nombreuses auberges indépendantes et a bloqué les tentatives des Quatre Saisons pour prendre le contrôle de plusieurs auberges entre Altdorf et Middenheim.\n\nEn plus de concurrencer les Diligences des Quatre Saisons sur la ligne Altdorf-Middenheim, les Diligences de la Tour du Roc assurent des services de Middenheim à Marienburg le long de la route du Grand Nord, sur l'ancienne Voie forestière jusqu'à Salzenmund, au sud jusqu'à Talabheim, et à l'est via Wolfenburg et Hergig jusqu'à Kislev."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-diligences-de-la-tour-du-roc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "38fa3f2370ebbb74"
+        }
+      ]
+    }
   },
   {
     "id": "diligences-loup-coureur",
@@ -208,7 +234,20 @@
       "page": 20,
       "note": "EDOC 06 l.41 — section « Les Diligences des Quatre Saisons » (hors de la liste l.27-34)."
     },
-    "desc": "Les Quatre Saisons ont rapidement étendu leurs opérations, desservant désormais toutes les grandes villes de l'Empire. La compagnie est également en train d'établir un réseau d'auberges relais exclusives le long des routes principales. Les Quatre Saisons font encore appel aux auberges relais indépendantes, mais c'est une question de temps avant qu'ils n'en aient plus besoin, menaçant ainsi leur survie."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-diligences-des-quatre-saisons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2125d8aba5fa4cc2"
+        }
+      ]
+    }
   },
   {
     "id": "poste-de-peage",
@@ -256,6 +295,27 @@
       "page": 39,
       "note": "EDOC 10 l.11 — section « Patrouilles routières » ; la phrase reprend l.17, l'encadré « LES JUSTICIERS » (l.13-15) la coupant."
     },
-    "desc": "Un groupe typique de patrouilleurs routiers le long d'une route commerciale communément utilisée se compose de 4 à 6 patrouilleurs routiers, souvent dirigés par un sergent. Dans les zones plus dangereuses, on peut rencontrer une patrouille à l'effectif doublé, parfois sous le commandement d'un capitaine, mais généralement ils restent plutôt à proximité des routes principales, et des villes et villages. De nombreuses routes, en particulier celles menant au cœur des forêts ou loin des principales voies commerciales, n'ont besoin que d'un patrouilleur routier ou deux, rarement à l'œuvre. À l'inverse, en période de grands troubles, ces patrouilles peuvent être renforcées et tripler, voire quadrupler, leurs effectifs, ce qui fait que certaines ressemblent véritablement à des détachements de l'armée domaniale."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "patrouilles-routieres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5dcb30c85cb07651"
+        },
+        {
+          "kind": "blocs",
+          "sec": "les-justiciers",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "2a9dda1afbcce99b"
+        }
+      ]
+    }
   }
 ]

@@ -59,21 +59,21 @@ Stromfels est un dieu froid et indifférent, difficile à offenser. Par ailleurs
 
 Cela dit, ses fidèles observent quelques traditions :
 
-#### 0 **Ne jamais faire de prisonniers**
+#### **Ne jamais faire de prisonniers**
 
 Le culte interdit la clémence envers les vaincus. S'ils méritaient de vivre, ils auraient été assez forts pour résister à leur capture. S'occuper d'otages, même ceux qui rapporteraient une belle rançon à leurs ravisseurs, suscite le courroux du dieu. Laisser les prisonniers à la merci des éléments en les abandonnant sur une ile déserte ou en les jetant dans la mer est censé faire plaisir à Stromfels.
 
 Dans le cas d'un prêtre de Manann capturé, Stromfels est plus exigeant et s'attend à ce que le malheureux ait la langue tranchée avant d'être jeté sous les vagues.
 
-#### 0 **Rechercher et exercer le pouvoir comme fin en soi**
+#### **Rechercher et exercer le pouvoir comme fin en soi**
 
 L'autorité est accordée à ceux qui possèdent la force et la férocité nécessaires pour s'en emparer. Il est normal qu'un suivant de Stromfels respecte un chef fort, mais aussi qu'il dépose un chef dont la puissance a diminué. Ne pas respecter la force est offensant pour la divinité.
 
-#### 0 **Le pouvoir doit être institué par la force physique**
+#### **Le pouvoir doit être institué par la force physique**
 
 Les suivants de Stromfels croient qu'en fin de compte, la puissance du corps décide de tout. Un fidèle du Dieu Requin qui néglige sa propre force peut se retrouver abandonné par son dieu. Cela a un impact direct sur le développement du Personnage : un Prêtre de Stromfels doit augmenter sa Caractéristique de Force jusqu'au minimum requis pour atteindre le Niveau suivant de la Carrière avant de développer ses autres Caractéristiques, sous peine de recevoir des Points de Péché tant que ce n'est pas le cas.
 
-#### 0 **Envoyer un sacrifice au changement de marée**
+#### **Envoyer un sacrifice au changement de marée**
 
 À chaque équinoxe, un fidèle de Stromfels doit offrir un sacrifice. Cette offrande doit être un humain ou un elfe, jeté dans la mer ou noyé rituellement.
 
