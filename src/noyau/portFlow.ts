@@ -103,7 +103,7 @@ export interface PortOffer {
   enc: number;
   basePrice: number;
   /** Remise du vendeur sur le prix de base (op `marcheDuPort`, `offre`) : le prix demandé, pas le prix de base du lot
-   *  embarqué. MDG 15 l.256 */
+   *  embarqué. MDG 15 l.255 */
   remisePct?: number;
   /** Cargaison en Surplus du port (MDG 15 l.341 — écart de camp ouvert en #3002). */
   surplus: boolean;
@@ -141,7 +141,7 @@ export function currentPort(get: () => EtatDeLEtal): { placeId: IdDeLieu; label:
 }
 
 /** Un port en fonction de la carte (`portDuLieu`) que le groupe connaît (`visiblePlaces`) tiré au hasard, hors le lieu de
- *  l'escale (`vessel.escale`) ; `undefined` sans autre port. MDG 15 l.259, l.261 ; Lustria 86 l.30 ; MyEdO/game#7023 */
+ *  l'escale (`vessel.escale`) ; `undefined` sans autre port. MDG 15 l.258, l.260 ; Lustria 86 l.30 ; MyEdO/game#7023 */
 export function autrePortAuHasard(get: Get, rng: RNG): MapPlace | undefined {
   const { vessel, worldMap } = get();
   const ctx = conditionCtxDe(get());
@@ -151,7 +151,7 @@ export function autrePortAuHasard(get: Get, rng: RNG): MapPlace | undefined {
 
 /** Résout l'op `marcheDuPort` sous la source `label`, ses quantités tirées par `quantite` ; rend les lignes du journal.
  *  Le port de l'escale est le lieu où le navire est à quai (`vessel.escale`) ; la Demande vise un autre port de la
- *  carte tiré au hasard. MDG 15 l.253, l.256, l.259, l.263 */
+ *  carte tiré au hasard. MDG 15 l.252, l.255, l.258, l.262 */
 export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marcheDuPort' }>, label: PlayerText, quantite: (f: Formula) => number, rng: RNG): EntreeDuJournal[] {
   const { gameTime: now, catalogue } = get();
   const season = currentSeason(now, catalogue);
@@ -177,7 +177,7 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
   return [entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: cargo.id }, enc, remisePct: o.offre.remisePct })];
 }
 
-/** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.319-349, l.256) : sa remise, puis `pct`, l'effet du Marchandage. */
+/** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.319-349, l.255) : sa remise, puis `pct`, l'effet du Marchandage. */
 function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, offre: Pick<PortOffer, 'cargoId' | 'basePrice' | 'remisePct'>) {
   const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, offre.cargoId, catalogueDu(s));
   const prixGoldAu = (pct: number) => Math.max(0, Math.round(enc * offre.basePrice * facteur * (1 - (offre.remisePct ?? 0) / 100) * (1 + pct / 100)));
@@ -276,7 +276,7 @@ function genererEtalPort(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, 
       surplus: (port.surplus?.[cargoId] ?? 0) > 0,
     });
   }
-  // MDG 15 l.256
+  // MDG 15 l.255
   for (const o of offres) {
     const cargo = garanti(findCargoById(o.cargoId, catalogue), o.cargoId, 'cargaison offerte');
     phase(`Prix de base — ${cargo.label}`);
@@ -700,7 +700,7 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
 
 /** Les vivres de la cale qui s'achètent à quai, au prix de l'unité (ration-jour) : ceux que le catalogue fait tenir
  *  en mer (`isRations`) au prix du catalogue, les autres au prix de l'escale s'il est posé (`vessel.rationsDEscale`).
- *  MDG 14 l.238, l.248-252 ; MDG 15 l.262 */
+ *  MDG 14 l.238, l.248-252 ; MDG 15 l.261 */
 export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, cat: Catalogue = catalogueDuProcessus()): { id: Id<'trapping'>; prix: Money }[] {
   const vivres = navigationMaritime(cat).longsVoyages.vivresDeCale.flatMap(({ id }) => {
     const objet = garanti(entreeDe('trappings', id, cat), id, 'vivre de la cale');
@@ -714,7 +714,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`) et `tonneaux`
  *  tonneaux d'eau douce au prix du catalogue ; `refus` est `null` quand l'achat passe.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
- *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 */
+ *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.261 */
 export interface DevisDAvitaillement { vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; total: Money; refus: RaisonDuRefus | null }
 
 export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quantites: QuantitesDeVivres, tonneaux: number): DevisDAvitaillement {
@@ -741,7 +741,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
 }
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
- *  vivres de la cale, les tonneaux à son eau douce. Renvoie le journal. MDG 14 l.238-252 ; MDG 15 l.262 */
+ *  vivres de la cale, les tonneaux à son eau douce. Renvoie le journal. MDG 14 l.238-252 ; MDG 15 l.261 */
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }

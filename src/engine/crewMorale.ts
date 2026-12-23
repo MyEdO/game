@@ -186,7 +186,7 @@ export interface CrewHire {
   count: number;
 }
 
-/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.202-204 */
+/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.161 */
 export type CrewHireATerme = CrewHire & { jusqua?: number };
 
 /** `n` de plus au rôle `roleId` d'un roster, sous le terme `jusqua` (minute de `gameTime`) d'un roster sans solde : une

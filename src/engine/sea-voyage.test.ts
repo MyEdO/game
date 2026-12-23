@@ -194,7 +194,7 @@ describe('longs voyages très rapides (MDG 15 l.21-37)', () => {
   });
 });
 
-describe('marché d’un port altéré (MDG 15 l.253, l.259, l.263)', () => {
+describe('marché d’un port altéré (MDG 15 l.252, l.258, l.262)', () => {
   const alteration = (a: Partial<AlterationDuMarche>): AlterationDuMarche => ({ placeId: 'P', jusqua: 'escale', ...a } as AlterationDuMarche);
 
   it('Pénuries : la Production n’est plus disponible, le Surplus passe en Production, les marqueurs restent (l.253)', () => {

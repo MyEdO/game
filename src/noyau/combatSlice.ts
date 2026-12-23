@@ -596,7 +596,7 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
 
 /** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
  *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`).
- *  LDB 17 l.29-32 ; MDG 15 l.163-164 */
+ *  LDB 17 l.29-32 ; MDG 15 l.145 */
 function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   set(touchActors(get()));
   if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
@@ -3228,7 +3228,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const pd = get().pendingDefense;
       if (!pd) return;
       const lance = garanti(pd.result, pd.defenderId, 'jet de la défense');
-      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.163-164
+      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
       const attacker = porteurParId(get(), pd.attackerId);
       const defender = porteurParId(get(), pd.defenderId);
       // CE QUE CETTE FENÊTRE FERA APRÈS LE COUP (#1858) : la DÉCLARATION de celui qui l'a ouverte, lue

@@ -348,7 +348,7 @@ Pour créer une maladie, définir :
 
 **Cas Rongeur Infecté** : un rongeur (dont skavens) avec Infecté qui blesse un héros → Tests de **Résistance Accessible (+20)** pour *Fièvre du Rongeur* (en plus du Test Blessure Purulente). Source : `LDB 20 l.51` (Fièvre du Rongeur § Contraction).
 
-**Cas équipage collectif** : la fièvre du rongeur d'une infestation de bord tirée sur un marin se porte par l'équipage collectif du navire, qui fait le Test de Contraction de la maladie. Source : `MDG 15 l.161`, `MDG 15 l.176`.
+**Cas équipage collectif** : la fièvre du rongeur d'une infestation de bord tirée sur un marin se porte par l'équipage collectif du navire, qui fait le Test de Contraction de la maladie. Source : `MDG 15 l.145`, `MDG 15 l.149`.
 
 **Qualité Infecté (arme)** : les munitions portant la qualité Infecté (Aux Armes — ferraille/débris souillés) exposent aussi à la Blessure Purulente.
 
@@ -911,7 +911,7 @@ Maladie de **privation prolongée** qui frappe ceux qui restent longtemps en mer
 
 ## Provisions et privations en mer — eau, rations, faim (MDG)
 
-**Sources RAW** : `MDG 14 l.236-271`, `MDG 14 l.247-252`, `MDG 15 l.169-170`
+**Sources RAW** : `MDG 14 l.236-271`, `MDG 14 l.247-252`, `MDG 15 l.147`
 
 Planifier l'approvisionnement est vital pour un long voyage : l'équipage fournit un dur labeur et a besoin de beaucoup d'eau et de nourriture. Acheter n'importe quelle nourriture du marché risque le désastre, car elle **pourrit vite** ; seules les provisions ci-dessous sont prévues pour tenir en mer.
 
@@ -939,7 +939,7 @@ Le RAW ne chiffre pas la durée : règle maison `mer-vivres-frais-peremption-jou
 
 **Avarie des provisions** — pendant un long voyage, la nourriture peut moisir ou être infestée par la vermine : l'événement de bord **Pénurie de nourriture** gâte alors **la moitié des provisions à bord**.
 
-> « Pénurie de nourriture. La nourriture a moisi ou a été infestée par de la vermine pendant le voyage. La moitié des provisions à bord<br>sont gâtées. » — `MDG 15 l.169-170`
+> « Pénurie de nourriture. La nourriture a moisi ou a été infestée par de la vermine pendant le voyage. La moitié des provisions à bord sont gâtées. » — `MDG 15 l.147`
 
 **Dans le jeu** : le RAW ne dit pas d'où vient le repas d'un Personnage en mer ; arbitrage du 2026-11-22 (#4453) : à bord en mer, les Personnages mangent les vivres de la cale comme l'équipage et boivent l'eau de ses tonneaux, quand le navire les suit ; leurs rations portées ne servent qu'à terre. L'équipage mange le jour, les Personnages à leur entretien, après minuit : à court, l'équipage a mangé avant eux. Le voyage rapide avance alors jour par jour, pour le même résultat. Le dernier jour de mer se mange à la cale avant l'accostage, et qui ce repas mène à un multiple de 30 jours sans vivre frais y fait son Test de scorbut. `MDG 14 l.238`, `LDB 18 l.342`
 

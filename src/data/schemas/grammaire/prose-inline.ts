@@ -21,7 +21,7 @@
  * TOUT NŒUD AUTRE que l'entrée d'enveloppe est COMPTÉ ici sans être refusable au parse, et le
  * deviendra quand SON schéma composera `proseAdressable` (Lot C) : les RANGÉES (`[].entries[]`,
  * `phenomena[]`, `boardEvents[]`…) et les nœuds à source HÉRITÉE (4). Répartition mesurée le 2026-12-23 :
- * 304 nœuds d'enveloppe-racine / 123 profonds. C'est le contrat
+ * 233 nœuds d'enveloppe-racine / 91 profonds. C'est le contrat
  * `src/data/prose-inline-contrat.test.ts` qui est la garantie ; le refine est la commodité.
  *
  * COMMENT UNE LIGNE SE SOLDE — jamais en la retirant seule : par le commit qui MIGRE la famille
@@ -57,10 +57,9 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   creatures: { entrees: 66, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   criticals: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`[].entries[]`) — refus au parse à la migration de la famille, Lot C' },
   traits: { entrees: 9, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  mutations: { entrees: 74, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  mutations: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   careers: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   'arcane-phenomena': { entrees: 47, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`phenomena[]`, `phenomena[].testMods[]`) — refus au parse à la migration de la famille, Lot C' },
-  'sea-events': { entrees: 32, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`boardEvents.entries[]`, `portEvents.entries[]`) — refus au parse à la migration de la famille, Lot C' },
   activities: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   qualities: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   locations: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },

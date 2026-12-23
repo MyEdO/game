@@ -26,7 +26,7 @@ const GROUPE_DES_MUTANTS = 'mutants';
 /** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 04 l.204 ; Q13 A, #3045 */
 const GROUPE_DE_LA_CAVALERIE = 'cavalerie';
 
-/** Groupe de tout porteur d'une maladie déclarée (`groups.json`). EDOC 12 l.170-197 ; Q2 A, #3045 */
+/** Groupe de tout porteur d'une maladie déclarée (`groups.json`). EDOC 12 l.170-192 ; Q2 A, #3045 */
 const GROUPE_DES_MALADES = 'maladie';
 
 /** Groupes DÉCLARÉS, posés une fois sur `Combatant.groups` : espèce (`SpeciesData.grantGroups`) ∪ entrée du

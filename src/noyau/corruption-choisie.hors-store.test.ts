@@ -180,7 +180,7 @@ const OBSESSIONS = (() => {
 })();
 
 /** Le héros, tenu par un humain, tire la mutation de sa table de fixture (`TABLE_CIBLEE`) sous les dés `faces` : la séquence, le journal des
- *  dés et l'`arg` de la Haine attachée. EDOC 12 l.241 */
+ *  dés et l'`arg` de la Haine attachée. EDOC 12 l.234 */
 function tirerLaMutationACible(talent: boolean, faces: readonly number[]) {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
@@ -209,7 +209,7 @@ function tirerLaMutationACible(talent: boolean, faces: readonly number[]) {
 }
 const LIBELLE_CIBLE = stepDetail(t('step.mutation'), dataLabel(libelleDeValeur(tablesDeCiblesSchema, 'obsessions')));
 
-describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 12 l.217, l.241 ; MSRC 17 l.307)', () => {
+describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 12 l.217, l.234 ; MSRC 17 l.307)', () => {
   it('sans la capacité : une étape à table de Cible sur le Tableau des Obsessions, tracée, sa rangée devient l’`arg` de la Haine', () => {
     const { bas } = OBSESSIONS;
     expect(tirerLaMutationACible(false, [5, ...bas.faces])).toEqual({
