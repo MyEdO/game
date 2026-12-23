@@ -57,6 +57,7 @@ import { TABLES as portFlow } from './portFlow';
 import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
+import { TABLES as conscience } from './conscience';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
@@ -116,6 +117,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    conscience.appliers,
     contactDuSort.appliers,
     corruptionFlow.appliers,
     creationEnCours.appliers,

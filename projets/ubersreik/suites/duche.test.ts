@@ -190,10 +190,10 @@ describe('les vies du duché', () => {
     expect(CARTE.places.flatMap((p) => p.compagnies ?? []).map((c) => c.profil)).not.toEqual(expect.arrayContaining([expect.stringMatching(/troupe/)]));
   });
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 23 757, avec ses machines ou sans. */
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 2, avec ses machines ou sans. */
   const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 23_757,
+    graine: 2,
     camps: ({ data }) => {
       const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
       Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });

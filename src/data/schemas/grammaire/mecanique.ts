@@ -1701,6 +1701,12 @@ const DECLARATIONS_D_OPS = {
     const cat = lire.catalogueLu('serviceDeLieu');
     return (o, ctx) => o.marques.forEach((marque, i) => refuserLaMarqueInconnue([o.sorte.id], marque, cat(), ctx, ['marques', i]));
   }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" }, marques: { label: "marques", texte: { regime: "technique" } }, n: { label: "unités levées" }, chance: { label: "chance de chaque unité (%)" }, auHasard: { label: "une seule, au hasard" } }),
+  /** La Conscience professionnelle tirée, sous sa règle optionnelle, d'un employé de la marque `marque` de l'établissement de
+   *  la sorte `sorte` que tient le héros visé (`noyau/conscience.ts`). AA 09 l.450-471 */
+  tirerLaConscience: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('tirerLaConscience'), sorte: ref('serviceDeLieu'), marque: z.string().min(1) }), (lire) => {
+    const cat = lire.catalogueLu('serviceDeLieu');
+    return (o, ctx) => refuserLaMarqueInconnue([o.sorte.id], o.marque, cat(), ctx, ['marque']);
+  }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" }, marque: { label: "marque de l’employé", texte: { regime: "technique" } } }),
   /** Le héros visé devient membre de l'établissement `etablissement` de la sorte `sorte`, que la composition de l'Activité
    *  pose (`flowDeLActivite`), et quitte celui dont il l'était. DSLF 061 l.11 */
   adherer: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('adherer'), sorte: ref('serviceDeLieu'), etablissement: refDeLieuSchema.optional() }), (lire) => {
@@ -4380,6 +4386,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   niveauPerdu: 'Dernier niveau d’une Entreprise ou d’un établissement perdu',
   marquer: 'Marque posée sur l’établissement du héros',
   demarquer: 'Marque levée de l’établissement du héros',
+  tirerLaConscience: 'Conscience professionnelle tirée d’un employé',
   adherer: 'Établissement rejoint par le héros',
   quotaAcquitte: 'Quota du héros à son établissement acquitté',
   detteReduite: 'Dette de l’Entreprise réduite',

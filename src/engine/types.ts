@@ -1637,9 +1637,12 @@ export interface Combatant {
   patron?: string;
   /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), la marque de la semaine
    *  en cours devenue dangereuse, dont la paie double, et, pour un héros qui l'a pris en quittant la réserve de la
-   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`). LDB 75 l.5, l.7 ; CRB 101 l.13 ;
-   *  MyEdO/game#7018 */
+   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`).
+   *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 */
   gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string };
+  /** La rangée de la Conscience professionnelle d'un employé (`conscienceDe`), tirée une fois à son premier emploi, qu'il garde
+   *  chez tout employeur. AA 09 l.450-471 */
+  conscience?: string;
   species?: string;
   career?: string;
   /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène

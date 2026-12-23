@@ -139,15 +139,23 @@ const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeL
 
 /** Engage à la compagnie de départ `compagnie`, à sa pose, toutes les recrues manquantes de son profil `p`
  *  (`recruesManquantes`), dans l'ordre du profil, chacune par `engagerLaRecrue` sous le marqueur `pose`
- *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`). MyEdO/game#5906 ;
- *  MyEdO/game#7672 */
+ *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`) ; une
+ *  recrue que sa Conscience professionnelle fait partir aussitôt est remplacée, sans être un homme du lieu. MyEdO/game#5906 ;
+ *  MyEdO/game#7672 ; AA 09 l.465 */
 export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
   const graine = battleRng().graine();
   const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
-  for (const r of recruesManquantes(p, vivantsDe(get(), compagnie), get().catalogue)) {
-    if (hommesAMobiliser(get(), compagnieParId(get(), compagnie)!) === 0) return;
-    if (engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose')) mobiliser(get, set, compagnie);
-  }
+  const vivants = () => vivantsDe(get(), compagnie);
+  const manquantes = () => recruesManquantes(p, vivants(), get().catalogue);
+  const engager = (r: RecrueDuProfil<Livre>, marque: string): boolean => {
+    if (hommesAMobiliser(get(), compagnieParId(get(), compagnie)!) === 0) return false;
+    const avant = vivants().length;
+    const admise = engagerLaRecrue(get, jouer, compagnie, p, r, graine, marque);
+    if (vivants().length > avant) mobiliser(get, set, compagnie);
+    return admise;
+  };
+  for (const r of manquantes()) engager(r, 'pose');
+  for (let n = 1; manquantes().some((r) => engager(r, `pose/${n}`)); n++);
 }
 
 /** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie

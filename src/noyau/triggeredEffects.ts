@@ -87,6 +87,7 @@ import { battleRng } from './battleRng';
 import {
   crochetDeLOccupant,
   drainPendingLog,
+  entreesDe,
   porterOpsCtx,
 } from './combatEffects';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
@@ -926,7 +927,7 @@ export function jouerLIssueDuTest(
 
 /** ÉMETTEUR UNIQUE du gain de Corruption de `c`, en combat comme hors combat (`gainCorruption`). HEPG 16 l.23 */
 export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant, rng: RNG): EntreeDuJournal[] =>
-  [...fireTriggers(get, c, 'onGainDeCorruption', { rng, set }), ...drainPendingLog(get, set).map((e) => e.entree)];
+  entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { rng, set }));
 
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`
