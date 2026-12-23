@@ -368,6 +368,7 @@ const NOMMES = [
   // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
   'charge|visee|avantage',
   'visee|avantage',
+  'testsSociaux|interlude',
   'test|combat|threat|hold|rally',
   'any|all',
   // `capabilities` d'un objet magique (#740) : `sauvegarde`, `protectriceMajoree`, `critiquesIgnores`. ADE II 04 l.343, l.368, l.394-395
@@ -421,7 +422,7 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne|temoins|invocation',

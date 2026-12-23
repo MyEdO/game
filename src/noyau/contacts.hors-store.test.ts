@@ -25,7 +25,11 @@ import { evalCondition, type Condition } from '../engine/flowCore';
 import { itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { Contact } from '../engine/contacts';
+import { contactAuxCrans, type Contact } from '../engine/contacts';
+import { poserLesContactsDeDepart } from './contacts';
+import { brouillonComplet, engage } from './creation/engagement.testkit';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Casier } from '../engine/justice';
 import type { Gravite } from '../data/schemas/grammaire/justice';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -77,13 +81,13 @@ const MARS = fromDate({ year: 2512, mois: 2, day: 1, hour: 8, minute: 0 }, CATAL
 const CE_MOIS = rangDuMois(MARS, CATALOGUE);
 const contact = (sorte: string, plus: Partial<Contact> = {}): Contact => ({ sorte, lieu: TAUDIS, service: 'correct', relation: 'moyenne', suiviJusqua: MARS, ...plus });
 
-interface Montage { contacts?: Contact[]; ici?: typeof TAUDIS; brass?: number; niveau?: number; casier?: Casier; interlude?: boolean; objets?: string[] }
+interface Montage { catalogue?: Catalogue; contacts?: Contact[]; ici?: typeof TAUDIS; brass?: number; niveau?: number; casier?: Casier; interlude?: boolean; objets?: string[] }
 /** Le héros au lieu `ici` d'une carte où deux quartiers font une ville et où un bourg a son Guet ; une bande qu'il tient au
  *  niveau `niveau` dans les taudis (aucune sans lui) ; un interlude ouvert, ses étapes jouées. */
-function monter({ contacts, ici = TAUDIS, brass = 1000, niveau, casier, interlude = true, objets = [] }: Montage = {}): Banc {
+function monter({ contacts, ici = TAUDIS, brass = 1000, niveau, casier, interlude = true, objets = [], catalogue = CATALOGUE }: Montage = {}): Banc {
   const items = objets.map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, CATALOGUE)!);
   const heros = withBourseMoney(combattantDeTest({ id: HEROS, label: HEROS, kind: 'heros', items, ...(contacts ? { contacts } : {}), ...(casier ? { casier } : {}) }), fromBrass(brass), idsDeTest);
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 3, desFixes: true, etat: { party: [heros], gameTime: MARS } });
+  const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [heros], gameTime: MARS } });
   const lieu = (id: typeof TAUDIS, plus: object = {}) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, ...plus });
   const route = (from: typeof TAUDIS, to: typeof TAUDIS, km: number) => ({ id: `${from}-${to}`, a: { id: from }, b: { id: to }, km });
   banc.setState((s) => ({
@@ -167,6 +171,49 @@ describe('établir un Contact', () => {
     const [banc] = ouvert({ contacts: [contact(FOURGUE, { lieu: PORT, relation: 'solide' })] });
     pratiquer(banc.getState, HEROS, ETABLIR);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'contact', HEROS).valeurs?.map((v) => [v.valeur, v.refus?.motif])).toEqual([[FOURGUE, 'contactDejaSolide'], [MOUCHE, undefined]]);
+  });
+});
+
+describe('les Contacts d’une dotation de carrière', () => {
+  const [DEPART] = [brouillonComplet().careerId];
+  const CINQUIEME = 'voleur-5e';
+  const personne = (nombre: number) => ({ label: 'Des amis de fixture', nature: 'personne' as const, contact: { id: FOURGUE as never }, count: { fixed: nombre } });
+  /** Le catalogue de la suite où la carrière du brouillon donne deux Contacts d'emblée, et où CINQUIEME en veut deux au niveau suivant. */
+  const DOTE = catalogueDeTest({ ...livreDe(CATALOGUE), 'careerLevels.json': collectionDuCatalogue('careerLevels', CATALOGUE).map((l) =>
+    (l.career?.id === DEPART && l.level === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.career?.id === CINQUIEME && l.level === 2 ? { ...l, trappings: [personne(2)] } : l)) });
+
+  it('la recrue a le premier où elle se tient, l’autre dans la ville gardée la plus proche, une seule fois', () => {
+    const banc = monter({ interlude: false, catalogue: DOTE });
+    banc.actions.recruterLeHeros(engage('recrue'));
+    const elle = () => banc.getState().party.find((h) => h.id === 'recrue')!;
+    const lus = elle().contacts;
+    expect(lus?.map((c) => [c.sorte, c.lieu])).toEqual([[FOURGUE, TAUDIS], [FOURGUE, BOURG]]);
+    expect(elle().mentions).toContainEqual({ label: 'Des amis de fixture', nature: 'personne', nombre: 2 });
+    poserLesContactsDeDepart(banc.getState, banc.setState, 'recrue');
+    expect(elle().contacts).toEqual(lus);
+  });
+
+  it('faute d’autre ville, leur relation se resserre', () => {
+    const relation = (nombre: number) => {
+      const banc = monter({ interlude: false, catalogue: DOTE });
+      banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.filter((p) => p.id !== BOURG) }, party: s.party.map((h) => ({ ...h, mentions: [{ label: 'x', nature: 'personne' as const, contact: { id: FOURGUE as never }, nombre }] })) }));
+      poserLesContactsDeDepart(banc.getState, banc.setState, HEROS);
+      return siens(banc);
+    };
+    const [seul, deux] = [relation(1), relation(2)];
+    expect(deux).toEqual([contactAuxCrans(seul[0], { relation: 1 })]);
+  });
+
+  it('en établir autant que la dotation du niveau suivant en veut coche sa case', () => {
+    const cases = (contacts: Contact[]) => {
+      const banc = monter({ interlude: false, contacts, catalogue: DOTE });
+      banc.setState((s) => ({ screen: 'interlude' as const, party: s.party.map((h) => ({ ...h, progression: '5e' as const, career: CINQUIEME, careerLevel: 1 })) }));
+      banc.actions.ouvrirLInterlude(1);
+      draineEtapes(banc.getState);
+      etablir(banc, FOURGUE);
+      return banc.getState().party[0].casesDeCarriere?.[CINQUIEME]?.[1]?.dotations ?? [];
+    };
+    expect([cases([]), cases([contact(FOURGUE, { lieu: BOURG })])]).toEqual([[], ['#0']]);
   });
 });
 

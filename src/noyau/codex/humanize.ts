@@ -255,6 +255,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('paDuBouclier' in f) return t('codex.f.paDuBouclier');
   if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: SIZE_LABEL[f.cransSousLaTaille] });
   if ('tailleDuLieu' in f) return t('codex.f.tailleDuLieu');
+  if ('mise' in f) return t('codex.f.mise');
   if ('standing' in f) return t('codex.f.standing');
   if ('surLaCible' in f) return t('codex.f.surLaCible', { valeur: formuleEnMots(f.surLaCible, regles, cat) });
   if ('misHorsDeCombat' in f) return f.victime === undefined ? t('codex.f.misHorsDeCombat') : t('codex.f.misHorsDeCombat.victime', { victime: f.victime });
@@ -578,6 +579,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       ? t(neg ? 'codex.c.lotsIllicites.non' : 'codex.c.lotsIllicites')
       : t(neg ? 'codex.c.lotsIllicites.nature.non' : 'codex.c.lotsIllicites.nature', { nature: natureEcrite(c.nature.id, cat) }))
       + (c.couverts ? t('codex.c.lotsIllicites.couverts') : '');
+    case 'agglomeration': return t(neg ? 'codex.c.agglomeration.non' : 'codex.c.agglomeration', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'grief': return c.detenu
       ? t(neg ? 'codex.c.grief.detenu.non' : 'codex.c.grief.detenu', { faction: factionEcrite(c.lese, cat) })
       : t(neg ? 'codex.c.grief.non' : 'codex.c.grief', { faction: factionEcrite(c.lese, cat) });
@@ -737,7 +739,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}${o.pourLaProchaineAventure ? t('codex.op.auDebutDeLAventure') : ''}`;
     }
     case 'statusMod': {
-      const duree = o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
+      const duree = o.durationDays == null && o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
+      if (o.aComposer) return t('codex.op.statut.auChoix', { n: [o.amount !== 0 && humanizeFormula(o.amount, cat), o.perSL && humanizePerSL(o.perSL)].filter(Boolean).join(', '), duree });
       const points = typeof o.amount === 'number' && o.amount < 0 ? t('codex.op.statut.perd', { n: -o.amount, duree }) : t('codex.op.statut.gagne', { n: formuleSignee(o.amount, cat), duree });
       const plancher = o.plancher && t('codex.op.statut.plancher', { statut: libelleDuStatut(o.plancher), duree });
       const fait = !plancher ? points : o.amount === 0 ? plancher : `${points}, ${plancher}`;
@@ -872,7 +875,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'defricher': return t('codex.op.defricher');
     case 'tirageCommun': return t(o.cible === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.cible}`, { table: o.table ? refLabel('effectTables', o.table, undefined, cat) : t('codex.op.tirageCommun.evenements') });
     case 'giveTrapping': {
-      if (o.aComposer) return t('codex.op.objetAComposer');
+      if (o.aComposer) return 'plafond' in o.aComposer ? t('codex.op.objetAComposer') : t('codex.op.objetAComposer.introuvable', { fois: o.aComposer.foisSonPrix });
       const { compte, echelle } = quantiteRemise(o, cat);
       return t('codex.op.remiseDObjet', { fois: compte && `${compte}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)), echelle })
         + (!o.sortTire ? '' : 'ni' in o.sortTire
@@ -881,6 +884,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         + cibleLisible(o.cible && { pick: 1, table: o.cible });
     }
     case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer');
+    case 'ecouler': return t('codex.op.ecouler', { pourcent: humanizeFormula(o.pourcent, cat) });
+    case 'dette': return t('codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat) }) });
+    case 'identiteDEmprunt': return (o.statut ? t('codex.op.identiteDEmprunt', { statut: libelleDuStatut(o.statut) }) : t('codex.op.identiteDEmprunt.auChoix')) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'delit': return !o.gravite ? t('codex.op.delit.prison') : t(`codex.op.delit${o.contrebande ? '.contrebande' : ''}${o.flagrant ? '.flagrant' : ''}`, { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() });
     case 'delitSolde': return t(`codex.op.delitSolde.${o.issue}`);
     case 'horsLaLoi': return t('codex.op.horsLaLoi');

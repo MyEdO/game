@@ -15,7 +15,9 @@ import {
   type ContexteDeTest,
   type LigneDeSource,
   type ModificateursDuTest,
+  montantDe,
 } from './types';
+import type { Status } from './money';
 import { parseRefKey, refKey } from './careerSlots';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -356,22 +358,28 @@ type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begg
   & Pick<ConditionCtx, 'monde'> & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
 
 /** La ligne du Statut de `testeur` face à celui de son interlocuteur, rangée par unité : la première rangée vraie de la
- *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0.
- *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 */
-export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue): ModificateursDuTest {
+ *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0 ; la
+ *  plus favorable de celle de son Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 */
+export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue, emprunts: readonly Status[] = []): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
-  if (!test.vsStatus || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
-  const { vsStatus } = test;
-  const statut = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, vsStatus, cat, devant);
-  const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
-  const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
-    && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
-  const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
-  if (!ligne) return m;
-  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), test.vsStatus) });
-  verser(m, { ...(hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne), label });
+  const vis = test.vsStatus;
+  if (!vis || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
+  const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, vis, cat, devant);
+  const lignes = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
+    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
+    const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
+      && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
+    const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
+    return ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), vis) }) };
+  });
+  const ligne = lignes.reduce((a, b) => (faveurDe(b) > faveurDe(a) ? b : a));
+  if (ligne) verser(m, hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne);
   return m;
 }
+
+/** Ce que vaut la ligne `l` à qui jette, pour la comparer à une autre de la même règle : son montant, ou ±1 d'une source. */
+const faveurDe = (l: LigneDeModificateur | null): number => (!l ? 0 : 'sens' in l ? (l.sens === 'avantage' ? 1 : -1) : montantDe(l));
 
 /** LDB 08 l.46, l.59 */
 function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFaceAuStatut, cat: Catalogue): LigneDeModificateur | null {

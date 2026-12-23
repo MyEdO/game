@@ -1,6 +1,6 @@
 /** Types partagés du moteur de règles WFRP v4. */
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
-import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
@@ -825,6 +825,12 @@ export interface ActiveEffect {
   apAt?: Partial<Record<HitLocation, number>>;
   /** Les PA `apAll`/`apAt` de cet effet ne valent que contre ce type d'attaque (op `ap` à `attackType`). LDB 48 l.134 */
   apContre?: Weapon['type'];
+  /** Ce que le porteur doit encore, en sous de cuivre (op `dette`), réclamé à la clôture de chaque intermède
+   *  (`devisDeCloture`). DSLF 040 l.19 */
+  dette?: number;
+  /** L'identité d'emprunt du porteur (op `identiteDEmprunt`) : son Statut, et la région où elle s'est établie, lus par
+   *  `identitesDEmprunt` (engine/social.ts). DSLF 040 l.29 ; LDB 10 l.568-570 */
+  identite?: { statut: import('./money').Status; region?: IdDeRegion };
   /** Échelons de Statut perdus (négatif), le Standing gardé, jusqu'au plus bas. CRB 048 l.206 */
   echelonMod?: number;
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
@@ -1436,11 +1442,13 @@ export interface TerreurSubie {
   groupes: string[];
 }
 
-/** Une mention portée : sa nature, son libellé imprimé, la sorte d'établissement d'un immeuble et son nombre. */
+/** Une mention portée : sa nature, son libellé imprimé, la sorte d'établissement d'un immeuble, celle du Contact qui reste à
+ *  poser (`poserLesContactsDeDepart`) et son nombre. */
 export interface MentionDuPorteur {
   nature: NatureDeMention;
   label: string;
   sorte?: DotationDeMention['sorte'];
+  contact?: DotationDeMention['contact'];
   nombre: number;
 }
 

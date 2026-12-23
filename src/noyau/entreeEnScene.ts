@@ -28,6 +28,7 @@ import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampag
 import { refusDuProfil } from './profilsDeCompagnie';
 import { avecLaCompagnie, avecLaPosition, herosPlaces } from './compagnies';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
+import { poserLesContactsDeDepart } from './contacts';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -135,6 +136,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         get().poserLeDepart(entry.id);
         for (const heros of herosPlaces(get())) {
           poserLesBiensDuHeros(get, set, heros);
+          poserLesContactsDeDepart(get, set, heros.id);
           poserLEntrepriseDeDepart(get, set, heros);
         }
       }

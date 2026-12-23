@@ -115,6 +115,7 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import {
+  identitesDEmprunt,
   tirerLeCapricieux,
   tirerLaReactionAuStatut,
   type IssueDeReaction,
@@ -186,6 +187,8 @@ import {
   placeById,
   quaiDuGroupe,
   ouSeTient,
+  regionDe,
+  lignee,
 } from './worldMap';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -208,7 +211,7 @@ import {
   TERMINER,
   type EtatDeRecolte,
 } from './recolte';
-import { flowDeLActivite, periodeDuFlow } from './verdictsDInterlude';
+import { flowDeLActivite, periodeDuFlow, tablesDIntermedeDe } from './verdictsDInterlude';
 import { activityById, chasseAvecDesBetes, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
@@ -1716,8 +1719,10 @@ function preparerLeTestDeScene(
   const imposed = options?.impose;
   if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
+  // LDB 10 l.570
+  const ici = lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s))).map((r) => r.id);
   const faceAuStatut = { ...spec, monde: cc.monde, roundDeCombat: !!s.battle, reaction: options?.reaction };
-  const duStatut = (acteur: Combatant) => modificateursDeStatut(acteur, faceAuStatut, cat);
+  const duStatut = (acteur: Combatant) => modificateursDeStatut(acteur, faceAuStatut, cat, identitesDEmprunt(acteur, ici, cat));
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
   const sociauxPsy = (acteur: Combatant) => (groupes ? modificateursSociauxPsy(acteur, groupes, cat) : { mods: [], modsDR: [], sources: [] });
   const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
@@ -4025,9 +4030,12 @@ export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLT
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
 
+/** Les tables tirées du catalogue, sauf celles d'intermède, que `interludeFlow` déclare (`tablesDIntermedeDe`). */
 function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
   const tables = new Map<string, TableStepDef>();
+  const dIntermede = new Set(tablesDIntermedeDe(cat));
   for (const entree of collectionDuCatalogue('effectTables', cat)) {
+    if (dIntermede.has(entree.id)) continue;
     const t = findEffectTableById(entree.id, cat);
     const issue = issueDeTable(t);
     if (!issue) continue;

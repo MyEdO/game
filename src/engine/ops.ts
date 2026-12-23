@@ -194,6 +194,8 @@ import {
   uidDArme,
   objetAuHasard,
   objetLePlusPrecieux,
+  objetsAPrix,
+  valeurDeLObjet,
   objetsADelester,
   prisesEntieres,
   retirerLesUnites,
@@ -440,6 +442,9 @@ export type FormuleDe<J> =
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
    *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
   | { tailleDuLieu: true }
+  /** MISE du joueur, en sous de cuivre, figée en littéral à la composition de l'Activité qui la lit (`flowDeLActivite`) ;
+   *  0 hors d'elle. DSLF 040 l.17-19 */
+  | { mise: true }
   /** STANDING du référent dans son Échelon (`actorStatus`, `engine/social`). LSS 41 l.41 */
   | { standing: true }
   | SurLaCible<J>;
@@ -477,7 +482,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -2174,14 +2179,44 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
         break;
       }
+      case 'ecouler': {
+        const objet = objetsAPrix(target, cat).find((i) => i.uid === o.objet);
+        if (!objet) break;
+        const prix = Math.floor((valeurDeLObjet(objet, cat) * formuleDuCtx(o.pourcent, sujets, ctx)) / 100);
+        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
+        if (prix <= 0) break;
+        setBourseBrass(target, bourseBrass(target) + prix, ctx.idNeuf, cat);
+        emettre(target, faitDArgent(target, prix));
+        break;
+      }
+      case 'dette': {
+        const du = Math.round(formuleDuCtx(o.montant, sujets, ctx));
+        if (du <= 0) break;
+        const bourse = bourseBrass(target);
+        const paye = Math.min(bourse, du);
+        if (paye > 0) { setBourseBrass(target, bourse - paye, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -paye)); }
+        if (paye === du) break;
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, dette: du - paye }];
+        appliquer({ op: 'dette', montant: du - paye });
+        break;
+      }
+      case 'identiteDEmprunt': {
+        const { statut, region } = o;
+        if (!statut) throw new Error('identiteDEmprunt : le Statut de l’identité se choisit à la composition (`flowDeLActivite`).');
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, identite: { statut, ...(region === undefined ? {} : { region }) } }];
+        appliquer(o, duree);
+        break;
+      }
       case 'statusMod': {
-        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        const amount = formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL);
         if (amount === 0 && !o.plancher) break;
-        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
-        const { pourLaProchaineAventure: _aventure, ...passif } = { ...sansDuree(o), amount };
+        const duree: Duration = o.pourLaProchaineAventure && o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
+        const { perSL: _parDR, ...charge } = sansDuree(o);
+        const { pourLaProchaineAventure: _aventure, ...passif } = { ...charge, amount };
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(passif)] });
-        appliquer({ ...sansDuree(o), amount }, duree);
+        appliquer({ ...charge, amount }, duree);
         break;
       }
       case 'grantReverseToken': {

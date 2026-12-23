@@ -71,8 +71,8 @@ import type { CampaignVessel, RegistreDuBord } from './etat';
 import type {
   IdDActivite,
   IdDEntrainement,
+  IdDeTalentAApprendre,
   IdDeHeros,
-  IdDeTalent,
   IdDeChoixDeCibles,
   IdDeLigneDeButin,
   IdDePlaieDeLOperation,
@@ -1687,7 +1687,7 @@ export type Cloture =
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
    *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
-  | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
+  | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalentAApprendre } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
   /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
    *  (`interludeFlow.prendreApresLeTirage`). Salzenmund 71 l.69 */
   | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }

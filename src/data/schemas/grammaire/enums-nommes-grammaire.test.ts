@@ -42,7 +42,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['skills|talents|traits.specsSource', specsSourceSchema, {
     weaponGroupsMelee: 'Groupes d’arme (mêlée)', weaponGroupsRanged: 'Groupes d’arme (distance)',
     winds: 'Vents de magie', cultBlessings: 'Bénédictions (dieux)',
-    cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin',
+    cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin', careers: 'Carrières',
     ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
     diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',

@@ -15,7 +15,7 @@ import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
-import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { mondeEnVue } from '../../../src/noyau/carteEnVue';
@@ -50,15 +50,6 @@ function ouvrir(carriere: string): Banc {
 const lui = (banc: Banc) => banc.getState().party[0];
 const seRendre = (banc: Banc, lieu: string) => banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest(lieu) }));
 const etablissement = (banc: Banc, lieu: string, sorte: string) => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((s) => s.kind.id === sorte);
-
-/** Un interlude de trois semaines au lieu `lieu`, ses Événements tirés sans effet. */
-function interlude(banc: Banc, lieu: string): void {
-  seRendre(banc, lieu);
-  banc.setState({ screen: 'interlude' });
-  banc.actions.ouvrirLInterlude(3);
-  tirerSansEffet(banc.getState);
-  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
-}
 
 describe('la carte du duché', () => {
   poserLEcranDeJsdom();
@@ -155,7 +146,7 @@ describe('les vies du duché', () => {
 
   it('le hors-la-loi rejoint la bande des Buttes de Vongal', () => {
     const banc = ouvrir('hors-la-loi');
-    interlude(banc, 'buttes-de-vongal');
+    interludeAuLieu(banc, lieuDeTest('buttes-de-vongal'), 3);
     pratiquer(banc.getState, lui(banc).id, 'rejoindre-une-bande');
     confirmerLeTestDuFlow(banc, true, 3);
     draineCascade(banc.getState);
@@ -164,7 +155,7 @@ describe('les vies du duché', () => {
 
   it('le noble fonde son domaine à Grunwächt', () => {
     const banc = ouvrir('noble');
-    interlude(banc, 'grunwacht');
+    interludeAuLieu(banc, lieuDeTest('grunwacht'), 3);
     expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
     draineCascade(banc.getState);

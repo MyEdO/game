@@ -194,6 +194,7 @@ import {
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
+import { poserLesContactsDeDepart } from './contacts';
 import { idDeRosterDuMembre } from './persistance/roster';
 import {
   etatDuHerosRetire,
@@ -1387,6 +1388,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     });
   }
   poserLesBiensDuHeros(get, set, recrute);
+  poserLesContactsDeDepart(get, set, recrute.id);
   poserLEntrepriseDeDepart(get, set, recrute);
   creditBourse(get, set, recrute.id, wealth);
   get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(wealth)), { libelle: t('pf.richesseDeDepart') }));
@@ -1787,6 +1789,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
   poserLesBiensDuHeros(get, set, remplace);
+  poserLesContactsDeDepart(get, set, remplace.id);
   poserLEntrepriseDeDepart(get, set, remplace);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;

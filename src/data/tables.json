@@ -18710,7 +18710,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "La présence du Guet",
-    "maison": "La table du livre, au D10 plus la présence du Guet au lieu, bornée à ses rangées. Une patrouille à plus de cent mètres ne voit rien ; un délit au grand jour est vu de toute patrouille proche, sans Test ; dans l’ombre, le Test opposé de Discrétion contre la Perception du Guet est Intermédiaire (+0) pour qui se cache, la Difficulté de la rangée portant sur le Guet. Une patrouille compte un sergent et deux à cinq hommes (DSLF 084 l.45) : trois d’entre eux soutiennent celui qui jette, la limite de son Bonus (LDB 12 l.187-200).",
+    "maison": "La table du livre, au D10 plus la présence du Guet au lieu, bornée à ses rangées ; un lieu sans Guet donne la plus basse. Une patrouille à plus de cent mètres ne voit rien ; un délit au grand jour est vu de toute patrouille proche, sans Test ; dans l’ombre, le Test opposé de Discrétion contre la Perception du Guet est Intermédiaire (+0) pour qui se cache, la Difficulté de la rangée portant sur le Guet. Une patrouille compte un sergent et deux à cinq hommes (DSLF 084 l.45) : trois d’entre eux soutiennent celui qui jette, la limite de son Bonus (LDB 12 l.187-200).",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 92,
@@ -20459,18 +20459,18 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "La sanction du Guet",
-    "maison": "La protection d’un gang passe avant toute sanction, que son chef soit libre d’en user ou de la garder ; un délit Mineur ne lui coûte rien quand le Guet est dans l’embarras. Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres. Qui ne répond que de contrebande plaide avant d’être arrêté.",
+    "maison": "La protection d’un gang passe avant toute sanction, que son chef soit libre d’en user ou de la garder ; un délit Mineur ne lui coûte rien quand le Guet est dans l’embarras. Qui ne répond que de contrebande plaide avant d’être arrêté.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 94,
-      "note": "DSLF 085 l.5-11 ; DSLF 086 l.7-9 ; DSLF 082 l.11 ; DSLF 059 l.47-50 ; DSLF 060 l.47"
+      "note": "DSLF 085 l.5-11 ; DSLF 059 l.47-50 ; DSLF 060 l.47"
     },
     "borneHauteOuverte": true,
     "entries": [
       {
         "id": "sous-protection",
         "min": 1,
-        "max": 1,
+        "max": null,
         "label": "Sous protection",
         "ops": [],
         "consequence": {
@@ -20633,9 +20633,9 @@
                       {
                         "op": "rangeeDeTable",
                         "table": {
-                          "id": "sanction-du-guet"
+                          "id": "justice-du-lieu"
                         },
-                        "valeur": 2
+                        "valeur": 1
                       }
                     ]
                   }
@@ -20673,9 +20673,9 @@
                     {
                       "op": "rangeeDeTable",
                       "table": {
-                        "id": "sanction-du-guet"
+                        "id": "justice-du-lieu"
                       },
-                      "valeur": 2
+                      "valeur": 1
                     }
                   ]
                 }
@@ -20683,10 +20683,25 @@
             }
           }
         }
-      },
+      }
+    ]
+  },
+  {
+    "id": "justice-du-lieu",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "La justice du lieu",
+    "maison": "Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres. Un jeu dont les lieux ont une autre justice ne modifie que cette table.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.5-11 ; DSLF 086 l.7-9 ; DSLF 082 l.11"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
       {
         "id": "sanctionne",
-        "min": 2,
+        "min": 1,
         "max": null,
         "label": "Pris",
         "ops": [],
@@ -21390,9 +21405,9 @@
                   {
                     "op": "rangeeDeTable",
                     "table": {
-                      "id": "sanction-du-guet"
+                      "id": "justice-du-lieu"
                     },
-                    "valeur": 2
+                    "valeur": 1
                   }
                 ]
               }

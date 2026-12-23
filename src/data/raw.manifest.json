@@ -324,13 +324,6 @@
     "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
-    "type": "raw.manifest",
-    "label": "Avantages de gang et autres emplois des Contacts",
-    "ticket": "#5966",
-    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
-  },
-  {
     "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
