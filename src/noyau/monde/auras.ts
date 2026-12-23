@@ -4,8 +4,9 @@
  * l'émetteur (trait ou effet) voyage avec chaque op projetée (`PassiveMod.src`, #2097). LDB 85 l.262 ; LRCC 23 l.411
  */
 import { campOf } from '../../engine/relations';
-import { bonusDe } from '../../engine/characteristics';
+import { valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
+import { groupesDe, groupMatch } from '../../engine/groups';
 import type { PassiveMod } from '../../engine/ops';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { effectRef, type Combatant } from '../../engine/types';
@@ -32,12 +33,13 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
   for (const src of combatants) {
     if (isOutOfAction(src) || !src.pos) continue;
     for (const { aura, src: emetteur } of aurasEmises(src)) {
-      const rangeM = bonusDe(src, aura.rangeChar);
+      const rangeM = valeurSansTirage(aura.portee, src);
       for (const c of combatants) {
         if (c.id === src.id || isOutOfAction(c) || !c.pos) continue;
         const sameCamp = campOf(c) === campOf(src);
         if (aura.affects === 'ennemis' && sameCamp) continue;
         if (aura.affects === 'allies' && !sameCamp) continue;
+        if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c)))) continue;
         if (distanceDeCombat(scene, src, c) * mpt > rangeM) continue;
         const projected = structuredClone(aura.passive).map((op) => (emetteur ? { op, src: emetteur } : { op }));
         out.set(c.id, [...(out.get(c.id) ?? []), ...projected]);

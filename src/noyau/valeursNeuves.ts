@@ -212,7 +212,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
-    case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
+    case 'aura': return { op: 'aura', portee: { bonusOf: 'force-mentale' }, passive: [] };
     case 'arrowWard': return { op: 'arrowWard' };
     // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.410`), pas un défaut de
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
@@ -306,6 +306,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
+    case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };

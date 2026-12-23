@@ -16,6 +16,7 @@
  * et les Dégâts = Dégâts du Sort + DR + Bonus de Force Mentale, réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import { d100, type RNG } from './dice';
 import {
@@ -402,11 +403,11 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
 
 /**
  * Valeur TESTÉE d'une incantation (Prière, Langue (Magick)) : celle de tout Test (`testValue`) sur la Caractéristique
- * d'incantation (`castingCharKey`), les contrecoups actifs (`castPenaltyMod`) et l'Avantage. LDB 16 l.13 ; LDB 18 l.200-202,
+ * d'incantation (`castingCharKey`), sous le contexte et le Domaine du lancement (`testDuLancement`), les contrecoups actifs (`castPenaltyMod`) et l'Avantage. LDB 16 l.13 ; LDB 18 l.200-202,
  * l.259 ; LDB 71 l.33 ; LDB 46 l.125
  */
-export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'>, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, { skill: test.skill, characteristic: castingCharKey(c, test, cat) }, undefined, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
+export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'> & Pick<JetDeTest, 'contexte' | 'domaine'>, cat: Catalogue = catalogueDuProcessus()): number {
+  return testValue(c, { skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: test.contexte, domaine: test.domaine }, undefined, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
 /** Valeur TESTÉE d'une Focalisation : celle de tout Test (`testValue`) et les contrecoups, sans l'Avantage. LDB 46 l.125 */
@@ -420,7 +421,14 @@ export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'foca
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
-/** LDB 46 l.150-152 ; CRB 070 l.143 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 ; #6986 */
+/** Un lanceur de sorts à la Magie du Chaos, ou du Groupe Chaos autrement que par une mutation. VDM 02 l.169 ; WBM 13 l.5 ; WBM 14 l.5 */
+function sorcierDuChaos(c: Combatant, cat: Catalogue): boolean {
+  const talents = casterTalents(c, cat);
+  return talents.some((t) => t.kind === 'chaos')
+    || ((talents.length > 0 || traitCapability(c.traits, 'spellcaster', cat)) && groupMatch('chaos', groupesDe(c, cat).filter((g) => g !== GROUPE_DES_MUTANTS), cat));
+}
+
+/** LDB 46 l.150-152 ; CRB 070 l.143 ; VDM 02 l.5 ; VDM 02 l.169 ; WBM 14 l.5 ; #1463 ; #6986 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
@@ -430,7 +438,7 @@ export function armourCastDRPenalty(
   const ignorees = new Set<MatiereDArmure>([
     ...(domId === 'metal' ? ['metal' as const] : []),
     ...(domId === 'bete' ? ['leather' as const] : []),
-    ...(regle('magie-vdm-incantation', cat) === true && casterTalents(c, cat).some((t) => t.kind === 'chaos') ? ['chaos' as const] : []),
+    ...(sorcierDuChaos(c, cat) ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
   const pieces = wornArmourPoints(items, (i, loc) => paParMatiereA(i, loc, cat).reduce((n, p) => n + (exemptee(p.matiere) ? 0 : p.pa), 0), cat);
@@ -1016,8 +1024,9 @@ export function castTestTarget(
 ): Cible | null {
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
-  const dr = sommeDesModificateursDR(drDesEffets(caster, testDuLancement(caster, spell, cat), cat));
-  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat), dr);
+  const lancement = testDuLancement(caster, spell, cat);
+  const dr = sommeDesModificateursDR(drDesEffets(caster, lancement, cat));
+  return cibleDuTest(castingValue(caster, { ...info, ...lancement }, cat), difficulty, extraMod, getTestPolicy(cat), dr);
 }
 
 /** Les dés du Test `test` de `c` contre `cible`, énumérés sans être jetés : les DR des États et des passifs du porteur, que la

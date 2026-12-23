@@ -294,8 +294,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   it('chaque op nomme ce qu’elle vise et dit son verbe', () => {
     expect(dit({ op: 'corruptionExposure', easeSteps: 2 })).toBe('est abrité : toute Influence corruptrice est réduite de 2 crans');
     expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit ses Talents Béni, Invocation suspendus pendant 3 jours');
-    expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
-      .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', portee: { bonusOf: 'force-mentale' }, affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura (rayon en mètres : le Bonus de Force Mentale) sur les alliés : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');
