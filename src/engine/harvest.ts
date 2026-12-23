@@ -12,7 +12,7 @@ import type { ItemInstance } from './types';
 
 export type HarvestProfile = NonNullable<EntreeDuDataset<'creatures'>['harvest']>;
 export type Rarity = HarvestProfile['rarity'];
-export type Danger = HarvestProfile['danger'];
+type Danger = HarvestProfile['danger'];
 export type Conservation = z.infer<typeof conservationSchema>;
 export type HarvestSize = z.infer<typeof harvestSizeSchema>;
 
