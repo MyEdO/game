@@ -5,7 +5,7 @@ import { parserSousCatalogue } from '../catalogue/references';
 import { schema } from './books';
 
 const livre = (id: string, titresCites?: string[]) => ({
-  id, type: 'books', label: `Livre ${id}`, abbr: id, language: 'VO', folder: null, ...(titresCites ? { titresCites } : {}),
+  id, type: 'books' as const, label: `Livre ${id}`, abbr: id, language: 'VO', folder: null, ...(titresCites ? { titresCites } : {}),
 });
 
 const lire = (livres: ReturnType<typeof livre>[]) => parserSousCatalogue(schema, livres, catalogueDeTest({ 'books.json': livres }));
