@@ -30,12 +30,12 @@ export function statutTenu(c: PorteurDeStatut, cat: Catalogue = catalogueDuProce
   return niveauTenu(c, cat)?.status ?? STATUT_SANS_CARRIERE;
 }
 
-/** L'entrée que la ligne de `c` (`ligneDuHeros`) porte à son niveau, au plus proche si elle ne l'atteint pas ou commence plus haut ; `undefined` sans
- *  Carrière connue. LDB 08 l.9 */
+/** L'entrée que la ligne de `c` (`ligneDuHeros`) porte à son niveau, la dernière prise de ce rang, au plus proche
+ *  si elle ne l'atteint pas ou commence plus haut ; `undefined` sans Carrière connue. LDB 08 l.9 */
 const niveauTenu = (c: PorteurDeStatut, cat: Catalogue): NiveauDeCarriere | undefined => {
   const levels = entreeDe('careers', c.career, cat) ? ligneDuHeros(c, c.career!, cat) : [];
   const rang = Math.max(levels[0]?.level ?? 1, c.careerLevel ?? 1);
-  return [...levels].reverse().find((l) => l.level <= rang);
+  return levels.reduce<NiveauDeCarriere | undefined>((tenu, l) => (l.level <= rang && (!tenu || l.level > tenu.level) ? l : tenu), undefined);
 };
 
 /** Les Standings d'un Échelon. LDB 08 l.9 */
