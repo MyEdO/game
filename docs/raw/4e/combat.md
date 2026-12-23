@@ -67,6 +67,9 @@
 - MDG : Collisions, Indice de Collision et béliers
 - MDG : Artillerie navale — pièces, portées, recharge et munitions
 - MDG : nouveaux Atouts et Défauts d'arme (Arme d'équipe, Tir de zone)
+- [Combat souterrain — LSS 38](#combat-souterrain--lss-38)
+- [Se battre en char — SWC 05](#se-battre-en-char--swc-05)
+- [Artillerie naine — DPG 27](#artillerie-naine--dpg-27)
 
 ---
 
@@ -8026,3 +8029,613 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 ---
 
 *Couverture du survey (passages repérés par livre)* : LDB 36 · ADE I 0 · ADE II 24 · AA 28 · ZI 11 · MCLB 0 · EDO 18 · EDOC 1 · MSR 0 · MSRC 7 · PDT 0 · ACE 0 · AU1 8 · NADJ 13.
+
+---
+
+## Combat souterrain — LSS 38
+
+**Source :** LSS 38 l.13-17, LSS 38 l.21-27, LSS 38 l.31, LSS 38 l.43, LSS 38 l.47, LSS 38 l.51-53, LSS 38 l.57, LSS 38 l.61-70, LSS 38 l.76, LSS 38 l.84-88, LSS 38 l.92-106, LSS 38 l.110-118
+
+### Règle
+
+#### La place › Trou de rat
+
+**On n'y avance qu'à plat ventre.** Prends l'État À Terre, gratuitement. Il ne part qu'une fois sorti. (LSS 38 l.15)
+
+- **Skavens, Gobelins, Goules et Talents** *Contorsionniste* ou *Bon marcheur (Rocaille)* : même À Terre, tu peux Marcher. (LSS 38 l.15)
+- **Plus petit que Moyen** : tu passes normalement. Plus grand : tu n'entres pas. (LSS 38 l.15)
+- **C'est un lieu étroit** : pas d'Esquive sans le Talent *Combattant en espace clos*, et −20 aux armes plus longues que Moyenne. (LSS 38 l.17)
+
+#### La place › Couloir bas
+
+**On y marche courbé**, à vitesse normale, avec −10 aux Tests de mouvement. (LSS 38 l.23)
+
+- **Sur une Maladresse**, le MJ peut remplacer la table par un coup de tête : 8 Dégâts à la tête et un État Sonné. (LSS 38 l.23)
+- **Pas pour** les Skavens, les Gobelins, les Goules, le Talent *Bon marcheur (Rocaille)* et ceux qui sont plus petits que Moyen. (LSS 38 l.23)
+- **De Taille Grande ou plus** : À Terre, jusqu'à la sortie. Trolls et Rats-ogres peuvent quand même Marcher. (LSS 38 l.25)
+- **C'est un lieu étroit**, comme le trou de rat. (LSS 38 l.27)
+
+#### La place › Grande caverne
+
+**Aucune règle de plus.** Si elle est plus petite, le MJ peut gêner les créatures Énormes ou Monstrueuses. (LSS 38 l.31)
+
+#### La lumière › Y voit-on ?
+
+| Lumière | Effet |
+|---|---|
+| **Noir complet** | −3 DR à tout Test où il faut voir, même avec *Vision nocturne* |
+| **Lueur lointaine** | Tu vois à 20 mètres par niveau de *Vision nocturne*. Sans ce Talent, −2 DR en mêlée et −3 DR au tir |
+| **Éclairé** | Tu vois jusqu'où va la lumière, et 20 mètres de plus par niveau de *Vision nocturne* |
+
+(LSS 38 l.47, LSS 38 l.51, LSS 38 l.57)
+
+- **Plus vite que la Marche, dans le noir complet** : Test d'Athlétisme Intermédiaire (+0), avec ces −3 DR, ou tu tombes. (LSS 38 l.47)
+- **Une seule torche allumée** suffit pour que le reste du lieu ait une lueur lointaine. (LSS 38 l.53)
+
+#### La lumière › Portée des lumières
+
+| Source | Mètres |
+|---|---|
+| Lueur du jour | 0, mais sert à la *Vision nocturne* |
+| Champignons lumineux | 1 |
+| Bougie | 10 |
+| Chandelier de douze bougies | 15 |
+| Torche ou lanterne | 20 |
+| Lampe-tempête | 20, ou 30 droit devant |
+| Brasero ou foyer | 40 |
+| Grand feu | 50 ou plus |
+
+(LSS 38 l.61-70)
+
+**Celui qui porte la seule lumière** a −10 aux Tests de vue, sauf si elle n'éclaire que devant. Les tirs contre lui ont +20. (LSS 38 l.76)
+
+#### L'effondrement › La solidité
+
+**Trois niveaux** : À toute épreuve, comme chez les Nains. Usé, quand on ne l'entretient plus. Fragile, comme chez les Skavens. (LSS 38 l.84, LSS 38 l.86, LSS 38 l.88)
+
+**Quand une action menace le tunnel**, le MJ lance 1d100. 10 de plus s'il est Usé, 20 de plus s'il est Fragile. (LSS 38 l.92, LSS 38 l.94)
+
+| Résultat | Ce qui arrive |
+|---|---|
+| **Baisse** | Un niveau de solidité de moins. S'il est déjà Fragile, un éboulis |
+| **Éboulis** | 1d10 Dégâts à la tête, pour le fautif et ceux à moins de 3 mètres. Test d'Esquive (−10) : 1 de moins, et 1 de plus par DR |
+| **Tout tombe** | 1d10 + 10 Dégâts à la tête et l'État À Terre, pour tous. Vous voilà enfermés |
+
+(LSS 38 l.98, LSS 38 l.100, LSS 38 l.102)
+
+#### L'effondrement › Ce qui le provoque
+
+| Action | Rien | Baisse | Éboulis | Tout tombe |
+|---|---|---|---|---|
+| Une créature Moyenne ou Grande fait une Maladresse, Court ou tombe | 1–99 | 100–115 | 116+ | – |
+| Arme à *Poudre noire* | 1–75 | 76–115 | 116+ | – |
+| Arme, sort ou Miracle qui blesse une zone | 1–50 | 51–99 | 100+ | – |
+| Une créature Énorme ou Monstrueuse fait de même | 1–50 | 51–99 | 100–115 | 116+ |
+| Arme servie par un équipage | – | 1–75 | 76–115 | 116+ |
+| Petite secousse | – | 1–75 | 76–99 | 100+ |
+| Tremblement de terre | – | 1–50 | 51–75 | 76+ |
+
+(LSS 38 l.110-118)
+
+#### L'effondrement › Ensevelis
+
+**Il faut creuser avant d'étouffer.** Chacun fait un seul Test de Résistance ou de Savoir (Géologie) Accessible (+20). Avec 10 DR à vous tous, vous sortez. (LSS 38 l.104)
+
+**Un point de Destin** te sauve : tu te jettes dans un tunnel encore debout, ou quelqu'un vient te tirer de là. Pas toujours un ami. (LSS 38 l.106)
+
+### Preuves
+
+> « Most warriors can only navigate ratholes at a crawl. Skaven and Goblins usually create them to help them ambush busier passageways. The tunnels are so narrow that other creatures struggle to pursue through them, a deliberate design feature. » — LSS 38 l.13
+
+> « An *Average* Size creature can only traverse a Rathole by voluntarily gaining the *Prone* Condition (**WFRP**, page 169) as a Free Action. You cannot remove the *Prone* Condition until you re-enter a space large enough for you to stand. Skaven, Goblins, Crypt Ghouls, and Characters with the *Contortionist* or *Strider (Rocky)* Talents (**WFRP**, page 145) have a little more room to manoeuvre — they can Walk in a Rathole even whilst *Prone*, unless the Condition is also inflicted by another source. Larger than *Average* creatures cannot enter a Rathole at all, but smaller than *Average* creatures move through them normally, perhaps ducking their head a little. » — LSS 38 l.15
+
+> « Ratholes always count as enclosed spaces, preventing the use of the *Dodge* Skill without the *Enclosed Fighter* Talent, and imposing a −20 penalty on attacks made by weapons with Reach greater than *Average* (per **WFRP**, page 161). » — LSS 38 l.17
+
+> « Underpasses are tunnels just large enough to accommodate workers, smugglers, and sentries from Dwarf holds and Human mines. They are rarely suitable for a marching army, but small adventuring parties use them to avoid battles raging in the larger thoroughfares. » — LSS 38 l.21
+
+> « An *Average* Size creature moves at normal speed through an Underpass, but is likely to experience discomfort from having to hunch, duck, or squeeze through narrow passageways, suffering a −10 penalty on movement-based Tests. In addition, if an *Average* Size creature Fumbles in an Underpass, the GM can choose for them to smack their head — taking 8 Damage to the head and a *Stunned* Condition — instead of rolling on the **Oops! Table**. Skaven, Goblins, Crypt Ghouls, and Characters with the *Strider (Rocky)* Talent are immune to these penalties, as are smaller than *Average* creatures. » — LSS 38 l.23
+
+> « Creatures of *Large* Size or greater must voluntarily gain the *Prone* Condition as a Free Action to enter an Underpass, which cannot be removed until they re-enter a larger space. Trolls, Rat Ogres, and *Large* creatures with the *Contortionist* or *Strider (Rocky)* Talents can still Walk whilst *Prone*, unless the Condition is also inflicted by another source. » — LSS 38 l.25
+
+> « Underpasses always count as enclosed spaces, preventing the use of the *Dodge* Skill without the *Enclosed Fighter* Talent, and imposing a −20 penalty on attacks made by weapons with Reach greater than *Average*. » — LSS 38 l.27
+
+> « The most intact stretches of the Underway are so massive that entire armies can pass through them, even with gyrocopters or wyverns flying overhead. By default, no special rules for space apply whilst fighting in a Grand Cavern, but GMs can shrink their size if appropriate so that *Monstrous* (and perhaps *Enormous*) creatures suffer movement penalties, must adopt the *Prone* Condition, or are unable to enter them at all. » — LSS 38 l.31
+
+> « Per **WFRP** page 180, creatures suffer a −30 penalty to all sight-influenced Tests when they cannot see. » — LSS 38 l.43
+
+> « Most tunnels not currently occupied by Dwarfs or their enemies are *Pitch Black*. They have no lighting whatsoever, besides what the party or their enemies bring with them. Unless the Characters discover or create their own light source, they cannot see anything in the dark, even with *Night Vision* (**WFRP**, page 141). When making a Test that benefits from vision — which is most of them — you suffer a −3 SL penalty. When moving faster than a Walk through the rough ground of a tunnel in pitch darkness, you must make a **Challenging (+0) Athletics** Test (with the −3 SL penalty) to not fall over. » — LSS 38 l.47
+
+> « Some underground halls are designed so that shafts of light peer through cracks in the earth or are cultivated with bioluminescent growths. This small glimmer of radiance reveals little by itself but counts as a light source for Characters with *Night Vision* (**WFRP**, page 141), allowing them to see 20 yards ahead of them for each level of *Night Vision*. Characters without *Night Vision* can barely see anything, except that which is directly illuminated by the spotlight, or within 1 yard of bioluminescence. Take a −2 SL penalty on melee attacks, and a −3 SL penalty on shooting attacks when attacking in darkness. » — LSS 38 l.51
+
+> « If some parts of a battlefield are *Illuminated* or lit by a creature's light source, it is safe to assume the rest of the battlefield benefits from *Distant Light* (yawning pits into the abyss notwithstanding). » — LSS 38 l.53
+
+> « An *Illuminated* area has its own light source — a circle of candles, a line of torches, a roaring hearth, etc. Any Characters can see features within the illumination range of those items. Characters with *Night Vision* extend the illumination range of those items by 20 yards per level of *Night Vision*, as normal. » — LSS 38 l.57
+
+| Light Source | Illumination Range | LSS 38 l.61 |
+|---|---|---|
+| Glimmer of natural light | 0 yards (counts as light source for purposes of *Night Vision*) | LSS 38 l.63 |
+| Bioluminescent fungi | 1 yard | LSS 38 l.64 |
+| Candle | 10 yards | LSS 38 l.65 |
+| Candelabra (holds a dozen candles) | 15 yards | LSS 38 l.66 |
+| Lantern/Torch | 20 yards | LSS 38 l.67 |
+| Storm Lantern | 20 yards, or 30 yards when directed in specific 90° arc | LSS 38 l.68 |
+| Brazier or hearth | 40 yards | LSS 38 l.69 |
+| Bonfire | 50+ yards | LSS 38 l.70 |
+
+> « If a creature is carrying the only source of light in a scene, they suffer a −10 penalty on all vision-based Tests, unless they are using a trapping that emits light directionally or otherwise protects the bearer's eyes. In addition, ranged attacks against creatures with the only source of light gain a +20 bonus. If a scene has just a handful of light sources, partial modifiers may apply, at the GM's discretion. » — LSS 38 l.76
+
+> « **Rock Solid:** It is a point of pride for any Dwarf miner that any tunnel dug and maintained by their clan will not collapse. Deployment of siege weapons, rampaging monsters, and destructive magic can test that claim to its limit. » — LSS 38 l.84
+
+> « **Weathered:** Even a well-designed underground network erodes over time, as tectonic events, follow-up excavations, and routine wear take their toll. Whilst Dwarfs are diligent in their maintenance, their enemies are rarely so assiduous. » — LSS 38 l.86
+
+> « **Flimsy:** Tunnels dug haphazardly by careless excavators or burrowing monsters rarely hold up for long under the weight of earth above them. Skaven tunnels are notorious for burying hundreds in cave-ins, but life is cheap in the Under-empire. » — LSS 38 l.88
+
+> « Whenever an action takes place in the underground environment that might lead to a collapse consult the Actions that Risk Integrity Table. » — LSS 38 l.92
+
+> « Choose the action (or best equivalent action) and roll to see the effect. If the environment is Weathered, add 10 to the roll; if it is Flimsy, add 20. » — LSS 38 l.94
+
+> « **Decrease Integrity:** If the environment is Rock Solid, it becomes Weathered; if it is Weathered, it becomes Flimsy; if it is Flimsy, there is a Minor Collapse. » — LSS 38 l.98
+
+> « **Minor Collapse:** The creature last responsible for increasing the Instability, and creatures within 3 yards of them, suffer a 1d10 Damage hit to the head. Characters who succeed on a **Difficult (−10) Dodge** Test find enough cover to reduce Damage by 1 + SL. » — LSS 38 l.100
+
+> « **Cave-In:** Being underground during a cave-in is bad news. All creatures involved in the fight suffer 1d10 + 10 Damage to the head and gain the *Prone* Condition. » — LSS 38 l.102
+
+> « With the routes to the surface blocked off and the air supply dwindling, your only hope is to dig your way out. Each creature trapped by the cave-in can make one **Average (+20) Endurance** or **Lore (Geology)** Test before they suffocate. If you generate a total of 10 SL between you, you dig your way out. » — LSS 38 l.104
+
+> « There are two ways to spend Fate points to survive a cave-in. Firstly, when the rocks first fall, you can spend a Fate point to scramble into a still-intact tunnel section. This allows you to reach the surface. Secondly, Characters who fail to dig themselves out after a cave-in can spend a Fate point to be rescued by an NPC before they perish. However, it may lead to a precarious situation depending on who rescues them. » — LSS 38 l.106
+
+| Action | 01 to 50 | 50 to 75 | 76 to 99 | 100 to 115 | 116 or more | LSS 38 l.110 |
+|---|---|---|---|---|---|---|
+| Creature of *Average* or *Large* Size Fumbles an attack, Runs, Sprints, or is knocked Prone | No Effect | No Effect | No Effect | Decrease Integrity | Minor Collapse | LSS 38 l.112 |
+| Using a weapon with the *Blackpowder* Quality | No Effect | No Effect | Decrease Integrity | Decrease Integrity | Minor Collapse | LSS 38 l.113 |
+| Using a damage-dealing weapon, Miracle, or spell that has an area of effect or the *Blast* Quality | No Effect | Decrease Integrity | Decrease Integrity | Minor Collapse | Minor Collapse | LSS 38 l.114 |
+| Creature of *Enormous* or *Monstrous* Size Fumbles an attack, Runs, Sprints, or is knocked *Prone* | No Effect | Decrease Integrity | Decrease Integrity | Minor Collapse | Cave-In | LSS 38 l.115 |
+| Using a weapon with the *Crewed* Flaw | Decrease Integrity | Decrease Integrity | Minor Collapse | Minor Collapse | Cave-In | LSS 38 l.116 |
+| Minor Tremor | Decrease Integrity | Decrease Integrity | Minor Collapse | Cave-In | Cave-In | LSS 38 l.117 |
+| Earthquake | Decrease Integrity | Minor Collapse | Cave-In | Cave-In | Cave-In | LSS 38 l.118 |
+
+---
+
+## Se battre en char — SWC 05
+
+**Source :** SWC 05 l.11-15, SWC 05 l.21-29, SWC 05 l.33, SWC 05 l.39-45, SWC 05 l.49-55, SWC 05 l.59, SWC 05 l.63, SWC 05 l.67, SWC 05 l.71-77, SWC 05 l.81-83, SWC 05 l.87, SWC 05 l.93-95, SWC 05 l.99-111, SWC 05 l.117-119, SWC 05 l.123-125, SWC 05 l.131-135, SWC 05 l.139-141, SWC 05 l.145-149, SWC 05 l.155-157, SWC 05 l.161-165, SWC 05 l.171-174
+
+### Règle
+
+#### Le char › Les modèles
+
+| Char | Prix | Bêtes | Porte |
+|---|---|---|---|
+| Léger | 80 CO | 2 | 16 |
+| Moyen | 110 CO | 2 à 4 | 24 |
+| De Tiranoc | 440 CO | 2 | 24 |
+| Des Lions blancs | 440 CO | 2 | 24 |
+| Lourd | 150 CO | 4 | 32 |
+
+(SWC 05 l.25-29)
+
+**Tous sont Exotiques.** (SWC 05 l.25-29)
+
+| Véhicule | End. | Bless. | Choc | Enc. |
+|---|---|---|---|---|
+| Char léger | 35 | 10 | M ÷ 2 | 10 |
+| Char moyen | 50 | 20 | M | 20 |
+| Char de Tiranoc | 50 | 20 | M + 1 | 15 |
+| Char des Lions blancs | 50 | 20 | M + 1 | 25 |
+| Char lourd | 50 | 30 | M | 50 |
+| Charrette | 25 | 10 | M ÷ 2 | 10 |
+| Chariot léger | 50 | 35 | M ÷ 2 | 30 |
+| Chariot moyen | 50 | 60 | M | 50 |
+| Chariot lourd | 50 | 95 | M | 75 |
+
+(SWC 05 l.21-29)
+
+- **M** est le Mouvement du char à ce Tour. La moitié s'arrondit en dessous. (SWC 05 l.73, SWC 05 l.75)
+- **Porte** : en Encombrement. Un occupant compte 2 s'il est Très petit, 5 s'il est Petit, 10 s'il est Moyen, 30 s'il est Grand. Ses affaires ne comptent pas, sauf très encombrantes. (SWC 05 l.11)
+- **Pour les bêtes** : additionne le char, ses occupants et sa charge, divise par 10, et partage entre elles. (SWC 05 l.13)
+
+#### Le char › Skycutter et Tidecutter
+
+**Deux chars légers des Hauts Elfes**, l'un tiré dans les airs par un *Roc vifplume*, l'autre sur l'eau par des poissons géants. Il faut toujours des Tests de Conduite d'attelage. Un Accident t'expose à une chute, ou à te perdre en mer. (SWC 05 l.145, SWC 05 l.147)
+
+- **Tidecutter** : 40 CO. (SWC 05 l.149)
+- **Skycutter** : 500 CO au moins, chez un artisan spécialisé, sans compter l'animal. Il porte souvent une petite baliste. (SWC 05 l.147, SWC 05 l.149)
+
+#### Conduire › Le Test de Manœuvre
+
+**C'est un Test de Conduite d'attelage**, d'autant plus dur que tu vas vite : (SWC 05 l.87, SWC 05 l.33)
+
+| Allure | Mètres par Tour | M | Malus |
+|---|---|---|---|
+| Pas | jusqu'à 8 | 1–4 | – |
+| Trot | 9–16 | 5–8 | −1 DR |
+| Petit galop | 17–24 | 9–12 | −2 DR |
+| Galop | 25–32 | 13–16 | −3 DR |
+| À tombeau ouvert | 33 et plus | plus de 16 | −4 DR |
+
+(SWC 05 l.39-43)
+
+**Avec une charrette ou un chariot** : −2 DR de plus. (SWC 05 l.45)
+
+| DR | Résultat |
+|---|---|
+| +0 ou mieux | La manœuvre réussit |
+| −0 à −5 | Le char continue tout droit, à la même allure |
+| −6 ou pire | **Accident.** Le char verse. Chaque occupant subit 2d10 Dégâts à un endroit au hasard, puis fait un Test d'Athlétisme Très Difficile (−30) ou prend l'État À Terre. Le char est inutilisable jusqu'à sa réparation par un Métier, comme Charpentier |
+
+(SWC 05 l.93-95)
+
+#### Conduire › À ton Tour
+
+**Au début du Round, le char garde sa direction et son allure.** Le conducteur choisit : (SWC 05 l.101)
+
+| Choix | Ce qu'il dépense | Test |
+|---|---|---|
+| **Tout droit** | rien, il peut agir | aucun |
+| **Manœuvre simple** : après avoir avancé, tourner jusqu'à 90°, s'arrêter ou accélérer | Action | aucun |
+| **Tirer sur les rênes** : arrêt net | Mouvement et Action | aucun. Les autres occupants : Athlétisme Intermédiaire (+0) ou À Terre |
+| **Manœuvre rapide** : tourner jusqu'à 90° ou changer d'allure avant d'avancer | Mouvement et Action | Manœuvre Accessible (+20) |
+| **Manœuvre complexe** : demi-tour, ou slalom entre des obstacles | Mouvement et Action | Manœuvre Complexe (−10) |
+
+(SWC 05 l.103-111)
+
+#### Se battre › À bord
+
+- **Mouvement** : tu as celui des bêtes. Pour foncer, le conducteur lance Conduite d'attelage. (SWC 05 l.157)
+- **Contre plus petit que le char** : +2 DR à tes attaques de corps à corps. (SWC 05 l.157)
+- **Esquive** : −20, sauf avec le Talent *Cavalier émérite*. (SWC 05 l.157)
+- **Les bêtes dressées à la guerre** attaquent avec leur propre Action. Leur Taille compte pour les Dégâts, la *Peur* et la *Terreur*. (SWC 05 l.157)
+- **Pendant une manœuvre de combat**, les occupants frappent au Tour du conducteur, sans attendre leur Initiative. (SWC 05 l.117, SWC 05 l.119)
+
+#### Se battre › Écraser
+
+Le conducteur dépense son Mouvement et son Action : (SWC 05 l.123)
+
+1. **Test de Manœuvre Intermédiaire (+0).** Garde le DR, et ajoute 2 si le char a des faux. (SWC 05 l.125)
+2. **Test opposé** : ce DR et ta Conduite d'attelage contre l'Esquive de la cible. Si elle ne peut pas bouger, elle a fait 00. (SWC 05 l.125)
+
+| DR du conducteur | La cible |
+|---|---|
+| +6 ou plus | **Piétinée.** Dégâts du Choc, et À Terre. Chaque bête et chaque occupant peut l'attaquer aussitôt |
+| +3 à +5 | **Heurtée.** Dégâts du Choc. Les occupants peuvent l'attaquer |
+| +0 à +2 | **Bondit de côté.** Elle perd son prochain Mouvement et sa prochaine Action. Les occupants peuvent l'attaquer |
+| −0 à −2 | **S'écarte.** Elle perd son prochain Mouvement. Les occupants peuvent l'attaquer, puis elle peut frapper une bête, le char ou un occupant |
+| −3 ou moins | **Se dérobe.** Le char a un Accident |
+
+(SWC 05 l.131-135)
+
+- **Dégâts du Choc** : ceux de la table des chars, où M remplace le Bonus de Force. Le Choc est *Inoffensif*. (SWC 05 l.73, SWC 05 l.77)
+- **Des faux aux roues** : le Choc n'est plus *Inoffensif*, et devient *Percutant*. (SWC 05 l.83)
+
+#### Se battre › Frapper et filer
+
+Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
+
+1. **Test de Manœuvre Intermédiaire (+0)** pour passer tout près de l'ennemi. (SWC 05 l.141)
+2. **Réussi** : les occupants qui n'ont pas encore agi attaquent comme s'ils avaient chargé. (SWC 05 l.141)
+3. **L'ennemi riposte** seulement si son Initiative vaut au moins celle du conducteur. Il frappe une bête, le char ou un occupant. (SWC 05 l.141)
+4. **Le char repart**, sans rien subir pour avoir quitté le combat. (SWC 05 l.141)
+
+#### Se battre › Attaquer un char
+
+- **À l'arrêt** : toute attaque de corps à corps le touche. (SWC 05 l.49)
+- **En marche, ou à un endroit précis** : comme une attaque visée, à −20. (SWC 05 l.49)
+- **Le conducteur** : Test opposé de Corps à corps, ou il se défend avec Conduite d'attelage. (SWC 05 l.49)
+- **À distance** : +20, car il est Grand. Flèches, balles et carreaux ne font presque rien au bois. (SWC 05 l.51)
+
+**Un char ne subit pas de Blessure critique**, sauf sur une attaque visée : (SWC 05 l.55)
+
+| Endroit | Sur un Critique |
+|---|---|
+| Plateforme | Un trou. Un occupant au hasard subit la moitié des Dégâts |
+| Harnais | −4 DR à tous les Tests de Conduite d'attelage |
+| Roue | Brisée. Le char s'arrête jusqu'à la réparation. S'il roulait, c'est un Accident |
+
+(SWC 05 l.59-67)
+
+**S'il roulait**, le conducteur fait aussi un Test de Manœuvre Difficile (−20) pour garder le contrôle. (SWC 05 l.55)
+
+#### Se battre › Une bête est tuée
+
+**Le char ne peut plus rouler** tant qu'elle n'est pas remplacée. S'il roulait, Test de Conduite d'attelage Intermédiaire (+0) : (SWC 05 l.161, SWC 05 l.163, SWC 05 l.172)
+
+| DR | Le char |
+|---|---|
+| +3 ou plus | S'arrête sans mal |
+| +0 à +2 | S'arrête net. Les occupants : Athlétisme Intermédiaire (+0) ou À Terre |
+| −0 à −2 | S'arrête en cahotant. Les occupants : 1d10 Dégâts, puis Athlétisme Complexe (−10) ou À Terre |
+| −3 ou moins | A un Accident |
+
+(SWC 05 l.171-174)
+
+**À Terre**, un occupant perd les avantages du char. (SWC 05 l.165)
+
+### Preuves
+
+> « **Carries:** This refers to the number of Encumbrance points the vehicle can comfortably fit in its cargo area. In the case of crew, a creature of *Little* Size counts as 2 Enc, a creature of *Small* Size counts as 5 Enc, a creature of *Average* Size counts as 10 Enc, and a creature of *Large* Size counts as 30 Enc. Items worn or carried by a character do not count against the Carries limit of a chariot unless they are very bulky and weighty. » — SWC 05 l.11
+
+> « **Motive Power:** This refers to the number of creatures needed to pull the vehicle. When determining whether a creature is encumbered when pulling or pushing a wheeled vehicle, the combined Encumbrance of the vehicle, its occupants, and its cargo is reduced to one tenth (this number is then shared between the team). » — SWC 05 l.13
+
+> « **Cost:** This is the basic price a cartwright might ask for if asked to build a chariot. Consider that many cultures and species regard chariots as foreign or outdated curiosities. A cartwright in the Empire may well take money to build a chariot, but the resulting creation will likely be flawed. Orcs, Goblins, and Beastmen are exuberant builders of chariots, though their creations are rickety and ramshackle. The Elves of Ulthuan and Naggaroth do construct chariots, and take the commission to build one seriously, using fine materials, and the resulting creations are often much more expensive. » — SWC 05 l.15
+
+| Cart | 20 GC | 10 | 25 | Common | 1 A | 25 | 10 | M / 2 | SWC 05 l.21 |
+|---|---|---|---|---|---|---|---|---|---|
+| Light Wagon | 75 GC | 30 | 30 | Common | 2–4 A | 50 | 35 | M / 2 | SWC 05 l.22 |
+| Medium Wagon | 100 GC | 50 | 60 | Common | 2–6 A | 50 | 60 | M | SWC 05 l.23 |
+| Heavy Wagon | 125 GC | 75 | 100 | Common | 2–8 A | 50 | 95 | M | SWC 05 l.24 |
+| Light Chariot | 80 GC | 10 | 16 | Exotic | 2 A | 35 | 10 | M / 2 | SWC 05 l.25 |
+| Medium Chariot | 110 GC | 20 | 24 | Exotic | 2–4 A | 50 | 20 | M | SWC 05 l.26 |
+| Tiranoc Chariot | 440 GC | 15 | 24 | Exotic | 2 A | 50 | 20 | M + 1 | SWC 05 l.27 |
+| White Lion Chariot | 440 GC | 25 | 24 | Exotic | 2 A | 50 | 20 | M + 1 | SWC 05 l.28 |
+| Heavy Chariot | 150 GC | 50 | 32 | Exotic | 4 A | 50 | 30 | M | SWC 05 l.29 |
+
+> « The speed of a chariot dictates not just how far it moves, but also the degree to which it inflicts damage on those struck by it. However, the faster a chariot moves, the harder it is to perform Manoeuvre Tests. » — SWC 05 l.33
+
+| Walk (up to 8 yards per Turn) | 1 to 4 | – | SWC 05 l.39 |
+|---|---|---|---|
+| Trot (9 to 16 yards per Turn) | 5 to 8 | –1 SL | SWC 05 l.40 |
+| Canter (17 to 24 yards per Turn) | 9 to 12 | –2 SL | SWC 05 l.41 |
+| Gallop (25 to 32 yards per Turn) | 13 to 16 | –3 SL | SWC 05 l.42 |
+| Careering (33 or more yards per Turn) | 16+ | –4 SL | SWC 05 l.43 |
+
+> « If a cart or wagon is being used to perform like a chariot, any Manoeuvre Tests suffer from a further –2 SL. » — SWC 05 l.45
+
+> « Given that a chariot cannot dodge or move of its own accord, melee attacks made against a stationary chariot automatically hit. If the chariot is moving, or a creature wishes to attack a specific, difficult-to-hit spot, count the attack as a Called Shot at –20. If the driver of a moving chariot is attacked in melee, resolve this as an **Opposed Melee** Test, but the driver may use their *Drive* Skill if they wish. » — SWC 05 l.49
+
+> « Ranged attacks against chariots are resolved as normal. Chariots are generally *Large* targets, so the Difficulty of hitting them is Average (+20). However, bullets, arrows, and bolts typically do no appreciable damage to the wood and canvas construction. At the GM's discretion, Called Shots against fragile components such as the vehicle's harness may still trigger one of the special effects, described below. » — SWC 05 l.51
+
+> « Vehicles have a *Toughness* Characteristic, which determines their Toughness Bonus, and a number of Wounds, which function in exactly the same way as any other target in combat. » — SWC 05 l.53
+
+> « Vehicles cannot suffer Critical Wounds, but if a Called Shot to one of the locations below scores a Critical, then the described effect occurs. Furthermore, if the vehicle is in motion when a Critical Hit is suffered, the driver must make a **Hard (–20) Manoeuvre** Test to retain control. » — SWC 05 l.55
+
+> « The attack hits the part of the vehicle where passengers stand, smashing a sizeable hole in the vehicle. Half the attack's Damage is also inflicted on a random passenger inside the chariot. » — SWC 05 l.59
+
+> « The shafts are shattered, the traces cut, or the team is separated from the vehicle in some other way. Drive Tests suffer from –4 SL from now on. » — SWC 05 l.63
+
+> « A wheel breaks or falls off, requiring repairs before the vehicle can proceed any further. If the chariot was moving when this occurred, it is treated as a *Crash* result on the **Manoeuvre Test Results** table. » — SWC 05 l.67
+
+> « In battle, chariots are sometimes used as weapons in and of themselves, as the vehicle is driven into (or over) the enemy. This is most effective when faced with massed ranks of troops who have little room to take evasive action, but even in smaller skirmishes, a chariot may be used to smash into an opponent who fails to get out of the way. » — SWC 05 l.71
+
+> « When a chariot strikes an enemy, it inflicts Damage as listed in the Strike column of the vehicle profile. Instead of using SB to determine the Damage, the chariot's M is used. This is determined by the distance the chariot moves in the Turn it strikes — not the maximum it could move if it was unimpeded. By default, 1 M is equal to a rate of 2 yards per Turn. » — SWC 05 l.73
+
+> « The mass of a chariot also plays a large part in determining how much Damage it inflicts, with smaller vehicles having a Strike value of half their M (rounding down). » — SWC 05 l.75
+
+> « Chariots also possess the *Undamaging* Flaw when used to strike an enemy. » — SWC 05 l.77
+
+> « Some charioteers are so determined to inflict maximum carnage that they fit blades or spikes to the axles of their chariot. A chariot fitted with wheel scythes receives the following benefits. » — SWC 05 l.81
+
+> « Strikes made by the chariot lose the *Undamaging* Flaw. Strikes made by the chariot benefit from the *Impact* Quality. Add +2 SL to successful Trample and Crush manoeuvres (see page 79). » — SWC 05 l.83
+
+> « The rules that follow call for **Manoeuvre** Tests in several different situations. This is a **Drive** Test that refers to the following table. » — SWC 05 l.87
+
+| +0 or more | **Success:** The manoeuvre is successful. Any benefits described by the manoeuvre may now be applied. | SWC 05 l.93 |
+|---|---|---|
+| –0 to –5 SL | **Failure:** The driver struggles to control the chariot. It continues in the same direction and at the same speed as it travelled in the previous Round. | SWC 05 l.94 |
+| –6 SL or less | **Crash:** The chariot topples over. Occupants of the chariot suffer 2d10 Damage to a random Hit Location and must pass a **Very Hard (–30) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless repaired by someone with an appropriate Trade Skill, such as *Trade (Carpenter)* or *Trade (Cartwright)*. The fighting platform is ruined and confers no benefits. | SWC 05 l.95 |
+
+> « Most chariots require a driver, though exceptions may exist in the cases of intelligent bearers or draft animals who voluntarily carry or pull the fighting platform. The driver directs the draft animals, and there may only be one driver at a time. » — SWC 05 l.99
+
+> « At the start of any Round, the chariot is assumed to be travelling in the same direction and at the same speed as it did the previous Turn. In the driver's Turn, they may choose one of the following courses of action. » — SWC 05 l.101
+
+> « **Maintain Heading:** The chariot continues in the same direction and at the same speed. The driver does not need to focus on driving alone and may take an Action like other characters. No Manoeuvre Test is required. » — SWC 05 l.103
+
+> « **Simple Manoeuvre:** The chariot continues in the same direction and at the same speed. After it has moved, the driver can use their Action to turn up to 90 degrees, bring the chariot to a halt, or increase the speed of the chariot. No Manoeuvre Test is required. » — SWC 05 l.105
+
+> « **Haul on the Reins:** The driver can use their Move and Action to bring the chariot to a sudden halt. Other occupants of the chariot must pass a **Challenging (+0) Athletics** Test or gain the *Prone* Condition. No Manoeuvre Test is required. » — SWC 05 l.107
+
+> « **Quick Manoeuvre:** The driver can use their Move and Action to make an **Average (+20) Manoeuvre** Test to turn up to 90 degrees or alter the speed of the chariot before the chariot moves. If the Test succeeds, the chariot performs the manoeuvre and moves to the new heading and at the desired rate. » — SWC 05 l.109
+
+> « **Complex Manoeuvre:** The driver can use their Move and Action to make a **Difficult (–10) Manoeuvre** Test to have the chariot perform a U-turn, or jink past oncoming obstacles. If the Test succeeds, the chariot performs the manoeuvre and moves to the new heading and at the desired rate. » — SWC 05 l.111
+
+> « Because a chariot's driver makes these actions during their Turn, any characters on board the chariot who can make an attack because of the manoeuvre may do so outside of their normal Combat Initiative. This represents them either waiting for their chance (if they are normally quicker) or benefitting from the momentum of the chariot (if they are normally slower). » — SWC 05 l.117
+
+> « Note that these exceptions only occur in cases where the driver pulls off a combat manoeuvre. If the chariot is engaged in combat in any other circumstances, the normal Initiative order applies. » — SWC 05 l.119
+
+> « The driver can use their Move and Action to bring the chariot to bear on an enemy and drive right at them, hoping to knock them down and crush them underneath the hooves of the horses and wheels of the chariot. This is worked out in the following way: » — SWC 05 l.123
+
+> « The driver makes a **Challenging (+0) Manoeuvre** Test to guide the chariot directly towards an enemy. If this Manoeuvre Test is successful, retain the SL, adding a further +2 SL if the chariot is equipped with wheel scythes. Use the total SL to work out the result of an **Opposed Drive/Dodge** Test against the target. If the target cannot move for some reason, treat their score on the Test as if they had rolled 00. » — SWC 05 l.125
+
+| +6 SL or more | Trample: The target is struck by the full force of the chariot. The target is struck by the chariot and gains a Prone Condition. All creatures pulling the chariot and characters on board the chariot may make an immediate melee attack against the target. | SWC 05 l.131 |
+|---|---|---|
+| +3 to +5 SL | Glancing Blow: The target is struck by the chariot. Characters on board the chariot may make a melee attack against the target. | SWC 05 l.132 |
+| +0 to +2 SL | Scramble Aside: The target can scramble aside, but the effort costs them their next Move and Action. Characters on board the chariot may make a melee attack against the target. | SWC 05 l.133 |
+| –0 to –2 SL | Step Aside: The target steps aside; the effort costs them their next Move. Characters on board the chariot may make a melee attack against the target. The target may then make a melee attack against their choice of draft animals, chariot structure, or chariot crew. | SWC 05 l.134 |
+| –3 SL or less | Jink: Occupants of the chariot suffer 2d10 Damage on random Hit Locations and must pass a Very Hard (–30) Athletics Test or gain the Prone Condition. The chariot cannot be used unless repaired by someone with an appropriate Trade Skill, such as Trade (Carpenter) or Trade (Cartwright). The fighting platform is ruined and confers no benefits. | SWC 05 l.135 |
+
+> « A benefit of fighting from the back of a chariot is that the bulk and the momentum of the vehicle means it may engage and then disengage with an opponent without incurring the usual risks. Using this manoeuvre, a driver can use their Move and Action to bring the chariot close to an opponent, allowing passengers to strike, and then drive away rather than getting bogged down in combat. This is worked out in the following way: » — SWC 05 l.139
+
+> « The driver makes a **Challenging (+0) Manoeuvre** Test to guide the chariot directly past an enemy. If this Manoeuvre Test is successful, any chariot crew who have not made an Action this Round may make a melee attack against the target as if they had Charged into combat. If the target has a Combat Initiative that is equal to or higher than that of the driver, they may strike back against their choice of draft animals, chariot structure, or chariot crew. If it is lower, they may not. The chariot may continue to move. This counts as Disengaging rather than Fleeing. » — SWC 05 l.141
+
+> « The Asur employ a form of chariot known as a Skycutter, which is enchanted to hover in the air. The chariot is usually pulled by a swiftfeather roc, a gigantic bird of prey. The merchant adventurers of Cothique also often take to the seas in Tidecutters, similar craft that are pulled by giant fish that skip and skim over the surface of the water. » — SWC 05 l.145
+
+> « Both craft count as Light Chariots, but they can only be flown through the air or pulled across the water, respectively. Despite this, Drive Tests are still necessary to control or manoeuvre the vehicles. Neither of these vehicles are particularly useful for fighting in melee the way chariots can be. Tidecutters are more often used to scout the seas and carry small quantities of cargo, whilst Skycutters often mount a small bolt thrower to assist in skirmishing actions. Any crash that results from damage or mishap on board these vehicles carries the additional risk of falling from the sky or being lost at sea. » — SWC 05 l.147
+
+> « A Tidecutter's asking price is 40 CG. Skycutters are rare and magically enchanted military assets, and to commission one would mean tracking down a specialist artificer and parting with no less than 500 GC. And this is before factoring in the cost of acquiring, training, and keeping a swiftfeather roc or flying fish. » — SWC 05 l.149
+
+> « Whatever the nature of the platform, it confers the following advantages: » — SWC 05 l.155
+
+> « For the purposes of their Move, riders count as having the *Movement* Attribute of the creatures carrying or drawing the platform. Drivers take Drive Tests for any Tests to Sprint and use the draft animals' Movement Attribute. Any melee attack from a rider on a target smaller than their platform gains a bonus of +2 SL. If you are rolling to hit a mounted character, you choose whether to hit the rider or the mount. If you are in melee, you also suffer a penalty of –10 to your Melee Test if you target the rider and are smaller than the mount (see **Size** in **Warhammer Fantasy Roleplay**, page 162). Draft animals with the *Trained (War)* Trait are effectively extra combatants and may use their own Action to attack opponents. The Size rules of the mounts are used when calculating Damage of these attacks. They may cause *Fear* or *Terror*, and gain other combat advantages as explained in **Warhammer Fantasy Roleplay**, page 341. When riding in a chariot, you suffer a –20 penalty to use the *Dodge* Skill unless you have the *Trick Rider* Talent. » — SWC 05 l.157
+
+> « Should one of the creatures pulling the chariot be killed or incapacitated, the chariot may not move. Any surviving creatures are too encumbered by the corpse, and even if it is cut free, the chariot is not designed to be pulled by an under-strength team. » — SWC 05 l.161
+
+> « Should an animal be killed whilst the chariot is in motion, the driver of the chariot should make a **Challenging (+0) Drive** Test to bring the vehicle to a safe stop. If the creature is killed during a Turn before the driver of a chariot has a chance to declare an Action, it counts as moving as fast as it did the previous Turn. » — SWC 05 l.163
+
+> « The results of the Test are outlined in the table below. The term occupants is used to refer to any creature riding the chariot, pulling the chariot, or riding creatures pulling the chariot. Any creatures who gain the *Prone* Condition no longer benefit from any protection or bonus associated with being on a fighting platform. » — SWC 05 l.165
+
+| +3 SL or more | **Safe Stop:** The driver brings the chariot to a safe stop. | SWC 05 l.171 |
+|---|---|---|
+| +0 to +2 SL | **Sudden Stop:** The driver brings the chariot to a safe but sudden stop. Occupants must pass a **Challenging (+0) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless the dead animal is disposed of and a suitable creature replaces it. | SWC 05 l.172 |
+| –0 to –2 SL | **Juddering Stop:** Occupants of the chariot suffer 1d10 Damage to random Hit Locations and must pass a **Difficult (–10) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless the dead animal is disposed of and a suitable creature replaces it. | SWC 05 l.173 |
+| –3 SL or less | **Crash:** Occupants of the chariot suffer 2d10 Damage to random Hit Locations and must pass a **Very Hard (–30) Athletics** Test or gain the *Prone* Condition. The chariot cannot be used unless repaired by someone with an appropriate Trade Skill, such as *Trade (Carpenter)* or *Trade (Cartwright)*. The fighting platform is ruined and confers no benefits. | SWC 05 l.174 |
+
+---
+
+## Artillerie naine — DPG 27
+
+**Source :** DPG 27 l.5-7, DPG 27 l.11-18, DPG 27 l.22-42, DPG 27 l.46, DPG 27 l.50, DPG 27 l.54, DPG 27 l.58, DPG 27 l.80, DPG 27 l.88, DPG 27 l.96-117, DPG 27 l.129, DPG 27 l.133
+
+### Règle
+
+#### Artillerie naine › Qui peut s'en servir
+
+- **Trois servants, avec Projectiles (Ingénierie).** Chaque servant qui manque ou n'a pas la Compétence : −10 au Test. (DPG 27 l.7)
+- **Catapulte** : Projectiles (Catapulte), et rien d'autre. (DPG 27 l.5)
+
+#### Artillerie naine › Sur le terrain
+
+| Arme | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|
+| Couleuvrine à pivot, à balles | 30 | +15 | Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 3 |
+| Bombarde | 50 | +10 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 4 |
+| Mortier nain | 75 | +10 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 3 |
+| Canon de campagne | 75 | +14 | Explosion 2, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 6 |
+| Lance-rancunes | 50 | +15 | Arme d'équipe 3, Dévastatrice, Imprécise, Recharge 3 |
+| Baliste naine | 100 | +13 | Précise, Arme d'équipe 3, Empaleuse, Perforante, Recharge 3 |
+| Lance-flammes | 15 | +9 ‡ | Arme d'équipe 2, Dangereuse, Recharge 4, Tir de zone 4 |
+| Canon à flammes | 30 | +11 ‡ | Arme d'équipe 3, Dangereuse, Recharge 6, Tir de zone 6 |
+| Canon à salves nain | 30 | +10 | Arme d'équipe 2, Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Salve 10 |
+| Canon orgue | 50 | +13 | Explosion 1, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 4, Salve 4 |
+| Fauche-gobelins | 50 | +10 | Arme d'équipe 3, Taillade, Recharge 2, Salve 8 |
+
+(DPG 27 l.23-36)
+
+- **‡** : la cible prend aussi 1 + DR États *En Flammes*. (DPG 27 l.40)
+- **À Poudre noire** : couleuvrine, bombarde, mortier, canon de campagne, canon à salves et canon orgue. (DPG 27 l.23-26, DPG 27 l.34-35)
+- **Mortier et lance-rancunes** tirent sur une cible qu'ils ne voient pas, à −30. Un guetteur ou un signaleur peut aider, même de loin. (DPG 27 l.38)
+- **Mortier** : chaque tir est Difficile (−20), sauf si un guetteur renseigne le tireur. (DPG 27 l.54)
+- **Canon à flammes** : à Portée Longue ou Extrême, il faut forcer le tir. Une Maladresse est alors toujours un raté. (DPG 27 l.42)
+- **Couleuvrine chargée de plusieurs projectiles** : Explosion 2. Il faut deux servants, l'un tire, l'autre pose le trépied. (DPG 27 l.46)
+- **Bombarde** : à deux, on la déplace et on la réinstalle en 1d3 Rounds, et elle tire au suivant. Seul, on tire sans pouvoir la bouger, et la Recharge double. (DPG 27 l.50)
+- **Canon à salves** : seul, sans malus, mais la Recharge double et on ne peut pas le bouger. (DPG 27 l.80)
+- **Canon orgue** : cinq tubes, à tirer ensemble ou un par un. (DPG 27 l.88)
+
+#### Artillerie naine › Ratés
+
+**Test raté sur un double** : lance 1d100. Cela remplace la règle ordinaire. Un canon de campagne nain n'a de raté que sur un double pair. (DPG 27 l.11, DPG 27 l.58)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–45 | Rien ne part. 1d3 Rounds pour vider l'arme et la recharger |
+| 46–85 | Rien ne part, mais une chance sur deux que le coup parte au Round suivant |
+| 86–00 | **L'arme explose.** Les servants subissent ses Dégâts au maximum |
+
+(DPG 27 l.16-18)
+
+#### Artillerie naine › Montée sur un véhicule ou un fort
+
+**Trop lourdes ou trop particulières pour être portées**, ces armes ne servent qu'à leur poste. Leur prix sert surtout à en échanger une contre une autre. (DPG 27 l.96)
+
+| Arme | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|
+| Crépiteuse | 50 | +10 | Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 2 |
+| Canon Briseur | 60 | +12 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 4 |
+| Canon Tempête | 120 | +15 | Explosion 2, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 6 |
+| Canon Tonnerre | 200 | +20 | Explosion 2, Arme d'équipe 5, Dévastatrice, Dangereuse, Recharge 10 |
+| Canon à vapeur | 5 | +8 | Dangereuse, Perforante, Recharge 3, Tir de zone 5 |
+| Canon à soufre | 30 | +12 et *En Flammes* | Dévastatrice, Dangereuse, Perforante, Recharge 4, À Répétition 3 |
+| Tube à torpille | 100 | +14 | Explosion 4, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 8 |
+| Bombe aérienne | 50 | +10 | Explosion 3, Dangereuse, Percutante, Perforante |
+| Bombe Brise-rancune | 50 | +10 | Explosion 6, Dangereuse, Percutante, Perforante |
+
+(DPG 27 l.101-111, DPG 27 l.113)
+
+- **À Poudre noire** : toutes, sauf le canon à vapeur et les bombes. (DPG 27 l.101-111)
+- **Une bombe** ne touche que ce qui est juste en dessous. Sa Portée est une hauteur : au-delà de la Portée Extrême, elle tombe loin de la cible. Le pilote peut la lâcher au milieu de son Mouvement. (DPG 27 l.115)
+- **La Brise-rancune rebondit** : après l'attaque, fais-la dévier comme un tir manqué, et elle inflige ses Dégâts une seconde fois, en Explosion 3. Si le dé de déviation fait 9 ou 10, elle ne rebondit pas. (DPG 27 l.117)
+- **Canon Tonnerre** : il faut aussi un Test de Métier (Ingénieur) Intermédiaire (+0). Raté, −10 au tir par DR manquant. (DPG 27 l.133)
+
+#### Artillerie naine › Prix
+
+| Arme | Prix | Enc. | Disponibilité |
+|---|---|---|---|
+| Couleuvrine à pivot | 20 CO | 5 | Limitée |
+| Bombarde | 40 CO | 30 | Limitée |
+| Mortier nain | 45 CO | 30 | Rare |
+| Canon de campagne | 100 CO | 50 | Rare |
+| Lance-rancunes | 40 CO | 60 | Rare |
+| Baliste naine | 40 CO | 30 | Limitée |
+| Lance-flammes | 25 CO | 5 | Rare |
+| Canon à flammes | 300 CO | 75 | Exotique |
+| Canon à salves nain | 15 CO | 5 | Exotique |
+| Canon orgue | 250 CO | 60 | Exotique |
+| Fauche-gobelins | 150 CO | 50 | Exotique |
+| Crépiteuse | 15 CO | 5 | Rare |
+| Canon Briseur | 60 CO | 40 | Rare |
+| Canon Tempête | 150 CO | 60 | Exotique |
+| Canon Tonnerre | 500 CO | 100 | Exotique |
+| Canon à vapeur | 10 CO | 10 | Rare |
+| Canon à soufre | 25 CO | 10 | Rare |
+| Tube à torpille | 250 CO | 40 | Exotique |
+| Bombe aérienne | 3 CO | 1 | Rare |
+| Bombe Brise-rancune | 10 CO | 1 | Exotique |
+
+(DPG 27 l.23-36, DPG 27 l.101-111)
+
+### Preuves
+
+> « A Dwarf throng rarely goes into battle without war machines to cover their advance. Like any ranged weapon, artillery can only be used if you have the right Skill Specialisation (with the exceptions noted on **WFRP Core Rulebook**). Catapults are a new Weapon Group that can only be used if you have the Ranged (Catapult) Skill. Unlike Human Engineering weapons, not every Dwarf Engineering weapon uses blackpowder — the *Blackpowder* and *Damaging* Qualities only apply to Engineering weapons if explicitly listed in their profile. » — DPG 27 l.5
+
+> « The Dawi were the first to use gunpowder for anything beyond fireworks. Even before Cathay, Karaz Ankor was deploying not just arquebuses and swivel guns, but heavy cannon for defence of their holds. While some see use on the battlefield, others are fixed in place to defend mountain pass and fortress gates. Ever inventive, the Dwarfs of Barak Varr have even found a way to use heavy explosives underwater. All weapons in this section require a crew of three and the Ranged (Engineering) Skill. For each crew member lacking the appropriate skill, or for every skilled crew member below the required number, the Test is made at a (-10) penalty. » — DPG 27 l.7
+
+> « This table replaces the section on misfires in ***WFRP*** Core Rulebook. On any failed roll that is also a double, roll a d100 and consult this chart. For Torpedos, see the Misfire Table under that entry. » — DPG 27 l.11
+
+| D100 | Effect | DPG 27 l.15 |
+|---|---|---|
+| 01-45 | The weapon fails to fire. The weapon can be cleared and reloaded in 1d3 rounds. | DPG 27 l.16 |
+| 46-85 | Hang fire. The weapon fails to fire as above, but there is a 50% chance it will fire in the next round. | DPG 27 l.17 |
+| 86-00 | Catastrophe! The weapon explodes, dealing its maximum damage to the crew. | DPG 27 l.18 |
+
+| Swivel Gun (with bullets) | 20 GC | 5 | Scarce | 30 | +15 | Blackpowder, Damaging, Dangerous, Impale, Penetrating, Reload 4, Spread 3 | DPG 27 l.23 |
+|---|---|---|---|---|---|---|---|
+| Bombard (small cannon) | 40 GC | 30 | Scarce | 50 | +10 | Blackpowder, Blast 2, Crewed 2, Damaging, Dangerous, Reload 4 | DPG 27 l.24 |
+| Dwarf Mortar* | 45 GC | 30 | Rare | 75 | +10 | Blackpowder, Blast 2, Crewed 2, Damaging, Dangerous, Reload 3 | DPG 27 l.25 |
+| Field Cannon | 100 GC | 50 | Rare | 75 | +14 | Blackpowder, Blast 2, Crewed 3, Damaging, Dangerous, Reload 6 | DPG 27 l.26 |
+| Grudge Thrower* | 40 GC | 60 | Rare | 50 | +15 | Crewed 3, Damaging, Imprecise, Reload 3 | DPG 27 l.28 |
+| Bolt Thrower | 40 GC | 30 | Scarce | 100 | +13 | Accurate, Crewed 3, Impale, Penetrating, Reload 3 | DPG 27 l.30 |
+| Firethrower | 25 GC | 5 | Rare | 15 | +9** | Crewed 2, Dangerous, Reload 4, Spread 4 | DPG 27 l.32 |
+| Flame Cannon | 300 GC | 75 | Exotic | 30*** | +11** | Crewed 3, Dangerous, Reload 6, Spread 6 | DPG 27 l.33 |
+| Dwarf Volley Gun | 15 GC | 5 | Exotic | 30 | +10 | Blackpowder, Crewed 2, Damaging, Dangerous, Impale, Penetrating, Reload 4, Salvo 10 | DPG 27 l.34 |
+| Organ Gun | 250 GC | 60 | Exotic | 50 | +13 | Blackpowder, Blast 1, Crewed 3, Damaging, Dangerous, Reload 4, Salvo 4 | DPG 27 l.35 |
+| Goblin-hewer | 150 GC | 50 | Exotic | 50 | +10 | Crewed 3, Hack, Reload 2, Salvo 8 | DPG 27 l.36 |
+
+> « \*Indirect fire weapons can shoot at targets the attacker cannot see, though this imposes a –30 modifier to hit. Carefully positioned spotters and signallers can provide Assistance (**WFRP Core Rulebook**) to help mitigate these penalties, even if they are not adjacent to the Testing Character. » — DPG 27 l.38
+
+> « \*\*In addition to inflicting Damage, this weapon inflicts 1+SL *Ablaze* Conditions. » — DPG 27 l.40
+
+> « \*\*\*A Flame Cannon can only attack at Long or Extreme Range by supercharging the shot. Any supercharged shot that generates a Fumble automatically generates a Misfire. » — DPG 27 l.42
+
+> « Sometimes called the 'Halfling's Cannon', the swivel gun is somewhere between a large blunderbuss and a small artillery weapon. It consists of two pieces, the gun itself and a heavy, collapsible tripod as a mount. When loaded, it can fire almost any shot, from a single small cannonball to multiple small lead bullets to even rocks. When firing multiple projectiles, the swivel gun has the **Blast (2)** Quality. Effective use of the swivel gun requires two trained crew with the Ranged (Swivel Gun) Skill, one to fire the gun, the other to set up the tripod. Of limited use on the open battlefield, the swivel gun is popular for use in tunnels, defending fortifications from assault, and as anti-personnel weapons on the ships of Barak Varr. » — DPG 27 l.46
+
+> « A small cannon that fires lead shot the size of a Dawi's fist, Dwarfs value the bombard for delivering a punch while still easily portable. A crew of two Dwarfs can carry it to a new location and set it up in 1d3 rounds. It can then be fired on the next round. Both gunners must have the Ranged (Bombard) Skill. A single crewman can operate the bombard, but not move it, and the reload time is doubled. » — DPG 27 l.50
+
+> « Squat like a Dwarf, the mortar is a short-barreled cannon meant for indirect fire. Launching a cannonball on a high, arching trajectory, it can hit targets otherwise protected by being behind buildings, forests, or fortifications. While a line of sight to the target is not necessary, all shots from a mortar are a **Hard (-20)** Test, unless there is a spotter to relay precise information about the target. The mortar crew consists of two Dwarfs, each of whom has the Ranged (Mortar) Skill. » — DPG 27 l.54
+
+> « The typical artillery piece of Karaz Ankor's armies, the cannon is similar to those used by the Empire, an unsurprising fact given the assistance of Imperial Dwarfs in the gunnery school at Nuln. They are, however, more reliable, as the Karaz Ankor Engineers Guild is fond of pointing out. A Dwarf field cannon only misfires on an even-numbered double that is also a failed roll. Barak Varr makes use of a somewhat larger version on its heavy ships, called the 'Tempest' cannon, with 50% greater range and an additional D+2. » — DPG 27 l.58
+
+> « Rather than a cranked circle of tubes, as with Imperial volley Guns, the Dwarf volley gun is a smaller, more 'intimate' version of the organ gun. It fires a blast of lead musket balls from up to ten barrels at once. Often mounted on a wheeled carriage for mobility on the battlefield, the volley gun serves to savagely rip through a charging enemy before they can come into contact with the Dwarf lines. The volley gun requires a crew of two with the Ranged (Blackpowder) Skill. A crew of one can fire it with no penalty, but the reload time is doubled, nor can it be moved. » — DPG 27 l.80
+
+> « The organ gun consists of five light cannons set on a frame and designed to fire in a volley, though each may fire individually, too. Not as powerful as the field cannon, but moreso than the volley gun, the combined fire of an organ gun can shred the packed lines of an enemy force. » — DPG 27 l.88
+
+> « Some weapons are too heavy to be carried or wheeled into battle, even by Dwarfs. Other weapons are only suitable when fired from the range and vantage point of skycraft. The weapons below can be found installed in Dwarfen vehicles or fortifications, and cannot usually be operated except when occupying those positions. Though they usually cannot be purchased separately from the vehicles that mount them, the table includes Prices and Availabilities to provide a guideline when exchanging one weapon installation with another. » — DPG 27 l.96
+
+| Weapon | Price | Enc | Availability | Range | Damage | Qualities and Flaws | DPG 27 l.98 |
+|---|---|---|---|---|---|---|---|
+| Clattergun | 15 GC | 5 | Rare | 50 | +10 | Blackpowder, Damaging, Dangerous, Impale, Penetrating, Reload 4, Spread 2 | DPG 27 l.101 |
+| Breaker Cannon | 60 GC | 40 | Rare | 60 | +12 | Blackpowder, Blast 2, Crewed 2, Damaging, Dangerous, Reload 4 | DPG 27 l.102 |
+| Tempest Cannon | 150 GC | 60 | Exotic | 120 | +15 | Blackpowder, Blast 2, Crewed 3, Damaging, Dangerous, Reload 6 | DPG 27 l.103 |
+| Thunder Cannon | 500 GC | 100 | Exotic | 200 | +20 | Blackpowder, Blast 2, Crewed 5, Damaging, Dangerous, Reload 10 | DPG 27 l.104 |
+| Steam Gun | 10 GC | 10 | Rare | 5 | +8 | Dangerous, Penetrating, Reload 3, Spread 5 | DPG 27 l.106 |
+| Brimstone Gun | 25 GCC | 10 | Rare | 30 | +12* | Blackpowder, Damaging, Dangerous, Penetrating, Reload 4, Repeater 3 | DPG 27 l.107 |
+| Nautilus Torpedo Tube | 250 GC | 40 | Exotic | 100 | +14 | Blackpowder, Blast 4, Crewed 2, Damaging, Dangerous, Reload 8 | DPG 27 l.108 |
+| Aerial Bomb | 3 GC | 1 | Rare | 50** | +10 | Blast 3, Dangerous, Impact, Penetrating | DPG 27 l.110 |
+| Grudgebuster Bomb*** | 10 GC | 1 | Exotic | 50** | +10 | Blast 6, Dangerous, Impact, Penetrating | DPG 27 l.111 |
+
+> « \*In addition to inflicting Damage, this weapon inflicts the *Ablaze* Condition on affected targets. » — DPG 27 l.113
+
+> « \*\*This weapon can only fire at targets directly below the vehicle. The weapon's Range denotes vertical distance, with shots beyond Extreme Range presumed to land far wide of the target. Explosives installed in a vehicle's bomb racks may be fired at any point during a vehicle's Move, allowing the pilot to fly over a target, drop their payload, then continue their movement after if they wish. » — DPG 27 l.115
+
+> « \*\*\*After making an attack with a Grudgebuster Bomb, scatter the attack (**WFRP Core Rulebook**) as though it had missed, then inflict Damage a second time, this time with the *Blast 3* Quality. If the scatter roll is a 9 or 10, the bomb fails to bounce, and the second instance of Damage does not trigger. » — DPG 27 l.117
+
+Barak Varr makes use of a somewhat larger version on its heavy ships, called the 'Tempest' cannon, with 50% greater range and an additional D+2 : `DPG 27 l.129`.
+
+> « The thunder cannon is the largest gun Karaz Ankor produces, so heavy that it cannot travel with an army. Instead, this cannon guards the gates and mountain passes leading to the Dwarf Empire's holds. Mounted in fortified casements on the sides of mountains, its crew of five operates carefully engineered clockworks and steam-powered hydraulics to control its aim and elevation. In addition to the Ranged (Engineering) Skill to fire, properly operating the aiming mechanisms requires a successful **Challenging (+0) Trade (Engineering)** Test. On a failure, each -1 SL counts as a -10 penalty to the **Ranged (Engineering)** Test. » — DPG 27 l.133

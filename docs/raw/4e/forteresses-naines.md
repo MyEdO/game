@@ -23,12 +23,121 @@
 - [Dragon de magma et son feu de soufre](#dragon-de-magma-et-son-feu-de-soufre)
 - [Idole sauvage de Gork (ou Mork) et son Rituel](#idole-sauvage-de-gork-ou-mork-et-son-rituel)
 - [Maladies du Clan Morbidus](#maladies-du-clan-morbidus)
+- [Activités de forteresse — LSS 42, 48](#activités-de-forteresse--lss-42-48)
+- [Rancunes — DPG 22](#rancunes--dpg-22)
 
 ---
 
 ## Les forteresses et leur relevé
 
 **Source :** LSS 15 l.65-144
+
+### Règle
+
+#### Les forteresses et leurs environs › Lire les tables
+
+- **T/R** : la Taille (1 hameau, 2 village, 3 ville, 4 forteresse), puis la Richesse, comme pour le *Commerce sur les fleuves*. (LSS 15 l.138)
+- **Soldats** : la garnison, toujours prête, puis la milice, levée au besoin. « a », bien entraînés et équipés ; « b », moyens ; « c », mal entraînés, avec parfois leur propre équipement. (LSS 15 l.140, LSS 15 l.142, LSS 15 l.144)
+
+#### Les forteresses et leurs environs › Montagnes du Bord du Monde
+
+| Lieu | T/R | Produits | Soldats |
+|---|---|---|---|
+| **Karaz-a-Karak** | 4/4 | Armement, Luxe (gemmes, or, bijoux), Métal, Commerce | 45 000 a ; 280 000 b |
+| **Zhufbar** | 4/4 | Armement, Luxe (gemmes), Métal, Commerce | 1 800 a ; 15 000 b |
+| **Karak Kadrin** | 4/4 | Luxe (argent), Métal, Commerce | 2 000 a ; 60 000 b |
+| Khazid Rhyn | 3/3 | Vivres, Métal, Laine | 200 a ; 1 000 b |
+| **Karak aux Huit Pics** | 4/2 | Luxe (gemmes), Métal, Commerce | 1 000 a ; 4 000 b |
+| **Karak Azul** | 4/4 | Luxe (argent), Métal, Commerce | 1 500 a ; 18 000 b |
+| **Kazad Migdhal** | 2/2 | Armement, Vivres, Métal | 600 a ; 900 b |
+| **Barak Varr** | 4/4 | Vivres, Métal, Laine | 3 000 a ; 20 000 b |
+| Khazid Varrwyndak | 3/3 | Vivres, Luxe (fromage), Laine | 250 a ; 2 000 b |
+
+(LSS 15 l.70-78)
+
+#### Les forteresses et leurs environs › Montagnes Noires
+
+| Lieu | T/R | Produits | Soldats |
+|---|---|---|---|
+| **Karak Hirn** | 4/4 | Armement, Luxe (gemmes), Métal, Commerce | 1 200 a ; 15 000 b |
+| Grung Rakadem | 2/2 | Luxe (argent), Métal | 30 a ; 500 b |
+| Khazid Grentaz | 3/3 | Vivres, Métal, Laine | 50 a ; 1 200 b |
+| Khazid Svarkungor | 3/3 | Vivres, Métal | 40 a ; 1 600 b |
+| **Karak Angazbar** | 4/4 | Armement, Métal, Commerce | 240 a ; 4 000 b |
+| Grung Tepskaf | 2/2 | Métal | 40 a ; 360 b |
+| Kazad Nardak | 2/3 | Vivres, Laine | 80 a ; 420 b |
+| Migdhal Vongalbavak | 3/3 | Vivres, Métal, Laine | 200 a ; 2 000 b |
+| **Karak Gantuk** | 4/4 | Armement, Vivres, Métal | 200 a ; 3 200 b |
+| Grung Trag | 1/2 | Métal | 14 a ; 40 b |
+| Khazid Hafak | 2/3 | Vivres, Laine | 40 a ; 800 b |
+| Kazad Zhum | 2/3 | Vivres, Commerce | 50 a ; 80 b |
+
+(LSS 15 l.80-91)
+
+#### Les forteresses et leurs environs › Voûtes
+
+| Lieu | T/R | Produits | Soldats |
+|---|---|---|---|
+| **Karak Izor** | 4/4 | Vivres, Luxe (argent), Métal, Commerce | 1 600 a ; 20 000 b |
+| Grung Byrn | 1/2 | Métal | 12 a ; 30 b |
+| Hochstadt | 3/3 | Vivres, Luxe (fromage), Laine | 45 a ; 40 b ; 400 c |
+| Khazid Algikarag | 2/3 | Luxe (bijoux) | 30 a ; 1 000 b |
+| Khazid Nekewukaz | 2/2 | Métal | 254 a ; 800 b |
+| **Karak Eksfilaz** | 4/4 | Métal, Commerce | 400 a ; 5 000 b |
+| Grung Mizpal | 1/2 | Vivres, Métal | 30 a ; 140 b |
+| Kazad Frukund | 1/2 | Vivres | 80 a ; 60 b |
+| **Karak Bhufdar** | 4/4 | Métal, Bois, Commerce | 200 a ; 2 200 b |
+| **Karak Kaferkammaz** | 4/4 | Luxe (marbre), Métal, Commerce | 200 a ; 2 500 b |
+| Grung Wyruvalk | 2/3 | Luxe (argent), Métal | 40 a ; 300 b |
+| Mont Grace | 3/3 | Vivres, Luxe (fromage), Laine | 40 a ; 60 b ; 300 c |
+| **Karak Grom** | 4/4 | Métal, Commerce | 240 a ; 2 600 b |
+| Domatburg | 3/3 | Vivres, Luxe (fromage), Laine | 30 a ; 40 b ; 800 c |
+| Kazad Sedazund | 2/2 | Vivres | 60 a ; 30 b |
+| Khazid Urbaz | 2/3 | Vivres, Métal | 16 a ; 200 b |
+
+(LSS 15 l.93-108)
+
+#### Les forteresses et leurs environs › Montagnes Grises
+
+| Lieu | T/R | Produits | Soldats |
+|---|---|---|---|
+| **Grimhold** | 3/2 | Commerce | 250 a ; 1 500 b |
+| **Karak Norn** | 4/4 | Luxe (argent), Métal, Commerce | 400 a ; 8 000 b |
+| Bergheim | 3/3 | Vivres, Luxe (fromage), Laine | 40 a ; 20 b ; 400 c |
+| Khazid Grimaz | 3/3 | Vivres | 40 a ; 400 b |
+| Khazid Thran | 3/3 | Vivres, Métal | 45 a ; 600 b |
+| **Karak Azgaraz** | 4/4 | Luxe (argent), Métal, Commerce | 200 a ; 3 200 b |
+| Comptoir d'Azgaraz | 1/2 | Vivres, Commerce | 8 a ; 30 b |
+| Grimbringrungaz | 1/2 | Vivres, Métal | 12 a ; 40 b |
+| Auberge de la Croix d'argent | 1/2 | Vivres, Luxe (fromage) | 10 a ; 40 b |
+| **Karak Ziflin** | 4/? | Métal, Commerce | 180 a ; 2 800 b |
+| Grung Ardzufak | 2/2 | Vivres, Métal | 20 a ; 100 b |
+| Kazad Elgazund | 2/2 | Métal | 40 a ; 120 b |
+
+(LSS 15 l.110-121)
+
+#### Les forteresses et leurs environs › Norsca
+
+| Lieu | T/R | Produits | Soldats |
+|---|---|---|---|
+| **Kraka Drak** | 4/3 | Vivres, Luxe (ambre, saphirs, argent), Commerce | 1 500 a ; 1 000 b |
+| Grung Kuldungor | 2/2 | Luxe (ambre), Métal | 50 a ; 200 b |
+| Khazid Ravik | 3/3 | Vivres, Luxe (fourrure, fromage), Laine | 180 a ; 1 800 b |
+| **Kraka Ravnsvake** | 4/4 | Luxe (okrinaduraz), Métal, Commerce | 2 000 a ; 14 000 b |
+| Grung Stekbrud | 2/2 | Luxe (argent), Métal | 20 a ; 180 b |
+| Khazid Bordkarag | 2/2 | Métal | 80 a ; 800 b |
+| Sjoktraken | 3/3 | Vivres, Luxe (ambre), Commerce | 120 a ; 1 000 b |
+| **Kraka Dorden** | 4/4 | Luxe (fourrure), Métal, Commerce | 1 200 a ; 10 000 b |
+| Grung Dobekzhuf | 2/2 | Vivres, Métal | 60 a ; 180 b |
+| **Grung Trakekarag** | 2/2 | Luxe (quartz), Métal | 45 a ; 120 b |
+| Khazid Fneldurk | 3/3 | Vivres, Luxe (fourrure), Métal | 120 a ; 1 800 b |
+| **Kraka Ornsmotek** | 4/4 | Luxe (diamants, fourrure, or, obsidienne), Commerce | 1 000 a ; 8 000 b |
+| Grung Diratduraz | 2/2 | Luxe (obsidienne) | 80 a ; 300 b |
+| Kazad Dumund | 2/2 | Vivres, Luxe (fromage) | 40 a ; 120 b |
+
+(LSS 15 l.123-136)
+
+### Preuves
 
 Le relevé donne à chaque place sa Taille, son souverain, sa population, sa Richesse, ses produits et sa garnison (LSS 15 l.67-136), avec sa légende (LSS 15 l.138-144) :
 
@@ -50,6 +159,19 @@ Le Projet en fait des lieux de `locations.json`. Karak Ravnsvake y est déjà un
 
 **Source :** LSS 40 l.5-11
 
+### Règle
+
+#### Séjourner › Si tu n'es pas un Nain
+
+**Tu n'as aucune Activité** tant que tu séjournes dans une forteresse naine, pas même celles qui gardent ton niveau de Carrière ou ton Statut. (LSS 40 l.7)
+
+Le MJ peut faire exception pour ce que tu fais seul, comme *Entraînement au combat*, ce qui rend service aux Nains, comme *Artisanat* ou certains *Revenus*, et ce que tes hôtes t'offrent par courtoisie, comme *Consulter un expert*. (LSS 40 l.7)
+
+- **Tire quand même ton événement** sur la table de la forteresse. Il compte pour les Nains du groupe, mais ne te touche pas, sauf avis contraire du MJ. (LSS 40 l.9)
+- **Certaines forteresses accueillent mieux** : Barak Varr reçoit les marchands, Karak Kadrin a un petit quartier humain, Karak aux Huit Pics recrute des mercenaires. Les amis des Nains sont bienvenus partout. (LSS 40 l.11)
+
+### Preuves
+
 Un non-Nain n’a par défaut aucune Activité dans une forteresse, sauf exceptions laissées au MJ (LSS 40 l.7) :
 
 > « By default, a non-Dwarf Character cannot take any Endeavours whilst stationed in a Dwarf hold, not even those necessary to maintain their Career level or Status. GMs can make exceptions for Endeavours practised in isolation (e.g. *Combat Training*), performed as a service to the Dwarfs (e.g. *Crafting*, certain kinds of *Income*), or received as a courtesy from their hosts (e.g. *Consult an Expert*). » — LSS 40 l.7
@@ -69,6 +191,51 @@ Certaines forteresses accueillent mieux (LSS 40 l.11) :
 ## Événements de karak (table 1d100)
 
 **Source :** LSS 41 l.3-133
+
+### Règle
+
+#### Séjourner › Ton événement
+
+**Dans une forteresse ou un grand avant-poste nain**, lance 1d100 ici, et non sur la table ordinaire : (LSS 41 l.5)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–04 | **Infestation.** Gobelins ou Skavens attaquent par en dessous. La Classe Guerrier doit se battre et y passe une Activité *Revenus*. Les autres peuvent se battre aussi : *Revenus* avec un Corps à corps ou un Projectiles, au Statut Argent 1. Personne ne fait d'autres *Revenus*. Le combat peut durer encore à la prochaine aventure |
+| 05–07 | **Éboulement.** Un PNJ allié est sous les décombres. Une Activité et un Test Difficile (−20) de Résistance ou de Savoir (Géologie) le sauvent. Si personne ne réussit, il meurt |
+| 08–10 | **Trolls au garde-manger.** Test d'Esquive Intermédiaire (+0), ou toutes tes armes et armures prennent 1 Dégât. Puis Test de Résistance Intermédiaire (+0), ou tu perds une Activité à te remettre |
+| 11–13 | **Honte familiale.** Un des tiens est accusé de vol, de paresse ou de lâcheté. Deux Activités lavent son nom. Sinon, ta réputation et celle du clan en souffrent des années |
+| 14–16 | **Portes closes.** Les *Revenus* des Classes Itinérant, Riverain et Marin sont divisés par deux. Quitter la forteresse peut être difficile |
+| 17–20 | **Offense.** Tu as vexé un Nain, qui t'en tient rancune. Deux Activités d'excuses, ou 1d10 CO, ou il te nuira plus tard |
+| 21–23 | **Mentalité de siège.** Des pillards rôdent. La Classe Paysan ne fait pas de *Revenus*, sauf les Mineurs. La nourriture coûte le double jusqu'à la fin de la prochaine aventure |
+| 24–26 | **Bagarre d'ivrognes.** À la prochaine aventure, la première attaque qui te touche inflige +3 Dégâts |
+| 27–29 | **Décret royal.** Un impôt, par point de Standing : 10 sous en Bronze, 5 pistoles en Argent, 1 CO en Or. Qui ne paie pas doit au roi une Faveur à la mesure de sa dette |
+| 30–31 | **Bête malade.** Test de Soin aux animaux Accessible (+20), et un de tes animaux guérit pour le prochain intermède. Sinon, il meurt. Sans animal, tu t'ébrèches une dent |
+| 32–34 | **C'était mieux avant.** Tu râles tout l'intermède |
+| 35–38 | **Aux armes.** Un Guerrier qui fait ses *Revenus* peut partir en guerre : Test Intermédiaire (+0) de Corps à corps ou de Projectiles. Réussi, on lui doit une Faveur Majeure. Raté, c'est lui qui la doit. Sa paie monte de 50 % |
+| 39–41 | **Serments à tenir.** Un PNJ réclame une Faveur que tu dois. Paie-la en Activités, ou à la prochaine aventure. Refuser fait de toi un parjure, et ton Standing baisse |
+| 42–45 | **Sombres nouvelles.** Jusqu'à la fin de la prochaine aventure, ton maximum de Chance baisse de 1 |
+| 46–48 | **Jugement rendu.** Le roi tranche une rancune entre ton clan et un autre. Test de Savoir (Loi) Intermédiaire (+0) pour l'emporter, ou une chance sur deux. Gagné : 25 PX. Perdu : tu perds une Activité à réparer |
+| 49–51 | **Rien à redire.** Une bonne semaine |
+| 52–55 | **Une rancune à porter.** Un Nain t'offense gravement. Avec les règles de Rancunes, inscris-le dans ton livre |
+| 56–58 | **Jours sombres.** Les torches manquent. Pendant la prochaine aventure, tu as un niveau de plus de *Vision nocturne* |
+| 59–60 | **Du neuf.** Un ingénieur invente un objet. Défends-le : tes aînés t'en estimeront peut-être moins, mais tu peux inverser les dés de tes Tests pour le fabriquer ou le commander |
+| 61–63 | **Respecte tes aînés.** Un ancien te raconte sa vie. Tu perds une Activité, mais tu as réussi *Consulter un expert* |
+| 64–66 | **Un apprenti.** Tu perds une Activité à corriger ses erreurs. Il te doit une Faveur Mineure et t'aide dès qu'il peut |
+| 67–69 | **Chasse aux Gobelins.** Test de Projectiles (Arbalète) Accessible (+20). Réussi : 1 CO, et 1 pistole par DR. Raté : tu dois 1 CO, ou une Faveur Mineure |
+| 70–73 | **Au travail.** Tu gagnes 20 % de plus cet intermède, ou 50 % de plus si ta Compétence de revenu est Résistance ou Métier |
+| 74–76 | **Belle trouvaille.** Un riche filon. Les Mineurs doublent leurs *Revenus*. Les matières premières pour fabriquer ou réparer coûtent moitié prix jusqu'à la fin de la prochaine aventure |
+| 77–80 | **Satisfaction.** Quelqu'un à qui tu gardes rancune te donne réparation. Avec les règles de Rancunes, prends les PX et raye son nom |
+| 81–83 | **Une bonne cuvée.** Tu commences la prochaine aventure de bonne humeur |
+| 84–85 | **Digne d'un Nain.** Un forgeron de ton clan répare un de tes objets, ou, s'il est intact, lui ajoute un Atout choisi par le MJ, voire une rune |
+| 86–88 | **Banquet.** Tu perds une Activité. Test de Résistance à l'alcool Intermédiaire (+0) : réussi, tu retiens une rumeur ou une piste, et davantage par DR |
+| 89–91 | **Nouveaux tunnels.** À la prochaine aventure, inverse les dés d'un Test fait en voyageant sous terre |
+| 92–94 | **Runes propices.** Inverse les dés des Tests de Forge runique faits pour graver une rune cet intermède |
+| 95–97 | **Vieux maître.** Inverse les dés d'un Test de ta Compétence de revenu avant la fin de la prochaine aventure |
+| 98–00 | **Les ancêtres sont vengés.** Une rancune de ton seigneur ou de ton clan est réglée. Avec les règles de Rancunes, ceux qui l'avaient inscrite prennent les PX et la rayent |
+
+(LSS 41 l.7-133)
+
+### Preuves
 
 La table remplace celle du livre de base quand le groupe passe son intermède dans un karak (LSS 41 l.5) :
 
@@ -325,6 +492,16 @@ Le Guide du joueur nain le vend aussi tout prêt, douze tirs à la fois (DPG 25 
 
 **Source :** LSS 42 l.122-128
 
+### Règle
+
+#### Les Activités des Nains › Prononcer le Serment de Tueur
+
+- **Ce que tu fais** : pendant une semaine, tu quittes ton clan et ta famille, tu règles tes affaires et tu donnes tes biens. (LSS 42 l.126)
+- **Ce que tu deviens** : un Tueur de Trolls, premier niveau de la Carrière de Tueur. Cela coûte 0 PX, même si tu viens d'une autre Classe ou n'as pas fini ta Carrière. (LSS 42 l.128)
+- **Si le MJ te laisse entrer à un niveau plus haut** : 100 PX. (LSS 42 l.128)
+
+### Preuves
+
 > « When you choose this Endeavour, you spend the week severing your links to clan and kin, resolving all outstanding business, shedding your worldly possessions, and dedicating yourself to the path of redemption by way of glorious doom. » — LSS 42 l.126
 
 > « At the end of the week, you change to level 1 of the Slayer Career (**WFRP**, page 114), becoming a Troll Slayer. This costs 0 XP, even if you are from a different Class, or have failed to complete your Career. If your GM permits you to enter the Slayer Career at a higher Career level — either using the normal Career Path for a Slayer, or the alternate Slayer Career levels in the **Dwarf Player's Guide**, page 58 — this transition costs 100 XP instead. » — LSS 42 l.128
@@ -336,6 +513,30 @@ Le Guide du joueur nain le vend aussi tout prêt, douze tirs à la fois (DPG 25 
 ## Tueurs : devoirs du rang et Gardes de Grimnir
 
 **Source :** LSS 50 l.23-47
+
+### Règle
+
+#### Les Tueurs › À l'écart
+
+- **Tu as renoncé au clan, à la guilde et à la forteresse.** Les Nains t'évitent, mais te vendent à manger, à boire, un lit et des armes. Seul Karak Kadrin accueille vraiment les Tueurs, dans un quartier à part. (LSS 50 l.25, LSS 50 l.27)
+- **Le MJ peut te dispenser des devoirs de ton niveau de Carrière** : tu n'as plus de rang à perdre. (LSS 50 l.29)
+
+#### Les Tueurs › Les Gardes de Grimnir
+
+**Des tatouages qui protègent de la magie.** On ne les donne qu'aux prêtres du destin et aux Tueurs qui ont déjà trompé la mort face à plusieurs ennemis notables. Les rares tatoueurs capables se trouvent au sanctuaire de Grimnir, à Karak Kadrin. (LSS 50 l.33, LSS 50 l.35)
+
+Le tatoueur réussit trois Tests, dans cet ordre : (LSS 50 l.37)
+
+1. **Savoir (Théologie) Très Difficile (−30).** (LSS 50 l.39)
+2. **Savoir (Runes) Difficile (−20).** (LSS 50 l.40)
+3. **Art (Tatouage) Intermédiaire (+0).** (LSS 50 l.41)
+
+- **Durée** : 10 + 2d10 heures, moins le Bonus de Dextérité du tatoueur. (LSS 50 l.43)
+- **Les trois réussis** : +2 niveaux à ton Talent *Résistance à la Magie*, si tu l'as. Son maximum passe à ton Bonus d'Endurance + 2. (LSS 50 l.47)
+- **Un Savoir raté** : les tatouages ont belle allure, et comptent comme possession de ta Carrière, sans autre effet. (LSS 50 l.45)
+- **Art raté** : ils sont flous ou inachevés, et il faut les reprendre. (LSS 50 l.45)
+
+### Preuves
 
 Le MJ peut dispenser un Tueur des devoirs de son rang (LSS 50 l.29) :
 
@@ -365,6 +566,18 @@ Les Gardes de Grimnir se gravent par trois Tests à la suite (LSS 50 l.37-47) :
 
 **Source :** DPG 21 l.11-17
 
+### Règle
+
+#### Forger une rune › Connaître les runes
+
+**Savoir (Runes)**, Compétence avancée d'Intelligence, réservée aux Nains sauf avis contraire du MJ. (DPG 21 l.5, DPG 21 l.13)
+
+- **Ce qu'elle permet** : reconnaître une rune et ses pouvoirs, savoir quels matériaux il faut et où les trouver, connaître les grands Forgerons des runes et leurs œuvres, faire apparaître une inscription effacée ou cachée. (DPG 21 l.15)
+- **Elle ne s'apprend pas dans les livres**, seulement de la bouche d'un membre de la guilde. (DPG 21 l.17)
+- **Un apprenti doit la posséder à fond** avant qu'on le laisse forger sa première rune. (DPG 21 l.17)
+
+### Preuves
+
 Une Spécialisation avancée de Savoir, que les Gardes de Grimnir demandent (LSS 50 l.40) :
 
 > « Runelore covers a Dwarf 's knowledge of the history, processes, and effects of magical runes (page 121). Characters can use the Skill to anticipate what materials are useful for crafting a rune, and where those materials can be found. It covers knowledge of famous Runesmiths — what their masterworks were, and the sagas of their original creation. Besides identifying runes and their powers, the Specialisation also covers knowledge of Dwarf magical secrets, such as how to reveal faded or invisible inscriptions. » — DPG 21 l.15
@@ -378,6 +591,14 @@ Une Spécialisation avancée de Savoir, que les Gardes de Grimnir demandent (LSS
 ## Canon des Barbe-de-Bronze
 
 **Source :** LSS 32 l.41-43
+
+### Règle
+
+#### Artillerie naine › Commander un canon aux Barbe-de-Bronze
+
+**1 000 CO, à Karak Norn.** Un canon nain, *Solide 2* et *Raffiné 2*, sans aucun malus à Portée Longue ou Extrême. (LSS 32 l.43)
+
+### Preuves
 
 > « Should a Character commission a cannon from the Bronzebeards, it will possess the following qualities in addition to those normally possessed by a Dwarf cannon (**Dwarf Player's Guide** page 99): *Durable 2, Fine 2*. The cannon also suffers no penalties to hit targets at Long or Extreme Range. The asking price for such an engine of destruction is 1,000 GC. » — LSS 32 l.43
 
@@ -515,3 +736,259 @@ Le Rituel « Rouse Idol of Gork (or Mork) » s’apprend pour 0 PX (LSS 55 l.29-
 **Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesmaladies-du-clan-morbidus)
 
 ---
+
+---
+
+## Activités de forteresse — LSS 42, 48
+
+**Source :** LSS 42 l.5, LSS 42 l.11, LSS 42 l.15-19, LSS 42 l.23-40, LSS 42 l.42, LSS 42 l.44, LSS 42 l.85-87, LSS 42 l.110, LSS 42 l.114-120, LSS 48 l.39, LSS 48 l.43-48
+
+### Règle
+
+#### Séjourner › L'humeur de la forteresse
+
+**Quand vous réparez des torts faits aux Nains, tout le monde s'en ressent.** À chaque intermède, après les événements, le MJ lance 1d10. Si la dernière aventure tournait autour de rancunes, il ajoute ou retire jusqu'à 2, selon la réparation obtenue. L'effet dure jusqu'à la fin de la prochaine aventure. (LSS 48 l.39)
+
+| 1d10 | Les Nains du coin |
+|---|---|
+| −1 | **C'en est trop.** −10 aux Tests sociaux avec eux. Un PNJ que vous connaissez devient Tueur |
+| 0–2 | **En colère.** −5 aux Tests sociaux avec eux |
+| 3–9 | **Ils ronchonnent.** Rien |
+| 10–12 | **Satisfaits.** Ils ont 5 de plus en Sociabilité, et votre maximum de Chance monte de 1 |
+
+(LSS 48 l.43-48)
+
+#### Les Activités des Nains › Ton Standing monte plus vite
+
+**Une Activité qui augmente ton Standing pour un temps**, comme *Réputation*, l'augmente deux fois plus. (LSS 42 l.11)
+
+#### Les Activités des Nains › Creuser un tunnel
+
+**Un tunnel court** : saper un rempart, sortir d'un siège, atteindre un filon, surprendre une armée. (LSS 42 l.15)
+
+1. **Test étendu de Résistance Accessible (+20)**, un jet par Personnage et par Activité. À plusieurs, l'un de vous peut lancer Savoir (Géologie) Accessible (+20) à la place. (LSS 42 l.17)
+2. **Additionne les DR à réunir** : (LSS 42 l.19)
+
+| Le tunnel | DR à réunir |
+|---|---|
+| **Place** : trou de rat | 5 |
+| Couloir bas | 10 |
+| Grande caverne, avec des machines à vapeur | 20 ou plus |
+| **Lumière** : noir complet | rien de plus |
+| Lueur lointaine, avec une ou deux lampes ou puits de jour | 5 de plus |
+| Éclairé, avec des torches tout du long | 10 de plus |
+| **Solidité** : fragile | rien de plus |
+| Usé | 5 de plus |
+| À toute épreuve | 10 de plus |
+| **Court ou peu profond**, une fosse par exemple | la moitié |
+| **Très long** | 5 de plus, ou davantage |
+| **En secret** | 5 de plus |
+
+(LSS 42 l.23-40)
+
+- **Des mineurs t'aident** : +1 DR par PNJ d'expérience, au début de la prochaine aventure. Leur nombre n'est pas limité, et cela remplace l'aide ordinaire. (LSS 42 l.44)
+- **Un tunnel qui existe déjà** peut être renforcé ou affaibli de la même façon. L'affaiblir ne demande aucun DR pour la Solidité, mais la Place, le secret et la longueur comptent. (LSS 42 l.42)
+
+#### Les Activités des Nains › Consulter les archives
+
+- **Il te faut l'accès aux annales de la forteresse.** (LSS 42 l.85)
+- **Test Accessible (+20)** de Recherche, ou du Savoir qui convient. Tu apprends autant d'éléments que tes DR le permettent, comme avec *Recherche de savoir*. (LSS 42 l.85)
+- **À la prochaine aventure** : +20 au Test social quand tu cites ces archives pour convaincre un autre Nain. (LSS 42 l.87)
+
+#### Les Activités des Nains › Prêter serment
+
+- **Qui** : tout le groupe, pendant le même intermède, si vous jouez avec les Rancunes de groupe. (LSS 42 l.116)
+- **Ce que vous gagnez** : une nouvelle Rancune de groupe, de sang si vous voulez. (LSS 42 l.118)
+- **À qui** : à un PNJ présent, qui accepte votre aide pour régler ses griefs, ou à un mort dont vous achevez l'œuvre. (LSS 42 l.120)
+
+### Preuves
+
+> « The Endeavours below are new downtime options available exclusively for Dwarf Characters. As befitting such an industrious people, most are variants of the *Crafting* Endeavour, with special rules specific to what precisely is being fabricated. » — LSS 42 l.5
+
+> « A Dwarf Character using an Endeavour to temporarily increase their Standing (e.g. the *Reputation* Endeavour, **WFRP** page 201) doubles any increases to their Standing they gain from a successful Test. » — LSS 42 l.11
+
+> « This Endeavour can be used to dig new, relatively short, underground routes — enough to undermine a fortress wall, escape an encircling enemy, access a new mineral deposit, or intercept an approaching army. Long-distance construction projects are beyond the scope of this Endeavour, as they involve the participation of whole mining clans. » — LSS 42 l.15
+
+> « Digging a tunnel is an Extended Test. By default, it requires **Average (+20) Endurance** Tests, and each Character can make one Test per Endeavour. If multiple Characters are working on the same tunnel, one of them can make an **Average (+20) Lore (Geology)** Test instead, but all other Characters must use the *Endurance* Skill. » — LSS 42 l.17
+
+> « The number of SL required to complete the tunnel vary according to its Space, Visibility, Integrity, and other factors. » — LSS 42 l.19
+
+| Tunnel Features | SL Required | LSS 42 l.23 |
+|---|---|---|
+| Rathole | 5 | LSS 42 l.26 |
+| Underpass | 10 | LSS 42 l.27 |
+| Grand Cavern (only engineering steamcraft can produce tunnels of this scale) | 20+ | LSS 42 l.28 |
+| Pitch Black | +0 | LSS 42 l.30 |
+| Distant Light (one or two lamps or light shafts installed) | +5 | LSS 42 l.31 |
+| Illuminated (lined with torches) | +10 | LSS 42 l.32 |
+| Flimsy | +0 | LSS 42 l.34 |
+| Weathered | +5 | LSS 42 l.35 |
+| Rock Solid | +10 | LSS 42 l.36 |
+| Excavations are short, shallow, or not extensive (e.g. digging a pit instead of a tunnel) | Halve SL | LSS 42 l.38 |
+| Excavations are unusually extensive (e.g. digging as far as an encircling enemy’s officer tent or baggage train) | +5 or more | LSS 42 l.39 |
+| Digging must be conducted in utmost secrecy | +5 | LSS 42 l.40 |
+
+> « This Endeavour can also be used to increase or decrease the Integrity Rating of an existing tunnel (see page 64). The former can be achieved in secret through deliberate undermining, the latter by installing supports to reinforce crumbling foundations. No additional SL is required to decrease the Integrity Rating of a particular stretch of the tunnel, though the area of space that is being undermined, the need for secrecy, and other factors must still be considered. » — LSS 42 l.42
+
+> « Digging a tunnel is much easier with a trained team of miners to help you do it. For each NPC excavator with relevant experience that helps you work on *Advancing Underground*, you gain an additional +1 SL towards the Extended Test, at the start of the next adventure. This replaces the usual rule for Assistance — you do gain any bonuses on your own Test, but there are no restrictions on the number of NPCs who can help you. » — LSS 42 l.44
+
+> « *Consult the Archives* is a modified version of the *Research Lore* Endeavour, for Characters who have access to the annals of a Dwarf hold. Make an **Average (+20) Research** or relevant **Lore** Test — you acquire pieces of relevant information proportionate to your SL, as normal. » — LSS 42 l.85
+
+> « Because your information is gleaned from the most venerable ancestors, it is held in especially high regard by your kinsfolk. When you disclose the information you learned through this Endeavour to persuade another Dwarf in the upcoming adventure, take a +20 bonus on any relevant social Skill Test. » — LSS 42 l.87
+
+> « You practise the magical runecraft of your people, infusing a physical object with arcane power. The full rules for crafting runes can be found in the **Dwarf Player's Guide**, pages 123–124. » — LSS 42 l.110
+
+> « Dwarfs swear oaths to kith, kin, clan, and lord, to accept another's grudges as their own, and commit to avenging them. However fierce a scorned Dwarf might be, they can never match the combined wrath of a Dwarf band united in pursuit of restitution. » — LSS 42 l.114
+
+> « This Endeavour can only be selected if you are using the rules for Party Grudges (**Dwarf Player's Guide**, page 84) instead of Party Ambitions. Furthermore, for the oath to take effect, all Characters in the party must select it as an Endeavour during the same period of downtime. » — LSS 42 l.116
+
+> « The Characters gain a new Party Grudge. The Grudge is added to their book in the same way as usual, and provides all the usual benefits for satisfaction. The new Grudge may be a Blood Grudge (**Dwarf Player's Guide**, page 82). » — LSS 42 l.118
+
+> « The new Grudge should relate in some way to the outstanding grievances of an NPC, who is physically present when the oath is sworn, and who willingly accepts the party's service. Alternatively, it can be sworn to the dead, as a promise to conclude the unfinished business of a slain player Character or departed ancestor. » — LSS 42 l.120
+
+> « Between adventures, after Events are rolled, roll 1d10 and consult the **Reckoning Table** below, which represents how frustrated the local Dwarfs are as they record new grudges, bemoan old ones, and strike out both, modified by the Characters' own experiences. If the Characters' last adventure revolved around grudges, add or subtract up to 2 depending on how decisively they satisfied Dwarf honour. Alternatively, decide on an appropriate result depending on circumstances. Apply the effects until the end of the next adventure and reflect the prevailing mood in scenes involving Dwarfs. » — LSS 48 l.39
+
+| 1d10 | Effects | LSS 48 l.43 |
+|---|---|---|
+| –1 | **A Grudge Too Far:** Grimnir’s beard! The Dawi will avenge this atrocity and damn the cost! *All social Tests involving local Dwarfs suffer a –10 penalty and one NPC known to the Characters becomes a Slayer.* | LSS 48 l.45 |
+| 00–02 | **Angry:** Insults upon insults have the Dawi in a mighty foul mood. *All social Tests involving local Dwarfs suffer a –5 penalty.* | LSS 48 l.46 |
+| 03–09 | **Grumbling:** The shame of unresolved grudges weighs on the Dawi, but they endure as they must. *No effect.* | LSS 48 l.47 |
+| 10–12 | **Satisfied:** A shrinking list of extant grudges heartens the Dawi and honours the ancestors. *All local Dwarfs gain +5 Fellowship and each Character gains +1 maximum Fortune.* | LSS 48 l.48 |
+
+---
+
+## Rancunes — DPG 22
+
+**Source :** DPG 22 l.7, DPG 22 l.11-21, DPG 22 l.29, DPG 22 l.33, DPG 22 l.35, DPG 22 l.39-45, DPG 22 l.49, DPG 22 l.53-55, DPG 22 l.59-67, DPG 22 l.73, DPG 22 l.79-85
+
+### Règle
+
+#### Le livre des rancunes › À la place des Ambitions
+
+**Un Nain peut tenir des Rancunes au lieu d'Ambitions**, pas les deux. Il gagne toujours les PX de fin de séance et d'aventure. (DPG 22 l.7)
+
+**Au départ** : trois Rancunes, dont une seule de sang au plus. (DPG 22 l.33)
+
+#### Le livre des rancunes › En inscrire une
+
+Écris dans ton livre : (DPG 22 l.11)
+
+1. **L'offense.** Inutile si on t'a déjà donné réparation. (DPG 22 l.11)
+2. **Le coupable** : une personne, un groupe, parfois une chose. (DPG 22 l.13)
+3. **La réparation que tu exiges.** À toi de la choisir, à la mesure de l'offense. (DPG 22 l.15)
+4. **La date**, avec la place d'écrire celle du règlement. (DPG 22 l.19)
+
+- **Quand** : à la fin de chaque séance, une Rancune contre quelqu'un qui t'a offensé. Si personne ne l'a fait, tu peux inscrire une vieille histoire. (DPG 22 l.39, DPG 22 l.43)
+- **Plusieurs à la fois** : avec l'accord du MJ. Chacune en plus te retire 1 point de Chance au début de la prochaine séance. (DPG 22 l.45)
+- **Pour l'effacer**, il n'y a qu'un moyen : la régler. Leur nombre n'est pas limité. (DPG 22 l.21, DPG 22 l.41)
+
+#### Le livre des rancunes › Quelle réparation exiger
+
+| Offense | Réparation d'usage |
+|---|---|
+| On a sali ton honneur | Des excuses, aussi publiques que l'insulte. De l'argent si tu as perdu des gains |
+| On a sali tes ancêtres | Des excuses publiques, de l'or, et des efforts pour rétablir leur honneur |
+| Vol, tromperie, dégâts | Tout rembourser, de l'or en plus, et réparer ou remplacer |
+| Blessure | La même blessure, et de l'or pour les gains perdus |
+| Serment tenu mais manqué | Excuses et argent du clan du coupable. Il peut être banni ou prêter le Serment de Tueur |
+| Mort, torture, mutilation, barbe coupée | La mort du coupable |
+| Parjure volontaire | La mort du coupable |
+
+(DPG 22 l.79-85)
+
+**Un Nain condamné à mort** peut choisir sa mort en prêtant le Serment de Tueur. (DPG 22 l.84)
+
+#### Le livre des rancunes › Rancune de sang
+
+**Elle exige la mort du coupable** : blessure atroce, parjure voulu, créature monstrueuse. (DPG 22 l.29)
+
+| Devant le coupable | Ce que tu subis |
+|---|---|
+| Rancune | *Animosité* |
+| Rancune de sang | *Haine* |
+
+(DPG 22 l.49)
+
+#### Le livre des rancunes › La régler
+
+| Une fois réglée | PX |
+|---|---|
+| Rancune | 25 |
+| Rancune de sang | 50 |
+
+(DPG 22 l.55)
+
+- **Réglée** quand tu reçois la réparation écrite. (DPG 22 l.53)
+- **Une Rancune de sang** ne l'est que si le coupable meurt de ta main, ou de celle d'un allié ou d'un parent qui agit pour toi. (DPG 22 l.53)
+- **Le coupable meurt sans payer** : la Rancune passe à son plus proche parent adulte, son seigneur ou son maître. (DPG 22 l.53)
+
+#### Le livre des rancunes › Rancunes de groupe
+
+**Un groupe fait surtout de Nains** peut les prendre à la place des Ambitions de groupe : trois au départ, toutes de sang si vous voulez. (DPG 22 l.59, DPG 22 l.61)
+
+- **Réglée** quand tous les joueurs sont d'accord : 25 PX, ou 50 si elle est de sang, pour chacun de ceux qui l'ont dans leur livre. (DPG 22 l.63)
+- **En prendre une nouvelle** : vous inscrivez tous la même comme Rancune personnelle de la séance. (DPG 22 l.63)
+- **Ceux qui ne sont pas Nains** gagnent les PX aussi, sans tenir de livre ni subir *Animosité* ou *Haine*. Ils gardent leurs Ambitions personnelles. (DPG 22 l.65, DPG 22 l.67)
+
+#### Le livre des rancunes › Mourir sans les régler
+
+**Ton prochain Personnage reçoit la moitié des PX** gagnés en jeu par le Nain mort, moins 25 PX par Rancune non réglée, ou 50 si elle est de sang. (DPG 22 l.73)
+
+**S'il est de sa famille**, il hérite des Rancunes qui restent. (DPG 22 l.73)
+
+### Preuves
+
+> « Grudges are an alternate system for Dwarf Characters to generate XP. They supersede the rules for Ambitions detailed in **WFRP Core Rulebook**. A Dwarf Character can track either Grudges or Ambitions, but not both — and a party of mostly Dwarf Characters must decide if they will be using Party Grudges or Party Ambitions. Though Dwarf Characters cannot gain XP through Ambitions, they still gain XP through end-of-session rewards, adventure rewards, or bonuses at the GM's discretion. » — DPG 22 l.7
+
+> « A Grudge is a record of words or actions taken by another creature which have impugned a Dwarf 's honour. Each Dwarf Character records their Grudges in a personal log, referred to as a Book of Grudges (or simply "book"). When recorded, a Grudge should specify the following: **A summary of the offence** which warranted the Grudge, e.g. spilling my pint; stealing my axe; killing my brother. A Grudge is not worth recording if appropriate restitution has already been obtained, e.g. you were bought a new drink; recovered your axe; or killed the creature responsible. » — DPG 22 l.11
+
+> « **The perpetrator**, in as much as the Dwarf is able to identify them, e.g. Ralfa Facebruiser, the Silver Shakes gang, a goblin from the Red Eye tribe missing two front teeth. Grudges against groups, or very occasionally, inanimate objects, are also acceptable. » — DPG 22 l.13
+
+> « **The restitution necessary to satisfy the Grudge**. Whilst the Grudges of kings and clan leaders carefully consider appropriate restitution with reference to legal precedent, individual Dwarfs (and players) are free to set whatever restitution they consider reasonable and proportionate to the severity of the grudge. » — DPG 22 l.15
+
+> « If restitution is unreasonably low, the Dwarf may acquire a reputation as a pushover (and the player may deprive themselves of restitution benefits); if restitution is unreasonably high, the Dwarf will quickly acquire more Grudges than they are able to settle (and the player may deprive themselves of XP). » — DPG 22 l.17
+
+> « **The date of the offence**. You should also leave space to record the date that the Grudge is satisfied. » — DPG 22 l.19
+
+> « Once a Grudge is entered into your book, it cannot be removed except by satisfying the Grudge. Because Dwarf Characters can accumulate several Grudges over the course of their adventures, they may struggle to record all their Grudges on their character sheet. The Book of Grudges journal, sold separately, is perfect for the purpose of recording these Grudges. » — DPG 22 l.21
+
+> « Some Grudges are much more serious than others. Grudges that demand the death of the perpetrator — those involving grievous harm, deliberate oath breaking, or monstrous creatures like Orcs, Goblins, Skaven, or followers of Chaos — are referred to as Blood Grudges. These Grudges are usually harder to settle, and impose more exacting effects on the Character when forced to interact with their perpetrators, but award more XP to Characters who successfully obtain satisfaction. » — DPG 22 l.29
+
+> « Instead of choosing a Short-term Ambition and Long-term Ambition in Stage 6 of Character Creation, a Dwarf Character can start with three Grudges. Record them in your book according to the process above. No more than one of these starting Grudges can be a Blood Grudge. » — DPG 22 l.33
+
+> « As with Ambitions, it's a good idea to talk to your GM when choosing your Grudges, so your GM can advise if you'll get a reasonable chance to resolve the Grudge during the game. » — DPG 22 l.35
+
+> « At the end of each session, you can choose to gain a new Grudge. Choose an individual that insulted you during the session, and record the Grudge you bear against them per the usual process. » — DPG 22 l.39
+
+> « Unlike Ambitions, you do not need to swap a Grudge for an existing Grudge that you have completed or abandoned. For this reason, it is possible for your book of Grudges to grow over the course of a campaign. » — DPG 22 l.41
+
+> « If the entire session passes without an insult grievous enough to be entered in your book, you may still choose to enter a historic grievance as a Grudge. This refers to an incident that occurred off-screen, during downtime, or before play started, which has until this point not been relevant. As with starting Grudges, players should confer with the GM to ensure this new Grudge will have an opportunity to be pertinent during the game. » — DPG 22 l.43
+
+> « If you should endure a session of such rage-inducing offences that you wish to enter multiple Grudges into your book, you can speak to your GM about adding more than one Grudge. For each additional Grudge you add into your book, you reduce the number of Fortune points you start the next session with by 1. You cannot add more additional Grudges than you have Fortune points to spend — if you find yourself in this situation, your GM may suggest consolidating your many grievances into a single Grudge that accommodates them all. » — DPG 22 l.45
+
+> « Dwarfs take their Grudges extremely personally. When interacting with an individual they bear a Grudge against, they find it difficult to think of anything but getting satisfaction. When interacting with an individual you bear a Grudge against, apply the *Animosity* Psychology trait. When interacting with an individual you bear a Blood Grudge against, apply the *Hatred* Psychology trait instead. See **WFRP Core Rulebook** for details. » — DPG 22 l.49
+
+> « Grudges are resolved when you receive the restitution listed in your book. Update the Grudge by noting the date it was satisfied in your book. If you learn that the Grudge's perpetrator has died without making recompense, the Grudge is inherited by their closest adult relative, liege-lord, den mother, or undead master (as appropriate). A Blood Grudge is only satisfied if the perpetrator is slain by you, or allies and kin satisfying the Grudge on your behalf. » — DPG 22 l.53
+
+> « A satisfied Grudge awards 25 XP. A satisfied Blood Grudges awards an additional +25 XP, for a total of 50 XP. » — DPG 22 l.55
+
+> « If a group consists mostly of Dwarf Characters, they may choose to use Party Grudges rather than Party Ambitions. This reflects the group's commitment to avenge wrongs paid to their party, their clan, their hold, or the Dwarf people as a whole. » — DPG 22 l.59
+
+> « Instead of choosing a Short-term Party Ambition and Long-term Party Ambition in Stage 6 of Character Creation, a group of mostly Dwarf Characters can choose to start with three Party Grudges. Any number of these can be Blood Grudges. Dwarf Characters record Party Grudges in their books individually, in exactly the same way as personal Grudges, and agree between themselves what appropriate restitution should be. » — DPG 22 l.61
+
+> « Party Grudges are resolved in the same way as personal Grudges. When all players agree the Grudge is settled, all Characters with the Grudge in their book earn 25 XP (an additional +25 XP for Blood Grudges), then marks the Grudge as satisfied. To acquire new Party Grudges, the whole group can choose to record the same Grudge as their personal Grudge for a session. » — DPG 22 l.63
+
+> « Non-Dwarf Characters in a group with Party Grudges gain XP when the Party Grudges are satisfied, in the same way as their Dwarf companions. » — DPG 22 l.65
+
+> « They also gain XP from the satisfaction of a Grudge that appears in the books of all Dwarf Characters in their party. However, non-Dwarf Characters do not track Grudges in their own book, do not apply the Psychological traits of interacting with Party Grudge perpetrators, and use personal Ambitions instead of personal Grudges. » — DPG 22 l.67
+
+> « If a Dwarf Character dies, their player's new Character starts with additional XP, equal to half the XP the deceased Character acquired in play. However, this bonus XP is reduced by 25 XP for every outstanding Grudge the deceased Character had upon death, and reduced by an additional 25 XP (50 XP total) for every outstanding Blood Grudge. If the player's new Character considers the deceased Character to be kin, any outstanding Grudges of the deceased Character are transferred directly into the new Character's book of Grudges. » — DPG 22 l.73
+
+| Slander of personal honour (accusing a Dwarf of lying or shoddy craftsmanship) | An apology, as public as the insult, may suffice; compensation if the slander materially impacted earnings | DPG 22 l.79 |
+|---|---|---|
+| Slander of ancestral honour ( disparaging the work of kinsfolk, or speaking ill of the dead) | A public apology, with a gratuity of gold, and efforts to affirm your ancestor’s honour | DPG 22 l.80 |
+| Material misappropriation (stealing, supplying defective goods, property damage) | Full recompense, plus gold to correct the insult, and labour to replace or repair damaged goods | DPG 22 l.81 |
+| Personal injury (suffered whilst using machinery crafted with a defect, fighting in a brawl) | Injury in kind (e.g. an eye for an eye), gold to compensate loss of earnings | DPG 22 l.82 |
+| Failure when attempting to fulfil an oath (a bodyguard’s failure to protect your kin, or cowardice in battle) | Apology and compensation from the perpetrator’s clan; perpetrator may be exiled from their clan, or swear the Slayer Oath | DPG 22 l.83 |
+| Death, torture, violation, attempted murder, or purposeful mutilation (beard trimming) of self or kinsfolk | Death of the perpetrator (see Blood Grudge); Dwarf perpetrators may be granted leniency to choose the manner of their deaths, by swearing the Slayer Oath | DPG 22 l.84 |
+| Deliberate oathbreaking (refusing to answer a lord’s call to arms, or kin-slaying) | Death of the perpetrator (see Blood Grudge); see options for leniency above | DPG 22 l.85 |

@@ -69,6 +69,8 @@
 - [Voyage en pleine nature : le soir au camp — DSLF 117, 119](#voyage-en-pleine-nature--le-soir-au-camp--dslf-117-119)
 - [Voyage en pleine nature : les événements — DSLF 113](#voyage-en-pleine-nature--les-événements--dslf-113)
 - [Voyage en pleine nature : ruines, monolithes et tombes — DSLF 114](#voyage-en-pleine-nature--ruines-monolithes-et-tombes--dslf-114)
+- [Voyage souterrain — LSS 34 à 37](#voyage-souterrain--lss-34-à-37)
+- [Véhicules à vapeur nains — DPG 21, 28 à 30](#véhicules-à-vapeur-nains--dpg-21-28-à-30)
 
 ---
 
@@ -3871,3 +3873,421 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 8 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons | A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc. | Rockfall Trap ; A trap has been set whereby rocks will fall on any Characters treading on a loose paving slab. Each member of the party must take a Challenging (+0) Perception Test. The first Character to fail is struck and takes 1d10 Damage to the Head modified by Armour Points and Toughness. | DSLF 114 l.74 |
 | 9 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Banshee | A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality. | Yellow Mould ; A patch of Yellow Mould is spotted on an Easy (+20) Lore (Plants) or Challenging (+0) Lore (Herbs) Test. Characters can avoid triggering the mould on an Average (+20) Stealth Test. If triggered, it releases a cloud of spores 5 yards wide which lasts 1d10 Rounds. Characters in the area must pass an Average (+20) Endurance Test or gain 1 Blinded Condition, plus a further 1 Blinded Condition per –SL. Characters receive 1 Wound for every round spent in the cloud. | DSLF 114 l.75 |
 | 10 | Heavy Stone Covering ; Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Cairn Wraith | Magical items, either a weapon (see Archives of the Empire Volume 2) or D10 potions (see Winds of Magic). | Labyrinthine Passageways ; To reach the main burial chamber the Characters must navigate a network of passages. Finding a way through requires an Extended Challenging (+0) Navigation Test to a total of 20 SL. Any fumbles result in the Characters returning to the entrance and having to start again. | DSLF 114 l.76 |
+
+---
+
+## Voyage souterrain — LSS 34 à 37
+
+**Source :** LSS 34 l.5-9, LSS 34 l.13-17, LSS 35 l.7, LSS 35 l.13, LSS 35 l.17-21, LSS 35 l.27, LSS 35 l.35-37, LSS 35 l.45, LSS 35 l.55, LSS 35 l.65, LSS 35 l.75-79, LSS 36 l.7-9, LSS 36 l.15, LSS 36 l.21, LSS 36 l.27, LSS 36 l.31-33, LSS 36 l.39, LSS 37 l.5, LSS 37 l.13-22
+
+### Règle
+
+#### Le trajet › Dans l'ordre
+
+1. **Le MJ compte les Étapes**, souvent une par jour : 20 km en 8 heures de marche. (LSS 34 l.7)
+2. **Avant le départ**, l'un de vous fait un Test d'Orientation Intermédiaire (+0), avec +2 DR s'il a une bonne carte. Réussi, une Étape de moins, sans descendre sous une. (LSS 34 l.9)
+3. **À chaque Étape**, le MJ tire l'état des tunnels. (LSS 35 l.7)
+4. **Chacun fait une Activité.** Un Test raté te donne un État Exténué. Il reste en général jusqu'à la fin du trajet, ou jusqu'à un bon camp. (LSS 36 l.7, LSS 36 l.9)
+5. **Le MJ lance 1d10.** Sur 8 ou plus, il tire une rencontre. (LSS 37 l.5)
+
+**Si le trajet sort au grand jour**, passe aux règles du voyage en surface pour ces Étapes. (LSS 35 l.27)
+
+#### Le trajet › Quelques routes
+
+| Route | Étapes |
+|---|---|
+| Karak Azgaraz à Karak Norn | 12 |
+| Karak Norn à Karak Hirn | 20 |
+| Karaz-a-Karak à Barak Varr | 25 |
+| Karak Kadrin à Karak Azul | 50 |
+| La route de Kislev | 95 |
+
+(LSS 34 l.13-17)
+
+#### Le trajet › L'état des tunnels
+
+**Lance 1d10 à chaque Étape**, selon l'endroit : (LSS 35 l.13)
+
+| État | Ungdrin Ankor | Frontière naine | Terriers maudits |
+|---|---|---|---|
+| Surveillé | 1–2 | 1 | – |
+| Entretenu | 3–4 | 2–3 | 1 |
+| Désert | 5–6 | 4–5 | 2–4 |
+| Croulant | 7–8 | 6–7 | 5–7 |
+| Occupé | 9–10 | 8–10 | 8–10 |
+
+(LSS 35 l.17-21)
+
+- **Ungdrin Ankor** : la grande route souterraine des Montagnes du Bord du Monde, de Karak Kadrin à Karak Azul, et ses voies vers Barak Varr. (LSS 35 l.11)
+- **Frontière naine** : les Voûtes, les Montagnes Grises, les Montagnes Noires, la Norsca. (LSS 35 l.11)
+- **Terriers maudits** : là où les Nains n'ont plus rien, comme le sud des Montagnes du Bord du Monde. (LSS 35 l.11)
+
+#### Le trajet › Ce que l'état change
+
+- **Surveillé** : +10 pour monter le camp. Tu peux te reposer. Le MJ tire deux rencontres et vous choisissez. (LSS 35 l.35)
+- **Entretenu** : tu peux te reposer. (LSS 35 l.45)
+- **Désert** : +1 DR en Perception à l'oreille, −1 DR en Calme. (LSS 35 l.55)
+- **Croulant** : chacun fait un Test d'Athlétisme Intermédiaire (+0). Raté, il choisit : un État Exténué, ou un jet d'effondrement. (LSS 35 l.65)
+- **Occupé** : chacun fait un Test de Discrétion (Souterraine) Accessible (+20). Si l'un rate, on vous poursuit, avec une Distance de 2, et 1 de plus par Personnage qui a réussi. (LSS 35 l.75, LSS 35 l.77)
+
+**S'il y a un combat**, l'état donne la lumière et la solidité : (LSS 35 l.23)
+
+| État | Lumière | Solidité |
+|---|---|---|
+| Surveillé | Éclairé | À toute épreuve |
+| Entretenu | Lueur lointaine | À toute épreuve |
+| Désert | Noir complet | Usé |
+| Croulant | Lueur lointaine | Fragile |
+| Occupé | Lueur lointaine | Usé |
+
+(LSS 35 l.39-41, LSS 35 l.47-49, LSS 35 l.57-59, LSS 35 l.67-69, LSS 35 l.81-83)
+
+#### Activités sous terre › Trouver à boire
+
+**Test de Survie en extérieur Intermédiaire (+0).** Réussi, de l'eau pour plusieurs compagnons, pendant 1 jour, et 1 de plus par DR. (LSS 36 l.15)
+
+#### Activités sous terre › Monter la garde
+
+**Test de Perception Intermédiaire (+0).** Réussi, personne n'est Surpris jusqu'à l'Étape suivante, et vous avez +20 contre le danger qui rôde. (LSS 36 l.21)
+
+#### Activités sous terre › Installer le camp
+
+**Test de Guérison ou de Survie en extérieur Intermédiaire (+0).** Réussi, tu retires un État Exténué, à toi ou à un allié, et un de plus par DR. Ou bien ton Test de Guérison soigne comme d'habitude. (LSS 36 l.27)
+
+#### Activités sous terre › Cartographier la route
+
+**Un Test à chaque Étape**, de Métier (Cartographe) Intermédiaire (+0) ou d'Art (Dessin) Complexe (−10). (LSS 36 l.31)
+
+- **Une carte finie** : +20 au Test qui réduit les Étapes, dans un sens ou dans l'autre. (LSS 36 l.33)
+- **La vendre** : 1 CO si elle est juste, 3 CO ou plus si tu prends le temps de l'embellir. (LSS 36 l.33)
+
+#### Activités sous terre › Récupérer
+
+**Seulement dans un tunnel Surveillé ou Entretenu, et sans État Exténué.** Tu guéris chaque jour ton Bonus d'Endurance en Blessures de plus. (LSS 36 l.39)
+
+#### Rencontres › La table
+
+| 2d10 | Rencontre |
+|---|---|
+| 2 | **Un mal oublié.** Malepierre ou démon enchaîné. Test de Résistance (+0) contre une exposition Modérée à la Corruption |
+| 3–4 | **Passage bouché.** Dégagez-le : Test de Résistance (+0) chacun, ou un État Exténué. Ou bien un détour, une Étape de plus |
+| 5–6 | **Un danger rôde.** Test d'Esquive (+0) chacun, ou 8 Dégâts à un endroit au hasard |
+| 7–8 | **Marche pénible.** Test de Résistance ou de Survie en extérieur (+20) chacun, ou un État Exténué |
+| 9–12 | **Désorientés.** L'un de vous réussit un Test d'Orientation ou de Signes secrets (Mineur) (+0), ou une Étape de plus |
+| 13–14 | **Air ou eau empoisonnés.** Test de Résistance (−10) chacun, ou 1 Blessure, et 1 de plus par DR d'échec |
+| 15–16 | **Un gouffre.** Test d'Escalade (+20). Raté, tu passes, mais un objet de valeur tombe au fond |
+| 17–18 | **Un tunnel à explorer.** Une Étape de plus. L'un de vous réussit un Test de Savoir (Géologie) ou d'Orientation (+20), et vous trouvez du minerai, un riche à sauver ou vos ennemis |
+| 19 | **De vieux morts.** Enterrez-les, ou un Test d'Évaluation (+20) trouve ce qui a de la valeur |
+| 20 | **Un raccourci.** L'un de vous réussit un Test d'Orientation ou de Signes secrets (Mineur) (+20), et vous sautez l'Étape suivante |
+
+(LSS 37 l.11-22)
+
+### Preuves
+
+> « A delve is an underground journey between two locations. When you embark on a delve, start by deciding your intended destination (or at least the direction of travel). The GM then breaks the journey into Stages. Each Stage has its own phase for generating Tunnel Conditions, Endeavours, and Encounters. » — LSS 34 l.5
+
+> « The number of Stages is left up to the GM but can be based on a day's travel. It is assumed that this involves 8 hours spent on the move, with the rest of the time spent making camp, cooking, and resting. A party can cover about 13 miles during this time, though journeys through underground tunnels are not efficient ways to cover ground. » — LSS 34 l.7
+
+> « The table provides suggested Stages for some known underground routes. At the start of a delve, one Character can make a **Challenging (+0) Navigation** Test, with a +2 SL bonus if they have a decent map. If they succeed, reduce the number of Stages by 1, to a minimum of 1. » — LSS 34 l.9
+
+| Karak Azgaraz to Karak Norn | 12 | LSS 34 l.13 |
+|---|---|---|
+| Karak Norn to Karak Hirn | 20 | LSS 34 l.14 |
+| Karaz-a-Karak to Barak Varr (via Mad Dog Pass) | 25 | LSS 34 l.15 |
+| Karak Kadrin to Karak Azul (via Karaz-a Karak, Mad Dog Pass, and Karak Eight Peaks) | 50 | LSS 34 l.16 |
+| The Kislev Run (Red Eye Foothills, to Zhufbar, to Karak Angazbar, to Karak Hirn, to Abasko Mountains) | 95 | LSS 34 l.17 |
+
+> « At the start of each Stage, the GM determines Tunnel Conditions. This gives a general impression of what this part of the delve will be like, and what Characters can expect to encounter in the dark. Its effects are similar to those imposed by weather when undertaking overground travel. » — LSS 35 l.7
+
+> « A delve can move through multiple of these habitats, so always check for the party's location at the start of each Stage. Then roll 1d10 to determine which condition applies until the next Stage. » — LSS 35 l.13
+
+> « **Conditions Ungdrin Ankor Dwarfen Frontier Dread Warrens** Patrolled 1–2 1 – » — LSS 35 l.17
+
+> « Maintained 3–4 2–3 1 Deserted 5–6 4–5 2–4 Crumbling 7–8 6–7 5–7 » — LSS 35 l.19
+
+> « The rules for delves are based on the travel rules in the **Enemy in Shadows Companion** or **Deft Steps Light Fingers**. If a party undertakes a journey with a mix of overground and underground travel (such as crossing the Badlands to explore the Dragonback Mountains), these rules are perfectly compatible with one another. Use Tunnel Conditions/Delving Encounters for underground Stages, and Weather/regular Encounters for overground Stages. If you do not have access to the **Enemy in Shadows Companion** or **Deft Steps Light Fingers**, skip the Tunnel Conditions step for overground travel Stages, and improvise or adapt an appropriate Encounter for the circumstances. » — LSS 35 l.27
+
+> « Characters delving in a *Patrolled* Stage gain +10 on Tests made as part of the *Make Camp* Endeavour and are eligible to select the *Recuperate* Endeavour. In addition, when rolling for Encounters at the end of this Stage, the GM rolls 2d10 and reads both Encounters. The players then choose which Encounter they would like to confront. » — LSS 35 l.35
+
+> « The chance of encountering wandering patrols is left to the GM's discretion, but Characters can improve their odds of meeting sentinels with **Secret Signs (Miner)** or **Track** Tests or improve their odds of slipping unnoticed using the *Stealth (Underground)* Skill. » — LSS 35 l.37
+
+> « The party's route shows signs of having received attention from other delvers in the past few years, with vulnerable caverns buttressed, and torch sconces installed (if now extinguished). The Characters are recommended to proceed with caution. It is even odds whether these furnishings were installed by Dwarfs, Goblins, or Skaven. Characters delving in a *Maintained* Stage are eligible to select the *Recuperate* Endeavour. » — LSS 35 l.45
+
+> « Characters in a *Deserted* Stage are jumpy. They gain +1 SL on all Perception Tests based on hearing, and a −1 SL penalty to Cool Tests until they leave the Stage. » — LSS 35 l.55
+
+> « One at a time, each Character makes a **Challenging (+0) Athletics** Test to carefully make their way through the *Crumbling* Stage. Each Character that fails must choose: either they gain a *Fatigued* Condition, or the tunnel's Instability Rating is increased by 2. Each time the Instability Rating increases, the GM makes an Instability roll as normal. See page 59 for details. » — LSS 35 l.65
+
+> « Every Character makes an **Average (+20) Stealth (Underground)** Test to sneak through the *Occupied* Stage. If every Character succeeds, they avoid further attention from their enemies. » — LSS 35 l.75
+
+> « If any Characters fail, the occupiers give chase. Resolve the action as a pursuit. The starting Distance is 2, +1 for every Character who succeeded on their Stealth (Underground) Test. » — LSS 35 l.77
+
+> « There are far too many enemies in an *Occupied* Stage for a party to combat them alone and live. However, precise use of force in carefully planned engagements may help the party to bypass most of the threat. » — LSS 35 l.79
+
+> « Whilst making their way through the dark, Characters have a chance to complete one Delving Endeavour each, in whatever order the players choose. The Endeavours below reflect actions that are most feasible whilst on the move and beneath the earth. Nonetheless, it can be exhausting to balance extra responsibilities with the physical exertion of a long journey. » — LSS 36 l.7
+
+> « A Character who fails a Test as part of an Endeavour therefore gains a *Fatigued* Condition. Any *Fatigued* Conditions gained as part of a delve cannot usually be removed until the delve is complete, or a Character succeeds on the *Make Camp* Endeavour. » — LSS 36 l.9
+
+> « Make a **Challenging (+0) Outdoor Survival** Test. If you succeed, you find enough water to prevent a number of companions from suffering from thirst for 1 + SL days. » — LSS 36 l.15
+
+> « Make a **Challenging (+0) Perception** Test. If you succeed, no party member can be *Surprised* until the next Stage of the delve, and all Characters gain +20 on Tests to avoid the *Lurking Danger* Encounter (page 56). » — LSS 36 l.21
+
+> « Make a **Challenging (+0) Heal** or **Outdoor Survival** Test. If you succeed, remove 1 *Fatigued* Condition from yourself or an ally, and additional *Fatigued* Conditions equal to the SL. Alternatively, a successful Heal Test provides the usual benefits of that Skill, per **WFRP**, page 123. » — LSS 36 l.27
+
+> « Viable routes for underground travel are rarely consistent, so delvers place a high value on recent, accurate maps that can lead them to their destination. To create a map that imparts a bonus to those following it subsequently, a Character must make a **Challenging (+0) Trade (Cartographer)** or **Difficult (–10) Art (Drawing)** Test. The Test must be made at every Stage of the delve. » — LSS 36 l.31
+
+> « A completed map gives a +20 bonus to Lore or Navigation Tests used to reduce Stages at the start of a delve (see page 52) for Characters travelling along the same route, or its reverse. The creator may also sell the map — by default, maps scrawled on a delve are worth 1 GC if accurate, but the creator can spend time further embellishing the map to raise its value to 3 GC or more. » — LSS 36 l.33
+
+> « For each day that passes, you may heal extra Wounds equal to your Toughness Bonus, as though you were taking it easy (**WFRP**, page 181). You can only choose this Endeavour if the Tunnel Conditions for this Stage are *Patrolled* or *Maintained*. You cannot choose this Endeavour if you have the *Fatigued* Condition. » — LSS 36 l.39
+
+> « Every time the Characters undertake a Stage, the GM should roll 1d10. On an 8+, something unexpected has occurred. » — LSS 37 l.5
+
+| 2 | **Forgotten Evil:** By dreadful chance, the delvers encounter a bedrock of warpstone or a bound Daemon entombed in the abyss, and the malevolent force begins working its baleful magic upon the delvers. Each Character makes a **Challenging (+0) Endurance** Test to resist Moderate Exposure to Corruption (**WFRP**, page 182). Whether the Characters want to interact any further with their discovery is up to them. | LSS 37 l.13 |
+|---|---|---|
+| 3–4 | **Congestion:** Rockfall, flooding, or enemy barricades block the party’s progress. The Characters can labour to clear the obstacle, but each Character must make a **Challenging (+0) Endurance** Test to do so — any Characters that fail gain a *Fatigued* Condition. Alternatively, the Characters can double back and find another way round, which adds +1 Stage to the delve. | LSS 37 l.14 |
+| 5–6 | **Lurking Danger:** Goblin archers, Skaven assassins, or slithering monsters stalk the party’s progress. Instead of attacking in force, they strike when the delvers let their guard down before melting into the shadows. Each Character makes a **Challenging (+0) Dodge** Test or suffers 8 Damage to a random Hit Location. If a Character succeeds on the *Keep Watch* Endeavour at this Stage, every Character gains +20 on this Test. | LSS 37 l.15 |
+| 7–8 | **Rough March:** Tight fits, steep elevation, thin air, and oppressive heat make this part of the delve even tougher than usual. Each Character makes an **Average (+20) Endurance** or **Outdoor Survival** Test. Characters that fail gain a *Fatigued* Condition. | LSS 37 l.16 |
+| 9–12 | **Turned Around:** It is hard to make one’s way in the dark, especially without landmarks to orient yourself, and when every tunnel looks the same. One Character can make a **Challenging (+0) Navigation** or **Secret Signs (Miner)** Test to keep track of their route — if they fail, the party adds +1 Stage to the delve. | LSS 37 l.17 |
+| 13–14 | **Poisoned Earth:** The Characters are breathing pockets of bad air, or drinking water that has been tainted by industrial run-off or Skaven pestilence. Each Character must make a **Difficult (−10) Endurance** Test or suffer 1 Wound, plus additional Wounds equal to the negative SL. | LSS 37 l.18 |
+| 15–16 | **Yawning Pit:** A sheer drop into the abyss punctures the party’s route. The Characters can climb around or over the sinkhole with an **Average (+20) Climb** Test. Characters that fail just about make it to safety but drop a valuable trapping that comes loose and slips into the dark. Retrieving these trappings from the seemingly bottomless pit will be perilous. | LSS 37 l.19 |
+| 17–18 | **Optional Detour:** The Characters discover a new tunnel just off their route, which shows signs of recent activity. Taking the detour adds an extra Stage to their delve, and requires one Character to make an **Average (+20) Lore (Geology)** or **Navigation** Test. If they succeed, they discover something of value — rare mineral deposits, a rich NPC to rescue, or an opportunity to spy on (or ambush) their enemies. | LSS 37 l.20 |
+| 19 | **Archaeological Remains:** The Characters discover the bodies of fallen warriors. They may be ancients interred long ago, or a more recent party of delvers that perished in the dark. Depending on their sentimentality, the Characters could bury the dead properly or make an **Average (+20) Evaluate** Test to identify valuables for looting. Of course, in the Old World, the dead do not always rest easy… | LSS 37 l.21 |
+| 20 | **Shortcut:** An unexpected side tunnel, recently opened or excavated, suggests a more direct way forward than planned. One Character can make an **Average (+20) Navigation** or **Secret Signs (Miner)** Test to take advantage of the shortcut — if they succeed, the party skips the next Stage of their delve. | LSS 37 l.22 |
+
+---
+
+## Véhicules à vapeur nains — DPG 21, 28 à 30
+
+**Source :** DPG 21 l.31-33, DPG 28 l.19-25, DPG 28 l.29-33, DPG 28 l.49, DPG 28 l.55, DPG 28 l.61-63, DPG 29 l.21, DPG 29 l.29-36, DPG 29 l.40, DPG 29 l.52-60, DPG 29 l.66, DPG 30 l.37, DPG 30 l.41-49, DPG 30 l.53-55, DPG 30 l.65, DPG 30 l.75, DPG 30 l.85, DPG 30 l.93-95, DPG 30 l.103-105, DPG 30 l.113-121
+
+### Règle
+
+#### Conduire une machine › Lire les tables
+
+- **CO** : le prix. **Éq.**, l'équipage : combien de gens formés il faut pour bien la conduire. (DPG 28 l.19)
+- **Charge** : l'Encombrement qu'elle porte sans peine. −1 aux Tests de conduite par tranche de 10 % en trop. (DPG 28 l.19)
+- **E**, l'Endurance, et **B**, les Blessures. (DPG 28 l.19)
+- **Mvt** : son Mouvement en combat. En voyage, c'est sa vitesse en milles par heure, 1,6 km chacun. (DPG 28 l.19)
+
+#### Conduire une machine › Quand faire un Test
+
+**Rarement en voyage.** Seulement pour aller plus vite, passer un terrain difficile, tenter une manœuvre ou poursuivre quelqu'un. (DPG 28 l.19, DPG 28 l.21)
+
+| Machine | Compétence |
+|---|---|
+| Sur terre | Conduite d'attelage |
+| Dans le ciel | Voile (Engins volants), et il faut au moins une Augmentation |
+| Sur l'eau | Voile, une Spécialisation par bateau. Une seule suffit pour lancer les autres comme des Compétences de base |
+
+(DPG 28 l.23, DPG 21 l.33, DPG 30 l.37)
+
+**Voile (Engins volants)** ne te donne pas les autres Voile. (DPG 21 l.33)
+
+#### Conduire une machine › Dégâts et réparations
+
+- **Une machine encaisse comme un Personnage** : son Bonus d'Endurance réduit les Dégâts, et à 0 Blessure elle est détruite. (DPG 28 l.23)
+- **La toucher** : elle est Énorme ou Monstrueuse, avec le bonus qui va avec. Au corps à corps, le conducteur se défend avec sa Compétence. (DPG 28 l.23)
+- **À l'arrêt, ou si l'attaquant est à bord** : pas de défense, elle compte pour −10 DR. (DPG 28 l.23)
+- **Sur un Critique ou une attaque visée**, le MJ invente l'effet, selon ce qui est touché. (DPG 28 l.23)
+- **Réparer sur place** : Test de Métier (Ingénieur) Complexe (−10), avec les outils. Rends 1d10 + DR Blessures, ou annule un Critique. La panne revient à la fin de l'aventure : il faut un atelier pour une vraie réparation. (DPG 28 l.25)
+
+#### Sous terre › Foreuse et draisine
+
+| Machine | CO | Éq. | Charge | Mvt | E | B |
+|---|---|---|---|---|---|---|
+| Foreuse | 200 | 4 | 120 | 3 | 50 | 50 |
+| Sa mèche | 40 | – | – | – | 80 | 10 |
+| Draisine de mine | 150 | 1 | 200 | 6 | 55 | 60 |
+
+(DPG 28 l.31-33)
+
+- **La foreuse avec sa mèche** perce le roc, avec un Mouvement de 1. Un Critique la bloque sur place, et sa chaudière surchauffe tant qu'on ne la dégage pas. (DPG 28 l.49)
+- **La draisine roule sur des rails.** Un Critique la fait dérailler, jusqu'à ce qu'on la remette en place. (DPG 28 l.61)
+- **Ajouter des wagons** : chacun donne +100 de charge, et −1 en Mouvement. (DPG 28 l.61)
+- **En voyage sous terre**, sur une Étape où passent des rails : Test de Conduite d'attelage Intermédiaire (+0) pour échapper à la rencontre. (DPG 28 l.63)
+
+#### Dans le ciel › Les engins
+
+| Engin | CO | Éq. | Charge | Mvt | E | B |
+|---|---|---|---|---|---|---|
+| Gyrocoptère | 250 | 1 | 10 | 20 | 40 | 10 |
+| Gyrobombardier | 350 | 1 | 20 | 15 | 45 | 10 |
+| Ballon de guerre | 800 | 2 | 60 | 4 | 45 | 15 |
+| Petit dirigeable | 1 000 | 2 | 60 | 6 | 35 | 15 |
+| Dirigeable moyen | 2 000 | 3 | 120 | 6 | 40 | 20 |
+| Grand dirigeable | 5 000 | 10 | 180 | 6 | 50 | 30 |
+
+(DPG 29 l.31-36)
+
+**Pour décoller et pour atterrir** : Test de Voile (Engins volants) Accessible (+20), à chaque fois. Raté, vous êtes en retard, ou vous abîmez l'engin, ses occupants ou le terrain. (DPG 29 l.21)
+
+**Un Critique** fait perdre de l'altitude d'un coup, jusqu'au crash s'il y a du relief. (DPG 29 l.21)
+
+#### Dans le ciel › Gyrocoptères
+
+- **Charbon** : pour 8 heures, ou 4 en se servant beaucoup du canon à vapeur. (DPG 29 l.52)
+- **Il décolle droit et tient en l'air sur place.** En combat, décoller ou atterrir prend un Mouvement. (DPG 29 l.54, DPG 29 l.58)
+- **Pointe de vitesse** : Test de Voile (Engins volants) Intermédiaire (+0), pour aller jusqu'à 5 fois son Mouvement. Raté, il accélère moins ou perd de l'altitude. (DPG 29 l.58)
+- **Armes** : un canon à vapeur ou un canon à soufre, et quelques bombes aériennes. Sans arme, son Mouvement passe à 25. (DPG 29 l.54)
+- **Gyrobombardier** : une crépiteuse et des bombes Brise-rancune. Sans ses bombes, sa charge passe à 60. (DPG 29 l.56)
+
+| Variante | Ce qui change |
+|---|---|
+| Rapide | Ni arme ni bombes. 25 % plus vite, 5 en Endurance |
+| « Mule » | 300 de charge, 250 si elle est armée. 25 % plus lente |
+
+(DPG 29 l.58, DPG 29 l.60)
+
+#### Dans le ciel › Ballons et dirigeables
+
+- **Ballon de guerre** : du charbon pour une semaine. Peint aux couleurs du ciel, il donne −20 à la Perception pour le repérer. Il monte plus haut qu'un gyrocoptère. Il porte des bombes aériennes. (DPG 29 l.66)
+- **Petit dirigeable** : souvent deux canons Briseurs à l'avant. (DPG 29 l.40)
+- **Dirigeable moyen** : fait pour le transport, parfois avec des bombes aériennes. (DPG 29 l.40)
+- **Grand dirigeable** : porte une troupe entière, avec des canons orgues sur les flancs. (DPG 29 l.40)
+
+#### Sur l'eau › Les bateaux
+
+| Bateau | Prix | Éq. | Charge | Mvt |
+|---|---|---|---|---|
+| Drakkar | 250 CO | 32 | 100 | 4 |
+| Barge à vapeur | 500 CO | 4 | 600 | 3 |
+| Canonnière | 750 CO | 8 | 80 | 4 |
+| Monitor | 1 000 CO | 20 | 150 | 6 |
+| Cuirassé | 2 000 CO | 75 | 500 | 6 |
+| Dreadnought | 5 000 CO | 120 | 1 500 | 6 |
+| Submersible Nautilus | 2 500 CO | 20 | 150 | 4 |
+
+(DPG 30 l.43-49)
+
+| Bateau | End. | Bless. | Mètres | Dispo. |
+|---|---|---|---|---|
+| Drakkar | 50 | 60 | 25 | Rare |
+| Barge à vapeur | 55 | 90 | 30 | Rare |
+| Canonnière | 60 | 120 | 25 | Rare |
+| Monitor | 65 | 150 | 35 | Exotique |
+| Cuirassé | 70 | 200 | 50 | Exotique |
+| Dreadnought | 80 | 300 | 70 | Exotique |
+| Nautilus | 60 | 120 | 40 | Exotique |
+
+(DPG 30 l.43-49)
+
+- **Tous marchent à la vapeur**, sauf le drakkar, à voile et à rames. Avec 8 rameurs ou plus, son Mouvement passe à 6. (DPG 30 l.43, DPG 30 l.55)
+- **Un Critique** peut gêner la Voile, infliger 9 Dégâts d'éclats de bois à ceux qui sont à bord, ou ouvrir une voie d'eau. (DPG 30 l.37)
+
+#### Sur l'eau › Armes et armure
+
+| Bateau | Armes | PA |
+|---|---|---|
+| Drakkar | 1 Briseur | – |
+| Barge à vapeur | Aucune | – |
+| Canonnière | Éperon, et 2 tourelles à couleuvrine ou canon à salves | 2, éperon 5 |
+| Monitor | Éperon, 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord | 2 |
+| Cuirassé | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord | 2 |
+| Dreadnought | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord | 2 |
+| Nautilus | 2 tourelles à 1 Briseur, et 2 tubes à torpille | – |
+
+(DPG 30 l.53, DPG 30 l.65, DPG 30 l.75, DPG 30 l.85, DPG 30 l.95, DPG 30 l.103, DPG 30 l.113)
+
+- **Canonnière** : la tourelle avant couvre 180° et protège ses servants des tirs à −30. L'arrière couvre 360° et les protège à −20. (DPG 30 l.65)
+- **Monitor** : un canon à flammes remplace souvent un Briseur, contre les navires en bois. (DPG 30 l.85)
+- **Cuirassé et Dreadnought** : à l'abordage, l'équipage tire par de petits sabords, à la couleuvrine, au canon à salves ou à l'arbalète. (DPG 30 l.95, DPG 30 l.103)
+
+#### Sur l'eau › Plonger avec le Nautilus
+
+- **Jusqu'à 30 mètres, pendant une heure.** (DPG 30 l.115)
+- **Sous l'eau** : Mouvement 2, plus de Briseurs, mais les torpilles tirent. Il ne craint que ce qui attaque sous l'eau ou le force à remonter. (DPG 30 l.115)
+- **Après une heure**, l'équipage commence à étouffer. Il faut trois heures en surface avant de replonger. (DPG 30 l.117)
+- **Plus bas que 30 mètres** : toutes les 10 minutes environ, le Nautilus fait un Test d'Endurance Intermédiaire (+0), plus dur s'il est très profond. Raté, il perd 30 Blessures. (DPG 30 l.119)
+- **Un équipage formé** peut sentir la limite et remonter à temps, par des Tests de Voile (Nautilus) et de Métier (Ingénieur). (DPG 30 l.119)
+
+### Preuves
+
+> « The Skycraft Specialisation is used to fly gyrocopters, airships, war balloons and other flying machines. Like the normal Sail Skill, it is not just used for piloting the vehicle, but for other activities related to the routine operation of the vehicle, like tying knots, or refuelling under fire. Tests of Sail (Skycraft) are only necessary when pushing a machine beyond its usual capabilities, but the experimental nature of skycraft could mean that Tests are necessary more often than for tried-and-true naval designs. Take-off and landing always require an **Average (+20)** Test, with failed Tests delaying departure, or inflicting damage on the vehicle, its occupants, or the landing zone. » — DPG 21 l.31
+
+> « Unlike other Sail Specialisations, the procedures for operating a skycraft are sufficiently exotic that you cannot operate a skycraft unless you have Advances in the Sail (Skycraft) Specialisation. Furthermore, if a Character's only Sail Specialisation is in Skycraft, they do not treat other Sail Specialisations as a Basic Skill. » — DPG 21 l.33
+
+> « The steamcraft, skycraft, and watercraft in this chapter all use the same vehicle profile. Vehicle Crew indicates the number of trained individuals required to operate the vehicle effectively. Encumbrance measures the weight and bulk of the vehicle itself. Carry Capacity states how many Encumbrance points of cargo the vehicle can easily hold (all vehicle handling Tests suffer a –1 penalty for each 10% by which this capacity is exceeded). Movement details how many yards-per-Turn it moves in combat, and miles-per-hour for long distance travel. Testing Drive, Row, or Sail is usually unnecessary when travelling. » — DPG 28 l.19
+
+> « Operators may be required to Test when moving at accelerated speeds, negotiating difficult terrain, attempting an unusual manoeuvre, or engaging in a dangerous pursuit. » — DPG 28 l.21
+
+> « Vehicles suffer Damage in the same way as Characters. Their Toughness Bonus reduces the amount of Damage taken, and their Wounds indicate much Damage they can withstand before destruction. Attacks against vehicles usually gain a bonus due to the vehicle's Enormous or Monstrous Size, and in melee are opposed by the driver's Drive, Row, or Sail Skill (as appropriate). If a melee attack is made against a stationary vehicle, or a vehicle the attacker is on board, the defender does not roll and counts as scoring –10 SL. The effects of Criticals, or called shots, should be improvised according to the vehicle's specific components — you'll find suggestions throughout this chapter. » — DPG 28 l.23
+
+> « Lasting repairs to a vehicle require specialist facilities and a team of professionals, but a Character with appropriate Trade Tools can implement temporary repairs. This is a **Difficult (−10) Trade (Engineering)** Test (or other relevant Trade Specialisation) to restore 1d10+SL Wounds to the vehicle, or undo the effects of a Critical. These problems return at the end of the adventure. » — DPG 28 l.25
+
+| Vehicle | Cost | Crew | Vehicle Enc. | Carry Capacity | Availability | Motive Power | Move | Toughness | Wounds | Length (Yards) | DPG 28 l.29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Earth Borer Cab | 200 GC | 4 | 60 | 120 | Exotic | Steam Engine | 3 | 50 | 50 | 8 | DPG 28 l.31 |
+| Borer Drill Bit | 40 GC | - | 10 | - | Exotic | Steam Engine | - | 80 | 10 | 2 | DPG 28 l.32 |
+| Mining Carriage | 150 GC | 1 | 75 | 200 | Exotic | Steam Engine | 6 | 55 | 60 | 10 | DPG 28 l.33 |
+
+> « Earth Borers with a Drill Bit can carve a path directly through solid rock, though they reduce their Move to 1 whilst doing so. A Critical hit against an Earth Borer jams its drilling mechanism, immobilising its progress through the earth, and overloading its steam boiler if the jam is not cleared. » — DPG 28 l.49
+
+> « The Mining Carriage has a driver, who works the gears and tiller to steer it and control the engine. It can carry up to 500 pounds of ore, or a half-dozen wounded Dawi. » — DPG 28 l.55
+
+> « Mining Carriages move along pre-laid rail tracks. A Critical hit against a Mining Carriage derails it, immobilising the vehicle until it is lifted back onto the track. Additional mine carts can be connected to a mining carriage — each cart improves Carry Capacity by 100, but reduces Move by 1. » — DPG 28 l.61
+
+> « If a party is lucky enough to travel along a Stage of a delve via Mining Carriage (which is only possible in a few well-travelled sections of the Underway), they may choose to make a **Challenging (+0) Drive** Test to ignore the effect of a Delving Encounter, by outpacing or circumnavigating the hazard. » — DPG 28 l.63
+
+> « Dwarf Skycraft are piloted with the Sail (Skycraft) Skill (page 80). Unlike other vehicles, the experimental nature of skycraft dictates that the pilot must always take an **Average (+20) Sail (Skycraft)** Test during take-off and landing, with failed Tests delaying arrival/departure, or inflicting damage on the vehicle/its occupants/the landing zone. A Critical hit against a flying vehicle results in a sudden loss of altitude — startling and nauseating the crew at best, triggering a crash with nearby terrain at worst. » — DPG 29 l.21
+
+| Vehicle | Cost | Crew | Vehicle Enc. | Carry Capacity | Availability | Motive Power | Move | Toughness | Wounds | Length (Yards) | DPG 29 l.29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Gyrocopter | 250 GC | 1 | 40 | 10 | Exotic | Steam Engine | 20 | 40 | 10 | 5 | DPG 29 l.31 |
+| Gyrobomber | 350 GC | 1 | 60 | 20 | Exotic | Steam Engine | 15 | 45 | 10 | 8 | DPG 29 l.32 |
+| War Balloon | 800 GC | 2 | 100 | 60 | Exotic | Steam Engine, Wind | 4 | 45 | 15 | 15 | DPG 29 l.33 |
+| Airship (Small) | 1000 GC | 2 | 120 | 60 | Exotic | Steam Engine, Wind | 6 | 35 | 15 | 15 | DPG 29 l.34 |
+| Airship (Medium) | 2000 GC | 3 | 180 | 120 | Exotic | Steam Engine, Wind | 6 | 40 | 20 | 30 | DPG 29 l.35 |
+| Airship (Large) | 5000 GC | 10 | 250 | 180 | Exotic | Steam Engine, Wind | 6 | 50 | 30 | 45 | DPG 29 l.36 |
+
+> « Airships are miraculous creations, each one-of-a-kind, with their size, shape, and armament determined by the whims of the Engineer creators. The Skycraft table provides baseline profiles for Dwarf dirigibles of three different sizes. Small airships, such as those docked aboard a *Grudgebreaker*-class battleship, are often surprisingly well-armed for their size, packing a pair of prow-mounted Breaker Cannons. Medium airships, such as the *Sky Wolf* gifted to the city of Middenheim (see **Empire in Ruins**) are more commonly used for transportation, though racks of Aerial Bombs are not uncommon. The largest Airships, such as the *Spirit of Grungni* created by slayer-engineer Malakai Makaisson, can transport whole formations of Dwarf warriors, and are equipped with Organ Gun broadsides. » — DPG 29 l.40
+
+> « The typical gyrocopter is an open frame of metal and wood with a seat for one pilot, who also operates the steam cannon. Fueled by a highly-efficient coal, a small steam engine powers the propellers used for lift and steering, and also generates steam for the cannon. Before takeoff, the engine is primed with enough coal to last eight hours, or four if repeated use is made of the steam cannon. » — DPG 29 l.52
+
+> « Gyrocopters take-off vertically, and are capable of hovering in place. Most are equipped with a Steam Gun, but some variants replace this weapon with a Brimstone Gun, or strip out the weapon entirely (which increases its Move to 25). The craft's stabilisers are also fitted with a small payload of Aerial Bombs. » — DPG 29 l.54
+
+> « Gyrobombers are heavier, double-rotored versions of the Gyrocopter, their increased size improving their capacity for munitions. Most are equipped with bouncing, multi-explosive Grudgebuster Bomb racks, and a lighter Clattergun in place of the Gyrocopter's main weapon. Occasionally, a Gryobomber may be stripped of its bomb racks, and used to deliver emergency relief supplies to besieged holds — this increases its Carry Capacity to 60. » — DPG 29 l.56
+
+> « Though it is fuel-intensive, all Gyrocopters can achieve incredible bursts of speed in combat, moving up to 5 times their Move with a **Challenging (+0) Sail (Skycraft)** Test. Failed Tests may place unexpected pressure upon the vehicle's steam engine, resulting in reduced acceleration or loss of altitude. See the *Flight* Creature Trait (**WFRP Core Rulebook**) for more guidelines about flying combatants, though Gyrocopters cannot take-off and land in combat without expending a Move to do so. The success of the gyrocopter has spawned variations geared to a specific purpose. The 'fast' gyrocopter is a model built for speed. With no cannon or bombs and made of lighter material, it is 25% faster than the standard gyrocopter, but with a **Toughness** of only 5. Its primary use is for reconnaissance and carrying urgent messages between holds. » — DPG 29 l.58
+
+> « A heavier, slower model is lovingly called 'Pack Mule' by its pilots and those to whom it brings needed supplies. Larger than standard, usually unarmed, and with a more powerful steam engine, the undercarriage is fitted with a hook that lets the craft lift a pallet or crate slung by ropes. It can carry up to 300 Enc of packed goods, 250 if armed, but flies 25% slower than the standard gyrocopter. » — DPG 29 l.60
+
+> « The War Balloon is simply a gondola of wicker and light metal suspended beneath a balloon by guy ropes that also form a net to hold the balloon's shape. When powered with an engine and propeller, it is capable of slow flight, even against all but the strongest winds, and carries coal for a week's travel. This enables the War Balloon to go on scouting missions far beyond the edges of the World's Edge Mountains through a judicious use of the winds and the steam engine. War Balloons are primarily used for surveillance and reconnaissance, and are painted in neutral colours that blend into the sky, imposing a –20 modifier on enemy Perception Tests to spot them. Their maximum altitude is much higher than a Gyrocopter, and they can be tethered in mid-air when the weather is agreeable. Despite their name, War Balloons are rarely heavily armed, but may carry a complement of Aerial Bombs, along with Handguns and Crossbows for the crew. » — DPG 29 l.66
+
+> « Dwarf Watercraft are piloted with the Sail Skill. Each Watercraft has its own Specialisation, but a Character with Advances in any Sail Specialisation treats all other Sail Specialisations as Basic Skills. Critical hits against boats might inflict penalties to Sail Tests, deal 9 Damage to occupants due to flying splinters, or even cause the boat to take on water. » — DPG 30 l.37
+
+| Vehicle | Cost | Crew | Vehicle Enc. | Carry Capacity | Availability | Motive Power | Move | Toughness | Wounds | Length (Yards) | DPG 30 l.41 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Longship | 250 GC | 32 | 150 | 100 | Rare | Sail, Oars | 4 | 50 | 60 | 25 | DPG 30 l.43 |
+| Steam Barge | 500 GC | 4 | 200 | 600 | Rare | Steam Engine | 3 | 55 | 90 | 30 | DPG 30 l.44 |
+| Gunboat | 750 GC | 8 | 200 | 80 | Rare | Steam Engine | 4 | 60 | 120 | 25 | DPG 30 l.45 |
+| Monitor | 1000 GC | 20 | 350 | 150 | Exotic | Steam Engine | 6 | 65 | 150 | 35 | DPG 30 l.46 |
+| Ironclad | 2000 GC | 75 | 600 | 500 | Exotic | Steam Engine | 6 | 70 | 200 | 50 | DPG 30 l.47 |
+| Dreadnought | 5000 GC | 120 | 1000 | 1500 | Exotic | Steam Engine | 6 | 80 | 300 | 70 | DPG 30 l.48 |
+| Nautilus Submersible | 2500 GC | 20 | 450 | 150 | Exotic | Steam Engine | 4 | 60 | 120 | 40 | DPG 30 l.49 |
+
+> « Longships remain the favoured watercraft of the Norse Dwarfs, their shallow draft helping to navigate the rivers of Norsca as well as its coast. Though their initial design was not unlike the ships of their Norscan neighbours, new Longships integrate technology traded with the World's Edge Dwarfs, replacing its Bolt Thrower with a Breaker Cannon, reinforcing gunwhales with steel, and installing a 'grubark' gearing system that allows a small group of Dwarfs to power whole banks of oars by themselves. » — DPG 30 l.53
+
+> « Dwarf Longships increase their Move to 6 when at least 8 crew are working the oars. » — DPG 30 l.55
+
+> « Gunboats mount a ram on the prow, which provides 5 Armour Points, and can be used to effectively neutralise boats of similar size by smashing into them. All other parts of the Gunboat have 2 Armour Points of protection. Each Gunboat mounts two turrets, which can be a Swivel Gun or Volley Gun. The forward gun rests in a 'gun pit' with a 180 degree firing arc, which provides hard cover to the crew (a –30 hit modifier on ranged attacks). The rear gun is on a raised platform with a 360 firing arc, providing medium cover (a –20 modifier on ranged attacks). » — DPG 30 l.65
+
+> « Unarmoured, slow, and with only personal weapons for the crew, the steam barge is not made for combat. Instead, travelling in convoys of up to five barges, it relies on the protection of the escorting gunboats during the day and the fortified inns at night. » — DPG 30 l.75
+
+> « Their low freeboard limits their seaworthiness, however, as rough weather can swamp them. Monitors thus mainly serve a coastal defence role. To project power further out to sea, Barak Varr developed the Ironclad. Monitors are fitted with a ram, a turret, and 2 Armour Points of protection (as Gunboats). The turret usually mounts two Breaker Cannons, but replacing one with a Flame Cannon is a popular choice for use against wooden ships. Beyond the turret guns, Monitors are armed with up to five Breaker cannons on each side, for a formidable broadside. » — DPG 30 l.85
+
+> « Ironclads also have many small gun ports on each side for use during boarding actions, when the covering hatches are dropped and crew-dwarfs can sweep the enemy decks with swivel guns, volley guns, or even crossbows. » — DPG 30 l.93
+
+> « Ironclads have 2 Armour Points of protection to all locations, with enclosed turrets to the fore and aft. Each mounts a battery of two Tempest Cannons, with a Breaker Cannon above and behind each turret. Casements provide space for a further four Breaker Cannons on each side. Ironclads also have many small gun ports on each side for use during boarding actions, when the covering hatches are dropped and crew can sweep the enemy decks with swivel guns, volley guns, or crossbows. » — DPG 30 l.95
+
+> « Dreadnoughts have 2 Armour Points of protection to all locations. At the fore and aft, two turrets bear two Thunder Cannons each, for eight Thunder Cannons in total. Each pair of turrets is positioned so that one is above and behind the other. Towards the bridge, two higher, smaller turrets bear a Tempest Cannon each, and five Breaker Cannons on each side provide a broadside. Like Ironclads, Dreadnoughts have small ports used for anti-personnel fire against enemy ships. » — DPG 30 l.103
+
+> « Alternate weapon configurations are common, to suit the preferences of the Engineer who crafted it, and the Admiral in command. For example, *Grudgebreaker*-class battleships mount only one turret of three Thunder Cannons, to make space for the launch pad of a small combat dirigible. » — DPG 30 l.105
+
+> « Nautilus Submersibles are armed with two Breaker Cannon turrets (fore and aft), with two Nautilus Torpedoes ready to fire from a pair of tubes mounted in the bow. » — DPG 30 l.113
+
+> « The Nautilus can safely dive to a depth of 30 yards, and stay there for up to one hour. Whilst underwater, it reduces its Move to 2, and cannot fire its Breaker Cannons. However, it may still fire its Nautilus Torpedoes, and is effectively immune to enemy fire — unless the enemy has a means to launch underwater attacks, or can force the submersible to resurface. » — DPG 30 l.115
+
+> « After one hour, the effects of oxygen depletion and boiler fumes begin to suffocate the Nautilus' crew (**WFRP Core Rulebook**), unless the vessel resurfaces for at least three hours. Consequently, Nautilus captains prefer to travel on the surface, diving only when absolutely necessary. » — DPG 30 l.117
+
+> « A Nautilus Submersible can push itself to greater depths of 30 yards, but doing so places extraordinary pressure upon the vessel's hull. The Nautilus makes a **Challenging (+0) Toughness** Test every 10 minutes or so it spends at lower depths, with increased difficulties for extreme depths. If the Test is failed, the vehicle suffers 30 Wounds from springing leaks and the buckling hull. A trained crew can make Sail (Nautilus) and Trade (Engineer) Tests to anticipate the submersible's limits, safely resurfacing before Toughness Tests become necessary. » — DPG 30 l.119
+
+> « Submersibles normally have a crew complement of 20, but finding sufficient crew can sometimes be difficult. While the Dwarfs of Barak Varr can overcome the traditional Dawi aversion to not being on or under land, the idea of going under the water is too much for most. The assumption is that a Dwarf must be somewhat unhinged to actually want to do this. » — DPG 30 l.121

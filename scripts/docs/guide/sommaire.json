@@ -184,6 +184,12 @@
         ]
       },
       {
+        "titre": "Se battre en char",
+        "sections": [
+          "4e/combat#se-battre-en-char--swc-05"
+        ]
+      },
+      {
         "titre": "Deux armes, mains nues, empoignade",
         "sections": [
           "4e/combat#deux-armes-dispersion-et-mains-nues",
@@ -197,6 +203,12 @@
         "sections": [
           "4e/combat#taille--catégories-et-modificateurs-de-combat",
           "5e/bestiaire#trait-size-en-combat"
+        ]
+      },
+      {
+        "titre": "Combattre sous terre",
+        "sections": [
+          "4e/combat#combat-souterrain--lss-38"
         ]
       },
       {
@@ -240,6 +252,13 @@
         "titre": "Les sièges",
         "sections": [
           "4e/combat#aa--structures-et-armes-de-siège"
+        ]
+      },
+      {
+        "titre": "Artillerie naine",
+        "sections": [
+          "4e/combat#artillerie-naine--dpg-27",
+          "4e/forteresses-naines#canon-des-barbe-de-bronze"
         ]
       },
       {
@@ -821,6 +840,7 @@
       {
         "titre": "Runes naines",
         "sections": [
+          "4e/forteresses-naines#savoir-runes",
           "4e/objets-magiques#forger-une-rune--dpg-21-dpg-32-dpg-33-dpg-26",
           "4e/objets-magiques#runes-darme--dpg-34",
           "4e/objets-magiques#runes-darmure--dpg-34",
@@ -890,6 +910,12 @@
         ]
       },
       {
+        "titre": "Voyager sous terre",
+        "sections": [
+          "4e/deplacement#voyage-souterrain--lss-34-à-37"
+        ]
+      },
+      {
         "titre": "Montures et véhicules",
         "sections": [
           "4e/deplacement#monter-et-conduire",
@@ -897,6 +923,12 @@
           "4e/deplacement#montures",
           "4e/deplacement#véhicules",
           "4e/deplacement#dégâts-infligés-aux-véhicules-edoc"
+        ]
+      },
+      {
+        "titre": "Machines à vapeur naines",
+        "sections": [
+          "4e/deplacement#véhicules-à-vapeur-nains--dpg-21-28-à-30"
         ]
       },
       {
@@ -1161,6 +1193,12 @@
         ]
       },
       {
+        "titre": "Tenir un livre des rancunes",
+        "sections": [
+          "4e/forteresses-naines#rancunes--dpg-22"
+        ]
+      },
+      {
         "titre": "Statut et train de vie",
         "sections": [
           "4e/carrieres#statut",
@@ -1227,6 +1265,14 @@
         ],
         "dites": [
           "4e/equipement#catalogue-banal--à-transcrire-séparément"
+        ]
+      },
+      {
+        "titre": "Auberges et tavernes",
+        "sections": [
+          "4e/batiments#auberges-et-tavernes--tirer-un-établissement--tav-4-à-11",
+          "4e/batiments#auberges-et-tavernes--la-carte-les-lits-et-les-prix--tav-16-à-18",
+          "4e/batiments#auberges-et-tavernes--les-clients-les-jeux-et-le-spectacle--tav-19-à-25"
         ]
       },
       {
@@ -1299,6 +1345,12 @@
           "4e/tests#jeux-de-taverne--mécaniques-nadj-doubles-relance-dr-résolution-rapide",
           "5e/social#carousing--lalcool-et-livresse",
           "5e/intrigue#gambling-and-cheating--parier-et-tricher"
+        ]
+      },
+      {
+        "titre": "Jouer au Middenball",
+        "sections": [
+          "4e/tests#middenball--mclb-8"
         ]
       },
       {
@@ -1397,6 +1449,12 @@
           "4e/crime-organise#revenus-dun-roublard--les-complications-par-métier-income-endeavour",
           "4e/crime-organise#piller-une-tombe--le-test-et-ce-quon-trouve-graverobbery",
           "4e/crime-organise#détourner-largent-dun-employeur-embezzlers"
+        ]
+      },
+      {
+        "titre": "Faire de la contrebande",
+        "sections": [
+          "4e/crime-organise#contrebande--salzenmund-69-71"
         ]
       },
       {
@@ -1620,6 +1678,29 @@
       "Pénitence": "Les Activités courantes~Pénitence"
     },
     "sujets": []
+  },
+  {
+    "titre": "Dans une forteresse naine",
+    "moment": "Entre deux aventures",
+    "renvois": {
+      "Retoucher un objet": "Fabriquer et faire faire~Retoucher un objet",
+      "Brasser une bière": "Fabriquer et faire faire~Brasser une bière",
+      "Préparer du feu-dragon": "Fabriquer et faire faire~Préparer du feu-dragon",
+      "Forger une rune": "Runes naines~Le Test étendu"
+    },
+    "sujets": [
+      {
+        "titre": "Séjourner dans une forteresse naine",
+        "sections": [
+          "4e/forteresses-naines#hospitalité-naine--un-non-nain-en-forteresse",
+          "4e/forteresses-naines#événements-de-karak-table-1d100",
+          "4e/forteresses-naines#activités-de-forteresse--lss-42-48",
+          "4e/forteresses-naines#activité--prononcer-le-serment-de-tueur",
+          "4e/forteresses-naines#tueurs--devoirs-du-rang-et-gardes-de-grimnir",
+          "4e/forteresses-naines#les-forteresses-et-leur-relevé"
+        ]
+      }
+    ]
   },
   {
     "titre": "Dans une colonie de Lustrie",
