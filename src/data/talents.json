@@ -4767,7 +4767,7 @@
           "sec": "frappe-assommante",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "be2b2fb64ea11ecf"
         }
       ]
@@ -6228,7 +6228,7 @@
           "sec": "lecture-rapide",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "07c3076b390b96ca"
         }
       ]
