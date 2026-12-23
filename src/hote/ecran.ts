@@ -1658,7 +1658,7 @@ function patientDuSoin(etat: Jeu): Element[] {
 /** Le dessin de chaque acte de soin du corps ; l'acte d'un État porte celui de son État (`dessinDeLActe`). */
 const DESSIN_DE_L_ACTE = {
   blessures: 'journal/soin', traumatisme: 'medical/dechirure', chirurgie: 'medical/scalpel', reeducation: 'medical/bequille',
-  infection: 'medical/infection', maladie: 'medical/infection', incision: 'medical/scalpel', bandage: 'medical/soins-payants', remede: 'objet/consommable',
+  infection: 'medical/infection', maladie: 'medical/infection', incision: 'medical/scalpel', aideMedicale: 'medical/soins-payants', bandage: 'medical/soins-payants', remede: 'objet/consommable',
 } as const satisfies Partial<Record<HealMode, string>>;
 const dessinDeLActe = (acte: HealMode, cat: Catalogue): string => DESSIN_DE_L_ACTE[acte as keyof typeof DESSIN_DE_L_ACTE] ?? entreeDe('etats', acte, cat)?.icon ?? DESSIN_DE_L_ACTE.blessures;
 

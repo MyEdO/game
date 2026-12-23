@@ -3004,8 +3004,10 @@ function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; 
   return parActeur;
 }
 
-/** Émet le déclencheur `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
- *  « à la mise hors de combat » (Démoniaque banni, LDB 85 l.98) — et `onKill` sur son auteur (`misHorsDeCombatPar`,
+/** Émet `onZeroWounds` UNE fois quand les Blessures de `c` tombent à 0 (garde `zeroNotifie`, réarmée quand elles
+ *  remontent) ; ce que l'événement met hors de combat l'est par l'auteur de la chute (LDB 85 l.98 ; #5578). Puis
+ *  `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
+ *  « à la mise hors de combat » (Jardin de cadavres, EERC 080 l.27) — et `onKill` sur son auteur (`misHorsDeCombatPar`,
  *  `crediterLAuteur`). Atteignable par plusieurs chemins de bascule → garde d'unicité `slainNotified`, réarmée quand le
  *  combattant revient en action. Émet aussi `onDeath` UNE fois au passage à la mort (garde `mortNotifiee`), et `onKill`
  *  sur celui qui tue (`deces`) quand ce n'est pas l'auteur de la mise hors de combat : l'achèvement d'un Inconscient
@@ -3015,6 +3017,14 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   const lines: EntreeDuJournal[] = [];
   const sink = (entree: EntreeDuJournal) => lines.push(entree);
   const parActeur = [{ actorId: c.id, lines }];
+  if (c.wounds.current > 0) delete c.zeroNotifie;
+  else if (!c.dead && !c.zeroNotifie) {
+    c.zeroNotifie = true;
+    const enAction = !isOutOfAction(c, get().catalogue);
+    const auteur = c.misHorsDeCombatPar;
+    emitCombatEvent('onZeroWounds', { get, set, battle: get().battle, self: c, sink, triggerCtx: { rng: battleRng() } });
+    if (enAction && isOutOfAction(c, get().catalogue)) c.misHorsDeCombatPar = auteur;
+  }
   if (!isOutOfAction(c, get().catalogue)) delete c.slainNotified;
   else if (!c.slainNotified) {
     c.slainNotified = true;
@@ -3050,9 +3060,9 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       }
       continue;
     }
-    const gardes = [c.slainNotified, c.mortNotifiee];
+    const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
-    touche ||= gardes[0] !== c.slainNotified || gardes[1] !== c.mortNotifiee;
+    touche ||= gardes[0] !== c.zeroNotifie || gardes[1] !== c.slainNotified || gardes[2] !== c.mortNotifiee;
   }
   if (touche) set(touchActors(get()));
 }

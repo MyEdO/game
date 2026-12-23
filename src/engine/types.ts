@@ -2023,13 +2023,16 @@ export interface Combatant {
   dead?: boolean;
   /** CRB 021 l.203 */
   deces?: CauseDuDeces;
+  /** Le déclencheur `onZeroWounds` a déjà été émis pour ce combattant, réarmé quand ses Blessures remontent : garde
+   *  d'unicité, comme `slainNotified`. #5578 */
+  zeroNotifie?: boolean;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;
   /** Le déclencheur `onDeath` a déjà été émis pour ce combattant (passage à `dead`) : garde d'unicité, comme
    *  `slainNotified`. #5347 */
   mortNotifiee?: boolean;
-  /** L'auteur de la dernière mise hors de combat (`isOutOfAction`), écrit par la primitive de bascule
+  /** L'auteur de la dernière mise hors de combat (`isOutOfAction`) ou chute à 0 Blessure, écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */

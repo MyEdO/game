@@ -78,6 +78,7 @@ const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67
   incision: () => heros({ diseases: [maladieDeclareeDeTest(PESTE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.153
+  aideMedicale: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6, awaitingMedicalAid: true } as never] }), // LDB 18 l.306-311
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),

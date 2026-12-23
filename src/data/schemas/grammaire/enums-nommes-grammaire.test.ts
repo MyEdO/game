@@ -79,7 +79,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',
-    onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onMortDuMaitre: 'À la mort de son propriétaire', onRoundStart: 'Au début du Round',
+    onZeroWounds: 'À 0 Blessure', onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onMortDuMaitre: 'À la mort de son propriétaire', onRoundStart: 'Au début du Round',
     onStartled: 'Surpris (magie / bruit)', onKill: 'En tuant un adversaire',
     onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
     onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',

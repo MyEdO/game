@@ -125,6 +125,7 @@ export const REPORT_DE_COMBATTANT = {
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
+  zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
@@ -211,7 +212,7 @@ export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>, cat: Cat
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États
  *  de rencontre purgés (`purgerLesEtats`), leurs sorties émises dans `a`, sans réaction de combat, et marqué déjà notifié
- *  s'il entre hors de combat ou mort (`slainNotified`, `mortNotifiee`). Copie défensive ; la position reste à poser par
+ *  s'il entre hors de combat, mort ou à 0 Blessure (`slainNotified`, `mortNotifiee`, `zeroNotifie`). Copie défensive ; la position reste à poser par
  *  l'appelant. */
 export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = structuredClone(h);
@@ -226,6 +227,7 @@ export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = ca
   // #5347 : une mise hors de combat d'avant la rencontre n'en est pas une de la rencontre.
   if (isOutOfAction(c, cat)) c.slainNotified = true; else delete c.slainNotified;
   if (c.dead) c.mortNotifiee = true; else delete c.mortNotifiee;
+  if (c.wounds.current <= 0) c.zeroNotifie = true; else delete c.zeroNotifie;
   return c;
 }
 
