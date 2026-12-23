@@ -1639,7 +1639,7 @@ export interface Combatant {
    *  s'appliquent en DIRECT par le collecteur passif (kind `intrinseque`) plutôt que d'être cuits dans
    *  `characteristics`/`movement` : facultatifs d'un profil bestiaire FINAL, traits d'un statbloc d'éditeur,
    *  traits ACCORDÉS en jeu (`grantTrait`). Absent ⇒ aucun (profil déjà final / héros sans trait créature).
-   *  `characteristics` reste la BASE pure ; `effectiveChar` ajoute ces traits (cf. `baseWithTraits`). */
+   *  `characteristics` reste la BASE pure ; `effectiveChar` ajoute ces traits (cf. `caracDeProfil`). */
   liveTraits?: import('./statEntry').TraitList;
   /** Trait Nuée (LDB 85 l.251-253) — posé au spawn (`applySwarmBuild`), lu par le combat, la fin de
    *  Round et le désengagement. */

@@ -2209,7 +2209,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Initiative du cœur 4e à l'ouverture (`rollInitiative`) ; celle du cœur 5e se tire par la porte après la pose du
       // combat (`ouvrirLaPhaseDInitiative`). LDB 13 l.29 ; CRB 033 l.29
       const phaseDInitiative = coeurDeLaPartie(get().catalogue) === '5e';
-      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng());
+      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng(), cat);
       // Effrayant (LDB 10) : le porteur inspire Peur (Indice = niveau) — comme un statbloc « Peur N ».
       for (const c of all) {
         const fear = talentFearIndice(c, cat);

@@ -343,7 +343,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(6, 5);
+    const stockage = stockageDUneBande(1, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);

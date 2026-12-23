@@ -4,6 +4,7 @@ import { effectiveChar } from '../../engine/characteristics';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { skillBaseValue } from '../../engine/skills';
 import type { ActiveEffect, SkillInstance } from '../../engine/types';
+import { LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { combatantSections } from './registry';
 
 const sorts = [
@@ -11,10 +12,12 @@ const sorts = [
   { id: 'force-du-roc-de-test', label: 'Force du roc', bonus: 5 },
 ];
 const competence: SkillInstance = { id: 'levage-de-test', characteristic: 'force', advances: 3 };
+const PALIERS = { 'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'] };
 const source = { book: 'livre-de-base', page: 1 } as const;
 
 function catalogue(family: 'mineure' | 'beni') {
   return catalogueDeTest({
+    ...PALIERS,
     'spells.json': sorts.map(({ id, label }) => ({
       id, label, type: 'spells', family, ecole: family === 'mineure' ? 'Magie mineure' : 'Béni',
       subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source,
@@ -52,8 +55,8 @@ it('le statbloc affiche les PA du Trait Armure sous le catalogue reçu', () => {
     id: 'trait-armure-de-test', type: 'traits', label: 'Armure de test',
     desc: 'Trait de test.', source, indice: { label: 'Indice' },
   } as const;
-  const a = catalogueDeTest({ 'traits.json': [{ ...trait, parLocalisation: true }] });
-  const b = catalogueDeTest({ 'traits.json': [trait] });
+  const a = catalogueDeTest({ ...PALIERS, 'traits.json': [{ ...trait, parLocalisation: true }] });
+  const b = catalogueDeTest({ ...PALIERS, 'traits.json': [trait] });
   const c = combattantDeTest({ traits: [{ id: trait.id, value: 3, matiere: 'peau' }] });
   const ligne = [{ t: 'text', text: 'Tête 3 · Corps 3 · Bras gauche 3 · Bras droit 3 · Jambe gauche 3 · Jambe droite 3' }];
   for (const [cat, attendu] of [[a, ligne], [b, undefined], [a, ligne]] as const) {

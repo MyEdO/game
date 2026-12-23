@@ -19,7 +19,7 @@ import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
-import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
@@ -2491,12 +2491,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'charDamage': {
-        // Perte PERMANENTE de Caractéristique de BASE (Vers de carie, MSRC 16 l.94-103) — jamais sous 0.
+        // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 16 l.94-103), jamais sous 0 au profil (`caracDeProfil`).
         const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         if (n > 0) {
-          const before = target.characteristics[o.characteristic];
-          target.characteristics[o.characteristic] = Math.max(0, before - n);
-          appliquer({ ...o, amount: before - target.characteristics[o.characteristic] });
+          const perte = Math.min(n, Math.max(0, caracDeProfil(target, o.characteristic, cat)));
+          target.characteristics[o.characteristic] -= perte;
+          appliquer({ ...o, amount: perte });
         }
         break;
       }

@@ -5,7 +5,7 @@
  * généré : `npm run docs:hote-texte`.
  */
 import {
-  effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
+  CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
@@ -442,22 +442,23 @@ export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: n
   return borner([...elements.flatMap(ligneDeGeste), ...suite], 'offres');
 }
 
-/** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, l'armure en PA par localisation
- *  (`effectiveArmourAt`). */
+/** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, ses Caractéristiques et son
+ *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`effectiveArmourAt`). */
 export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
   const c = porteurParId(etat, id);
   if (!c) return null;
   const { resilience, determination } = reservesPropres(c);
-  const ch = Object.entries(c.characteristics).map(([k, v]) => `${k} ${typeof v === 'number' ? v : JSON.stringify(v)}`).join(' · ');
+  const cat = catalogueDu(etat);
+  const ch = CHAR_KEYS.map((k) => `${k} ${effectiveChar(c, k, cat)}`).join(' · ');
   return borner([
     `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
-    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(catalogueDu(etat)))} ${elanDe(c)} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
+    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(cat))} ${elanDe(c)} · Mvt ${effectiveMovement(c, cat)} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
-    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc)}`).join(' · ')}`,
+    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc, cat)}`).join(' · ')}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
-    `talents : ${effectiveTalents(c).map((t) => t.talentId).join(', ') || 'aucun'}`,
+    `talents : ${effectiveTalents(c, cat).map((t) => t.talentId).join(', ') || 'aucun'}`,
   ], 'fiche');
 }
 

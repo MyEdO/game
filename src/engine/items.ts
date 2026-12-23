@@ -29,7 +29,7 @@ import {
   estLigneDeDR,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
+import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
@@ -907,7 +907,7 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c, cat);
+  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
 }
 
 /** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */

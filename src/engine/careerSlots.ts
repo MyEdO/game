@@ -18,7 +18,7 @@
  * les désignations sont keyées par `refKey(id, spec)`, jamais par un libellé.
  */
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
-import { bonus } from './characteristics';
+import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
@@ -358,7 +358,7 @@ export function heldArcaneDomains(hero: Combatant, cat: Catalogue = catalogueDuP
  *  `SpeciesData.arcaneDomainsBonusOf`, 1 pour les autres espèces (`LDB 46 l.177`, repris `VDM 02 l.190`). */
 export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const bonusOf = entreeDe('species', hero.species, cat)?.arcaneDomainsBonusOf;
-  return bonusOf ? Math.max(1, bonus(hero.characteristics[bonusOf])) : 1;
+  return bonusOf ? Math.max(1, bonus(caracDeProfil(hero, bonusOf, cat))) : 1;
 }
 
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
