@@ -39,7 +39,7 @@ import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, RollMask } from '../engine/combat';
+import type { AttackComposition, AttackOptions, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
@@ -1134,10 +1134,10 @@ export interface PendingDefense {
    *  (`resolveAttack` → `resolveMelee`/`finishMelee`) : sans lui, la MÊME attaque n'infligerait pas les
    *  mêmes Dégâts selon qu'elle traverse ou non la fenêtre.
    *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `withhold` = « Retenir ses coups »
-   *  (AA 07 l.59-61) ; `dmgProxy` = Force (Bonus) + Taille de la MONTURE en Charge montée (LDB 14 l.183). */
+   *  (AA 07 l.59-61) ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.183 ; CRB 115 l.220). */
   env?: LigneDeModificateur[];
   withhold?: boolean;
-  dmgProxy?: { sb: number; size: Combatant['size'] };
+  dmgProxy?: AttackOptions['dmgProxy'];
   /** Difficulté FIGÉE du jet d'attaque (#1153 L4) : le jet est roulé À L'OUVERTURE, avec un contexte
    *  (flanc/dos, distance) que la fenêtre ne rejoue pas — `flankRear` n'est même pas un champ du
    *  pending. Sans elle, la ligne d'attaque affichée après la défense annoncerait une autre

@@ -13,21 +13,32 @@ import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { ecrireActeur } from './monde/combatants';
 import { siegeDuHeros } from './sieges';
+import { terrainsDElectionDe } from '../engine/conditions';
+import type { Combatant } from '../engine/types';
+import { catalogueDu } from '../engine/catalogueDu';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { milieuxAuSite } from './milieuxDeLaCarte';
+import { ouSeTient, trouveDans } from './worldMap';
+import { tileAt } from './monde/scene';
+
+/** L'état observé, et le catalogue de la partie quand son propriétaire le porte. */
+type EtatObserve = EtatDeJeu & { readonly catalogue?: Catalogue };
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose huit
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose neuf
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les auras de combat (`aurasSuivies`), projetées sur le combat que ces écritures rendent,
- * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
+ * les terrains d'élection où se tient chacun (`terrainsSuivis`), puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les sept premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
-export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+export function transitionDuJeu(prev: EtatObserve, s: EtatObserve): Partial<EtatDeJeu> | null {
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, terrainsSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
@@ -53,6 +64,50 @@ function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
     change = true;
   }
   return change ? { battle: { ...battle } } : {};
+}
+
+/** Ce que lit le terrain où se tient chacun (`terrainsSuivis`). */
+const ENTREES_DES_TERRAINS = ['scene', 'battle', 'party', 'partyPos', 'worldMap', 'compagnies', 'compagnieDuGroupe', 'travelPlan', 'catalogue'] as const satisfies readonly (keyof EtatObserve)[];
+
+/** Les milieux où se tient un porteur posé en `pos` : ceux que déclare la scène, sinon ceux du site du groupe sur la carte
+ *  (`milieuxAuSite`), et ceux du sol de sa case ; en route, hors du combat, ceux de la route seuls. CRB 115 l.292 */
+function milieuxDuPorteur(s: EtatObserve, pos: Combatant['pos'] | null): readonly string[] {
+  const ou = ouSeTient(s);
+  const cat = catalogueDu(s);
+  const duSite = () => milieuxAuSite(s.worldMap, ou, cat);
+  if (!s.scene || (!s.battle && ou && 'route' in ou)) return duSite();
+  const sol = pos ? entreeDe('terrains', tileAt(s.scene, pos.x, pos.y, pos.z, cat), cat)?.milieux ?? [] : [];
+  return [...(s.scene.milieux ?? duSite()), ...sol];
+}
+
+/** Un porteur posé dans les milieux `presents` est-il dans le terrain d'élection `terrain` ? CRB 115 l.292 */
+const auTerrainDElection = (presents: readonly string[], terrain: string, cat: Catalogue): boolean =>
+  trouveDans(presents, entreeDe('terrainsDElection', terrain, cat)?.milieux ?? [], cat);
+
+/**
+ * LE TERRAIN D'ÉLECTION SUIT SON PORTEUR (CRB 115 l.292), par la même observation qu'`aurasSuivies` : au combat, chacun à sa
+ * case et EN PLACE ; hors du combat, le groupe à la sienne. Rejouée sans changement, elle ne rend rien.
+ */
+function terrainsSuivis(prev: EtatObserve, s: EtatObserve): Partial<EtatDeJeu> {
+  if (ENTREES_DES_TERRAINS.every((k) => s[k] === prev[k])) return {};
+  const cat = catalogueDu(s);
+  /** Les terrains où se tient `c` ; `null` : ceux qu'il porte déjà. */
+  const nouveaux = (c: Combatant, pos: Combatant['pos'] | null): { dansSesTerrains: string[] | undefined } | null => {
+    const siens = terrainsDElectionDe(c, cat);
+    const presents = siens.length ? milieuxDuPorteur(s, pos) : [];
+    const tenus = siens.filter((t) => auTerrainDElection(presents, t, cat));
+    return tenus.join() === (c.dansSesTerrains ?? []).join() ? null : { dansSesTerrains: tenus.length ? tenus : undefined };
+  };
+  if (s.battle) {
+    const change = s.battle.combatants.filter((c) => {
+      const ecrit = nouveaux(c, c.pos);
+      if (ecrit) Object.assign(c, ecrit);
+      return ecrit;
+    });
+    return change.length ? { battle: { ...s.battle } } : {};
+  }
+  const party = s.party.map((h) => { const ecrit = nouveaux(h, s.partyPos); return ecrit ? { ...h, ...ecrit } : h; });
+  return party.some((h, i) => h !== s.party[i]) ? { party } : {};
 }
 
 /**

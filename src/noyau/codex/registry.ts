@@ -2059,6 +2059,13 @@ const CODEX_SPECS = {
     // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550
     build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
   },
+  terrainsDElection: {
+    label: 'codex.fiche.terrainsDElection', genre: 'codex.genre.terrainsDElection', group: 'monde',
+    // Ses milieux, puis ce qui nomme le terrain, en références inverses. MyEdO/game#5977
+    build: (bibliotheque, cat) => collectionDuCatalogue('terrainsDElection', cat).map((e) => depuisEnveloppe(e, {
+      sections: sections({ title: tr('codex.fiche.milieux'), layout: 'chips', rows: e.milieux.map((m) => idRefRow('milieux', m, undefined, undefined, cat)) }, ...reverseSections('terrainsDElection', e.id, bibliotheque, cat)),
+    }, cat)),
+  },
   profilsDeVoyage: {
     label: 'codex.fiche.profilsDeVoyage', genre: 'codex.genre.profilsDeVoyage', group: 'monde',
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498

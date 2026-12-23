@@ -52,7 +52,7 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passifsAvecLesTraits, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -1108,12 +1108,26 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
   return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
 }
 
+/** Le terrain d'élection qui borne l'op `op`, s'il en est un. CRB 115 l.292 */
+const terrainDeLOp = (op: PassiveMod['op']): string | undefined =>
+  (op.op === 'testMod' && op.terrain && 'id' in op.terrain ? op.terrain.id : undefined);
+
+/** Les terrains d'élection où valent des passifs de `c`, sans doublon. CRB 115 l.292 */
+export const terrainsDElectionDe = (c: Combatant, cat: Catalogue): string[] =>
+  [...new Set(passifsAvecLesTraits(c, cat).flatMap((m) => terrainDeLOp(m.op) ?? []))];
+
+/** `c` est-il dans le terrain qui borne l'op `op` (`Combatant.dansSesTerrains`), s'il en est un ? CRB 115 l.292 */
+function dansLeTerrainDe(op: PassiveMod['op'], c: Combatant): boolean {
+  const terrain = terrainDeLOp(op);
+  return terrain === undefined || !!c.dansSesTerrains?.includes(terrain);
+}
+
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, Trait, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils
- *  cumulent. S'y ajoute la pire des auras subies, seule. CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96 */
+ *  porté, Trait, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie, dans son
+ *  terrain s'il en a un. Ils cumulent. S'y ajoute la pire des auras subies, seule. CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96, l.292 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
   const passifs = passifsAvecLesTraits(c, cat).flatMap((m) => {
-    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
+    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat) || !dansLeTerrainDe(m.op, c)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
   });

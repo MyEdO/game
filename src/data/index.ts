@@ -150,6 +150,7 @@ import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
+import type * as terrainsDElectionDef from './schemas/defs/terrains-d-election';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
@@ -270,6 +271,7 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
+import terrainsDElectionJson from './terrains-d-election.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
@@ -1114,6 +1116,8 @@ export const locations: LocationData[] = datasetDe<typeof locationsDef>(location
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
 /** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
 export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Les terrains d'élection d'un Talent ou d'un Trait de marcheur (`terrains-d-election.json`). */
+export const terrainsDElection = datasetDe<typeof terrainsDElectionDef>(terrainsDElectionJson);
 /** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */

@@ -429,6 +429,12 @@
         },
         {
           "files": [
+            "terrains-d-election.json"
+          ],
+          "desc": "Terrains d'élection (`milieux` : les milieux que chacun couvre ; `auChoix` : proposé d'office au choix) ; la spécialisation du Talent « Bon marcheur » et du Trait « Démarche assurée » (`specsSource`), et le `terrain` d'un modificateur de Test"
+        },
+        {
+          "files": [
             "profils-de-voyage.json"
           ],
           "desc": "Profils du voyage par Étapes (`modificateurs` : les modificateurs du nombre d'Étapes, sur une Condition du groupe en route ; `parDefaut` : le profil d'une route sans profil déclaré) ; désignés par `ref('profilDeVoyage')` depuis les régions de la carte"

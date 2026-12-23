@@ -5,7 +5,8 @@ import { structureDeTest } from '../noyau/monde/sceneCatalogue.testkit';
 import { LIVRE_DES_EMPREINTES } from '../noyau/monde/sceneRulesCatalogue.testkit';
 import { footprintN } from '../noyau/monde/footprint';
 import { peurTerreurFromSize } from './psychology';
-import { effectiveSize, sizeDamageMultiplier, forceOpposedOutcome } from './size';
+import { effectiveSize, partDeTaille, forceOpposedOutcome } from './size';
+import { sousLesTaillesDuCoup } from './tailles.testkit';
 import { woundsFromHit } from './woundsCalc';
 import {
   isStructure,
@@ -255,7 +256,7 @@ describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 
     expect(effectiveSize(mur.size)).toBe('moyenne'); // rangée de Taille lue au Tir (`taille-cible-au-tir`)
     expect(footprintN(mur, CAT)).toBe(1); // empreinte de grille (`noyau/monde/footprint.ts` : l'empreinte est DÉCOUPLÉE)
     expect(footprintN(porte, CAT)).toBe(1);
-    expect(sizeDamageMultiplier('monstrueuse', mur.size, CAT)).toBe(3); // écart contre Moyenne, pas contre Énorme (×1)
+    expect(partDeTaille('monstrueuse', mur.size, { bf: 0, normal: true }, sousLesTaillesDuCoup(CAT)).multiplicateur).toBe(3); // écart contre Moyenne, pas contre Énorme (×1)
     expect(forceOpposedOutcome('moyenne', mur.size, CAT)).toBe('normal'); // jamais `needCrit`
     expect(peurTerreurFromSize(mur.size, 'moyenne', CAT)).toBeNull(); // ni Peur ni Terreur émanant d'un mur
   });

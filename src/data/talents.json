@@ -1012,60 +1012,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral"
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts"
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages"
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux"
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra"
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées"
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        }
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133

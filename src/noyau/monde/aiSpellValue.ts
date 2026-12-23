@@ -28,6 +28,7 @@ import {
   psychDRAdjust,
   woundsFromHit,
   type AttackModOpts,
+  partDeTailleDuCoup,
 } from '../../engine/combat';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
@@ -91,16 +92,18 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
  * toucher × Blessures d'un coup MOYEN, au DR moyen ajusté de la psychologie de l'attaquant envers la cible
  * (`psychDRAdjust`, comme le DR du Test d'attaque). Les Blessures réelles passent par `woundsFromHit` (BE + PA à
  * la localisation « corps », qualités d'arme) — MÊME résolveur que le combat, Dégâts en plus des Talents compris.
- * LDB 21 l.27, l.41 ; CRB 021 l.9, l.71, l.632, l.676
+ * La part de Taille est celle de la touche (`partDeTailleDuCoup`), `gratuite` à l'attaque gratuite ou supplémentaire.
+ * LDB 21 l.27, l.41 ; LDB 85 l.361 ; CRB 021 l.9, l.71, l.632, l.676 ; CRB 115 l.218-226
  */
-export function expectedDamage(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts, cat: Catalogue = catalogueDuProcessus()): number {
+export function expectedDamage(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts & { gratuite?: true }, cat: Catalogue = catalogueDuProcessus()): number {
   const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
   if (!attaque) return NaN;
   const { bf, passif } = forceDuPorteur(attacker, cat);
   const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + AVG_DR + psychDRAdjust(attacker, target, cat)
     + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, attaque.solde), cat), NaN);
   if (!Number.isFinite(totalDamage)) return NaN;
-  return chancesDeToucher(attaque, cat) * safeWounds(weapon, target, totalDamage, attacker.size, cat);
+  const taille = partDeTailleDuCoup(attacker, target, weapon, { sb: Number.isFinite(bf) ? bf : 0, size: attacker.size, gratuite: opts.gratuite }, cat);
+  return chancesDeToucher(attaque, cat) * safeWounds(weapon, target, totalDamage * taille.multiplicateur + taille.ajout, attacker.size, cat);
 }
 
 export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attackerSize: SizeCategory | undefined, cat: Catalogue): number {

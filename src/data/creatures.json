@@ -107871,5 +107871,564 @@
     "provenanceDesMilieux": {
       "maison": "Terriers sous les collines et les montagnes (CRB 104 l.285)."
     }
+  },
+  {
+    "id": "skrakk",
+    "type": "creatures",
+    "label": "Skrakk, bestigor",
+    "title": null,
+    "folder": "Hommes-bêtes, les enfants du Chaos",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 30,
+      "force": 50,
+      "endurance": 55,
+      "initiative": 45,
+      "agilite": 35,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 45,
+      "sociabilite": 10,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "grande-hache"
+      },
+      {
+        "id": "cornes",
+        "value": 9
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "demarche-assuree",
+        "arg": "regions-boisees"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 50
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "commandement",
+        "value": 15
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 65
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains",
+        "value": 65
+      },
+      {
+        "id": "perception",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grande-hache"
+      },
+      {
+        "id": "armure-legere",
+        "decritLeTraitArmure": true
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skrakk-bestigor-elite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "da439e48512741cf"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 354,
+      "note": "CRB 114 l.11"
+    },
+    "appearance": {
+      "species": "gor",
+      "tenue": "nu"
+    },
+    "grantGroups": [
+      "homme-bete"
+    ],
+    "named": true,
+    "milieux": [
+      "foret",
+      "colline"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 354,
+        "note": "CRB 114 l.5"
+      }
+    }
+  },
+  {
+    "id": "ungrakk",
+    "type": "creatures",
+    "label": "Ungrakk, seigneur des bêtes gor",
+    "title": null,
+    "folder": "Hommes-bêtes, les enfants du Chaos",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 50,
+      "force": 55,
+      "endurance": 50,
+      "initiative": 50,
+      "agilite": 45,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 50,
+      "sociabilite": 25,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 9,
+        "shape": {
+          "id": "hache"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "cornes",
+        "value": 9
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "demarche-assuree",
+        "arg": "regions-boisees"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 70
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "intimidation",
+        "value": 75
+      },
+      {
+        "id": "commandement",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 75
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains",
+        "value": 75
+      },
+      {
+        "id": "perception",
+        "value": 70
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "armure-moyenne",
+        "decritLeTraitArmure": true
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ungrakk-gor-beastlord-commander",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c5b5cdc9ae066f3a"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 355,
+      "note": "CRB 114 l.55"
+    },
+    "appearance": {
+      "species": "gor",
+      "tenue": "nu"
+    },
+    "grantGroups": [
+      "homme-bete"
+    ],
+    "named": true,
+    "milieux": [
+      "foret",
+      "colline"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 354,
+        "note": "CRB 114 l.5"
+      }
+    }
+  },
+  {
+    "id": "swilegrakk",
+    "type": "creatures",
+    "label": "Swilegrakk, chamane-bray",
+    "title": null,
+    "folder": "Hommes-bêtes, les enfants du Chaos",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 35,
+      "dexterite": 20,
+      "intelligence": 30,
+      "force-mentale": 40,
+      "sociabilite": 10,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "hache"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "cornes",
+        "value": 7
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "demarche-assuree",
+        "arg": "regions-boisees"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "bete",
+        "value": 50
+      },
+      {
+        "id": "calme",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-des-arcanes",
+        "spec": "bete"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "armure-legere"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "spells": [
+      "amitie-animale",
+      "flechette",
+      "bruits",
+      "bouclier-anti-fleches",
+      "forme-bestiale",
+      "explosion"
+    ],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swilegrakk-bray-shaman-spellcaster",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "92d7dd8b7599f790"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 355,
+      "note": "CRB 114 l.109"
+    },
+    "appearance": {
+      "species": "gor",
+      "tenue": "nu"
+    },
+    "grantGroups": [
+      "homme-bete"
+    ],
+    "named": true,
+    "milieux": [
+      "foret",
+      "colline"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 354,
+        "note": "CRB 114 l.5"
+      }
+    }
+  },
+  {
+    "id": "guzgog",
+    "type": "creatures",
+    "label": "Guzgog, tirailleur ungor",
+    "title": null,
+    "folder": "Hommes-bêtes, les enfants du Chaos",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 35,
+      "initiative": 40,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "hache"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "a-distance",
+        "value": 6,
+        "range": 40,
+        "shape": {
+          "id": "arc_court"
+        },
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "empaleuse"
+            }
+          ]
+        }
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "demarche-assuree",
+        "arg": "regions-boisees"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 55
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "arc-court"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guzgog-ungor-skirmisher",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5ea3a16be0c37984"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 356,
+      "note": "CRB 114 l.159"
+    },
+    "appearance": {
+      "species": "ungor",
+      "tenue": "nu"
+    },
+    "grantGroups": [
+      "homme-bete"
+    ],
+    "named": true,
+    "milieux": [
+      "foret",
+      "colline"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 354,
+        "note": "CRB 114 l.5"
+      }
+    }
   }
 ]

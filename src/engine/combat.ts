@@ -115,8 +115,10 @@ import {
   possessionASaTaille,
   sizeGap,
   effectiveSize,
-  sizeDamageMultiplier,
-  sizeGrantedQualities,
+  frappeMortelleDeTaille,
+  partDeTaille,
+  SANS_PART_DE_TAILLE,
+  type PartDeTaille,
   type SizeCategory,
 } from './size';
 import type { MitigationDesBlessures } from './faits';
@@ -679,7 +681,7 @@ export interface AttackResult {
   critical: boolean;
   /** Retenir ses coups effectif sur CE coup (`profilDuCoup`). LDB 18 l.30 ; AA 07 l.59, l.61. */
   retenu?: true;
-  /** Charge montée de CE coup (`AttackOptions.dmgProxy`) : LDB 14 l.183. */
+  /** Ce qui change les Dégâts de CE coup (`AttackOptions.dmgProxy`), touché ou manqué : LDB 14 l.183 ; CRB 115 l.220. */
   dmgProxy?: AttackOptions['dmgProxy'];
   /** Blessures critiques INFLIGÉES par CE coup, écrites à l'application (`appliquerLesCritiques`).
    *  LDB 18 l.17 ; AA 07 l.42 ; LDB 63 l.30. */
@@ -1254,9 +1256,9 @@ export interface AttackOptions {
   env?: LigneDeModificateur[];
   /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combatFlow. */
   defenseEnv?: LignesDeDefense;
-  /** Combat monté — CHARGE (LDB 14 l.183) : pour le calcul des DÉGÂTS seulement, on substitue la Force
-   *  (Bonus `sb`) et la Taille de la MONTURE à celles du cavalier (le toucher reste la CC du cavalier). */
-  dmgProxy?: { sb: number; size: Combatant['size'] };
+  /** Ce qui change les DÉGÂTS du coup sans toucher au jet : en Charge montée, la Force (Bonus `sb`) et la Taille de la
+   *  MONTURE (LDB 14 l.183) ; `gratuite`, une attaque gratuite ou supplémentaire (CRB 115 l.220). */
+  dmgProxy?: { sb?: number; size?: Combatant['size']; gratuite?: true };
   /** « Retenir vos coups », déclaré avant le jet : LDB 18 l.30 ; AA 07 l.59, l.61 (`peutRetenirSesCoups`). */
   withhold?: boolean;
   /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combatFlow) : active le
@@ -1452,7 +1454,7 @@ export function resolveBackstabAttack(foe: Combatant, target: Combatant, rng: RN
   const lignes: ModificateursDuTest = { mods: baseTestModLines(foe, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat), modsDR: [], sources: [] };
   verser(lignes, ligneDeRegle('fuite', 'dos-tourne', undefined, cat));
   const atk = rollTest({ porteur: foe.id, teste: attackTestOf(foe, weapon, 'melee', { cat }) }, combatValue(foe, 'melee', weapon, cat), 'intermediaire', rng, lignes.mods.reduce((s, m) => s + m.value, 0));
-  return resolveMeleePassive(foe, target, weapon, atk, { rng, catalogue: cat }, undefined, [], undefined, false, composeAttack(lignes, cat));
+  return resolveMeleePassive(foe, target, weapon, atk, { rng, catalogue: cat }, undefined, [], { gratuite: true }, false, composeAttack(lignes, cat));
 }
 
 /** Combine un jet d'attaque et un jet de défense DÉJÀ obtenus en AttackResult
@@ -1469,7 +1471,7 @@ export function finishMelee(
   location: HitLocation | undefined = undefined,
   env: LigneDeModificateur[] = [],
   defenseEnv: LignesDeDefense | undefined = undefined,
-  dmgProxy: AttackOptions['dmgProxy'] | undefined = undefined, // Charge montée : Force+Taille de la monture pour les dégâts (LDB 14 l.183)
+  dmgProxy: AttackOptions['dmgProxy'] | undefined = undefined, // Charge montée : Force+Taille de la monture (LDB 14 l.183), attaque gratuite (CRB 115 l.220)
   parryWeapon: Weapon | undefined = defaultParryWeapon(defender), // arme de parade choisie (spé + Atouts + pénalité main 2nde)
   withhold = false, // LDB 18 l.30 ; AA 07 l.59, l.61
   sub: SubstitutionJetee | undefined = undefined, // substitution sociale (mode 'social') : la Compétence substituée
@@ -1537,6 +1539,7 @@ function combineOpposed(
       defenderDetail: defLine,
       parryWeapon: usedParry,
       ...(retenu ? { retenu: true as const } : {}),
+      ...(dmgProxy ? { dmgProxy } : {}),
       issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
     };
   }
@@ -1554,6 +1557,7 @@ function combineOpposed(
       defenderDetail: defLine,
       parryWeapon: usedParry,
       ...(retenu ? { retenu: true as const } : {}),
+      ...(dmgProxy ? { dmgProxy } : {}),
       issue: { id: 'echangeNeutre', attaquant: nomDe(attacker), cible: nomDe(defender) },
     };
   }
@@ -1568,7 +1572,7 @@ function combineOpposed(
   res.defenderRoll = def.roll;
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;
-  if (res.hit && (attacker.swarm || sizeGap(dmgProxy?.size ?? attacker.size, defender.size, cat) >= 1)) res.cleave = true; // Frappe Mortelle — plus grand OU Nuée (LDB 85 l.362/253) ; charge montée → Taille de la monture
+  if (res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // Frappe Mortelle (LDB 85 l.362/253) ; charge montée → Taille de la monture
   return res;
 }
 
@@ -1582,7 +1586,7 @@ export function resolveMeleePassive(
   tirage: TirageDeLocalisation,
   location?: HitLocation,
   env: LigneDeModificateur[] = [],
-  dmgProxy?: AttackOptions['dmgProxy'], // Charge montée : Force+Taille de la monture pour les dégâts (LDB 14 l.183)
+  dmgProxy?: AttackOptions['dmgProxy'], // Charge montée : Force+Taille de la monture (LDB 14 l.183), attaque gratuite (CRB 115 l.220)
   withhold = false, // LDB 18 l.30 ; AA 07 l.59, l.61
   compo?: AttackComposition, // Difficulté FIGÉE par l'orchestrateur (#1153 L4) ; absente = composée ici
 ): AttackResult {
@@ -1625,10 +1629,11 @@ function passiveOutcome(
     critical: false,
     advantageTo: null,
     defenderDefeated: false,
+    ...(dmgProxy ? { dmgProxy } : {}),
     issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
   };
   const res = applyHit(attacker, defender, weapon, atkBd, dr, atk.isDouble && atkBd.success, tirage, localisationDuCoup(attacker, weapon, location), dmgProxy, undefined, withhold);
-  if (kind === 'melee' && res.hit && (attacker.swarm || sizeGap(dmgProxy?.size ?? attacker.size, defender.size, cat) >= 1)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.183
+  if (kind === 'melee' && res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.183
   return res;
 }
 
@@ -1919,7 +1924,7 @@ export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon
  *  double de la défense est le Critique d'`applyCoupCritiqueSec` (LDB 14 l.3). LDB 10 l.1037 ; LDB 85 l.71 ;
  *  AA 13 l.84 ; LDB 13 l.123, l.151, l.183 ; LDB 62 l.248 ; #1595 c.6234104573. */
 export function toucheDuTestDeDefense(defenseur: Combatant, attaquant: Combatant, arme: Weapon, defBd: RollBreakdown, dr: number, tirage: TirageDeLocalisation): AttackResult {
-  return { ...applyHit(defenseur, attaquant, arme, defBd, dr, false, tirage), frappePassive: true };
+  return { ...applyHit(defenseur, attaquant, arme, defBd, dr, false, tirage, undefined, { gratuite: true }), frappePassive: true };
 }
 
 /** LDB 18 l.30 ; AA 07 l.61 ; AA 06 l.556 ; CRB 038 l.57-59 */
@@ -2130,6 +2135,15 @@ export function coupApplique(res: AttackResult): EntreeDuCoup {
   });
 }
 
+/** Ce que la Taille ajoute aux Dégâts du coup de `attacker` sur `defender` à l'arme `weapon`, seul calcul de la touche
+ *  (`applyHit`) et de l'IA (`expectedDamage`) ; `coup` : le Bonus de Force et la Taille du coup, et s'il est gratuit ou
+ *  supplémentaire. Rien pour une Nuée, ni contre elle, ni contre une coque. LDB 85 l.253, l.360-361 ; CRB 115 l.218-226, l.308 ;
+ *  MDG 13 l.616 */
+export function partDeTailleDuCoup(attacker: Combatant, defender: Combatant, weapon: Weapon, coup: { sb: number; size: Combatant['size']; gratuite: boolean | undefined }, cat: Catalogue): PartDeTaille {
+  if (attacker.swarm || defender.swarm || hullHitAdjust(coup.size, weapon, defender, cat)) return SANS_PART_DE_TAILLE;
+  return partDeTaille(coup.size, defender.size, { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
+}
+
 function applyHit(
   attacker: Combatant,
   defender: Combatant,
@@ -2178,7 +2192,7 @@ function applyHit(
     };
   }
   // Charge montée (LDB 14 l.183) : DÉGÂTS calculés avec la Force (Bonus) et la Taille de la MONTURE.
-  let sb = dmgProxy ? dmgProxy.sb : bonusDeForce(attacker, cat);
+  let sb = dmgProxy?.sb ?? bonusDeForce(attacker, cat);
   // Tueur (LDB 10) : « utilisez le Bonus d'Endurance de votre adversaire comme votre Bonus de Force
   // s'il est plus élevé ; déterminez toujours ce point avant toute autre règle ».
   if (isSlayer(attacker, cat)) sb = Math.max(sb, bonus(effectiveChar(defender, 'endurance', cat)));
@@ -2186,14 +2200,13 @@ function applyHit(
   const units = atkBd.roll % 10; // dé des unités (LDB 62 l.244/266) ; « 00 » → 0
   // Dévastatrice (max(DR, unités)) / Percutante (+unités), annulés par Inoffensive ; Atouts conférés
   // par la Taille (attaquant plus grand, LDB 85 l.360) fusionnés via `extra` (qualityDamageStep).
-  // Une Nuée ignore toutes les règles de Taille (LDB 85 l.253) : ni Atout ni multiplicateur de Taille.
   // Épuisante (LDB 62 l.319) : Percutante/Dévastatrice de l'arme inertes hors Charge (`charged`).
-  const noSize = !!attacker.swarm || !!defender.swarm || retenue === 'aa' || !!hullAdj; // AA 07 l.61 ; MDG 13 l.616
-  const { dmgDR, bonus: dmgBonus } = qualityDamageStep(weapon, { effDR: dr, units, charged: !!attacker.chargedThisTurn }, noSize || retenue === 'crb' ? [] : sizeGrantedQualities(dmgSize, defender.size, cat), cat);
+  const taille = retenue === 'aa' ? SANS_PART_DE_TAILLE : partDeTailleDuCoup(attacker, defender, weapon, { sb, size: dmgSize, gratuite: dmgProxy?.gratuite }, cat); // AA 07 l.61
+  const { dmgDR, bonus: dmgBonus } = qualityDamageStep(weapon, { effDR: dr, units, charged: !!attacker.chargedThisTurn }, retenue === 'crb' ? [] : [...taille.atouts], cat);
   let damage = weaponDmg + Math.max(0, dmgDR) + dmgBonus;
   damage += talentDamageBonus(attacker, weapon, circonstancesDe(attacker, atkBd.soldeDAvantage), cat);
   // LDB 85 l.361 ; ordre vis-à-vis de l'encaisse : séquence LDB 13 l.149-163 (étape 3 Dégâts, étape 4 encaisse).
-  if (!noSize) damage *= sizeDamageMultiplier(dmgSize, defender.size, cat);
+  damage = damage * taille.multiplicateur + taille.ajout;
   // LDB 63 l.86, l.90 ; LDB 63 l.78 ; CRB 021 l.676 ; #1595 c.6225326419 R2.
   const defautsIgnores = defautsIgnoresDe(attacker, weapon, cat);
   const ignoredAP = loc ? ignoredArmourAP(defender, loc, {

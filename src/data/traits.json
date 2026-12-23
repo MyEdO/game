@@ -413,7 +413,33 @@
       "book": "livre-de-base",
       "page": 338
     },
-    "maison": "DETTE de vocabulaire (#1024) : le bonus est CONDITIONNÉ au terrain — « Dans les régions boisées, ajoutez son bonus d'Agilité au DR pour tous ses Tests d'Escalade et de Discrétion » (verbatim ci-dessus). Aucun gate « DANS tel terrain » n'existe : `skillDRBonus` n'a pas de champ de terrain et aucune `Condition` de `src/engine/flowCore.ts` ne lit le type de tuile. Le seul canal positionnel, `offTerrainMod`, ne convient pas sur deux points : son gate est INVERSÉ — `offTerrainTestDR` rend 0 tant que le porteur est SUR son terrain (`if (!c.offTerrain) return 0`, `src/engine/ops.ts:248-251`) — et sa portée n'est pas scopée par Compétence : le `testDR` s'ajoute à TOUS les Tests (`src/engine/combat.ts:794`, `rollFlowSpecs`, `castTestTalentDR`), pas aux seules Escalade/Discrétion. Poser le `skillDRBonus` sans gate accorderait le bonus PARTOUT, hors forêt comprise."
+    "maison": "DETTE de vocabulaire (#1024) : le bonus est CONDITIONNÉ au terrain — « Dans les régions boisées, ajoutez son bonus d'Agilité au DR pour tous ses Tests d'Escalade et de Discrétion » (verbatim ci-dessus). Aucun gate « DANS tel terrain » n'existe : `skillDRBonus` n'a pas de champ de terrain et aucune `Condition` de `src/engine/flowCore.ts` ne lit le type de tuile. Le seul canal positionnel, `offTerrainMod`, ne convient pas sur deux points : son gate est INVERSÉ — `offTerrainTestDR` rend 0 tant que le porteur est SUR son terrain (`if (!c.offTerrain) return 0`, `src/engine/ops.ts:248-251`) — et sa portée n'est pas scopée par Compétence : le `testDR` s'ajoute à TOUS les Tests (`src/engine/combat.ts:794`, `rollFlowSpecs`, `castTestTalentDR`), pas aux seules Escalade/Discrétion. Poser le `skillDRBonus` sans gate accorderait le bonus PARTOUT, hors forêt comprise.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        }
+      }
+    ]
   },
   {
     "id": "arme",
@@ -2948,7 +2974,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 340
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        }
+      }
+    ]
   },
   {
     "id": "magique",
@@ -3493,6 +3545,40 @@
         "op": "incomingAttackMod",
         "mode": "distance",
         "amount": 40
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swarm",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6db3db3a684e8345"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.308"
+        },
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 4,
+            "unite": "dr"
+          }
+        ]
       }
     ]
   },
@@ -8688,5 +8774,48 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "demarche-assuree",
+    "type": "traits",
+    "label": "Démarche assurée",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "striding-gait-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e071344cb177db9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 361,
+      "note": "CRB 115 l.292"
+    },
+    "specsSource": "terrainsDElection",
+    "passive": [
+      {
+        "op": "testMod",
+        "skills": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "discretion"
+          }
+        ],
+        "amount": 1,
+        "unite": "dr",
+        "terrain": {
+          "choix": true
+        }
+      }
+    ]
   }
 ]

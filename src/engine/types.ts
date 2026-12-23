@@ -1587,6 +1587,9 @@ export interface Combatant {
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au
    *  placement suivant (jamais une vérité à maintenir à la main). */
   offTerrain?: boolean;
+  /** Drapeau POSITIONNEL dérivé : les terrains d'élection de ses passifs où il se tient (`terrainsDElectionDe`), posés par
+   *  la transition du jeu (`terrainsSuivis`, `noyau/transitionDuJeu.ts`), lus par `drPassifs`. CRB 115 l.292 */
+  dansSesTerrains?: string[];
   /** Drapeau POSITIONNEL dérivé « navire dont la scène pose les ponts » (#3686) : ses ponts portent son corps, il ne
    *  tient donc aucune case de son empreinte (`casesTenues`, `combatantAtTile`). Posé par `placeCombatant` à CHAQUE
    *  placement, comme `offTerrain`. */
