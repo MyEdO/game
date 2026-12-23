@@ -1,10 +1,11 @@
 import { relireLaPartie } from './partie.testkit';
 import { describe, expect, it } from 'vitest';
 import {
-  acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
+  acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente,
   panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
   ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Coeur, type Heros, type PartieDuRoguelite,
 } from './index';
+import { partieNeuve } from './salles.testkit';
 import {
   articleDuCatalogue,
   DISPONIBILITES,
@@ -28,7 +29,7 @@ const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), la forge et l'hospice bâtis par le jeu (`ameliorer`)
  *  jusqu'aux paliers donnés. */
 function auHameau(graine: number, forge: number, hospice = 0, coeur?: Coeur): PartieDuRoguelite {
-  const e = nouvellePartie(graine, coeur);
+  const e = partieNeuve(graine, coeur);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   for (let i = 0; i < forge; i++) expect(ameliorer(e, 'forge')).toBeNull();
   for (let i = 0; i < hospice; i++) expect(ameliorer(e, 'hospice')).toBeNull();

@@ -2,7 +2,7 @@ import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { EYE_H } from '../iso';
 import type { Scene } from '../scene';
 import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
-import { atelierDeBati, flush } from './atelier';
+import { atelierDeBati, flush, type UsureDuBati } from './atelier';
 import { merchantHouse } from './maison';
 import { couleur, lotDe } from './lot';
 import { devantures } from './devantures';
@@ -33,6 +33,13 @@ const PORTES_PAR_L_ATELIER: ReadonlySet<Batisseur['type']> = new Set(['maisonMar
 export function sceneDuVolume(scene: Scene): Scene {
   const emprises = scene.emprises?.filter((e) => !e.batisseur || !PORTES_PAR_L_ATELIER.has(e.batisseur.type));
   return emprises?.length === scene.emprises?.length ? scene : { ...scene, emprises };
+}
+
+const PART_D_USURE = { legere: 0.4, forte: 1 };
+/** L'usure du dehors d'une maison marchande, si elle en porte une. */
+function usureDe({ batisseur: b }: NonNullable<Scene['emprises']>[number]): UsureDuBati | undefined {
+  if (b?.type !== 'maisonMarchande' || !(b.suie || b.mousse)) return undefined;
+  return { suie: b.suie ? PART_D_USURE[b.suie] : 0, mousse: b.mousse ? PART_D_USURE[b.mousse] : 0, h: b.h };
 }
 
 /** Les étapes d'`atelierDuMonde`, dont `avancer` reçoit la part faite. */
@@ -85,6 +92,8 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (pa
   plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
   const paliers = tourelles.map((tour) => ({ tour, sol: coteDuPalier(tour, 1), hauteurRampe: HAUTEUR_RAMPE }));
   const exterieur = etape(poserLesTourelles(scene, croisees.pieces, atelier, devanture.menuiserie, paliers));
+  const usures = new Map(marchandes.map((e) => [e.id, usureDe(e)]));
+  for (const p of exterieur) p.usure = usures.get(p.emprise);
   const ronde = tracerRondes(scene, vis);
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, ronde);

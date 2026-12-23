@@ -1,0 +1,13 @@
+{
+  "model": "decor--bas-fourneau.glb",
+  "model_sha256": "521d0eca936dceed2e21ee4a3de9fc2aca3581289497cb3543451d6436f3f07c",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -48,6 +48,8 @@ export default defineConfig({
     logHeapUsage: true,
     reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],
     testTimeout: DELAI_DE_TEST_MS,
+    // Les tests `concurrent` d'un banc de lint partent ensemble, en une passe (`creerBancLint`).
+    maxConcurrency: 200,
     setupFiles: [
       fileURLToPath(new URL('./scripts/gates/vitestSansEcriture.mjs', import.meta.url)),
       fileURLToPath(new URL('./scripts/guards/lib/intercepterLecturesDesProjets.mjs', import.meta.url)),

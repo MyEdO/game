@@ -61,7 +61,16 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   const carriere = carriereSousLEdition(profil, cat);
   if (!carriere) throw new Error(`${profil} : aucune carrière sous l'édition ${coeurDeLaPartie(cat)}.`);
   let d = brouillonDeLaPartie(graine, 0, cat);
-  const rubriques = (page: PageDeCreation) => rubriquesDeLaPage(d, page, { choixComplets: true });
+  /** Les pages lues du brouillon `d`, relues dès qu'un geste le remplace. */
+  let lues = { d, pages: new Map<PageDeCreation, RubriqueDeCreation[]>() };
+  const rubriques = (page: PageDeCreation): RubriqueDeCreation[] => {
+    if (lues.d !== d) lues = { d, pages: new Map() };
+    const connues = lues.pages.get(page);
+    if (connues) return connues;
+    const relues = rubriquesDeLaPage(d, page, { choixComplets: true });
+    lues.pages.set(page, relues);
+    return relues;
+  };
   const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is ChoixDeCreation => r.genre === 'choix');
   const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
   const offre = (page: PageDeCreation, id: string) =>

@@ -6,15 +6,21 @@
 import { SPEC_SOURCES, SYMPTOM_SEVERITIES } from '../data';
 import { versionDesDatasets } from '../data/versionDataset';
 import { estUneDonneeGelee } from '../lib/gelerProfond';
+import { memoParIdentite } from '../lib/memoParIdentite';
+
+/** `o` est-il un objet littéral ou un tableau, seuls parcourus ? Une instance de classe ne l'est pas. */
+function estParcouru(o: unknown): o is object {
+  if (o === null || typeof o !== 'object') return false;
+  const proto = Object.getPrototypeOf(o);
+  return Array.isArray(o) || proto === Object.prototype || proto === null;
+}
 
 /** Chaque objet littéral ou tableau atteignable depuis `racine`, avec son premier chemin de propriétés. */
 export function atteignables(racine: unknown, chemin: string, vus = new Map<object, string>()): Map<object, string> {
   const pile: [unknown, string][] = [[racine, chemin]];
   while (pile.length) {
     const [o, p] = pile.pop()!;
-    if (o === null || typeof o !== 'object' || vus.has(o)) continue;
-    const proto = Object.getPrototypeOf(o);
-    if (!Array.isArray(o) && proto !== Object.prototype && proto !== null) continue;
+    if (!estParcouru(o) || vus.has(o)) continue;
     vus.set(o, p);
     for (const [k, v] of Object.entries(o)) pile.push([v, `${p}.${k}`]);
   }
@@ -30,16 +36,34 @@ const SOURCES_DU_CATALOGUE: readonly unknown[] = [
   SYMPTOM_SEVERITIES,
 ];
 
-let catalogue: { version: number; objets: Set<object> } | undefined;
-
-/** Les objets du catalogue, revisités à chaque version des documents vivants. */
-export function objetsDuCatalogue(): Set<object> {
-  const version = versionDesDatasets();
-  if (catalogue?.version !== version) {
-    catalogue = { version, objets: new Set(atteignables(SOURCES_DU_CATALOGUE, 'catalogue').keys()) };
-  }
-  return catalogue.objets;
+/** Un ensemble d'objets du catalogue, rebâti par `batir` à chaque version des documents vivants. */
+function parVersion(batir: () => Set<object>): () => Set<object> {
+  let retenu: { version: number; objets: Set<object> } | undefined;
+  return () => {
+    const version = versionDesDatasets();
+    if (retenu?.version !== version) retenu = { version, objets: batir() };
+    return retenu.objets;
+  };
 }
+
+/** Les objets du catalogue. */
+export const objetsDuCatalogue = parVersion(() => new Set(atteignables(SOURCES_DU_CATALOGUE, 'catalogue').keys()));
+
+/** Les objets atteignables depuis `racine`, hors de ceux gelés comme donnée : `partagesDeLEtat` les nomme à leur marque,
+ *  et `gelerProfond` a marqué tout ce qu'ils tiennent. */
+function objetsNonGeles(racine: unknown): Set<object> {
+  const objets = new Set<object>();
+  const pile: unknown[] = [racine];
+  while (pile.length) {
+    const o = pile.pop();
+    if (!estParcouru(o) || estUneDonneeGelee(o) || objets.has(o)) continue;
+    objets.add(o);
+    for (const v of Object.values(o)) pile.push(v);
+  }
+  return objets;
+}
+
+const catalogueNonGele = parVersion(() => objetsNonGeles(SOURCES_DU_CATALOGUE));
 
 /** Les chemins de `racine` qui atteignent un objet du catalogue par identité. */
 export function cheminsVersLeCatalogue(racine: unknown, chemin: string): string[] {
@@ -59,14 +83,8 @@ export const RACINES_EXCLUES: Readonly<Record<string, string>> = {
   catalogue: 'catalogue de la partie (`CatalogueDeLaPartie`), composé des documents de la bibliothèque',
 };
 
-const objetsDUneSource = new WeakMap<object, Set<object>>();
-
-/** Les objets d'une source de donnée immuable par contrat (scène, narratif), mémorisés par identité. */
-function objetsDe(source: object): Set<object> {
-  let objets = objetsDUneSource.get(source);
-  if (!objets) objetsDUneSource.set(source, (objets = new Set(atteignables(source, 'source').keys())));
-  return objets;
-}
+/** Les objets non gelés d'une source de donnée immuable par contrat (scène, narratif, catalogue de la partie). */
+const objetsDe = memoParIdentite((source: object) => objetsNonGeles(source));
 
 /**
  * Les chemins de l'état mutable qui atteignent une DONNÉE : un objet gelé comme donnée
@@ -83,7 +101,7 @@ export function partagesDeLEtat(etat: object, autresSources: readonly unknown[] 
     atteignables(valeur, cle, vus);
   }
   if (!vus.size) return [];
-  const cat = objetsDuCatalogue();
+  const cat = catalogueNonGele();
   const sources = [...Object.keys(RACINES_EXCLUES).map((cle) => cles[cle]), ...autresSources];
   const ensembles = sources.filter((s): s is object => s !== null && typeof s === 'object').map(objetsDe);
   const fautes = new Map<string, string>();
