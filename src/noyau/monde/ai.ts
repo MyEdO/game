@@ -796,6 +796,27 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     return mesure;
   };
 
+  /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par `mesure` : chaque case atteignable, et
+   *  chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert. Un combattant de mêlée ne
+   *  retient jamais une case d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
+  const pasVers = (target: Combatant, mesure: (k: string) => number | undefined): { action: EnemyAction; arrivee: Pt; reste: number }[] => {
+    const ici = mesure(hereKey);
+    const pas: { action: EnemyAction; arrivee: Pt; reste: number }[] = [];
+    for (const k of reach.keys()) {
+      const reste = mesure(k);
+      if (k === hereKey || reste === undefined || (!isShooterOrCaster && ici !== undefined && reste > ici)) continue;
+      const to = tileFromKey(k);
+      pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste });
+    }
+    for (const f of franchissementsDeLaScene(scene, input.catalogue)) {
+      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
+      const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
+      if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
+      pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste });
+    }
+    return pas;
+  };
+
   // ANTI-IMMOBILISME (combat ENGAGÉ, fidélité LDB 13 l.114) : si la perception ne montre AUCUNE cible
   // (lumière/Ligne de Vue) mais que des adversaires EXISTENT, l'ennemi avance d'un cran vers le plus
   // proche NON perçu — il ne tire/lance PAS dessus (pas de vue), il se RAPPROCHE seulement (mouvement
@@ -818,14 +839,9 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     };
     const closest = lePlusProche(adversaires) ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])));
     if (!closest) return forced({ kind: 'fin' });
-    let to: Pt | null = null;
-    let bestD: number | null = null;
-    for (const k of reach.keys()) {
-      const d = closest.mesure(k);
-      if (k === hereKey || d === undefined) continue;
-      if (bestD == null || d < bestD) { bestD = d; to = tileFromKey(k); }
-    }
-    return forced(to ? { kind: 'deplacement', to, thenTargetId: closest.c.id } : { kind: 'fin' });
+    const { c, mesure, reste } = closest;
+    const meilleur = pasVers(c, mesure).reduce<{ action: EnemyAction; reste: number } | null>((m, p) => (p.reste < (m?.reste ?? reste) ? p : m), null);
+    return forced(meilleur?.action ?? { kind: 'fin' });
   }
 
   // Fuite (Brisé / Bestial blessé). `preferHidden` (Brisé, LDB 16 l.52 « hors de vue de l'ennemi ») :
@@ -998,13 +1014,15 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
-  // Meilleur cran de couvert dont la case `from` bénéficie face aux héros (échelle UNIQUE `engine/cover.ts`).
+  // Meilleur cran de couvert dont la case `from` bénéficie face aux héros qui portent une arme de tir (échelle UNIQUE
+  // `engine/cover.ts`).
   const coverRank = (from: Pt): number => {
     const k = cleCase(from);
     const vu = memo.couverts.get(k);
     if (vu !== undefined) return vu;
     let meilleur = 0;
-    for (const h of heroes) {
+    for (const { h, ranged } of heroThreatWeapons) {
+      if (!ranged) continue;
       const c = los.cover(h.pos!, from);
       const rang = COVER_ORDER.indexOf(c.blocked ? c.cover : couvertDuTir(scene, c.cover, corpsDe(h)!, { pos: from, size: enemy.size, footprint: enemy.footprint }));
       if (rang > meilleur) meilleur = rang;
@@ -1053,27 +1071,12 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     return v;
   };
 
-  /** Candidats d'APPROCHE de `target` (Lot 3 : chaque case atteignable, le scoring arbitre) : utilité d'attaque `atk`
+  /** Candidats d'APPROCHE de `target` (Lot 3 : chaque pas d'approche, le scoring arbitre) : utilité d'attaque `atk`
    *  + positionnement − route qui reste jusqu'au contact. Aucun sans route. */
   const approcheDe = (target: Combatant, atk: number): Candidate[] => {
     const mesure = distanceAFermer(target);
-    if (!mesure) return [];
-    const out: Candidate[] = [];
-    for (const k of reach.keys()) {
-      const reste = mesure(k);
-      if (k === hereKey || reste === undefined) continue; // ne pas « bouger » sur place
-      const to = tileFromKey(k);
-      out.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(to, target) - Weff.approachDist * reste, targetId: target.id, coord: to });
-    }
-    // Le geste d'arête depuis sa case (`franchissementsDeLaScene`), dont l'arrivée rapproche la route, Mouvement couvert.
-    const ici = mesure(hereKey);
-    for (const f of franchissementsDeLaScene(scene, input.catalogue)) {
-      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
-      const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
-      if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
-      out.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(f.arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: f.arrivee });
-    }
-    return out;
+    return mesure ? pasVers(target, mesure).map(({ action, arrivee, reste }) =>
+      ({ action, kind: 'deplacement', utility: atk + positionValue(arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: arrivee })) : [];
   };
 
   // --- ÉNUMÉRATION des candidats JOUABLES (Lot 3 : multi-cibles, multi-cases) ----------------
