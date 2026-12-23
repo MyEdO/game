@@ -14,7 +14,16 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
+import {
+  difficultySchema,
+  enumNomme,
+  maisonSchema,
+  methodeDeFourrageSchema,
+  palierSchema,
+  porteeDAssautSchema,
+  reachSchema,
+  sourceRefSchema,
+} from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import {
@@ -113,7 +122,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage'] as const;
 
 const doc = document(
   'regles',
@@ -159,6 +168,8 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** `null` : une variante qui n'en admet pas. LDB 08 l.46, l.59 */
     opinionsExtremes: opinionsExtremesSchema.nullable().optional(),
+    /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
+    fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -184,6 +195,7 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
+    fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
   },
   {
     codex: { keys: ['regles'] },

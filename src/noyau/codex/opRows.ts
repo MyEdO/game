@@ -17,6 +17,7 @@ import {
   humanizeOp,
   humanizeFormula,
   humanizePerSL,
+  quantiteRemise,
   plural,
   dureePropre,
   formuleSignee,
@@ -165,7 +166,8 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'giveTrapping': {
       if (!o.objet) return textRow(o, cat);
       const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat));
-      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: o.count === undefined || o.count === 1 ? undefined : `×${humanizeFormula(o.count, cat)}` };
+      const { compte, echelle } = quantiteRemise(o, cat);
+      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
     }
     case 'contractDisease': {
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);

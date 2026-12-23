@@ -9,7 +9,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
@@ -35,6 +35,9 @@ import {
   craftCatalog,
   entrainementOptions,
   learnableTalents,
+  enseignementDeLaGeole,
+  type EntrainementOption,
+  type LearnOption,
   qualitesDArtisanat,
   type ActivityDef,
 } from '../engine/activities';
@@ -47,7 +50,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe,
+  activiteDeLEdition,
   brouillonDe,
   ciblesDActivite,
   objetASpecialiser,
@@ -60,7 +63,6 @@ import {
   refusDeLaComposition,
   refusDeLaValeur,
   sortesABatir,
-  possessionAuChoix,
   bornesDuMontant,
   developpeLEntreprise,
   niveauAFinancer,
@@ -69,6 +71,9 @@ import {
   type CompositionDActivite,
   objetAComposer,
   objetCompose,
+  possessionAuChoix,
+  contactsAEtablir,
+  coutDuContact,
 } from './verdictsDInterlude';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
@@ -259,7 +264,7 @@ type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue) => bo
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand `lue` la retient. */
 const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, cat: Catalogue) => {
   const c = pid === undefined ? undefined : s.interlude?.perHero[pid]?.composition;
-  const h = c && s.party.find((x) => x.id === pid);
+  const h = c && herosDeLInterlude(s).find((x) => x.id === pid);
   const def = c && activityById(c.activite, cat);
   return h && c && def && lue(def, h, cat) ? { h, c, def } : null;
 };
@@ -298,12 +303,15 @@ const cibleDuCatalogue = <T>(axe: 'objet' | 'sort' | 'traitPsychologique' | 'ani
 /** Ce que coûte une valeur : des PX, ou un prix. */
 export type CoutDeLaValeur = { px: number } | { prix: Money };
 /** Une cible de l'Activité composée qui coûte : ce que coûte chacune. */
-interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T) => CoutDeLaValeur }
+interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T, cat: Catalogue) => CoutDeLaValeur }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
+/** Celles des `options` d'un tuteur qui s'offrent à `h` : d'un détenu, ce que la geôle enseigne. DSLF 094 l.9-11 */
+const enseignes = <T extends LearnOption | EntrainementOption>(s: Jeu, h: Combatant, options: T[], cat: Catalogue): T[] =>
+  (estDetenu(s, h.id) ? options.filter(enseignementDeLaGeole(cat)) : options);
 /** LDB 23 l.66-72 */
-const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, learnableTalents(h, cat), cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.132-136 */
-const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
 const OUVRAGE = aCout({ lue: aEngager, liste: (h, _activite, _s, _c, cat) => craftCatalog(cat, h.size), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** AA 12 l.53 */
@@ -326,6 +334,12 @@ const BATIMENT: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
 };
+/** Les sortes de Contact qu'établit l'Activité (`contactsAEtablir`). DSLF 050 l.7-9 */
+const CONTACT = aCout<string>({
+  lue: (d) => contactsAEtablir(d).length > 0, liste: (_h, def) => contactsAEtablir(def), valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('contacts', id, cat), id, 'Contact à établir').label,
+  cout: (id, cat) => ({ prix: fromBrass(coutDuContact(id, cat)) }),
+});
 /** Les divinités que choisit la structure bâtie qui lit la Bénédiction (`divinitesABatir`). #6733 */
 const DIEU: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0,
@@ -372,7 +386,7 @@ const bornesDeLApport = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const associe = lu && s.party.find((h) => h.id === associeDe(lu.c, pid));
   return lu && associe ? { min: 0, max: Math.min(lu.niveau.cout, toBrass(bourseOf(associe))) } : null;
 };
-/** Les Sources de revenu qu'offre la composition du héros `pid` : à ses Revenus (`activiteDuVerbe`), celles de l'Entreprise
+/** Les Sources de revenu qu'offre la composition du héros `pid` : à ses Revenus (`activiteDeLEdition`), celles de l'Entreprise
  *  qu'il gère, sa carrière en tête (`carriere`) ; quand elle développe son Entreprise, celles dont le niveau suivant relève
  *  une au choix (`sourcesARelever`). ADE3 06 l.40, l.46 ; ADE3 09 l.47 */
 const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
@@ -380,7 +394,7 @@ const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalog
   const etat = { ...s, catalogue: cat };
   const ref = lu && entrepriseDuHeros(etat, lu.h.id);
   if (!lu || !ref) return null;
-  if (lu.def.id === activiteDuVerbe(lu.h, 'income', cat)?.id) {
+  if (lu.def.id === activiteDeLEdition(lu.h, 'income', cat).id) {
     const sources = sourcesDeLEntreprise(etat, ref);
     return sources.length ? { ...lu, sources, carriere: true } : null;
   }
@@ -402,7 +416,7 @@ const coutsDe = <T>(c: CibleACout<T>) => (
   s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros, cat: Catalogue = catalogueDu(s),
 ): ReadonlyMap<string, CoutDeLaValeur> => {
   const lu = composee(s, pid, c.lue, cat);
-  return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c, cat).map((x) => [c.valeur(x), c.cout(x)] as const) : []);
+  return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c, cat).map((x) => [c.valeur(x), c.cout(x, cat)] as const) : []);
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé. */
 const qualite = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label);
@@ -618,7 +632,7 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 23 l.5 : chaque héros compose son Activité, puis la pratique.
   interlude: {
     activite: reglage('interlude', 'activite', (s, pid, cat) => {
-      const h = pid === undefined || !s.interlude?.perHero[pid] ? undefined : s.party.find((x) => x.id === pid && !x.dead);
+      const h = pid === undefined || !s.interlude?.perHero[pid] ? undefined : herosDeLInterlude(s).find((x) => x.id === pid && !x.dead);
       return h ? activitesComposables(s, h, cat).map((def) => ouverte(def.id, def.label, refusDeLaComposition({ ...s, catalogue: cat }, h.id, brouillonDe(s.interlude?.perHero[h.id]?.composition, def.id), false))) : [];
     }, (s, pid) => (pid === undefined ? null : s.interlude?.perHero[pid]?.composition?.activite ?? null)),
     // LDB 23 l.66-72
@@ -650,6 +664,8 @@ export const OUVERTS_DU_CHOIX = {
     }),
     // Lustria 88 l.39-41
     batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
+    // DSLF 050 l.7-9
+    contact: reglage('interlude', 'contact', valeursDeLaCible('contact', CONTACT), (s, pid, cat) => composee(s, pid, CONTACT.lue, cat)?.c.contact ?? null),
     // #6733
     dieu: reglage('interlude', 'dieu', valeursDeLaCible('dieu', DIEU), (s, pid, cat) => composee(s, pid, DIEU.lue, cat)?.c.dieu ?? null),
     // Lustria 86 l.82
@@ -744,7 +760,7 @@ export const OUVERTS_DU_CHOIX = {
 
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid)]), sort: coutsDe(SORT),
+  talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid)]), contact: coutsDe(CONTACT), sort: coutsDe(SORT),
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

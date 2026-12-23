@@ -556,6 +556,29 @@
         }
       },
       {
+        "id": "ignorerLIvresse",
+        "label": "Ignorer les modificateurs d’ivresse",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "resistance-a-l-alcool-e-de-base",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "dcf8ca6b10004028"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.487"
+        }
+      },
+      {
         "id": "retirerUnEtat",
         "label": "Retirer un État",
         "descRef": {

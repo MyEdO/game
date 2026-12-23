@@ -80,6 +80,8 @@ export interface SceneEntity {
   z?: number;
   /** Orientation MONDE (8 directions) — éditable, projetée au rendu (project + camRot). */
   facing?: Dir8;
+  /** DÉCOR : les degrés horaires dont il tourne au-delà de `facing`, pour suivre un mur de biais ; absent = droit. */
+  biaisDeg?: number;
   /** DÉCOR : où son corps se tient dans le jeu libre de son empreinte (`Calage`, `ancreDuDecor`) ; absent = centré. */
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */

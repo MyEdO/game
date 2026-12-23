@@ -14,7 +14,7 @@ import { recitDeLaFenetre } from '../../src/hote/recit';
 import { affaireEnAttente } from '../../src/hote/tour';
 import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
-import type { Stockage } from '../../src/lib/stockage';
+import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
 import { dessinerLesElements } from '../kit/elements';
 import { cadre, esc, plaque } from '../kit/kit';
 import { cartesDesHeros } from '../kit/lieuOuvert';
@@ -34,16 +34,23 @@ function apresLaPeinture(calcul: () => void): void {
   requestAnimationFrame(() => setTimeout(calcul, 0));
 }
 
+/** D'où la page ouvre la partie du groupe, et où sa sortie ramène : son libellé, et ce que la composition du groupe en dit. */
+const SORTIES = {
+  carte: { libelle: 'Retour à la carte', aide: 'Choisissez votre groupe. Cette partie distincte commence sur la carte initiale et conserve votre observation.' },
+  titre: { libelle: 'Écran titre', aide: 'Choisissez votre groupe.' },
+};
+
 interface Promenade {
   destination(lieu: string): Visite | undefined;
   ouvrir(visite: Visite, retour: () => void): { suspendre(pause: boolean): void; fermer(): void };
 }
 
+/** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
+ *  de cet écran, neuve ou de sa `reprise` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
 export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, promenade?: Promenade) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
-  type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
-  let memoire: Sauvegarde | null = null;
-  const session = (section: HTMLElement, depart: string, retour: () => void, reprise: Sauvegarde | null) => {
+  const garde = avecLaMemoire(stockage);
+  const session = (section: HTMLElement, depart: string, retour: () => void, reprise: ReturnType<PartieDeCampagne['sauver']> | null, sortie: typeof SORTIES[keyof typeof SORTIES]) => {
     let joueur = ouvrirLaPartieJoueur(campagne, depart, reprise);
     let { o } = joueur;
     // La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée.
@@ -100,11 +107,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           contenu: quitter ? dessinerLesElements(quitter.elements, dessins) : glose({ texte: 'Vous pourrez la quitter à son prochain arrêt.' }),
         }] : []), { id: 'journal', nom: 'Journal', icone: dessinDeLIcone('navigation/journal'), contenu: observer() + dessinerLesElements(journal, dessins) }],
         appel: { libelle: calculDu ? 'Le tour se joue…' : 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: sequence },
-        avertissement: refus ?? (memoire ? EN_MEMOIRE : null),
+        avertissement: refus ?? (garde.enMemoire() ? EN_MEMOIRE : null),
         icones: ICONES_DE_LA_CARTE,
       };
     };
-    const observer = () => plaque('Retour à la carte', 'data-observer', { taille: 'petite', fermee: calculDu || !!visite || !joueur.sauvegardable() });
+    const observer = () => plaque(sortie.libelle, 'data-observer', { taille: 'petite', fermee: calculDu || !!visite || !joueur.sauvegardable() });
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
     const refusDeRepartir = (): string | null => {
       const s = etat();
@@ -142,8 +149,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         } : { type: 'repos', refus: null });
       }
       const ou = commencee ? ici ?? 'En route' : joueur.depart;
-      const aide = commencee ? (memoire ? EN_MEMOIRE : 'Sauvegarde automatique.')
-        : 'Choisissez votre groupe. Cette partie distincte commence sur la carte initiale et conserve votre observation.';
+      const aide = commencee ? (garde.enMemoire() ? EN_MEMOIRE : 'Sauvegarde automatique.')
+        : sortie.aide;
       const fermer = disposition === 'ecranDuLieu' && vue['fenetre.gestes'].find((b) =>
         b.type === 'bouton' && !b.refus && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.fenetreFermer);
       fermerLeLieu = fermer && fermer.type === 'bouton' ? fermer.jeu : null;
@@ -152,7 +159,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const appel = disposition !== 'ecranDuLieu' ? '' : visite ? plaque('Reprendre la route', 'data-repartir', { taille: 'appel', armee: !refusDeRepartir(), fermee: !!refusDeRepartir(), icone: dessinDeLIcone('voyage/boussole') }) : plaque('Tour suivant', 'data-tour', { taille: 'appel', armee: true, icone: dessinDeLIcone('interface/fin-du-tour') });
       destination = commencee && !visite && disposition === 'ecranDuLieu' && lieuActuel ? promenade?.destination(lieuActuel) : undefined;
       const parcourir = destination ? plaque('Parcourir à pied', 'data-parcourir', { taille: 'petite' }) : '';
-      const avertissement = memoire ? glose({ texte: aide, variante: 'avertissement' }) : '';
+      const avertissement = garde.enMemoire() ? glose({ texte: aide, variante: 'avertissement' }) : '';
       barre.innerHTML = (lieu ? '' : observer())
         + glose({ texte: esc('Partie joueur · ' + ou + ' · ' + aide) })
         + (commencee ? '' : retirees.map((l) => glose({ texte: esc(l.texte), variante: 'avertissement' })).join(''))
@@ -231,8 +238,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         if (!visite && affaireEnAttente(etat())) return calculer(jouerLAffaire);
         seTenirAuLieu();
         if (commencee && !visite && joueur.sauvegardable()) {
-          const save = campagne.sauver(o, new Date().toISOString());
-          memoire = ecrireLaSauvegarde(stockage, projet, AUTO_SLOT, save) ? null : save;
+          ecrireLaSauvegarde(garde, projet, AUTO_SLOT, campagne.sauver(o, new Date().toISOString()));
         }
       } catch (e) {
         refus = e instanceof Error ? e.message : String(e);
@@ -323,9 +329,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     });
     tenter(() => {});
   };
-  return (section: HTMLElement, depart: string, nom: string, retour: () => void) => {
-    const reprise = memoire ?? lireLaSauvegarde(stockage, projet, AUTO_SLOT);
-    if (!reprise) return session(section, depart, retour, null);
+  const depuisLaCarte = (section: HTMLElement, depart: string, nom: string, retour: () => void) => {
+    const reprise = lireLaSauvegarde(garde, projet, AUTO_SLOT);
+    if (!reprise) return session(section, depart, retour, null, SORTIES.carte);
     const accueil = document.createElement('div');
     accueil.innerHTML = cadre(glose({ texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde au lancement du groupe.' })
       + '<div class="gestes">' + plaque('Reprendre', 'data-reprendre', { armee: true })
@@ -335,8 +341,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     accueil.addEventListener('click', (e) => {
       const cible = e.target as Element;
       if (cible.closest('[data-observer]')) retour();
-      if (cible.closest('[data-reprendre]')) session(section, depart, retour, reprise);
-      if (cible.closest('[data-nouvelle]')) session(section, depart, retour, null);
+      if (cible.closest('[data-reprendre]')) session(section, depart, retour, reprise, SORTIES.carte);
+      if (cible.closest('[data-nouvelle]')) session(section, depart, retour, null, SORTIES.carte);
     });
+  };
+  return {
+    jeu: projet, garde, depuisLaCarte,
+    lancer: (section: HTMLElement, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: () => void) => session(section, depart, retour, reprise, SORTIES.titre),
   };
 }

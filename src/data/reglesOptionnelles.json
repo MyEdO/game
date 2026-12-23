@@ -1958,7 +1958,19 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+  },
+  {
+    "id": "fourrage-outils",
+    "type": "reglesOptionnelles",
+    "label": "Outils de chasse et de pêche",
+    "ref": "CRB 030 l.27",
+    "maison": "CRB 030 l.27 laisse au MJ l’allègement que donnent les outils appropriés (« may reduce the Difficulty by one step, at the GM’s discretion ») : par défaut, il s’applique toujours. Valeur maison révisable.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "coeur": "5e",
+    "hint": "Chasser et pêcher avec un arc, une lance ou un matériel de pêche est plus facile d’un cran : Accessible au lieu d’Intermédiaire. Si l’option est désactivée, la Difficulté reste Intermédiaire."
   },
   {
     "id": "equipage-zero-dr-succes",

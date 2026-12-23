@@ -4,7 +4,7 @@ import { jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../sr
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { flowFromEffects, lancementDuProjet, paquetDuJeu, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
+import { flowFromEffects, lancementDuProjet, paquetDuJeu, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
 import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
 
@@ -91,8 +91,7 @@ export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
 }
 
 export function garder(o: PartieDeLHote, stockage: Stockage | null, date: string, slot: AnySlot = AUTO_SLOT): boolean {
-  const etat = o.partie.etat();
-  return refusDeSauvegarde(etat, 0) === null && ecrireLaSauvegarde(stockage, JEU, slot, snapshotSave(etat, date));
+  return ecrireLaSauvegarde(stockage, JEU, slot, snapshotSave(o.partie.etat(), date));
 }
 
 export function reprendre(stockage: Stockage | null, slot: AnySlot = AUTO_SLOT): PartieDeLHote | null {

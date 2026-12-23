@@ -191,6 +191,8 @@ export const TYPES = {
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
+  // DSLF 043-053
+  contact: { espace: 'contacts.json', catalogue: 'contacts' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },

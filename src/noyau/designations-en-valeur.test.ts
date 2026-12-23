@@ -18,7 +18,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -168,8 +168,8 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
 
 it('nomme le dépôt choisi même après le départ du héros d’un autre dépôt', () => {
   const heros = combattantDeTest({ id: 'heros-present', label: 'Hilde', kind: 'heros' });
-  const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'bank'> & CatalogueDeLaPartie = {
-    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe,
+  const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'bank'> & CatalogueDeLaPartie = {
+    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe, detenus,
     bank: [
       { uid: 'depot-orphelin', heroId: 'heros-renvoye', kind: 'planque', brass: 24, rate: 0 },
       { uid: 'depot-valide', heroId: heros.id, kind: 'planque', brass: 48, rate: 0 },

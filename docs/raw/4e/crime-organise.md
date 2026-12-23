@@ -166,7 +166,7 @@ Le reste (sous-fifres, rackets, place du gang dans le monde) se construit avec l
 | 3                    | 10 GC        | 2D10 Racketeers | 1 GC      | City Official, Guild Master     | Watch Captain  |
 | 4                    | 100 GC       | 4D10 Racketeers | 4 GC      | Senior Official, Guild Chairman | Judge          |
 
-La notation 10/– du coût de Niveau 1 n'est pas glosée dans le chapitre ; la fondation se paie *10s* selon DSLF 058 l.5. La colonne Muscle renvoie au profil du Racketeer, que le texte situe en *page 48* (DSLF 059 l.29) : c'est le profil RACKETEER (Brass 5) au folio 48 du même livre (DSLF 047 l.3-5). Aucune entrée de l'Atlas 4e ne couvre ce profil.
+La notation 10/– du coût de Niveau 1 n'est pas glosée dans le chapitre ; la fondation se paie *10s* selon DSLF 058 l.5. La colonne Muscle renvoie au profil du Racketeer, que le texte situe en *page 48* (DSLF 059 l.29) : c'est le profil RACKETEER (Brass 5) au folio 48 du même livre (DSLF 047 l.3-5) ; voir [Sortes de Contacts et profils](contacts.md#sortes-de-contacts-et-profils).
 
 **Difficultés VO.** Le chapitre nomme ses Difficultés en VO : Challenging (+0), Difficult (-20%), Average (+20%). Par la valeur du modificateur, elles se rapprochent des lignes Intermédiaire +0, Difficile -20 et Accessible +20 du Tableau de Difficulté (LDB 12 l.141-150) ; voir [Difficulté — table complète](tests.md#difficulté--table-complète). DSLF n'énonce pas lui-même cette correspondance.
 
@@ -613,7 +613,7 @@ Le soutien dépend de la taille et de la gravité du crime, et reste au MJ (DSLF
 | 3                         | Bawd, Charlatan, Fence, Forger, Racketeer | Plans of Sewers and Notable Buildings | Goods of a value of up to 40 GC per Month | Trivial, Moderate and Serious Crimes     |
 | 4                         | All Contacts                              | Copied Keys, Friendly Insiders        | Goods of a value of up to 80 GC per Month | All Crimes                               |
 
-Renvois non résolus dans l'Atlas : *see page 96* (DSLF 066 l.27) désigne le folio 96 de DSLF, *Degrees of Punishment* (DSLF 089 l.3), *Typical Punishments* (DSLF 090 l.3) et *Crimes by Career* (DSLF 091 l.3). Aucune entrée de l'Atlas 4e ne couvre ces pages. Les Contacts nommés par la colonne Facilitate Links to Contacts (Bawd, Charlatan, Fence, Forger, Racketeer) sont ceux d'un chapitre antérieur de DSLF (par exemple RACKETEER, DSLF 047 l.3), sans entrée d'Atlas.
+Renvois : *see page 96* (DSLF 066 l.27) désigne le folio 96 de DSLF, *Degrees of Punishment* (DSLF 089 l.3), *Typical Punishments* (DSLF 090 l.3) et *Crimes by Career* (DSLF 091 l.3), aux entrées [Peines : degrés et listes](justice.md#peines--degrés-et-listes-degrees-of-punishment-typical-punishments) et [Crimes par Carrière](justice.md#crimes-par-carrière-crimes-by-career). Les Contacts nommés par la colonne Facilitate Links to Contacts (Bawd, Charlatan, Fence, Forger, Racketeer) sont ceux du chapitre des Contacts (DSLF 047 l.3), voir [Contacts](contacts.md#sortes-de-contacts-et-profils).
 
 Défauts du texte : *Memebers* dans l'en-tête de la table (DSLF 066 l.31). La catégorie *Trivial* de la colonne des avocats (DSLF 066 l.32) est absente des pages de folio 96 (motif cherché : Trivial, dans DSLF 089-091) ; le mot reparaît au folio 98, table *Bribery* (DSLF 096 l.17).
 

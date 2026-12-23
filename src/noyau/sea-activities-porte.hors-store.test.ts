@@ -1,12 +1,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecActiviteRecomposee, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { withBourseMoney } from '../engine/bourse';
 import { activityById, travelActivitySpec } from '../engine/activities';
-import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
+import { activiteMer } from '../engine/activiteMer.testkit';
 import { buildSeaGenericStep } from './seaActivities';
 import { composeRollLabel, effectiveTarget, type RollRequest } from './rollSeam';
 import { testValue } from '../engine/skills';
@@ -163,7 +163,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const spec = travelActivitySpec(hero, def)!;
     expect(spec.target, 'le def choisi doit lancer un Test').not.toBeNull();
 
-    const step = avecActivite(def, () => buildSeaGenericStep(get, set, hero, def))!;
+    const step = avecActiviteRecomposee(banc, def, () => buildSeaGenericStep(get, set, hero, def))!;
     expect(step, 'le mint doit rendre une étape (cible calculable)').toBeTruthy();
     expect(step.actorId).toBe(hero.id);
     expect(step.kind).toBe('merActiviteGenerique');
@@ -189,12 +189,12 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const def = MER;
 
     // Policy par DÉFAUT : plafond 99 des deux côtés.
-    const eteint = avecActivite(def, () => buildSeaGenericStep(get, set, cible, def))!;
+    const eteint = avecActiviteRecomposee(banc, def, () => buildSeaGenericStep(get, set, cible, def))!;
     expect(eteint.target).toBe(travelActivitySpec(cible, def)!.target);
     expect(eteint.target).toBe(99);
 
     banc.recomposer(catalogueDuBanc({ 'test-plus-de-100': true }));
-    const actif = avecActivite(def, () => buildSeaGenericStep(get, set, cible, def))!;
+    const actif = avecActiviteRecomposee(banc, def, () => buildSeaGenericStep(get, set, cible, def))!;
     expect(actif.target, 'le plafond se lève avec la règle').toBeGreaterThan(99);
     expect(actif.target, 'la cible est la valeur PLEINE : 80 Dex + 200 avances, Difficulté intermédiaire (+0)').toBe(280);
     expect(actif.target).toBe(actif.base! + sommeMods(actif.mods) + modificateurDeDifficulte(def.difficulty ?? DIFFICULTE_PAR_DEFAUT, '4e'));

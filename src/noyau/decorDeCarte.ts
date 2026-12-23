@@ -8,6 +8,7 @@
  * dernier : le sol, les fonds des zones semées, les aplats, les zones des régions, les tracés ; les poses par-dessus.
  * MyEdO/game#5696, MyEdO/game#5490 (plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8). PUR.
  */
+import { dansLeContour } from '../geometry/contour';
 import type { IdDeMotifDe } from '../data/schemas/motifs';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';
 import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
@@ -46,16 +47,6 @@ export function symboleDuMotif(motif: IdDeMotifDe<'seme' | 'symbole'>, tirage: n
 }
 
 type Point = { x: number; y: number };
-
-/** `p` est-il dans le polygone `sommets` (parité des croisements d'une demi-droite horizontale) ? */
-export function dansLeContour(p: Point, sommets: readonly Point[]): boolean {
-  let dedans = false;
-  for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
-    const [a, b] = [sommets[i], sommets[j]];
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
-  }
-  return dedans;
-}
 
 /** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
 export function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {

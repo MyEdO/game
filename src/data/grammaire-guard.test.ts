@@ -348,8 +348,8 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillDRBonus|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillMod|skill',
       'src/data/schemas/grammaire/mecanique.ts:compareSubjectSchema|skill',
-      // Les cinq variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
-      ...Array<string>(5).fill('src/data/schemas/grammaire/mecanique.ts:hasConditionSchema|ref'),
+      // Les six variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
+      ...Array<string>(6).fill('src/data/schemas/grammaire/mecanique.ts:hasConditionSchema|ref'),
       'src/data/schemas/grammaire/mecanique.ts:sujetDuJetSchema|skill',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
     ]);

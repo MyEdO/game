@@ -411,6 +411,12 @@
         },
         {
           "files": [
+            "contacts.json"
+          ],
+          "desc": "Sortes de Contact d'un héros (`statut` : son Statut, donc ce que coûte de l'établir ; `profil` : son profil du Bestiaire ; `evenementDInterlude` : la table de son évolution ; `recel` : ce qu'un receleur écoule par mois, par service) ; désignées par `ref('contact')` depuis l'op `etablirUnContact`, les Conditions `contact` et `soutien` et les niveaux d'un établissement"
+        },
+        {
+          "files": [
             "croissances.json"
           ],
           "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"

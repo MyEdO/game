@@ -13,6 +13,7 @@ import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './footprint';
 import { type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { effetsAgissants } from '../../engine/suspension';
 
 type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
 
@@ -20,7 +21,7 @@ type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
 function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undefined }[] {
   return [
     ...traitAuras(c.traits).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
-    ...(c.activeEffects ?? []).flatMap((e) => (e.aura ? [{ aura: e.aura, src: effectRef(e) }] : [])),
+    ...effetsAgissants(c).flatMap((e) => (e.aura ? [{ aura: e.aura, src: effectRef(e) }] : [])),
   ];
 }
 
