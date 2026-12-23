@@ -3,7 +3,20 @@
 // raconte au carton ; « Échap » pendant le combat ne quitte pas la rencontre ouverte. Captures en cours de combat, un
 // héros à terre si possible, à 1280 × 720 et 1920 × 1080 ; à 390 × 844, rien ne déborde en largeur.
 // Usage : node projets/roguelite/recette/combat.mjs <dossier-des-captures> <partie-fixe.json>
-import { automatiser, CAPTURES, erreurs, fenetreDuCombat, GESTE_DU_RECIT, jouerLeCombat, lancer, page, passer, recharger, surLaPartieFixe, contenu } from './commun.mjs';
+import {
+  automatiser,
+  CAPTURES,
+  erreurs,
+  fenetreDuCombat,
+  GESTE_DU_RECIT,
+  jouerLeCombat,
+  lancer,
+  page,
+  passer,
+  recharger,
+  surLaPartieFixe,
+  contenu,
+} from './commun.mjs';
 
 const fixe = surLaPartieFixe();
 const b = await lancer();
