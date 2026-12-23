@@ -580,7 +580,7 @@
     "blast": {
       "bonusOf": "force"
     },
-    "touteCreature": true,
+    "rayonDeLaCible": true,
     "trajet": true,
     "magic": true,
     "source": {
@@ -603,7 +603,8 @@
                   "indiceOf": true
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "min": 1
               }
             ]
           }
@@ -626,7 +627,8 @@
           "note": "CRB 115 l.41"
         },
         "coutEnAvantage": 0,
-        "trajet": null
+        "trajet": null,
+        "rayonDeLaCible": null
       }
     ]
   },
@@ -747,7 +749,7 @@
     "blast": {
       "bonusOf": "force"
     },
-    "touteCreature": true,
+    "rayonDeLaCible": true,
     "trajet": true,
     "magic": true,
     "source": {
@@ -778,7 +780,8 @@
                   ]
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "min": 1
               }
             ]
           }

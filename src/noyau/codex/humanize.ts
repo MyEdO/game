@@ -671,6 +671,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       // LDB 42 l.145 ; LDB 43 l.252, l.281
       const pieces = [
         ...(o.addQualities ?? []).map((id) => qualityRefLabel({ id }, cat)),
+        ...(o.damage != null ? [t('codex.op.armeAugmentee.degatsDeLArme', { n: humanizeFormula(o.damage, cat) })] : []),
         ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat) })] : []),
         ...(o.onHitEffects?.length ? [t('codex.op.armeAugmentee.aLaTouche')] : []),
         ...retraitsDits(o, cat),

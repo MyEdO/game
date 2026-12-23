@@ -165,7 +165,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, humanizeOp, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, humanizeOp, humanizePerSL, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -1333,7 +1333,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
       choix: humanizeFormula(impact.metresParDR, cat),
       hasard: typeof impact.metresParDRNegatif === 'object' && 'sides' in impact.metresParDRNegatif ? formatDice(impact.metresParDRNegatif) : humanizeFormula(impact.metresParDRNegatif, cat),
     }) : null),
-    fact(tr('codex.fiche.degatsDuSouffle'), souffle ? humanizeFormula(souffle.indice, cat) : null),
+    fact(tr('codex.fiche.degatsDuSouffle'), souffle ? `${humanizeFormula(souffle.indice, cat)}${souffle.degatsParDR ? ` (${humanizePerSL(souffle.degatsParDR)})` : ''}` : null),
     ...(souffle?.types ?? []).map((l) => fact(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
       l.degats === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.degats),
       [...l.domaines.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),

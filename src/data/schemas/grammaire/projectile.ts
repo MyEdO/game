@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { deDeTirageSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { armourBypassSchema, flowSchema, voieDuTestSchema } from './mecanique';
+import { armourBypassSchema, flowSchema, perSLSchema, voieDuTestSchema } from './mecanique';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -23,6 +23,7 @@ const typeDuSouffleDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObj
 /** L'attaque de Souffle qu'un Sort déclenche. LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
 export const souffleDuSortSchema = structureDuDomaine(nommerChamps(z.strictObject({
   indice: formuleSansTirageSchema,
+  degatsParDR: perSLSchema.optional(),
   portee: formuleSansTirageSchema.optional(),
   rayon: formuleSansTirageSchema.optional(),
   sansOpposition: z.literal(true).optional(),
@@ -30,6 +31,7 @@ export const souffleDuSortSchema = structureDuDomaine(nommerChamps(z.strictObjec
   types: z.array(typeDuSouffleDuDomaineSchema).optional(),
 }), {
   indice: { label: 'Dégâts', hint: 'Les Dégâts du Souffle, avant ceux que tout Projectile magique ajoute' },
+  degatsParDR: { label: 'Dégâts en plus par DR' },
   portee: { label: 'Portée de la cible visée, en mètres', hint: 'Absente : la Portée du Sort' },
   rayon: { label: 'Rayon autour de la cible visée, en mètres', hint: 'Absent : celui du Trait Souffle' },
   sansOpposition: { label: 'Sans Test opposé', hint: 'Le Souffle touche sans jet du lanceur ni Esquive' },

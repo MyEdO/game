@@ -40,7 +40,7 @@ export const TYPES_DE_SOUFFLE = { feu: 'souffle-de-feu-de-fixture', froid: 'souf
 export const LIVRE_DU_SOUFFLE: Pick<LivreDeTest, 'maneuvers.json' | 'traits.json' | 'breath-types.json'> = {
   'maneuvers.json': [{
     id: SOUFFLE_DE_FIXTURE, type: 'maneuvers', label: 'Souffle de fixture', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir',
-    defense: 'esquive', ciblage: 'zone', range: { bonusOf: 'endurance', plus: 20 }, blast: { bonusOf: 'force' }, magic: true, source: SOURCE, rendu: null,
+    defense: 'esquive', ciblage: 'zone', range: { bonusOf: 'endurance', plus: 20 }, blast: { bonusOf: 'force' }, rayonDeLaCible: true, magic: true, source: SOURCE, rendu: null,
     stake: 'Enjeu du souffle.', stakeForm: 'descripteur',
     effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }] } } }],
   }],

@@ -34,7 +34,7 @@ import { evalCondition, spellEffectOps, spellOps } from '../../engine/flowCore';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl } from '../../engine/polariteDesOps';
 import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
-import { objetsDeMetal } from '../../engine/items';
+import { detruireLObjetVise, objetsDeMetal, objetViseDOffice, type ObjetVise } from '../../engine/items';
 import { testDeContactDe } from '../../engine/politiqueDIncantation';
 import { etatExige } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
@@ -46,7 +46,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 const AVG_DR = 1;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
-const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR, drDeSurincantation: 0 };
+export const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR, drDeSurincantation: 0 };
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;
@@ -141,13 +141,34 @@ export const degatsMoyensDuSort = (caster: Combatant, spell: SpellData, degats: 
   finite(degatsDuProjectile(caster, degats, AVG_DR, 0, overcastSourceOf(spell), cat), degats);
 
 /** Composante de Projectile magique (flag `missile`, hors `GameOp`) : ses Dégâts au DR moyen, sans Surincantation
- *  (`degatsDuProjectile`), mitigés BE/PA selon `ignoreBE`/`bypass` (LDB 46 l.99-101), plancher 0. 0 si non-missile (ou pas de cible). */
+ *  (`degatsDuProjectile`), mitigés BE/PA selon `ignoreBE`/`bypass` (LDB 46 l.99-101), 1 Blessure au moins dès qu'il frappe,
+ *  comme `evaluateMissile` (CRB 036 l.48). 0 si non-missile, ou si l'objet que le sort détruit n'est pas porté. */
 function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue): number {
+  if (target && spell.cibleObjet && !objetViseSur(caster, target, spell, cat)?.porte) return 0;
+  return frappeDuProjectile(caster, target, spell, cat);
+}
+
+/** Ce que le Projectile de `spell` fait à `target` qu'il frappe. */
+function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue): number {
   const md = toucheParLIncantation(spell) ? missileDamage(spell) : null;
-  if (!md || (target && (!projectileFrappe(caster, spell, target, undefined, cat) || (spell.cibleObjet && !objetsDeMetal(target, cat).some((o) => o.porte))))) return 0;
+  if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
-  return Math.max(0, dmg);
+  return Math.max(1, dmg);
+}
+
+/** L'objet de `target` que `spell` détruirait d'office (`objetViseDOffice`). CRB 071 l.444 */
+const objetViseSur = (caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue): ObjetVise | undefined =>
+  (spell.cibleObjet ? objetViseDOffice(objetsDeMetal(target, spell.cibleObjet, cat), frappeDuProjectile(caster, target, spell, cat) >= target.wounds.current) : undefined);
+
+/** Ce que perd `target` à voir détruit l'objet qu'elle tient : l'attaque qu'elle n'a plus, sur l'horizon. LDB 48 l.423 ;
+ *  CRB 071 l.444 */
+function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellData, horizon: number, cat: Catalogue): number {
+  const vise = objetViseSur(caster, target, spell, cat);
+  if (!vise || vise.porte) return 0;
+  const sansLui = structuredClone(target);
+  detruireLObjetVise(sansLui, vise, cat);
+  return horizon * Math.max(0, bestAttackEV(target, caster, cat) - bestAttackEV(sansLui, caster, cat));
 }
 
 /** Sortie BRUTE (Blessures, sans escompte de réussite) d'UNE op de DÉGÂTS (`wounds`/`reduceToZero`/
@@ -208,6 +229,11 @@ export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly Ga
  *  létalité d'une touche suspendue. */
 export const malDeLaManoeuvre = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'effects'>, target: Combatant, indice: number, cat: Catalogue): number =>
   harmOfOps(attacker, target, (def.effects ?? []).flatMap((e) => spellEffectOps(e.flow)), cat, indice);
+
+/** Mal de la fumée que pose la manœuvre `def` sur `target` qui s'y trouve : un contrôle mineur, et sa Suffocation. LDB 85 l.329 ;
+ *  CRB 115 l.48 */
+export const malDeLaFumee = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'suffocation'>, target: Combatant, cat: Catalogue): number =>
+  1 + (def.suffocation ? opValue({ op: 'suffocate', durationRounds: 1 }, attacker, target, { refEnemy: null, horizon: 1, catalogue: cat }) : 0);
 
 /** Σ EV de la meilleure arme de `c` contre `foe` (réutilise `expectedDamage`). 0 sans arme. */
 function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): number {
@@ -335,9 +361,10 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
 /** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.252 ;
  *  CRB 071 l.207 ; CRB 070 l.443, l.467 ; LDB 47 l.340, l.509 */
 function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant, suites: SuitesDeLaTouche, cat: Catalogue): number {
+  const signe = (c: Combatant): number => (effectivelyHostile(caster, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
   let total = suites.souffle ?? 0;
   if (spell.voisins) for (const v of suites.voisins ?? []) {
-    total += (effectivelyHostile(caster, v) ? 1 : -FRIENDLY_FIRE_AVERSION) * spellTargetHarm(caster, v, sortDesVoisins(spell, spell.voisins), cat);
+    total += signe(v) * spellTargetHarm(caster, v, sortDesVoisins(spell, spell.voisins), cat);
   }
   const chaine = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'chain' }> => o.op === 'chain');
   if (!chaine || !suites.rebond) return total;
@@ -350,7 +377,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
     sort = { ...sort, damage: (sort.damage ?? 0) + (chaine.degatsParSaut ?? 0) };
-    total += expectedSpellOutput(caster, suivante, sort, cat);
+    total += signe(suivante) * expectedSpellOutput(caster, suivante, sort, cat);
     touchees.push(suivante.id);
     de = suivante;
   }
@@ -375,7 +402,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   // de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
   for (const s of targetSubjects) {
     const sonCamp = !effectivelyHostile(caster, s);
-    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat);
+    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat) + perteDeLObjetTenu(caster, s, spell, opCtx.horizon, cat);
     for (const op of tgtOps) {
       if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);

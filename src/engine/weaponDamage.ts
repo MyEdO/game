@@ -74,6 +74,7 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;
   const out: Weapon = { ...w, qualities: [...(w.qualities ?? [])] };
   let dmgPlus = 0;
+  let fixes: number | undefined;
   const onHit: TriggeredEffect[] = [...(w.onHitEffects ?? [])];
   const passive: OpPassive[] = [...(w.passive ?? [])];
   const removed = new Set(w.removedQualities ?? []);
@@ -81,6 +82,7 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
     for (const id of e.addQualities ?? []) if (!out.qualities.some((x) => x.id === id)) out.qualities.push({ id }); // addQualities = ids (valueless)
     for (const id of e.removeQualities ?? []) removed.add(id);
     dmgPlus += e.damageBonus ?? 0;
+    fixes = e.damage ?? fixes;
     if (e.onHitEffects?.length) onHit.push(...e.onHitEffects);
     if (e.passive?.length) passive.push(...e.passive);
   }
@@ -89,6 +91,7 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
   const types = [...new Set(live.map((e) => e.removeType).filter((t): t is 'atout' | 'defaut' => t != null))];
   if (removed.size) out.removedQualities = [...removed];
   if (types.length) out.removedTypes = [...new Set([...(w.removedTypes ?? []), ...types])];
+  if (fixes !== undefined) out.damage = { plusBF: true, flat: fixes }; // CRB 071 l.195
   if (dmgPlus > 0 && 'flat' in out.damage) out.damage = { ...out.damage, flat: out.damage.flat + dmgPlus };
   const bypasses = live.map((e) => e.bypass).filter((b): b is ArmourBypass => b != null);
   if (bypasses.length) out.bypass = bypasses.includes('all') ? 'all' : bypasses[bypasses.length - 1]; // 'all' prime

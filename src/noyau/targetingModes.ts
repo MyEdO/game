@@ -23,7 +23,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, degatsDuProjectile, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
+import { attaqueSaCible, castInfo, degatsDuProjectile, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
 import { overcastSourceOf } from '../engine/overcast';
 import { bonusDeForce } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
@@ -237,7 +237,7 @@ export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
  *  `opIsBeneficial`), source unique. #6035 */
 export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue): SpellAffinity {
   if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
-  if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
+  if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const ops = spellOpsVisees(spell.effects, 'target');

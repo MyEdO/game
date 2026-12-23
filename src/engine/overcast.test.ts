@@ -58,6 +58,10 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
     expect(overcastAxesFor(projectile, false, VDM)).toEqual(['range', 'duration', 'targets']);
     expect(overcastAxesFor({ ...projectile, family: 'invocation' }, true, VDM)).toEqual(['range', 'duration', 'targets']); // Miracle jamais VDM
   });
+  it('une Cible « maximum » n’en ajoute aucune (`CRB 071 l.63`, `l.85`)', () => {
+    const cible = (over: object) => overcastAxesFor({ ...ouvert('arcane'), target: { kind: 'count', n: 1, ...over } } as never, false, LDB).includes('targets');
+    expect([cible({}), cible({ maximum: true })]).toEqual([true, false]);
+  });
   it('« Vous » ferme Portée et Cibles, pas la ZdE centrée sur le lanceur (`LDB 47 l.15`)', () => {
     expect(overcastAxesFor({ ...ouvert('arcane'), range: { kind: 'self' } }, false, LDB)).toEqual(['zone', 'duration']);
   });

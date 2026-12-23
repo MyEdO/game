@@ -519,6 +519,11 @@ export function isMagicMissile(spell: SpellLike): boolean {
   return spell.missile === true;
 }
 
+/** Le Sort est-il une attaque contre la cible désignée : Projectile magique ou Souffle. LDB 46 l.101 ; CRB 070 l.443 */
+export function attaqueSaCible(spell: SpellLike): boolean {
+  return isMagicMissile(spell) || spell.breathAttack !== undefined;
+}
+
 /** Le Projectile magique touche-t-il la cible du Sort par l'Incantation ? Celui d'un Sort Souffle touche par son attaque
  *  de Souffle. LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 */
 export function toucheParLIncantation(spell: SpellLike): boolean {
@@ -1221,20 +1226,22 @@ export function degatsDuProjectile(
   return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat));
 }
 
-/** L'Incantation d'un Projectile magique que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17), sérialisable :
- *  le Sort et sa portée, les pas de Surincantation alloués aux Dégâts et sa source de Surincantation. */
+/** L'Incantation que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.443), sérialisable : le Sort,
+ *  Projectile magique ou non (`missile`), et sa portée, les pas de Surincantation alloués aux Dégâts et sa source de Surincantation. */
 export interface IncantationDuProjectile extends PorteeDuSort {
   sort: { id: string };
+  missile: boolean;
   overcastDamageSteps: number;
   source: OvercastSource;
 }
 
-/** Dégâts du Projectile magique `inc` contre `target`, sur le DR tel que `target` le subit. LDB 46 l.101 ; LDB 85 l.302 ;
+/** Dégâts de l'Incantation `inc` contre `target`, sur le DR tel que `target` le subit ; ceux du Sort seuls s'il n'est pas un
+ *  Projectile magique. LDB 46 l.101 ; CRB 070 l.443 ; LDB 85 l.302 ;
  *  LDB 10 l.1026 */
 export function degatsDuProjectileContre(
   caster: Combatant, degatsDuSort: number, inc: IncantationDuProjectile, target: Combatant, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return degatsDuProjectile(caster, degatsDuSort, drDuSortContre(inc, target, cat), inc.overcastDamageSteps, inc.source, cat);
+  return inc.missile ? degatsDuProjectile(caster, degatsDuSort, drDuSortContre(inc, target, cat), inc.overcastDamageSteps, inc.source, cat) : degatsDuSort;
 }
 
 /** `spell` tel qu'il touche les autres cibles de sa Zone : les Dégâts, les PA ignorés et les effets de `voisins`, jamais ceux de sa
@@ -1251,10 +1258,10 @@ export function applyFullPower(res: CastResult): CastResult {
   return res.cast ? res : { ...res, cast: true, niRequired: undefined };
 }
 
-/** Le Sort inflige-t-il des Dégâts à sa cible : Projectile magique, ou op de Blessures sur la cible. LDB 46 l.30 ;
+/** Le Sort inflige-t-il des Dégâts à sa cible : Projectile magique, Souffle, ou op de Blessures sur la cible. LDB 46 l.30 ;
  *  LDB 47 l.453 */
 export function sortInfligeDesDegats<E>(spell: SpellLike & { effects?: Flow<E> }): boolean {
-  return isMagicMissile(spell) || spellOps(spell.effects, 'target').some((o) => o.op === 'wounds');
+  return attaqueSaCible(spell) || spellOps(spell.effects, 'target').some((o) => o.op === 'wounds');
 }
 
 /** La politique d'Incantation Critique du lanceur que conduit le moteur, seul à ne pas choisir lui-même. LDB 46 l.28-32 */

@@ -529,6 +529,7 @@ import {
   retirerLesUnites,
   mainLibrePour,
   objetsDeMetal,
+  objetViseDOffice,
   detruireLObjetVise,
   type ObjetVise,
 } from '../engine/items';
@@ -580,7 +581,7 @@ import {
   type CreatureAttack,
   type ManoeuvreComposee,
 } from '../engine/creatureAttacks';
-import { slBonus, valeurSansTirage } from '../engine/formule';
+import { slBonus, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
 import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
 /** La garde de la sévérité d'une Blessure critique que `c` inflige avec `arme` : au choix du porteur (`lanceDeuxFois`
@@ -839,7 +840,7 @@ import {
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, degatsMoyensDuSort, spellActionValue } from './monde/aiSpellValue';
+import { DRS_MEDIANS, HORIZON_DE_BENEFICE, cloneSousLesOps, degatsMoyensDuSort, spellActionValue } from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import type { DiceSpec, RNG } from '../engine/dice';
@@ -6683,7 +6684,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
-  if (spell.cibleObjet && !objetsDeMetal(target, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
+  if (spell.cibleObjet && !objetsDeMetal(target, spell.cibleObjet, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   const range = porteePropreDuSort(caster, spell, sceneMetresPerTile(s.scene), cat) ?? spellRangeTiles(spell.range, caster, sceneMetresPerTile(s.scene), cat);
   if (range != null && distanceDeCombat(s.scene, caster, target, cat) > range)
     return { reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: spell.id }, portee: range } };
@@ -7060,7 +7061,8 @@ export function resteAvantLeSort(get: Get, pc: PendingCast): { kind: 'contactDuS
   if (aToucher.length) return { kind: 'contactDuSort', cibles: aToucher };
   const aLocaliser = spell.localisationAuChoix ? cibles.filter((t) => !pc.localisations?.[t.id]) : [];
   if (aLocaliser.length) return { kind: 'localisationDuSort', cibles: aLocaliser };
-  const aViser = spell.cibleObjet ? cibles.filter((t) => pc.objetsVises?.[t.id] === undefined && objetsDeMetal(t, cat).length > 0) : [];
+  const { cibleObjet } = spell;
+  const aViser = cibleObjet ? cibles.filter((t) => pc.objetsVises?.[t.id] === undefined && objetsDeMetal(t, cibleObjet, cat).length > 0) : [];
   return aViser.length ? { kind: 'objetDuSort', cibles: aViser } : null;
 }
 
@@ -7119,13 +7121,12 @@ function etapeDeLocalisation(get: Get, caster: Combatant, cible: Combatant, spel
  *  l'arme qu'elle tient. CRB 071 l.444 */
 function etapeDeLObjet(get: Get, caster: Combatant, cible: Combatant, spell: SpellData, res: CastResult): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const objets = objetsDeMetal(cible, cat);
-  const porte = objets.find((o) => o.porte);
-  const abattue = !!porte && evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated;
+  const objets = objetsDeMetal(cible, garanti(spell.cibleObjet, spell.id, 'objet visé'), cat);
+  const abattue = evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated;
   return choiceStep({
     id: idDansLaSequence(get, 'objetDuSort'), kind: 'objetDuSort', label: tr('step.objetDuSort', { name: nomDe(cible) }), actorId: caster.id,
     options: objets.map((o) => ({ key: o.uid, label: tr(o.porte ? 'step.objetDuSort.porte' : 'step.objetDuSort.tenu', { objet: o.label }) })),
-    defaultChoice: ((abattue && porte) || objets[0]).uid,
+    defaultChoice: garanti(objetViseDOffice(objets, abattue), spell.id, 'objet visé').uid,
     meta: { source: { kind: 'sort', id: spell.id }, cibleDuSort: cible.id },
   });
 }
@@ -8148,12 +8149,12 @@ function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, chaine: O
   };
 }
 
-/** La cible du prochain rebond : l'adversaire non touché le plus proche de `prev`. LDB 47 l.340 ; CRB 070 l.467 */
+/** La cible du prochain rebond : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur. LDB 47 l.340 ; CRB 070 l.467 */
 function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: Pick<RebondDeChaine, 'hopTiles' | 'initialRange'>): Combatant | undefined {
   const { battle, scene, catalogue } = get();
   const depuisPrev = (c: Combatant): number => distanceDeCombat(scene, prev, c, catalogue);
   return (battle?.combatants ?? [])
-    .filter((c) => campOf(c) !== campOf(caster) && !touchees.includes(c.id) && !isOutOfAction(c, catalogue) && c.pos && depuisPrev(c) <= mesures.hopTiles
+    .filter((c) => c.id !== caster.id && !touchees.includes(c.id) && !isOutOfAction(c, catalogue) && c.pos && depuisPrev(c) <= mesures.hopTiles
       && (mesures.initialRange == null || distanceDeCombat(scene, caster, c, catalogue) <= mesures.initialRange))
     .sort((a, b) => depuisPrev(a) - depuisPrev(b))[0];
 }
@@ -8256,8 +8257,9 @@ export function applyCast(
   const drDeSurincantation = extras?.drDeSurincantation ?? 0;
   const targets = visees.filter((t) => extras?.contacts?.[t.id]?.touche !== false);
   const [ancre] = targets;
-  const objets = new Map(!spell.cibleObjet ? [] : targets.flatMap((t): [string, ObjetVise][] => {
-    const possibles = objetsDeMetal(t, get().catalogue);
+  const { cibleObjet } = spell;
+  const objets = new Map(!cibleObjet ? [] : targets.flatMap((t): [string, ObjetVise][] => {
+    const possibles = objetsDeMetal(t, cibleObjet, get().catalogue);
     const vise = possibles.find((o) => o.uid === extras?.objetsVises?.[t.id]) ?? possibles[0];
     return vise ? [[t.id, vise]] : [];
   }));
@@ -8406,7 +8408,7 @@ export function applyCast(
       ? {
         hitIds: targets.map((t) => t.id), bounce: 0,
         maxBounces: Math.max(0, resolveFormula(chainOp.maxBounces, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue)) + slBonus({ sl: res.sl, drDeSurincantation }, chainOp.ciblesParDR),
-        si: chainOp.si, ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
+        si: structuredClone(chainOp.si), ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
         ...mesuresDuRebond(get, caster, spell, chainOp), res,
       }
       : undefined;
@@ -8432,8 +8434,8 @@ export function applyCast(
     if (res.cast && !res.dispelled && spell.voisins) {
       const sort = sortDesVoisins(spell, spell.voisins);
       for (const t of voisinsDeLaZone(get, caster, spell, centreDirect, targets, extras?.overcastZoneSteps ?? 0)) {
-        const mres = evaluateMissile(caster, t, sort, res, undefined, undefined, get().catalogue);
-        logLines.push(...appliquerTouchePourCible(get, set, t, { ...toucheDe(t, mres), spell: structuredClone(sort), critWound: false, overcastDamageSteps: 0 }).lignes);
+        const mres = evaluateMissile(caster, t, sort, res, undefined, overcastDamageSteps, get().catalogue);
+        logLines.push(...appliquerTouchePourCible(get, set, t, { ...toucheDe(t, mres), spell: structuredClone(sort), critWound: false }).lignes);
       }
     }
     if (res.cast && !res.dispelled) for (const t of targets) {
@@ -8460,12 +8462,12 @@ export function applyCast(
       // LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101
       if (spec.breathAttack && ancre) {
         if (battle && caster.pos) {
-          const { type, def: sDef, indice } = souffleDuSort(caster, spec, spec.breathAttack, get().catalogue);
+          const { type, def: sDef, indice } = souffleDuSort(caster, spec, spec.breathAttack, { sl: res.sl, drDeSurincantation }, get().catalogue);
           journaliser(get, set, logLines.splice(0), 'sort', { actorId: caster.id });
           applyAreaAttack(get, set, caster, {
             cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef,
             trigger: 'free', avantage: 0, aoe: true, magic: true, ...(type ? { type } : {}),
-          }, ancre, { ...portee, sort: { id: spell.id }, overcastDamageSteps, source: overcastSourceOf(spell) });
+          }, ancre, { ...portee, sort: { id: spell.id }, missile: isMagicMissile(spell), overcastDamageSteps, source: overcastSourceOf(spell) });
           if (!type) logLines.push(entreeDeSansObjet(nomDe(caster), { motif: 'souffleSansType' }));
         } else {
           logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
@@ -9027,7 +9029,7 @@ function typeDuSouffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathTyp
 
 /** L'attaque de Souffle que délivre le Sort `spell` : la manœuvre Souffle de son Type, à ses mesures et à ses Dégâts.
  *  LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
-function souffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathType'>, souffle: SouffleDuSort, cat: Catalogue): { type?: string; def: ManoeuvreComposee; indice: number } {
+function souffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathType'>, souffle: SouffleDuSort, drs: DrsDuCtx, cat: Catalogue): { type?: string; def: ManoeuvreComposee; indice: number } {
   const { type, ligne } = typeDuSouffleDuSort(caster, spell, souffle, cat);
   const composee = souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, type, undefined, cat);
   const mesure = (f: FormuleSansTirage): number => valeurSansTirage(f, caster, cat);
@@ -9035,7 +9037,7 @@ function souffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathType'>, s
   const { defense, ...sansDefense } = composee;
   return {
     type,
-    indice: mesure(souffle.indice) + (ligne?.degats ?? 0),
+    indice: mesure(souffle.indice) + (ligne?.degats ?? 0) + slBonus(drs, souffle.degatsParDR),
     def: {
       ...sansDefense,
       ...(souffle.sansOpposition || sansDegats || !defense ? {} : { defense }),
@@ -9047,12 +9049,12 @@ function souffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathType'>, s
   };
 }
 
-/** Ce que vaut l'attaque de Souffle du Sort `spell` centrée sur une cible, aux Dégâts moyens de son Projectile. LDB 47 l.509 ;
+/** Ce que vaut l'attaque de Souffle du Sort `spell` centrée sur une cible, aux Dégâts moyens de son Projectile, ou aux siens. LDB 47 l.509 ;
  *  CRB 070 l.443 */
 function valeurDuSouffleDuSort(get: Get, caster: Combatant, spell: SortJoue, souffle: SouffleDuSort): (cible: Combatant) => number {
   const { scene, battle, catalogue: cat } = get();
-  const { def, indice } = souffleDuSort(caster, spell, souffle, cat);
-  const degats = degatsMoyensDuSort(caster, spell, indice, cat);
+  const { def, indice } = souffleDuSort(caster, spell, souffle, DRS_MEDIANS, cat);
+  const degats = isMagicMissile(spell) ? degatsMoyensDuSort(caster, spell, indice, cat) : indice;
   return (cible) => (battle ? valeurDeLaManoeuvre(scene, battle, caster, def, degats, cible, cat) ?? 0 : 0);
 }
 

@@ -990,7 +990,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "La lance d'Ambre : Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                  "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
                 }
               ]
             }
@@ -2801,7 +2801,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Creuset de Chamon : S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                  "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
                 }
               ]
             }
@@ -5129,21 +5129,7 @@
     "apres": {
       "effects": {
         "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Flot de Corruption : Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2."
-                }
-              ]
-            }
-          }
-        ]
+        "etapes": []
       }
     }
   },

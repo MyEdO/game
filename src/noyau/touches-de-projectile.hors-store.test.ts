@@ -6,17 +6,17 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { applyCast, castCommitZone, castTargetBlock, openRoundEndCascade } from './combatFlow';
+import { applyCast, buildAiInput, castCommitZone, castTargetBlock, openRoundEndCascade } from './combatFlow';
 import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emptyScene } from './monde/scene';
-import { spellActionValue } from './monde/aiSpellValue';
+import { expectedSpellOutput, spellActionValue } from './monde/aiSpellValue';
 import type { PendingCast } from './pendings';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById, objetsDeMetal, recomputeLoadout } from '../engine/items';
 import { hitLocationByShape } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { drFixe } from '../engine/tests.testkit';
@@ -36,6 +36,7 @@ const A_ZERO = { kind: 'compare', subject: { who: 'target', field: 'woundsCurren
 
 const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', si: AU_DELA_DU_BE, maxBounces: 2, hopMeters: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'surincantation' } })) });
 const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', si: A_ZERO, maxBounces: 2, hopMeters: FM, dansLaPortee: true })) });
+const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', si: AU_DELA_DU_BE, maxBounces: 1, hopMeters: FM, ciblesParDR: { every: 2, amount: 1 } })) });
 const VORTEX = projectile('vortex', { missileContre: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } as never, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })) });
 const BRASIER = projectile('brasier', { damage: 10, bypass: 'all', voisins: { damage: 5, bypass: 'all' }, target: { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never });
 const BRASIER_ESQUIVE = projectile('brasier-esquive', {
@@ -43,7 +44,7 @@ const BRASIER_ESQUIVE = projectile('brasier-esquive', {
   voisins: { damage: 5, bypass: 'all', effects: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never },
 });
 const LANCE = projectile('lance', { localisationAuChoix: true });
-const CREUSET = projectile('creuset', { damage: 6, bypass: 'all', cibleObjet: 'metalNonMagique' });
+const CREUSET = projectile('creuset', { damage: 6, bypass: 'all', ignoreBE: true, cibleObjet: 'metalNonMagique', variants: [{ when: { coeur: '5e' }, ignoreBE: false, cibleObjet: 'metalNonMagiqueDUnePartie' }] } as never);
 const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, mainExigee: true, effects: suite(
   ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, factor: -1 } } }),
   ops('caster', { op: 'gainFocus', amount: { parTranche: 2, of: { woundsDealt: true } } })) });
@@ -53,7 +54,7 @@ const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, family
 const zone = { kind: 'area', span: 'diameter', meters: 4 } as never;
 const COMETE_AUX_DES = projectile('comete-aux-des', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: { n: 1, sides: 10 }, maison: 'fixture' } });
 const COMETE_FIXE = projectile('comete-fixe', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: FM, maison: 'fixture' } });
-poserLesSorts(CHAINE, CHAINE_A_ZERO, VORTEX, BRASIER, BRASIER_ESQUIVE, MIRACLE, BENEDICTION, LANCE, CREUSET, CARESSE, TOUCHER, COMETE_AUX_DES, COMETE_FIXE);
+poserLesSorts(CHAINE, CHAINE_PAR_DR, CHAINE_A_ZERO, VORTEX, BRASIER, BRASIER_ESQUIVE, MIRACLE, BENEDICTION, LANCE, CREUSET, CARESSE, TOUCHER, COMETE_AUX_DES, COMETE_FIXE);
 
 const COEURS: readonly Coeur[] = ['4e', '5e'];
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
@@ -90,11 +91,11 @@ function valider(banc: Banc, cible: string, spell: { id: string }, over: Partial
   return kinds;
 }
 /** `spell` appliqué par `mage` sur `cibles`. */
-function appliquer(banc: Banc, cibles: string[], spell: { id: string }, drDeSurincantation = 0): void {
+function appliquer(banc: Banc, cibles: string[], spell: { id: string }, drDeSurincantation = 0, jets: Partial<CastResult> = {}, extras: object = {}): void {
   const s = sort(banc, spell);
   const mage = relu(banc, 'mage');
-  const mres = evaluateMissile(mage, relu(banc, cibles[0]), s, jet(), undefined, 0, banc.getState().catalogue);
-  applyCast(banc.getState, banc.setState, mage, cibles.map((id) => relu(banc, id)), s, mres, true, undefined, { drDeSurincantation });
+  const mres = evaluateMissile(mage, relu(banc, cibles[0]), s, jet(jets), undefined, 0, banc.getState().catalogue);
+  applyCast(banc.getState, banc.setState, mage, cibles.map((id) => relu(banc, id)), s, mres, true, undefined, { drDeSurincantation, ...extras });
   draineCascade(banc.getState);
 }
 
@@ -111,6 +112,30 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
     const banc = combat(coeur, trois());
     appliquer(banc, ['a'], CHAINE, 2);
     expect(perdues(banc, 'd')).toBe(perdues(banc, 'a') - 3);
+  });
+  it('un saut de plus tous les 2 DR du Test : LDB 47 l.340', () => {
+    const sauts = (sl: number): number => {
+      const banc = combat(coeur, trois());
+      appliquer(banc, ['a'], CHAINE_PAR_DR, 0, { sl: drFixe(sl) });
+      return ['b', 'c', 'd'].filter((id) => perdues(banc, id) > 0).length;
+    };
+    expect([sauts(1), sauts(2), sauts(4)]).toEqual([1, 2, 3]);
+  });
+  it('la plus proche autre cible, de tout camp, jamais le lanceur : LDB 47 l.340 ; CRB 070 l.467', () => {
+    const banc = combat(coeur, [pion('mage', 'heros', 3), pion('a', 'ennemi', 4), pion('ami', 'heros', 6), pion('b', 'ennemi', 7)]);
+    appliquer(banc, ['a'], CHAINE);
+    expect([perdues(banc, 'mage'), perdues(banc, 'ami') > perdues(banc, 'b'), perdues(banc, 'b') > 0]).toEqual([0, true, true]);
+  });
+  it('l’IA compte en perte le saut sur les siens', () => {
+    const valeur = (suivant: 'heros' | 'ennemi'): number => {
+      const banc = combat(coeur, [pion('mage', 'ennemi', 0, { spells: [CHAINE.id] as never }), pion('a', 'heros', 4), pion('b', suivant, 6)]);
+      const s = buildAiInput(relu(banc, 'mage'), banc.getState).spells.find((x) => x.id === CHAINE.id)!;
+      return spellActionValue(relu(banc, 'mage'), sort(banc, CHAINE), { kind: 'unit', subject: relu(banc, 'a'), rebond: s.rebond }, { landProb: 1, refEnemy: null, horizon: 1, catalogue: banc.getState().catalogue });
+    };
+    const seul = combat(coeur, [pion('mage', 'ennemi', 0), pion('a', 'heros', 4)]);
+    const nue = spellActionValue(relu(seul, 'mage'), sort(seul, CHAINE), { kind: 'unit', subject: relu(seul, 'a') }, { landProb: 1, refEnemy: null, horizon: 1, catalogue: seul.getState().catalogue });
+    expect(valeur('heros')).toBeGreaterThan(nue);
+    expect(valeur('ennemi')).toBeLessThan(nue);
   });
   it('des Blessures qui ne dépassent pas le BE arrêtent la chaîne : CRB 070 l.467', () => {
     const tous = trois();
@@ -155,12 +180,34 @@ describe('`voisins` : LDB 48 l.252 ; CRB 071 l.207', () => {
     const a = perdues(banc, 'a');
     expect([perdues(banc, 'b'), perdues(banc, 'ami'), perdues(banc, 'loin')]).toEqual([a - 5, a - 5, 0]);
   });
+  it('la Surincantation des Dégâts vaut aussi pour les voisins : CRB 070 l.77', () => {
+    const pertes = (overcastDamageSteps: number): number[] => {
+      const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 10), pion('b', 'ennemi', 12)]);
+      appliquer(banc, ['a'], BRASIER, 0, {}, { overcastDamageSteps });
+      return [perdues(banc, 'a'), perdues(banc, 'b')];
+    };
+    const [sans, avec] = [pertes(0), pertes(4)];
+    expect(avec[0] - sans[0]).toBeGreaterThan(0);
+    expect(avec[1] - sans[1]).toBe(avec[0] - sans[0]);
+  });
   it('l’IA compte les voisins adverses, moins les siens', () => {
     const banc = combat('5e', [pion('mage', 'ennemi', 0), pion('a', 'heros', 10), pion('b', 'heros', 12), pion('ami', 'ennemi', 9)]);
     const ctx = { landProb: 1, refEnemy: null, horizon: 1, catalogue: banc.getState().catalogue };
     const valeur = (...voisins: string[]) => spellActionValue(relu(banc, 'mage'), sort(banc, BRASIER), { kind: 'unit', subject: relu(banc, 'a'), voisins: voisins.map((id) => relu(banc, id)) }, ctx);
     expect(valeur('b')).toBeGreaterThan(valeur());
     expect(valeur('ami')).toBeLessThan(valeur());
+  });
+});
+
+describe.each(COEURS)('le Projectile qui frappe vaut 1 Blessure au moins, cœur %s : CRB 036 l.48', (coeur) => {
+  it('pour l’IA comme pour la touche ; 0 à qui il ne frappe pas', () => {
+    const blinde = { armour: { tete: 40, brasG: 40, brasD: 40, corps: 40, jambeG: 40, jambeD: 40 } };
+    const banc = combat(coeur, [pion('mage', 'heros', 0), pion('a', 'ennemi', 4, blinde), pion('spectre', 'ennemi', 5, { ...blinde, traits: [{ id: 'mort-vivant' }] })]);
+    const cat = banc.getState().catalogue;
+    const espere = (id: string) => expectedSpellOutput(relu(banc, 'mage'), relu(banc, id), sort(banc, VORTEX), cat);
+    expect([espere('a'), espere('spectre')]).toEqual([0, 1]);
+    appliquer(banc, ['spectre'], VORTEX);
+    expect(perdues(banc, 'spectre')).toBe(1);
   });
 });
 
@@ -173,7 +220,7 @@ describe('`localisationAuChoix` : CRB 071 l.65', () => {
   });
 });
 
-describe('`cibleObjet` : CRB 071 l.444', () => {
+describe('`cibleObjet` : LDB 48 l.423 ; CRB 071 l.444', () => {
   const equipe = (banc: Banc, id: string, ...objets: string[]): void => {
     const c = relu(banc, id);
     c.items = objets.map((o) => ({ ...itemFromTrappingById(o, idsDeTest)!, equipped: true }));
@@ -190,6 +237,38 @@ describe('`cibleObjet` : CRB 071 l.444', () => {
     equipe(banc, 'a', 'plastron');
     valider(banc, 'a', CREUSET);
     expect([perdues(banc, 'a') > 0, relu(banc, 'a').items![0].destroyed]).toEqual([true, true]);
+  });
+  it('au 5e la frappe ignore les PA, pas le Bonus d’Endurance ; au 4e elle l’ignore', () => {
+    const pertes = (coeur: Coeur, endurance: number): number => {
+      const banc = combat(coeur, [pion('mage', 'heros', 0), pion('a', 'ennemi', 2, { characteristics: { endurance } as never })]);
+      equipe(banc, 'a', 'plastron');
+      appliquer(banc, ['a'], CREUSET);
+      return perdues(banc, 'a');
+    };
+    expect(pertes('5e', 20) - pertes('5e', 40)).toBe(2);
+    expect(pertes('4e', 20)).toBe(pertes('4e', 40));
+  });
+  it.each([['metalNonMagique', 3], ['metalNonMagiqueDUnePartie', 2]] as const)('%s : la pièce de plusieurs parties, hors de l’offre d’une seule', (vise, offerts) => {
+    const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 2)]);
+    const c = relu(banc, 'a');
+    const plastron = itemFromTrappingById('plastron', idsDeTest)!;
+    c.items = ([['corps'], ['brasG', 'brasD'], ['corps', 'brasG', 'brasD']] as const).map((locs, i) => ({ ...plastron, uid: `p${i}`, locs: [...locs], equipped: true }));
+    recomputeLoadout(c, banc.getState().catalogue);
+    expect(objetsDeMetal(c, vise, banc.getState().catalogue).map((o) => o.uid)).toHaveLength(offerts);
+  });
+  it('une cible dont la seule pièce couvre deux parties est refusée au 5e', () => {
+    const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 2)]);
+    const c = relu(banc, 'a');
+    c.items = [{ ...itemFromTrappingById('plastron', idsDeTest)!, locs: ['corps', 'brasG'], equipped: true }];
+    recomputeLoadout(c, banc.getState().catalogue);
+    expect(castTargetBlock(banc.getState, relu(banc, 'mage'), sort(banc, CREUSET), c)).toMatchObject({ refus: { motif: 'sansObjetVise' } });
+  });
+  it.each(COEURS)('pour l’IA, l’arme tenue détruite vaut l’attaque qu’elle ôte, une cible sans métal rien, cœur %s', (coeur) => {
+    const banc = combat(coeur, [pion('mage', 'ennemi', 0), pion('a', 'heros', 2), pion('nu', 'heros', 3)]);
+    equipe(banc, 'a', 'epee');
+    const valeur = (id: string) => spellActionValue(relu(banc, 'mage'), sort(banc, CREUSET), { kind: 'unit', subject: relu(banc, id) }, { landProb: 1, refEnemy: null, horizon: 3, catalogue: banc.getState().catalogue });
+    expect([valeur('a') > 0, valeur('nu')]).toEqual([true, 0]);
+    expect(relu(banc, 'a').items![0].destroyed).toBeUndefined();
   });
   it('une cible sans métal est refusée, avec sa raison', () => {
     const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 2)]);

@@ -401,7 +401,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     const indice = bonus(effectiveChar(h0, 'endurance', CAT));
     const t = tranche(() => applyAreaAttack(get, banc.setState, h0, {
       cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef, trigger: 'free', avantage: 0, aoe: true, magic: true,
-    } as never, x0, { sl: drFixe(4), niRequired: 2, zoneTalentMod: 0, cibles: [x0.id], sort: { id: SB }, overcastDamageSteps: 0, source: overcastSourceOf(sortDe(SB)) }));
+    } as never, x0, { sl: drFixe(4), niRequired: 2, zoneTalentMod: 0, cibles: [x0.id], sort: { id: SB }, missile: true, overcastDamageSteps: 0, source: overcastSourceOf(sortDe(SB)) }));
     bancNeuf();
     const [H, X] = lanceurEtCible();
     expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), ...t, SO_(H, { motif: 'souffleSansType' })]);

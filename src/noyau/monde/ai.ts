@@ -1123,10 +1123,12 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         if (!contactFallback && refEnemy) {
           const { rounds, landProbNI0 } = sp.focusState;
           const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy, ...suitesDe(sp, refEnemy) }, { landProb: landProbNI0, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
-          const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
-          const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
-          candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });
-          committingPrep = true;
+          if (full > 0) {
+            const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
+            const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
+            candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });
+            committingPrep = true;
+          }
         }
       }
       if (sp.landProb <= 0) continue; // une incantation qui n'aboutit jamais d'un jet n'est pas un candidat

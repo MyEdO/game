@@ -230,7 +230,8 @@
           "skill": {
             "id": "resistance"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "menace": "magie"
         },
         "reussite": {
           "kind": "sequence",

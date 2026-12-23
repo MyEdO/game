@@ -3552,7 +3552,11 @@
                 "hopMeters": {
                   "bonusOf": "force-mentale"
                 },
-                "dansLaPortee": true
+                "dansLaPortee": true,
+                "ciblesParDR": {
+                  "every": 2,
+                  "amount": 1
+                }
               }
             ]
           }
@@ -4964,8 +4968,14 @@
           "note": "CRB 070 l.439"
         },
         "range": {
-          "kind": "distance",
-          "value": {
+          "kind": "special",
+          "text": "Spécial"
+        },
+        "breathAttack": {
+          "indice": {
+            "bonusOf": "force-mentale"
+          },
+          "portee": {
             "sum": [
               20,
               {
@@ -4973,10 +4983,6 @@
               }
             ]
           },
-          "unit": "m"
-        },
-        "breathAttack": {
-          "indice": 0,
           "rayon": {
             "bonusOf": "initiative"
           },
@@ -5055,7 +5061,12 @@
               ]
             }
           ]
-        }
+        },
+        "target": {
+          "kind": "special",
+          "text": "Spécial"
+        },
+        "missile": false
       }
     ]
   },
@@ -5766,7 +5777,7 @@
               },
               {
                 "op": "narrative",
-                "text": "La lance d'Ambre : Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
               }
             ]
           }
@@ -5783,6 +5794,7 @@
     "family": "arcane",
     "missile": true,
     "damage": 12,
+    "bypass": "nonMetal",
     "alsoIn": [
       {
         "book": "vents-de-la-magie",
@@ -5845,7 +5857,8 @@
         },
         "target": {
           "kind": "count",
-          "n": 1
+          "n": 1,
+          "maximum": true
         },
         "bypass": "nonMetal",
         "localisationAuChoix": true
@@ -8626,7 +8639,7 @@
                       "magique",
                       "percutante"
                     ],
-                    "damageBonus": 2,
+                    "damage": 6,
                     "onHitEffects": [
                       {
                         "trigger": "onHit",
@@ -10312,7 +10325,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Creuset de Chamon : S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
               }
             ]
           }
@@ -10337,7 +10350,8 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 75
-        }
+        },
+        "cibleObjet": "metalNonMagiqueDUnePartie"
       },
       {
         "when": {
@@ -10382,10 +10396,12 @@
           ]
         },
         "bypass": "all",
-        "cibleObjet": "metalNonMagique"
+        "cibleObjet": "metalNonMagiqueDUnePartie",
+        "ignoreBE": false
       }
     ],
-    "ignoreBE": true
+    "ignoreBE": true,
+    "cibleObjet": "metalNonMagique"
   },
   {
     "id": "ecaille-d-acier",
@@ -11169,7 +11185,8 @@
         "cn": 6,
         "target": {
           "kind": "count",
-          "n": 1
+          "n": 1,
+          "maximum": true
         },
         "mainExigee": true
       }
@@ -15955,21 +15972,7 @@
     "desc": "Votre gueule se distend de façon horrible avant de vomir un flot d'ordures contaminées et autres horreurs. Effectuez immédiatement une attaque de Souffle comme si vous aviez dépensé 2 Avantages pour activer le Trait de Créature Souffle (voir page 341). Ce dernier compte comme un Projectile magique avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA. L'attaque dispose également des Traits Corrosif et Poison qui viennent s'ajouter à la suite du Trait de Créature Souffle. De plus, si une cible reçoit plus de Blessures que son Bonus d'Endurance, elle doit réussir un Test de Résistance Intermédiaire (+0) ou contracter Infection du Sang (voir page 187). Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2.",
     "effects": {
       "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Flot de Corruption : Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2."
-              }
-            ]
-          }
-        }
-      ]
+      "etapes": []
     },
     "source": {
       "book": "livre-de-base",
@@ -15980,6 +15983,10 @@
     "breathAttack": {
       "indice": {
         "bonusOf": "endurance"
+      },
+      "degatsParDR": {
+        "every": 2,
+        "amount": 2
       },
       "portee": {
         "sum": [
@@ -16016,10 +16023,6 @@
           "book": "core-rulebook-5e",
           "page": 259,
           "note": "CRB 074 l.29"
-        },
-        "effects": {
-          "kind": "sequence",
-          "etapes": []
         },
         "breathAttack": {
           "indice": {
