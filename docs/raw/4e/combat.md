@@ -2949,7 +2949,7 @@ Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
 - chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.471`) ;
 - le prêtre qui reçoit les Dégâts à la place de sa cible : le Test de l'attaque (`LDB 43 l.107`).
 
-Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42` ; `CRB 087 l.48`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
+Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
 
 **Cuir : mêmes pièces, autre matière.** Les quatre pièces de 1 PA que le LDB range en *Cuir souple* (`LDB 63 l.41-45`) sont en *Boiled leather* chez ADE3 (`ADE3 26 l.12-16`), d'où l'interdit de `ADE3 25 l.58`.
 
