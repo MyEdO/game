@@ -577,7 +577,7 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 | Mods Taille en combat | `LDB 85 l.357-387` | ✅ |
 | Caractéristiques aléatoires | `LDB 77 l.108` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
 | PNJ de carrière | `EDO 11 l.17-21` | ✅ implémenté (`porterAuParcours`, arbitrages #773) |
-| L'argent des PNJ | `EDO 11 l.42-46` | ✅ implémenté (`argentDuPnj`, `statusIncome`), arbitrage du 2026-11-08 |
+| L'argent des PNJ | `EDO 11 l.42-46` | ✅ implémenté (`argentDuPnj`, `richesseAuxFaces`), arbitrage du 2026-11-08 |
 | Sorts d'un PNJ lanceur de sorts | `LDB 10 l.625`, `l.706-714`, `EDOC 13 l.262` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
 | Index Traits — déclenchement | `LDB 85 l.83-455` | ✅ tableau de synthèse |
 

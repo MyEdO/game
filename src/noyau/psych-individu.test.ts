@@ -35,6 +35,7 @@ import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
 const TEXTES_DU_CATALOGUE = import.meta.glob<string>('../data/*.json', { eager: true, query: '?raw', import: 'default' });
@@ -139,8 +140,8 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
       { id: 'p', kind: 'personnage', pos: { x: 2, y: 1 }, statblock: { type: 'statblock', label: 'Nommé', char: {}, groups: [groupe.id] } },
     );
     const presetDe = presetDuNarratif(undefined);
-    const pnj = ficheDEntite(scene.entities[0], presetDe);
-    const nomme = ficheDEntite(scene.entities[1], presetDe);
+    const pnj = ficheDEntite(scene.entities[0], presetDe, sourceDeLaGraine);
+    const nomme = ficheDEntite(scene.entities[1], presetDe, sourceDeLaGraine);
     expect(encounterPsych(pnj, [sourceCombattant(nomme)])).toMatchObject({ sourceId: 'p', cible: ciblePsy.individu('p') });
     expect(encounterPsych(pnj, [sourceCombattant(mk('autre', 'heros', { groups: [groupe.id] }))])).toBeNull();
   });

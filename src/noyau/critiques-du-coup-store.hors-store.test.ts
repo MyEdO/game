@@ -27,6 +27,7 @@ import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -55,7 +56,7 @@ function coup({ seed = 7, roll = 44, double = true, current = 2, important = tru
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   if (frappeBlessante) H.talents = [...(H.talents ?? []), { talentId: 'frappe-blessante', times: 1 }];
   const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
-  if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!);
+  if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
   if (coque != null) cible.wounds = { ...cible.wounds, current: coque };
   pretre.items = (pretre.items ?? []).filter((i) => i.kind !== 'armor');

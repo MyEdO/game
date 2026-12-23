@@ -55,6 +55,7 @@ import { memoByRefDeps } from './monde/sceneMemo';
 import { addEntity, addLayer, paintHeight, paintTiles, patchWall, setEdgeWall } from './sceneEdit';
 import { buildScene, type MapSpec } from './mapSpec';
 import { pontsDeLaFiche } from './pontsDeLaFiche';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Les types de navire qui se posent par leurs ponts (`estUnNavireAPonts`), chacun l'id de son véhicule et son nom, dans
  *  l'ordre du dataset. */
@@ -425,7 +426,7 @@ export interface CoqueDeLaScene {
 
 /** Le véhicule de la coque `coque`, au cap `cap`, à sa taille réelle. */
 const vehiculeDeLaCoque = (coque: SceneEntity, cap: Dir8 | undefined, cat: Catalogue): VehiculeDuCombattant => {
-  const fiche = ficheDEntite({ ...coque, inventaire: undefined }, () => undefined, undefined, cat);
+  const fiche = ficheDEntite({ ...coque, inventaire: undefined }, () => undefined, sourceDeLaGraine, undefined, cat);
   return { ...garanti(vehiculeDuCombattant(fiche, cap, cat), coque.id, 'fiche de véhicule'), taille: 'reelle' };
 };
 

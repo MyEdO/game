@@ -484,7 +484,18 @@ import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
-import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
+import { ouvrirLesNaissancesPuis } from './naissances';
+import {
+  endShanty,
+  membreDuBord,
+  porteurDuPoste,
+  metaDuPoste,
+  monterLesVagues,
+  posteDeLEtape,
+  resolveShipUnits,
+  withCrewActed,
+  type PosteDuBord,
+} from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
 import {
@@ -1068,6 +1079,7 @@ import {
   type HostSpec,
   type LigneDuGroupe,
   type TableSpec,
+  sourceAuxFaces,
 } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
@@ -5601,16 +5613,29 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
 }
 
 /** Ouvre la SÉRIE D'ATTAQUES SUBIES de `op` sur la `cible`, hors bataille : l'assaillant naît de son statbloc
- *  (`spawnEnemy`, sans case) ; un héros entre dans la rencontre (`entreeEnRencontre`) et le groupe l'héberge, un membre
+ *  (`spawnEnemy`, sans case), ses dés et ceux du membre du bord à la porte d'abord (`ouvrirLesNaissancesPuis`, puis la
+ *  clôture `commencerLaSerieSubie`) ; un héros entre dans la rencontre (`entreeEnRencontre`) et le groupe l'héberge, un membre
  *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
  *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
  *  puis la première attaque part par `attaqueDeLaSerie`.
  *  MDG 15 l.161-164, l.176-178 */
-export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): SignalDeSuite {
-  const assaillant = spawnEnemy({ statblock: op.assaillant.statblock }, get().forgerUnId('assaillant'), undefined, undefined, get().catalogue);
+export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): void {
+  const assaillant = { id: get().forgerUnId('assaillant'), porteur: { statblock: op.assaillant.statblock } };
+  const membre = 'poste' in cible ? { poste: cible.poste, id: get().forgerUnId('membre-du-bord') } : undefined;
+  ouvrirLesNaissancesPuis(get, set, [assaillant, ...(membre ? [{ id: membre.id, porteur: porteurDuPoste(membre.poste, get().catalogue) }] : [])], {
+    verbe: 'commencerLaSerieSubie', assaillant: assaillant.id, op, restantes, ...(apresSuite ? { apresSuite } : {}),
+    cible: 'heros' in cible ? { heros: cible.heros.id } : garanti(membre, 'membre', 'membre du bord visé'),
+  });
+}
+
+/** Commence la série `c`, ses individus nés aux faces tombées (`Cloture`). */
+function commencerLaSerieSubie(get: Get, set: SetFn, { cible, assaillant: idDeLAssaillant, op, restantes, apresSuite, faces }: Extract<Cloture, { verbe: 'commencerLaSerieSubie' }>): SignalDeSuite {
+  const { des } = sourceAuxFaces(new Map(Object.entries(faces)));
+  const assaillant = spawnEnemy({ statblock: op.assaillant.statblock }, idDeLAssaillant, undefined, des, undefined, get().catalogue);
   const sortieALEntree: Applique = [];
-  const enJeu = 'poste' in cible ? membreDuBord(cible.poste, get().forgerUnId('membre-du-bord'), get().catalogue) : entreeEnRencontre(cible.heros, sortieALEntree, get().catalogue);
-  const hote = 'poste' in cible ? { membre: { combattant: enJeu, poste: cible.poste } } : { avant: cible.heros };
+  const heros = 'heros' in cible ? garanti(porteurParId(get(), cible.heros), cible.heros, 'héros assailli') : undefined;
+  const enJeu = 'poste' in cible ? membreDuBord(cible.poste, cible.id, des, get().catalogue) : entreeEnRencontre(garanti(heros, 'heros', 'héros assailli'), sortieALEntree, get().catalogue);
+  const hote = 'poste' in cible ? { membre: { combattant: enJeu, poste: cible.poste } } : { avant: garanti(heros, 'heros', 'héros assailli') };
   set((s: Jeu) => ({
     ...('avant' in hote ? { party: s.party.map((h) => (h.id === enJeu.id ? enJeu : h)) } : {}),
     serieSubie: { assaillant, cibleId: enJeu.id, restantes, ...(apresSuite ? { apresSuite } : {}), ...hote },
@@ -12393,7 +12418,7 @@ export const TABLES = {
       const poste = posteDeLEtape(step.meta);
       const cible: CibleDeLaSerie | undefined = poste ? { poste } : heros && { heros };
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      jouerFlowEntier(ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite));
+      ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite);
       return { applique: [], suiteGardee: true };
     },
     /** Applier UNIQUE de l'étape « Blessure critique » (#1426) : le Critique est celui que le PLI post-dé a
@@ -12646,6 +12671,7 @@ export const TABLES = {
   clotures: {
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
     poursuivreLaFuite: (get, set, c) => poursuivreLaFuite(get, set, c.fuite),
+    commencerLaSerieSubie: (get, set, c) => jouerFlowEntier(commencerLaSerieSubie(get, set, c)),
     // Clôture `reprendreFlowDeCombat` (#2689) : `combatEffects` ne peut pas importer `combat/triggeredTest`
     // (cycle) ; elle s'enregistre donc ICI, où `combatEffects` est entièrement initialisé.
     reprendreFlowDeCombat: (get, set, c) => {

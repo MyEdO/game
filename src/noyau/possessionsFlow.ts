@@ -26,6 +26,7 @@ import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
+import { ouvrirLaNaissanceDeLaBete } from './naissances';
 import { t } from '../i18n';
 import { makeRNG, hashSeed } from '../engine/dice';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -55,7 +56,7 @@ export function seedStartingPossessions(get: Get, set: Set): void {
 }
 
 /** Ajoute `p` au registre sous un `uid` neuf (`forgerUnId`, #2907) et coche la dotation de carrière de son
- *  propriétaire (`cocherLaDotation`) ; renvoie l'uid. CRB 018 l.25 */
+ *  propriétaire (`cocherLaDotation`) ; une bête naît (`ouvrirLaNaissanceDeLaBete`). Renvoie l'uid. CRB 018 l.25 ; #7589 */
 export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): string {
   const etat = get();
   const uid = etat.forgerUnId('pos');
@@ -66,6 +67,7 @@ export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): str
     const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(p), etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
+  if (p.nature === 'bete') ouvrirLaNaissanceDeLaBete(get, set, uid);
   return uid;
 }
 

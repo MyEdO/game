@@ -20,6 +20,7 @@ import { weaponFromTrait } from '../../engine/creatureEquip';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { CHAR_KEYS, type Combatant } from '../../engine/types';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const documents = livreDe(catalogueDuBanc());
 const CRB = { book: 'core-rulebook-5e', page: 353 } as const;
@@ -137,7 +138,7 @@ const cat = catalogueDeTest(livre);
 
 /** Les gabarits de fixture `gabarits`, au type de l'entité (ids hors de l'union générée). */
 const fixtures = (gabarits: readonly { id: string; choix?: object }[]): GabaritApplique[] => gabarits as never;
-const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref }, `${ref}-1`, undefined, { gabarits: fixtures(gabarits) }, cat);
+const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref }, `${ref}-1`, undefined, sourceDeLaGraine, { gabarits: fixtures(gabarits) }, cat);
 const profil = (c: Combatant) => CHAR_KEYS.map((k) => c.characteristics[k]);
 const valeur = (c: Combatant, id: string, spec?: string) => {
   const s = c.skills.find((x) => x.id === id && (x.spec ?? undefined) === spec)!;
@@ -191,7 +192,7 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
 
 describe('gabarit de créature — preuve d’instance TT 03 l.345-359 (Night Goblin Chief)', () => {
   it('Gobelin de la Nuit + Chef, aux écarts de l’exemple près : FM +25 (exemple +15), Corps à corps +15 (exemple +20)', () => {
-    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, {
+    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, sourceDeLaGraine, {
       gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
     }, cat);
     expect(profil(c)).toEqual([50, 45, 45, 45, 55, 55, 30, 35, 43, 30]);
@@ -340,8 +341,8 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
   const CHAOS = fixtures([{ id: 'chaos-de-test' }]);
   /** Le Troll sous ce gabarit, au catalogue `sous`, par le chemin de la créature et par celui du statbloc. */
   const lesDeuxChemins = (sous: typeof cat) => [
-    spawnEnemy({ ref: TROLL.id }, 'troll-1', undefined, { gabarits: CHAOS }, sous),
-    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sous) }, 'troll-2', undefined, { gabarits: CHAOS }, sous),
+    spawnEnemy({ ref: TROLL.id }, 'troll-1', undefined, sourceDeLaGraine, { gabarits: CHAOS }, sous),
+    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sourceDeLaGraine, sous) }, 'troll-2', undefined, sourceDeLaGraine, { gabarits: CHAOS }, sous),
   ];
   const mutationsDesDeuxChemins = (sous: typeof cat) => lesDeuxChemins(sous).map((c) => (c.mutations ?? []).map((m) => m.id));
   const sousLaRegle = (mode: string) => catalogueDeTest({ ...livre, regles: { 'corruption-tables-edoc': mode } });
@@ -363,7 +364,7 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
 
   it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 12 l.58)', () => {
     const sous = sousLaRegle('nurgle');
-    const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, undefined, sous);
+    const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, sourceDeLaGraine, undefined, sous);
     expect((mutant.mutations ?? []).map((m) => m.id)).toEqual([MUTATION_DU_TABLEAU.physique]);
   });
 

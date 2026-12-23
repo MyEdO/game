@@ -1379,11 +1379,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
         get().quitterLaScene(then.scene, then.entry);
-        get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise });
-        // Vol terrestre (#327) : cette embuscade terrestre met la cargaison du convoi en jeu — la
-        // perte GRADUÉE se dénoue au teardown de combat. Posé APRÈS lancerLeCombat (le reset `combatStart`
-        // n'efface donc pas le marqueur).
-        if (get().battle) set({ cargoRaid: true });
+        get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true });
       }
     },
   } satisfies Partial<SortiesDeFenetre>;

@@ -133,8 +133,9 @@ export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe,
- * les réservistes suivis (`membreSoumisALEntretien`, MyEdO/game#5302) et, hors combat,
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), les héros placés
+ * (`placeDuHeros` : groupe, réserve de toute compagnie, geôle), les réservistes suivis d'abord par leur index
+ * (`membreSoumisALEntretien`, MyEdO/game#5302), les PNJ hébergés et, hors combat,
  * les bêtes qui le suivent (`betesHorsRencontre`).
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
@@ -147,8 +148,8 @@ export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? membreSoumisALEntretien(s, id)?.heros
-    ?? s.detenus.find((d) => d.heros.id === id)?.heros ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
+  return actorIn(s, id) ?? membreSoumisALEntretien(s, id)?.heros ?? placeDuHeros(s, id)?.heros
+    ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
     ?? betesSuivies(s).find((c) => c.id === id);
 }
 

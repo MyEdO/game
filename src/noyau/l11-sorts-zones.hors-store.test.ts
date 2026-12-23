@@ -18,6 +18,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { naitreDOffice } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -27,6 +28,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'W', seed: 3 });
     banc.setState({ party: [W] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();

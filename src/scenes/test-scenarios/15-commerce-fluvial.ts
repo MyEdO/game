@@ -40,7 +40,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   // Voile (Chaland), Spécialisation au choix : valeur d’ADAPTATION du scénario. LDB 09 l.40
@@ -57,7 +56,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   otto: {
@@ -73,7 +71,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   lise: {
@@ -89,7 +86,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
 } satisfies Record<string, FicheDeHeros>;

@@ -49,7 +49,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
 import { freeTilesNear } from './summonFlow';
-import { composeRollLabel, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
+import { composeRollLabel, libelleDuTeste, monoStep, openSequence, tableStep, sourceSansDe } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Le site où se tient le groupe : sa rangée de la table des sites, la piste d'une autre expédition déclarée à l'entrée
@@ -465,7 +465,7 @@ function sceneDeLaGarde(get: Get, lieu: Scene, def: ActivityDef): Scene {
   const place = garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde');
   const postes: Combatant[] = [];
   for (const { id, nombre } of def.adversaires ?? []) {
-    const modele = spawnEnemy({ ref: id }, id, undefined, undefined, cat);
+    const modele = spawnEnemy({ ref: id }, id, undefined, sourceSansDe, undefined, cat);
     postes.push(...freeTilesNear(lieu, { combatants: postes, zones: [] }, place, nombre, modele, cat)
       .map((pos, i) => ({ ...modele, id: `${id}-${i}`, creatureId: id, pos })));
   }

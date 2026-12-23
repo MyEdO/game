@@ -1,0 +1,171 @@
+/**
+ * LES NAISSANCES (#7589) : les dés qu'une fiche demande à sa source (`SourceDeDes`) passent par la porte, un par étape de
+ * monde, la face de la graine d'avance. L'entité de scène naît à la première entrée du groupe, et sa fiche se garde si une
+ * face la change (`garderLesFichesDesPnj`) ; la bête possédée, à son acquisition, et garde ses faces ; l'individu qu'un flux
+ * fait naître, juste avant lui, et ses faces vont à la suite du flux.
+ */
+import type { Combatant } from '../engine/types';
+import type { SourceDeDes } from '../engine/dice';
+import type { Get, Set } from './flowTypes';
+import type { CascadeStep, DeDeNaissance, PendingCascade, Suite, SujetDeNaissance, SujetIndividus, SuiteDeNaissance } from './pendings';
+import type { SceneEntity } from './monde/scene';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
+import { nomDe } from '../engine/nom';
+import { possessionLabel, type Possession } from '../engine/possession';
+import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
+import { desDeLaGrappe, groupeDe, jouerLesClotures } from './combatEffects';
+import { garderLesFichesDesPnj } from './combatPlacement';
+import { ficheDuPersonnage, ficheGardee, nomDEntite } from './monde/sceneNpc';
+import { ficheDeLaBete, spawnEnemy } from './monde/spawn';
+import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
+
+const NAISSANCE = 'naissance';
+
+/** La fiche du PNJ `ent` aux dés de `des`. */
+function ficheDuNe(get: Get, ent: SceneEntity, des: SourceDeDes): Combatant | undefined {
+  const { campaignNarratif, catalogue } = get();
+  return ficheDuPersonnage(ent, presetDuNarratif(campaignNarratif), des, objetDuNarratif(campaignNarratif, catalogue), catalogue);
+}
+
+/** Les étapes des jets que `deriver` demande encore, les faces `faces` tombées, dans la grappe `groupe` du sujet `sujet`,
+ *  dites sous le nom que `nommer` rend. */
+function etapesDesJets(groupe: string, sujet: SujetDeNaissance, faces: ReadonlyMap<string, number>, deriver: (des: SourceDeDes) => unknown, nommer: (des: SourceDeDes) => string | undefined): BuiltCascadeStep[] {
+  const { des, jets } = sourceAuxFaces(faces);
+  deriver(des);
+  const dus = jets();
+  const nom = dus.length ? nommer(des) : undefined;
+  return dus.filter(({ cle }) => !faces.has(cle)).map(({ cle, spec: { n, sides }, libelle, graine }) => garanti(dieStep({
+    id: `${NAISSANCE}-${groupe}-${cle}`, kind: NAISSANCE, label: nom ? stepDetail(dataLabel(nom), libelle) : libelle, icon: 'navigation/des', worldOwner: true,
+    spec: { n, sides }, forcedRoll: graine,
+    meta: { naissance: { ...sujet, graine }, opsDeCle: cle, opsDeGroupe: `${NAISSANCE}-${groupe}` },
+  }), cle, 'dé de naissance'));
+}
+
+/** La bête possédée `uid`. */
+const beteDe = (get: Get, uid: string) => get().possessions.find((p) => p.uid === uid && p.nature === 'bete') as (Possession & { nature: 'bete' }) | undefined;
+
+/** Les étapes des jets que la naissance de `sujet` attend encore, les faces `faces` tombées ; aucune pour un PNJ ou une
+ *  bête qui n'est plus. */
+function etapesDeLaNaissance(get: Get, sujet: SujetDeNaissance, faces: ReadonlyMap<string, number>): BuiltCascadeStep[] {
+  const { campaignNarratif, catalogue, scene } = get();
+  if ('individus' in sujet) {
+    return sujet.individus.flatMap(({ id, porteur }) => {
+      const deriver = (des: SourceDeDes) => spawnEnemy(porteur, id, undefined, des, undefined, catalogue);
+      return etapesDesJets(sujet.individus[0].id, sujet, faces, deriver, (des) => nomDe(deriver(des)));
+    });
+  }
+  if ('bete' in sujet) {
+    const p = beteDe(get, sujet.bete);
+    return p ? etapesDesJets(p.uid, sujet, faces, (des) => ficheDeLaBete(p, undefined, des, catalogue), () => possessionLabel(p, catalogue)) : [];
+  }
+  const ent = scene?.id === sujet.sceneId ? scene.entities.find((e) => e.id === sujet.entite) : undefined;
+  return ent ? etapesDesJets(ent.id, sujet, faces, (des) => ficheDuNe(get, ent, des), (des) => nomDEntite(ent, presetDuNarratif(campaignNarratif), des, catalogue)) : [];
+}
+
+/** Fait tomber les dés d'`etapes` sur place, ou les arrête au siège du monde quand il les fixe (`attendUnVraiChoix`) :
+ *  les étapes jouées, `undefined` quand l'une d'elles attend. */
+const faireTomber = (get: Get, set: Set, etapes: BuiltCascadeStep[], title: string): CascadeStep[] | undefined =>
+  runCascadeImmediate(get, set, etapes, { title, purpose: 'sequence', rowSurface: 'tirages', arret: 'vraisChoix' });
+
+/** Fait naître les PNJ de la scène du groupe à sa première entrée (`Jeu.scenesNees`), ceux que rien ne garde encore : leurs
+ *  dés tombent sur place, ou s'arrêtent au siège du monde quand il les fixe (`attendUnVraiChoix`). */
+export function ouvrirLesNaissances(get: Get, set: Set): void {
+  const { scene, scenesNees } = get();
+  if (!scene || scenesNees.includes(scene.id)) return;
+  set({ scenesNees: [...scenesNees, scene.id] });
+  const etapes = scene.entities.flatMap((ent) => (ficheGardee(get(), scene.id, ent.id) ? [] : etapesDeLaNaissance(get, { sceneId: scene.id, entite: ent.id }, new Map())));
+  if (etapes.length) faireTomber(get, set, etapes, t('naissance.titre'));
+}
+
+/** Tire à son acquisition l'individu de la bête possédée `uid` : ses faces se gardent sur sa possession
+ *  (`Possession.faces`). LDB 09 l.24 ; #7589 */
+export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void {
+  const etapes = etapesDeLaNaissance(get, { bete: uid }, new Map());
+  if (etapes.length) faireTomber(get, set, etapes, possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue));
+}
+
+/** Tire les dés que demandent les fiches d'`individus`, puis joue `suite` à leurs faces : aussitôt quand ils tombent sur
+ *  place, sinon à la clôture de leur séquence, qui fait attendre la suite de l'appelant (`differeLaSuite`). #7589 */
+export function ouvrirLesNaissancesPuis(get: Get, set: Set, individus: SujetIndividus['individus'], suite: SuiteDeNaissance): void {
+  const etapes = etapesDeLaNaissance(get, { individus }, new Map());
+  const jouees = etapes.length ? faireTomber(get, set, etapes, etapes[0].label ?? t('naissance.titre')) : [];
+  if (jouees) return jouerLesClotures(get, set, [{ ...suite, faces: Object.fromEntries(jouees.flatMap((x) => (x.meta?.opsDeCle && x.de?.result ? [[x.meta.opsDeCle, x.de.result.total]] : []))) }]);
+  const ids = etapes.map((x) => x.id);
+  set(({ pendingCascade: c }) => ({
+    pendingCascade: c && { ...c, participants: c.participants.map((x) => (ids.includes(x.id) ? { ...x, meta: { ...x.meta, differeLaSuite: true, naissance: { individus, suite, graine: garanti(x.meta?.naissance, x.id, 'naissance').graine } } } : x)) },
+  }));
+}
+
+/** Confie `suite` à la clôture des naissances encore ouvertes de la scène du groupe et des bêtes possédées ; `false` sans
+ *  elles : l'appelant la joue. */
+export function confierAuxNaissances(get: Get, set: Set, suite: Suite): boolean {
+  const { scene, pendingCascade, suspendedCascades } = get();
+  const deLaScene = (c: PendingCascade): boolean => c.participants.some(({ meta }) => meta?.naissance && ('bete' in meta.naissance || ('sceneId' in meta.naissance && meta.naissance.sceneId === scene?.id)));
+  const avecLaSuite = (c: PendingCascade): PendingCascade => ({ ...c, apresSequence: [...(c.apresSequence ?? []), ...suite] });
+  if (pendingCascade && deLaScene(pendingCascade)) {
+    set({ pendingCascade: avecLaSuite(pendingCascade) });
+    return true;
+  }
+  const rang = suspendedCascades.findIndex(deLaScene);
+  if (rang >= 0) set({ suspendedCascades: suspendedCascades.map((c, i) => (i === rang ? avecLaSuite(c) : c)) });
+  return rang >= 0;
+}
+
+/** Garde la fiche que `ent` tient des faces `faces`, et écrit à l'entité le nom qu'elles lui donnent (`nomDEntite`). */
+function garderLeNouveauNe(get: Get, set: Set, ent: SceneEntity, faces: ReadonlyMap<string, number>): void {
+  const { campaignNarratif, catalogue } = get();
+  const presetDe = presetDuNarratif(campaignNarratif);
+  const { des } = sourceAuxFaces(faces);
+  const label = nomDEntite(ent, presetDe, des, catalogue);
+  if (label !== nomDEntite(ent, presetDe, sourceDeLaGraine, catalogue)) {
+    set((s) => ({ scene: s.scene && { ...s.scene, entities: s.scene.entities.map((e) => (e.id === ent.id ? { ...e, label } : e)) } }));
+  }
+  garderLesFichesDesPnj(get, set, [garanti(ficheDuNe(get, ent, des), ent.id, 'fiche du nouveau-né')]);
+}
+
+/** Garde ce que les faces `faces` font du sujet de `naissance`, sa grappe tombée : la bête garde ses faces ; un PNJ, sa
+ *  fiche si une face y est `posee` ; des individus, elles vont à leur suite, confiée à la séquence avec `reste`. */
+function conclure(get: Get, set: Set, naissance: DeDeNaissance, faces: ReadonlyMap<string, number>, posee: boolean, reste: Suite): void {
+  if ('bete' in naissance) {
+    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === naissance.bete && p.nature === 'bete' ? { ...p, faces: Object.fromEntries(faces) } : p)) }));
+  } else if ('individus' in naissance) {
+    if (naissance.suite) confierALaSequenceDeLaFenetre(get().pendingCascade, [{ ...naissance.suite, faces: Object.fromEntries(faces) }, ...reste]);
+  } else if (posee) {
+    const { scene } = get();
+    const ent = scene?.id === naissance.sceneId ? scene.entities.find((e) => e.id === naissance.entite) : undefined;
+    if (ent) garderLeNouveauNe(get, set, ent, faces);
+  }
+}
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [NAISSANCE] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** APPLIER d'un dé de naissance : une face posée relit les jets de sa grappe, qui, finie, se garde (`conclure`). La
+     *  suite de l'appelant va au dernier dé de la grappe, puis à la clôture de la séquence. */
+    [NAISSANCE]: (get, set, step, _hero, { steps, index }) => {
+      const { graine: _graine, ...sujet } = garanti(step.meta?.naissance, step.id, 'naissance');
+      const posee = (x: CascadeStep): boolean => x.de?.result?.roll !== x.meta?.naissance?.graine;
+      const sienne = (x: CascadeStep): boolean => !!x.meta?.naissance && groupeDe(x) === groupeDe(step);
+      const [tombees, reste] = [steps.slice(0, index + 1), steps.slice(index + 1)];
+      const faces = desDeLaGrappe(step, { steps, index });
+      const suite = [step, ...reste.filter(sienne)].flatMap((x) => x.meta?.apresSuite ?? []);
+      const relues = posee(step) ? etapesDeLaNaissance(get, sujet, faces).map((x, i, a) => ({
+        ...x, meta: { ...x.meta, ...(step.meta?.differeLaSuite ? { differeLaSuite: true as const } : {}), ...(suite.length && i === a.length - 1 ? { apresSuite: suite } : {}) },
+      })) : undefined;
+      const attendues = relues ?? reste.filter(sienne);
+      if (!attendues.length) conclure(get, set, { ...sujet, graine: _graine }, faces, tombees.some((x) => sienne(x) && posee(x)), suite);
+      return {
+        ...(relues ? { insert: [...relues, ...reste.filter((x): x is BuiltCascadeStep => !sienne(x))], stopSequence: true as const } : {}),
+        ...(suite.length && 'individus' in sujet ? { suiteGardee: true as const } : {}),
+      };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

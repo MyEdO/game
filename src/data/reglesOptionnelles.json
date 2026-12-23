@@ -978,6 +978,21 @@
     "hint": "Étape optionnelle ADE II : un signe astral (1d100, +25 PX si le tirage est gardé) qui modifie les attributs de départ ou octroie un Talent, plus l’ascendant et les demeures célestes (flavor). Désactiver retire l’étape du créateur."
   },
   {
+    "id": "creation-taille-au-de-en-plus",
+    "type": "reglesOptionnelles",
+    "label": "Taille des humains au dé en plus",
+    "ref": "LDB 05 l.724",
+    "source": {
+      "book": "livre-de-base",
+      "page": 39
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Si vous voulez une taille vraiment aléatoire pour les humains, si l'un des dés obtient un 10, lancez un dé supplémentaire et ajoutez le résultat à la hauteur totale."
+  },
+  {
     "id": "facultatifs-a-la-creation",
     "type": "reglesOptionnelles",
     "label": "Variantes d’espèce à la création",

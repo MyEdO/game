@@ -156,6 +156,10 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
  *  MyEdO/game#7574 */
 export const texteAuJournal = (e: EntreeDuJournal): string | null => (e.ailleurs ? null : redigerLEntree(e));
 
+/** Le détail de l'entrée `e`, une ligne par tirage qu'elle porte (`tirages`) ; `null` pour toute autre. MyEdO/game#7529 */
+export const detailDeLEntree = (e: EntreeDuJournal): string | null =>
+  (e.sorte === 'tirages' ? e.entrees.flatMap((x) => redigerSansRattache(x) ?? []).join('\n') : null);
+
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
   const texte = texteDeLEntree(e);
@@ -226,6 +230,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'piste': return texteDeLaPiste(e.piste);
     case 'usageDeSeance': return t('journal.usageDeSeance', { name: e.nom, talent: refLabel('talents', e.talent) });
     case 'dePose': return t(e.nom != null ? 'journal.dePose' : 'journal.dePose.sansNom', { ...(e.nom != null ? { name: e.nom } : {}), de: nomDesDes(e.des), n: e.roll });
+    case 'tirages': return t(e.qui === null ? 'journal.tirages.sansNom' : 'journal.tirages', { ...(e.qui !== null ? { qui: e.qui } : {}), n: e.entrees.length, s: pluriel(e.entrees.length) });
     case 'testDEquipage': return t('journal.testDEquipage', { libelle: e.libelle, dr: avecSigne(e.dr), issue: t(e.reussi ? 'journal.testDEquipage.reussi' : 'journal.testDEquipage.rate') });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
@@ -986,6 +991,11 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();
     case 'especeTiree': return t('crea.journal.especeTiree', { jet: detail.jet, espece: libelle() });
     case 'carriereTiree': return t('crea.journal.carriereTiree', { jet: detail.jet, carriere: libelle() });
+    case 'mutationTiree': return t('crea.journal.mutationTiree', { jet: detail.jet, mutation: libelle() });
+    case 'signeTire': return t('crea.journal.signeTire', { jet: detail.jet, signe: libelle() });
+    case 'astreTire': return detail.demeure
+      ? t('crea.journal.demeureTiree', { jet: detail.jet, demeure: refLabel('celestialHouses', { id: detail.demeure }), signe: libelle() })
+      : t('crea.journal.ascendantTire', { jet: detail.jet, signe: libelle() });
     case 'talentTire': return t('crea.journal.talentTire', { jet: detail.jet, talent: refLabel(cible.category, { id: cible.id, spec: detail.spec }) });
     case 'destinee': return t('if.destineePredite', { name: detail.nom, label: libelle() });
     case 'prophetieDeDestinee': return t('instructionDestinee.prophetie', { prediction: detail.prediction });
@@ -1085,7 +1095,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'usageDeSeance': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'usageDeSeance': case 'tirages': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';

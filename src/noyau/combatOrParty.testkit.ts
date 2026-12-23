@@ -7,6 +7,7 @@ import { unarmedWeapon } from '../engine/items';
 import { spawnEnemy } from './monde/spawn';
 import { emptyScene } from './monde/scene';
 import type { EtatDeJeu } from './etat';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Arène minimale au sol de départ (combatantClickActs dérive l'affordance d'attaque → besoin d'une scène). */
 const arena = () => emptyScene('s', 16, 12);
@@ -15,7 +16,7 @@ const arena = () => emptyScene('s', 16, 12);
 export function poserLeCombat(set: (patch: Partial<EtatDeJeu>) => void, over: Record<string, unknown> = {}) {
   const hero = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', pos: { x: 6, y: 6 }, weapons: [unarmedWeapon()] });
   const ally = combattantDeTest({ id: 'h2', label: 'Allié', kind: 'heros', pos: { x: 5, y: 6 } });
-  const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }); // adjacent au héros
+  const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }, sourceDeLaGraine); // adjacent au héros
   const battle = {
     combatants: [hero, ally, enemy], order: ['h1', 'h2', 'e1'], baseOrder: ['h1', 'h2', 'e1'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

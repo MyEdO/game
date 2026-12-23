@@ -176,7 +176,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const recu = auLieu ? gainsDuGroupe(s, recus.flatMap((r) => r.journal)).map((e) =>
         noteDuLieu(dessins, 'Reçu', nomDuKit({ texte: esc(e.nom), taille: 'petit' }) + dessinerLesElements(e.elements, dessins))).join('') : '';
       recusDits ||= auLieu || !sequence;
-      if (!commencee && !panneau) return afficher({
+      // Les dés d'un héros qui vient d'entrer au groupe tiennent la main, devant la page qui le compose (#7589).
+      if (!commencee && !panneau && !sequence) return afficher({
         type: 'gestion', zones, refus, titre: 'Votre groupe', aide: 'Créez un héros ou recrutez un personnage dans le registre.',
         geste: { id: 'commencer', libelle: `Commencer ${contracter('à', joueur.depart)}`, refus: joueur.refusDuDepart() }, raccourcis: [],
       });

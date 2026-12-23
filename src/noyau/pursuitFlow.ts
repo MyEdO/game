@@ -42,7 +42,7 @@ import { spawnEnemy } from './monde/spawn';
 import { testValue } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { bandStep, bandRowOfStep, choiceStep, makeBandFactory } from './rollSeam';
+import { bandStep, bandRowOfStep, choiceStep, makeBandFactory, sourceSansDe } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
@@ -170,7 +170,7 @@ function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undef
  *  de Test de LA Compétence de la course (`skillId`, la même que celle des héros, `LDB 15 l.92`). */
 function resolvePursuitFoe(ref: LivingRef, index: number, skillId: string, cat: Catalogue): CoureurDePoursuite {
   const id = `foe-${index + 1}`;
-  const fiche = spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, { x: 0, y: 0 }, undefined, cat);
+  const fiche = spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat);
   return { id, figurant: { label: nomDe(fiche), movement: effectiveMovement(fiche, cat), skill: testValue(fiche, { skill: { id: skillId } }, undefined, cat) } };
 }
 

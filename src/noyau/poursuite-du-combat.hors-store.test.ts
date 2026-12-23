@@ -13,7 +13,7 @@ import { AVANCE_DE_RUPTURE, type VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { deAuDR, draineCascade, draineEtapes } from './cascade.testkit';
+import { deAuDR, draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { tickCombatAuto } from './combatAuto';
 import { advanceTurn, checkBattleOver } from './combatFlow';
@@ -34,6 +34,7 @@ const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.
 function rencontre(heros: string[], catalogue = catalogueDuBanc(SANS_DEROUTE)): Banc {
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue, etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id, undefined, catalogue));
   banc.getState().lancerLeCombat('enc-mutants');
   heros.forEach((id, i) => { combattant(banc, id).pos = { x: 0, y: 4 + 2 * i }; });
@@ -273,6 +274,7 @@ describe('la rencontre où mène une poursuite de scène (LDB 15 l.94 ; CRB 032 
     const catalogue = catalogueDuJeu5e();
     const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue, etat: { tailleDuGroupe: 2 } });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     for (const id of ['h1', 'h2']) banc.getState().recruterLeHeros(engage(id, undefined, catalogue));
     banc.getState().lancerLeCombat('enc-mutants', undefined, { poursuite: { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [], ...verdict } });
     return banc;

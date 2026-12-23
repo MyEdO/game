@@ -113,7 +113,7 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
+export { opposedAttackerLabel, sourceDeLaGraine, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -942,6 +942,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
+export { auxDesDuPlan } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';

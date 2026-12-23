@@ -193,6 +193,11 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   return cur?.kind;
 }
 
+/** Fait naître les PNJ de la scène à la face de leur graine, dés fixés ou non ; sans naissance ouverte, rien. #7589 */
+export function naitreDOffice(get: () => Jeu): void {
+  while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'naissance') avanceEtapeCascade(get);
+}
+
 /** DRAINE la cascade active jusqu'à sa clôture (ou `max` étapes — garde d'emballement), en jouant
  *  chaque étape par `avanceEtapeCascade`. Rend les étapes jouées, telles que la fenêtre les OFFRAIT, dans
  *  l'ordre. */

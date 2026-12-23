@@ -1,4 +1,4 @@
-import type { BrouillonTire, CreationEnCours } from './creation/creationEnCours';
+import type { CreationEnCours, LeveeEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -743,9 +743,10 @@ export interface EtatDeJeu {
   /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur, que `net.ownership` attribue au siège qui la
    *  crée, et l'entrée de son engagement ; `null` sans. #6048 */
   creation: CreationEnCours | null;
-  /** La levée en cours d'un générateur (`leverLeBrouillon`, `creationEnCours.ts`) : son brouillon et son porteur, qu'aucun
-   *  siège ne tient ; posée et retirée dans le même appel, jamais sauvée. `null` sans. #6118 */
-  levee: BrouillonTire | null;
+  /** La levée en cours d'un générateur (`leverLeBrouillon`, `creationEnCours.ts`) : le brouillon qu'elle mène et son
+   *  porteur, qu'aucun siège ne tient, et les entrées écrites pendant elle ; posée et retirée dans le même appel, jamais
+   *  sauvée. `null` sans. #6118 */
+  levee: LeveeEnCours | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -874,10 +875,13 @@ export interface EtatDeJeu {
    *  par `ficheDuPnjDeScene`, écrites par `garderLesFichesDesPnj`, par la purge d'horloge (`purgeClockEffects`), par les
    *  Rounds écoulés (`jouerLEntretienDesRoundsEcoules`), par l'entretien du jour (`runDailyUpkeep`) et à la sortie de
    *  scène (`quitterLaScene`), élaguées au retrait de l'entité (`removeEntities`).
-   *  Un PNJ absent du registre garde sa fiche dérivée de l'entité. Une scène reconstruite sous le même `scene.id` dans
-   *  une même partie (roguelite `hameau`) partage ses fiches par id d'entité. Survit aux transitions, part en save,
+   *  Un PNJ absent du registre garde sa fiche dérivée de l'entité. Une scène construite entre sans fiche gardée
+   *  (`entrerDansLaScene`). Survit aux transitions, part en save,
    *  vidé en nouvelle partie (`lancerLaScene`). */
   fichesDesPnj: FicheDePnjGardee[];
+  /** Les scènes où le groupe est entré, par `scene.id`, leurs PNJ nés (`ouvrirLesNaissances`) ; une scène construite en
+   *  sort à chaque entrée (`entrerDansLaScene`). Même portée que `sceneInstances`. #7589 */
+  scenesNees: string[];
   pendingTest: PendingTest | null;
   /** Exposition à une Influence corruptrice en cours (LDB 19) — Test différé par modale. */
   pendingCorruption: PendingCorruption | null;

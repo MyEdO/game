@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
@@ -140,6 +140,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     clore(banc);
     expect([lui(banc).casier?.gravite, lui(banc).casier?.mandats?.length]).toEqual(['grave', 1]);
     banc.actions.lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.actions.lancerLeCombat('enc-mutants');
     draineCascade(banc.getState);
     const { combatants } = banc.getState().battle!;

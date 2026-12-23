@@ -13,8 +13,7 @@
 //         npx tsx projets/roguelite/balayage.ts sorts <graines> [essai,essai…]
 import {
   DESTINATIONS,
-  canalDAchat,
-  selectionDuRoguelite,
+  suivreLePlanDuHeros,
   type Destination,
   type IdEtablissement,
   type Role,
@@ -32,7 +31,7 @@ import {
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
 import { bilanDesCombats } from '../../src/hote/combat';
-import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, suivreLePlan, type Catalogue, type Combatant } from './src/noyau';
+import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, sourceDeLaGraine, type Catalogue, type Combatant } from './src/noyau';
 import { levelsForCareer } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
@@ -60,7 +59,7 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.niveaux.relais);
     const { id } = recrue(e, offertes[i % offertes.length]).c;
     e.heros(id)!.c.xp = 1e6;
-    suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));
+    suivreLePlanDuHeros(e, id);
     apprendreLaVoie(e, e.heros(id)!);
     return e.heros(id)!.c;
   });
@@ -100,7 +99,7 @@ const profil = (id: string): Profil => PROFILS.find((p) => p.id === id)!;
 function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
   let h = recrue(e, p);
   while (dieu && dieuDe(h.c) !== dieu) h = recrue(e, p);
-  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId));
+  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId, sourceDeLaGraine));
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
   const voie = e.heros(h.c.id)!;
@@ -144,7 +143,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId, sourceDeLaGraine))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }

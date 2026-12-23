@@ -1,8 +1,8 @@
 /**
  * LE PNJ DE CARRIÈRE (#773) : un profil de base, celui du Bestiaire ou son tirage, porté au Niveau atteint d'une ou
  * plusieurs carrières. EDO 11 l.17-21 ; arbitrages R1-R4 au ticket #773 (2026-11-08). L'auteur choisit les Talents,
- * les Compétences des emplacements à choix et les dotations à choix ; ce qu'il laisse se tire sur une graine stable,
- * l'id du porteur. Une Compétence ou un Talent qu'un Talent ajoute aux carrières (LDB 10 l.70, l.467, l.745, l.891)
+ * les Compétences des emplacements à choix et les dotations à choix ; ce qu'il laisse se tire sur les flux de
+ * l'id du porteur (`SourceDeDes`). Une Compétence ou un Talent qu'un Talent ajoute aux carrières (LDB 10 l.70, l.467, l.745, l.891)
  * est de carrière dès le Niveau où ce Talent est pris : arbitrage du 2026-11-08 au ticket #773. Son argent : EDO 11 l.42-46.
  */
 import type { Combatant } from './types';
@@ -36,12 +36,14 @@ import {
   type ChoixDeDotation,
   type PorteurDArme,
 } from './trappingChoices';
-import { hashSeed, makeRNG, rollDice, tirerUn, type RNG } from './dice';
-import { statusIncome } from './activities';
+import { totalDuDe, type FluxDeDes, type SourceDeDes } from './dice';
+import { richesseAuxFaces } from './creation';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
-import { toBrass } from './money';
+import { fromBrass, gainDeStatut, toBrass } from './money';
 import type { FauteDeDonnee } from './fauteDeDonnee';
+import { refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { t } from '../i18n';
 
 /** Le parcours d'un PNJ de carrière, tel que l'auteur l'écrit (`SceneEntity`). */
 export interface ParcoursDeCarriere {
@@ -109,15 +111,15 @@ export function designationsDeCarriere(carriere: string, niveau: number, refs: r
 }
 
 
-/** Le flux de tirage `quoi` de la carrière `carriere` du porteur `id`. */
-const fluxDuPnj = (id: string, carriere: string, quoi: string): RNG => makeRNG(hashSeed(`carriere:${id}:${carriere}:${quoi}`));
+/** La clé du flux de tirage `quoi` de la carrière `carriere` du porteur `id`. */
+const cleDuFlux = (id: string, carriere: string, quoi: string): string => `carriere:${id}:${carriere}:${quoi}`;
 
-/** Les choix de dotation `choisis` complétés sur `rng` : chaque emplacement de `dotations` non choisi reçoit une de
+/** Les choix de dotation `choisis` complétés sur `flux` : chaque emplacement de `dotations` non choisi reçoit une de
  *  ses valeurs pour le porteur `porteur` (`valeursDeLEmplacement`). */
-function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, rng: RNG, cat: Catalogue): ChoixDeDotation {
+function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, flux: FluxDeDes, cat: Catalogue): ChoixDeDotation {
   const complets: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {
-    const v = choisis[e.adresse] ?? tirerUn(valeursDeLEmplacement(e, porteur, cat), rng);
+    const v = choisis[e.adresse] ?? flux.parmi(valeursDeLEmplacement(e, porteur, cat), trappingRefLabel(e.ref, cat));
     if (v !== undefined) complets[e.adresse] = v;
   }
   return complets;
@@ -189,8 +191,9 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
 /** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 11 l.19) : pour chaque Niveau atteint de chaque
  *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
- *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Mute `c`. */
-export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): void {
+ *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Les choix que l'auteur laisse se
+ *  tirent sur les flux `carriere:<id>:…` de `des`. Mute `c`. */
+export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
   for (const [id, niveau] of carrieres) {
     const levels = levelsForCareer(id, cat);
@@ -202,15 +205,16 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
     }
   }
   // Compétences ajoutées par un Talent : `rang` de la carrière où il est pris (-1 : tenu avant le parcours), `niveau`.
-  const rngAjouts = fluxDuPnj(c.id, '', 'ajouts');
-  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill', cat), rngAjouts);
+  const fluxDesAjouts = des(cleDuFlux(c.id, '', 'ajouts'));
+  const ajoutee = (ref: RefASpecialisation) => fluxDesAjouts.parmi(deplierAjouts([ref], 'skill', cat), t('pnj.de.competenceAjoutee'));
   const ajouts = c.talents.flatMap((t) => competencesAjouteesPar(t, cat)).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
   const { niveaux } = talentsDuParcours(p, cat);
   for (const [rang, [id]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);
-    const rngTalents = fluxDuPnj(c.id, id, 'talents');
+    const fluxDesTalents = des(cleDuFlux(c.id, id, 'talents'));
+    const libelle = t('pnj.de.talent', { carriere: refLabel('careers', { id }, undefined, cat) });
     for (const { niveau, choisis } of niveaux[id]) {
-      const tire = choisis.length ? undefined : talentTire(c, talentSlots(levels, niveau, cat), talentsAjoutesALaCarriere(c, cat), rngTalents, cat);
+      const tire = choisis.length ? undefined : talentTire(c, talentSlots(levels, niveau, cat), talentsAjoutesALaCarriere(c, cat), (liste) => fluxDesTalents.parmi(liste, libelle), cat);
       for (const t of tire ? [tire] : choisis) {
         const tenus = c.talents.length;
         if (!acquerirTalent(c, t, cat)) continue;
@@ -224,11 +228,11 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
     const levels = levelsForCareer(id, cat);
     const slots = skillSlots(levels, niveau, cat);
     const { designations } = designationsDeCarriere(id, niveau, p.competencesDeCarriere?.[id] ?? [], cat);
-    const rngCompetences = fluxDuPnj(c.id, id, 'competences');
+    const fluxDesCompetences = des(cleDuFlux(c.id, id, 'competences'));
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
       const pris = prisParLesAutres(s, slots, designations);
-      const k = tirerUn(candidatsDuSlot(s, cat).filter((x) => !pris.has(x)), rngCompetences);
+      const k = fluxDesCompetences.parmi(candidatsDuSlot(s, cat).filter((x) => !pris.has(x)), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
       if (k) designations[s.key] = k;
     }
     const premier = levels[0].level;
@@ -250,10 +254,10 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
   c.careerLevel = actuelle.niveau;
   c.careerHistory = { ...p.carrieres };
   const dotations = dotationsDuPnj(actuelle.id, actuelle.niveau, cat);
-  const rngDotations = fluxDuPnj(c.id, actuelle.id, 'dotations');
+  const fluxDesDotations = des(cleDuFlux(c.id, actuelle.id, 'dotations'));
   let n = 0;
-  const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, rngDotations, cat);
-  const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de) => rollDice(de, rngDotations));
+  const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, fluxDesDotations, cat);
+  const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de, ref) => totalDuDe(de, fluxDesDotations(de, trappingRefLabel(ref, cat))));
   const dote = doterLePorteur(resolues, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
   c.items = [...(c.items ?? []), ...dote.items];
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];
@@ -261,10 +265,11 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut
- *  (`statusIncome`), tirée sur la graine de son id, dans sa Bourse. EDO 11 l.42-46, LDB 08 l.114-118. Mute `c`. */
-export function argentDuPnj(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+ *  (`richesseAuxFaces`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 11 l.42-46, LDB 08 l.114-118.
+ *  Mute `c`. */
+export function argentDuPnj(c: Combatant, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   if (toBrass(bourseOf(c)) > 0) return;
   const bourse = ensureBourseInstance(c, () => `${c.id}-bourse`, cat);
-  const { tier, standing } = actorStatus(c, cat);
-  if (bourse) bourse.money = statusIncome(tier, standing, makeRNG(hashSeed(`argent:${c.id}`)));
+  const statut = actorStatus(c, cat);
+  if (bourse) bourse.money = fromBrass(toBrass(richesseAuxFaces(statut, [des(`argent:${c.id}`)(gainDeStatut(statut.tier, statut.standing).de, t('pnj.de.argent'))]).montant));
 }

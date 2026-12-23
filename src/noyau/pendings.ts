@@ -4,7 +4,7 @@
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeMembre } from './designations';
 import type { IconId } from '../data/schemas/icons';
 import type {
   CharKey,
@@ -20,7 +20,7 @@ import type {
   LigneDeDR,
   LigneDeModificateur,
 } from '../engine/types';
-import type { DiceSpec } from '../engine/dice';
+import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
 import type { ActiviteDuTest } from '../engine/flowCore';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import type {
@@ -66,7 +66,7 @@ import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
-import type { CampaignVessel, RegistreDuBord } from './etat';
+import type { CampaignVessel, MembreDuBord, RegistreDuBord } from './etat';
 import type {
   IdDActivite,
   IdDEntrainement,
@@ -1588,8 +1588,9 @@ export type Cloture =
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
-   *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
-  | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }
+   *  cachée s'y tient à l'entour de ce lieu, sans lui partout ; `lieu` : la cachette tirée de la première, elle seule.
+   *  MyEdO/game#7467 ; #7589 */
+  | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu; lieu?: IdDeLieu }
   /** Le tour de campagne suivant, après ses levées (`tourDeCampagne.ts`). MyEdO/game#7467 */
   | { verbe: 'passerAuTourSuivant' }
   /** Les chasses du tour (`noyau/chasse.ts`), des compagnies `chasseurs`, toutes par défaut. MyEdO/game#7467 */
@@ -1602,6 +1603,19 @@ export type Cloture =
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
+  /** L'accueil du groupe dans sa scène, ses PNJ nés (`entreeEnScene.accueillirEnScene`). #7589 */
+  | { verbe: 'accueillirEnScene' }
+  /** Le combat demandé pendant les naissances de la scène (`confierAuxNaissances`). #7589 */
+  | { verbe: 'lancerLeCombat'; rencontre: string; onVictory?: Flow; opts?: Parameters<import('./machinerieDuNoyau').MachinerieDuNoyau['lancerLeCombat']>[2] }
+  /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA.
+   *  #7589 */
+  | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('./monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true }
+  /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combatFlow.ts`).
+   *  MDG 15 l.161-164, l.176-178 ; #7589 */
+  | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
+    op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
+  /** Le Test opposé du nœud `noeud`, son rival `rival` né aux faces `faces` (`combatEffects.ts`). LDB 12 l.160-166 ; #7589 */
+  | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; rival: string; faces: FacesDeNaissance }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
@@ -1719,6 +1733,16 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** Les individus qu'un flux fait naître hors de toute scène, chacun à l'id que sa fiche portera, et la suite `suite` du flux,
+ *  qui reçoit leurs faces tombées quand leur séquence attend un siège. #7589 */
+export type SujetIndividus = { individus: readonly { id: string; porteur: PorteurDeFiche }[]; suite?: SuiteDeNaissance };
+/** La suite d'une naissance avant que ses dés ne tombent. #7589 */
+export type SuiteDeNaissance = Cloture extends infer C ? C extends { faces: FacesDeNaissance } ? Omit<C, 'faces'> : never : never;
+/** Ce qui naît : le PNJ `entite` de la scène `sceneId`, la bête possédée `bete`, ou les individus d'un flux. #7589 */
+export type SujetDeNaissance = { sceneId: string; entite: string } | { bete: string } | SujetIndividus;
+/** Un dé de la naissance d'un sujet, et la face `graine` de sa graine. #7589 */
+export type DeDeNaissance = SujetDeNaissance & { graine: number };
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1726,10 +1750,10 @@ export interface DesarmementEnSuspens {
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | PendingHeal | PendingSurgery
+    | PendingHeal | PendingSurgery | [import('../data/schemas/grammaire/reference').TrappingRef]
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | DeDeNaissance | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1787,6 +1811,17 @@ export interface CascadeStepMeta {
   specialisationDe?: 'talentDeCarriere' | import('../engine/adresseDeCreation').AdresseDeCreation;
   /** La dotation du brouillon dont l'étape tire les dés. LDB 05 l.552 */
   jetDeDotation?: import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 05 l.552, l.574 */
+  dotationDeLEngage?: [import('../data/schemas/grammaire/reference').TrappingRef];
+  /** La levée dont l'étape tire le lieu où elle se cache (`tourDeCampagne.ts`). MyEdO/game#7467 */
+  leveeCachee?: [Extract<Cloture, { verbe: 'leverDesCompagnies' }>];
+  /** Le plan de carrière que l'étape reprend à la chute de son dé, dont `opsDeCle` est la clé (`delegationDuPlan.ts`).
+   *  #7589 */
+  planSuivi?: [Extract<Cloture, { verbe: 'suivreLePlan' }>];
+  /** Le jet du plan de carrière du brouillon que l'étape tire (`CreatorDraft.desDuPlan`). #7589 */
+  jetDuPlan?: string;
+  /** Le dé de naissance que l'étape tire (`naissances.ts`). #7589 */
+  naissance?: DeDeNaissance;
   /** Le trait du physique du brouillon dont l'étape tire les dés. LDB 05 l.701-768 */
   traitDuPhysique?: keyof import('../engine/creation').JetsDuPhysique;
   /** L'op dont l'étape choisit l'objet. LSS 41 l.113 */
@@ -2432,11 +2467,12 @@ export type CascadeTestStep = Extract<CascadeRollStep, { evaluation?: 'test' }>;
  */
 export type CascadeStep = CascadeRollStep | (CascadeStepBase & { target?: undefined; rollLabel?: undefined; teste?: undefined });
 
-/** SURFACE des rangées d'une bande résolue par un pilote sans fenêtre, DÉCLARÉE par ce pilote : le
+/** SURFACE des dés d'une séquence résolue par un pilote sans fenêtre, DÉCLARÉE par ce pilote : `'tirages'`, chaque dé
+ *  entre à l'entrée unique que la séquence écrit à sa clôture (#7589) ; `'pv'`, les rangées de ses bandes : le
  *  procès-verbal structuré d'une traversée (`TravelPlan.procesVerbal`, écrit au commit de la bande par
  *  `voyageCadence.noterAuProcesVerbal`) montre chaque dé, ligne par ligne — le journal ne les redit pas
  *  (#1291). Absente = le journal est la seule surface, il porte les dés. */
-export type RowSurface = 'pv';
+export type RowSurface = 'pv' | 'tirages';
 
 /** Contexte de lancement d'un pilote immédiat PARQUÉ, rejoué tel quel à sa reprise : `sansContexte` = lancé
  *  sans `ctx` (un combat ouvert en plein vol arrête la boucle sans rien empiler) ; `rowSurface` = la

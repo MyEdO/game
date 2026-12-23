@@ -9,6 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,8 +26,8 @@ function setup() {
   const a = tousLesHerosDeScenario(idsDeTest)[0];
   a.pos = { x: 2, y: 0 };
   a.weapons = [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 12, qualities: [] }] as never; // ×3 = 36 m = 18 cases
-  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 6, y: 0 });
-  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }); // mur intercalé
+  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 6, y: 0 }, sourceDeLaGraine);
+  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }, sourceDeLaGraine); // mur intercalé
   const battle = {
     combatants: [a, seen, hidden], order: [a.id, 'e-vu', 'e-cache'], baseOrder: [a.id, 'e-vu', 'e-cache'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -56,7 +57,7 @@ describe('cliquerLaCase — tir refusé AVANT la modale', () => {
     a.weapons = [{ name: 'Arc court', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 4, qualities: [] }] as never; // ×3 = 6 cases
     cliquerSurLeCombattant(banc.getState, 'e-cache'); // à 14 cases — ET sans LdV, mais la portée seule suffirait
     expect(banc.getState().pendingAttack).toBeNull();
-    const b2 = spawnEnemy({ ref: 'humain' }, 'e-loin', { x: 10, y: 0 }); // brèche : LdV ok, 8 cases > 6
+    const b2 = spawnEnemy({ ref: 'humain' }, 'e-loin', { x: 10, y: 0 }, sourceDeLaGraine); // brèche : LdV ok, 8 cases > 6
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, b2] } });
     cliquerSurLeCombattant(banc.getState, 'e-loin');

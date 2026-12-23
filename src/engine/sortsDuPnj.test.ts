@@ -15,6 +15,7 @@ import { CAT_DE_SORTS as CAT, CREATURE_A_SORTS, SORTS_IMPRIMES, TALENT_MINEUR, d
 import type { Combatant, TalentInstance } from './types';
 import type { TraitInstance } from './statEntry';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const pnj = (talents: TalentInstance[], traits: TraitInstance[] = [], id = 'pnj'): Combatant =>
   combattantDeTest({ id, talents, traits, porteurDeFiche: { ref: 'humain' } });
@@ -24,33 +25,33 @@ const MINEURE: TalentInstance = { talentId: TALENT_MINEUR, times: 1 };
 
 describe('les quotas que le livre chiffre se remplissent, tirés à la graine du PNJ', () => {
   it('Magie mineure : un nombre de Sorts mineurs égal au Bonus de Force Mentale (LDB 10 l.714)', () => {
-    const sorts = sortsDuPnj(pnj([MINEURE]), [], CAT);
+    const sorts = sortsDuPnj(pnj([MINEURE]), [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(3);
     expect(new Set(sorts).size).toBe(3);
     expect(sorts.map(famille)).toEqual(['mineure', 'mineure', 'mineure']);
   });
 
   it('le tirage est stable pour un même id', () => {
-    expect(sortsDuPnj(pnj([MINEURE]), [], CAT)).toEqual(sortsDuPnj(pnj([MINEURE]), [], CAT));
+    expect(sortsDuPnj(pnj([MINEURE]), [], sourceDeLaGraine, CAT)).toEqual(sortsDuPnj(pnj([MINEURE]), [], sourceDeLaGraine, CAT));
   });
 
   it('un Sort mineur choisi compte dans le quota : deux seulement sont tirés', () => {
-    const sorts = sortsDuPnj(pnj([MINEURE]), ['choc'], CAT);
+    const sorts = sortsDuPnj(pnj([MINEURE]), ['choc'], sourceDeLaGraine, CAT);
     expect(sorts[0]).toBe('choc');
     expect(sorts).toHaveLength(3);
   });
 
   it('Invocation (Sigmar) : un Miracle du culte (LDB 10 l.625)', () => {
     const invocateur = pnj([{ talentId: 'invocation', spec: 'sigmar', times: 1 }]);
-    const sorts = sortsDuPnj(invocateur, [], CAT);
+    const sorts = sortsDuPnj(invocateur, [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(1);
     expect(dieuDeTest('sigmar').miracles).toContain(sorts[0]);
-    expect(sortsDuPnj(invocateur, ['feu-de-l-ame'], CAT)).toEqual(['feu-de-l-ame']);
+    expect(sortsDuPnj(invocateur, ['feu-de-l-ame'], sourceDeLaGraine, CAT)).toEqual(['feu-de-l-ame']);
     expect(listesDeSorts(invocateur, CAT)[0].libelle).toBe('Invocation de test (Culte de test)');
   });
 
   it('Magie du Chaos (Tzeentch) prise deux fois : deux Sorts des Arcanes, des Arcanes du Chaos ou de Tzeentch (EDOC 13 l.262)', () => {
-    const sorts = sortsDuPnj(pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 2 }]), [], CAT);
+    const sorts = sortsDuPnj(pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 2 }]), [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(2);
     const autresDieux = [...chaosSpellsOf('nurgle'), ...chaosSpellsOf('slaanesh')];
     for (const id of sorts) {
@@ -63,7 +64,7 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
   it('Béni : les Bénédictions déjà reçues restent, rien de plus n’est tiré', () => {
     const c = pnj([{ talentId: 'beni', spec: 'ulric', times: 1 }]);
     c.spells = dieuDeTest('ulric').blessings;
-    expect(sortsDuPnj(c, [], CAT)).toEqual(dieuDeTest('ulric').blessings);
+    expect(sortsDuPnj(c, [], sourceDeLaGraine, CAT)).toEqual(dieuDeTest('ulric').blessings);
   });
 });
 
@@ -85,22 +86,22 @@ describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur c
   });
 
   it('sans choix, aucun sort', () => {
-    expect(sortsDuPnj(pyromancien(), [], CAT)).toEqual([]);
-    expect(sortsDuPnj(pnj([], [{ id: 'lanceur-de-sorts', arg: 'feu' }]), [], CAT)).toEqual([]);
-    expect(sortsDuPnj(pnj([], [{ id: 'miracles', arg: 'taal' }]), [], CAT)).toEqual([]);
+    expect(sortsDuPnj(pyromancien(), [], sourceDeLaGraine, CAT)).toEqual([]);
+    expect(sortsDuPnj(pnj([], [{ id: 'lanceur-de-sorts', arg: 'feu' }]), [], sourceDeLaGraine, CAT)).toEqual([]);
+    expect(sortsDuPnj(pnj([], [{ id: 'miracles', arg: 'taal' }]), [], sourceDeLaGraine, CAT)).toEqual([]);
   });
 
   it('les sorts du Domaine choisis, sans plafond', () => {
     const choisis = ['cauteriser', 'coeurs-ardents', 'couronne-de-flammes', 'arme-aethyrique'];
     expect(refusDesSortsChoisis(pyromancien(), choisis, CAT)).toBeUndefined();
-    expect(sortsDuPnj(pyromancien(), choisis, CAT)).toEqual(choisis);
+    expect(sortsDuPnj(pyromancien(), choisis, sourceDeLaGraine, CAT)).toEqual(choisis);
   });
 
   it('un Trait natif spécialisé conserve les choix d’auteur de sa fiche', () => {
     const c = pnj([], [{ id: 'lanceur-de-sorts', arg: 'sorcellerie' }]);
     const choisis = ['alerte', 'arme-aethyrique', 'aspect-sublime'];
     expect(refusDesSortsChoisis(c, choisis, CAT)).toBeUndefined();
-    expect(sortsDuPnj(c, choisis, CAT)).toEqual(choisis);
+    expect(sortsDuPnj(c, choisis, sourceDeLaGraine, CAT)).toEqual(choisis);
     expect(sortsDisponibles(c, CAT)).toEqual([]);
   });
 
@@ -114,7 +115,7 @@ describe('le choix de l’auteur est borné', () => {
   it('un sort d’aucune liste ouverte est refusé, et n’est pas porté', () => {
     const c = pnj([{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
     expect(refusDesSortsChoisis(c, ['destrier-d-ombre'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'destrier-d-ombre' } });
-    expect(sortsDuPnj(c, ['destrier-d-ombre'], CAT)).toEqual([]);
+    expect(sortsDuPnj(c, ['destrier-d-ombre'], sourceDeLaGraine, CAT)).toEqual([]);
     expect(refusDesSortsChoisis(pnj([], [{ id: 'miracles', arg: 'taal' }]), ['feu-de-l-ame'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'feu-de-l-ame' } });
     expect(refusDesSortsChoisis(pnj([], [{ id: 'lanceur-de-sorts' }]), ['feu-de-l-ame'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'feu-de-l-ame' } });
   });
@@ -136,11 +137,11 @@ describe('le choix de l’auteur est borné', () => {
 describe('une liste imprimée au profil fait foi', () => {
   const imprime = () => combattantDeTest({ id: 'pnj-a-sorts', talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: [...SORTS_IMPRIMES], porteurDeFiche: { ref: CREATURE_A_SORTS } });
   it('jamais complétée', () => {
-    expect(sortsDuPnj(imprime(), [], CAT)).toEqual(SORTS_IMPRIMES);
+    expect(sortsDuPnj(imprime(), [], sourceDeLaGraine, CAT)).toEqual(SORTS_IMPRIMES);
   });
   it('aucun choix d’auteur admis', () => {
     expect(refusDesSortsChoisis(imprime(), ['choc'], CAT)).toEqual({ motif: 'sortsImprimes' });
-    expect(sortsDuPnj(imprime(), ['choc'], CAT)).not.toContain('choc');
+    expect(sortsDuPnj(imprime(), ['choc'], sourceDeLaGraine, CAT)).not.toContain('choc');
   });
 });
 

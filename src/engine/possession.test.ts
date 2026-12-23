@@ -22,6 +22,7 @@ import type { CustomStatblock } from './statblock';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { moralDeTest } from './moralDeTest.testkit';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 24 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
@@ -312,9 +313,9 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
 describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur l’uid de possession', () => {
   it('3 mules d’un même lot (uids distincts) → 3 tirages DISTINCTS', () => {
     const chars = baseChars(30);
-    const a = randomizeChars(chars, 'pos-11');
-    const b = randomizeChars(chars, 'pos-12');
-    const c = randomizeChars(chars, 'pos-13');
+    const a = randomizeChars(chars, 'pos-11', sourceDeLaGraine);
+    const b = randomizeChars(chars, 'pos-12', sourceDeLaGraine);
+    const c = randomizeChars(chars, 'pos-13', sourceDeLaGraine);
     expect(a).not.toEqual(b);
     expect(b).not.toEqual(c);
     expect(a).not.toEqual(c);
@@ -322,18 +323,7 @@ describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur 
 
   it('même uid → même tirage (déterministe, rejouable)', () => {
     const chars = baseChars(30);
-    expect(randomizeChars(chars, 'pos-11')).toEqual(randomizeChars(chars, 'pos-11'));
-  });
-
-  it('figé dans charsRolled : une 2e « projection » ne relance rien (simple recopie)', () => {
-    const chars = baseChars(30);
-    const rolled = randomizeChars(chars, 'pos-11');
-    // Une possession fige son tirage une fois pour toutes (Possession.charsRolled) : toute projection
-    // ultérieure RECOPIE cette valeur, elle ne rappelle jamais randomizeChars.
-    const projection1 = { ...rolled };
-    const projection2 = { ...rolled };
-    expect(projection1).toEqual(projection2);
-    expect(projection1).toEqual(rolled);
+    expect(randomizeChars(chars, 'pos-11', sourceDeLaGraine)).toEqual(randomizeChars(chars, 'pos-11', sourceDeLaGraine));
   });
 });
 

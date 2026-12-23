@@ -15,13 +15,14 @@ import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { creatureToCombatant } from '../noyau/monde/spawn';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 describe('le dessin des créatures livrées', () => {
   it('toute créature a un plan omis, une base humanoïde avec tête ou un corps dessiné de la garde-robe (#5410, #5408, #6433)', () => {
     const cat = catalogueDuProcessus();
     const creatures = collectionDuCatalogue('creatures', cat);
     const fautives = creatures.flatMap((creature) => {
-      const c = creatureToCombatant(creature, creature.id);
+      const c = creatureToCombatant(creature, creature.id, sourceDeLaGraine);
       if (entreeDe('planDeBestiaire', entreeDe('species', c.species, cat)?.refChar ?? c.species, cat)?.omis !== undefined) return [];
       const portee = porteeDuCombattant(c, cat);
       const facons = [portee !== null, formeDuCombattant(c, cat)?.corps !== undefined].filter(Boolean).length;

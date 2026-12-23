@@ -36,7 +36,7 @@ import { modeleDe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgressi
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { draineCascade, draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
 import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude';
 import { applyOps } from '../engine/ops';
 import { COND, retirerLEtat } from '../engine/conditions';
@@ -230,6 +230,7 @@ const faitsDePx = (e: readonly EntreeDuJournal[]) => e.flatMap((x) => (x.sorte =
 /** Un combat réel sur la scène de test, ses ennemis posés morts : `checkBattleOver` le gagne. */
 function enCombat(banc: Banc, onVictory?: Effect[]): void {
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants', onVictory ? flowFromEffects(onVictory) : undefined);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();

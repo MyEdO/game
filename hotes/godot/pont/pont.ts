@@ -141,6 +141,7 @@ import {
   paquetDisqueDuJeu,
   type Livre,
   humanizeRefus,
+  sourceDeLaGraine,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -868,6 +869,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   tirerUnBrouillon: partie.tirerUnBrouillon,
   leverLeBrouillon: partie.leverLeBrouillon,
   leverLeTirage: partie.leverLeTirage,
+  leverUneRecrue: partie.leverUneRecrue,
+  leverLeDeDuPlan: partie.leverLeDeDuPlan,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -1947,7 +1950,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         id: 'atelier', kind: 'personnage', ...(pieces.includes(definition) ? { engin: { id: definition } } : { vehicule: { id: definition } }), pos: { x: 0, y: 0 }, appearance,
         postes: (postes as { definition: string; bord: FireArc }[]).map(({ definition, bord }) => ({ engin: { id: definition }, side: bord })),
         upgrades: (ameliorations as string[]).map((id) => ({ id })),
-      }, () => undefined);
+      }, () => undefined, sourceDeLaGraine);
       const vehicule = vehiculeDuCombattant(fiche, undefined, cat)!;
       const manifeste = servis.manifestes[servis.modeles.vehicules[vehicule.definition]];
       const enVigueur = postesEnVigueur(manifeste, vehicule.ameliorations) ?? {};

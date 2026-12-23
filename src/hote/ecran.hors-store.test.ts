@@ -15,6 +15,7 @@ import {
   formatSpellRange,
   formatSpellTarget,
   entreeDeNarration,
+  type EntreeDuJournal,
   type Jeu,
   type LigneDuJournal,
 } from '../noyau/index';
@@ -110,6 +111,14 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       ]);
       expect(dernier, 'le jour de la dernière ligne').toBe(jour);
       expect(lignesDuJournal(etat, 0, [combat('detail', 'Seule')], jour).lignes, 'une sous-ligne sans ligne avant elle dans l’appel reste une ligne').toMatchObject([{ texte: 'Seule', detail: null }]);
+      const de = (roll: number): EntreeDuJournal => ({ sorte: 'de', nom: null, roll, total: roll });
+      expect(lignesDuJournal(etat, 0, [
+        { de: 'journal', entree: { sorte: 'tirages', qui: fixtureText('Elsa'), entrees: [de(3), de(8)] }, heure },
+        { de: 'journal', entree: { sorte: 'tirages', qui: null, entrees: [de(3)] }, heure },
+      ], jour).lignes.map(({ texte, detail }) => [texte, detail]), 'les dés d’une levée sous leur ligne (MyEdO/game#7529)').toEqual([
+        ['Elsa : 2 tirages de création.', 'Tirage : dé 3, soit 3.\nTirage : dé 8, soit 8.'],
+        ['1 tirage de création.', 'Tirage : dé 3, soit 3.'],
+      ]);
       const lendemain = heure + MINUTES_PER_DAY;
       expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: entreeDeNarration(fixtureText('Premier mot.')), heure }, { de: 'journal', entree: entreeDeNarration(fixtureText('Au matin.')), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
         lignes: [

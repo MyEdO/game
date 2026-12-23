@@ -8,7 +8,7 @@ import { buildHero, desDesDotations, draftLevel, draftStatus, draftWealth, newDr
 import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
-import { carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
+import { auxDesDuPlan, carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
 import { prixDAchat } from '../merchantFlow';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -22,7 +22,6 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
-import { makeRNG } from '../../engine/dice';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { statutTenu } from '../../engine/social';
 
@@ -35,9 +34,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livre) }); }
 const brouillon = (procedure: CleDeProgression, carriere: string): CreatorDraft =>
   brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242, catalogue()), procedure }, 'humains-reiklander'), carriere), 'presentation', catalogue());
 
-/** Le héros recruté au niveau `niveau` du brouillon `d`, sous l'id `n3`. */
+/** Le héros recruté au niveau `niveau` du brouillon `d`, sous l’id `n3`, les dés de son plan levés. */
 function recruter(d: CreatorDraft, niveau: number): Combatant {
-  banc.getState().recruterLeHeros({ brouillon: d, id: 'n3', niveau });
+  banc.getState().recruterLeHeros(auxDesDuPlan({ brouillon: d, id: 'n3', niveau }, 'n3', banc.getState().leverLeTirage, catalogue()));
   const h = banc.getState().party.find((x) => x.id === 'n3');
   if (!h) throw new Error(JSON.stringify(banc.getState().refus?.raison));
   return h;
@@ -216,7 +215,7 @@ describe('remplacement : la Bourse du remplacé et la dotation d’un autre hér
     const marchand = brouillon('4e', 'marchand');
     const jetsDesDotations = Object.fromEntries(desDesDotations(marchand, catalogue()).map(({ adresse, de }) => [adresse, de.n]));
     const engage: HerosEngage = { brouillon: { ...marchand, jetsDesDotations }, id: 'z' };
-    const dotation = toBrass(bourseOf(herosDeLEngagement(engage, fabriqueLocale('essai'), makeRNG(1), catalogue())));
+    const dotation = toBrass(bourseOf(herosDeLEngagement(engage, fabriqueLocale('essai'), catalogue())));
     expect(bourseDeA).toBeGreaterThan(0);
     expect(dotation).toBeGreaterThan(0);
     banc.getState().remplacerLeHeros('a', engage);

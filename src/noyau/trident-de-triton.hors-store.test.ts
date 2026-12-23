@@ -15,6 +15,7 @@ import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,14 +25,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * arbitrage du 2026-11-15, #4202 ; MDG 13 l.584.
  */
 const triton = (): Combatant => {
-  const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 });
+  const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
   t.label = 'Triton';
   return t;
 };
 const trident = (t: Combatant): Weapon => t.weapons!.find((w) => w.trappingId === 'trident-de-triton')!;
 /** Une cogue à Endurance 1 : ses Tests d'Endurance échouent hors réussite automatique. */
 const cogue = (): Combatant => {
-  const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 6, y: 5 });
+  const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 6, y: 5 }, sourceDeLaGraine);
   c.characteristics.endurance = 1;
   return c;
 };

@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -33,7 +33,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
     joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, depart.id, depart.label, () => {});
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    recruterUnPretire(section);
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
     const cat = etat().catalogue;
@@ -53,7 +53,7 @@ describe('La promenade de la partie joueur', () => {
   it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
     const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
     expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    recruterUnPretire(page);
     clic('[data-geste=commencer]:enabled');
     expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
     page.remove();
@@ -74,7 +74,7 @@ describe('Le groupe anéanti hors combat, à la partie joueur', () => {
     ouverte!.partie.fermer();
     let retours = 0;
     joueurDeCampagne(campagne, contenu, stockage, () => {}).depuisLaCarte(section, depart.id, depart.label, () => { retours++; });
-    $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
+    recruterUnPretire(section);
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);
     expect(avant, 'témoin : le groupe sauvé').toBeTruthy();

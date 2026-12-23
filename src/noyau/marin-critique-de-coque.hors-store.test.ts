@@ -19,6 +19,7 @@ import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +39,7 @@ const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, f
 const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 
 const navire = (marin: Combatant): Combatant => {
-  const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
+  const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
   c.crewIds = [marin.id];
   return c;
 };

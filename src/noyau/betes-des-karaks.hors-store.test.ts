@@ -18,6 +18,7 @@ import { applyCast, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { draineEtapes } from './cascade.testkit';
 import { applyManeuverEffects } from './combatManeuvers';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuProcessus();
 const SCENE = { id: 's', label: 'Karak', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('sol') }], entities: [], dialogues: [], triggers: [] } as never;
@@ -38,7 +39,7 @@ function combat(bete: Combatant): Combatant {
   get().ensemencerLeTirage(3);
   return relu(bete.id);
 }
-const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }), { kind: 'ennemi' as const });
+const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }, sourceDeLaGraine), { kind: 'ennemi' as const });
 const frapper = (bete: Combatant, cle: string) => applyManeuverEffects(get, banc.setState, bete, attaqueDeCle(bete.traits!, cle, CAT)!.def, relu('h'), 12, 2, makeRNG(3));
 
 describe('Engloutisseur (LSS 53 l.23-37)', () => {

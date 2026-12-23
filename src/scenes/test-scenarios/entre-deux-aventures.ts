@@ -22,7 +22,6 @@ const FICHES = {
     spells: [],
     fate: 1,
     resilience: 3,
-    xp: 0,
     motivation: 'Test',
   },
   marchande: {
@@ -38,7 +37,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
 } satisfies Record<string, FicheDeHeros>;

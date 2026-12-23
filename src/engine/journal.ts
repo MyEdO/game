@@ -55,6 +55,12 @@ type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  /** La mutation tirée de la variante d'espèce. LDB 85 l.245 */
+  | { nature: 'mutationTiree'; jet: number }
+  /** Le signe astral tiré. ADE II 03 l.36-63 */
+  | { nature: 'signeTire'; jet: number }
+  /** Le signe (`cible`) tiré à l'ascendant, ou à la demeure céleste `demeure` (id). ADE II 03 l.496, l.514 */
+  | { nature: 'astreTire'; jet: number; demeure?: string }
   /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 05 l.484 ; CRB 006 l.31-54 */
   | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
@@ -517,7 +523,7 @@ export type RaisonDuRefus =
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
   | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
   | { motif: 'creationInachevee'; reste: 'race' | 'variante' | 'mutation' | 'carriere' | 'caracteristiques' | 'talents' | 'talentDeCarriere'
-      | 'bourse' | 'nom' }
+      | 'bourse' | 'plan' | 'nom' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
   | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
       | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
@@ -760,6 +766,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string; seuil?: SeuilDeSauvegarde }
   | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; roll: number }
   | { sorte: 'usageDeSeance'; nom: PlayerText; talent: RefDesignee }
+  /** Les tirages `entrees` tombés d'office pour bâtir `qui`, `null` tant qu'aucun nom ne l'a désigné. MyEdO/game#7529 */
+  | { sorte: 'tirages'; qui: PlayerText | null; entrees: readonly EntreeDuJournal[] }
   | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }

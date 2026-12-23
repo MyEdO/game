@@ -120,7 +120,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const { lieu, zones, disposition, monde, commerce } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, monde, commerce, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
-    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
+    if (etat.interlude || (fonder && (panneau || etat.pendingCascade))) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {

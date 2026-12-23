@@ -31,7 +31,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   timoniere: {
@@ -47,7 +46,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   navigateur: {
@@ -63,7 +61,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   vigie: {
@@ -79,7 +76,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
 } satisfies Record<string, FicheDeHeros>;

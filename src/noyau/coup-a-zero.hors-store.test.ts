@@ -19,6 +19,7 @@ import { nomDe } from '../engine/nom';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { issue } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, 
 const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 const coque = (vehicule: string, id: string, current: number): Combatant => {
-  const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 });
+  const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 }, sourceDeLaGraine);
   c.wounds = { ...c.wounds, current };
   return c;
 };

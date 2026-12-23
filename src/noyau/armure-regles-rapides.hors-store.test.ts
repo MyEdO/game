@@ -1,6 +1,6 @@
 /**
  * #4208 — option « Armure, règles rapides » (LDB 63 l.95-103) : les possessions se convertissent aux coutures du
- * noyau (`recevoirLObjet`, `ecrireLesPorteurs`, `patchDeLEquipement`, `fixerLeGroupe`, `assemblerLeHeros`, `herosDeLEngagement`, spawn).
+ * noyau (`recevoirLObjet`, `ecrireLesPorteurs`, `patchDeLEquipement`, `fixerLeGroupe`, `assemblerLeHeros`, `recruterLeHeros`, spawn).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -8,19 +8,19 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { pretire } from '../data/pregens';
-import { makeRNG } from '../engine/dice';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, partieDuBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
-import { herosDeLEngagement } from './creation/engagement';
+import { draineEtapes } from './cascade.testkit';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composerLeJeu } from '../hote/catalogue';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
+import { sourceDeLaGraine } from './rollSeam';
 
 const REGLE = 'armure-regles-rapides';
 afterEach(() => retablirLaPartie(REGLE));
@@ -90,17 +90,20 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
     expect(sigrid.armour.corps).toBe(5);
   });
 
-  it('un prétiré engagé fond ses possessions tirées aux dés (`herosDeLEngagement`)', () => {
+  it('un prétiré engagé fond ses possessions tirées aux dés (`recruterLeHeros`)', () => {
     reglerLaPartie(REGLE, true);
     poserLesPretires([{ ...PRETIRE_DE_TEST, trappings: [{ id: 'veste-de-cuir' }, { id: 'calotte-de-cuir', count: { roll: { n: 1, sides: 10 } } }] }]);
-    const hero = herosDeLEngagement({ pretire: 'pretire-de-test' }, idsDeTest, makeRNG(1));
+    const { getState } = ouvrirLeBanc({ catalogue: catalogueDuProcessus() });
+    getState().recruterLeHeros({ pretire: 'pretire-de-test' });
+    draineEtapes(getState, 20);
+    const [hero] = getState().party;
     expect(armures(hero.items)).toEqual(['armure-legere']);
     expect(hero.armour.tete).toBe(1);
   });
 
   it('un PNJ apparaît converti et fondu (`spawnEnemy`)', () => {
     reglerLaPartie(REGLE, true);
-    const pnj = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll', undefined, { inventaire: { heaume: true, plastron: true } });
+    const pnj = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll', undefined, sourceDeLaGraine, { inventaire: { heaume: true, plastron: true } });
     expect(armures(pnj.items)).toEqual(['armure-lourde']);
   });
 });

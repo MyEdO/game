@@ -12,6 +12,7 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
+import { draineEtapes } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
   campaignStart,
@@ -78,6 +79,7 @@ describe('le lancement d’une campagne livrée par le groupe composé', () => {
   const recruter = (): void => {
     poserLesPretires();
     banc.getState().recruterLeHeros({ pretire: PRETIRE_DE_TEST.id });
+    draineEtapes(banc.getState, 20);
   };
 
   it('la séquence unique garde le groupe recruté et sa possession, pose le document de la campagne sous son identité, à l’écran de campagne', () => {

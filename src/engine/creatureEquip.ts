@@ -27,6 +27,7 @@ import {
 } from './items';
 import { armureDuTrait } from './armourBypass';
 import { itemCapability } from './capabilities';
+import { chargeDeLInstance } from './weaponLoad';
 import type { WeaponDamageSpec } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -197,7 +198,7 @@ export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList =
     if (!duProfil(precedente)) return [precedente];
     const arme = restant.get(precedente.uid);
     restant.delete(precedente.uid);
-    return arme ? [arme] : [];
+    return arme ? [{ ...arme, ...chargeDeLInstance(precedente) }] : [];
   });
   armes.push(...restant.values());
   if (c.loadouts?.length || !armes.length || precedentes.some((arme) => isUnarmed(arme) || estUneVraieArme(arme))) {

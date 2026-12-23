@@ -12,6 +12,7 @@ import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import { discTiles } from './monde/zones';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -31,7 +32,7 @@ function poser(fm: number, battle: Record<string, unknown> = {}): Combatant {
   const w = herosDeScenario(idsDeTest, 'sorcier');
   w.pos = { x: 2, y: 0 };
   w.characteristics['force-mentale'] = fm;
-  const e = spawnEnemy({ ref: 'humain' }, 'e-1', { x: 16, y: 0 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e-1', { x: 16, y: 0 }, sourceDeLaGraine);
   banc.setState({
     mode: 'battle', scene: wallScene(), party: [], pendingCast: null, pendingSiegeAim: null,
     battle: {

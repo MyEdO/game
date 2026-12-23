@@ -32,6 +32,7 @@ import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { naitreDOffice } from './cascade.testkit';
 
 const RICHE = 100_000;
 
@@ -367,6 +368,7 @@ function rencontre(dangereuse: boolean, avant: (banc: Banc) => void = () => {}) 
   const scene = testScene();
   if (dangereuse) scene.encounters[0]!.dangereuse = true;
   banc.getState().lancerLaScene(scene);
+  naitreDOffice(banc.getState);
   avecMercenaire(banc, ['b1']);
   avant(banc);
   banc.getState().lancerLeCombat('enc-mutants');

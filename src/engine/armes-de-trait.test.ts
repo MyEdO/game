@@ -21,6 +21,7 @@ import { applyOps } from './ops';
 import { entreeEnRencontre, sortieDeRencontre } from './persistence';
 import type { Combatant } from './types';
 import { loadRegister, weaponLoaded } from './weaponLoad';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const contexte = () => ({ rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
 const relire = (c: Combatant): Combatant => JSON.parse(JSON.stringify(c)) as Combatant;
@@ -30,7 +31,7 @@ describe('état des armes de Trait', () => {
     const porteur = statblockToCombatant({
       type: 'statblock', label: 'Porteur', char: { force: 39, endurance: 32 },
       traits: [{ id: 'arme', value: 8 }, { id: 'morsure', value: 9 }],
-    }, 'porteur');
+    }, 'porteur', sourceDeLaGraine);
     const combat = entreeEnRencontre(porteur, []);
     const tenue = combat.weapons.find(estUneVraieArme)!;
     const morsure = combat.weapons.find((w) => w.attackKind === 'morsure')!;
@@ -52,7 +53,7 @@ describe('état des armes de Trait', () => {
   it('le retour d’une rencontre retire aussi l’objet réellement perdu du porteur mixte', () => {
     const h = statblockToCombatant({
       type: 'statblock', label: 'Combattant', char: { force: 39, endurance: 32 }, traits: [{ id: 'arme', value: 7 }],
-    }, 'combattant');
+    }, 'combattant', sourceDeLaGraine);
     const epee = itemFromTrappingById('arme-simple', idsDeTest)!;
     epee.equipped = true;
     h.items = [epee];
@@ -71,8 +72,8 @@ describe('état des armes de Trait', () => {
 
   it('le poing de fer résiste au désarmement comme objet et comme arme cataloguée de Trait (ADE II 02 l.738)', () => {
     const sb = { type: 'statblock' as const, label: 'Ogre', char: { force: 50, endurance: 50 } };
-    const parTrait = statblockToCombatant({ ...sb, traits: [{ id: 'arme', arg: 'poing-de-fer', value: 8 }] }, 'trait');
-    const parObjet = statblockToCombatant(sb, 'objet');
+    const parTrait = statblockToCombatant({ ...sb, traits: [{ id: 'arme', arg: 'poing-de-fer', value: 8 }] }, 'trait', sourceDeLaGraine);
+    const parObjet = statblockToCombatant(sb, 'objet', sourceDeLaGraine);
     parObjet.items = [{ ...itemFromTrappingById('poing-de-fer', idsDeTest)!, equipped: true }];
     recomputeLoadout(parObjet);
 
@@ -88,7 +89,7 @@ describe('état des armes de Trait', () => {
     const c = statblockToCombatant({
       type: 'statblock', label: 'Tireur', char: { 'capacite-de-tir': 43, force: 39, endurance: 32 },
       traits: [{ id: 'a-distance', arg: 'arbalete', value: 9 }, { id: 'a-distance', arg: 'arbalete', value: 9 }],
-    }, 'tireur');
+    }, 'tireur', sourceDeLaGraine);
     const carreaux = itemFromTrappingById('carreau', idsDeTest)!;
     c.items = [carreaux];
     recomputeLoadout(c);
@@ -122,7 +123,7 @@ describe('état des armes de Trait', () => {
   });
 
   it('deux octrois de même source expirent chacun avec leur instance après relecture', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'Tireur', char: { force: 39, endurance: 32 } }, 'tireur');
+    const c = statblockToCombatant({ type: 'statblock', label: 'Tireur', char: { force: 39, endurance: 32 } }, 'tireur', sourceDeLaGraine);
     const ctx = { ...contexte(), source: { kind: 'sort' as const, id: 'fixture' } };
     for (const durationRounds of [1, 2]) {
       applyOps(c, [{ op: 'grantTrait', trait: { id: 'a-distance', arg: 'arbalete', value: 9 }, durationRounds }], ctx);
@@ -138,7 +139,7 @@ describe('état des armes de Trait', () => {
   });
 
   it('expirer une Armure ne réordonne pas les armes de profil et les armes accordées', () => {
-    const c = creatureToCombatant(findCreatureById('ours')!, 'ours');
+    const c = creatureToCombatant(findCreatureById('ours')!, 'ours', sourceDeLaGraine);
     applyOps(c, [{ op: 'grantNaturalWeapon', label: 'Crocs nouveaux', damage: 1 }], contexte());
     const avant = c.weapons.map((arme) => arme.uid);
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'armure', value: 1 }, durationRounds: 1 }], contexte());
@@ -147,7 +148,7 @@ describe('état des armes de Trait', () => {
   });
 
   it('l’Indice de Tentacules et son compte résistent à l’ajout d’un objet (LDB 85 l.405)', () => {
-    const c = creatureToCombatant(findCreatureById('pieuvre-des-tourbieres')!, 'pieuvre');
+    const c = creatureToCombatant(findCreatureById('pieuvre-des-tourbieres')!, 'pieuvre', sourceDeLaGraine);
     const porte = () => c.weapons.filter((w) => w.attackKind === 'tentacules');
     const uid = porte()[0]?.uid;
     const tentacules = { uid, natural: true, damage: { plusBF: false, flat: 9, bfInclus: true } };
@@ -169,7 +170,7 @@ describe('état des armes de Trait', () => {
       ],
     }));
     try {
-      const c = statblockToCombatant({ type: 'statblock', label: 'Testeur', char: { force: 39, endurance: 32 } }, 'testeur');
+      const c = statblockToCombatant({ type: 'statblock', label: 'Testeur', char: { force: 39, endurance: 32 } }, 'testeur', sourceDeLaGraine);
       const existantes = c.weapons.map((arme) => arme.uid);
       applyOps(c, [{ op: 'grantTrait', trait: { id: 'coriace' }, durationRounds: 1 }], contexte());
       const armes = () => c.weapons.filter((arme) => arme.source?.id === 'coriace');
@@ -192,7 +193,7 @@ describe('état des armes de Trait', () => {
     const c = spawnEnemy({ statblock: {
       type: 'statblock', label: 'Fantassin', char: { force: 39, endurance: 32 },
       traits: [{ id: 'arme', arg: 'arme-simple', value: 7 }],
-    } }, 'fantassin', undefined, { appearance: { apparencesObjets: { 'arme-simple': { id: 'hache_naine' } } } });
+    } }, 'fantassin', undefined, sourceDeLaGraine, { appearance: { apparencesObjets: { 'arme-simple': { id: 'hache_naine' } } } });
     const arme = () => c.weapons.find((w) => w.trappingId === 'arme-simple')!;
     const apparence = ['hache_naine', 'hache'];
     expect(apparencesCandidates(arme())).toEqual(apparence);

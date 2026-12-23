@@ -32,7 +32,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   mira: {
@@ -48,7 +47,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   aldric: {
@@ -64,7 +62,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Test',
   },
   greta: {
@@ -80,7 +77,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: 'Ramener sa compagnie vivante — quel qu’en soit le prix.',
   },
 } satisfies Record<string, FicheDeHeros>;

@@ -1172,8 +1172,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   /**
    * MORSURE DE LA COMPOSITION — le dé ne tombe pas dans le corps de l'export appelé, mais derrière un
    * helper MODULE-LOCAL (`merchantFlow.rollStock` → `fullStock` → `rollDice`) ou derrière un AUTRE
-   * export du moteur (`creation.tirerLesDetails` → `rollAge`, `pnjDeCarriere.argentDuPnj` →
-   * `statusIncome`, d'un module à l'autre). Le moteur n'est pas scanné : l'appel consommateur de
+   * export du moteur (`character.createHero` → `rollCharacteristics`). Le moteur n'est pas scanné : l'appel consommateur de
    * l'export composé est le seul site où ce dé se voit (#3725).
    */
   it('MORSURE : un export qui compose un export tireur entre dans la clôture, et son appelant consommateur est compté', () => {
@@ -1600,13 +1599,13 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts accorderLAttaqueGratuite',
       'src/noyau/combatFlow.ts attaqueDeLaSerie',
       'src/noyau/combatFlow.ts autoCleave',
+      'src/noyau/combatFlow.ts commencerLaSerieSubie',
       'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
       'src/noyau/combatFlow.ts jouerLApresCoup',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
       'src/noyau/combatFlow.ts jouerLeTirRapide',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
-      'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
       'src/noyau/combatFlow.ts poursuivreLaSerie',
       'src/noyau/combatFlow.ts resumeCleaveChain',
       'src/noyau/combatFlow.ts runCleaveChain',

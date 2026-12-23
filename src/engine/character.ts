@@ -10,7 +10,7 @@
  *     carrière, 40 augmentations (max 10), 1 Talent de carrière — qui peut être un talent
  *     d'espèce déjà possédé → times 2 (l.535, LDB 10 l.9), dans la limite du Maxi (LDB 10).
  *  5) Possessions : équipement de classe + de carrière (la Richesse initiale est créditée au
- *     groupe par l'appelant — cf. engine/creation.rollInitialWealth).
+ *     groupe par l'appelant — cf. engine/creation.richesseAuxFaces).
  *  6) Détails : âge/taille/yeux/cheveux/ambitions (cosmétique).
  *  Blessures (+ Dur à cuire), Mouvement (+ Véloce), Chance/Détermination (Chanceux/Obstiné) et
  *  « +5 Caractéristique de départ » appliqués via engine/talentEffects.
@@ -462,7 +462,7 @@ export function rollCharacteristics(sp: SpeciesData, rng: RNG, edition: CleDePro
   for (const k of CHAR_KEYS) {
     const base = baseDEspece(sp, k);
     if (base === null) { chars[k] = 0; continue; }
-    chars[k] = variationTiree(variationDEspece(base, edition), rng);
+    chars[k] = variationTiree(variationDEspece(base, edition), (de) => rollDice(de, rng));
   }
   return chars;
 }
@@ -535,7 +535,8 @@ function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, car
     tenues++;
   }
   if (tientUnTalentDuNiveau(hero, talentSlots(levels, niveau, cat), designationsFor(hero, careerId, cat), cat)) return;
-  const talent = talentTire(hero, talentSlots(levels, niveau, cat), [], fluxDuNiveau(seed, niveau, 'talent'), cat);
+  const flux = fluxDuNiveau(seed, niveau, 'talent');
+  const talent = talentTire(hero, talentSlots(levels, niveau, cat), [], (liste) => tirerUn(liste, flux), cat);
   if (!talent || !acquerirTalent(hero, talent, cat)) throw new Error(`Niveau ${niveau} de « ${careerId} » : aucun Talent du Niveau n'est acquérable (LDB 07 l.124 ; LDB 10 l.18).`);
   designerLeTalentDeCarriere(hero, careerId, levels, niveau, talent, cat);
 }
@@ -605,7 +606,10 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     dotations: resoudreLesDotations(refs, (de) => rollDice(de, fluxDesPossessions)),
   }, {
     prendre: (etape, ...suite) => auDe(fluxDeCreation(opts.seed, etape, ...suite)),
-    talentDeCarriere: (acquis) => talentTire(acquis, talentSlots(levels, 1, cat), [], fluxDuNiveau(opts.seed, 1, 'talent'), cat),
+    talentDeCarriere: (acquis) => {
+      const flux = fluxDuNiveau(opts.seed, 1, 'talent');
+      return talentTire(acquis, talentSlots(levels, 1, cat), [], (liste) => tirerUn(liste, flux), cat);
+    },
     niveau,
     // LDB 07 l.124, l.137
     franchir: (hero) => { for (const l of levels.filter((x) => x.level < niveau)) acheverLeNiveau(hero, espece, opts.careerId, levels, l, opts.seed, cat); },

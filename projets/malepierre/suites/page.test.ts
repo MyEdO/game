@@ -590,6 +590,20 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     o.partie.fermer();
   });
 
+  it('un objet posé au bourg y est encore quand la bande revient des ruines (#7589)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    const porteur = o.partie.etat().party.find((h) => h.items?.length)!;
+    const { uid } = porteur.items![0];
+    const auSol = () => Object.values(o.partie.etat().objetsAuSol).flat().map((i) => i.uid);
+    jouerLeJeu(o, { type: 'poserLObjet', args: [uid] }, null);
+    expect(auSol()).toEqual([uid]);
+    for (const id of ['ruines', 'bourg'] as const) expect(o.partie.entrer({ scene: sceneDuPaquet(id) }).issue).toBe('appliquee');
+    expect([auSol(), Object.keys(o.partie.etat().objetsAuSol).every((id) => o.partie.etat().scene?.entities.some((e) => e.id === id))]).toEqual([[uid], true]);
+    o.partie.fermer();
+  });
+
   it('au bourg, la tavernière vend une ration à la bande (#5742)', () => {
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER);

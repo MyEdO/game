@@ -30,7 +30,8 @@ import { sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 import { generateName } from '../../engine/names';
 import { tirerLesDetails } from '../../engine/creation';
-import { hashSeed, makeRNG } from '../../engine/dice';
+import type { SourceDeDes } from '../../engine/dice';
+import { sourceDeLaGraine, sourceSansDe } from '../rollSeam';
 
 /** Le porteur de fiche d'une entité et l'apparence qui l'accompagne — preset de PNJ nommé (#671),
  *  statbloc, sous l'espèce de sa créature s'il en porte une (#5766), fiche de héros (#5704), puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
@@ -75,17 +76,17 @@ function individuDeRace(ent: SceneEntity, cat: Catalogue): { race: string; sexe:
 
 /**
  * Le NOM d'une entité de scène (#1463 S3, #1882) : celui que l'auteur écrit (`label`), sinon celui que l'individu
- * de race (`individuDeRace`) tire sur la graine de son id (`generateName`, #3712), sinon celui de sa fiche, dans l'ordre de
+ * de race (`individuDeRace`) tire à `des` (`generateName`, #3712), sinon celui de sa fiche, dans l'ordre de
  * `porteurDeFiche` (preset, statbloc, réf). `presetDe` résout un preset : le narratif de la partie en jeu, celui du
  * projet édité dans l'éditeur (`presetDuNarratif`).
  */
 export function nomDEntite(
-  ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus(),
+  ent: SceneEntity, presetDe: ResolveurDePreset, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(),
 ): SansMarqueNonAffichable | undefined {
   if (ent.label) return ent.label;
   if (ent.kind !== 'personnage') return undefined;
   const individu = individuDeRace(ent, cat);
-  const tire = individu && generateName(individu.race, individu.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), cat);
+  const tire = individu && generateName(individu.race, individu.sexe, ent.id, des, cat);
   if (tire) return tire;
   if (ent.presetId) {
     const preset = presetDe(ent.presetId);
@@ -105,18 +106,18 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
     const combattant = etat.party.find((c) => c.id === id) ?? inBattleId(etat.battle, id);
     if (combattant) return nomDe(combattant);
     const ent = etat.scene?.entities.find((e) => e.id === id);
-    return ent && nomDEntite(ent, presetDuNarratif(etat.campaignNarratif), catalogueDu(etat));
+    return ent && nomDEntite(ent, presetDuNarratif(etat.campaignNarratif), sourceDeLaGraine, catalogueDu(etat));
   };
 }
 
 /** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
- *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
- *  graine de son id (`tirerLesDetails`, #3712). */
+ *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés à
+ *  `des` (`tirerLesDetails`, #3712). */
 function fiche(
   ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche>>, presetDe: ResolveurDePreset,
-  resolveTrapping: TrappingResolver | undefined, cat: Catalogue,
+  des: SourceDeDes, resolveTrapping: TrappingResolver | undefined, cat: Catalogue,
 ): Combatant {
-  const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, {
+  const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, des, {
     appearance: p.appearance, inventaire: ent.inventaire, objetsLibres: ent.objetsLibres, resolveTrapping,
     optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 10 l.142-146
@@ -127,13 +128,13 @@ function fiche(
     upgrades: ent.upgrades, // MDG 12
     mutations: ent.mutations, // #5704
   }, cat);
-  const nom = nomDEntite(ent, presetDe, cat);
+  const nom = nomDEntite(ent, presetDe, des, cat);
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   if (ent.important) c.important = true; // LDB 18 l.46
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
-    c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat).details;
+    c.details = tirerLesDetails(individu.race, ent.id, des, cat).details;
   }
   return c;
 }
@@ -150,20 +151,20 @@ export class FicheAbsente extends Error {
   }
 }
 
-/** LA fiche d'une entité `personnage` ; lève `FicheAbsente` si elle n'en porte aucune de résoluble. */
+/** LA fiche d'une entité `personnage`, ses dés rendus par `des` ; lève `FicheAbsente` si elle n'en porte aucune de résoluble. */
 export function ficheDEntite(
-  ent: SceneEntity, presetDe: ResolveurDePreset, resolveTrapping: TrappingResolver | undefined = undefined,
+  ent: SceneEntity, presetDe: ResolveurDePreset, des: SourceDeDes, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const p = porteurDeFiche(ent, presetDe, cat);
   if (!p) throw new FicheAbsente(ent.id, ent.presetId, idDuCorps(ent));
-  return fiche(ent, p, presetDe, resolveTrapping, cat);
+  return fiche(ent, p, presetDe, des, resolveTrapping, cat);
 }
 
 /** UN PNJ SANS ENTITÉ DE SCÈNE — l'habitué d'une table : sa fiche est un profil standard (`LDB 77 l.7`,
  *  `profilsStandardDe`), sous le libellé de cette fiche. `undefined` hors des profils standard. */
 export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
-  return profilsStandardDe(collectionDuCatalogue('species', cat)).includes(profil) ? spawnEnemy({ ref: profil }, id, { x: 0, y: 0 }, undefined, cat) : undefined;
+  return profilsStandardDe(collectionDuCatalogue('species', cat)).includes(profil) ? spawnEnemy({ ref: profil }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat) : undefined;
 }
 
 /** UN PNJ SANS ENTITÉ DE SCÈNE, nommé par un preset du narratif (#671) — le vendeur d'un billet
@@ -174,7 +175,7 @@ export function pnjAuPreset(
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
   const preset = resolvePresetCreature(presetId, presetDe, cat);
-  return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, { appearance: preset.apparence, resolveTrapping }, cat);
+  return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, sourceSansDe, { appearance: preset.apparence, resolveTrapping }, cat);
 }
 
 /** La fiche que le DOCUMENT de `scene` donne au personnage `id` (`ficheDuPersonnage`), sans ce que la partie a écrit
@@ -182,10 +183,10 @@ export function pnjAuPreset(
  *  un personnage sans fiche. */
 export function sceneNpc(
   scene: Pick<Scene, 'entities'> | null | undefined, id: string, presetDe: ResolveurDePreset,
-  resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  des: SourceDeDes, resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
   const ent = scene?.entities.find((e) => e.id === id);
-  return ent && ficheDuPersonnage(ent, presetDe, resolveTrapping, cat);
+  return ent && ficheDuPersonnage(ent, presetDe, des, resolveTrapping, cat);
 }
 
 /** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, les PNJ hébergés et le registre des fiches. */
@@ -226,7 +227,7 @@ export function registreAvecLesFiches(registre: Jeu['fichesDesPnj'], sceneId: st
  */
 export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
   const cat = catalogueDu(s);
-  const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat);
+  const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
   const gardee = derivee && s.scene && ficheGardee(s, s.scene.id, id);
   return gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee;
 }
@@ -237,7 +238,7 @@ export function ficheExigeeDuPnjDeScene(s: EtatDesFichesDePnj, ent: SceneEntity)
   const dejaResolue = ficheDuPnjDeScene(s, ent.id);
   if (dejaResolue) return dejaResolue;
   const cat = catalogueDu(s);
-  return ficheDEntite(ent, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat);
+  return ficheDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
 }
 
 /** Le PNJ de scène `id` hors rencontre (`rencontreEngagee`), à sa fiche (`ficheDuPnjDeScene`). */
@@ -262,9 +263,9 @@ export function veilleursDeLaScene(s: EtatDesFichesDePnj): Combatant[] {
 /** La fiche du `personnage` `ent`, la MÊME que `ficheDEntite` ; `undefined` hors d'un personnage, ou d'un personnage sans
  *  fiche. */
 export function ficheDuPersonnage(
-  ent: SceneEntity, presetDe: ResolveurDePreset, resolveTrapping: TrappingResolver | undefined = undefined,
+  ent: SceneEntity, presetDe: ResolveurDePreset, des: SourceDeDes, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
   const p = ent.kind === 'personnage' ? porteurDeFiche(ent, presetDe, cat) : undefined;
-  return p && fiche(ent, p, presetDe, resolveTrapping, cat);
+  return p && fiche(ent, p, presetDe, des, resolveTrapping, cat);
 }

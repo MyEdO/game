@@ -105,7 +105,7 @@ export interface ZonesDeLaPartie {
   /**
    * chaque campagne du jeu en entité : son nom, son icône, sa description, et « Lancer », dont le `jeu` `{ lancer }` porte l'id
    * que la méthode `lancer` reçoit, refusé avec la raison du noyau (`refusDeLancer` : chez un invité, groupe vide,
-   * siège invité à pourvoir) ; en `page`, quand son paquet porte une ouverture (`OuvertureBlock`), son affiche
+   * siège invité à pourvoir, fenêtre qui tient la main) ; en `page`, quand son paquet porte une ouverture (`OuvertureBlock`), son affiche
    * `affiche/<id>` : le titre de l'ouverture en nom, son sur-titre et son chapitre en lignes.
    */
   'groupe.campagnes': Entite[];

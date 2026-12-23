@@ -30,6 +30,7 @@ import { visibilityOf } from './visibility';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, type VisionInput } from './visionState';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -183,7 +184,7 @@ export function memoriserLesPersonnesVues(etat: EtatDesPersonnesVues): EtatDeJeu
     const cat = etat.catalogue ?? catalogueDuProcessus();
     for (const e of scene.entities) {
       if (e.kind !== 'personnage' || !entiteConnue(etat, e)) continue;
-      const nom = nomDEntite(e, presetDe, cat);
+      const nom = nomDEntite(e, presetDe, sourceDeLaGraine, cat);
       if (nom !== undefined) noter(e.id, dataLabel(nom));
     }
   }

@@ -172,8 +172,8 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
 }
 
 /** Le profil d'essai d'une recrue, avant son recrutement par une compagnie. */
-export function nouvelleRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
-  const d = brouillonDeLaRecrue(partie, graine, carriere, espece, identite, utile);
+export function nouvelleRecrue(partie: Pick<Partie, 'leverLeTirage' | 'leverUneRecrue' | 'etat'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
+  const d = partie.leverUneRecrue(() => brouillonDeLaRecrue(partie, graine, carriere, espece, identite, utile));
   let c = lireLaRecrue(d, graine, carriere);
   const designations = identite.designations ?? [];
   for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {

@@ -16,6 +16,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { jouerLeClicDeCase } from './combatOrParty';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Une ZdE de (Bonus de FM) mètres de diamètre à (FM) mètres de portée, NI 4, qui inflige 5 Blessures. LDB 47 l.28 */
 const BOULE = sortDeTest('boule-de-zone', {
@@ -63,9 +64,9 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const w = wiz();
     w.pos = { x: 2, y: 2 };
     w.characteristics['force-mentale'] = 40; // BFM 4 → ZdE diamètre 4 m → rayon 1 case ; portée (FM) m → 20 cases
-    const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 6, y: 6 });
-    const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 7, y: 6 });
-    const e3 = spawnEnemy({ ref: 'humain' }, 'e3', { x: 12, y: 12 }); // hors zone
+    const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 6, y: 6 }, sourceDeLaGraine);
+    const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 7, y: 6 }, sourceDeLaGraine);
+    const e3 = spawnEnemy({ ref: 'humain' }, 'e3', { x: 12, y: 12 }, sourceDeLaGraine); // hors zone
     const battle = {
       combatants: [w, e1, e2, e3], order: [w.id, 'e1', 'e2', 'e3'], baseOrder: [w.id, 'e1', 'e2', 'e3'],
       turn: 0, round: 1, action: 'incantation', selectedSpellId: BOULE.id, reachable: new Map(),

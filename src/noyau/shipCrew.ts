@@ -42,7 +42,8 @@ import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs }
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
-import { deMonde, type RNG } from '../engine/dice';
+import { deMonde, type RNG, type SourceDeDes } from '../engine/dice';
+import type { PorteurDeFiche } from '../engine/statblock';
 import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
@@ -104,6 +105,7 @@ import {
   entreeEnPresence,
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
+import { sourceSansDe } from './rollSeam';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -554,7 +556,7 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
-      const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, undefined, cat);
+      const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, sourceSansDe, undefined, cat);
       c.kind = hull.kind;
       return c;
     };
@@ -929,11 +931,15 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
   return coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue)))] : [];
 }
 
-/** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son
+/** Le porteur de la fiche d'un membre de l'équipage au `poste` : le profil de son rôle (`CrewRoleData.profil`). MDG 14 l.305-380 */
+export const porteurDuPoste = ({ roleId }: PosteDuBord, cat: Catalogue): PorteurDeFiche =>
+  ({ ref: garanti(entreeDe('crewRoles', roleId, cat), roleId, 'rôle d’équipage').profil.id });
+
+/** Le membre de l'équipage au `poste` comme combattant, aux dés de `des` : le profil de son rôle (`porteurDuPoste`), nommé par son
  *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
-export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
+export function membreDuBord(poste: PosteDuBord, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
-  return { ...spawnEnemy({ ref: role.profil.id }, id, undefined, undefined, cat), kind: 'pnj', label: dataLabel(role.label) };
+  return { ...spawnEnemy(porteurDuPoste(poste, cat), id, undefined, des, undefined, cat), kind: 'pnj', label: dataLabel(role.label) };
 }
 
 /** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une

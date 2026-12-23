@@ -9,7 +9,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { inBattleId } from './monde/combatants';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
@@ -35,6 +35,7 @@ const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({ 'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never }, { regles }), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
   return banc;
@@ -187,6 +188,7 @@ describe('la bande du groupe', () => {
   it('un membre déjà à 0 Blessure à l’ouverture n’est pas une perte neuve : un coup sans perte ne fait aucun Test', () => {
     const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueDuBanc(), etat: { tailleDuGroupe: 4 } });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     for (const id of ['b1', 'b2', 'b3', 'b4']) banc.getState().recruterLeHeros(engage(id));
     banc.getState().party.find((h) => h.id === 'b2')!.wounds!.current = 0;
     banc.getState().lancerLeCombat('enc-mutants');

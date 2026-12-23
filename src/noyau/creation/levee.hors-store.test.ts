@@ -7,7 +7,9 @@
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
-import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
+import { bus, EVT } from '../bus';
+import { draineCascade } from '../cascade.testkit';
+import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
@@ -28,10 +30,10 @@ import {
   withSpecies,
   type CreatorDraft,
 } from './brouillon';
-import { brouillonDeLaPartie, rubriquesDeLaPage, tirerLaBourse } from './vueDeLaCreation';
+import { brouillonDeLaPartie, cleDuGesteDeCreation, rubriquesDeLaPage, tirerLaBourse } from './vueDeLaCreation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { bourseOf } from '../../engine/bourse';
-import { traitsDuPhysique, variantesDuSigneAuJet } from '../../engine/creation';
+import { rangeeDuSigneAuJet, traitsDuPhysique, variantesDuSigneAuJet } from '../../engine/creation';
 import { banqueDeNoms } from '../../engine/names';
 import { brouillonAuxJets } from './remplir.testkit';
 
@@ -142,7 +144,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
       const physique = garanti(rubriquesDeLaPage(elfe, 'details', undefined, cat).flatMap((r) => (r.genre === 'geste' && r.geste.geste === 'tirerLePhysique' ? [r.geste] : []))[0], 'physique', 'tirage offert');
       const tire = banc.getState().leverLeTirage(elfe, physique);
       const { age, height, eyes, hair } = tire.jetsDuPhysique!;
-      expect([tire.age, tire.height, eyes!.length, tire.eyes!.length]).toEqual([30 + age!, 180 + height!, 2, 2]);
+      expect([tire.age, tire.height, eyes!.length, tire.eyes!.length]).toEqual([30 + Number(age), 180 + Number(height), 2, 2]);
       expect(tire.hair).toEqual(traitsDuPhysique.hair.lire('elfe-sylvain', hair!, cat));
       expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
     } finally {
@@ -168,7 +170,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     const creation = banc.getState().creation;
     let tenue: boolean | undefined;
     const puits = banc.getState().ecrireAuJournal;
-    banc.setState({ ecrireAuJournal: (msg, porteur) => { const s = banc.getState(); tenue ??= s.levee ? tenuParUnHumain(s, s.levee.porteur) : undefined; return puits(msg, porteur); } });
+    banc.setState({ ecrireAuJournal: (msg, porteur) => { const s = banc.getState(); tenue ??= s.levee?.mene ? tenuParUnHumain(s, s.levee.mene.porteur) : undefined; return puits(msg, porteur); } });
     leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(2, 0, banc.getState().catalogue), 'species'));
     expect(tenue).toBe(false);
     expect(banc.getState().creation).toBe(creation);
@@ -194,5 +196,96 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     expect({ ...relance, charFaces: d.charFaces, charRerolls: d.charRerolls }).toEqual(d);
     expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
   });
+});
 
+describe('les dés d’une levée tiennent en une entrée du journal (MyEdO/game#7529)', () => {
+  /** Ce que `jouer` ajoute au journal, tel que l'état le garde et tel que le bus le dit. */
+  const ajoutees = (banc: ReturnType<typeof ouvrirLeBanc>, jouer: () => void) => {
+    const avant = banc.getState().lignesAuJournal;
+    const dites: EntreeDuJournal[] = [];
+    const stop = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => dites.push(entree));
+    try { jouer(); } finally { stop(); }
+    const { journal, lignesAuJournal } = banc.getState();
+    expect(dites).toEqual(lignesAuJournal === avant ? [] : journal.slice(avant - lignesAuJournal));
+    return dites;
+  };
+
+  it('une levée complète : une entrée, au nom du levé, qui garde chacun de ses tirages', () => {
+    const banc = ouvrirLeBanc();
+    let d: CreatorDraft | undefined;
+    const [entree, ...reste] = ajoutees(banc, () => { d = leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(1, 0, banc.getState().catalogue), 'presentation')); });
+    expect(reste).toEqual([]);
+    expect(entree).toMatchObject({ sorte: 'tirages', qui: d!.label });
+    const { entrees } = entree as Extract<EntreeDuJournal, { sorte: 'tirages' }>;
+    expect(entrees.filter((e) => e.sorte === 'de').length).toBeGreaterThanOrEqual(20);
+    expect(entrees).toContainEqual(entreeDeDonnee({ category: 'especes', id: d!.speciesId }, { nature: 'especeTiree', jet: d!.speciesRoll!.roll }));
+  });
+
+  it('les levées d’une même recrue s’ajoutent à celle qui les englobe ; sans tirage, rien ne s’écrit', () => {
+    const banc = ouvrirLeBanc();
+    const cat = banc.getState().catalogue;
+    const [entree, ...reste] = ajoutees(banc, () => banc.getState().leverUneRecrue(() => {
+      const d = leve(banc.getState().leverLeBrouillon(withCareer(withSpecies(brouillonDeLaPartie(6, 0, cat), 'humains-reiklander'), 'soldat'), 'presentation'));
+      expect(banc.getState().levee, 'l’englobante reste ouverte').not.toBeNull();
+      banc.getState().leverLeTirage(d, tirerLaBourse(3));
+    }));
+    expect([reste, banc.getState().levee]).toEqual([[], null]);
+    const seule = ajoutees(banc, () => banc.getState().leverLeBrouillon(withCareer(withSpecies(brouillonDeLaPartie(6, 0, cat), 'humains-reiklander'), 'soldat'), 'presentation'));
+    const tirages = (e: EntreeDuJournal | undefined) => (e?.sorte === 'tirages' ? e.entrees.filter((x) => x.sorte === 'de').length : 0);
+    expect(tirages(entree), 'les quatre dés de bourse du niveau 3 en plus').toBe(tirages(seule[0]) + 4);
+    expect(ajoutees(banc, () => banc.getState().leverUneRecrue(() => undefined))).toEqual([]);
+  });
+
+  it('le signe astral, son sous-tirage, l’ascendant et chaque demeure céleste s’écrivent, chacun à son jet, en levée comme à la création (MyEdO/game#7574 ; ADE II 03 l.36-63, l.496, l.514)', () => {
+    const banc = ouvrirLeBanc({ cadence: 'rapide' });
+    const cat = banc.getState().catalogue;
+    const offert = (d: CreatorDraft, nom: 'tirerLeSigne' | 'tirerLAstrologie') =>
+      garanti(rubriquesDeLaPage(d, 'star', undefined, cat).flatMap((r) => (r.genre === 'geste' && r.geste.geste === nom ? [r.geste] : []))[0], nom, 'tirage offert');
+    const natures = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'donnee' && (e.detail?.nature === 'signeTire' || e.detail?.nature === 'astreTire') ? [[e.cible.id, e.detail] as const] : []));
+    const d = brouillonAuxJets(brouillonDeLaPartie(1, 0, cat), 'chars', cat);
+    let sousTires = 0;
+    for (let n = 0; n < 200 && !sousTires; n++) {
+      let leve = d;
+      const [entree] = ajoutees(banc, () => { leve = banc.getState().leverLeTirage(d, offert(d, 'tirerLeSigne')); });
+      const signes = natures((entree as Extract<EntreeDuJournal, { sorte: 'tirages' }>).entrees);
+      const aVariantes = variantesDuSigneAuJet(leve.starRollValue!, cat).length > 0;
+      expect(signes[0]).toEqual([aVariantes ? rangeeDuSigneAuJet(leve.starRollValue!, cat) : leve.star, { nature: 'signeTire', jet: leve.starRollValue }]);
+      expect(signes.slice(1).map(([id]) => id)).toEqual(aVariantes ? [leve.star] : []);
+      if (aVariantes) sousTires++;
+    }
+    expect(sousTires, 'témoin : une rangée à variantes tombée').toBe(1);
+
+    banc.getState().ouvrirLaCreation({ compagnie: banc.getState().compagnieDuGroupe, options: {} });
+    banc.setState({ creation: { ...banc.getState().creation!, brouillon: structuredClone(d) } });
+    const ecrites = natures(ajoutees(banc, () => {
+      banc.getState().fenetreChoisir('creation', 'jouer', cleDuGesteDeCreation(offert(d, 'tirerLAstrologie')));
+      draineCascade(banc.getState);
+    }));
+    const { ascendant, dwellings } = banc.getState().creation!.brouillon;
+    expect(ecrites.map(([id, detail]) => [id, 'demeure' in detail ? detail.demeure : null])).toEqual([[ascendant, null], ...dwellings!.map(({ house, sign }) => [sign, house])]);
+  });
+
+  it('une levée qui casse garde les dés déjà tombés, et se retire', () => {
+    const banc = ouvrirLeBanc();
+    const ecrites = ajoutees(banc, () => expect(() => banc.getState().leverUneRecrue(() => {
+      leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(1, 0, banc.getState().catalogue), 'species'));
+      throw new Error('casse');
+    })).toThrow('casse'));
+    expect([ecrites.map((e) => e.sorte), banc.getState().levee]).toEqual([['tirages'], null]);
+  });
+
+  it('la création d’un siège, ses dés sans fenêtre, garde une entrée par dé', () => {
+    const banc = ouvrirLeBanc({ cadence: 'rapide' });
+    banc.getState().ouvrirLaCreation({ compagnie: banc.getState().compagnieDuGroupe, options: {} });
+    const { brouillon } = banc.getState().creation!;
+    const cat = banc.getState().catalogue;
+    banc.setState({ creation: { ...banc.getState().creation!, brouillon: withCareer(withSpecies(brouillon, 'humains-reiklander', cat), 'soldat') } });
+    const offert = rubriquesDeLaPage(banc.getState().creation!.brouillon, 'chars', undefined, cat).flatMap((r) => (r.genre === 'geste' && r.geste.geste === 'tirerLesCaracteristiques' ? [r.geste] : []));
+    const ecrites = ajoutees(banc, () => {
+      banc.getState().fenetreChoisir('creation', 'jouer', cleDuGesteDeCreation(garanti(offert[0], 'tirage', 'offert')));
+      draineCascade(banc.getState);
+    });
+    expect(caracteristiquesTirees(banc.getState().creation!.brouillon), 'témoin : les dés sont tombés').toBe(true);
+    expect(ecrites.map((e) => e.sorte)).toEqual(Array.from({ length: 20 }, () => 'de'));
+  });
 });

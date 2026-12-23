@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { randomizeChars } from './statblock';
 import type { Characteristics } from './types';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const PROFIL: Characteristics = {
   'capacite-de-combat': 1, 'capacite-de-tir': 2, force: 3, endurance: 4, initiative: 5,
   agilite: 30, dexterite: 33, intelligence: 0, 'force-mentale': 40, sociabilite: 5,
 };
-const tirages = Array.from({ length: 2000 }, (_, i) => randomizeChars(PROFIL, `individu-de-la-fixture-${i}`));
+const tirages = Array.from({ length: 2000 }, (_, i) => randomizeChars(PROFIL, `individu-de-la-fixture-${i}`, sourceDeLaGraine));
 const valeurs = (k: keyof Characteristics) => tirages.map((t) => t[k]);
 
 describe('randomizeChars — Caractéristiques aléatoires (LDB 77 l.108, MyEdO/game#5748)', () => {

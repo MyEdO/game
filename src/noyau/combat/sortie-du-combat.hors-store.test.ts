@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { engage } from '../creation/engagement.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
-import { draineCascade } from '../cascade.testkit';
+import { draineCascade, naitreDOffice } from '../cascade.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { actionGate } from '../actionRegistry';
@@ -25,6 +25,7 @@ const ACCES = { x: 9, y: 4 };
 function rencontre(heros: string[]): Banc {
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueDuBanc(SANS_DEROUTE), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene({ ...testScene(), entryPoints: { acces: ACCES } });
+  naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
   heros.forEach((id, i) => { combattant(banc, id).pos = { x: CENTRE.x, y: CENTRE.y - i }; });

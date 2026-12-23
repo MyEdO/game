@@ -85,6 +85,7 @@ import {
   effectiveTarget,
   tableStep,
   displayStep,
+  sourceDeLaGraine,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeStepMeta, CascadeTableDecl } from './pendings';
@@ -218,7 +219,7 @@ export function tavernNpcOffers(
   return (scene?.entities ?? [])
     .filter((e) => e.kind === 'personnage' && e.tavernGame)
     .flatMap((e) => {
-      const fiche = sceneNpc(scene, e.id, presetDe, resolveTrapping, cat);
+      const fiche = sceneNpc(scene, e.id, presetDe, sourceDeLaGraine, resolveTrapping, cat);
       return fiche ? [{
         id: e.id,
         label: nomDe(fiche),

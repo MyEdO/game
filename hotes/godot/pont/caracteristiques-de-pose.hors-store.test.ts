@@ -11,6 +11,7 @@ import { ficheDEntite } from '../../../src/noyau/monde/sceneNpc';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu, statblockDeLaCreature } from '../../../src/noyau/index';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 type Edition = { vue: { zones: Record<string, Element[]> }; depot?: { texte: string } };
 
@@ -18,7 +19,7 @@ const CONTROLE = 'valeur/combat/randomChars';
 const servi = paquetDuJeu(campagneDeTest);
 const preset = { id: 'preset-temoin', base: { id: 'humain' } };
 const narratif = { ...emptyNarratif(), presetsPnj: [preset] };
-const statblock = statblockDeLaCreature(findCreatureById('humain')!, 'statbloc');
+const statblock = statblockDeLaCreature(findCreatureById('humain')!, 'statbloc', sourceDeLaGraine);
 const entites: SceneEntity[] = [
   { kind: 'personnage', id: 'carriere', pos: { x: 1, y: 1 }, creature: { id: 'humain' } },
   { kind: 'personnage', id: 'preset', pos: { x: 2, y: 1 }, presetId: preset.id },
@@ -30,7 +31,7 @@ const scene = {
 };
 const projet = { ...servi, worldMap: undefined, narratif, scenes: [scene] };
 const resoudre = presetDuNarratif(narratif);
-const fiche = (pose: SceneEntity) => ficheDEntite(pose, resoudre);
+const fiche = (pose: SceneEntity) => ficheDEntite(pose, resoudre, sourceDeLaGraine);
 
 it.each(entites)('le réglage de $id s’écrit au même contrôle, se duplique et se retrouve en reprenant la partie', (ent) => {
   const kit = table();
@@ -124,13 +125,13 @@ it.each(entites)('le réglage de $id s’écrit au même contrôle, se duplique 
     for (const cle of CHAR_KEYS) resultat[cle] += fixe.characteristics[cle] - base[cle];
     return resultat;
   }
-  const tirage = randomizeChars(base, ent.id);
+  const tirage = randomizeChars(base, ent.id, sourceDeLaGraine);
   expect(fiche(oui.pose).characteristics, 'un seul tirage puis les Augmentations de carrière').toEqual(avecLeParcours(tirage));
-  expect(fiche(oui.pose).characteristics).not.toEqual(avecLeParcours(randomizeChars(tirage, ent.id)));
+  expect(fiche(oui.pose).characteristics).not.toEqual(avecLeParcours(randomizeChars(tirage, ent.id, sourceDeLaGraine)));
   expect(fiche(oui.pose).characteristics, 'Non retrouve les valeurs fixes').not.toEqual(fixe.characteristics);
   expect(fiche(oui.pose).skills, 'les Augmentations de Compétences restent les mêmes').toEqual(fixe.skills);
   const copieTiree = fiche(copie).characteristics;
-  expect(copieTiree).toEqual(avecLeParcours(randomizeChars(base, copie.id)));
+  expect(copieTiree).toEqual(avecLeParcours(randomizeChars(base, copie.id, sourceDeLaGraine)));
   expect(copieTiree).not.toEqual(fiche(oui.pose).characteristics);
 });
 

@@ -67,8 +67,9 @@ export function avecLeNom(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus
  *  l'applier `jetDuPhysique`) ; sans espèce, inchangé. */
 export function avecLePhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const rng = fluxDerive(d.seed, 'details');
-  return desDuPhysique(d, cat).filter(({ de }) => de.n > 0)
-    .reduce((b, { trait, de }) => avecLeJetDuPhysique(b, trait, roll(de.n, de.sides, rng), cat), physiqueATirer(d, cat));
+  const pret = physiqueATirer(d, cat);
+  return desDuPhysique(pret, cat).filter(({ de }) => de.n > 0)
+    .reduce((b, { trait, de }) => avecLeJetDuPhysique(b, trait, roll(de.n, de.sides, rng), cat), pret);
 }
 
 /** Le brouillon `d` rempli jusqu'à l'étape `upto` incluse, chaque tirage répondu par sa transition au jet de `jets`

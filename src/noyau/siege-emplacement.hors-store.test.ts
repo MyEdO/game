@@ -17,6 +17,7 @@ import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,7 +73,7 @@ const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string
 describe('(A) Service — emplacement au sol : spawn lit les postes, le chef est servi (mannedPoste)', () => {
   it('SceneEntity NON-navire portant `postes` → `Combatant.postes` au spawn (comme la voie navale)', () => {
     const poste = { engin: { id: 'baliste' }, crewIds: ['gunner', 's1'] }; // PAS de `side` → exige `side` optionnel
-    const emplacement = spawnEnemy({ statblock: { name: 'Affût de baliste', char: { B: 20 } } as never }, 'emplacement', { x: 5, y: 5 }, { postes: [poste] });
+    const emplacement = spawnEnemy({ statblock: { name: 'Affût de baliste', char: { B: 20 } } as never }, 'emplacement', { x: 5, y: 5 }, sourceDeLaGraine, { postes: [poste] });
     expect(emplacement.postes).toBeTruthy();
     expect(emplacement.bodyShape).not.toBe('vehicule'); // AUCUN couplage navire (pas une coque)
   });
@@ -107,7 +108,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
       return c;
     });
     const [chef] = artilleurs;
-    const affut = spawnEnemy({ engin: id }, 'emplacement', { x: 5, y: 5 }, { postes: [{
+    const affut = spawnEnemy({ engin: id }, 'emplacement', { x: 5, y: 5 }, sourceDeLaGraine, { postes: [{
       engin: { id: id },
       crewIds: artilleurs.map((c) => c.id),
       ammo: { 'carreau-de-baliste': 2 },

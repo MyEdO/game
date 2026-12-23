@@ -23,6 +23,7 @@ import { woundsFromHit } from './woundsCalc';
 import { domainMissileMods } from './domainAttributes';
 import { effectiveArmourAt, bonus } from './characteristics';
 import { armourCastDRPenalty } from './magic';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const source = { book: 'livre-de-base', page: 338 } as const;
 const reglesDIncantation = [
@@ -89,7 +90,7 @@ const creature = (armure?: TraitInstance, talents: CreatureData['talents'] = [])
 });
 
 const profil = (armure?: TraitInstance, talents: CreatureData['talents'] = []): Combatant =>
-  creatureToCombatant(creature(armure, talents), 'fixture', { x: 0, y: 0 });
+  creatureToCombatant(creature(armure, talents), 'fixture', sourceDeLaGraine, { x: 0, y: 0 });
 
 const arme = (perforante: boolean): Weapon =>
   ({ label: 'W', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: perforante ? [{ id: 'perforante' }] : [] } as unknown as Weapon);
@@ -152,7 +153,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
   const ctx = () => ({ idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null, catalogue: cat });
 
   it('l’ours conserve son PA de peau à l’octroi d’une arme, puis perd durablement le PA de la localisation usée', () => {
-    const ours = spawnEnemy({ presetId: 'ours-fixture', presetCreature: creature({ ...PEAU, value: 1 }) }, 'ours', undefined);
+    const ours = spawnEnemy({ presetId: 'ours-fixture', presetCreature: creature({ ...PEAU, value: 1 }) }, 'ours', undefined, sourceDeLaGraine);
     expect(effectiveArmourAt(ours, 'corps', cat)).toBe(1);
     applyOps(ours, [{ op: 'grantNaturalWeapon', label: 'Morsure', damage: 2 }], ctx());
     expect(ours.weapons).toEqual(expect.arrayContaining([

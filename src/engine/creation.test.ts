@@ -1,8 +1,9 @@
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
-import { deMax, desEnSuite } from './dice.testkit';
-import { makeRNG } from './dice';
+import { cleDeDe } from './faitsDOp';
+import { sourceAuxFaces, sourceDeLaGraine } from '../noyau/rollSeam';
+import { gainDeStatut, type Status } from './money';
 import { findTableEntry } from './tables';
 import { CHAR_KEYS, CharKey } from './types';
 import {
@@ -10,12 +11,9 @@ import {
   carriereAuJet,
   validatePointBuy,
   POINT_BUY_TOTAL,
-  rollInitialWealth,
-  rollAge,
-  rollHeight,
-  rollEyes,
-  rollHair,
+  richesseAuxFaces,
   tirerLesDetails,
+  traitsDuPhysique,
   rangeesAdmissibles,
   rangeeDuSigneAuJet,
   signeAuJet,
@@ -229,36 +227,34 @@ describe('répartition de 100 Points (LDB 05 l.341 : min 4, max 18)', () => {
 
 describe('Richesse initiale (LDB 05 l.578-583)', () => {
   it('Bronze N : 2N d10 sous ; Argent N : N d10 pistoles ; Or N : N CO ; Standing 0 : rien', () => {
-    const bronze = rollInitialWealth({ tier: 'bronze', standing: 3 }, makeRNG(1)).montant;
-    expect(bronze.gold).toBe(0);
-    expect(bronze.silver).toBe(0);
-    expect(bronze.brass).toBeGreaterThanOrEqual(6); // 6d10
-    expect(bronze.brass).toBeLessThanOrEqual(60);
-    const silver = rollInitialWealth({ tier: 'argent', standing: 3 }, makeRNG(1)).montant;
-    expect(silver.silver).toBeGreaterThanOrEqual(3);
-    expect(silver.silver).toBeLessThanOrEqual(30);
-    expect(rollInitialWealth({ tier: 'or', standing: 3 }, makeRNG(1)).montant).toEqual({ gold: 3, silver: 0, brass: 0 });
-    expect(rollInitialWealth({ tier: 'bronze', standing: 0 }, makeRNG(1)).montant).toEqual({ gold: 0, silver: 0, brass: 0 });
+    const richesse = (tier: Status['tier'], standing: number, faces: number[]) => [gainDeStatut(tier, standing).de.n, richesseAuxFaces({ tier, standing }, faces).montant];
+    expect(richesse('bronze', 3, [1, 2, 3, 4, 5, 10])).toEqual([6, { gold: 0, silver: 0, brass: 25 }]);
+    expect(richesse('argent', 3, [4, 10, 7])).toEqual([3, { gold: 0, silver: 21, brass: 0 }]);
+    expect(richesse('or', 3, [])).toEqual([0, { gold: 3, silver: 0, brass: 0 }]);
+    expect(richesse('bronze', 0, [])).toEqual([0, { gold: 0, silver: 0, brass: 0 }]);
   });
 });
+
+/** La source aux `faces` naturelles du flux `details:<id>`, dans l'ordre de ses jets. */
+const auxFaces = (id: string, faces: readonly number[]) => sourceAuxFaces(new Map(faces.map((face, rang) => [cleDeDe(rang, `details:${id}`), face])));
 
 describe('Détails (LDB 05 l.701-768)', () => {
   it('âge et taille au dé du document de la race', () => {
     for (let seed = 1; seed <= 10; seed++) {
-      const a = rollAge('nain', makeRNG(seed), cat).valeur; // 15 + 3d10
-      expect(a).toBeGreaterThanOrEqual(18);
-      expect(a).toBeLessThanOrEqual(45);
-      const t = rollHeight('humain', makeRNG(seed), cat).valeur; // 150 + 1d10
-      expect(t).toBeGreaterThanOrEqual(151);
-      expect(t).toBeLessThanOrEqual(160);
+      const { age } = tirerLesDetails('nain', String(seed), sourceDeLaGraine, cat).details; // 15 + 3d10
+      expect(age).toBeGreaterThanOrEqual(18);
+      expect(age).toBeLessThanOrEqual(45);
+      const { height } = tirerLesDetails('humain', String(seed), sourceDeLaGraine, cat).details; // 150 + 1d10
+      expect(height).toBeGreaterThanOrEqual(151);
+      expect(height).toBeLessThanOrEqual(160);
     }
-    expect(rollAge('humain', deMax, cat)).toEqual({ valeur: 30, jet: 10 });
-    expect(rollHeight('nain', deMax, cat)).toEqual({ valeur: 160, jet: 10 });
+    expect(traitsDuPhysique.age.lire('humain', 10, cat)).toBe(30);
+    expect(traitsDuPhysique.height.lire('nain', 10, cat)).toBe(160);
   });
 
   it('deux tirages sur le tableau des yeux : âge, taille, 2d10 deux fois sur les yeux, puis cheveux (LDB 05 l.716, l.742-768)', () => {
-    const rng = desEnSuite([4, 5, 1, 2, 9, 9, 3, 4, 9]);
-    expect(tirerLesDetails('gnome', rng, cat)).toEqual({
+    const { des, jets } = auxFaces('g', [4, 5, 3, 18, 7]);
+    expect(tirerLesDetails('gnome', 'g', des, cat)).toEqual({
       details: {
         age: 24, height: 155,
         eyes: [{ id: 'yeux-clairs', colonne: 'gnome' }, { id: 'yeux-sombres', colonne: 'gnome' }],
@@ -266,12 +262,12 @@ describe('Détails (LDB 05 l.701-768)', () => {
       },
       jets: { age: 4, height: 5, eyes: [3, 18], hair: 7 },
     });
-    expect(rng.int(1, 10)).toBe(9);
+    expect(jets()).toHaveLength(5);
   });
 
   it('un seul tirage sur les yeux entre la taille et les cheveux (LDB 05 l.716, l.742-768)', () => {
-    const rng = desEnSuite([7, 1, 2, 2, 2, 2, 9]);
-    expect(tirerLesDetails('humain', rng, cat)).toEqual({
+    const { des, jets } = auxFaces('h', [7, 1, 4, 4]);
+    expect(tirerLesDetails('humain', 'h', des, cat)).toEqual({
       details: {
         age: 27, height: 151,
         eyes: [{ id: 'yeux-de-test', colonne: 'humain' }],
@@ -279,7 +275,7 @@ describe('Détails (LDB 05 l.701-768)', () => {
       },
       jets: { age: 7, height: 1, eyes: [4], hair: 4 },
     });
-    expect(rng.int(1, 10)).toBe(9);
+    expect(jets()).toHaveLength(4);
   });
 });
 
@@ -290,9 +286,9 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
     { id: 'premiere', label: 'Première', min: 2, max: race === 'gnome' ? 4 : 3 },
   ];
   it.each([
-    { tableau: 'eyes', tirer: rollEyes },
-    { tableau: 'hairs', tirer: rollHair },
-  ] as const)('$tableau suit les plages du document de chaque race et nomme les jets hors bande', ({ tableau, tirer }) => {
+    { tableau: 'eyes', trait: traitsDuPhysique.eyes },
+    { tableau: 'hairs', trait: traitsDuPhysique.hair },
+  ] as const)('$tableau suit les plages du document de chaque race et nomme les jets hors bande', ({ tableau, trait }) => {
     const fichier = `${tableau}.json` as const;
     const sous = (sides: number) => catalogueDeTest({
       ...LIVRE_DE_CREATION,
@@ -302,13 +298,14 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
     const court = sous(3);
     for (const { id: race } of court['races.json']!) {
       for (let total = 2; total <= 6; total++) {
-        const face = Math.min(3, total - 1);
         const seuil = race === 'gnome' ? 4 : 3;
         const id = total <= seuil ? 'premiere' : 'seconde';
-        expect(tirer(race, desEnSuite([face, total - face]), court)).toEqual({ valeur: { id, colonne: race }, jet: total });
-        expect(libelleDeCouleur(tableau, tirer(race, desEnSuite([face, total - face]), court).valeur, court)).toBe(id === 'premiere' ? 'Première' : 'Seconde');
+        const lue = trait.lire(race, total, court);
+        expect(lue).toEqual({ id, colonne: race });
+        expect(libelleDeCouleur(tableau, lue, court)).toBe(id === 'premiere' ? 'Première' : 'Seconde');
       }
     }
-    expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`${tableau}, race gnome.*8`, 'i'));
+    expect(trait.de('gnome', sous(4))).toEqual({ n: 2, sides: 4 });
+    expect(() => trait.lire('gnome', 8, sous(4))).toThrow(new RegExp(`${tableau}, race gnome.*8`, 'i'));
   });
 });

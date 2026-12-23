@@ -3,8 +3,9 @@
  * porte la dualité bestiaire|custom du spawn (`spawnEnemy`, `noyau/monde/spawn.ts`). Son type est la sortie de son schéma
  * (`customStatblockSchema`) ; `noyau/monde/scene.ts` le RE-EXPORTE pour ses consommateurs.
  */
-import { CHAR_KEYS, type Characteristics } from './types';
-import { makeRNG, hashSeed, type RNG } from './dice';
+import { CHAR_KEYS, CHAR_LABELS, type Characteristics } from './types';
+import type { DiceSpec, SourceDeDes } from './dice';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Le PORTEUR DE FICHE d'un combattant spawné (#1882, `LDB 77 l.7`) : exactement UN, jamais aucun —
@@ -32,15 +33,14 @@ export const profilDuPorteur = (p: PorteurDeFiche | undefined, cat: Catalogue): 
   p && (p.statblock ?? p.presetCreature ?? entreeDe('creatures', p.ref, cat));
 
 /** Caractéristiques aléatoires (LDB 77 l.108 : « soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30
- *  se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 ») — graine STABLE
- *  dérivée de l'id (déterministe, rejouable). Utilisée au spawn (`randomChars`) ET par le tirage figé
- *  d'une Possession (`charsRolled`, LDB 77 l.108 — seedé sur l'`uid` d'instance, jamais relancé). Une Caractéristique
+ *  se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 »), tirées sur
+ *  le flux `rand:<id>` de `des`, un jet par Caractéristique. Utilisée au spawn (`randomChars`). Une Caractéristique
  *  de 1 à 4 sort inchangée (LDB 77 l.108, MyEdO/game#5748). */
-export function randomizeChars(chars: Characteristics, id: string): Characteristics {
-  const rng = makeRNG(hashSeed(`rand:${id}`));
+export function randomizeChars(chars: Characteristics, id: string, des: SourceDeDes): Characteristics {
+  const flux = des(`rand:${id}`);
   const out = { ...chars };
   for (const k of CHAR_KEYS) {
-    out[k] = variationTiree(variationAleatoire(out[k]), rng);
+    out[k] = variationTiree(variationAleatoire(out[k]), (de) => flux(de, dataLabel(CHAR_LABELS[k])));
   }
   return out;
 }
@@ -64,9 +64,7 @@ export function variationAleatoire(valeur: number): VariationDeCaracteristique {
   return valeur > 5 ? { des: 2, fixe: valeur - 10 } : { des: 0, fixe: valeur };
 }
 
-/** La Caractéristique de variation `v`, ses `des` d10 tirés sur `rng` un à un. */
-export function variationTiree(v: VariationDeCaracteristique, rng: RNG): number {
-  let total = v.fixe;
-  for (let i = 0; i < v.des; i++) total += rng.int(1, 10);
-  return total;
+/** La Caractéristique de variation `v`, ses `des` d10 rendus par `jet` en un seul total. */
+export function variationTiree(v: VariationDeCaracteristique, jet: (de: DiceSpec) => number): number {
+  return v.fixe + (v.des ? jet({ n: v.des, sides: 10 }) : 0);
 }

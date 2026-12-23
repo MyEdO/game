@@ -63,6 +63,7 @@ import type { Jeu, PendingInteract } from './etat';
 import type { Combatant } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
+import { sourceDeLaGraine } from './rollSeam';
 
 type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -276,7 +277,7 @@ function decouverteDesOffres(s: JeuDExploration) {
     const offres = offresDe(s, scene, ent);
     if (!offres.length) return [];
     const connu = entiteConnue(s, ent);
-    const nom = connu ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif), catalogueDu(s)) : t('vision.horsDeVue');
+    const nom = connu ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, catalogueDu(s)) : t('vision.horsDeVue');
     return [{ scene, ent, offres, connu, nom }];
   });
 }
@@ -361,7 +362,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
   if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
-    return marcherOu({ kind: 'refus', raison: { motif: 'propInerte', objet: nomAuJoueur(nomDEntite(ent, presetDe, cat)) } });
+    return marcherOu({ kind: 'refus', raison: { motif: 'propInerte', objet: nomAuJoueur(nomDEntite(ent, presetDe, sourceDeLaGraine, cat)) } });
   }
   return marcherOu(sansChemin);
 }
@@ -489,7 +490,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // Actions authorées toutes ÉPUISÉES et rien d'autre à offrir : on le dit (le halo, lui, s'est
       // déjà éteint). Le décor en PORTE (l'auteur en a posé), aucune n'est plus jouable.
       if (!horsPortee && ent.usable?.actions?.length && !actionsAuthorees(ent, get().flags).length)
-        refuserGeste(get, set, { motif: 'toutTrouve', objet: nomAuJoueur(nomDEntite(ent, presetDuNarratif(get().campaignNarratif), catalogue)) });
+        refuserGeste(get, set, { motif: 'toutTrouve', objet: nomAuJoueur(nomDEntite(ent, presetDuNarratif(get().campaignNarratif), sourceDeLaGraine, catalogue)) });
     },
     /**
      * EXÉCUTEUR UNIQUE d'une offre d'exploration (#1687) : `actionsDe` DIT ce qui est offert, `jouerAction`
@@ -524,7 +525,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       conclureLaPrise(get, set, {
         offre: action,
         flow: flowRestant(entityId, action, get().flags),
-        nom: nomDEntite(ent, presetDuNarratif(campaignNarratif), catalogue),
+        nom: nomDEntite(ent, presetDuNarratif(campaignNarratif), sourceDeLaGraine, catalogue),
         libelle: offre.label,
         clotures: [
           ...(action.consume ? [{ verbe: 'retirerEntite' as const, entityId }] : []),
