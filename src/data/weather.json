@@ -776,7 +776,9 @@
           "stake": {
             "key": {
               "dataset": "voyage",
-              "kind": "etape-tunnel-delabre"
+              "kind": "etape-tunnel-delabre",
+              "entryId": "tunnel-delabre",
+              "entryCategory": "weatherConditions"
             }
           }
         },
@@ -864,7 +866,9 @@
           "stake": {
             "key": {
               "dataset": "voyage",
-              "kind": "etape-tunnel-occupe"
+              "kind": "etape-tunnel-occupe",
+              "entryId": "tunnel-occupe",
+              "entryCategory": "weatherConditions"
             }
           }
         },

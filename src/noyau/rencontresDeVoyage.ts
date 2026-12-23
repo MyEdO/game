@@ -96,6 +96,9 @@ export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables:
   });
 }
 
+/** La rangée d'un dé de rencontre où la rencontre survient. */
+const SURVENUE = 'rencontre';
+
 /** L'enjeu du dé de rencontre du jour. LDB 51 l.208 */
 const ENJEU_DU_JOUR = 'route-peripetie';
 
@@ -113,7 +116,7 @@ export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: Voyageu
     id: `${id}-de`, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDeLEtape'),
     table: { tableId: tableDuDeDeLEtape(profil.id) },
     stake: stakeRef('voyage', ENJEU_DE_L_ETAPE, { values: { seuil: garanti(profil.cadence, profil.id, 'dé de rencontre').seuil } }, cat),
-    meta: { enjeu: ENJEU_DE_L_ETAPE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: id, ...metaDesVoyageurs(voyageurs) },
+    meta: { enjeu: ENJEU_DE_L_ETAPE, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: id, ...metaDesVoyageurs(voyageurs) },
   });
 }
 
@@ -139,7 +142,7 @@ export function deDeRencontreDuJour(get: Get, route: MapRoute, id: string): Buil
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
     stake: stakeRef('voyage', ENJEU_DU_JOUR, { values: { seuil: face } }, catalogue),
-    meta: { enjeu: ENJEU_DU_JOUR, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
+    meta: { enjeu: ENJEU_DU_JOUR, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
   });
 }
 
@@ -169,7 +172,7 @@ const tablesDuDeDuJour = memoParIdentite((_cat: Catalogue) => {
         label: t('step.rencontreDuJour'), die: de,
         rows: [
           ...(face > 1 ? [{ id: 'aucune-avant', min: 1, max: face - 1, label: t('tf.sansRencontre') }] : []),
-          { id: 'rencontre', min: face, max: face, label: t('tf.rencontreSurvenue') },
+          { id: SURVENUE, min: face, max: face, label: t('tf.rencontreSurvenue') },
           ...(face < faces ? [{ id: 'aucune-apres', min: face + 1, max: faces, label: t('tf.sansRencontre') }] : []),
         ],
         lines: (roll) => [roll === face ? t('tf.rencontreSurvenue') : t('tf.sansRencontre')],
@@ -187,7 +190,7 @@ const tablesDuDeDeLEtape = memoParIdentite((cat: Catalogue) => new Map(collectio
     label: t('step.rencontreDeLEtape'), die: deDeLaTableTiree({ die }),
     rows: [
       ...(seuil > die.n ? [{ id: 'aucune-avant', min: die.n, max: seuil - 1, label: t('tf.sansRencontre') }] : []),
-      { id: 'rencontre', min: seuil, max: die.n * die.sides, label: t('tf.rencontreSurvenue') },
+      { id: SURVENUE, min: seuil, max: die.n * die.sides, label: t('tf.rencontreSurvenue') },
     ],
     lines: (roll) => [roll >= seuil ? t('tf.rencontreSurvenue') : t('tf.sansRencontre')],
   }]];
@@ -216,7 +219,7 @@ export const TABLES = {
     [DU_JOUR]: (get, _set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
-      const survenue = tiree.id === 'rencontre';
+      const survenue = tiree.id === step.meta?.survenue;
       const applique = [entreeDeDonnee({ category: 'stakes', id: String(step.meta?.enjeu) }, { nature: 'rencontreDuJour', survenue })];
       if (!survenue) return { applique };
       const ids = garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[];

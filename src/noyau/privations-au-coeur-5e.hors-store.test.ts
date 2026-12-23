@@ -129,6 +129,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
   } satisfies NonNullable<LivreDeTest['activities.json']>[number];
   const sous = (coeur: '4e' | '5e') => composer({
     ...livreDuBanc, 'talents.json': [BROUET], 'activities.json': [...(livreDuBanc['activities.json'] ?? []), FOURRAGE],
+    'profils-de-voyage.json': livreDuBanc['profils-de-voyage.json']?.map((p) => ({ ...p, activites: undefined })),
   }, { coeur, regles: {} });
   const porteur = () => {
     const h = blesseDeTest(0, { id: 'b', kind: 'heros', fate: 0, characteristics: { endurance: 30 } });

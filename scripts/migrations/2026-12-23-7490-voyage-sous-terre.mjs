@@ -24,17 +24,18 @@ import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { estErreur, fragmentBlocs, fragmentCellule, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { tableTotale } from '../../src/lib/tableTotale.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIERS = ['weather', 'profils-de-voyage', 'milieux', 'activities', 'tables', 'stakes'];
 const chemin = (nom) => join(ROOT, 'src/data', `${nom}.json`);
 const erreurs = [];
-const donnees = Object.fromEntries(FICHIERS.map((nom) => {
+const donnees = tableTotale(FICHIERS, (nom) => {
   const texte = readFileSync(chemin(nom), 'utf8');
   const valeur = JSON.parse(texte);
   if (serializeDataset(valeur) !== texte) erreurs.push(`${nom}.json : formatage non canonique`);
-  return [nom, valeur];
-}));
+  return valeur;
+});
 if (donnees['profils-de-voyage'].some((p) => p.id === 'souterrain')) {
   console.log('migration 7490 voyage sous terre : 0 geste.');
   process.exit(0);
@@ -95,11 +96,11 @@ weather.conditions.push(
   }),
   etatDuTunnel('tunnel-delabre', 'Tunnel délabré', 'journal/chute', 'crumbling', 'l.61-69', {
     activitesFermees: ['recuperer-sous-terre'],
-    epreuve: epreuve({ id: 'athletisme' }, 'intermediaire', enjeuDe('etape-tunnel-delabre'), joue('heros', EXTENUE), { chacun: 'pourSoi' }),
+    epreuve: epreuve({ id: 'athletisme' }, 'intermediaire', enjeuDe('etape-tunnel-delabre', { entryId: 'tunnel-delabre', entryCategory: 'weatherConditions' }), joue('heros', EXTENUE), { chacun: 'pourSoi' }),
   }, 1),
   etatDuTunnel('tunnel-occupe', 'Tunnel occupé', 'scenario/embuscade', 'occupied', 'l.71-83', {
     activitesFermees: ['recuperer-sous-terre'],
-    epreuve: epreuve({ id: 'discretion', spec: 'souterrains' }, 'accessible', enjeuDe('etape-tunnel-occupe'), joue('groupe', {
+    epreuve: epreuve({ id: 'discretion', spec: 'souterrains' }, 'accessible', enjeuDe('etape-tunnel-occupe', { entryId: 'tunnel-occupe', entryCategory: 'weatherConditions' }), joue('groupe', {
       op: 'poursuiteDeRoute', distance: 2, perSL: { every: 1, amount: 1 }, competence: { id: 'athletisme' }, poursuivants: { id: 'gobelin', nombre: 3 },
       rattrape: joue('groupe', COUP_AU_HASARD),
     }), { chacun: 'compter' }),

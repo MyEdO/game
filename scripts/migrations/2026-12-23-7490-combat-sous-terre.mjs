@@ -20,17 +20,18 @@ import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { tableTotale } from '../../src/lib/tableTotale.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIERS = ['regles', 'terrains', 'groups', 'creatures', 'actions', 'reglesOptionnelles'];
 const chemin = (nom) => join(ROOT, 'src/data', `${nom}.json`);
 const erreurs = [];
-const donnees = Object.fromEntries(FICHIERS.map((nom) => {
+const donnees = tableTotale(FICHIERS, (nom) => {
   const texte = readFileSync(chemin(nom), 'utf8');
   const valeur = JSON.parse(texte);
   if (serializeDataset(valeur) !== texte) erreurs.push(`${nom}.json : formatage non canonique`);
-  return [nom, valeur];
-}));
+  return valeur;
+});
 if (donnees.regles.some((r) => r.id === 'boyau')) {
   console.log('migration 7490 combat sous terre : 0 geste.');
   process.exit(0);

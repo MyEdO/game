@@ -713,7 +713,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(faitsDe(s.journal)).toContainEqual(expect.objectContaining({ genre: 'etat', id: 'sonne', valeur: 1 }));
     expect(s.journal.find((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toMatchObject({ source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } } });
-    expect(s.serieSubie!.assaillant.conditions).toContainEqual({ id: 'sonne', value: 1 });
+    expect(s.serieSubie!.assaillant.conditions).toContainEqual(expect.objectContaining({ id: 'sonne', value: 1 }));
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
   });
 

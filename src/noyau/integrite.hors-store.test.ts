@@ -19,7 +19,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
 
@@ -163,7 +163,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
       const { banc, de, score } = ouvrir(0, mk('h', 1));
       des(90, 90);
       const opsCtx = regle === undefined ? undefined : { source: { kind: 'regle' as const, id: regle } };
-      runCombatFlow({ get: banc.getState, set: banc.setState, target: de('h'), caster: de('h'), label: dataLabel('Banc'), opsCtx }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: A_TERRE }, value: 1 }] } });
+      runCombatFlow({ get: banc.getState, set: banc.setState, target: de('h'), caster: de('h'), label: fixtureText('Banc'), opsCtx }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: A_TERRE }, value: 1 }] } });
       avanceEtapeCascade(banc.getState);
       return [hasCondition(de('h'), A_TERRE, CAT), score()];
     };

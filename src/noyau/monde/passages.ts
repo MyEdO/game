@@ -30,9 +30,12 @@ function passageDuTerrain(terrain: string, cat: Catalogue): PassageDeRegle | und
 const tientDebout = (c: Combatant, { debout }: Passage): boolean => SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[debout];
 const tientATerre = (c: Combatant, { rampant }: Passage): boolean => !rampant || SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[rampant];
 
+/** Un État de `c` ne lui laisse que ramper (`gating.movement`). LDB 16 l.35 */
+const rampe = (c: Combatant, cat: Catalogue): boolean => c.conditions.some(({ id }) => entreeDe('etats', id, cat)?.gating?.movement === 'crawl');
+
 /** Les terrains où `c` ne tient pas (`MoveEnv.terrainsFermes`), dans sa posture ou `aTerre` : trop grand pour s'y tenir
  *  debout, il n'y entre qu'À Terre, si sa Taille l'y admet ; `undefined` quand aucun ne lui est fermé. LSS 38 l.15, l.25 */
-export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = hasCondition(c, COND.aTerre, cat)): ReadonlySet<string> | undefined {
+export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = rampe(c, cat)): ReadonlySet<string> | undefined {
   const fermes = tousLesTerrains(cat).filter(({ id }) => {
     const p = passageDuTerrain(id, cat)?.passage;
     return p && !tientDebout(c, p) && !(tientATerre(c, p) && aTerre);
@@ -82,10 +85,9 @@ export function passifsDesPassages(scene: Scene | null, combatants: readonly Com
 /** Ce que subit `c` sur une Maladresse dans le passage où il se tient, à la place du tableau des Oups, sous la règle
  *  `maladresse-en-passage` ; `undefined` ailleurs. LSS 38 l.23 */
 export function maladresseDuPassage(scene: Scene, c: Combatant, cat: Catalogue): { regle: string; ops: GameOp[] } | undefined {
-  if (!regleActive('maladresse-en-passage', cat)) return undefined;
   for (const p of passagesSous(scene, c, cat)) {
     const ops = lignesDe(c, p, cat).flatMap(({ maladresse }) => maladresse ?? []);
-    if (ops.length) return { regle: p.id, ops };
+    if (ops.length) return regleActive('maladresse-en-passage', cat) ? { regle: p.id, ops } : undefined;
   }
   return undefined;
 }

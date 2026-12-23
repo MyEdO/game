@@ -114,7 +114,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(get().gameTime).toBe(debut + 480 * TIME_COST.combatRound);
     expect(get().pendingTest).toBeNull();
     expect(get().pendingCascade).toBeNull();
-    expect(porteur(banc, c).conditions).toContainEqual({ id: 'sonne', value: 1, unlockBy: 'medicalAid' });
+    expect(porteur(banc, c).conditions).toContainEqual(expect.objectContaining({ id: 'sonne', value: 1, unlockBy: 'medicalAid' }));
     expect(sourcesDEtats(porteur(banc, c), get().catalogue).some((s) => s.key === 'cond:sonne'), 'le Sonné verrouillé n’offre aucun effet de fin de Round : son porteur ne retient pas les Rounds (MyEdO/game#7043)').toBe(false);
   });
 
