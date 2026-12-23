@@ -632,8 +632,10 @@ const specEntrySchema = nommerChamps(z.strictObject({
   source: sourceRefSchema.optional(),
   alsoIn: z.array(secondarySourceRefSchema).optional(),
   pool: z.literal(false).optional(),
+  /** CRB 021 l.628 */
+  milieux: refs('milieu', { min: 1 }).optional(),
   maison: maisonSchema.optional(),
-}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, maison: { label: "arbitrage maison" } });
+}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, milieux: { label: "milieux", hint: "Le terrain que nomme la spécialisation" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par
@@ -653,6 +655,48 @@ export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'ben
 /** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 ; CRB 021 l.141 ;
  *  LDB 41 l.170 ; AA 13 l.57 */
 export const genreDeDeuxJetsSchema = z.enum(['mutation', 'initiative', 'critique']);
+
+/** Les rôles d'un camp dans une poursuite. LDB 15 l.90 ; CRB 032 l.81 */
+export const roleDansLaPoursuiteSchema = enumNomme({ fleeing: 'Poursuivi', pursuing: 'Poursuivant' });
+export type RoleDansLaPoursuite = z.infer<typeof roleDansLaPoursuiteSchema>;
+
+/** Ce qu'un Talent apporte dans une poursuite : un DR à chacun de ses Tests, un Mouvement de plus à qui court ou à la
+ *  bête qui le porte, au rôle, à la Compétence de Mouvement ou au terrain de la spécialisation que l'apport nomme.
+ *  AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+const apportDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  role: roleDansLaPoursuiteSchema.optional(),
+  mouvementPar: ref('skill').optional(),
+  surSonTerrain: z.literal(true).optional(),
+  dr: z.number().int().positive().optional(),
+  mouvement: z.number().int().positive().optional(),
+}).superRefine((a, ctx) => {
+  if (a.dr === undefined && a.mouvement === undefined) ctx.addIssue({ code: 'custom', path: ['dr'], message: 'Un apport de poursuite donne un DR ou un Mouvement.' });
+}), {
+  role: { label: 'Rôle', hint: 'Absent : les deux' },
+  mouvementPar: { label: 'Compétence de Mouvement', hint: 'La Compétence dont le porteur court la poursuite ; absente : toute' },
+  surSonTerrain: { label: 'Sur son terrain', hint: 'Seulement dans un des milieux de sa spécialisation' },
+  dr: { label: 'DR' },
+  mouvement: { label: 'Mouvement' },
+}), { raison: 'l’apport d’un Talent à une poursuite, sous ses conditions propres', ticket: 7389 });
+
+/** Un Test au choix d'un Obstacle, offert à son rôle ou à qui court par sa Compétence de Mouvement, avec Avantage pour
+ *  qui porte son objet. CRB 032 l.108-114, l.128-141 */
+const voieDObstacleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  skill: ref('skill'),
+  role: roleDansLaPoursuiteSchema.optional(),
+  mouvementPar: ref('skill').optional(),
+  objet: ref('trapping').optional(),
+}), {
+  skill: { label: 'Compétence' },
+  role: { label: 'Rôle', hint: 'Absent : les deux' },
+  mouvementPar: { label: 'Compétence de Mouvement', hint: 'La Compétence dont le personnage court la poursuite ; absente : toute' },
+  objet: { label: 'Objet', hint: 'L’objet porté qui donne l’Avantage' },
+}), { raison: 'un Test qui franchit un Obstacle, sous ses conditions propres', ticket: 7389 });
+
+/** L'Obstacle d'une rangée : les Tests au choix qui le franchissent. CRB 032 l.108-114, l.128-141 */
+export const obstacleDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  voies: z.array(voieDObstacleSchema).min(1),
+}), { voies: { label: 'Tests au choix' } }), { raison: 'l’Obstacle que tire un coureur d’une poursuite', ticket: 7389 });
 
 /** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
  *  CRB 021 l.191 ; CRB 021 l.195 */
@@ -782,10 +826,10 @@ export const combatFeatureSchema = z.lazy(() =>
     runBonus: z.boolean().optional(),
     /** Fuite ! : Mouvement +1 quand on Fuit. */
     fleeBonus: z.boolean().optional(),
-    /** Fuite ! — variante « Nouveaux talents et talents mis à jour » (AA 13 l.68) : Mouvement +1 quand on
-     *  est la Cible d'une Poursuite. Lu par la manche de poursuite terrestre (`noyau/pursuitFlow.ts`,
-     *  `pursuedMovement`) au calcul du DR de vitesse (LDB 15 l.104-108). */
-    pursuitTargetBonus: z.boolean().optional(),
+    /** CRB 021 l.278 */
+    fuiteSansBrise: z.boolean().optional(),
+    /** AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+    poursuite: apportDePoursuiteSchema.optional(),
     // ── Défense / Avantage ─────────────────────────────────────────────────────
     /** Porte-Bouclier (LDB 10 l.972) : +niveau Avantage quand on se défend au Bouclier et qu'on PERD le
      *  Test opposé (consolation d'une situation désespérée — pas sur une défense gagnée). */
@@ -907,7 +951,7 @@ export const combatFeatureSchema = z.lazy(() =>
     seaShanty: z.boolean().optional(),
     /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 17 l.307 */
     deuxJets: z.array(genreDeDeuxJetsSchema).optional(),
-  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, degatsEnPlus: { label: "Dégâts en plus" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, localisationVisee: { label: "pénalité de Localisation visée" }, defautsIgnores: { label: "Défauts ignorés" }, qualitesDesImprovisees: { label: "Atouts des armes improvisées" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, esquiveDegage: { label: "l’Esquive gagnée dégage", hint: "Deux yards de déplacement, plus Engagé avec l’attaquant, sans attaque gratuite" }, chuteToujoursDeliberee: { label: "toute chute est délibérée" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, gainReduit: { label: "un pion de moins au gain", hint: "États dont chaque gain, ou le premier de la rencontre, compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
+  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, degatsEnPlus: { label: "Dégâts en plus" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, localisationVisee: { label: "pénalité de Localisation visée" }, defautsIgnores: { label: "Défauts ignorés" }, qualitesDesImprovisees: { label: "Atouts des armes improvisées" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, fuiteSansBrise: { label: "aucun Brisé en choisissant de Fuir" }, poursuite: { label: "apport à la poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, esquiveDegage: { label: "l’Esquive gagnée dégage", hint: "Deux yards de déplacement, plus Engagé avec l’attaquant, sans attaque gratuite" }, chuteToujoursDeliberee: { label: "toute chute est délibérée" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, gainReduit: { label: "un pion de moins au gain", hint: "États dont chaque gain, ou le premier de la rencontre, compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
 );
 
 /**

@@ -1172,6 +1172,8 @@ export interface PendingDisengage {
   refusEsquive?: RaisonDuRefus;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
+  /** L'adversaire de la Fuite a choisi de frapper (`offrirDeRenoncerAuCoup`). AA 10 l.434 */
+  coupChoisi?: true;
   /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
   acrobaties?: true;
   /** Le Test se fait en Représentation (Acrobaties), réglé `jetRegler('desengagement', 'acrobaties', …)`. CRB 035 l.49 */
@@ -1596,6 +1598,10 @@ export type Cloture =
   | { verbe: 'jugerLaTraque'; chasseur: IdDeCompagnie; objectif: string; verdict: VerdictDePoursuite }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
   | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
+  /** La poursuite des adversaires en fuite, que le groupe a choisie (`poursuiteDuCombat.ts`). LDB 15 l.88 */
+  | { verbe: 'poursuivreLesFuyards' }
+  /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 10 l.434 */
+  | { verbe: 'jouerLaFuite'; moverId: string; foeId: string; frappe: boolean }
   | {
     verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;

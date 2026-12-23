@@ -8,6 +8,7 @@
  * effective de CHAQUE talent à variante (liste DÉRIVÉE du catalogue) sous la sémantique REPLACE. Chaque cas couvre les DEUX modes
  * (règle `combat-aa-avantage-groupe` active/inactive).
  */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { elanFixe } from '../elan.testkit';
 import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -21,7 +22,7 @@ import {
   sourceDeLaCapacite, shieldReactionCost, shieldAdvantageLevel,
   retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage,
   fearSizeAsMount, advantageTransferWeight, reloadGrantsAssessAdvantage, lanceDeuxFois,
-  talentCritExtraWounds, fleeMovementBonus, pursuitTargetMovementBonus,
+  talentCritExtraWounds, fleeMovementBonus, apportsDePoursuite,
 } from './dispatch';
 import type { CombatFeature } from './types';
 import { talentMaxById, talentMaxReached } from '../careerSlots';
@@ -109,10 +110,11 @@ describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’en
   it('Fuite ! : LDB = +1 Mouvement en Fuite seule ; mode groupe = aussi +1 comme Cible d’une Poursuite (AA 13 l.68)', () => {
     const c = mk(['Fuite !']);
     expect(fleeMovementBonus(c)).toBe(1);
-    expect(pursuitTargetMovementBonus(c)).toBe(0);
+    const commeCible = () => apportsDePoursuite(c, { role: 'fleeing', mouvementPar: 'athletisme', surTerrain: () => false }, catalogueDuProcessus()).mouvement;
+    expect(commeCible()).toBe(0);
     setRule('combat-aa-avantage-groupe', true);
     expect(fleeMovementBonus(c)).toBe(1);
-    expect(pursuitTargetMovementBonus(c)).toBe(1);
+    expect(commeCible()).toBe(1);
   });
 });
 
@@ -128,7 +130,7 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
     expect(eff().test?.raw).toBe("Athlétisme quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite");
     expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, manual: true }]);
     expect(eff().source).toEqual({ book: 'aux-armes', page: 141 });
-    expect(eff().combat).toEqual({ fleeBonus: true, pursuitTargetBonus: true });
+    expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1 } });
   });
 });
 
@@ -159,7 +161,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'coude-a-coude': { off: undefined, on: { transferWeight: 2 } },
   'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },
-  'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, pursuitTargetBonus: true } },
+  'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1 } } },
   'impitoyable': {
     off: { keepAdvantageOnDisengage: true, disengageWithLessAdvantage: true },
     on: { keepAdvantageOnDisengage: false, disengageWithLessAdvantage: false, retreatCost: 1 },

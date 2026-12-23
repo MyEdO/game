@@ -538,11 +538,12 @@ export interface OptionsDuGroupe {
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
- *  Test), et les modificateurs qu'il pose sur la cible. CRB 040 l.5 */
+ *  Test), les modificateurs qu'il pose sur la cible, et ses propres sources d'Avantage. CRB 040 l.5 ; CRB 032 l.114 */
 export interface VoieDuTest {
   test: SujetDuJet;
   difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
+  sources?: readonly LigneDeSource[];
 }
 
 /** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat. LDB 12 l.189, l.195-196 */

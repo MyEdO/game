@@ -25,7 +25,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { garanti } from '../lib/garanti';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
-import { chasserLeTour, remplirAuCombat } from './chasse';
+import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
@@ -365,6 +365,18 @@ describe('la poursuite du recherché qui fuit (DSLF 104 l.17-19 ; LDB 15 l.88-10
     }
   });
 
+  it('semé, chaque chasseur qui a continué seul a une occasion de le prendre (CRB 032 l.126)', () => {
+    for (const [athletisme, issue] of [[[1, 99], 'pris'], [[99, 1, 1, 99], 'pris'], [[99, 1, 99, 1], 'fuite']] as const) {
+      const { banc, chasseur, issues } = traqueDuGroupe('groupe');
+      const objectif = banc.getState().objectives.find((o) => o.mandat?.cible === 'r1')!.id;
+      poserLesDes({ athletisme: [...athletisme] });
+      const verdict = { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [{ id: 'r1', face: 'g1' }, { id: 'r1', face: 'g2' }] };
+      jugerLaTraque(banc.getState, banc.setState, { verbe: 'jugerLaTraque', chasseur, objectif, verdict }, () => undefined);
+      draineCascade(banc.getState, 200);
+      expect(issues()).toEqual([issue]);
+    }
+  });
+
   it('retient les chasses suivantes du tour jusqu’à son issue', () => {
     const { banc, issues } = traqueDuGroupe('groupe');
     banc.getState().creerLaCompagnie(LIMIERS, 'troupe');
@@ -554,8 +566,8 @@ describe('au tour de campagne', () => {
     });
   });
 
-  it('battu, il est pris ; qui fuit le combat debout ne l’est pas : il est sommé de nouveau', () => {
-    for (const [issue, attendu] of [['defaite', ['refus', 'pris']], ['fuite', ['refus', 'refus']]] as const) {
+  it('battu, il est pris ; qui fuit le combat debout, ou dont le camp est battu après sa fuite, ne l’est pas : il est sommé de nouveau', () => {
+    for (const [issue, enfuis, attendu] of [['defaite', [], ['refus', 'pris']], ['defaite', ['r1'], ['refus', 'refus']], ['fuite', [], ['refus', 'refus']]] as const) {
       surLaPartie('jouees', { gravite: 'odieux', cible: B, depart: B }, (o, larrons, limiers) => {
         poserLesDes({ intimidation: [99], calme: [1] });
         for (let n = 0; n < 4 && !issues(o).length; n++) tour(o);
@@ -563,9 +575,9 @@ describe('au tour de campagne', () => {
         const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
         expect('camps' in rencontre && rencontre.camps).toEqual([[larrons], [limiers]]);
         poserLesDes({ intimidation: [99], calme: [1] });
-        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), journal: [] }).issue).toBe('appliquee');
+        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), enfuis, journal: [] }).issue).toBe('appliquee');
         expect(issues(o)).toEqual(attendu);
-        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(issue === 'fuite');
+        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(attendu[1] === 'refus');
       });
     }
   });

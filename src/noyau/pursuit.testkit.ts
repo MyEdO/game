@@ -1,7 +1,9 @@
 /** La séquence de poursuite EN COURS d'un test : le groupe d'un côté, ses figurants `foes` (`foe-1`, …) de l'autre. */
-import type { PursuitFoe, RoleDansLaPoursuite } from '../engine/pursuit';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { PursuitFoe } from '../engine/pursuit';
+import type { CoureurDePoursuite } from './coureurs';
 import type { Jeu } from './etat';
-import { PURSUIT_POLICY_DEFAUT, type CoureurDePoursuite, type PursuitPayload } from './pursuitFlow';
+import { PURSUIT_POLICY_DEFAUT, type PursuitPayload } from './pursuitFlow';
 import type { EtatDeFamille } from './sequenceContract';
 
 export function poursuiteEnCours(s: Pick<Jeu, 'party'>, { role = 'fleeing', foes, ...p }: Partial<PursuitPayload> & { role?: RoleDansLaPoursuite; foes: PursuitFoe[] }): EtatDeFamille<'pursuit'> {

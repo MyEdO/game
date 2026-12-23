@@ -4722,6 +4722,97 @@
           },
           "difficulty": "intermediaire"
         }
+      },
+      {
+        "id": "a-l-attelage",
+        "label": "Mener son attelage",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pursuits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "3eaf34bf9f1de2c0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 158,
+          "note": "CRB 032 l.79-126"
+        },
+        "tests": [
+          {
+            "id": "a-pied",
+            "label": "Courir",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "en-selle",
+            "label": "Mener sa monture",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "a-l-attelage",
+            "label": "Mener son attelage",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
+        ],
+        "obstaclesDePoursuite": {
+          "id": "obstacles-de-poursuite"
+        }
       }
     ]
   },

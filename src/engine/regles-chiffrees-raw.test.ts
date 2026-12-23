@@ -271,6 +271,7 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
   poursuite: {
     'a-pied': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
     'en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
+    'a-l-attelage': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
   },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
 };

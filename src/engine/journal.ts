@@ -19,7 +19,8 @@ import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
 import type { MilieuDeNavigation } from './shipBuild';
 import type { Allure } from './mountTravel';
-import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
+import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { IssueDeLaBataille } from './massBattle';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
@@ -520,7 +521,7 @@ export type RaisonDuRefus =
       | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
-      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' }
+      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'accule' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -833,6 +834,8 @@ export type JalonDeFlux =
   | { flux: 'naufrage'; moment: 'ouverture' }
   | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }
   | { flux: 'poursuite'; moment: 'ouverture'; role: RoleDansLaPoursuite; distance: number; evasion: number }
+  /** CRB 032 l.79-126 */
+  | { flux: 'poursuite'; moment: 'ouverture'; role: RoleDansLaPoursuite; parObstacles: true }
   | { flux: 'poursuite'; moment: 'ouverture'; enMer: true; distance: number; evasion: number }
   | { flux: 'poursuite'; moment: 'cloture'; role: RoleDansLaPoursuite; issue: IssueDePoursuite }
   | { flux: 'poursuite'; moment: 'cloture'; enMer: true; issue: Exclude<IssueDePoursuite, 'abandon'> }
@@ -896,6 +899,9 @@ export type CompteDeFlux =
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
+  /** CRB 032 l.89-106 */
+  | { flux: 'poursuite'; quoi: 'facteurs'; facteurs: readonly FacteurDePoursuite[]; requis: number; coureurs: number }
+  | { flux: 'poursuite'; quoi: 'obstacles'; franchis: number; requis: number; coureurs: number }
   /** MDG 13 l.354-370 */
   | { flux: 'poursuite'; quoi: 'manche'; enMer: true; ecart: number }
   /** ADE II 08 */
@@ -970,6 +976,9 @@ export type GesteJoue =
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
+  /** CRB 032 l.124 */
+  | { verbe: 'laisserLesSiens' }
+  | { verbe: 'continuerSansLesSiens' }
   | { verbe: 'annoncerLeNombre'; nombre: number }
   | { verbe: 'viserLaRangee'; rangee: PlayerText }
   | { verbe: 'menerLeCamp'; camp: Designe }

@@ -283,6 +283,7 @@ import {
   canPreemptRanged,
   tirRapideDe,
   fleeMovementBonus,
+  fuitSansBrise,
   attackModesFor,
   secondeArmeSansMomentum,
   dualStrikeDefensePenalty,
@@ -555,6 +556,7 @@ import {
   ecoulerLeTourDe,
   basculerHorsDeCombat,
   viderLesBlessures,
+  partiDebout,
   sortirDeLaRencontre,
   sourceDeLEtat,
   poserLEtat,
@@ -835,7 +837,7 @@ import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
-import { poursuivreLesFuyards } from './poursuiteDuCombat';
+import { offrirLaPoursuite, passerLOccasion, poursuivreLesFuyards } from './poursuiteDuCombat';
 import { AVANCE_DE_RUPTURE } from '../engine/pursuit';
 import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
@@ -2267,22 +2269,26 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
  * Déviation Critique (applier `mouvementDeFuite` ci-dessous) — le Mouvement se calcule donc toujours sur l'état
  * du fuyard APRÈS le coup (une Blessure critique à la jambe le ralentit).
  */
-export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: string, broken: number): Applique {
+export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: string, broken: number, avance: number = AVANCE_DE_RUPTURE.fuite): Applique {
   const fuite = laFuite(get(), moverId, foeId);
   if (!fuite) return [];
   const { battle, scene, mover, foe } = fuite;
   const brise = poserLeBrise(mover, broken, get().catalogue);
   const log = prolonger(get(), battle.log, brise.map((e) => ev('peur', e, mover.id)));
   for (const f of adversairesEngages({ active: mover, battle }, get().catalogue)) desengagerLeCouple(battle, mover, f);
-  // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179
-  const geom = mountOf(battle, mover) ?? mover;
-  const reach = geom.pos && foe.pos
-    ? fleeReachable(scene, geom.pos, foe.pos, casesDansLaPortee(4 * (mouvementDeMarche(battle, mover) + fleeMovementBonus(mover, get().catalogue)), sceneMetresPerTile(scene)), moveEnv(battle, geom, get().catalogue), get().catalogue)
-    : new Map<string, number>();
-  set({ battle: { ...battle, action: null, avance: AVANCE_DE_RUPTURE.fuite, reachable: reach, log } });
+  set({ battle: { ...battle, action: null, avance, reachable: casesDeLaFuite(scene, battle, mover, foe, get().catalogue), log } });
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return brise;
+}
+
+/** Les cases où la Fuite mène `mover` loin de `foe` : la Course de son Mouvement + `fleeMovementBonus`, en mètres.
+ *  LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179 */
+export function casesDeLaFuite(scene: Scene, battle: BattleState, mover: Combatant, foe: Combatant, cat: Catalogue): Map<string, number> {
+  const geom = mountOf(battle, mover) ?? mover;
+  return geom.pos && foe.pos
+    ? fleeReachable(scene, geom.pos, foe.pos, casesDansLaPortee(4 * (mouvementDeMarche(battle, mover) + fleeMovementBonus(mover, cat)), sceneMetresPerTile(scene)), moveEnv(battle, geom, cat), cat)
+    : new Map<string, number>();
 }
 
 /** Le créneau d'un adversaire Engagé du fuyard : un choix, dont le oui accorde `grantFreeAttack` au prix de
@@ -2363,7 +2369,7 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
   sortie(() => {
     journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'regle', id: 'fuite' } })] });
-    poursuivreLaFuite(get, set, { moverId: mover.id, foeId: foe.id, frappeurs: engages.map((f) => f.id), brises: engages.length });
+    poursuivreLaFuite(get, set, { moverId: mover.id, foeId: foe.id, frappeurs: engages.map((f) => f.id), brises: fuitSansBrise(mover, cat) ? 0 : engages.length });
   });
   return true;
 }
@@ -8979,7 +8985,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
   // site : ici il fait tomber le Test dans la voie RÉSOLUE D'OFFICE (il est jeté), là où la fin de Round
   // le SAUTE tout court (`openRoundEndCascade`) — divergence MESURÉE (#1265).
-  const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && (aFui(c) || !isOutOfAction(c, get().catalogue)); };
+  const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue)); };
   if (inlineLines.length) get().ecrireAuJournal(inlineLines);
   for (const band of combatEndBands(monos)) routeBandByPilot(get, set, band, steps, manual);
   // Tests d'entretien du FRANCHISSEMENT DE JOUR mis en file pendant le combat (#253) : consommés ICI, à la
@@ -9179,6 +9185,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     });
     if (changed) set({ possessions: nextPossessions });
   }
+  // DSLF 104 l.17-19 ; #7467
+  const tour = get().tourDeCampagne;
+  const [jouee, ...suivantes] = tour?.rencontres ?? [];
+  if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: battle.combatants.filter(partiDebout).map((c) => c.id) }, ...suivantes] } });
   endLines.push(...sortieDuReport);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
@@ -9347,6 +9357,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const rompu = campEnFuite(get(), battle, get().catalogue);
   const heroesAlive = !rompu && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
   const enemiesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'hostile', get().catalogue));
+  // LDB 15 l.88 ; CRB 032 l.79 ; #511
+  if (heroesAlive && !enemiesAlive && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
   // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (`!enemiesAlive`) ; chaque autre type dit sa
   // propre fin (`victoryConditionMet`).
   if (grappins.echappee || victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
@@ -9371,7 +9383,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     return true;
   }
   if (!heroesAlive) {
-    if (rompu && !get().pendingCascade && poursuivreLesFuyards(get, set, herosDuCamp(get(), battle).filter(aFui))) return true;
+    if (rompu && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
     if (!rompu || !get().pendingCascade) openCombatEndCascade(get, set);
     if (rompu && get().pendingCascade) return true; // l'écran de fuite suit la cascade, comme celui de la victoire
     cloreSansHeros(get, set);
@@ -9384,19 +9396,17 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
 const herosDuCamp = (s: Pick<Jeu, 'party' | 'detenus' | 'compagnies'>, battle: BattleState): Combatant[] =>
   herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campOf(c) === 'groupe');
 
-const aFui = (c: Combatant): boolean => c.exitReason === 'fuite';
-
-/** Le camp du groupe a-t-il rompu : un de ses héros sorti en fuyant, plus aucun qui tienne devant un adversaire debout ?
+/** Le camp du groupe a-t-il rompu : un de ses héros parti debout, plus aucun qui tienne devant un adversaire debout ?
  *  Les alliés qui les suivaient gardent leur place dans la scène. MyEdO/game#7448 */
 function campEnFuite(s: Jeu, battle: BattleState, cat: Catalogue): boolean {
   const heros = herosDuCamp(s, battle);
-  return heros.some(aFui) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat)) && battle.combatants.some((c) => tientSonCamp(s, c, 'hostile', cat));
+  return heros.some(partiDebout) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat)) && battle.combatants.some((c) => tientSonCamp(s, c, 'hostile', cat));
 }
 
-/** Clôt le combat que plus aucun héros ne tient : la fuite si l'un d'eux en est sorti en fuyant, sinon la défaite.
+/** Clôt le combat que plus aucun héros ne tient : la fuite si l'un d'eux est parti debout, sinon la défaite.
  *  LDB 13 l.19 ; CRB 033 l.19 */
 function cloreSansHeros(get: Get, set: SetFn): void {
-  const issue = herosDuCamp(get(), get().battle!).some(aFui) ? 'fuite' : 'defaite';
+  const issue = herosDuCamp(get(), get().battle!).some(partiDebout) ? 'fuite' : 'defaite';
   finalizeBattle(get, set);
   poserLIssueDuCombat(get, set, issue);
 }
@@ -9634,6 +9644,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'tour');
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
+  if (passerLOccasion(get, set, prevActive) && checkBattleOver(get, set)) return;
 
   const courant = get().battle;
   const sortant = courant && inBattleId(courant, courant.order[courant.turn]);

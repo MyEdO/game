@@ -6,7 +6,7 @@
 >
 > Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi **Jumping Down** (`CRB 032 l.41-43`) ; le reste de *Getting Around* (escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi **Jumping Down** (`CRB 032 l.41-43`) et **Pursuits** (`CRB 032 l.79-141`) ; le reste de *Getting Around* (escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
@@ -21,6 +21,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [FELLOW TRAVELLERS — table d10](#fellow-travellers--table-d10)
 - [CITY LIFE — table d10](#city-life--table-d10)
 - [Jumping Down — chute volontaire](#jumping-down--chute-volontaire)
+- [Pursuits — les poursuites](#pursuits--les-poursuites)
 - [Foraging — se nourrir en route](#foraging--se-nourrir-en-route)
 
 ---
@@ -127,6 +128,47 @@ Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu 
 La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#falling--la-chute)). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (Test `tenter`, champ `reductionDeChute`).
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementjumping-down-chute-volontaire)
+
+## Pursuits — les poursuites
+
+Ceux qui fuient sont la **Quarry**, ceux qui les poursuivent les **Pursuers** (`CRB 032 l.81`).
+
+**1. Le Test opposé.** Le poursuivant au Movement le plus haut fait un Test opposé contre le poursuivi au Movement le plus bas : Athletics d'ordinaire, Drive, Ride ou Swim selon les circonstances ; à monture ou à véhicule, c'est leur Movement qui compte (`CRB 032 l.81`).
+
+> « If either side wins the Opposed Test by 6 or more SL, the pursuit immediately ends in their favour (see below). Likewise, if the slowest member of one side has at least double the Movement of the fastest member of the other, they automatically win the pursuit. » — `CRB 032 l.83`
+
+Quand des joueurs se poursuivent entre eux, ce seul Test opposé tranche (`CRB 032 l.87`).
+
+**2. Les Facteurs**, chacun en faveur des personnages, de 0 à 3 (`CRB 032 l.89-99`) :
+
+| Poursuivis | Poursuivants |
+|---|---|
+| Test opposé remporté | Test opposé remporté |
+| terrain dense ou plein de cachettes | terrain ouvert, avec peu de cachettes |
+| le plus lent des leurs a un Movement supérieur au plus rapide des poursuivants | le plus lent des leurs a un Movement supérieur au plus rapide des poursuivis |
+
+**3. Les Obstacles.** Chaque personnage affronte le sien (`CRB 032 l.101`). Doivent le franchir : tous sans aucun Facteur, la moitié arrondie au supérieur à 1 ou 2, un seul à 3 (`CRB 032 l.103-106`). L'Obstacle se choisit ou se tire au d10 dans l'OBSTACLE TABLE (`CRB 032 l.110`, `l.128-141`) **[au MJ]**.
+
+> « If a Character succeeds with an Astounding Success (6+ SL), they may use their copious free time to grant another Character Advantage on their Test. » — `CRB 032 l.112`
+
+Un objet approprié donne aussi l'Advantage, comme une corde à un Test de Climb ; lesquels est laissé au GM (`CRB 032 l.114`) **[au MJ]**.
+
+**4. L'issue** (`CRB 032 l.118-126`) :
+
+- Quarry, gagné : les personnages s'échappent ;
+- Pursuer, gagné : la proie est acculée, « the Quarry cannot immediately escape » (`l.122`) ;
+- Quarry, perdu : les personnages sont rattrapés ; ceux qui ont franchi leur Obstacle peuvent s'échapper en abandonnant les autres (`l.124`) ;
+- Pursuer, perdu : la proie s'échappe ; ceux qui ont franchi leur Obstacle peuvent continuer seuls, chacun avec une occasion d'attaquer ou d'entraver le plus lent des poursuivis (`l.126`).
+
+**Arbitrages maison** (révisables, #7389), portés par la table `obstacles-de-poursuite` (`src/data/tables.json`) : l'Obstacle se tire toujours au d10 ; chaque Test est à Challenging (+0 SL) ; le temps de reste d'une réussite Stupéfiante va au personnage suivant, à 6 DR comme l'écrit cette règle (`l.112`), quand la table des issues place ce palier à 5 (`CRB 024 l.101`) ; la corde est le seul objet qui donne l'Advantage ; le terrain est celui des milieux du lieu (`src/data/milieux.json`, champ `couvert`), un lieu sans milieu connu ne compte pas, une montagne non plus, ni dense ni ouverte ; « Rocky » de Bon marcheur (`CRB 021 l.628`) est la montagne. Hors d'un combat comme dans un combat, un coureur est en selle quand sa monture est avec lui, et l'attelage court au Mouvement du véhicule en route (`l.81`). Au-delà de la limite de manches du jeu, la proie s'est échappée (#511).
+
+**Au sortir d'un combat** (arbitrages maison, #511 et #7389) : le camp des personnages choisit de poursuivre l'adversaire en fuite ou de le laisser partir ; l'adversaire poursuit toujours ; entre deux camps qu'aucun joueur ne tient, il n'y a pas de poursuite. Une proie acculée ne peut quitter le combat avant la fin du Round suivant (`l.122`). Le départ des poursuivis (`l.124`) et l'élan des poursuivants (`l.126`) sont le choix de chaque personnage qui a franchi son Obstacle ; « the slowest member of the Quarry » (`l.126`) se retrouve alors seul face à ceux qui ont continué. L'occasion unique de chacun est son prochain Turn ; le dernier passé, la proie encore debout et non Empêtrée s'échappe, et d'ici là elle ne quitte pas le combat.
+
+**Hors d'un combat** (arbitrages maison, #7389), les mêmes choix s'offrent : la rencontre qui suit s'ouvre à ceux qui y sont, sans les personnages partis ou restés derrière ; ses adversaires y sont comptés du plus lent au plus rapide. Contre un recherché que ses chasseurs perdent, chacun de ceux qui ont continué joue une fois le Test opposé de la chasse.
+
+**Talents** qui servent une poursuite, au champ `combat.poursuite` de `src/data/talents.json` : Claquer le fouet (`CRB 021 l.161`), Fuite ! (`l.278`), Impitoyable (`l.510`), Cavalier émérite (`l.538`), Bon marcheur (`l.628`) et Nageur endurant (`l.656`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementpursuits-les-poursuites)
 
 ## Foraging — se nourrir en route
 

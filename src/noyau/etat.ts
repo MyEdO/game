@@ -271,6 +271,12 @@ export interface BattleState {
   bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
   /** Les fuyards qui ont semé leurs poursuivants : aucun ne les poursuit plus. LDB 15 l.94 */
   semes?: string[];
+  /** Les poursuivis acculés par la poursuite qui les a rejoints, qui ne quittent pas le combat jusqu'à la fin du Round
+   *  `jusqua`. CRB 032 l.122-124 */
+  accules?: { ids: string[]; jusqua: number };
+  /** L'occasion unique des poursuivants lancés sans les leurs : ceux dont le Tour est encore à venir (`chasseurs`) contre
+   *  leur `proie`, qui s'échappe après le dernier ; `aVenir`, posée au cours d'un Tour qui n'en est pas un. CRB 032 l.126 */
+  occasion?: { proie: string; chasseurs: string[]; aVenir?: true };
   /** La Distance d'avance que vaut à l'actif sa rupture du combat à ce tour (`AVANCE_DE_RUPTURE`). AA 10 l.422-434 */
   avance?: number;
   /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 14 l.163-165 */

@@ -25,44 +25,41 @@
  * Un camp dont un siège tient un coureur y ouvre une étape de CHOIX ; un autre tranche par sa POLITIQUE
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { Combatant } from '../engine/types';
+import {
+  enCourse, FIN_DE_POURSUITE, jetDuFigurant, porteurs, rangeeDeCourse, roleDansLaPoursuite, tenuParUnSiege,
+  type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse,
+} from './coureurs';
+import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
-import { rollTest } from '../engine/tests';
 import { effectiveMovement } from '../engine/encumbrance';
-import { pursuitTargetMovementBonus } from '../engine/combatFeatures/dispatch';
-import { campOf } from '../engine/relations';
-import type { Combatant, Difficulty } from '../engine/types';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { battleRng } from './battleRng';
-import { rollBatchParticipant } from './cascade';
 import { spawnEnemy } from './monde/spawn';
-import { testValue, type TestDesigne } from '../engine/skills';
+import { testValue } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { cadenceAuto } from '../engine/cadence';
-import { bandStep, bandRowOfStep, choiceStep, makeBandFactory, rollStep } from './rollSeam';
+import { bandStep, bandRowOfStep, choiceStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE, type IssueDePoursuite, type PursuitFoe, type PursuitPolicy, type PursuitRunner, type RoleDansLaPoursuite, type VerdictDePoursuite,
+  PURSUIT_ESCAPE_DISTANCE, type PursuitPolicy, type PursuitRunner,
 } from '../engine/pursuit';
-import { jouerLesClotures } from './combatEffects';
-import { porteurParId } from './monde/combatants';
-import { mountOf } from './mount';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
-import { SEQUENCE_BORNE, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
+import type { SequenceRound, SequenceState, SequenceVerdict, MancheClose } from './sequenceContract';
 import type { RNG } from '../engine/dice';
-import type { BatchParticipant, CascadeStep, Cloture } from './pendings';
+import type { CascadeStep } from './pendings';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
@@ -104,10 +101,6 @@ export const PURSUIT_POLICY_DEFAUT: Required<Pick<PursuitPolicy, 'sacrifice' | '
   arret: 'le-plus-lent',
 };
 
-/** Un coureur : un porteur de l'état, lu par son `id` (`porteurParId`), ou le figurant que porte sa fiche projetée ; `teste`, le
- *  Test qui lui tient lieu de Test de Mouvement. */
-export interface CoureurDePoursuite { id: string; figurant?: PursuitFoe; teste?: TestDesigne }
-
 /** Un rattrapage gelé le temps des décisions (l.94) : les DR TOTAUX de la manche par camp et
  *  la Distance d'AVANT la manche — le recalcul (d) rejoue l'étape 3 sur cette même Distance. */
 interface PursuitPris {
@@ -117,21 +110,10 @@ interface PursuitPris {
   distanceAvant: number;
 }
 
-/** Ce que joue le dénouement d'une poursuite, sur son verdict (`VerdictDePoursuite`). */
-export type SuiteDePoursuite = ClotureDePoursuite extends infer C ? C extends ClotureDePoursuite ? Omit<C, 'verdict'> : never : never;
-type ClotureDePoursuite = Extract<Cloture, { verdict: VerdictDePoursuite }>;
-
 /** CHARGE UTILE de la séquence de poursuite (le socle la transporte sans jamais la lire). */
-export interface PursuitPayload {
-  /** Les coureurs encore en course de chaque camp. */
-  fuyards: CoureurDePoursuite[];
-  poursuivants: CoureurDePoursuite[];
-  /** Les poursuivis abandonnés à la course (l.94), et le poursuivant qui s'est arrêté pour chacun d'eux. */
-  abandonnes: { id: string; face?: string }[];
+export interface PursuitPayload extends CampsDePoursuite {
   distance: number;
   escapeAt: number;
-  skill: string;
-  suite?: SuiteDePoursuite;
   policy: PursuitPolicy;
   /** Numéro de MANCHE DE COURSE (les fenêtres de décision n'en consomment pas). */
   manche: number;
@@ -155,9 +137,6 @@ declare module './sequenceContract' {
 const PURSUIT_MOVE_KIND = 'mouvementDePoursuite';
 const PURSUIT_CHOICE_KIND = 'choixDePoursuite';
 
-/** Difficulté du Test de Mouvement d'une manche : LDB 15 l.92 n'en pose aucune — le Test est nu. */
-const PURSUIT_DIFFICULTY: Difficulty = 'intermediaire';
-
 /** La DISTANCE en cours, telle que les TITRES DE MANCHE la précisent (`SequenceRound.title`). */
 const distanceDite = (p: PursuitPayload): PlayerText => t('pursuit.titreDistance', { distance: p.distance, evasion: p.escapeAt });
 
@@ -167,50 +146,6 @@ export function pursuitOf(s: Jeu): PursuitPayload | null {
   return seq && seq.definition === PURSUIT_SEQUENCE ? seq.chargeUtile : null;
 }
 
-/** Les porteurs des coureurs `camp`, morts exclus. */
-const porteurs = (s: Jeu, camp: readonly CoureurDePoursuite[]): Combatant[] =>
-  camp.flatMap((c) => (c.figurant ? [] : garanti(porteurParId(s, c.id), c.id, 'coureur'))).filter((h) => !h.dead);
-
-/** Un siège tient-il un coureur de `camp` (`jetSurfaced`) : c'est lui qui décide pour ce camp. LDB 15 l.94 */
-export const tenuParUnSiege = (s: Jeu, camp: readonly CoureurDePoursuite[]): boolean => porteurs(s, camp).some((h) => jetSurfaced(s, h));
-
-/** Le rôle du camp que tient un siège dans la poursuite `p`, la fuite s'ils en tiennent un chacun ; sans siège, celui du
- *  camp du groupe. */
-export const roleDansLaPoursuite = (s: Jeu, p: Pick<PursuitPayload, 'fuyards' | 'poursuivants'>): RoleDansLaPoursuite =>
-  (tenuParUnSiege(s, p.fuyards) || (!tenuParUnSiege(s, p.poursuivants) && porteurs(s, p.fuyards).some((h) => campOf(h) === 'groupe')) ? 'fleeing' : 'pursuing');
-
-/** Le Mouvement d'un porteur DANS la course (LDB 15 l.104-108) : celui de `corps`, sa monture en selle (LDB 14 l.179), sinon le sien, +1 pour la Cible
- *  d'une Poursuite quand une capacité le confère (Fuite ! variante AA 13 l.68 — `pursuitTargetBonus`,
- *  active en mode « Avantage de groupe »). SOURCE UNIQUE du M de
- *  poursuite : le plus lent de la course et le DR de vitesse en découlent tous deux. */
-export function pursuedMovement(h: Combatant, role: RoleDansLaPoursuite, cat: Catalogue, corps: Combatant = h): number {
-  return effectiveMovement(corps, cat) + (role === 'fleeing' ? pursuitTargetMovementBonus(h, cat) : 0);
-}
-
-/** RANGÉE d'un coureur dans la manche : son Test de Mouvement, monté par le MONTEUR CANONIQUE
- *  (`rollSeam.rollStep`, hors canal combat — la poursuite se joue hors arène) : `base` NUE, tout écart
- *  en `mods` NOMMÉS, cible dérivée.
- *
- *  SURFAÇAGE par `jetSurfaced` (SEAT-AGNOSTIQUE, patron `combatFlow.ts` — rangées de Contre-sort et
- *  d'opposition de cible) : le coureur d'un AUTRE siège garde une rangée à JOUER, c'est son joueur qui
- *  la roulera (`pilotedByHuman`/`humanControlled` sont des prédicats d'affordance LOCALE : ils
- *  voleraient le jet de l'invité). Reste TÉMOIN (`interactive:false`) le coureur qu'aucun siège ne
- *  tient — héros conduit par l'IA — et toute rangée en cadence Auto/Rapide, où les jets se lancent
- *  sans influence. Une rangée témoin NAÎT avec son `result` (roulé ici) : son DR compte dans la
- *  comparaison de la manche et `stepReady` ne l'attend jamais. */
-function pursuitRow(s: Jeu, h: Combatant, skill: string, cat: Catalogue, propre?: TestDesigne): BatchParticipant {
-  const teste: TestDesigne = propre ?? { skill: { id: monture(s, h) ? testDeRegle('poursuite', 'en-selle', cat).skill!.id : skill } };
-  const row: BatchParticipant = {
-    id: h.id, label: testSkillLabel(teste, cat), teste, difficulty: PURSUIT_DIFFICULTY, result: null, interactive: true,
-    ...rollStep({ actor: h, test: teste, difficulty: PURSUIT_DIFFICULTY }, cat),
-  };
-  if (!cadenceAuto() && jetSurfaced(s, h)) return row;
-  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
-}
-
-/** La monture de `h` en bataille, ou `undefined`. */
-const monture = (s: Pick<Jeu, 'battle'>, h: Combatant): Combatant | undefined => (s.battle ? mountOf(s.battle, h) : undefined);
-
 /** Ouvre une manche de COURSE : UNE bande, une RANGÉE par coureur (LDB 15 l.92). `undefined` sans
  *  coureur. La POSSESSION est posée par le mint (`bandStep`) : plusieurs coureurs → fenêtre de GROUPE
  *  (l.92, « tout participant » — sans elle l'arbitre rend `undefined` et l'invité ne verrait jamais la
@@ -218,7 +153,7 @@ const monture = (s: Pick<Jeu, 'battle'>, h: Combatant): Combatant | undefined =>
 function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undefined {
   const s = get();
   const label = testSkillLabel({ skill: { id: p.skill } }, s.catalogue);
-  const participants = [...p.fuyards, ...p.poursuivants].flatMap((c) => porteurs(s, [c]).map((h) => pursuitRow(s, h, p.skill, s.catalogue, c.teste)));
+  const participants = ([['fleeing', p.fuyards], ['pursuing', p.poursuivants]] as const).flatMap(([role, camp]) => camp.flatMap((c) => porteurs(s, [c]).map((h) => rangeeDeCourse(s, h, role, p.skill, c.teste))));
   return bandStep({
     // L'id est une ADRESSE (rang dans la séquence) ; la MANCHE, elle, voyage sur `meta.round` (#1852).
     id: idDansLaSequence(get, 'pursuit'),
@@ -260,19 +195,23 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void 
   });
 }
 
-/** Ouvre la poursuite entre deux camps de coureurs : la séquence, puis sa première manche. `skill` : la Compétence de
- *  Mouvement à pied, celle de la règle par défaut. LDB 15 l.90-92 */
+/** Ouvre la poursuite entre deux camps de coureurs : par ses Obstacles sous la règle qui en porte la table
+ *  (`ouvrirLaCourseDObstacles`), sinon la séquence de sa Distance, puis sa première manche. `skill` : la Compétence de
+ *  Mouvement à pied, celle de la règle par défaut. LDB 15 l.90-92 ; CRB 032 l.79-126 */
 export function ouvrirLaPoursuite(
   get: Get, set: Set,
   { fuyards, poursuivants, distance: depart, escapeAt = PURSUIT_ESCAPE_DISTANCE, skill, policy, suite }:
     Pick<PursuitPayload, 'fuyards' | 'poursuivants' | 'distance' | 'suite'> & Partial<Pick<PursuitPayload, 'escapeAt' | 'skill' | 'policy'>>,
 ): void {
   const s = get();
+  const camps: CampsDePoursuite = {
+    fuyards, poursuivants, abandonnes: [], skill: skill ?? testDeRegle('poursuite', 'a-pied', s.catalogue).skill!.id, ...(suite ? { suite } : {}),
+  };
+  if (entreeDe('regles', 'poursuite', s.catalogue)?.obstaclesDePoursuite) return ouvrirLaCourseDObstacles(get, set, camps);
   // Distance de départ bornée dans la course (1 .. escapeAt−1) — hors bornes = déjà rattrapé/semé.
   const distance = Math.max(1, Math.min(escapeAt - 1, Math.round(depart)));
   const chargeUtile: PursuitPayload = {
-    fuyards, poursuivants, abandonnes: [], distance, escapeAt, skill: skill ?? testDeRegle('poursuite', 'a-pied', s.catalogue).skill!.id,
-    ...(suite ? { suite } : {}),
+    ...camps, distance, escapeAt,
     policy: { ...PURSUIT_POLICY_DEFAUT, ...policy },
     manche: 0, phase: 'course',
   };
@@ -390,22 +329,11 @@ export const pursuitBands = makeBandFactory<BuiltCascadeStep>({
 function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: EntreeDuJournal[]): { fleeing: PursuitRunner[]; pursuers: PursuitRunner[] } {
   const s = get();
   const drDesRangees = new Map(done.participants.filter((e) => e.kind === PURSUIT_MOVE_KIND).flatMap((e) => (e.participants ?? []).map((r) => [r.id, r.result?.sl ?? 0] as const)));
-  const courent = (camp: readonly CoureurDePoursuite[], role: RoleDansLaPoursuite) => [
-    ...porteurs(s, camp).map((h) => ({ id: h.id, label: nomDe(h), movement: pursuedMovement(h, role, s.catalogue, monture(s, h)), sl: () => drDesRangees.get(h.id) ?? 0 })),
-    // Un figurant n'a de rangée nulle part : le journal est la SEULE surface de son jet.
-    ...camp.flatMap(({ id, figurant: f }) => (f ? [{
-      id, label: f.label, movement: f.movement, sl: () => {
-        const teste = { skill: { id: p.skill } };
-        const jet = rollTest({ porteur: id, teste }, f.skill, PURSUIT_DIFFICULTY, rng, 0, undefined, s.catalogue);
-        log.push({ sorte: 'jet', camp: campDuJet(f.label, { teste, difficulte: PURSUIT_DIFFICULTY }, jet), reussi: jet.success });
-        return jet.sl;
-      },
-    }] : [])),
-  ];
-  const camps = { fleeing: courent(p.fuyards, 'fleeing'), pursuers: courent(p.poursuivants, 'pursuing') };
+  const sl = ({ id, coureur: { figurant } }: CoureurEnCourse) => (figurant ? jetDuFigurant(id, figurant, p.skill, rng, s.catalogue, log).sl : drDesRangees.get(id) ?? 0);
+  const camps = { fleeing: enCourse(s, p.fuyards, 'fleeing', p.skill), pursuers: enCourse(s, p.poursuivants, 'pursuing', p.skill) };
   // Plus lent de la course = min des Mouvements de TOUS les participants.
   const slowest = Math.min(...[...camps.fleeing, ...camps.pursuers].map((c) => c.movement));
-  const total = (camp: typeof camps.fleeing): PursuitRunner[] => camp.map(({ id, label, movement, sl }) => ({ id, label, movement, total: sl() + pursuitMoveBonus(movement, slowest) }));
+  const total = (camp: readonly CoureurEnCourse[]): PursuitRunner[] => camp.map((c) => ({ id: c.id, label: c.label, movement: c.movement, total: sl(c) + pursuitMoveBonus(c.movement, slowest) }));
   return { fleeing: total(camps.fleeing), pursuers: total(camps.pursuers) };
 }
 
@@ -511,30 +439,14 @@ function recalcul(seq: PursuitSequence, p: PursuitPayload, arreteId: string | un
   // LDB 15 l.100-102
   log.push(entreeDeCompte({ flux: 'poursuite', quoi: 'recalcul', sans: { id: pris.laggard.id, nom: pris.laggard.label }, ecart: delta, distance, evasion: p.escapeAt }));
   // Sorties de course : le sacrifié, et le poursuivant qui s'est arrêté.
-  const enCourse = (camp: readonly CoureurDePoursuite[], sorti: string | undefined) => camp.filter((c) => c.id !== sorti);
+  const restent = (camp: readonly CoureurDePoursuite[], sorti: string | undefined) => camp.filter((c) => c.id !== sorti);
   const suite: PursuitPayload = {
-    ...p, distance, fuyards: enCourse(p.fuyards, pris.laggard.id), poursuivants: enCourse(p.poursuivants, arreteId),
+    ...p, distance, fuyards: restent(p.fuyards, pris.laggard.id), poursuivants: restent(p.poursuivants, arreteId),
     abandonnes: [...p.abandonnes, { id: pris.laggard.id, ...(arreteId ? { face: arreteId } : {}) }], phase: 'course', pris: undefined,
   };
   if (pursuitOutcome(distance, p.escapeAt) === 'caught') return { suite: 'fin', issue: 'caught', chargeUtile: suite, log };
   if (!suite.poursuivants.length || pursuitOutcome(distance, p.escapeAt) === 'escaped') return { suite: 'fin', issue: 'escaped', chargeUtile: suite, log };
   return { suite: 'poursuivre', chargeUtile: suite, log };
-}
-
-/** DÉNOUEMENT de la poursuite (l.94) — l'état est déjà retiré : on ne fait que raconter et enchaîner. */
-function pursuitSettle(get: Get, set: Set, seq: PursuitSequence, outcome: string): void {
-  const p = seq.chargeUtile;
-  const s = get();
-  // LDB 15 l.94. La borne de manches vaut les poursuivis semés : valeur maison, #511.
-  const issue: IssueDePoursuite = outcome === 'escaped' || outcome === SEQUENCE_BORNE ? 'escaped' : outcome === 'abandon' ? 'abandon' : 'caught';
-  const role = roleDansLaPoursuite(s, p);
-  s.ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', role, issue }));
-  if (!p.suite) return;
-  const ids = (camp: readonly CoureurDePoursuite[]) => camp.map((c) => c.id);
-  // Une fuite abandonnée fait face, une poursuite abandonnée laisse sa proie. LDB 15 l.94
-  const rejoints = issue === 'caught' || (issue === 'abandon' && role === 'fleeing');
-  const verdict: VerdictDePoursuite = { rejoints, fuyards: ids(p.fuyards), poursuivants: ids(p.poursuivants), abandonnes: p.abandonnes };
-  jouerLesClotures(get, set, [{ ...p.suite, verdict }]);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -551,20 +463,13 @@ export const TABLES = {
     [PURSUIT_CHOICE_KIND]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
-    ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (verdict.rejoints) get().lancerLeCombat(encounter); },
+    ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (verdict.rejoints || verdict.abandonnes.some((x) => x.face !== undefined)) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
   },
   sequences: {
     [PURSUIT_SEQUENCE]: {
       manche: (get, seq) => pursuitRoundFactory(get, seq),
       clore: (ctx) => pursuitClose(ctx),
-      denouer: (get, set, seq, outcome) => pursuitSettle(get, set, seq, outcome),
-      // `pursuitSettle` joue l'issue `abandon`.
-      abandon: (seq, { etat: s }) => ({
-        label: t(roleDansLaPoursuite(s, seq.chargeUtile) === 'pursuing' ? 'pursuit.abandonPoursuite' : 'pursuit.abandonFuite'),
-        title: t(roleDansLaPoursuite(s, seq.chargeUtile) === 'pursuing' ? 'pursuit.abandonPoursuiteTitre'
-          : seq.chargeUtile.suite ? 'pursuit.abandonFuiteCombatTitre' : 'pursuit.abandonFuiteTitre'),
-        issue: 'abandon',
-      }),
+      ...FIN_DE_POURSUITE,
     },
   },
 } satisfies FragmentDeTables;

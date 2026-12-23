@@ -2833,6 +2833,57 @@
     }
   },
   {
+    "id": "poursuite-oppose",
+    "type": "stakes",
+    "label": "Test opposé de la poursuite",
+    "cascade": "combat",
+    "template": "Le plus rapide des poursuivants contre le plus lent des poursuivis : six DR d’écart terminent la poursuite, sinon chaque personnage affronte un Obstacle.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 158,
+      "note": "CRB 032 l.81-83"
+    }
+  },
+  {
+    "id": "poursuite-obstacle",
+    "type": "stakes",
+    "label": "Obstacle de la poursuite",
+    "cascade": "combat",
+    "template": "Un d10 dit l’Obstacle qui barre la route.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.108-110"
+    }
+  },
+  {
+    "id": "poursuite-franchir",
+    "type": "stakes",
+    "label": "Franchir son Obstacle",
+    "cascade": "combat",
+    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.103-114"
+    }
+  },
+  {
     "id": "taverne-partie",
     "type": "stakes",
     "label": "Partie de jeu de taverne",
