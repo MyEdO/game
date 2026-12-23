@@ -135,7 +135,11 @@
 #verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
 #verdict.tests .lanceur b{font-size:17px;line-height:20px}
 #verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+/* une case sans seuil dit ce que sa table ou son dé a lu, en entier */
+#verdict.tests .lanceur>span>b:empty{display:none}
+#verdict.tests .lanceur>span>b:empty+i{white-space:normal;overflow-wrap:anywhere}
 #verdict.tests .lanceur>span>span{white-space:nowrap}
+#verdict.tests tr.libelle-valeur>td:first-child{white-space:normal;line-height:19px}
 #verdict.tests .lanceur.courant :is(b,i){color:var(--sang)}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}

@@ -201,6 +201,7 @@ export function cycle(o: PartieDeLHote): Cycle {
     ? 'Lisez le récit du retour puis continuez pour ouvrir une semaine au comptoir.'
     : 'Lisez le récit du voyage puis continuez pour explorer les lieux.');
   if (s.travelPlan?.interrupted) {
+    if (fenetre) return etape('Voyage interrompu', 'Répondez à la fenêtre ouverte. La route reprend ensuite.');
     if (s.travelRecap?.status === 'stalled' || actions.some((a) => a.id === NOM_DE_VERBE.reprendreLeVoyage && a.refus)) {
       const surcharge = s.party.find((h) => !h.dead && encumbrancePenalties(h, s.catalogue).immobile);
       if (surcharge) return etape('Alléger la charge', 'Ouvrez l’inventaire de ' + nomEnVue(s, surcharge.id) + ' et choisissez un objet à donner ou à poser au sol.');

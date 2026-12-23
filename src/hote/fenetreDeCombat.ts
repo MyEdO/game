@@ -14,11 +14,13 @@ import {
   faitsDeLEtape,
   fenetreDeDefense,
   fenetreDuJeu,
+  formatDice,
   formatMoney,
   freeActFirst,
   nomEnVue,
   opposedAttackerLabel,
   porteurParId,
+  tableStepDef,
   type Catalogue,
   type JetEnVue,
   type Jeu,
@@ -86,21 +88,34 @@ function doubleRate(etat: Partie): { libelle: string; resultat: string } | null 
   return jete ? { libelle: jete.label, resultat: String(jete.roll) } : null;
 }
 
+/** Le dé de la table que tire l'étape courante (`tableStepDef`), le d100 d'une Localisation hors d'une étape. */
+function deDeLaTable(etat: Partie): string {
+  const pc = etat.pendingCascade;
+  const table = pc?.participants[pc.cursor]?.table;
+  const die = table && tableStepDef(table.tableId, catalogueDu(etat))?.die;
+  return die ? formatDice(die).replace(/^1d/, 'd') : 'd100';
+}
+
 /** Un tirage sans seuil : qui tire à gauche ; au large, son dé et ce qu'il lit, ou la table qu'il tire, sous son
- *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. */
-function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[]): Element[] {
+ *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. Une table que
+ *  nul ne tire tient tout au large, sans nom quand le `titre` de la fenêtre le dit. */
+function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[], titre: string): Element[] {
   const lu = e.verdict ? capitale(e.verdict) : null;
   const porteur = (elements: Element[]) => entite(`heros/${e.combattant ?? e.id}`, e.qui ?? e.libelle, [...(e.combattant ? visage(etat, e.combattant) : []), ...elements], table ? 'alerte' : 'neutre');
   if (!table) return [porteur(e.qui === null ? [] : [ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
   const rate = doubleRate(etat);
   const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
   const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
+  const texte = ligne('texte', [...(lu ? [lu] : []), ...dits].join(' '));
+  if (e.qui === null && !rate) {
+    return [entite('table', e.libelle === titre ? '' : e.libelle, [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t(e.resultat ? 'ecran.tirage.tire' : 'ecran.tirage.aTirer', { de: deDeLaTable(etat) })), texte])];
+  }
   const tire = e.resultat ? [{ ...e, verdict: null }, puce('tirage', e.libelle, e.resultat)] : [];
   return [
     porteur([...cause, ...(tire.length ? tire : rate ? [{ ...e, id: 'jet', ...rate, verdict: null }] : []), ...issue]),
     entite('table', e.libelle, [
-      ...(tire.length ? [] : [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t('ecran.tirage.aTirer'))]),
-      ligne('texte', [...(lu ? [lu] : []), ...dits].join(' ')),
+      ...(tire.length ? [] : [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t('ecran.tirage.aTirer', { de: deDeLaTable(etat) }))]),
+      texte,
     ]),
   ];
 }
@@ -184,8 +199,8 @@ function jetFige(etat: Partie, e: Jet): Jet {
 }
 
 /** Les jets d'une étape : le premier à gauche, celui qui lui répond ou les autres de la bande à droite ; ce que l'étape
- *  annonce en phrase avant le dé, son issue après lui. */
-function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[] {
+ *  annonce en phrase avant le dé, son issue après lui ; `titre` : celui de la fenêtre. */
+function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: string): Element[] {
   const nus = jetsDe(corps), tenu = places(nus).get('jets/0/fige');
   const lus = nus.map((e) => (e === tenu ? jetFige(etat, e) : e));
   const [premier, ...autres] = lus;
@@ -200,7 +215,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[]
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...autres.map((e) => [e.libelle, e.resultat].filter(Boolean).join(' · ')), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]);
+    return tirage(etat, premier, table, [...autres.map((e) => [e.libelle, e.resultat].filter(Boolean).join(' · ')), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])], titre);
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;
@@ -327,10 +342,16 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const espace = etape?.reveal?.kind;
   if (espace && corps.some((e) => e.id.startsWith(`${espace}/effet/`))) return rendre(critique(etat, p, corps, espace));
   if (corps.some((e) => e.type === 'jet')) {
-    const lus = jets(etat, p, corps), poses = places(lus);
+    const lus = jets(etat, p, corps, titre), poses = places(lus);
     if (!situe || !(poses.has('table') || poses.has('tirage'))) return rendre(lus);
-    // Le tirage occupe le large : son étape se dit sous qui le tire.
-    return { ...rendre(lus.map((e) => (e.type === 'entite' && e.id.startsWith('heros/') && !places(e.elements).has('motif') ? { ...e, elements: [ligne('motif', fenetre.etape!), ...e.elements] } : e))), 'fenetre.etape': [] };
+    // Le tirage occupe le large : son étape se dit sous qui le tire, ou sous le dé que nul ne tire.
+    const etape = fenetre.etape!, tireur = lus.find((e) => e.type === 'entite' && e.id.startsWith('heros/'));
+    const dite = (e: Element): Element => {
+      if (e.type !== 'entite') return e;
+      if (tireur) return e !== tireur || places(e.elements).has('motif') ? e : { ...e, elements: [ligne('motif', etape), ...e.elements] };
+      return e.id !== 'table' || e.nom === etape ? e : { ...e, elements: [...e.elements.slice(0, -1), ligne('motif', etape), ...e.elements.slice(-1)] };
+    };
+    return { ...rendre(lus.map(dite)), 'fenetre.etape': [] };
   }
   // Un choix sans dé se règle en cartes, même quand le noyau le joue comme un geste.
   const aRetenir = choixARetenir(z);

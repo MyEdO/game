@@ -470,6 +470,7 @@ describe('une création hors du groupe à la page du projet (#7426)', () => {
     expect([avant.party.length, avant.creation?.entree], 'témoin').toEqual([5, { horsGroupe: true }]);
     p.cliquer(p.$('.vue [data-id="recruter"]'));
     expect([!!p.$('.parcours-par-etapes'), p.$('#groupe-en-bande')]).toEqual([true, null]);
+    expect(p.$('.vue [data-a="onglet"]'), 'aucune page de l’hôte au coin du parcours').toBeNull();
     p.cliquer(p.$('#etapes [data-id="creation"]'));
     expect([p.$('.parcours-par-etapes'), p.gardee().creation, p.gardee().party]).toEqual([null, null, avant.party]);
   }, 60_000);

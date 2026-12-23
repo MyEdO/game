@@ -134,6 +134,7 @@
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause),
 .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
+.combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }

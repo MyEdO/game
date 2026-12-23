@@ -52,7 +52,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, toMoney, type Money } from '../engine/money';
+export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, toMoney, type Money } from '../engine/money';
 export { rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
@@ -409,7 +409,7 @@ export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue, type GainDAmbition } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { fenetreDesParticipants, stepInteraction } from './cascade';
+export { fenetreDesParticipants, stepInteraction, tableStepDef } from './cascade';
 export { lanceurDeLaCorde } from './grappins';
 export type {
   ArmourPoints,
@@ -721,6 +721,7 @@ export {
   coquesEnVue,
   entiteConnue,
   nomEnVue,
+  pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
   type VisionDuMonde,

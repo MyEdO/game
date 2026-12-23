@@ -3,6 +3,7 @@ import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
+  eprouve,
   seuilDuJet,
   bouton,
   designe,
@@ -428,7 +429,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   const impose = j.page?.elements.find((e) => e.type === 'curseur');
   return campDuTesteur({
     cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'grand' }) : '', nom: esc(j.qui ?? ''),
-    ligne: [j.poste?.nom, j.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), seuil: seuilDuJet(j),
+    ligne: eprouve(j).map(esc).join(separateur()), seuil: seuilDuJet(j),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
     sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id, null, j.detail),
   });
@@ -497,7 +498,7 @@ function deSeul(e: Entite): string {
 function table(e: Entite): string {
   const lignes = e.elements.filter((x) => x.type === 'ligne');
   const tirage = e.elements.find((x) => x.type === 'jet');
-  const nomme = titreDuPanneau({ texte: esc(e.nom) });
+  const nomme = e.nom && titreDuPanneau({ texte: esc(e.nom) });
   const texte = defile(`<p data-texte="texte de la table">${esc(lignes[lignes.length - 1].texte)}</p>`);
   if (tirage?.type !== 'jet') return `<div id="critique">${nomme}${texte}</div>`;
   const dit = [tirage.libelle, ...lignes.slice(0, -1).map((l) => l.texte)].filter(Boolean).map(esc).join('<br>');
@@ -572,7 +573,7 @@ const carteDuChoix = (detail: 'sous' | 'titre') => (b: Bouton): string =>
  *  seuil, son résultat. */
 const jetEnLigne = (e: Jet, d: DessinsDeLHote): string => ligneDeListe({
   marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(e.qui ?? e.libelle), taille: 'petit' }), apercu: e.apercu,
-  precision: [e.poste?.nom, e.qui === null ? null : e.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()),
+  precision: eprouve(e).filter((t) => e.qui !== null || t !== e.libelle).map(esc).join(separateur()),
   fin: `${e.cible === null ? '' : `<span class="seuil">${esc(e.cible)}</span>`}${e.resultat === null ? '' : e.cible === null ? d10(esc(e.resultat)) : sceau(esc(e.resultat), 'menu', { etat: e.ton === 'reussite' ? 'reussite' : '' })}`,
 });
 
@@ -589,7 +590,7 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
     const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
     const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
     const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
-    const dits = [l.nom, j.poste?.nom, [j.libelle, j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
+    const dits = [l.nom, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
     return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${esc(l.nom || j.libelle)}</i>`}</span></${balise}>`];
   });
   const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })

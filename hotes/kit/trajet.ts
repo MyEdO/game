@@ -260,7 +260,7 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
   const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire') ?? friseDe(corps)?.navire;
   const cadence = choixDe(corps).find((c) => c.id === 'voyage/cadence');
   const deLieu = (z['exploration.gestes'] ?? []).filter((b) => b.place !== 'ecrans');
-  const gestes = arret || enFenetre ? [...reglages, ...commises].filter((e) => e.id === ABANDON) : [...reglages, ...commises, ...(z['groupe.gestes'] ?? []), ...deLieu];
+  const gestes = arret || enFenetre ? [...reglages, ...commises].filter((e) => e.id === ABANDON) : [...reglages, ...commises, ...deLieu];
   const aChacun = arret || enFenetre ? '' : (z['groupe.heros'] ?? []).map((h) => {
     const siens = h.elements.filter(estUnGeste);
     return siens.length ? `<div data-zone="groupe.heros">${rubrique({ texte: esc(h.nom) })}${dessinerLesElements(siens, d)}</div>` : '';
@@ -273,7 +273,9 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
   const cadenceEnPied = cadence ? cadenceDuVoyage(cadence) : '';
   const carte = carteDuTrajet(corps);
   const etat = (course ? etatDeLaCourse(course, aJouer && !course.course.horsManche ? texteDe(corps, 'sorte') || courant.jet.libelle : '', !enFenetre) : navire ? etatDuNavire(navire) : '') + reste + aChacun;
-  const aFaire = dessinerLesElements(gestes, d);
+  // Les choix d'une manche tombée, un par héros qui couvre la fuite, défilent au corps du panneau ; à son pied, ce qui la clôt.
+  const aChoisirAuCorps = course && !enFenetre ? reglages : [];
+  const aFaire = dessinerLesElements(gestes.filter((e) => !aChoisirAuCorps.includes(e)), d);
   const panneau = !arret && (etat || cadence || aFaire);
   const role = carte ? 'colonne-droite-basse' : 'colonne-droite';
   const mer = course ? course.id === 'poursuite/mer' : eauDe(corps) === 'mer' || eauDe(corps) !== 'fleuve-voie' && corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'));
@@ -285,7 +287,7 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
       tempsDuJour(z, d),
       arret ? '' : recitDeLaJournee(corps, avis),
       carte,
-      panneau ? cadre(colonneAuxPlaces(role, { corps: etat + (aFaire && cadenceEnPied), geste: aFaire || cadenceEnPied }), { fond: 'bois', ruban: course ? TRAJET.cadres[6].ruban : navire ? esc(navire.nom) : TRAJET.cadres[3].ruban, classe: 'bord', attrs: `id="navire" data-piece="${role}" ${place(CADRES[role])}` }) : '',
+      panneau ? cadre(colonneAuxPlaces(role, { corps: etat + dessinerLesElements(aChoisirAuCorps, d) + (aFaire && cadenceEnPied), geste: aFaire || cadenceEnPied }), { fond: 'bois', ruban: course ? TRAJET.cadres[6].ruban : navire ? esc(navire.nom) : TRAJET.cadres[3].ruban, classe: 'bord', attrs: `id="navire" data-piece="${role}" ${place(CADRES[role])}` }) : '',
       ...ECRANS.map((r, k) => { const o = ouvrables[k]; return o ? ouvrir(esc(o.nom), d.icone(o.icone), `data-piece="${r}" ${place(CADRES[r])} ${o.attrs}`) : ''; }),
       arret || enFenetre ? '' : course ? friseDeLaCourse(course) : friseDuTrajet(corps),
       arret ? cartonDeLArret(arret, z, avis, aJouer, d) : '',

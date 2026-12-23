@@ -90,3 +90,8 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .plaque.carte.retrait.fermee .portrait>div{filter:saturate(.7) brightness(.82)}
 /* la carte funeste : son nom au sang */
 .plaque.carte.funeste .n{color:#f0a48e}
+/* sur une colonne, la plaque d'un panneau tient dans sa largeur, son libellé à la ligne */
+@media (max-width:899px){
+  .colonne-de-panneau .plaque:not(.carte){max-width:100%;height:auto}
+  .colonne-de-panneau .plaque:not(.carte)>div{white-space:normal;min-height:24px}
+}

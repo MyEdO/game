@@ -7,7 +7,7 @@
  */
 import type { Entite, Jet, Puce } from '../../src/hote/elements';
 import { auxPlaces, PLACES, type AuxPlaces } from './ecran';
-import type { DessinsDeLHote } from './elements';
+import { eprouve, type DessinsDeLHote } from './elements';
 import { esc, moinsPlus, picto, type Apercu, type Reglage } from './kit';
 import { separateur } from './listes';
 import { d10, reserves, sceau } from './marques';
@@ -77,7 +77,7 @@ export function apercuDuTest(jet: Jet, d: DessinsDeLHote): Apercu {
   const jetons = lanceurs.flatMap((l) => (l.reserves ?? []).slice(0, 1).map((p) => ({ p, l })));
   const reserve = jetons[0]?.p.icone;
   return {
-    nom: jet.libelle, nature: [jet.qui, jet.poste?.nom].filter(Boolean).join(' · '),
+    nom: jet.libelle, nature: [jet.qui, ...eprouve(jet).filter((t) => t !== jet.libelle)].filter(Boolean).join(' · '),
     corps: tableDApercu(lignes.join('')) + (jetons.length ? `<div class="pied"><div class="chance">${reserve ? picto(d.icone(reserve), 20, '', 1.8) : ''}${reserves(jetons.map(({ p, l }) => ({
       valeur: Number(p.valeur), icone: l.combattant ? d.portrait(l.combattant, 'menu') : '', nom: esc([p.libelle, l.nom].filter(Boolean).join(' · ')),
     })))}</div></div>` : ''),

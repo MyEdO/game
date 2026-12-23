@@ -2,7 +2,7 @@
 // MyEdO/game#5205, MyEdO/game#5236, MyEdO/game#5742
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Choix, Formulaire, Saisie } from '../../src/hote/elements';
-import { appelDuFormulaire, dessinerLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
+import { appelDuFormulaire, dessinerLesElements, eprouve, jeuDuClic, type DessinsDeLHote } from './elements';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -68,5 +68,12 @@ describe('la valeur tenue d’un choix se distingue d’une valeur libre', () =>
     racine.innerHTML = dessinerLesElements([choix], DESSINS);
     const plaques = [...racine.querySelectorAll<HTMLElement>('.plaque')];
     expect(plaques.map((b) => [b.dataset.id, b.getAttribute('aria-pressed')])).toEqual([['arc', 'true'], ['tente', 'false']]);
+  });
+});
+
+describe('ce qu’un jet éprouve', () => {
+  it('dit le poste puis le Test, une seule fois quand ils portent le même nom', () => {
+    expect([eprouve({ poste: { nom: 'Vigie' }, libelle: 'Perception' }), eprouve({ poste: { nom: 'Vigie' }, libelle: 'Vigie' }), eprouve({ libelle: 'Vigie' })])
+      .toEqual([['Vigie', 'Perception'], ['Vigie'], ['Vigie']]);
   });
 });

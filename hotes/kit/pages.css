@@ -25,6 +25,7 @@
 @media (max-width:899px){
   .issue-du-combat :is(.banniere,.place){width:auto !important;align-self:stretch}
   .issue-du-combat .banniere span{font-size:min(60px,9.4vw)}
+  .issue-du-combat p{text-shadow:0 1px 3px var(--contour),0 0 8px var(--contour)}
   .scene-fixe:has(.issue-du-combat):not(:has(#jet)){padding-top:20vh}
   .issue-du-combat .places-empilees{width:100%;text-align:center}
   .issue-du-combat .places-empilees>div{padding-left:0 !important}

@@ -74,8 +74,8 @@ import {
   type Catalogue,
   pursuitOf, enCourse, roleDansLaPoursuite,
   taverneEnVue,
+  enCo,
   fromBrass,
-  toMoney,
   offresDuLot,
   totalDesBourses,
   libelleDuStatut,
@@ -713,7 +713,7 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
 const arrivage = (etat: Jeu & { readonly catalogue?: Catalogue }): Element[] => {
   const offres = offresDuLot({ ...etat, catalogue: catalogueDu(etat) });
   if (!offres) return [];
-  return offres.length ? offres.map((o, k) => ligne(`issue/${k}`, `${o.label} · ${t('ecran.commerce.encA', { enc: o.enc, prix: formatMoney(toMoney({ gold: o.basePrice })) })}`)) : [ligne('issue', t('ecran.marche.vide'))];
+  return offres.length ? offres.map((o, k) => ligne(`issue/${k}`, `${o.label} · ${t('ecran.commerce.encA', { enc: o.enc, prix: formatMoney(enCo(o.basePrice)) })}`)) : [ligne('issue', t('ecran.marche.vide'))];
 };
 
 /** Le corps de la fenêtre qui tient la main : sur l'étape d'attaque de la cascade, la fenêtre d'attaque

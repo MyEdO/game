@@ -303,6 +303,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (membreDuLieu) selection.membre = membreDuLieu;
     if (service) selection.service = service;
     afficher(montree);
+    // Sur une colonne, le lieu ouvert se dessine sous la ville : la vue y descend.
+    if (service && window.innerWidth < 900) vue.querySelector('#lieu')?.scrollIntoView({ block: 'start' });
   });
 
   const afficher = (v: Vue): void => {
@@ -335,7 +337,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
     menu = v.menu;
-    const coin = menu ? rondDuMenu(menu.zones, dessins, v.type === 'onglets' ? v.pages.map((o) => ({ libelle: o.libelle, attrs: `data-a="onglet" data-k="${o.id}" aria-pressed="${o.ouvert}"`, icone: dessins.icone(o.icone), ouvert: o.ouvert })) : []) : '';
+    const auCoin = (pages?: Parameters<typeof rondDuMenu>[2]) => (menu ? rondDuMenu(menu.zones, dessins, pages) : '');
+    const coin = auCoin(v.type === 'onglets' ? v.pages.map((o) => ({ libelle: o.libelle, attrs: `data-a="onglet" data-k="${o.id}" aria-pressed="${o.ouvert}"`, icone: dessins.icone(o.icone), ouvert: o.ouvert })) : []);
     if (!pause.hidden) poserLaPause(true);
     if (!menu) options = undefined;
     if (options && menu) {
@@ -410,10 +413,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (ouvert && window.innerWidth < 900 && !(relue && memeListe)) vue.querySelector(`[data-piece="${relue ? 'liste' : 'fiche'}-du-compendium"]`)?.scrollIntoView({ block: 'start' });
       return;
     }
+    // La fiche et le parcours se ferment à leur croix : du coin, le seul menu, sans les pages de l'hôte.
     if (zones && (fiche || parcours)) {
       const haut = fiche && fichee?.porteur === fiche.porteur ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
-      vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin })
-        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
+      vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin: auCoin() })
+        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin: auCoin(), ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
       // Sur une colonne, la fiche garde son défilement ; la chose qui vient de s'y ouvrir vient en vue.

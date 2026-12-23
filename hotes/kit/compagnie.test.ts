@@ -3,7 +3,7 @@
  *  groupe et ses places libres. MyEdO/game#7160, #4411 */
 import { expect, it } from 'vitest';
 import type { Entite } from '../../src/hote/elements';
-import { bouton, choix, entite, jauge, ligne, portrait } from '../godot/cibles/propositions/sources/maquettes/elements';
+import { bouton, choix, entite, jauge, ligne, portrait, puce } from '../godot/cibles/propositions/sources/maquettes/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
 
@@ -140,4 +140,10 @@ it('la salle peinte tient un voyageur debout par recrue et une chaise par place 
   expect(silhouettes({})).toBe(0);
   expect(silhouettes({ salle: true })).toBe(5 + 2);
   expect(document.querySelectorAll('.decor-d-ecran path[stroke-dasharray]')).toHaveLength(2);
+});
+
+it('le cartouche dit la compagnie, puis ses places et sa bourse à leur ligne', () => {
+  const compagnie = ZONES['groupe.titre']![0] as Entite;
+  const page = poser({ 'groupe.titre': [{ ...compagnie, elements: [...compagnie.elements, puce('bourse', 'Bourse', '12/–')] }] });
+  expect([...page.querySelectorAll('#titre .sous-titre')].map((e) => e.textContent)).toEqual(['Composer le groupe', '2 sur 4 · Bourse 12/–']);
 });

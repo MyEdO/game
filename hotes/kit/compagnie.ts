@@ -138,8 +138,8 @@ export function compagnieAComposer(z: Zones, d: DessinsDeLHote, { fermer, salle,
     nom: esc(compagnie?.nom ?? ''), classe: 'lieu', ...(salle ? { decor: decorDeLaSalle(enSalle.map((e, k) => ({ x: CADRES.salle[0] + places[k][0], vise: e === visee })), heros.length) } : {}), ...(fermer ? { fermer: d.icone('interface/fermer') } : {}),
     cadres: [
       cartoucheAuTitre({ icone: d.icone('repos/chope'), nom: esc(compagnie?.nom ?? ''), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"', fin: regles, sous: [
-        [ligneDe(compagnie, 'sous'), jaugeDesPlaces?.type === 'jauge' ? jaugeDesPlaces.texte : ''].filter(Boolean).map(esc).join(separateur()),
-        bourse?.type === 'puce' ? `${esc(bourse.libelle)} ${esc(bourse.valeur ?? '')}` : ''] }),
+        esc(ligneDe(compagnie, 'sous')),
+        [jaugeDesPlaces?.type === 'jauge' ? jaugeDesPlaces.texte : '', bourse?.type === 'puce' ? `${bourse.libelle} ${bourse.valeur ?? ''}` : ''].filter(Boolean).map(esc).join(separateur())] }),
       recruter && cadre(recruter, { fond: 'bois', ruban: MOTS.recruter, classe: 'recruter', attrs: `data-piece="colonne-gauche" ${place(CADRES['colonne-gauche'])}` }),
       enSalle.length ? `<div class="salle-des-recrues" ${place(CADRES.salle)}>${enSalle.map((e, k) => recrue(e, places[k], e === visee, d)).join('')}</div>` : '',
       depart ? cadre(afficheDuDepart(depart, d), { fond: 'bois', ruban: MOTS.depart, classe: 'campagnes', attrs: `data-piece="campagnes" ${place(CADRES.campagnes)}` }) : choisie ? cadre(`${affiche(choisie, d)}${avis ? `<div class="avis-cloues">${avis}</div>` : ''}`, { fond: 'bois', ruban: MOTS.campagnes, classe: 'campagnes', attrs: `data-piece="campagnes" ${place(CADRES.campagnes)}` }) : '',

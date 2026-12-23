@@ -62,6 +62,7 @@
   :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .place[data-emplacement="place"],
   :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .colonne-de-panneau > .place,
   :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > form .colonne-de-panneau > .place { position: static !important; width: auto !important; height: auto !important; }
+  :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .place[data-emplacement="place"] > .defile { height: auto; overflow: clip visible; }
   /* la croix au coin haut-droit de la scène, sur un rang qu'elle seule tient */
   .scene-fixe:has(> .croix) { padding-top: 66px; }
   .scene-fixe > .croix { position: absolute; right: 16px; top: 12px; z-index: 3; }

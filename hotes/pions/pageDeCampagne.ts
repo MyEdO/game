@@ -388,7 +388,7 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   const section = document.createElement('section');
   section.className = 'visite-de-campagne';
   section.innerHTML = '<div class="vue-de-la-visite"></div>'
-    + plaque('Retour ' + retourVers, 'data-retour-carte', { taille: 'petite' })
+    + plaque('Retour ' + retourVers, 'data-retour-carte')
     + `<div role="status">${glose({ texte: 'Chargement de la visite…' })}</div>`;
   page.append(section);
   const vue = section.querySelector<HTMLElement>('.vue-de-la-visite')!;
