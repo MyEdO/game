@@ -15,6 +15,7 @@ import { footprintChebyshev, footprintN, type Corps } from './footprint';
 import type { Pt } from './path';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import { chebyshev } from '../../engine/grid';
+import { isStructure, structureFaceCells } from '../../engine/structures';
 import type { Combatant, EffectSource, HitLocation } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
 import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
@@ -115,6 +116,14 @@ export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, cases: number): Pt[
 export function balayes<C extends Pick<Combatant, 'pos'>>(presents: readonly C[], trajet: readonly Pt[], rayon: number): C[] {
   const rang = (c: C): number => (c.pos ? trajet.findIndex((p) => (p.z ?? 0) === (c.pos!.z ?? 0) && chebyshev(p, c.pos!) <= rayon) : -1);
   return presents.map((c) => ({ c, n: rang(c) })).filter(({ n }) => n >= 0).sort((a, b) => a.n - b.n).map(({ c }) => c);
+}
+
+/** Ceux de `presents` que touche le cœur d'un vortex le long de `trajet` : les balayés, et les structures dont il longe ou
+ *  franchit l'arête. VDM 09 l.301 */
+export function auCoeur(presents: readonly Combatant[], trajet: readonly Pt[], rayon: number): Combatant[] {
+  const [structures, autres] = [presents.filter(isStructure), presents.filter((c) => !isStructure(c))];
+  return [...balayes(autres, trajet, rayon), ...structures.filter((s) =>
+    trajet.some((p) => (p.z ?? 0) === (s.structureEdge?.z ?? 0) && structureFaceCells(s).some((f) => chebyshev(p, f) <= rayon)))];
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:

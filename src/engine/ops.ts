@@ -229,6 +229,7 @@ import type { MotifDeRefusDeRecuperation } from './rest';
 import type { PlayerText } from '../i18n/playerText';
 import type { TraitInstance } from './statEntry';
 import { campOf } from './relations';
+import { isStructure } from './structures';
 import { woundsFromHit } from './woundsCalc';
 import type { ExposureLevel, SuiteDeCorruption } from './corruption';
 import { t } from '../i18n';
@@ -2198,6 +2199,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'kill': {
+        if (isStructure(target)) { target.effondree = true; break; } // AA 10 l.127 ; VDM 09 l.301
         fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
         break;
       }

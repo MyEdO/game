@@ -869,11 +869,20 @@ import {
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, meilleureOption, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
+import {
+  HORIZON_DE_BENEFICE,
+  cloneSousLesOps,
+  harmOfOps,
+  meilleureOption,
+  nombreDeDesignations,
+  spellActionValue,
+  valeurNetteDeZone,
+} from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import { deMax, type DiceSpec, type RNG } from '../engine/dice';
-import { ancreDeLaZdE, vortexDuSort } from '../engine/spellRange';
+import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, vortexDuSort } from '../engine/spellRange';
+import { meilleurePose } from './monde/vortex';
 import { invoquerLesVortex, ouvrirLeDeplacementDesVortex } from './combat/vortex';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
@@ -949,6 +958,7 @@ import {
 } from './combat/turnHooks';
 // usage interne (applyCast : exécuteur de Flow de sort EN COMBAT, after-aware → canal de journal unique ; Surprise : opposition figée + bande de guetteurs)
 import {
+  jouerLaRepartition,
   runCombatFlow,
   routeTriggeredTest,
   rollFrozenOpposedAttacker,
@@ -6912,11 +6922,25 @@ export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Co
     ?? null;
 }
 
-/** L'option de l'effet racine `choix` retenue à l'ouverture de l'incantation : la première admise, la meilleure pour un
- *  lanceur que le moteur conduit (`meilleureOption`). VDM 09 l.311 */
+/** Ce que `caster` attend du Sort `spell` qui touche après sa pose (`meilleurePose`) ; `undefined` hors grille. */
+function poseAttendue(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData): ReturnType<typeof meilleurePose> | undefined {
+  const cat = catalogueDu(s);
+  const mpt = sceneMetresPerTile(s.scene);
+  const forme = formeDeLaZdE(spell, caster, SANS_PALIER, mpt, cat);
+  if (!s.battle || !caster.pos || forme?.kind !== 'disque') return undefined;
+  const range = effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), 0, mpt, cat);
+  return meilleurePose({ ...caster, pos: caster.pos }, spell, forme.rayon, s.battle.combatants.filter((c) => !isOutOfAction(c, cat)),
+    (c) => aPorteeEnVue(s.scene, caster, c, range, spellSightOf(() => s), cat), mpt, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat }, cat);
+}
+
+/** L'option du choix de lancement (`choixDuLancement`) retenue à l'ouverture de l'incantation : la première admise, la meilleure
+ *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.311 ; VDM 07 l.465 */
 function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<PendingCast, 'effetAuChoix'> {
-  if (spell.effects?.kind !== 'choix') return {};
-  const admises = optionsAdmises(spell.effects.options, caster, target, catalogueDu(s));
+  const choix = choixDuLancement(spell.effects);
+  if (!choix) return {};
+  const admises = optionsAdmises(choix.noeud.options, caster, target, catalogueDu(s));
+  const pose = aiDriven(s, caster) && toucheApresSaPose(choix.noeud) ? poseAttendue(s, caster, spell)?.option : undefined;
+  if (pose !== undefined) return { effetAuChoix: pose };
   const retenue = aiDriven(s, caster) ? meilleureOption(caster, admises, (o) => o.flow, [target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: catalogueDu(s) }) : admises[0];
   return { effetAuChoix: retenue.id };
 }
@@ -7311,11 +7335,11 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
     return;
   }
   const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z);
-  const vortex = vortexDuSort(spell.effects);
-  const inZone = vortex ? [] : occupantsVises(battle.combatants, caster, spell, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl }, get().catalogue);
+  const apresSaPose = toucheApresSaPose(spell.effects);
+  const inZone = apresSaPose ? [] : occupantsVises(battle.combatants, caster, spell, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl }, get().catalogue);
   const pose = { centre: { ...centre }, cases };
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
-  if (!vortex) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id });
+  if (!apresSaPose) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id });
   resoudreLeSortDeZone(get, set, pc, caster, spell, res, inZone, pose);
 }
 
@@ -7699,22 +7723,28 @@ const aPorteeEnVue = (scene: Scene | null, caster: Combatant, m: Combatant, rang
 /** Ids que les répartitions du Sort laissent désigner (`OpsCtx.ciblesDesignables`) : `atteintes`, celles qu'il touche, pour un
  *  Sort à zone ou à nombre de cibles ; sinon tout combattant en jeu à sa portée, étendue de `pasDePortee` pas de Surincantation. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105 */
 function ciblesDesignables(get: Get, caster: Combatant, spell: SortJoue, pasDePortee: number, atteintes: () => readonly Combatant[]): string[] {
-  const s = get();
-  const cat = s.catalogue;
   if (spell.target?.kind === 'area' || spell.target?.kind === 'count') return atteintes().map((c) => c.id);
-  const range = effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, sceneMetresPerTile(s.scene), cat, spell.initiales?.range);
-  return acteursEnJeu(s).filter((c) => !c.dead && !c.outOfRencontre && aPorteeEnVue(s.scene, caster, c, range, spellSightOf(get), cat)).map((c) => c.id);
+  return aPorteeDuLanceur(get, caster, spell, pasDePortee).map((c) => c.id);
 }
 
-/** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son effet racine `choix`
- *  qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.311), les options de Surincantation prises (`options`, une fois par
+/** Les combattants en jeu à portée et en vue de `caster` pour le Sort `spell`, sa Portée étendue de `pasDePortee` pas. LDB 46 l.121 */
+function aPorteeDuLanceur(get: Get, caster: Combatant, spell: SortJoue, pasDePortee: number): Combatant[] {
+  const s = get();
+  const cat = s.catalogue;
+  const range = effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, sceneMetresPerTile(s.scene), cat, spell.initiales?.range);
+  return acteursEnJeu(s).filter((c) => !c.dead && !c.outOfRencontre && aPorteeEnVue(s.scene, caster, c, range, spellSightOf(get), cat));
+}
+
+/** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son choix de
+ *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.311), les options de Surincantation prises (`options`, une fois par
  *  prise : leurs valeurs, puis ce qu'elles y ajoutent, sur les valeurs imprimées gardées en `initiales`, et leurs effets ;
  *  LDB 47 l.15-17), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427). */
 function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'> = {}, options: readonly OptionDuLancement[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
-  const retenu = e?.kind === 'choix' ? (optionDesignee(e.options, choix.effetAuChoix) ?? e.options[0]).flow as Effets | undefined : e;
+  const auLancement = choixDuLancement(e);
+  const retenu = (auLancement ? auLancement.sous((optionDesignee(auLancement.noeud.options, choix.effetAuChoix) ?? auLancement.noeud.options[0]).flow) : e) as Effets | undefined;
   const joues: Effets[] = [options.some((o) => o.remplace) ? undefined : retenu, ...options.map((o) => o.effects)].flatMap((f) => f ?? []);
   const compose: Effets | undefined = joues.length > 1 ? { kind: 'sequence', etapes: joues.flatMap((f) => (f.kind === 'sequence' ? f.etapes : [f])) } : joues[0];
   const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
@@ -7989,8 +8019,8 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   const sl = ni ?? 0;
   const sourceSpell = sourceDissipableDe(get(), spell, caster, 0, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
-  const vortex = vortexDuSort(spell.effects);
-  const cibleAdmise = !vortex && (!affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) })));
+  const apresSaPose = toucheApresSaPose(spell.effects);
+  const cibleAdmise = !apresSaPose && (!affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) })));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
@@ -8000,10 +8030,10 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
       { ...ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }), ciblesDesignables: ciblesDesignables(get, caster, spell, 0, () => (cibleAdmise ? [target] : [])) }));
   }
-  if (vortex) poserLesVortex(get, set, caster, {
+  if (apresSaPose) poserApresLeLancer(get, set, caster, {
     casterId: caster.id, spell, res: { cast: true, roll: 0, target: 0, sl, niRequired: sl } as CastResult, critWound: false,
     duree: dureeDuLancer(get, caster, spell, sl), overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0, ...(sourceSpell ? { sourceSpell } : {}),
-  }, 0, lignes);
+  }, SANS_PALIER, lignes);
   else poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   lignes.push(entreeDIncantation(caster, spell, { id: 'lance', dr: sl, garanti: true }));
   return lignes;
@@ -8340,17 +8370,18 @@ function appliquerLeLancerSurCible(
   })];
 }
 
-/** Ce que le vortex du lancer `lancer` fait à `cibles`, qu'il balaie en un déplacement : les Dégâts et les effets du Sort, puis
- *  ceux de son cœur à celles de `auCoeur`. LDB 47 l.28 ; VDM 02 l.81 ; VDM 09 l.301 */
-export function toucherParLeVortex(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, cibles: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
+/** Ce que le lancer `lancer` fait à `cibles`, qu'un vortex balaie en un déplacement ou qu'un groupe désigné couvre : les Dégâts et
+ *  les effets du Sort, puis ceux du cœur du vortex à celles de `coeur`. LDB 47 l.28 ; VDM 02 l.81 ; VDM 07 l.465 ; VDM 09 l.301 */
+export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, cibles: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
   const { spell, res } = lancer;
   const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, zoneTalentMod: zoneTalentSpellDRMod([...cibles], get().catalogue), cibles: cibles.map((c) => c.id) };
   const projectile = isMagicMissile(spell);
   const lignes: EntreeDuJournal[] = [];
-  for (const c of cibles) {
-    if (projectile) markAttacked(caster, c);
-    lignes.push(...(projectile ? toucherParLeLancer : appliquerLeLancerSurCible)(get, set, caster, c, lancer, portee));
-    if (projectile && !isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { rng: battleRng(), startleCause: 'magic' } });
+  for (const c of new Set([...cibles, ...(coeur?.cibles ?? [])])) {
+    const couvert = cibles.includes(c);
+    if (projectile && couvert) markAttacked(caster, c);
+    if (couvert) lignes.push(...(projectile ? toucherParLeLancer : appliquerLeLancerSurCible)(get, set, caster, c, lancer, portee));
+    if (projectile && couvert && !isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { rng: battleRng(), startleCause: 'magic' } });
     if (coeur?.cibles.includes(c) && atteinteDuSort(get, caster, spell, c, { mres: res, zoneTalentMod: portee.zoneTalentMod }).atteint)
       lignes.push(...runCastFlow(get, set, c, caster, coeur.effets, ctxDuLancer(get, set, caster, spell, { sl: drDuSortContre(portee, c, get().catalogue), drDOption: lancer.drDOption, duree: lancer.duree, sourceSpell: lancer.sourceSpell })));
   }
@@ -8447,7 +8478,7 @@ export function applyCast(
     ? null
     : entreeDIncantation(caster, spell, puissanceTotale ? { id: 'puissanceTotale' } : issueDuJetDIncantation(spell, res, effetCritique, get().catalogue));
   const logLines: EntreeDuJournal[] = entree ? [entree] : [];
-  if (res.cast && !ancre && !vortexDuSort(spell.effects)) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
+  if (res.cast && !ancre && !toucheApresSaPose(spell.effects)) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
   // Le prix des options prises, avant les effets du Sort. LDB 47 l.17
   for (const { prix, source } of res.cast && !res.dispelled ? groupesPris(optionsDuLancement(caster, spell, get().catalogue), extras?.optionsDeSurincantation, drDOption) : []) {
     if (!prix) continue;
@@ -8503,8 +8534,8 @@ export function applyCast(
   const centreDirect = centreDirectDeLaZone(spell, caster, ancre);
   const poserLaZone = (): void => {
     if (!res.cast || res.dispelled) return;
-    if (vortexDuSort(spell.effects)) {
-      poserLesVortex(get, set, caster, lancer(), extras?.overcastZoneSteps ?? 0, logLines);
+    if (toucheApresSaPose(spell.effects)) {
+      poserApresLeLancer(get, set, caster, lancer(), { zone: extras?.overcastZoneSteps ?? 0, range: extras?.overcastRangeSteps ?? 0 }, logLines);
       return;
     }
     poserLaZoneDuSort(get, caster, spell, ancre, centreDirect, {
@@ -8709,6 +8740,33 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
     ...(domaine ? { domainId: { id: domaine } } : {}),
     ...(pz.rendu ? { rendu: pz.rendu } : {}),
   };
+}
+
+/** Pose ce que touche le lancer `lancer` après le Sort : ses vortex, ou les groupes que le lanceur désigne. VDM 02 l.80 ; VDM 07 l.465 */
+function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, logLines: EntreeDuJournal[]): void {
+  if (vortexDuSort(lancer.spell.effects)) poserLesVortex(get, set, caster, lancer, paliers.zone, logLines);
+  else designerLesGroupes(get, set, caster, lancer, paliers, logLines);
+}
+
+/** Fait désigner au lanceur les groupes du lancer `lancer` (`groupesDuSort`), chacun la Zone d'Effet autour d'une cible à portée,
+ *  par la répartition (`jouerLaRepartition`). VDM 07 l.465 */
+function designerLesGroupes(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, logLines: EntreeDuJournal[]): void {
+  const { spell, res } = lancer;
+  const { catalogue: cat, battle, scene } = get();
+  const noeud = groupesDuSort(spell.effects);
+  const forme = formeDeLaZdE(spell, caster, { zone: paliers.zone, range: 0 }, sceneMetresPerTile(scene), cat);
+  if (!battle || !caster.pos || !noeud || !forme) {
+    logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
+    return;
+  }
+  const { pos } = caster;
+  const centres = aPorteeDuLanceur(get, caster, spell, paliers.range).flatMap((c) => (c.pos ? [{ id: c.id, pos: c.pos }] : []));
+  const couverts = Object.fromEntries(centres.map((c) => [c.id,
+    occupantsVises(battle.combatants, caster, spell, casesDeLaZdE(forme, pos, c.pos, c.pos.z), undefined, { now: get().gameTime, sl: res.sl }, cat).map((v) => v.id)]));
+  const opsCtx = ctxDuLancer(get, set, caster, spell, { sl: res.sl, drDOption: lancer.drDOption, duree: lancer.duree, sourceSpell: lancer.sourceSpell });
+  jouerLaRepartition({ get, set, target: caster, caster, label: spell.label, opsCtx },
+    { noeud: structuredClone(noeud), rang: 1, total: nombreDeDesignations(noeud, opsCtx, caster, cat), ids: centres.map((c) => c.id), groupes: { lancer: structuredClone(lancer), couverts } }, EMPTY_FLOW); // #2097
+  logLines.push(...drainPendingLog(get, set).map((e) => e.entree));
 }
 
 /** Invoque les vortex du lancer `lancer` (op `zone` à `vortex`), au rayon de sa Zone d'Effet surincantée de `paliers` pas : au
@@ -12027,7 +12085,8 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const forme = garanti(chosenAoe && typeof chosenAoe.shape === 'object' ? chosenAoe.shape.area : undefined, action.spell, 'forme de la Zone d’Effet');
       const aoeSp = resolveSpell(action.spell, get().catalogue);
       const center = aoeSp && ancreDeLaZdE(aoeSp) === 'caster' ? enemy.pos ?? action.center : action.center;
-      set({ actorAoe: { casterId: enemy.id, cases: casesDeLaZdE(forme, enemy.pos ?? center, center, center.z) } });
+      const pose = aoeSp && toucheApresSaPose(aoeSp.effects) ? poseAttendue(get(), enemy, aoeSp) : undefined;
+      set({ actorAoe: { casterId: enemy.id, cases: pose ? clampZoneTiles(pose.cases, scene?.dimensions) : casesDeLaZdE(forme, enemy.pos ?? center, center, center.z) } });
       bus.emit(EVT.SCENE_DIRTY);
       armerLaSuite(get, set, enemy, { kind: 'zone', spellId: action.spell, centre: center }, TEMPO.aimTelegraph);
       return;

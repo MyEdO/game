@@ -80,8 +80,12 @@ import type {
   IdDeVoie,
 } from './designations';
 
-/** Une répartition en cours de désignation : `rang` sur `total`, parmi les combattants `ids`. VDM 06 l.427 */
-export interface RepartitionEnCours { noeud: NoeudDeRepartition<Effect>; rang: number; total: number; ids: readonly string[] }
+/** Une répartition en cours de désignation : `rang` sur `total`, parmi les combattants `ids`. `groupes`, d'une répartition sans
+ *  effets propres : le lancer qui touche, et qui la Zone d'Effet couvre encore autour de chaque désignable. VDM 06 l.427 ; VDM 07 l.465 */
+export interface RepartitionEnCours {
+  noeud: NoeudDeRepartition<Effect>; rang: number; total: number; ids: readonly string[];
+  groupes?: { lancer: LancerDuSort; couverts: Readonly<Record<string, readonly string[]>> };
+}
 
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —

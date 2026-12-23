@@ -89,7 +89,7 @@ import { coeurDeLaPartie, entreeDe, regle, type Catalogue, type EntreeDuDataset 
 import { marqueDeLaSorte, sourcesDuCatalogue } from '../../engine/croissances';
 import { groupesLabel, qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
-import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { deplacementDuVortex, effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
 import { deElide, enTete, pluriel, t, type MsgKey } from '../../i18n';
@@ -985,7 +985,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat), n: humanizeFormula(o.delayDays, cat) });
     case 'zone': return o.vortex
       ? t(o.vortex.nombre ? 'codex.op.zone.vortex.nombre' : 'codex.op.zone.vortex', {
-        n: o.vortex.nombre ?? 1, des: formatDice(o.vortex.distance), test: testSkillLabel(o.vortex.trajectoire, cat) ?? t('codex.flow.unTest'),
+        n: o.vortex.nombre ?? 1, des: formatDice(deplacementDuVortex(o.vortex.mouvements, cat).distance), test: testSkillLabel(deplacementDuVortex(o.vortex.mouvements, cat).trajectoire, cat) ?? t('codex.flow.unTest'),
         petits: o.vortex.petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(o.vortex.petits.nombre, cat), max: o.vortex.petits.max, metres: o.vortex.petits.jusquA, degats: o.vortex.petits.degats }) : '',
       })
       : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) });
@@ -1248,7 +1248,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
         });
       }).join(' ; ') });
     }
-    case 'repartition': return t('codex.flow.repartition', { ...repartitionDite(f, etats, cat), effet: humanizeFlow(f.effets, etats, cat) });
+    case 'repartition': return t('codex.flow.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? humanizeFlow(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
   }
   return assertNever(f);
 }

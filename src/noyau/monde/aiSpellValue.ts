@@ -35,7 +35,7 @@ import { missileDamage } from '../../engine/magic';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
-import { quantiteParDR, slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
+import { caracDuCombattant, quantiteParDR, slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG, type RNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
@@ -136,7 +136,7 @@ export const HORIZON_DE_BENEFICE = 3;
  *  alloués à l'échelle du Sort, `MED_DR` sans lui. */
 export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number }
 /** Les DR que lisent les échelles sous `ctx`. */
-const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
+export const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Endroit où le sort est lancé : sur soi, sur une unité, ou en ZdE couvrant `covered`. */
@@ -349,7 +349,7 @@ function valeurDesEffets(caster: Combatant, flow: FlowDeSort | undefined, sujets
   let raw = 0;
   const parCible = flow && reecrireFlow(flow, (n): FlowDeSort => {
     if (n.kind !== 'repartition') return n;
-    raw += valeurDeLaRepartition(caster, n, sujets, opCtx);
+    if (n.effets) raw += valeurDeLaRepartition(caster, { ...n, effets: n.effets }, sujets, opCtx);
     return EMPTY_FLOW;
   });
   const surSesCibles = spellOps(parCible, 'target');
@@ -377,12 +377,18 @@ export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: read
   return mieux && mieux.value > 0 ? mieux.item : undefined;
 }
 
+/** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
+export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'nombre' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
+  const referent = caracDuCombattant(lanceur, cat);
+  return Math.floor(valeurSansTirage(n.nombre ?? 0, referent, cat) + quantiteParDR(n.parDR, drs, referent, cat));
+}
+
 /** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la
  *  cible telle que les précédentes la laissent. */
-function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown>, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown> & { effets: FlowDeSort }, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
-  const total = Math.floor(valeurSansTirage(n.nombre ?? 0, caster, cat) + quantiteParDR(n.parDR, drs, caster, cat));
+  const total = nombreDeDesignations(n, drs, caster, cat);
   let restants = sujets.filter((s) => !n.parmi || evalCondition(n.parmi, combatConditionCtx(s, { ...drs, caster, catalogue: cat }), cat));
   let somme = 0;
   for (let rang = 0; rang < total; rang++) {

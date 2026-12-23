@@ -11,6 +11,7 @@ import type { ReglageDu } from './reglagesDuJet';
 import { effectiveSpellOf } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
+import { choixDuLancement } from '../engine/spellRange';
 import { optionsAdmises } from './combat/flowEval';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -64,13 +65,13 @@ export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string)
   return filtreDuChoix ?? cible.affects;
 }
 
-/** Les options de l'effet racine `choix` du sort en attente, jugées sur le lanceur et sa cible, vides quand il n'en a pas.
+/** Les options du `choix` de lancement (`choixDuLancement`) du sort en attente, jugées sur le lanceur et sa cible, vides quand il n'en a pas.
  *  VDM 09 l.311 */
 export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = s.pendingCast;
   const cat = catalogueDu(s);
-  const effets = pc && entreeDe('spells', pc.spellId, cat)?.effects;
-  return effets?.kind === 'choix' ? optionsAdmises(effets.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat) : [];
+  const choix = pc && choixDuLancement(entreeDe('spells', pc.spellId, cat)?.effects);
+  return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat) : [];
 }
 
 /** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */

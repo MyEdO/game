@@ -73,8 +73,8 @@ import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/gra
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
-import { meilleurCap } from './vortex';
-import { vortexDuSort } from '../../engine/spellRange';
+import { meilleurePose } from './vortex';
+import { toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -1141,12 +1141,11 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
-        const vortex = vortexDuSort(sp.data.effects);
-        if (vortex && forme.kind === 'disque') {
-          // Un vortex part du lanceur : ce que vaut son premier déplacement, vers le meilleur cap. VDM 02 l.80-81
+        if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.80-81 ; VDM 07 l.465
           const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
-          const { valeur } = meilleurCap({ ...enemy, pos }, sp.data, vortex, forme.rayon, presents, mpt, sansCible, cat);
-          if (valeur > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: pos }, kind: 'incantationDeZone', utility: valeur * (vortex.nombre ?? 1), targetId: '', coord: pos });
+          const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || chebyshev(pos, c.pos!) <= sp.range) && losAt(c.pos!), mpt, sansCible, cat);
+          if (valeur > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: pos }, kind: 'incantationDeZone', utility: valeur, targetId: '', coord: pos });
           continue;
         }
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);

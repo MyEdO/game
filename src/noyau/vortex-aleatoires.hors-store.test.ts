@@ -5,15 +5,22 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
-import { advanceTurn, applyCast } from './combatFlow';
+import { advanceTurn, applyCast, castZoneSpell, runEnemyAI } from './combatFlow';
 import { imposerLesD100 } from './battleRng.testkit';
 import { netDuTest } from './contre-sort.testkit';
+import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { lireSave, snapshotSave } from './persistance/save';
-import type { BattleState } from './etat';
+import { etatInitialDuJeu, type BattleState } from './etat';
+import { runCombatHooks } from './combatHooks';
+import { structureCombatant } from '../engine/structures';
+import { manqueDAir } from '../engine/suffocation';
+import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { decayZones, type BattleZone } from './monde/zones';
-import { emptyScene, type Scene } from './monde/scene';
+import { emptyScene, structureIsDown, type Scene } from './monde/scene';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const GLOBE = 'globe-dore-de-gehenna';
@@ -47,10 +54,11 @@ function ouvrirLeCombat(...autres: Combatant[]) {
 }
 const vortexDe = (banc: Banc): BattleZone[] => (banc.getState().battle?.zones ?? []).filter((z) => z.vortex);
 
-/** Lance `sort`, réussi, sans jouer les étapes du vortex ; `drDOption` DR de surplus vont à son option. */
-function lancer(banc: Banc, sort: string, drDOption = 0): void {
+/** Lance `sort`, réussi, sans jouer les étapes du vortex ; `drDOption` DR de surplus vont à son option, `effet` est son terme. */
+function lancer(banc: Banc, sort: string, drDOption = 0, effet?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort('lanceur', sort);
+  if (effet) jeu().jetRegler('incantation', 'effetAuChoix', effet);
   jeu().jetLancer('incantation');
   jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
@@ -215,7 +223,61 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
   });
 });
 
+describe('Vortex aléatoires : la règle, le siège distant, le Contre-sort', () => {
+  it('la distance et le Test de trajectoire sont ceux du Tableau, jamais ceux d’un Sort (VDM 02 l.80-83)', () => {
+    const { catalogue } = ouvrirLeBanc().getState();
+    const effets = (plus: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, ...plus } }] } });
+    expect(parserSousCatalogue(effetsDeSortSchema, effets({}), catalogue).success).toBe(true);
+    expect(parserSousCatalogue(effetsDeSortSchema, effets({ distance: { n: 1, sides: 4 } }), catalogue).success).toBe(false);
+  });
+
+  it('le siège distant qui tient le lanceur choisit le cap (VDM 02 l.80)', () => {
+    const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
+    lancer(banc, CENDRE);
+    banc.setState({ net: netDuTest('hote', 0, 'lanceur') });
+    const chezLInvite = appliquerLInstantane(JSON.parse(JSON.stringify(instantaneDeLaCoop(banc.getState()))), { ...etatInitialDuJeu(), net: netDuTest('invite', 1, 'lanceur') }).etat;
+    const { participants, cursor } = chezLInvite.pendingCascade!;
+    expect(participants[cursor]).toMatchObject({ kind: 'vortexCap', actorId: 'lanceur' });
+    const joue = (action: string, ...args: unknown[]) => appliquerLIntentionDUnSiege(banc.getState, 1, action, args);
+    expect(joue('jetRegler', 'cascade', 'choix', 'S', participants[cursor].id)).toBe('appliquee');
+    expect(joue('jetValider', 'cascade')).toBe('appliquee');
+    expect(vortex()[0].vortex?.centre).toMatchObject({ x: 10, y: 13 });
+  });
+
+  it('un Contre-sort qui l’emporte : aucun vortex (LDB 46 l.156)', () => {
+    const rival = ennemi('rival', 14, 10, { characteristics: { intelligence: 90, 'force-mentale': 90, endurance: 20 } as never, spells: [CENDRE],
+      skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] as never });
+    const { banc, vortex } = ouvrirLeCombat(rival);
+    const { getState: jeu } = banc;
+    jeu().incanterLeSort('lanceur', CENDRE);
+    jeu().jetLancer('incantation');
+    jeu().jetImposerLeResultat('incantation', 13);
+    expect(jeu().pendingCast?.result?.cast).toBe(true);
+    imposerLesD100(1);
+    jeu().jetValider('incantation');
+    const poser: PoseDe = (e) => (e.kind === 'contre-sort' ? 1 : undefined);
+    expect(avanceEtapeCascade(jeu, poser, () => 'solo')).toBe('declaration-de-contre-sort');
+    expect(avanceEtapeCascade(jeu, poser)).toBe('contre-sort');
+    expect(jeu().pendingCast?.result?.dispelled).toBe(true);
+    jeu().jetValider('incantation');
+    expect([jeu().pendingCast, jeu().pendingCascade]).toEqual([null, null]);
+    expect(vortex()).toHaveLength(0);
+  });
+});
+
 describe('Vortex aléatoires : l’IA', () => {
+  it('annonce la trajectoire du vortex, jamais un disque sur son lanceur (VDM 02 l.80-81)', () => {
+    const { banc } = ouvrirLeCombat(ennemi('sorcier', 4, 10, {
+      characteristics: { intelligence: 90, 'force-mentale': 40, endurance: 20 } as never, spells: [CENDRE], movement: 0,
+      skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] as never,
+    }));
+    banc.setState({ net: { ...banc.getState().net, gmSeat: undefined }, battle: { ...banc.getState().battle!, turn: 1 } });
+    runEnemyAI(banc.getState, banc.setState, 'sorcier');
+    const cases = banc.getState().actorAoe?.cases ?? [];
+    expect(cases.some((c) => c.x === 4 && c.y === 10)).toBe(false);
+    expect([5, 7, 10].map((x) => cases.some((c) => c.x === x && c.y === 10))).toEqual([true, true, true]);
+  });
+
   it('lancé sans siège, le vortex se dirige, se déplace et touche sans rien demander (VDM 02 l.80-81)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('sorcier', 4, 10, {
       characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 } as never, spells: SORTS,
@@ -266,6 +328,45 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('balaye').conditions.map((c) => c.id)).toContain('a-terre');
   });
 
+  it('Cendre et poussière : la Suffocation tient ceux qui sont dedans, plus après (VDM 09 l.301)', () => {
+    const { banc, lu } = ouvrirLeCombat(ennemi('etouffe', 18, 11, { wounds: blessuresDeBase(60) }), ennemi('dehors', 2, 22));
+    lancer(banc, CENDRE);
+    jouer(banc);
+    const finDuRound = (): void => { runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} } as never); };
+    const avant = perdu(lu('etouffe'));
+    finDuRound();
+    expect([perdu(lu('etouffe')) - avant, perdu(lu('dehors'))]).toEqual([1, 0]);
+    finDuRound();
+    expect(perdu(lu('etouffe')) - avant).toBe(2);
+    lu('etouffe').pos = { x: 2, y: 2 };
+    finDuRound();
+    expect([perdu(lu('etouffe')) - avant, manqueDAir(lu('etouffe'))]).toEqual([2, false]);
+  });
+
+  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, ceux que couvre le nuage subissent %j (VDM 09 l.303)', (dr, attendu) => {
+    const { banc, lu } = ouvrirLeCombat(ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }), ennemi('hors', 10, 16));
+    lancer(banc, CENDRE, dr);
+    jouer(banc);
+    expect([lu('bord'), lu('hors')].map((c) => (c.psychState ?? []).map((p) => [p.type, p.indice]))).toEqual([attendu, []]);
+  });
+
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.303)', (dr, tombe) => {
+    const { banc, lu } = ouvrirLeCombat(ennemi('loin', 2, 22));
+    const { catalogue } = banc.getState();
+    const mur = (x: number, y: number) => ({ x, y, side: 'E' as const, structure: 'porte-blindee' });
+    const walls = [mur(14, 10), mur(14, 12)];
+    const structures = walls.map((w) => {
+      const c = structureCombatant(entreeDe('structures', 'porte-blindee', catalogue)!, `structure-${w.x}-${w.y}`, catalogue);
+      return Object.assign(c, { pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: 0 } });
+    });
+    const s = banc.getState();
+    banc.setState({ scene: { ...s.scene!, walls } as Scene, battle: { ...s.battle!, combatants: [...s.battle!.combatants, ...structures] } });
+    lancer(banc, CENDRE, dr);
+    jouer(banc);
+    expect(walls.map((w) => structureIsDown(banc.getState().scene!, w))).toEqual([tombe, false]);
+    expect(lu('structure-14-10') === undefined).toBe(tombe);
+  });
+
   it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, le Soleil violet tue au centre : %s (VDM 09 l.303)', (dr, meurt) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60) }), ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }));
     lancer(banc, CENDRE, dr);
@@ -294,12 +395,54 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
 
   it('Que soufflent les Quatre Vents ! : quatre vortex d’un déplacement, qui repoussent et mettent À Terre sans Dégâts (VDM 07 l.465)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('balaye', 14, 10));
-    lancer(banc, VENTS);
+    lancer(banc, VENTS, 0, 'vortex');
     const caps = ['E', 'N', 'S', 'O'];
     const etapes = draineEtapes(banc.getState, 60, des(), (e) => (e.kind === 'vortexCap' ? caps.shift() : undefined));
     expect(etapes.filter((e) => e.kind === 'vortexCap')).toHaveLength(4);
     expect(vortex()).toHaveLength(0);
     expect(lu('balaye').pos).toMatchObject({ x: 16, y: 10 });
     expect([perdu(lu('balaye')), lu('balaye').conditions.map((c) => c.id)]).toEqual([0, ['a-terre']]);
+  });
+
+  /** Désigne `ids` tour à tour, puis passe ; rend les cibles offertes à chaque étape. */
+  const designer = (banc: Banc, ...ids: string[]): string[][] => {
+    const etapes = draineEtapes(banc.getState, 60, des(), (e) => (e.kind === 'cibleRepartie' ? ids.shift() ?? 'passer' : undefined));
+    return etapes.filter((e) => e.kind === 'cibleRepartie').map((e) => (e.options ?? []).map((o) => o.key));
+  };
+
+  it('Que soufflent les Quatre Vents ! : quatre groupes, chacun repoussé et À Terre, une fois chacun (VDM 07 l.465)', () => {
+    const { banc, lu, vortex } = ouvrirLeCombat(
+      ennemi('n1', 10, 5), ennemi('n2', 11, 5), ennemi('n3', 12, 5), ennemi('s', 10, 15), ennemi('e', 15, 10), ennemi('o', 5, 10), ennemi('reste', 15, 15), ennemi('loin', 10, 34));
+    lancer(banc, VENTS, 0, 'groupes');
+    const offertes = designer(banc, 'n2', 's', 'e', 'o');
+    expect(vortex()).toHaveLength(0);
+    expect(offertes).toHaveLength(4);
+    expect(offertes[0]).toEqual(['n1', 'n2', 'n3', 's', 'e', 'o', 'reste', 'passer']);
+    expect(offertes[1]).toEqual(['s', 'e', 'o', 'reste', 'passer']);
+    expect(['n1', 's', 'e', 'o'].map((id) => { const { x, y } = lu(id).pos!; return [x, y]; })).toEqual([[10, 3], [10, 17], [17, 10], [3, 10]]);
+    expect(['n1', 'n2', 'n3', 's', 'e', 'o', 'reste'].map((id) => lu(id).conditions.filter((c) => c.id === 'a-terre').length)).toEqual([1, 1, 1, 1, 1, 1, 0]);
+  });
+
+  it('Que soufflent les Quatre Vents ! : couvert par deux groupes, repoussé une seule fois, l’option comprise (VDM 07 l.465)', () => {
+    const { banc, lu } = ouvrirLeCombat(ennemi('a', 10, 6), ennemi('milieu', 11, 6), ennemi('b', 12, 6));
+    lancer(banc, VENTS, 2, 'groupes');
+    designer(banc, 'a', 'b');
+    // BFM 4 m, et 4 m pour +2 DR : quatre cases de 2 m.
+    expect(lu('milieu').pos).toMatchObject({ y: 2 });
+    expect(lu('b').conditions.filter((c) => c.id === 'a-terre')).toHaveLength(1);
+  });
+
+  it('Que soufflent les Quatre Vents ! : l’IA prend le terme qui vaut le plus (VDM 07 l.465)', () => {
+    const joues = (...places: [number, number][]) => {
+      const cibles = places.map(([x, y], i) => heros(`h${i}`, x, y));
+      const { banc, lu } = ouvrirLeCombat(ennemi('sorcier', 12, 12, { characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 } as never, spells: SORTS,
+        skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }] as never }), ...cibles);
+      banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
+      banc.getState().battle!.combatants.find((c) => c.id === 'lanceur')!.pos = { x: 0, y: 23 };
+      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS);
+      return banc.getState().pendingCast?.effetAuChoix;
+    };
+    expect(joues([12, 2], [22, 12], [2, 12], [12, 22])).toBe('groupes');
+    expect(joues([14, 12], [15, 12], [16, 12], [17, 12], [18, 12], [19, 12], [20, 12])).toBe('vortex');
   });
 });

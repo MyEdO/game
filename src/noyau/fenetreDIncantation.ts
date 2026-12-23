@@ -36,7 +36,7 @@ import {
   previewCast,
   surincantationRejugee,
 } from './combatFlow';
-import { ancreDeLaZdE } from '../engine/spellRange';
+import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import { effetDeLOption, nomDeLOption, prixDeLOption } from './codex/describe';
@@ -365,6 +365,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const surincantation = surincantationEnVue(s, cat);
   const groupes = surincantation ? optionsDeSurincantationEnAttente(s) : [];
   const prises = pc.optionsDeSurincantation ?? [];
+  const auLancement = choixDuLancement(sort.effects);
   return {
     lanceurId: lanceur.id,
     cibleId: cible.id,
@@ -388,10 +389,10 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
       : null,
-    effet: montre('effetAuChoix') && sort.effects?.kind === 'choix'
+    effet: montre('effetAuChoix') && auLancement
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? optionsDuSortEnAttente(s)[0]?.id ?? null, optionsDuSortEnAttente(s).map((option) => ({
           valeur: option.id, libelle: dataLabel(option.label), refus: refusDuReglage(s, 'effetAuChoix'),
-        }))), libelle: dataLabel(sort.effects.invite) }
+        }))), libelle: dataLabel(auLancement.noeud.invite) }
       : null,
     direction: montre('directionDePoussee')
       ? choix('directionDePoussee', pc.directionDePoussee ?? 'loin', capsDePousseeEnAttente(s).map((cap) => ({
