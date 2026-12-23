@@ -273,7 +273,7 @@ import {
 import { actorStatus } from '../engine/social';
 import { dettesPayees } from '../engine/dettes';
 import { campOf } from '../engine/relations';
-import { appliquerLesOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
+import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
@@ -1574,7 +1574,7 @@ function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef
   const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
   const source: EffectSource = { kind: 'activite', id: def.id };
   const r = depenserPourLaReputation(get, set, h, coutDeReputation(get(), h, def.id), 1, { entite: source });
-  differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) });
+  differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source }) });
   depenserDesActivites(get, set, heroId, def);
   set(touchActors(get()));
   for (const l of r.lines) get().ecrireAuJournal(l);
@@ -1732,14 +1732,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // (op existant, MÊME canal que « Observer une cible »).
       const competence = pa.teste.skill;
       if (!competence || !pa.success) return { lines: [] };
-      return { lines: appliquerLesOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
+      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'punchausen': {
       // AA 12 l.45-49
       const competence = pa.teste.skill;
       if (!pa.success || !competence) return { lines: [] };
       const ops: GameOp[] = [{ op: 'grantReverseToken', skill: competence }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, factor: PA_PER_SC } } } }];
-      return { lines: jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: pa.label, source: activitySource(pa), catalogue: cat }) };
+      return { lines: jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'reputation': {
       const entite = activitySource(pa);
@@ -1984,7 +1984,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { issue, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
-  lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, source, issue, catalogue: get().catalogue }));
+  lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue, catalogue: get().catalogue }));
   return lines;
 }
 
@@ -2039,10 +2039,10 @@ function appliquerLActivite(get: Get, set: Set): void {
   // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
   // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
   // l'écriture interlude/party finale (clés disjointes).
-  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, rng: battleRng(), set }));
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, set }));
   lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
-  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });
+  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, def.resolver === 'mecenat' ? { ...patch, aBanque: true } : patch, pa.sourceId);
   if (patch.didRevenus) set(leverLeTirage(get(), h, get().catalogue));
   set(touchActors(get()));
@@ -2332,7 +2332,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     for (const { heroId, lots } of suite.lots) {
       const h = membreParId(get(), heroId);
       if (!h || h.dead) continue;
-      for (const lot of lots) after.push(...jouerDesOps(get, set, h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), catalogue: get().catalogue }));
+      for (const lot of lots) after.push(...jouerDesOps(get, set, h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, catalogue: get().catalogue }));
     }
     set(touchActors(get()));
     for (const l of after) get().ecrireAuJournal(l);

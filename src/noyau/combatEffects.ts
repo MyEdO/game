@@ -51,11 +51,10 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import {
   d100,
-  RNG_FERME,
 } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import {
-  appliquerLesOps,
+  applyOps,
   cleDeDe,
   demandesDeDes,
   demandesDeDesDuMonde,
@@ -841,7 +840,7 @@ export function scheduleDelayedOps(
 ): void {
   const cat = base.catalogue ?? get().catalogue;
   const [delayMin, forMin] = [true, false].map((delai) => TEMPS_DU_DIFFERE.filter(({ champ }) => estUnDelai(champ) === delai)
-    .reduce((n, { champ, minutes }) => n + resolveFormula(op[champ] ?? 0, target, RNG_FERME, undefined, undefined, undefined, undefined, undefined, undefined, cat) * minutes, 0));
+    .reduce((n, { champ, minutes }) => n + resolveFormula(op[champ] ?? 0, target, undefined, undefined, undefined, undefined, undefined, undefined, cat) * minutes, 0));
   const executeAt = base.now + Math.max(0, delayMin);
   const flow: Flow = {
     kind: 'effet',
@@ -918,7 +917,7 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
  *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
  *  partent à la clôture (`reporterALaProchaineAventure`), les `delayed` sont PROGRAMMÉES
- *  (`scheduleDelayedOps`), celles des héros visés jouées d'abord sur `c` (`jouerLesOpsDuMonde`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les Imparfaites tirées (`crochetDImparfaite`), l'occupant d'un objet joué (`crochetDeLOccupant`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `appliquerLesOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
+ *  (`scheduleDelayedOps`), celles des héros visés jouées d'abord sur `c` (`jouerLesOpsDuMonde`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les Imparfaites tirées (`crochetDImparfaite`), l'occupant d'un objet joué (`crochetDeLOccupant`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
  *  untilTime/label bakés priment, sinon le contexte appelant). Renvoie le journal, ou `MAIN_RENDUE`
  *  si les dés de la feuille sont partis à la porte (l'appelant confie alors SA SUITE à l'étape ouverte,
  *  cf. `confierLaSuite`).
@@ -948,14 +947,14 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
   // avant que quoi que ce soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol,
   // affichable/lançable/posable comme un Critique. La feuille s'applique à la RÉSOLUTION du dernier dé
-  // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé, au même point du rng.
+  // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé.
   if (ouvrirLesDes(get, set, c, rest, ctx)) {
     if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
     return MAIN_RENDUE;
   }
   programmerLesDifferees(get, set, c, rest, ctx);
   const immediates = rest.filter((o) => o.op !== 'delayed');
-  if (immediates.length) lignes.push(...appliquerLesOps(c, immediates, ctx));
+  if (immediates.length) lignes.push(...applyOps(c, immediates, ctx));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
@@ -1162,7 +1161,7 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
 
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
   programmerLesDifferees(get, set, cible, ops, ctx);
-  const journal = appliquerLesOps(cible, ops, ctx);
+  const journal = applyOps(cible, ops, ctx);
   set(touchActors(get()));
   if (!get().battle) ouvrirLesContagions(get, set, [cible.id]);
   return { applique: journal };
@@ -1206,7 +1205,7 @@ export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
  * RECONSTRUIT l'`OpsCtx` porté à sa reprise (étapes `operationsDe`, `testDeclenche`, `choixDeclenche`,
  * `personneChoisie`, clôture `reprendreFlowDeCombat`) — lecture UNIQUE de la partition totale d'`OpsCtx`
  * (`engine/ops`) : la part GELÉE revient verbatim, les Combattants sont retrouvés par ID, et ce qui ne se
- * sérialise pas se REBÂTIT par un chemin nommé (le rng et le catalogue de la partie, les hooks de Corruption et de gain
+ * sérialise pas se REBÂTIT par un chemin nommé (le catalogue de la partie, les hooks de Corruption et de gain
  * d'Avantage branchés sur l'état, `onOpposingAdvantage` sur le porteur, cf. `OPS_CTX_REBATIS`).
  * `des` est monté par l'applier depuis les étapes sœurs, jamais recopié.
  *
@@ -1221,7 +1220,6 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   const crew = porte.crewIds?.map((id) => actorIn(etat, id)).filter((m): m is Combatant => !!m);
   return {
     ...porte.gele,
-    rng: battleRng(),
     idNeuf: etat.forgerUnId,
     catalogue: etat.catalogue,
     nomDIndividu: nomDIndividu(etat),
@@ -1256,7 +1254,7 @@ export function ouvrirLesDes(get: Get, set: SetFn, cible: Combatant, ops: GameOp
 /** Joue la chute de `cible` sur `metres`, son Test joué ou sans objet, par l'op `fall`, foyer unique de la règle, `de` : le dé de Dégâts tombé. */
 function jouerLaChute(get: Get, set: SetFn, cible: Combatant, metres: number, de?: number): EntreeDuJournal[] {
   const { forgerUnId, gameTime, catalogue } = get();
-  return appliquerLesOps(cible, [{ op: 'fall', hauteur: { metres } }], {
+  return applyOps(cible, [{ op: 'fall', hauteur: { metres } }], {
     idNeuf: forgerUnId, auteurId: null, now: gameTime, catalogue, ...crochetsDeBlessure(get, set), onChute: undefined,
     ...(de === undefined ? {} : { des: new Map([[cleDeDe(0, 'degats'), de]]) }),
   });
@@ -1743,8 +1741,8 @@ function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, nu
 }
 
 /** Le contexte d'ops d'une feuille jouée par le marcheur de scène. */
-const baseDeLaFeuille = (env: EffectEnv): Pick<OpsCtx, 'rng' | 'issue' | 'label' | 'objet'> & { auteurId: null } =>
-  ({ rng: battleRng(), issue: env.issue, auteurId: null, label: env.label, ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) });
+const baseDeLaFeuille = (env: EffectEnv): Pick<OpsCtx, 'issue' | 'label' | 'objet'> & { auteurId: null } =>
+  ({ issue: env.issue, auteurId: null, label: env.label, ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) });
 
 /** Les ops de `feuille` sur chaque cible de `cibles` (`applyLeafOps`), dans leur ordre ; celle dont un dé part à la porte se
  *  dit à la résolution de ce dé. #1508 */
@@ -3491,7 +3489,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
       if (!hero) return;
       const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', level: e.level, nature: e.nature }],
-        { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
+        { idNeuf: env.get().forgerUnId, auteurId: null });
       if (lignes.length) {
         env.set(touchActors(env.get()));
         lignes.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
@@ -3513,7 +3511,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       });
       if (!cible) return;
       const apres = { ...cible };
-      const lines = appliquerLesOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, auteurId: null, now: env.get().gameTime });
+      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, auteurId: null, now: env.get().gameTime });
       env.mutateHero(cible.id, (h) => ({ ...h, sinPoints: apres.sinPoints, dernierPeche: apres.dernierPeche }));
       for (const l of lines) env.get().ecrireAuJournal(l, env.porteurId);
     },
@@ -3704,7 +3702,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           appliquerAuNavire(env.get, env.set, {
             type: 'ops', on: 'navire',
             ops: [ecart < 0 ? { op: 'wounds', amount: -ecart, ignoreTB: true, ignoreAP: true } : { op: 'heal', amount: ecart }],
-          }, { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
+          }, { idNeuf: env.get().forgerUnId, auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
         }
         setVesselHull(env.get, env.set, cible, hullMax);
       }

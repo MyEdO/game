@@ -18,13 +18,14 @@ import { findTableEntryIndex } from './tables';
 import { setEnTete, resetData } from '../data/overrides';
 import { tablesDeLocalisation } from '../data';
 import type { Combatant, HitLocation } from './types';
-import { desDuTest, desEnSuite } from './dice.testkit';
+import { desEnSuite } from './dice.testkit';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { entreeDeFait, faitsDe } from './faits';
 import { campOf } from './relations';
 import type { EntreeDuJournal } from './journal';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 // Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
 // (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 07). Le corps de ce fichier est
@@ -244,14 +245,14 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
   it('Doigt sectionné : l’op POSE la plaie chirurgicale et la séquelle, quel que soit le sort du Test (l.121)', () => {
     const [perte] = flowEtapes(resolveCritique('ldb', cible(30), 'brasD', seq(83)).testFlow);
     const c = cible(30);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest });
     expect(c.traumas!.some((t) => t.needsSurgery && t.label.startsWith('Amputation'))).toBe(true);
     expect(c.traumas!.some((t) => t.traumaId === 'doigt-ampute')).toBe(true);
   });
 
   it('une amputation, une ligne : la plaie et la séquelle d’une même op sont nommées ensemble (#4911)', () => {
     const c = cible(30);
-    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest });
     expect(sortie).toEqual([entreeDeFait(c, {
       genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'amputation-plaie', unites: 1 }, { fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', forme: 'humanoide', valeur: 2,
     })]);
@@ -265,7 +266,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const parRangee = CRITIQUE_DOCS.flatMap((doc) => doc.entries.flatMap((e) => amputations(e).map((op) => ({ id: `${doc.jeu}/${e.id}`, op, lieu: LIEU[doc.localisation] }))));
     expect(parRangee.length, 'les tables portent des op `amputer`').toBeGreaterThan(0);
     for (const { id, op, lieu } of parRangee) {
-      const sortie = applyOps(cible(30), [op], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: lieu });
+      const sortie = applyOps(cible(30), [op], { auteurId: null, idNeuf: idsDeTest, location: lieu });
       expect(sortie.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte)), id).toEqual(['sequelle']);
     }
   });
@@ -273,7 +274,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
   // LDB 18 l.273
   it('op `amputer` sur le deuxième œil : l’œil posé, puis la Cécité que le cumul de deux yeux atteint', () => {
     const c = cible(30);
-    const amputerLOeil = (): EntreeDuJournal[] => applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    const amputerLOeil = (): EntreeDuJournal[] => applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
     amputerLOeil();
     expect(faitsDe(amputerLOeil())).toEqual([
       { genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'oeil-perdu', unites: 1 }], localisation: 'tete', forme: 'humanoide', valeur: 1 },
@@ -287,7 +288,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(r.critique.rangee.id).toBe('blessure-beante');
     const c = cible();
     c.traumas = avecSequelles(c.traumas, r.traumas);
-    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest });
     expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => 'fiche' in x && x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
   });
 
@@ -296,7 +297,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     // est tiré par l'op, à l'application — c'est une QUANTITÉ, pas un Test.
     const [perte] = flowEtapes(resolveCritique('ldb', cible(30), 'tete', seq(83)).testFlow);
     const c = cible(30);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: seq(7) });
+    opsAuxDes(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest }, seq(7));
     const dents = c.traumas!.find((t) => t.traumaId === 'dents-perdues')!;
     expect(dents.count).toBe(7);
     expect(dents.ops).toContainEqual({ op: 'charMod', characteristic: 'sociabilite', mod: -3 }); // 7 dents = 3 paires
@@ -305,7 +306,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
   it('« Pied sectionné » : l’op pose la plaie chirurgicale ET la séquelle permanente de mobilité', () => {
     const [perte] = flowEtapes(resolveCritique('ldb', cible(30), 'jambeD', seq(95)).testFlow); // 94-96
     const c = cible(30);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest });
     expect(c.traumas!.some((t) => t.needsSurgery)).toBe(true);
     expect(c.traumas!.some((t) => t.ops?.some((o) => o.op === 'moveScale') && !t.needsSurgery)).toBe(true);
   });
@@ -313,7 +314,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
   it('la séquelle permanente survit à la Chirurgie (le membre reste absent)', () => {
     const [perte] = flowEtapes(resolveCritique('ldb', cible(30), 'jambeD', seq(95)).testFlow);
     const c = cible(30);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest });
     c.criticalWounds = 1;
     removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid); // opère la plaie chirurgicale
     expect(c.traumas!.some((t) => t.needsSurgery)).toBe(false); // plaie réparée
@@ -364,7 +365,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const [perte] = flowEtapes(n.echec);
     const c = cible(30);
     c.traumas = avecSequelles(c.traumas, r.traumas);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(-2) });
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2) });
     const orteil = c.traumas!.find((t) => t.traumaId === 'orteil-ampute')!;
     expect(orteil.count).toBe(3); // 1 + 2 DR
     expect(orteil.ops).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -3 });
@@ -571,7 +572,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     const c = cible();
     c.traumas = avecSequelles(c.traumas, r.traumas);                                   // ce qu'`applyCriticalToTarget` pose avant la porte
     const [perte] = flowEtapes(r.testFlow);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });                           // ce que la porte applique en jouant le nœud
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest });                           // ce que la porte applique en jouant le nœud
     const plaies = c.traumas!.filter((t) => t.needsSurgery && t.label === 'Amputation');
     expect(plaies).toHaveLength(1);
     expect(plaies[0].perRound, 'l’escalade a été perdue à l’application').toEqual({ versTraumaId: 'doigt-ampute' });

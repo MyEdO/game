@@ -140,7 +140,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     const bonus = (...domaines: string[]) => {
       const { mage } = duel(...domaines);
       const avant = castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau'), env: {} });
-      applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: -2 }], { rng: desEnSuite([]), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
+      applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: -2 }], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
       return castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau'), env: {} }) - avant;
     };
     expect([bonus('feu'), bonus('metal')]).toEqual([-2, 0]);

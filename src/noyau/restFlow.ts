@@ -260,7 +260,7 @@ function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
 /** L'aube du groupe reste indépendante de la clôture du jour, même pour une nuit commencée après minuit. */
 function reveillerLeGroupe(get: Get): void {
   if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
-  const lignes = fireWakeTriggers(get, { rng: battleRng() }, get().party);
+  const lignes = fireWakeTriggers(get, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
 }
 
@@ -531,7 +531,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: readonly GameOp[], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'issue'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return jouerDesOps(get, set, hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx });
+  return jouerDesOps(get, set, hero, ops, { idNeuf: forgerUnId, auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */

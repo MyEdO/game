@@ -39,7 +39,6 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { severiteDExposition } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu } from './meteoDuLieu';
-import { battleRng } from './battleRng';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
@@ -106,7 +105,7 @@ import type { CycleDeFiche } from '../engine/disease';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { traitCapability } from '../engine/traits/dispatch';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
@@ -732,7 +731,6 @@ export function runDailyUpkeep(
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
-  const rng = battleRng();
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
   const notes: Carnet = new Map();
@@ -914,7 +912,7 @@ export function runDailyUpkeep(
         recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
       }
-      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, { rng }, party));
+      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
@@ -944,7 +942,7 @@ export function runDailyUpkeep(
         derniereNuitDuGroupe = d;
       }
     }
-    lines.push(...fireWakeTriggers(get, { rng }, dormeurs));
+    lines.push(...fireWakeTriggers(get, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
@@ -960,7 +958,7 @@ export function runDailyUpkeep(
       for (const membre of party) {
         const h = quotidien ? inBattleId(bataille, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        const applique = appliquerLesOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
+        const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));

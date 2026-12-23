@@ -11,7 +11,6 @@ import { battleRng } from './battleRng';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
-import { RNG_FERME } from '../engine/dice';
 import {
   cleDeDe,
   demandesDeDesDuMonde,
@@ -306,10 +305,10 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
   if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source, ctx.label, ctx.objet);
-  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), RNG_FERME), sourceDuLot({ label: ctx.label }));
+  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
-    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref, RNG_FERME))), battleRng());
+    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), battleRng());
   }
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
@@ -334,7 +333,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const montant = Math.round(resolveFormula(o.montant.brass, ref, RNG_FERME));
+  const montant = Math.round(resolveFormula(o.montant.brass, ref));
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
   return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
 }

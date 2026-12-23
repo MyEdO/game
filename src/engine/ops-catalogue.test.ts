@@ -11,7 +11,6 @@ import { blessuresPosees, effectiveChar } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tickDurations } from './conditions';
 import { CHUTE_DE_TEST } from './chute.testkit';
-import { deFixe } from './dice.testkit';
 import { faitsDe } from './faits';
 import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -72,7 +71,7 @@ const b = catalogue(true);
 const c = catalogue(false, true);
 const catalogues = [a, b, a] as const;
 const contexte = (catalogue: Catalogue): OpsCtx => ({
-  catalogue, auteurId: 'auteur', idNeuf: idsDeTest, rng: deFixe(4), defaultDurationRounds: 1, source: sort, sourceSpellId: sort.id,
+  catalogue, auteurId: 'auteur', idNeuf: idsDeTest, defaultDurationRounds: 1, source: sort, sourceSpellId: sort.id,
 });
 const soin: GameOp = { op: 'heal', amount: 3 };
 const mur = () => combattantDeTest({ bodyShape: 'structure', wounds: blessuresDeBase(40, 5) });

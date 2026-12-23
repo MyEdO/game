@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { appliquerLesOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { cleDeDe, demandesDeDes, tablesDepliees } from './faitsDOp';
 import { exposerALaMaladie } from './disease';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -31,7 +31,7 @@ describe('rollTable à la porte — chaque dé se demande quand le précédent e
     const commun = { catalogue, auteurId: null, idNeuf: idsDeTest, ...ctx, des };
     for (const face of faces) des.set(demandesDeDes(ops, c, commun as OpsCtx).find((d) => !des.has(d.cle))!.cle, face);
     expect(demandesDeDes(ops, c, commun as OpsCtx).every((d) => des.has(d.cle))).toBe(true);
-    appliquerLesOps(c, ops, commun);
+    applyOps(c, ops, commun);
     const temoin = combattantDeTest();
     return { cles: [...des.keys()], perte: (k: 'initiative' | 'agilite') => temoin.characteristics[k] - c.characteristics[k] };
   };
@@ -90,7 +90,7 @@ describe('exposerALaMaladie — fusion d’une exposition', () => {
     const c = combattantDeTest({ diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -1 }] });
     const op = { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' } as const;
     const attendu = exposerALaMaladie(c.diseaseExposure, op);
-    appliquerLesOps(c, [op], { catalogue, auteurId: null, idNeuf: idsDeTest });
+    applyOps(c, [op], { catalogue, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseaseExposure).toEqual(attendu);
   });
 });

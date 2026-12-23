@@ -13,10 +13,8 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { findSpellById, type SpellData } from '../data';
 import { applyOps } from '../engine/ops';
 import { endOfRound, hasCondition, poserLEtat } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
@@ -59,7 +57,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
 
   it('op condition.durationRounds → pose en Rounds (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2) });
+    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest });
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
     expect(inst.roundsLeft).toBeGreaterThanOrEqual(1);
     expect(inst.roundsLeft).toBeLessThanOrEqual(10);
@@ -69,7 +67,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
 describe('États récurrents (« un par Round »)', () => {
   it('op condition.perRound : ré-appliqué chaque fin de Round pendant la durée du sort', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction', defaultDurationRounds: 2 });
+    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, label: 'Malédiction', defaultDurationRounds: 2 });
     expect(hasCondition(c, 'hemorragique')).toBe(false); // récurrent : agit en fin de Round
     endOfRound(c, idsDeTest);
     // fin de Round 1 : +1 Hémorragique (le saignement immédiat tick aussi via endOfRound → PB)
@@ -86,7 +84,7 @@ describe('États récurrents (« un par Round »)', () => {
     c.items = [];
     // Durée 1 Round portée à 3 par Surincantation de Durée → 3 Rations (1 par Round actif).
     applyOps(c, [{ op: 'perRound', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
     expect((c.items ?? []).filter((it) => it.trappingId === 'ration').length).toBe(0); // rien à l'incantation
     endOfRound(c, idsDeTest);
     endOfRound(c, idsDeTest);

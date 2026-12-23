@@ -6,7 +6,6 @@ import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { blesseDeTest, combattantDeTest, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { livreDesPorteurs, PORTEURS_DU_CATALOGUE } from './porteursDuCatalogue.testkit';
-import { desDuTest } from './dice.testkit';
 import { blessuresPosees, blessuresReconciliees } from './characteristics';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -38,7 +37,7 @@ const cat = catalogueDeTest({
     { id: 'plus-dix-e-fm', type: 'traits', label: 'Plus dix en E et FM', source, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 10 }, { op: 'charMod', characteristic: 'force-mentale', mod: 10 }] },
   ],
 });
-const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, ...over });
+const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...over });
 
 /** Profil à 30 partout : B = 3 + 2×3 + 3 = 12 ; blessé de 2. */
 const blesse = (): Combatant => blesseDeTest(10, { kind: 'heros' });

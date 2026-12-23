@@ -22,7 +22,6 @@ import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { battleRng } from './battleRng';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
@@ -138,7 +137,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   const crit = lireCritiqueDeNavire(tete, f.de ?? null, jeu, cat);
   const auteurId = f.auteurId ?? null;
-  const ctx: OpsCtx = { rng: battleRng(), idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
   const des = new Map(Object.entries(f.des ?? {}));
   const manque = demandesDuCritique(crit, coque, f.equipageEpargne, ctx).find((d) => !des.has(d.cle));
   if (manque) {
@@ -166,7 +165,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     const { testFlow } = crewHit;
     const victimes = crewHit.victims.flatMap((id) => equipage.find((c) => c.id === id) ?? []);
     pushStep(set, (index) => bandeTriggeredTest(
-      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, rng: ctx.rng, auteurId, label: crit.label, hull: coque },
+      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque },
     ), accueilDuMonde);
   }
   if (f.coup) {

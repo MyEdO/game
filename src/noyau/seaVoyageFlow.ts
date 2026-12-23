@@ -131,7 +131,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { valeurLiee } from '../engine/formule';
-import { appliquerLesOps, entreeSansObjet, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
+import { applyOps, entreeSansObjet, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
@@ -2367,7 +2367,7 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): Applique 
   // MDG 12 l.349-352
   if (panne.compartmentDamage != null && auMoteur) {
     const boiler = buildWeapon({ label: t('sv.boilerBlast'), damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'perforante' }], uid: 'chaudiere' }); // Dégâts passés directement (weaponHit) → la spec ne sert qu'aux qualités
-    applique.push(...appliquerLesOps(auMoteur, [{ op: 'wounds', amount: panne.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, auteurId: null, weapon: boiler, location: 'corps', label: t('sv.boilerBlast'), catalogue: cat }));
+    applique.push(...applyOps(auMoteur, [{ op: 'wounds', amount: panne.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, auteurId: null, weapon: boiler, location: 'corps', label: t('sv.boilerBlast'), catalogue: cat }));
     set({ party: [...get().party] });
   }
   if (panne.engineDestroyed && get().vessel) {
@@ -2919,7 +2919,7 @@ function conclureLaReparationAuPort(get: Get, set: Set): { applique: Applique; p
   const debits = reparationGold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
   if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })], payee: false };
   const soin = missing > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: missing }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: source.libelle,
+    idNeuf: get().forgerUnId, auteurId: null, label: source.libelle,
   }) : [];
   const levees = [...fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, 'navire', 'navire réparé au port'), []), ...leverLaReparationTemporaire(get, set, source)];
   return { applique: [...soin, ...levees, ...faitsDuMouvement(get(), debits, -1, source)], payee: true };
@@ -3058,7 +3058,7 @@ function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): Applique
   const debit = garanti(debiterPiecesDetachees(vessel, party, enc, { libelle }, cat), enc, 'pièces de la réparation plafonnée');
   set({ party: debit.party, vessel: debit.vessel });
   const soin = n > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: n }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: libelle,
+    idNeuf: get().forgerUnId, auteurId: null, label: libelle,
   }) : [];
   return [...debit.faits, ...soin, ...leverLaReparationTemporaire(get, set, { libelle })];
 }
@@ -3168,7 +3168,7 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
   if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   const soin = n > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: n }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: t('fleuve.caleSeche'),
+    idNeuf: get().forgerUnId, auteurId: null, label: t('fleuve.caleSeche'),
   }) : [];
   const levee = permanente ? leverLaReparationTemporaire(get, set, { libelle: t('fleuve.caleSeche') }) : [];
   get().avancerLeTemps(heures * 60);
@@ -3648,7 +3648,7 @@ export const TABLES = {
     /** Les Dégâts de la fuite, au moins 1, qui ignorent l'Armure. MDG 12 l.326-328 */
     'mer-fuite-de-vapeur-degats': (get, set, step, hero, { steps, index }) => {
       if (!step.de?.result) return;
-      const j = hero ? appliquerLesOps(hero, [{ op: 'wounds', amount: Math.max(1, step.de.result.total), ignoreTB: false, ignoreAP: true }], { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }) : [];
+      const j = hero ? applyOps(hero, [{ op: 'wounds', amount: Math.max(1, step.de.result.total), ignoreTB: false, ignoreAP: true }], { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }) : [];
       set({ party: [...get().party] });
       noteSeaLine(get, set, j);
       return { applique: j, ...apresLEtapeDeLaPanne(get, set, steps, index) };

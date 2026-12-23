@@ -14,7 +14,6 @@ import { type Applique, type FaitApplique, estUnGain, faitsDe, gainsSommes } fro
 import { nomDe, poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
 
@@ -28,7 +27,7 @@ function heros(p: Partial<Combatant> = {}): Combatant {
     ...p,
   }) as Combatant;
 }
-const ctx = (x: Partial<OpsCtx> = {}): OpsCtx => ({ idNeuf: idsDeTest, rng: desDuTest, auteurId: null, now: 0, ...x });
+const ctx = (x: Partial<OpsCtx> = {}): OpsCtx => ({ idNeuf: idsDeTest, auteurId: null, now: 0, ...x });
 const EPEE = { label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }, qualities: [], reach: 'Moyenne' } as unknown as Weapon;
 const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}): Applique => applyOps(c, ops, ctx(x));
 const sur = { cible: 'h', camp: 'groupe' } as const;
@@ -120,7 +119,7 @@ const CORPUS: Cas[] = [
     appliquer([{ op: 'money', montant: { brass: 500 } }], c);
     return appliquer([{ op: 'money', montant: { brass: -30 } }], c, { label: 'Péage' });
   }, faits: [{ genre: 'argent', ...sur, valeur: -30 }], source: { libelle: 'Péage' } },
-  { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), { rng: deFixe(7) }),
+  { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), {}),
     faits: [{ genre: 'possession', ...sur, objet: { trapping: 'ration', nom: fixtureText('Vivres, 1 jour') }, valeur: 7 }] },
   { nom: 'profil personnalisé reçu', jouer: () => appliquer([{ op: 'giveTrapping', custom: 'Babiole' }]),
     faits: [{ genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') }, valeur: 1 }] },

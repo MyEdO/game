@@ -7,7 +7,6 @@ import { endOfRound } from './conditions';
 import { hasTraitKey } from './traits/dispatch';
 import type { Combatant } from './types';
 import { combattantDeTest, type SurchargeDeCombattant, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 // Forme bestiale (LDB 48) : `polymorphOps` (charMod + grantTrait, auto-restitués à l'expiration).
@@ -36,7 +35,7 @@ const cat = catalogueDeTest({
   ],
 });
 const ctx = (label: string, defaultDurationRounds: number): OpsCtx =>
-  ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label, defaultDurationRounds, catalogue: cat });
+  ({ auteurId: null, idNeuf: idsDeTest, label, defaultDurationRounds, catalogue: cat });
 
 /** Mage F30 E30 FM40 (formule Moyenne 3 + 6 + 4 = 13), né à B 14 imprimé : écart 1 (`blessuresPosees`). */
 const dummy = (p: SurchargeDeCombattant = {}): Combatant => {

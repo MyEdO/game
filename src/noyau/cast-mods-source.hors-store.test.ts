@@ -218,7 +218,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     const sorcier = mage({ talents: [], items: [...(mk('A').items ?? []), medaille] });
     const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
     applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
     banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemi')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
     const lu = (id: string) => garanti(actorIn(banc.getState(), id), id, 'combattant');
     const sort = garanti(findSpellById(SPELL_ID), SPELL_ID, 'sort');
@@ -234,7 +234,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     applyOps(augure, [
       { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
       { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
-    ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
+    ], { auteurId: null, idNeuf: idsDeTest, label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
       expect(SUR(augure, kind, { spell: SORT('cieux'), env: {} }) - SUR(NU(), kind, { spell: SORT('cieux'), env: {} }), `${kind} d’un sort des Cieux`).toBe(1);
       expect(SUR(augure, kind, { spell: SORT('feu'), env: {} }) - SUR(NU(), kind, { spell: SORT('feu'), env: {} }), `${kind} d’un sort d’un autre Domaine`).toBe(0);

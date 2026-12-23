@@ -23,7 +23,6 @@ import { reparationMaritime } from '../engine/seaNavigation';
 import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
-import { makeRNG } from '../engine/dice';
 import { attendreLEvenementDePort, tirerLEvenementDePort, vivreLEscale } from './evenementDePort.testkit';
 import { findTableEntry } from '../engine/tables';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -1178,7 +1177,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
 
   it('`money.groupe` est inerte dans `applyOps` (la bourse du groupe se résout à la feuille d’Effet)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'money', montant: { brass: 240 }, groupe: true }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).map((e) => texteRedige(e))).toEqual([]);
+    expect(applyOps(h, [{ op: 'money', montant: { brass: 240 }, groupe: true }], { idNeuf: idsDeTest } as never).map((e) => texteRedige(e))).toEqual([]);
   });
 
   it('un prix lié à la Taille du navire : payer débite 1d10 CO + 25 pistoles (cogue de 25 m, MDG 12 l.54), la branche « non » ne se joue pas', () => {
@@ -1710,7 +1709,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
 
   it('`combatEnMer` est inerte dans `applyOps` (op de navire)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteRedige(e))).toEqual([]);
+    expect(applyOps(h, [{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
   });
 });
 
@@ -2210,7 +2209,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
 
   it('`marcheDuPort` est inerte dans `applyOps` (op du monde)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'marcheDuPort', colonnes: 'penurie' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteRedige(e))).toEqual([]);
+    expect(applyOps(h, [{ op: 'marcheDuPort', colonnes: 'penurie' }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
   });
 
   it('hors escale, les colonnes ne changent nulle part et le journal le dit', () => {

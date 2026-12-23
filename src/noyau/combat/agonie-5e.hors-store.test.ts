@@ -50,7 +50,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     const victim = blesse();
     applyTriggeredEffects(banc.getState, combattantDeTest({ id: 'a' }), [{
       trigger, on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: COND.inconscient } }] } },
-    }], trigger, { victim, rng: aucunDe });
+    }], trigger, { victim});
     expect(victim.roundsAvantMortParCritiques).toBe(3);
   });
 

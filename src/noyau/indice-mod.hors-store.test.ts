@@ -17,11 +17,12 @@ import { deFixe } from '../engine/dice.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
+import { opSansObjet, type GameOp } from '../engine/ops';
 import { opIsBeneficial, opIsHostileControl } from '../engine/polariteDesOps';
 import type { Combatant, Weapon } from '../engine/types';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const CAT = catalogueDuProcessus();
 const DEMONIAQUE = { id: 'demoniaque' } as const;
@@ -34,7 +35,7 @@ const demon = (over: SurchargeDeCombattant = {}) =>
   combattantDeTest({ id: 'demon', kind: 'ennemi', wounds: blessuresDeBase(20), traits: [{ ...DEMONIAQUE, value: 8 }], ...over });
 /** Pose `ops` sur `c` comme le Sort `sort`, dissipable. */
 const poser = (c: Combatant, ops: GameOp[], sort = 'sort', de = 5) =>
-  applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(de), label: sort, defaultDurationRounds: 3, source: { kind: 'sort', id: sort }, sourceSpell: { spellId: sort, ni: 0, casterId: 'mage', label: sort } });
+  opsAuxDes(c, ops, { auteurId: null, idNeuf: idsDeTest, label: sort, defaultDurationRounds: 3, source: { kind: 'sort', id: sort }, sourceSpell: { spellId: sort, ni: 0, casterId: 'mage', label: sort } }, deFixe(de));
 const dissiper = (c: Combatant, sort: string) => dissipateSpell([c], sort, 'mage', []);
 const indices = (c: Combatant, id: string = DEMONIAQUE.id) => (c.traits ?? []).filter((t) => t.id === id).map((t) => t.value);
 

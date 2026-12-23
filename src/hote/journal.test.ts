@@ -29,7 +29,6 @@ import { formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
@@ -83,7 +82,7 @@ const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', 
 
 describe('le journal rédige la possession et la donnée désignée', () => {
   it('l’objet reçu par `giveTrapping` se dit par son libellé au catalogue, son nombre et sa source', () => {
-    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Générosité' });
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, label: 'Générosité' });
     expect(redigerLEntree(entree!)).toBe(`Cobaye obtient 3× ${refLabel('trappings', { id: 'ration' })} (Générosité).`);
   });
 
@@ -103,14 +102,14 @@ describe('le journal rédige la possession et la donnée désignée', () => {
   });
 
   it('le profil personnalisé reçu se dit par son nom', () => {
-    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, label: 'Songe' });
     expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');
   });
 
   it('le bien sorti se dit « perd », son nombre d’unités et sa source, au ton de l’échec chez un allié', () => {
     const c = heros();
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    const [entree] = applyOps(c, [{ op: 'objetPerdu', tirage: 'auHasard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Impayés' });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest });
+    const [entree] = applyOps(c, [{ op: 'objetPerdu', tirage: 'auHasard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Impayés' });
     expect(redigerLEntree(entree!)).toBe(`Cobaye perd ${refLabel('trappings', { id: 'ration' })} (Impayés).`);
     expect(tonDeLEntree(entree!)).toBe('echec');
   });

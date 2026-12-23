@@ -11,12 +11,10 @@ import { creatureToCombatant } from './monde/spawn';
 import type { CreatureData } from '../data/schemas/creatures.types';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combatFlow';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
@@ -37,13 +35,13 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
 /** La fin de Round de `c` au combat, tout d100 à 100 (le Brisé n'est pas récupéré), le dé d'En Flammes à `d10`. */
 function finirLeRound(c: Combatant, d10 = 1): Combatant {
   const banc = ouvrirLeBanc();
   banc.setState({ battle: { ...etatDeTourNeuf(), combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, log: [], over: null } });
   deDeCombat(100);
-  fireTriggers(banc.getState, reluDans(banc.getState, c), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+  fireTriggers(banc.getState, reluDans(banc.getState, c), 'onRoundEnd', { set: banc.setState });
   draineEtapes(banc.getState, 10, () => d10);
   return reluDans(banc.getState, c);
 }
@@ -91,11 +89,11 @@ describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, 
 
   it('le MÊME appel `fireTriggers` sert les deux kinds — `onHorloge` la Mutation, `onWake` le Trait', () => {
     const c = doubleporteur();
-    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onHorloge', { rng: desDuTest });
+    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onHorloge', {});
     expect((c.traits ?? []).filter((t) => t.id === 'haine')).toHaveLength(1); // effet de MUTATION (donnée)
     expect(hasCondition(c, COND.extenue)).toBe(false);                       // le Trait ne réagit pas à ce trigger
 
-    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onWake', { rng: desDuTest });
+    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onWake', {});
     expect(hasCondition(c, COND.extenue)).toBe(true);                        // effet de TRAIT (donnée), MÊME fonction
   });
 });
@@ -200,7 +198,7 @@ describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e
     const c = porte === 'profil'
       ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', undefined, undefined, cat)
       : creatureToCombatant(FICHE, 'e1', undefined, { optionals: trait } as never, cat);
-    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', { rng: desDuTest });
+    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', {});
     return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
   };
 

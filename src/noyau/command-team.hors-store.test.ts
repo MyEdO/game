@@ -13,7 +13,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { Scene } from './monde/scene';
-import { desDuTest } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -137,7 +136,7 @@ describe('(C) aiderLEquipe — Test de Commandement réussi pose le commandant d
     // Commandement même ~110 échoue toujours sur un 96-00, donc piloter le dé rendrait ce test fragile (cf. le
     // flake observé). On vérifie la CONSÉQUENCE déterministe (l'op pose le marqueur sur le chef).
     const chiefAfter = banc.getState().battle!.combatants.find((c) => c.id === 'chief')!;
-    applyOps(chiefAfter, [{ op: 'teamCommander', commanderId: 'cmd' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(chiefAfter, [{ op: 'teamCommander', commanderId: 'cmd' }], { auteurId: null, idNeuf: idsDeTest });
     expect(chiefAfter.commandePar).toEqual(['cmd']);
   });
 });

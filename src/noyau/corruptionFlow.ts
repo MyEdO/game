@@ -264,12 +264,11 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   const cat = s.catalogue;
   const fait = faitDuGainDeCorruption(s, hero, n, cat);
   if (!fait) return sortie;
-  const rng = battleRng();
   const lines = sortie;
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
-  sortie.push(...jouerLeGainDeCorruption(get, set, hero, rng));
+  sortie.push(...jouerLeGainDeCorruption(get, set, hero));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
@@ -292,7 +291,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  const tst = rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng);
+  const tst = rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng());
   lines.push({ sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success });
   if (tst.success) return sortie;
   lines.push(...applyMutation(get, set, hero, align));

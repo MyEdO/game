@@ -5,7 +5,6 @@ import { elanFixe } from './elan.testkit';
 import { setRule, resetRule } from './policy';
 import { applyOps, avantageDeCampSansFiche } from './ops';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 
@@ -73,26 +72,26 @@ describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
   it('`gainAdvantage` S’ADDITIONNE (NADJ 16 l.34, LDB 14 l.204-209) et s’arrête au plafond (l.198)', () => {
     setRule('combat-plafond-avantage', 3);
     const h = heros();
-    for (let i = 0; i < 2; i++) applyOps(h, [{ op: 'gainAdvantage', amount: 1 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    for (let i = 0; i < 2; i++) applyOps(h, [{ op: 'gainAdvantage', amount: 1 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(2);
-    applyOps(h, [{ op: 'gainAdvantage', amount: 5 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'gainAdvantage', amount: 5 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(3);
   });
 
   it('`topUpAdvantage` COMPLÈTE jusqu’à `amount`, sans jamais retirer (MDG 16 l.11)', () => {
     const h = heros();
-    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
-    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
+    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(2);
     poserLElan(h, 4);
-    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(4);
   });
 
   it('`spendAdvantage` sans `amount` fait perdre TOUS les Avantages (LDB 14 l.219)', () => {
     const h = heros();
     poserLElan(h, 4);
-    applyOps(h, [{ op: 'spendAdvantage' }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'spendAdvantage' }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(0);
   });
 });

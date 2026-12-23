@@ -9,7 +9,6 @@ import { itemFromTrappingById } from '../engine/items';
 import { tirerLeSort } from '../engine/lecture';
 import { castTestOf } from '../engine/magic';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -191,7 +190,7 @@ describe('le tirage de ce que porte l’anneau', () => {
   });
   it('la Créature sort du Tableau de créature aléatoire (l.468)', () => {
     const h = porteur(objet(ANNEAU, SORT));
-    applyOps(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, cible: { id: 'creature-aleatoire' } }] as never, { rng: makeRNG(4), idNeuf: idsDeTest, catalogue: CAT } as never);
+    applyOps(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, cible: { id: 'creature-aleatoire' } }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never);
     const groupes = CAT['tables.json']!.find((x) => x.id === 'creature-aleatoire')!.entries.map((r) => r.id);
     expect(groupes).toContain(h.items!.find((i) => i.trappingId === ECORCE)!.spec);
   });

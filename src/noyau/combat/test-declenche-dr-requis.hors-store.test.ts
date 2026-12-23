@@ -110,7 +110,8 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
     const { E } = heroFaceAUnEnnemi(banc, testScene());
     E.characteristics.force = 80;
     const effet: TriggeredEffect = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW } as never };
-    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { rng: { int: () => 75 }, set: banc.setState, deferInteractiveTest: true });
+    imposerLesD100(75);
+    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     expect(hasCondition(E, MARQUE, banc.getState().catalogue), 'branche réussite jouée').toBe(true);
   });
 });

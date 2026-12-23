@@ -153,7 +153,7 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { aucunDe, desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -366,7 +366,7 @@ it('le départ, son annonce et les crans du lendemain lisent le catalogue du voy
 
 /** Le héros `h` sous protection magique de la météo (op `weatherWard`) : aucun Test d'Exposition. */
 function abriteDesIntemperies(h: Combatant): Combatant {
-  applyOps(h, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver' });
+  applyOps(h, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Peau de loup d’hiver' });
   return h;
 }
 

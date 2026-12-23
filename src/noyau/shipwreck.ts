@@ -101,7 +101,7 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   const coque = navireVise(get())?.coque;
   if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
   return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: t('wreck.title'),
+    idNeuf: get().forgerUnId, auteurId: null, label: t('wreck.title'),
   });
 }
 

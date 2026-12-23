@@ -7,7 +7,6 @@
 import type { OpsCtx } from '../../engine/ops';
 import { loseWounds } from '../../engine/conditions';
 import { jeuDeCritique, REGIMES_DE_CRITIQUE } from '../../engine/critical';
-import { battleRng } from '../battleRng';
 import type { Get, Set } from '../flowTypes';
 import { instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
@@ -26,7 +25,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
     },
     onBlessureCritique: (cible, blessure, sortie) => subirUneBlessureCritique(get, set, cible, blessure, sortie),
-    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
+    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
     ...crochetDeMaladie(get, set),
     onChute: (cible, metres) => rattraperLaChute(get, set, cible, metres),

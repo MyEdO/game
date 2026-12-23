@@ -107,7 +107,7 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
   if (!c || isOutOfAction(c, catalogueDu(etat))) return;
   if (!etat.battle) return;
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
-  const entrees = fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage });
+  const entrees = fireTriggers(get, c, trigger, { set, onOpposingAdvantage });
   const suite = drainPendingLog(get, set);
   const b = get().battle;
   if (b) b.log = prolonger(get(), b.log, [...entrees.map((entree) => ev('detail', entree, c.id)), ...suite]);

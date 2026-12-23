@@ -27,7 +27,7 @@ export interface CombatEventCtx extends Omit<CombatHookCtx, 'battle'> {
   audience?: Combatant[];
   /** Contexte transmis aux triggers de données (victim/woundsDealt/location/attackKind/rng…). `set` est
    *  injecté depuis `ctx.set` (routage cadence-aware des Tests de trigger). */
-  triggerCtx: Omit<TriggerCtx, 'set'>;
+  triggerCtx?: Omit<TriggerCtx, 'set'>;
 }
 
 /** Rend le nombre d'effets de DONNÉES exercés (passés par l'enveloppe `ciblesDeLEffet`). */

@@ -5,7 +5,6 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { applyCrewHit, lireCritiqueDeNavire } from './shipCritical';
 import { applyOps, type GameOp } from './ops';
 import { hullShipSize, shipSizeOfLength } from './shipBuild';
-import { makeRNG } from './dice';
 import { hasCondition } from './conditions';
 import { SHIP_CRIT_SET, SHIP_CRITICAL_TABLES, findFallTable } from '../data/shipCriticals';
 import { findVehicleById, shipConstruction } from '../data';
@@ -129,8 +128,8 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
       const be = 3; // Endurance 31 → BE 3
       // Le fait de la chute ouvre le journal de chaque op ; les faits de ses États le suivent.
       const chutes = [
-        applyOps(gabier, ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE })[0],
-        applyOps(vigie, ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE })[0],
+        applyOps(gabier, ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE })[0],
+        applyOps(vigie, ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE })[0],
       ].map((e) => (e.sorte === 'fait' && e.fait.genre === 'chute' ? e.fait : undefined));
       expect(chutes.map((f) => f?.table), 'MDG 13 l.684').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
       const metres = chutes.map((f) => f!.valeur);
@@ -214,7 +213,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
 
   it('hors contexte de coque : anomalie nommée, jamais une chute de 0 m', () => {
     const c = cible();
-    expect(() => applyOps(c, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow(/aucune Taille de coque/);
+    expect(() => applyOps(c, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest })).toThrow(/aucune Taille de coque/);
     expect(c.wounds.current, 'rien n’a été appliqué en douce').toBe(200);
   });
 
@@ -224,7 +223,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
     expect(tables.some((table) => table.id === 'tomberDuGreement')).toBe(true);
     setEnTete('shipCriticalsCoque', [{ ancetre: '', champ: 'tablesDeChute', valeur: [] }]);
     try {
-      expect(() => applyOps(cible(), ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE }))
+      expect(() => applyOps(cible(), ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE }))
         .toThrow(/table de hauteur inconnue.*tomberDuGreement/);
     } finally {
       setEnTete('shipCriticalsCoque', [{ ancetre: '', champ: 'tablesDeChute', valeur: tables }]);
@@ -233,9 +232,9 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
 
   it('station sans colonne de hauteur : anomalie nommée', () => {
     const pontier = marin('pontier', { shipStation: 'pont' } as Partial<Combatant>);
-    expect(() => applyOps(pontier, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE })).toThrow(/colonne de hauteur/);
+    expect(() => applyOps(pontier, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE })).toThrow(/colonne de hauteur/);
     const sansStation = marin('sans-station');
-    expect(() => applyOps(sansStation, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE })).toThrow(/colonne de hauteur/);
+    expect(() => applyOps(sansStation, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE })).toThrow(/colonne de hauteur/);
   });
 });
 
@@ -281,8 +280,8 @@ describe('« 3 × mètres + 1d10 » n’a qu’UN foyer dans `src/**`', () => {
     const duGreement = marin('greement', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
     const connue = marin('connue');
     // 25 m = la colonne nid-de-pie d'une coque Moyenne, sans dé de hauteur : les deux chutes tirent le même 1d10.
-    applyOps(duGreement, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7), hull: MOYENNE });
-    applyOps(connue, [{ op: 'fall', hauteur: { metres: 25 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) });
+    applyOps(duGreement, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE });
+    applyOps(connue, [{ op: 'fall', hauteur: { metres: 25 } }], { auteurId: null, idNeuf: idsDeTest });
     expect(duGreement.wounds.current).toBe(connue.wounds.current);
     expect(hasCondition(duGreement, 'a-terre')).toBe(hasCondition(connue, 'a-terre'));
   });
