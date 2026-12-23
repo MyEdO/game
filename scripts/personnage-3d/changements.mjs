@@ -12,6 +12,7 @@ import { baseDuDiff } from '../gates/classerPush.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { SUIVI, TRAVAIL, ceQuiChange, depotDe, listerImage } from '../guards/lib/gitPorte.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 
 /** Les fichiers hors de la chaîne qu'ouvre une reconstruction (`construire.py`, `element/construire.py`), et la famille
  *  seule à l'ouvrir, ou `null` : `seuils.py`, `habillage.py`, `arete/apparences.py`, `decor/gabarit.py`,
@@ -42,7 +43,7 @@ const MODULES_EVALUES = [
 export function racinesDesReconstructions() {
   const evalues = clotureDImports(MODULES_EVALUES, { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })
   const partagees = ['scripts/personnage-3d/', 'hotes/godot/projet/modeles/', ...evalues]
-  return { ...LUS_PAR_LA_CHAINE, ...Object.fromEntries(partagees.map((racine) => [racine, null])) }
+  return { ...LUS_PAR_LA_CHAINE, ...tableTotale(partagees, () => null) }
 }
 
 /** Les chemins suivis changés de `base` à l'arbre de travail, et les non-suivis non ignorés, triés. */
