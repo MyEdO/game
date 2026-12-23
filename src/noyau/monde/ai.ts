@@ -806,15 +806,20 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // EXCEPTION (AA 10 l.138) : une pièce de siège peut n'avoir QUE la STRUCTURE en vue (défenseurs cachés
   // derrière le parapet) — elle a alors un vrai coup jouable (brécher la porte, ou recharger pour la brécher),
   // on ne la fait pas errer.
+  // Un assaillant sans route vers aucun adversaire marche sur la structure la plus proche qu'il abîme en mêlée.
   if (heroes.length === 0 && shootableStructures.length === 0
       && !attaquesDeStructure.some(({ attaque, poussee }) => attaque || poussee)) {
     // Le plus proche par la distance à fermer ; sans route vers aucun, rien à approcher.
-    let closest: { c: Combatant; mesure: (k: string) => number | undefined; reste: number } | null = null;
-    for (const c of adversaires) {
-      const mesure = c.pos ? distanceAFermer(c) : null;
-      const reste = mesure?.(hereKey);
-      if (mesure && reste !== undefined && (!closest || reste < closest.reste)) closest = { c, mesure, reste };
-    }
+    const lePlusProche = (cibles: readonly Combatant[]) => {
+      let closest: { c: Combatant; mesure: (k: string) => number | undefined; reste: number } | null = null;
+      for (const c of cibles) {
+        const mesure = c.pos ? distanceAFermer(c) : null;
+        const reste = mesure?.(hereKey);
+        if (mesure && reste !== undefined && (!closest || reste < closest.reste)) closest = { c, mesure, reste };
+      }
+      return closest;
+    };
+    const closest = lePlusProche(adversaires) ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])));
     if (!closest) return forced({ kind: 'fin' });
     let to: Pt | null = null;
     let bestD: number | null = null;
