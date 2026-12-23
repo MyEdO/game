@@ -46,7 +46,7 @@ import {
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { coucheDArmureSchema, type CoucheDArmure, type EssaiDArmure, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
-import type { ArmeDerivee, ConsequenceDeManiement, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
+import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { t, type MsgKey } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -89,7 +89,7 @@ import { toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique, memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { itemCapability } from './capabilities';
+import { itemCapability, type CapaciteDObjet } from './capabilities';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
@@ -2013,7 +2013,7 @@ export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = ca
 }
 
 /** Enc des objets portant la capacité `cap` dans les inventaires de `porteurs`, à l'Enc du catalogue de chaque objet. */
-export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], cap: keyof ItemCapabilities): number {
+export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], cap: CapaciteDObjet): number {
   return porteurs.reduce((s, c) => s + (c.items ?? []).filter((i) => itemCapability(i, cap)).reduce((e, i) => e + i.enc, 0), 0);
 }
 
@@ -2021,7 +2021,7 @@ export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], c
  *  au moins (`retirerLesUnites`), dits dans `a` sous `source`. Mute les porteurs. */
 export function consommerLaCapacite(
   porteurs: readonly Combatant[],
-  cap: keyof ItemCapabilities,
+  cap: CapaciteDObjet,
   enc: number,
   a: Applique,
   source: SourceDuFait,

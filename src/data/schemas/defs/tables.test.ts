@@ -16,7 +16,7 @@ describe('tables.json — chaque table couvre son dé depuis 1', () => {
 
   it('REFUSE une rangée du milieu sans plafond dans une table ouverte en haut', () => {
     const doc = clone();
-    const ouverte = doc.find((t) => t.entries.some((r) => r.max === null));
+    const ouverte = doc.find((t) => t.entries.some((r: { max: number | null }) => r.max === null));
     expect(ouverte, 'aucune table ouverte — la fixture ne mesure rien').toBeDefined();
     const rangee = ouverte!.entries[2];
     rangee.max = null;

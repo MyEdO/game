@@ -541,7 +541,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 132
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "attractive",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7f20a77160322940"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.55"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "charme"
+              },
+              "manual": true,
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "baratiner",
@@ -847,7 +885,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-legs",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "96691f31f071ccf0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.648"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "course",
+              "donne": "unites"
+            },
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "saut",
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "bricoleur",
@@ -1210,10 +1293,24 @@
           "note": "CRB 021 l.680"
         },
         "max": 1,
-        "test": null,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "guerison"
+              },
+              "when": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "donne": "unites"
+            }
+          ]
+        },
         "combat": {
-          "surgery": true,
-          "soinAuxUnites": true
+          "surgery": true
         }
       }
     ]
@@ -4018,7 +4115,54 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "river-guide",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "15457207e5637f10"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.530"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ramer"
+              },
+              "contexte": "perilDesEaux",
+              "jusqua": "intermediaire",
+              "donne": "dispense"
+            },
+            {
+              "skill": {
+                "id": "voile"
+              },
+              "contexte": "perilDesEaux",
+              "jusqua": "intermediaire",
+              "donne": "dispense"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "haine",
@@ -4486,7 +4630,51 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "schemer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0efbee5699ebb447"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.558"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ragot"
+              },
+              "donne": "unites"
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "politique"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "invocation",
@@ -5242,7 +5430,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "master-of-disguise",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f7eefbd06f388435"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.410"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "divertissement",
+                "spec": "interpretation"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maitrise-des-des",
@@ -5863,7 +6089,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "numismatics",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0e313643e561e9e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.448"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "heraldique"
+              },
+              "manual": true,
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "evaluation"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "obstine",
@@ -6387,7 +6658,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sea-legs",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0c48b46788c98d88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.562"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "contexte": "premierJourEnMer",
+              "donne": "dispense"
+            },
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "contexte": "tempeteEnMer",
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "pilote",
@@ -8669,7 +8985,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tower-of-memories",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "30592786c0c08949"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.692"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "savoir"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "trappeur",
@@ -8943,7 +9296,47 @@
       "book": "livre-de-base",
       "page": 147
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "master-tradesman-trade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9d0a6cf5942f9f28"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.418"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "metier"
+              },
+              "specFromInstance": true,
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tres-fort",

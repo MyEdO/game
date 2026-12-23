@@ -18,6 +18,7 @@ export { entrees, titreLibre } from '../../../../kit/ouverture';
 export * from '../../../../kit/pages';
 export * from '../../../../kit/planche';
 export * from '../../../../kit/saisies';
+export { poste } from '../../../../kit/scene';
 export * from '../../../../kit/survols';
 export * from '../../../../kit/textes';
 export { planDeVille } from '../../../../kit/ville';

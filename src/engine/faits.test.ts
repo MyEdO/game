@@ -178,13 +178,12 @@ describe('applyOps rend ses faits en entrées', () => {
       .toEqual([{ ...bien, valeur: 3 }, { ...argent, valeur: 12 }, { ...autre, valeur: 3 }]);
   });
 
-  it('l’objet perdu se dit par EXACTEMENT un fait de possession négatif, sans ligne', () => {
+  it('l’objet perdu se dit par EXACTEMENT un fait de possession négatif', () => {
     const catalogue = catalogueDeLaBabiole();
     const c = heros();
     appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
     const a = appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], c, { catalogue });
     expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1 }]);
-    expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(c.items).toEqual([]);
   });
 

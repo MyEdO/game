@@ -62,11 +62,11 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
       expect(usesSuddenDeath(important)).toBe(true);
     });
   });
-  it('Mort subite : l’Inconscient du figurant est dit par son seul fait (LDB 18 l.44, l.46)', () => {
+  it('Mort subite : les Blessures restantes perdues, puis l’Inconscient du figurant, chacun par son fait (LDB 18 l.44, l.46)', () => {
     const f = blesseDeTest(2, { id: 'f', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
     const log: Applique = [];
     appliquerMortSubite(f, null, log);
-    expect(log.map(donneeDe)).toEqual([faitDEtat('f', 'inconscient')]);
+    expect(log.map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'f', camp: 'hostile', valeur: -2 }, faitDEtat('f', 'inconscient')]);
   });
   describe('Mort Subite — portée réglable (LDB 18 l.42) ; jamais les PJ', () => {
     afterEach(() => resetRule('combat-mort-subite'));

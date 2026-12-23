@@ -44,9 +44,10 @@ import {
   flowDeConsommableSchema,
   mecaniqueDe,
   passifsDe,
-  preparationDObjetSchema,
+  portesSansDuree,
   REGIMES_DES_EFFETS_DECLENCHES,
   triggeredEffectSchema,
+  preparationDObjetSchema,
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
@@ -208,9 +209,10 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   avantagesDuModele?: { usure?: { table: { id: string } } };
   remplace?: readonly string[];
   consumable?: unknown;
+  consumableDuration?: unknown;
   preparation?: PreparationId;
-  preparations?: readonly { id: PreparationId }[];
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'preparation' | 'preparations'>>)[];
+  preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
 function affinerLesQualites(
@@ -503,7 +505,10 @@ const doc = document(
           const usure = entreeDe('effectTables', e.avantagesDuModele?.usure?.table.id, cat());
           if (usure?.entries.some((r) => !issueDUsureSchema.safeParse(r.id).success))
             ctx.addIssue({ code: 'custom', path: ['avantagesDuModele', 'usure'], message: `${e.id} : une rangée de « ${usure.id} » n’est pas une issue d’usure (${issueDUsureSchema.options.join(', ')})` });
-          for (const forme of [e, ...(e.variants ?? []).map((variante) => ({ ...e, ...variante }))]) {
+          // #6723
+          for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
+            for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumableDuration === undefined)
+              for (const message of portesSansDuree(usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
             if (forme.preparations && (!forme.consumable || !forme.preparation || forme.preparations.some((p) => p.id === forme.preparation)))
               ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent un usage par défaut (\`consumable\`) et sa préparation (\`preparation\`), que la liste ne répète pas` });
           }

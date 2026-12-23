@@ -35,7 +35,7 @@ import { dissipateSpell } from '../engine/dispel';
 import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
-import { gameOpSchema, CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema, mecaniqueDe, CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
@@ -44,7 +44,7 @@ import type { Applique } from '../engine/faits';
 import type { SpellDuration } from '../engine/spellDuration';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe, jetDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -327,20 +327,20 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
     expect(CHAMPS_EXCLUS_DE_CARRIED).toContain('grapple');
   });
 
-  it('« carried » seul ou à durée propre, en Rounds ou d’horloge, passe, et une durée SANS « carried » passe', () => {
-    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true }, catalogueDuProcessus()).success).toBe(true);
+  it('« carried » à durée propre, en Rounds ou d’horloge, passe ; une durée SANS « carried » passe ; sans durée, il est refusé hors d’une source qui la donne', () => {
+    expect(refus({ op: 'condition', id: { id: 'sonne' }, carried: true })).toContain('« carried ») exige une durée');
+    expect(parserSousCatalogue(mecaniqueDe({ dureeDeLaSource: 'admis' }).gameOp, { op: 'condition', id: { id: 'sonne' }, carried: true }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true, durationHours: 3 }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'empetre' }, escapeStrength: 40 }, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('« carried » sans DURÉE de contexte ne pose RIEN, et le dit au journal', () => {
+  it('« carried » sans DURÉE de contexte : erreur nommée, rien posé (#6723)', () => {
     const c = mk('heros', 'seul');
-    const lines = applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    expect(() => applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) })).toThrow(/durée de l’op.*condition/);
     expect(stacks(c, 'sonne'), 'un État PORTÉ a été posé sans source à durée — il serait permanent').toBe(0);
     expect(c.activeEffects ?? [], 'un effet porteur PERMANENT a été posé').toHaveLength(0);
-    expect(lines.map((e) => texteDe(e)).join(' | ')).toContain('« carried » exige une DURÉE');
   });
 
   it('un Sort à Durée INSTANTANÉE portant un `carried` est refusé au parse du document', () => {
@@ -350,7 +350,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
     const instantane = { ...JSON.parse(JSON.stringify(base)), duration: { kind: 'instant' } };
     const ko = parserSousCatalogue(spellEntreeSchema, instantane, catalogueDuProcessus());
     expect(ko.success, 'un Sort instantané portant trois États « pour la durée du Sort » a été ACCEPTÉ').toBe(false);
-    expect(ko.success ? '' : ko.error.issues.map((i) => i.message).join(' | ')).toContain('op « condition » (aveugle) : « carried » exige une DURÉE');
+    expect(ko.success ? '' : ko.error.issues.map((i) => i.message).join(' | ')).toContain('op « condition » : un État porté (« carried ») exige une durée');
     const aDureePropre = { ...instantane, effects: JSON.parse(JSON.stringify(instantane.effects).replace(/"carried":true/g, '"carried":true,"durationRounds":2')) };
     expect(parserSousCatalogue(spellEntreeSchema, aDureePropre, catalogueDuProcessus()).success, 'un `carried` à durée propre se date lui-même').toBe(true);
   });

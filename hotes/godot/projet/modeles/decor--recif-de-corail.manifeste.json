@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "recif-de-corail"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "orange",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "rouge",
+      "palette": "vet1",
+      "matiere": "prop--toile-rouge"
+    },
+    {
+      "nom": "rose",
+      "palette": "accent",
+      "matiere": "prop--petale"
+    }
+  ],
+  "glb": {
+    "sha256": "9257a8d47f4ddbb44561f0688406f67c37c63c027edfda83f46c7558114a33d7",
+    "octets": 216484
+  }
+}

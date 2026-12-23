@@ -326,10 +326,11 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
 }
 
 /** Chaque membre de la réserve d'une autre compagnie que celle du groupe de `s`, au même lieu qu'elle
- *  (`compagniesAuLieuDuGroupe`), dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages.
- *  MyEdO/game#5236 */
+ *  (`compagniesAuLieuDuGroupe`), dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages ;
+ *  chez une compagnie tenue par l'IA (`Compagnie.pilotage`), le seul membre détaché du groupe, qu'il rappelle.
+ *  MyEdO/game#5236 ; MyEdO/game#7525 */
 export function candidatsOfferts(s: EtatDesOffres): CandidatOffert[] {
-  return compagniesAuLieuDuGroupe(s).flatMap((c) => herosDeLaReserve(c).map((h) => candidatOffert(s, h, s.compagnieDuGroupe)));
+  return compagniesAuLieuDuGroupe(s).flatMap((c) => herosDeLaReserve(c).filter((h) => !c.pilotage || h.gages?.detacheDe === s.compagnieDuGroupe).map((h) => candidatOffert(s, h, s.compagnieDuGroupe)));
 }
 
 /** Les places que chaque autre compagnie au même lieu que celle du groupe de `s` (`compagniesAuLieuDuGroupe`) offre à

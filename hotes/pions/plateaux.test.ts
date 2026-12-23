@@ -13,6 +13,9 @@ class ObservateurImmediat {
   unobserve() {}
 }
 
+/** L'observateur sous lequel rien ne paraît : aucun plateau ne se dessine. */
+class ObservateurSansVue { observe() {} unobserve() {} }
+
 const paquets = lireLesPaquets();
 const projets = plateauxDesProjets(paquets);
 
@@ -45,7 +48,7 @@ describe('la page des plateaux de combat', () => {
   });
 
   it('ne dessine un plateau que quand sa carte paraît', () => {
-    const sansVue = monter(class { observe() {} unobserve() {} } as unknown as typeof IntersectionObserver);
+    const sansVue = monter(ObservateurSansVue as unknown as typeof IntersectionObserver);
     expect(sansVue.querySelectorAll('.plateau-de-projet').length).toBeGreaterThan(0);
     expect(sansVue.querySelectorAll('svg.plateau-sol')).toHaveLength(0);
   });
@@ -64,7 +67,7 @@ describe('la page des plateaux de combat', () => {
   it('sans mode « désigner », aucune carte n’offre « Choisir » ; en mode « désigner », chacune passe son plateau à la page', () => {
     expect(racine.querySelectorAll('[data-designer]')).toHaveLength(0);
     const designes: string[] = [];
-    const designante = monter(ObservateurImmediat as unknown as typeof IntersectionObserver, (p) => designes.push(p.scene.id));
+    const designante = monter(ObservateurSansVue as unknown as typeof IntersectionObserver, (p) => designes.push(p.scene.id));
     const cartes = [...designante.querySelectorAll<HTMLElement>('.plateau-de-projet')];
     expect(cartes.every((c) => c.querySelector('[data-designer]'))).toBe(true);
     const visee = cartes[cartes.length - 1];

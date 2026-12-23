@@ -8,9 +8,12 @@ import {
   specsSourceSchema,
   termeBonusDe,
   contexteDeTestSchema,
+  difficultySchema,
+  enumNomme,
   maxiParSpecialisation,
   maxiSortsDuDomaine,
 } from '../grammaire/valeurs';
+import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
   chefDeGuerreSchema,
@@ -34,6 +37,16 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 */
+export const donneDuTalentSchema = enumNomme({
+  avantage: 'l’Avantage',
+  unites: 'le DR ou le dé des unités, au mieux',
+  dispense: 'la dispense du Test',
+});
+
+/** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.530, l.562 */
+const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer'] as const satisfies readonly ContexteDeTest[];
+
 /** LDB 10 l.636-644 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
@@ -45,12 +58,20 @@ const testMatchSchema = nommerChamps(z.strictObject({
   contexte: contexteDeTestSchema.optional(),
   /** CRB 021 l.105, l.366 */
   menace: menaceSchema.optional(),
-  /** CRB 024 l.50-54 ; absent : LDB 10 l.19 */
-  donne: z.literal('avantage').optional(),
+  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
+  donne: donneDuTalentSchema.optional(),
+  /** CRB 021 l.530 */
+  jusqua: difficultySchema.optional(),
 }).superRefine((v, ctx) => {
   const skill = v.skill;
   if (skill === undefined && v.characteristic === undefined && v.menace === undefined) {
     ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
+  }
+  if (v.jusqua !== undefined && v.donne !== 'dispense') {
+    ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
+  }
+  if (v.donne === 'dispense' && !CONTEXTES_DISPENSABLES.some((c) => c === v.contexte)) {
+    ctx.addIssue({ code: 'custom', path: ['contexte'], message: `Choisir le contexte du Test dispensé : ${CONTEXTES_DISPENSABLES.join(', ')}.` });
   }
   if (v.sauf && skill?.spec === undefined) {
     ctx.addIssue({
@@ -76,6 +97,7 @@ const testMatchSchema = nommerChamps(z.strictObject({
   contexte: { label: 'Contexte' },
   menace: { label: 'Menace' },
   donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
+  jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });
 
 const talentTestSchema = nommerChamps(z.strictObject({

@@ -313,7 +313,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
   });
 
-  it('chez l’IA : la place offerte au héros du groupe se prend, son rappel et son retour sur place passent ; un membre d’une autre compagnie ne s’y pousse pas, et le héros de l’IA s’affiche refusé', () => {
+  it('chez l’IA : la place offerte au héros du groupe se prend, son rappel et son retour sur place passent ; un membre d’une autre compagnie ne s’y pousse pas, et le héros de l’IA ne s’offre pas', () => {
     const { banc, bande, candidats } = reserviste();
     banc.getState().creerLaCompagnie('Pilotée');
     const ia = dernier(banc.getState().compagnies)!.id;
@@ -324,7 +324,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     try {
       p.envoyer({ type: 'changerDeCompagnie', args: ['c1', ia, { aGages: true }] });
       expect([p.etat().refus?.raison, placeDuHeros(p.etat(), 'c1')]).toEqual([tenue, expect.objectContaining({ compagnie: candidats })]);
-      expect(candidatsOfferts(p.etat()).find((c) => c.id === 'i1')?.refus, 'le héros de l’IA, refusé à l’affichage comme à l’action').toEqual(tenue);
+      expect(candidatsOfferts(p.etat()).map((c) => c.id), 'le héros de l’IA, absent des offres').not.toContain('i1');
       const offerte = garanti(placesOffertes(p.etat()).find((o) => o.engagement.args[1] === ia), ia, 'place chez l’IA');
       expect(offerte.refus, 'la place offerte au héros du groupe').toBeNull();
       p.envoyer(offerte.engagement);

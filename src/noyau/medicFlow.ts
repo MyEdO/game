@@ -10,8 +10,8 @@
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
-import { drDuSoin } from './drDuSoin';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import { campDuJet } from '../engine/journal';
 import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
@@ -183,7 +183,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
-  const sl = drDuSoin(ps);
+  const { sl } = ps;
   const roll = garanti(ps.roll, ps.healerId, 'jet de la passe');
   // LDB 12 l.170-185 ; CRB 076 l.111
   const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl, isDouble: isDoubleRoll(roll) }, sg.drCible, getTestPolicy(get().catalogue));
@@ -252,8 +252,8 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
-    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, sg.traumaUid);
-    log.push(...recLog.map((l) => ligneDeTexte(l)));
+    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
+    log.push(...recLog);
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
@@ -262,7 +262,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
         source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
       }));
     }
-    solderLesCritiques(patient, get().catalogue);
+    log.push(...solderLesCritiques(patient, get().catalogue));
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   reparerLaPlaie(get, patient, sg, log);
@@ -276,7 +276,7 @@ function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState
   const critiqueId = sg.traumaUid
     ? patient.traumas?.find((t) => t.uid === sg.traumaUid)?.critiqueId ?? null
     : undefined;
-  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue).map((l) => ligneDeTexte(l)));
+  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue));
   log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
 }
 
@@ -403,7 +403,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const pansement = porteur && structuredClone(porteur);
   const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
-  const dr = drDuSoin(ph);
+  const dr = ph.sl;
   if (ph.mode === 'blessures') {
     const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), params, st.catalogue, deMaladresse);
     log.push(...r.log);
@@ -420,7 +420,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
     } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
     else if (ph.mode === 'incision') log.push(...inciserLeSymptome(target, ph.success, battleRng(), st.catalogue));
     else {
-      log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+      log.push(...treatTrauma(target, dr, ph.success, st.catalogue));
       if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31
     }
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);

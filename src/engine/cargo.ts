@@ -147,8 +147,8 @@ export function removeCargo(lots: CargoLot[], cargoId: string, enc: number): { l
 
 // ── RISQUE sur la marchandise (lot D #327) — avaries, voie d'eau, pillage ─────────────────────────
 
-/** RETIRE un MONTANT d'Enc au fil des lots SANS égard au type de bien (voie d'eau « gâte 1d10 Enc »
- *  MSRC 7 l.101 / MDG ; pillage partiel ; vol gradué) — arrondi à l'entier, lots vidés éliminés ; rend la perte de
+/** RETIRE un MONTANT d'Enc au fil des lots SANS égard au type de bien (pillage partiel, vol
+ *  gradué) — arrondi à l'entier, lots vidés éliminés ; rend la perte de
  *  chaque lot touché, dans l'ordre des lots. PUR (nouvelle liste). */
 export function spoilCargoByEnc(lots: CargoLot[], enc: number): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
   let left = Math.max(0, Math.round(enc));
@@ -162,6 +162,13 @@ export function spoilCargoByEnc(lots: CargoLot[], enc: number): { lots: CargoLot
     if (l.enc - take > 0) remaining.push({ ...l, enc: l.enc - take });
   }
   return { lots: remaining, pertes };
+}
+
+/** Les lots qui ne sont pas étanches perdent toute leur valeur quand le bateau prend l'eau : ceux qui restent, et la perte
+ *  de chaque lot gâté. MDG 13 l.672 ; MSRC 7 l.105 */
+export function gaterLesLotsNonEtanches(lots: readonly CargoLot[], cat: Catalogue): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
+  const etanche = (l: CargoLot) => findCargoById(l.cargoId, cat)?.etanche === true;
+  return { lots: lots.filter(etanche), pertes: lots.filter((l) => !etanche(l) && l.enc > 0).map(({ cargoId, enc }) => ({ cargoId, enc })) };
 }
 
 /** RETIRE un POURCENTAGE de l'Enc TOTAL (pillage/vol gradué) — arrondi à l'entier le plus proche, réparti
