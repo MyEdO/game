@@ -28,7 +28,7 @@ import { probabiliteDeReussite, cibleDuJetDeCombat, cibleDuTest } from '../../en
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { evalCondition, issuesDuFlow, spellOps, type BrancheOuverte, type FlowTest, type NoeudABranches } from '../../engine/flowCore';
+import { evalCondition, issuesDuFlow, seChoisitDOffice, spellOps, type BrancheOuverte, type FlowTest, type NoeudABranches } from '../../engine/flowCore';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
 import { elanDe, poserLElan } from '../../engine/elan';
@@ -313,11 +313,12 @@ function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, diffic
 }
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
- *  branche `oui` d'un choix que ses `elan` paient et qui n'exige aucun autre prix, sinon `non`. #7491 */
+ *  branche `oui` d'un choix qui se prend d'office (`seChoisitDOffice`), que ses `elan` paient et qui n'exige aucun autre
+ *  prix, sinon `non`. #7491 */
 function branchesAttendues(n: NoeudABranches, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue): BrancheOuverte[] {
   if (n.kind === 'choix') {
-    const cout = n.coutEnAvantage ?? 0;
-    return [{ flow: !n.prix && typeof cout === 'number' && cout <= elan ? n.oui : n.non, poids: 1 }];
+    const points = n.cout?.points ?? 0;
+    return [{ flow: !n.prix && seChoisitDOffice(n.cout) && typeof points === 'number' && points <= elan ? n.oui : n.non, poids: 1 }];
   }
   const cc = combatConditionCtx(cible, { caster: auteur, catalogue: cat });
   if (n.kind === 'si') return [{ flow: evalCondition(n.condition, cc, cat) ? n.alors : n.sinon, poids: 1 }];
@@ -345,10 +346,10 @@ export function issuesDeLaManoeuvre(def: Pick<ManeuverDef, 'effects'>, auteur: C
   }, [{ poids: 1, ops: [] }]);
 }
 
-/** La valeur attendue de la manœuvre `def` d'`auteur` sur `cible`, l'unité d'`opValue` : la somme de ses issues à leur chance,
- *  moins l'Avantage qu'elle coûte. Une op nuisible au camp de l'auteur compte en moins dans une branche qui le dessert, et
+/** La valeur attendue de la manœuvre `def` d'`auteur` sur les `cibles` qu'elle atteint, l'unité d'`opValue` : la somme de
+ *  leurs issues à leur chance, moins l'Avantage qu'elle coûte. Une op nuisible au camp de l'auteur compte en moins dans une branche qui le dessert, et
  *  pour rien ailleurs (#6035). `elan` : son Avantage dépensable ; `indice` : celui de la manœuvre. #7491 */
-export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cible: Combatant, ctx: OpEvalCtx & { elan: number; indice?: number }): number {
+export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
   const cat = catalogueDu(ctx);
   const prix = prixSurLElan(def, ctx.elan);
   const valeurDe = ({ op, sujet, defavorable }: OpAttendue): number => {
@@ -357,9 +358,22 @@ export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cible: 
     if (!nuit) return opValue(op, auteur, sujet, ctx);
     return defavorable ? -harmOfOps(auteur, sujet, [op], cat, ctx.indice) : 0;
   };
-  const attendue = issuesDeLaManoeuvre(def, auteur, cible, ctx.elan - prix, cat)
-    .reduce((n, { poids, ops }) => n + poids * ops.reduce((m, o) => m + valeurDe(o), 0), 0);
-  return attendue * (def.defense && def.stat ? chanceDeToucher(auteur, cible, cat) : 1) - valeurDeLElan(auteur, prix, ctx, cat);
+  return attenduDeLaManoeuvre(def, auteur, cibles, ctx.elan - prix, cat, valeurDe) - valeurDeLElan(auteur, prix, ctx, cat);
+}
+
+/** La somme de `mesure` sur les ops que la manœuvre `def` d'`auteur` joue sur chacune des `cibles`, chaque issue à sa chance,
+ *  et chaque touche à celle de passer la défense qu'elle rencontre. */
+function attenduDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], elan: number, cat: Catalogue, mesure: (o: OpAttendue) => number): number {
+  return cibles.reduce((total, cible) => total + (def.defense && def.stat ? chanceDeToucher(auteur, cible, cat) : 1)
+    * issuesDeLaManoeuvre(def, auteur, cible, elan, cat).reduce((n, { poids, ops }) => n + poids * ops.reduce((m, o) => m + mesure(o), 0), 0), 0);
+}
+
+/** Le tort attendu (`harmOfOps`) que la manœuvre `def` d'`auteur` fait à ceux des siens qu'elle atteint parmi `cibles`, hors
+ *  de lui-même. CRB 115 l.374 */
+export function tortAuxSiens(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
+  const cat = catalogueDu(ctx);
+  const siens = cibles.filter((c) => c.id !== auteur.id && !effectivelyHostile(auteur, c));
+  return attenduDeLaManoeuvre(def, auteur, siens, ctx.elan - prixSurLElan(def, ctx.elan), cat, ({ op, sujet }) => (sujet.id === auteur.id ? 0 : harmOfOps(auteur, sujet, [op], cat, ctx.indice)));
 }
 
 /** Ce que coûte à `c` la perte de `avantage` : la frappe espérée qu'il lui retire, sur l'horizon d'un buff. */

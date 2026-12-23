@@ -42,7 +42,7 @@ import {
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { type ActorRef, type CompareOp, type CompareSubject, type FlowTest } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,
@@ -93,7 +93,7 @@ import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDEtat } from './libellesNarratifs';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/schemas/grammaire/faction';
-import { payeurSchema, type PartDeLEntreprise, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
+import { payeurSchema, type CoutDuChoix, type PartDeLEntreprise, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
 
@@ -360,7 +360,8 @@ const relationEcrite = (r: RelationDeFaction, cat: Catalogue): { envers: string;
 
 /** Condition en clause NATURELLE. `neg` porte la négation (poussée dans la feuille — « ne possède pas … »,
  *  De Morgan sur `all`/`any` — au lieu d'un « NON( … ) » d'atelier). SOURCE UNIQUE joueur des Conditions.
- *  `auteur` : le nom de l'acteur `caster`, le lanceur à défaut (le porteur d'une manœuvre, #7491).
+ *  `auteur` : le nom de l'acteur `caster`, le lanceur à défaut (le porteur d'une manœuvre, #7491) ; sous lui, « Engagé »
+ *  se dit du début de son tour (`SUJETS_DE_L_OUVERTURE`, `defs/maneuvers.ts`).
  *  `etats` : les états de campagne qui libellent `etat` et `who: { etat }` (#2539), fournis par l'appelant. */
 export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], neg = false, cat: Catalogue = catalogueDuProcessus(), auteur?: PlayerText): string {
   const who = (r: ActorRef) => whoLabel(r, auteur);
@@ -412,7 +413,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
-    case 'engaged': return t(neg ? 'codex.c.engaged.non' : 'codex.c.engaged');
+    case 'engaged': return auteur
+      ? t(neg ? 'codex.c.engaged.auteur.non' : 'codex.c.engaged.auteur', { qui: auteur })
+      : t(neg ? 'codex.c.engaged.non' : 'codex.c.engaged');
     case 'aBougeOuAgi': return t(neg ? 'codex.c.aBougeOuAgi.non' : 'codex.c.aBougeOuAgi');
     case 'elanEnJeu': return t(neg ? 'codex.c.elanEnJeu.non' : 'codex.c.elanEnJeu');
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
@@ -548,10 +551,11 @@ function humanizeFall(tableId: string, cat: Catalogue): string {
   return t('codex.chute', { table: table.label, colonnes: colonnes.join(', ') });
 }
 
-/** Libellé du coût d'Avantage commun à la phrase joueur et au détail technique. AA 08 l.87 */
-export function coutAvantageTexte(cost: number | typeof INDICE_TEMPLATE | undefined): string | undefined {
-  if (cost == null) return undefined;
-  return cost === INDICE_TEMPLATE ? 'X' : String(cost);
+/** Libellé du coût d'un nœud `choix`, commun à la fenêtre du choix, à la phrase joueur et au détail technique ; `sorte`
+ *  celui de l'élan. AA 08 l.87 */
+export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLettres', cat: Catalogue): PlayerText {
+  const points = cout.points === INDICE_TEMPLATE ? 'X' : cout.points;
+  return cout.en === 'fortune' ? t('chance.cout', { cout: points }) : libelleDElan(sorte, { cout: points }, cat);
 }
 
 /** Un Flow VIDE (`sequence` sans étape, ici comme en donnée) ne se dit pas : « ; sinon » suivi de rien est du
@@ -667,6 +671,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'prayerForAction': return t('codex.op.priereContreAction', { duree: pendant(o, cat) });
     case 'forbidFlee': return t('codex.op.interditDeFuir');
     case 'grantCareerSkill': return t('codex.op.octroiDeCompetenceDeCarriere', { nom: refLabel('skills', o.skill, undefined, cat) });
+    case 'ouvrirDesTalents': return t('codex.op.ouvertureDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), premier: o.pxParConnu * o.inclus, suivant: o.pxParConnu });
     case 'grantCareerTalent': return t('codex.op.octroiDeTalentDeCarriere', { nom: refLabel('talents', o.talent, undefined, cat) });
     case 'augmentWeapon': {
       // LDB 42 l.145 ; LDB 43 l.252, l.281
@@ -1054,6 +1059,10 @@ const porteeDIntermede = (o: { groupe?: true; parLEntreprise?: true; investisseu
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
   (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat) })})`);
 
+/** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`) et le DR exigé (`requireSL`). #7491 */
+export const precisionsDuJet = ({ jeteur, requireSL }: Pick<FlowTest, 'jeteur' | 'requireSL'>): string =>
+  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}`;
+
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les 5 kinds de Flow (never en default). SOURCE UNIQUE joueur. */
 export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
@@ -1072,13 +1081,12 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       const who = testSkillLabel(f.test, cat) ?? t('codex.flow.unTest');
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { gate } = f.test;
-      const sujet = `${deElide(who)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
+      const sujet = `${deElide(who)}${precisionsDuJet(f.test)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
       return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {
-      const cout = coutAvantageTexte(f.coutEnAvantage);
       return t('codex.flow.choix', {
-        cout: cout ? t('codex.flow.choix.cout', { cout: libelleDElan('coutEnToutesLettres', { cout }, cat) }) : '',
+        cout: f.cout ? t('codex.flow.choix.cout', { cout: libelleDuCout(f.cout, 'coutEnToutesLettres', cat) }) : '',
         invite: f.invite,
         prix: f.prix ? prixLisible(f.prix, cat) : '',
         oui: humanizeFlow(f.oui, etats, cat) || t('codex.flow.rien'),

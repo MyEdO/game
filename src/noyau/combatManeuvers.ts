@@ -76,11 +76,13 @@ import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './comb
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
 import { EFFET_BATTU } from '../engine/effetsActifs';
+import { suspendSource, suspensionDe } from '../engine/suspension';
+import { mouvementDonne } from './mount';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
-import { distanceDeContact } from './monde/footprint';
+import { distanceDeCombat, distanceDeContact, footprintN, footprintTiles } from './monde/footprint';
 import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { PlayerText } from '../i18n/playerText';
@@ -88,7 +90,7 @@ import { profilDuPorteur } from '../engine/statblock';
 import { fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre } from './monde/commandTeam';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { type Pt } from './monde/path';
+import { tileKey, type Pt } from './monde/path';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
@@ -105,6 +107,7 @@ import {
   refusHorsDEtatDAgir,
   refusPriereImposee,
   refusSansFrappeDArme,
+  refusSansMouvementIntact,
 } from './refusDuTour';
 import { engagesDe, isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
@@ -219,10 +222,10 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
   );
 }
 
-/** PRIX d'une attaque gratuite `def` pour `c` — SOURCE UNIQUE lue par `availableAttacks` (option du héros,
- *  débitée au commit) et par l'IA (`aiCreatureFreeAttacks`). LDB 85 l.387 ; LDB 85 l.314 */
+/** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
+ *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`). LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
-  return maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0 ? { advantage: 0, movement: true } : { advantage: def.coutEnAvantage, movement: false };
+  return maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0 ? { advantage: 0, movement: true } : { advantage: def.coutEnAvantage, movement: !!def.mouvement };
 }
 
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
@@ -233,13 +236,24 @@ export function avantageDebite(battle: BattleState, c: Combatant, def: ManeuverD
   return dispo < def.coutEnAvantage ? null : prixSurLElan(def, dispo);
 }
 
-/** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la seule vue de `c`
- *  (`conditionLockCtx`), est fausse. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du verbe, d'`availableAttacks` et de la
- *  file des gratuites. #7491 */
-export function refusDeLaManoeuvre(c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return def.ouverte && !evalCondition(def.ouverte, conditionLockCtx(c, cat), cat)
-    ? { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte }
-    : null;
+/** La source que suspend le délai de la manœuvre `def` (`ManeuverDef.delaiHeures`). */
+const sourceDeLaManoeuvre = (def: Pick<ManeuverDef, 'id'>) => ({ category: 'maneuvers', id: def.id }) as const;
+
+/** Suspend chez `c` la manœuvre `def` qu'il joue, le temps de son délai (`delaiHeures`). CRB 115 l.374 */
+export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
+  if (def.delaiHeures) suspendSource(c, sourceDeLaManoeuvre(def), { scale: 'clock', until: get().gameTime + def.delaiHeures * 60 }, def.label);
+}
+
+/** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
+ *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
+ *  (`poserLeDelai`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 */
+export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
+    return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
+  const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
+  if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
+  return def.mouvement ? refusSansMouvementIntact(scene, battle, c) : null;
 }
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
@@ -271,10 +285,10 @@ export const gratuitesRestantes = (c: Combatant, a: Pick<CreatureAttack, 'def' |
 
 /** L'attaque de Tentacule par laquelle `c` tient `foe` en Empoignade, quand il lui en reste une gratuite et son prix :
  *  elle résout l'Empoignade au lieu de l'Action. LDB 85 l.405 */
-export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
+export function gratuiteDeLaPrise(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
   if (membreDeLaPrise(c, foe) !== 'tentacules') return undefined;
   const a = attaquesNaturelles(traitsPortes(c, cat), cat).find((x) => x.kind === 'tentacules');
-  if (!a || refusDeLaManoeuvre(c, a.def, cat) || gratuitesRestantes(c, a) === 0) return undefined;
+  if (!a || refusDeLaManoeuvre(scene, battle, c, a.def, cat) || gratuitesRestantes(c, a) === 0) return undefined;
   const prix = freeAttackCost(battle, c, a.def, cat).advantage;
   return attaquePayable(battle, c, prix, cat) ? a : undefined;
 }
@@ -282,24 +296,27 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
  *  (`cleDeLaPriseResolue`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
-export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+export function refusDuPrixDeLEmpoignade(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return { motif: 'grappleResolved' };
   if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
-  return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : { motif: 'sansCandidatDuContexte' };
+  return gratuiteDeLaPrise(scene, battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : { motif: 'sansCandidatDuContexte' };
 }
 
 /** Pourquoi `c` ne peut pas ouvrir l'Empoignade avec `foe` par l'offre `membre` : `foe` n'est pas son partenaire
  *  (`grappleActionEligible`), ou ni briser (`voieDEmpoignade`) ni le prix du Test (`refusDuPrixDeLEmpoignade`) ne lui
  *  sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 ; CRB 036 l.225 */
-export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+export function refusDEmpoignade(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!grappleActionEligible(c, foe, cat)) return { motif: 'sansCandidatDuContexte' };
-  return voieDEmpoignade(c, foe, !!refusActionDepensee(battle), false, cat) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
+  return voieDEmpoignade(c, foe, !!refusActionDepensee(battle), false, cat) ? null : refusDuPrixDeLEmpoignade(scene, battle, c, foe, membre, cat);
 }
 
-/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage (`acheterUneAttaque`), son
- *  compteur du tour. CRB 037 l.21 */
-export function payerLaGratuiteDeLaPrise(get: Get, c: Combatant, a: CreatureAttack): void {
-  acheterUneAttaque(get, c, freeAttackCost(get().battle!, c, a.def, get().catalogue).advantage);
+/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix (`freeAttackCost`), son
+ *  délai (`poserLeDelai`), son compteur du tour. CRB 037 l.21 */
+export function payerLaGratuiteDeLaPrise(get: Get, set: SetFn, c: Combatant, a: CreatureAttack): void {
+  const prix = freeAttackCost(get().battle!, c, a.def, get().catalogue);
+  acheterUneAttaque(get, c, prix.advantage);
+  if (prix.movement) set({ battle: { ...get().battle!, ...mouvementDonne(get().scene, get().battle!, c) } });
+  poserLeDelai(get, c, a.def);
   c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [a.def.id]: (c.freeAttacksThisTurn?.[a.def.id] ?? 0) + 1 };
 }
 
@@ -417,7 +434,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     // LDB 85 l.405 ; #1765
     const repliTentacule = a.kind === 'tentacules' && !a.bfInclus;
     const arme = armeDesTentacules(active, a);
-    const refus = refusDeLaManoeuvre(active, a.def, cat);
+    const refus = refusDeLaManoeuvre(scene, battle, active, a.def, cat);
     if (repliTentacule && (arme?.uid == null || !active.pos ||
         !battle.combatants.some((c) => campOf(c) !== campOf(active) && !isOutOfAction(c, cat) && c.pos))) continue;
     out.push({
@@ -449,18 +466,18 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   if (regleActive('combat-longueur-arme', cat) && actionDispo && battle.combatants.some((c) => auContactEligible(active, c)))
     out.push({ id: 'aucontact', label: 'Au contact', icon: 'action/attaquer', targeting: 'aucontact', cost: { action: true, advantage: 0 } });
   // (4) Empoignade EN COURS : Test opposé de Force pour l'Action, ou « Briser » (Avantage supérieur, sans Action). LDB 14 l.161
-  if (battle.combatants.some((c) => !refusDEmpoignade(battle, active, c, undefined, cat)))
+  if (battle.combatants.some((c) => !refusDEmpoignade(scene, battle, active, c, undefined, cat)))
     out.push({ id: 'grapple', label: 'Empoignade', icon: 'creature/etreinte', targeting: 'grapple', cost: { action: true, advantage: 0 } });
   // La même, résolue par la gratuite du Tentacule qui tient l'adversaire, au lieu de l'Action. LDB 85 l.405
-  const parTentacule = battle.combatants.map((c) => gratuiteDeLaPrise(battle, active, c, cat)).find((a, i) => !!a && !refusDEmpoignade(battle, active, battle.combatants[i]!, a.kind, cat));
+  const parTentacule = battle.combatants.map((c) => gratuiteDeLaPrise(scene, battle, active, c, cat)).find((a, i) => !!a && !refusDEmpoignade(scene, battle, active, battle.combatants[i]!, a.kind, cat));
   if (parTentacule)
     out.push({ id: OFFRE_D_EMPOIGNADE_PAR_TENTACULE, label: `Empoignade (${parTentacule.label})`, icon: 'creature/etreinte', targeting: 'grapple', kind: parTentacule.kind, cost: { action: false, advantage: freeAttackCost(battle, active, parTentacule.def, cat).advantage } });
   return out.filter((m, i) => out.findIndex((n) => n.id === m.id) === i);
 }
 
 
-/** L'attaque se résout-elle SUR-LE-CHAMP, sans cible ni placement ? Sa manœuvre vise tous ceux d'alentour ou tous les
- *  ennemis (`ManeuverDef.ciblage`, le Hurlement, LDB 85 l.170) ; toute autre se désigne (une cible, un point). */
+/** L'attaque se lance-t-elle sans cible ni placement ? Sa manœuvre vise tous ceux d'alentour ou tous les ennemis
+ *  (`ManeuverDef.ciblage`, le Hurlement, LDB 85 l.170) ; toute autre se désigne (une cible, un point). */
 export function attaqueImmediate(a: AttackOption): boolean {
   return a.def?.ciblage === 'toutAutour' || a.def?.ciblage === 'adversairesAutour';
 }
@@ -534,10 +551,11 @@ function defenderRoll(tgt: Combatant, defense: ManeuverDef['defense'], cat: Cata
   return { teste: jet.teste, res: { ...rollTest(jet, defenseValue(tgt, mode, undefined, undefined, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: defenseBaseValue(tgt, mode, undefined, undefined, cat) } }; // LDB 12 l.160
 }
 
-/** Émet la ZONE (empreinte centre ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
+/** Émet la ZONE (le corps de côté `cote` ancré à `center`, ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
  *  pourquoi plusieurs cibles sont affectées (R7). Émis pour TOUTE manœuvre de zone (ennemi/joueur). */
-function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined): void {
-  const tiles = clampZoneTiles(discTiles(center, radius), get().scene?.dimensions);
+function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined, cote = 1): void {
+  const cases = footprintTiles(center, cote).flatMap((c) => discTiles(c, radius));
+  const tiles = clampZoneTiles([...new Map(cases.map((c) => [tileKey(c.x, c.y), c])).values()], get().scene?.dimensions);
   bus.emit(EVT.ANIM_AOE, { de, centre: { ...center }, tiles, ...(rendu ? { rendu } : {}) });
 }
 
@@ -566,7 +584,8 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, atta
     // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.11). Les vivantes seules : `cibleVivante`.
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, mpt);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
-    const affected = combatantsWithinRadius(attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat));
+    const affected = combatantsWithinRadius(attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat),
+      (_ancre, c) => distanceDeCombat(scene, attacker, c, cat));
     return { affected, center: null, radius };
   }
   // melee / ranged : cible unique (clic joueur, ou la plus proche pour l'IA/auto) que la manœuvre atteint.
@@ -685,7 +704,7 @@ export function resolveManeuver(
       set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
-    emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id);
+    emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat));
   } else {
     faceTarget(center);
   }

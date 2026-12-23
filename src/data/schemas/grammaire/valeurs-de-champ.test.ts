@@ -344,6 +344,8 @@ const NOMMES = [
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avant-foret|brume-haute|brume-basse|relief-montagnes|relief-collines|relief-lisiere|relief-route|relief-fleuve|relief-mer',
   'avantage|desavantage',
+  // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
+  'avantage|fortune',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
   'plusPrecieux|auHasard|plusLourds',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
@@ -443,6 +445,8 @@ const NOMMES = [
   'simple|cale-seche',
   // `relatifSchema` (`defs/groups.ts`, #3045) : le Groupe relatif, lu par rapport au porteur du Trait psy.
   'engagesAvecPorteur|etrangersAuPorteur|autresRacesQueLePorteur',
+  // `mouvement` d'une manœuvre (`defs/maneuvers.ts`, #7491). CRB 115 l.374
+  'entier',
   // `status.carriere` (`grammaire/mecanique.ts`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99
   'entree',
   // `marcheDuPort` (`grammaire/mecanique.ts`, #1652 lot 9) : les colonnes de l'Index qu'une escale bascule.

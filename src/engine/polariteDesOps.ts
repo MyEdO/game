@@ -53,7 +53,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'nourriParLeFourrage': case 'weatherWard': case 'deathWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
-    case 'grantCareerSkill': case 'grantCareerTalent':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'ouvrirDesTalents':
       return true;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'charMod': return op.mod > 0;

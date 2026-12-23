@@ -16,7 +16,7 @@ import { ref, refOuSpec, refTypee, pick } from './ref';
 import { descRefSchemaDe, idDIconeSchema, parSaison, profilChiffreSchema, formulaSchema, variantOf, variantWhenSchema } from './valeurs';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../catalogue/references';
-import { mecaniqueDe, noeudTest, prixDuChoixSchema } from './mecanique';
+import { coutChiffreSchema, coutDuChoixSchema, mecaniqueDe, noeudTest, prixDuChoixSchema } from './mecanique';
 import { proseAdressable, proseNommee } from './prose';
 import { descendre } from './descente';
 import { nommerChamps, nommerNoeud } from './meta';
@@ -227,7 +227,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
       'arbreDeFlow flow.do {}',
       'arbreDeFlow flow.if {}',
       'noeudTest test {}',
-      `proseNommee flow.choice.invite ${JSON.stringify({ coutEnAvantage: 'optional<:union<|0:number,|1:literal["$indice"]>>', icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
+      `proseNommee flow.choice.invite ${JSON.stringify({ cout: `optional<:${empreinteDeNoeud(coutDuChoixSchema)}>`, icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
     ]);
   });
 
@@ -237,7 +237,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
       'arbreDeFlow flow.do {}',
       'arbreDeFlow flow.if {}',
       'noeudTest test {}',
-      `proseNommee flow.choice.invite ${JSON.stringify({ coutEnAvantage: 'optional<:number>', icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
+      `proseNommee flow.choice.invite ${JSON.stringify({ cout: `optional<:${empreinteDeNoeud(coutChiffreSchema)}>`, icon: ICONE, kind: 'literal["choix"]', non: 'optional<:lazy>', oui: 'lazy', prix: PRIX, unanime: 'optional<:enum["investisseurs"]>' })}`,
     ]);
   });
 

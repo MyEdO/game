@@ -31,7 +31,7 @@ import {
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { spellCost } from '../../engine/grimoire';
 import { skillCharacteristicById } from '../../engine/character';
-import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
+import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, talentsOuverts, baseWithTalents } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
@@ -108,6 +108,8 @@ interface RangeeDeTalent {
   entry: string;
   /** La rangée est un emplacement du niveau courant. */
   duNiveau: boolean;
+  /** Le Talent s'achète à une liste (`talentsOuverts`) et n'avance pas la Carrière. CRB 045 l.62 */
+  horsCarriere?: true;
   /** Acquisitions de CETTE utilisation (affichage « ×N »). */
   times: number;
   /** Coût de la prochaine acquisition (`talentAcquisitions`) ; slot à choix non désigné : le moindre de ses options. */
@@ -313,15 +315,17 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       refus,
     };
   });
-  // Talents AJOUTÉS à la carrière (`talentsAjoutesALaCarriere`, la définition que lit l'achat) : apprenables
-  // en carrière même hors emplacement de niveau. Dédupe contre les slots déjà projetés (par id+spec).
-  for (const add of talentsAjoutesALaCarriere(hero, cat)) {
+  // Talents AJOUTÉS à la carrière (`talentsAjoutesALaCarriere`, la définition que lit l'achat), apprenables
+  // en carrière même hors emplacement de niveau, puis ceux que vend une liste, hors carrière (`talentsOuverts`). Dédupe
+  // contre les slots déjà projetés (par id+spec).
+  const ajoutes = talentsAjoutesALaCarriere(hero, cat);
+  for (const [i, add] of [...ajoutes, ...talentsOuverts(hero, cat)].entries()) {
     const rk = refKey(add.id, add.spec);
     if (talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
     const label = refLabel('talents', add, undefined, cat);
     const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
     const nextCost = coutDuTalent(hero, add.id, add.spec, cat);
-    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
+    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, ...(i < ajoutes.length ? {} : { horsCarriere: true as const }), talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
   const completed = cur

@@ -188,7 +188,7 @@ describe('la Condition d’ouverture', () => {
   it('l’IA ne met pas à sa file une attaque fermée', () => {
     E.traits = [{ id: 'escrime-de-test' }, { id: 'seconde-figure-de-test' }];
     poserLElan(E, 5);
-    const file = () => fileDesGratuites(E, g().catalogue).melee;
+    const file = () => fileDesGratuites({ scene: g().scene, battle: g().battle! }, E, g().catalogue).melee;
     expect(file()).not.toContain('taille-de-test');
     expect(file()).toContain('griffe-de-test');
     armer(E);

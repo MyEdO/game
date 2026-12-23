@@ -75,9 +75,8 @@ import {
   refusDeCourse,
   refusDeLaMontureEmportee,
   refusHorsDEtatDAgir,
-  refusMouvementEntame,
   refusPriereImposee,
-  refusSansMouvement,
+  refusSansMouvementIntact,
   refusSetDejaChange,
   refusABord,
 } from './refusDuTour';
@@ -209,7 +208,7 @@ function mouvementIntact({ active, battle, scene }: ActionCtx): ActionGate {
   // Un porteur qu'un État CLOUE (`gating.movement: 'none'` — Inconscient, Surpris ; LDB 16 l.113/l.132)
   // n'a aucun Mouvement à dépenser : le geste qui en coûte se REFUSE en le disant, au lieu de laisser
   // le verbe rendre en silence. Le budget est celui de la monture s'il en a une (`mountMovement`).
-  return verdict(refusSansMouvement(scene, battle, active) ?? refusMouvementEntame(battle));
+  return verdict(refusSansMouvementIntact(scene, battle, active));
 }
 
 /** L'acteur a-t-il un CORPS de fantassin ? Une coque n'en a pas (`engine/vehicle.ts` : « ni arme
@@ -292,7 +291,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const { attackId, maneuverId } = ctx.args ?? {};
     const def = entreeDe('maneuvers', maneuverId, cat);
     const attaque = attackId ? availableAttacks(ctx.scene, ctx.active, ctx.battle, cat).find((o) => o.id === attackId) : undefined;
-    return verdict(attaque?.refus ?? (def ? refusDeLaManoeuvre(ctx.active, def, cat) : null));
+    return verdict(attaque?.refus ?? (def ? refusDeLaManoeuvre(ctx.scene, ctx.battle, ctx.active, def, cat) : null));
   },
   'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no({ motif: 'singleLoadout' }) : verdict(refusSetDejaChange(battle))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */

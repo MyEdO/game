@@ -50,10 +50,10 @@ import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
-import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
+import { spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
-import { corpsQuiPorte, mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
+import { corpsQuiPorte, mountOf, mouvementDonne, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
@@ -142,8 +142,8 @@ export type HoverTargeting =
       line: 'dashed' | 'solid';
       /** Nom de l'arme ou du sort. */
       title: string;
-      /** Libellé de la compétence employée (« Projectiles (Arcs) », « Langue (Magick) »…). */
-      skill: string;
+      /** Libellé de la compétence employée (« Projectiles (Arcs) », « Langue (Magick) »…) ; absent, le geste ne jette aucun Test. */
+      skill?: string;
       /** Valeur de compétence NUE, et l'écart `base → cible` que le réticule affiche à côté : `mod`
        *  couvre TOUT ce qui sépare les deux — modificateurs situationnels, Difficulté, plafond des
        *  Difficultés et écrêtage de la cible (peut être 0). */
@@ -427,6 +427,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
   if (!plan) return null;
+  // Le Mouvement paie l'attaque : aucun ne reste pour l'approche. LDB 85 l.314 ; CRB 115 l.374
+  if (option.cost.movement && plan.kind !== 'attaque' && plan.kind !== 'bloque') return { reason: 'range', raison: { motif: 'meleeOutOfRange' } };
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
   if (depensee) return { reason: 'action-depensee', raison: depensee };
   const gesteImpose = isFrenzied(active) || !option.cost.action;
@@ -490,13 +492,13 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    return { kind: 'ok', line: 'dashed', title: option.label, skill: 'Capacité de Combat', base: 0, mod: 0, dmg: null };
+    return { kind: 'ok', line: 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null };
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return auContactEligible(active, target)
       ? { kind: 'ok', line: 'dashed', title: 'Au contact', skill: 'Corps à corps', base: 0, mod: 0, dmg: null }
       : { kind: 'none' };
   if (option.targeting === 'grapple') // Empoignade (LDB 14 l.161) : Test opposé de Force, pas une frappe ; par la gratuite du Tentacule qui tient la cible (LDB 85 l.405)
-    return !refusDEmpoignade(battle, active, target, option.kind, cat)
+    return !refusDEmpoignade(s.scene, battle, active, target, option.kind, cat)
       ? { kind: 'ok', line: 'dashed', title: 'Empoignade', skill: 'Force', base: 0, mod: 0, dmg: null }
       : { kind: 'none' };
   // === MÊLÉE (Arme + gratuites) : approche-puis-frappe — chemin réel + réticule au survol (le clic commet) ;
@@ -605,20 +607,41 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 // Commit COMBATTANT (clic-token)
 // ───────────────────────────────────────────────────────────────────────────
 
+/** Le genre d'attaque que jette la `stat` d'une manœuvre. */
+const genreDuTest = (stat: EntreeDuDataset<'maneuvers'>['stat']): 'melee' | 'distance' => (stat === 'capacite-de-combat' ? 'melee' : 'distance');
+
+/** Le Test que jette `active` pour la manœuvre `option`, nommé : son attaque (`stat`), à défaut le Test de l'auteur que
+ *  porte son Flow (`testDeLAuteur`), sinon aucun. #7491 */
+function testDeLaManoeuvre(active: Combatant, { def }: AttackOption, cat: Catalogue): { skill?: string } {
+  if (def?.stat) return { skill: attackTestLabel(active, undefined, genreDuTest(def.stat), cat) };
+  const test = def?.effects.map((e) => testDeLAuteur(e.flow)).find(Boolean);
+  return test ? { skill: testSkillLabel(test, cat) } : {};
+}
+
 /** L'étape du Test de CC ou de CT, non opposé, de l'attaquant `attacker` qui active la manœuvre de créature `option` sur
- *  `cible`, `avantage` dépensé. LDB 85 l.290, l.318, l.445 */
-function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number): BuiltCascadeStep | undefined {
+ *  `cible`, ou sans cible désignée, `avantage` dépensé. LDB 85 l.290, l.318, l.445 ; CRB 115 l.374 */
+function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant | undefined, avantage: number): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), option.id, cat), attacker.id, 'manœuvre armée');
-  const kind = a.stat === 'capacite-de-combat' ? 'melee' : 'distance';
+  const kind = genreDuTest(a.stat);
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   return monoStep({
     id: idDansLaSequence(get, 'manoeuvre'), kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
     ligne: { combat: { kind } }, teste: attackTestOf(attacker, undefined, kind, { cat }), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
-    meta: { source, attaque: option.id, cible: cible.id, avantage },
+    meta: { source, attaque: option.id, ...(cible ? { cible: cible.id } : {}), avantage },
     annulable: {},
   }, cat);
+}
+
+/** Lance la manœuvre `option` de l'actif sur `cible`, ou, sans elle, sur ceux que son `ciblage` rend : sans Test
+ *  d'attaquant (`stat`) elle se résout sur-le-champ, sinon l'étape de son Test s'ouvre. LDB 85 l.170, l.290 ; CRB 115 l.374 */
+export function lancerLaManoeuvre(get: Get, set: Set, active: Combatant, option: AttackOption, cible?: Combatant): void {
+  const battle = get().battle!;
+  set({ battle: { ...battle, action: null, selectedAttack: undefined } });
+  if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, active, option.id, cible);
+  const etape = etapeDeManoeuvre(get, active, option, cible, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
+  if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
 }
 
 /** ATTAQUE : approche-puis-frappe — le SEUL exécuteur charge/moveAttack du jeu ; `active`/`id`/`opts`
@@ -651,13 +674,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  if (option.targeting === 'zone') {
-    set({ battle: { ...battle, action: null, selectedAttack: undefined } });
-    if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, active, option.id, target);
-    const etape = etapeDeManoeuvre(get, active, option, target, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
-    if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
-    return;
-  }
+  if (option.targeting === 'zone') return lancerLaManoeuvre(get, set, active, option, target);
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
   if (!plan || plan.kind === 'bloque') return;
   // Tap 1 : APERÇU — sauf confirmation (tests), ré-entrée du choix cavalier/monture,
@@ -701,7 +718,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const mouvementAvant = get().battle!.movementUsed ?? 0;
   const avantageAvant = elanDe(active);
   if (!acheterUneAttaque(get, active, option.cost.advantage)) return; // AA 11 l.30-38 ; CRB 037 l.21
-  if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, sceneMetresPerTile(get().scene)) } }); // LDB 85 l.314
+  if (option.cost.movement) set({ battle: { ...get().battle!, ...mouvementDonne(get().scene, get().battle!, active) } }); // LDB 85 l.314
   const mouvementPaye = (get().battle!.movementUsed ?? 0) - mouvementAvant;
   const avantagePaye = avantageAvant - elanDe(active);
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye } : undefined;
@@ -729,7 +746,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
-    set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, preview: null } });
+    set({ battle: { ...get().battle!, ...mouvementDonne(get().scene, battle, active), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
     const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;

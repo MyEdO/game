@@ -338,6 +338,8 @@ export type RaisonDuRefus =
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
   | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
+  /** `minute` : celle de `gameTime` où elle rouvre. */
+  | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }

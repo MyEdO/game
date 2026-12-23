@@ -107,6 +107,11 @@ export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>):
   return (battle.movementUsed ?? 0) > 0 ? { motif: 'movementStarted' } : null;
 }
 
+/** Le Mouvement du Tour n'est pas à donner tout entier : aucun à dépenser, ou déjà entamé. */
+export function refusSansMouvementIntact(scene: Scene | null, battle: BattleState, c: Combatant): RaisonDuRefus | null {
+  return refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+}
+
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */
 export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   return conditionGating(c, cat).movement === 'crawl' ? { motif: 'prone' } : null;
@@ -137,7 +142,7 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les
