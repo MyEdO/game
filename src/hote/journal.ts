@@ -226,7 +226,10 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'compte': return texteDuCompte(e.compte);
     case 'piste': return texteDeLaPiste(e.piste);
     case 'usageDeSeance': return t('journal.usageDeSeance', { name: e.nom, talent: refLabel('talents', e.talent) });
-    case 'dePose': return t(e.nom != null ? 'journal.dePose' : 'journal.dePose.sansNom', { ...(e.nom != null ? { name: e.nom } : {}), de: nomDesDes(e.des), n: e.roll });
+    case 'dePose': {
+      const de = e.chacunSous === undefined ? t('journal.dePose.total', { de: nomDesDes(e.des), n: e.roll }) : t('journal.dePose.lot', { de: nomDesDes(e.des), n: e.roll, seuil: e.chacunSous });
+      return e.nom != null ? t('journal.dePose', { name: e.nom, de }) : de;
+    }
     case 'testDEquipage': return t('journal.testDEquipage', { libelle: e.libelle, dr: avecSigne(e.dr), issue: t(e.reussi ? 'journal.testDEquipage.reussi' : 'journal.testDEquipage.rate') });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
@@ -273,7 +276,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche': case 'prendreUnRepas':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
@@ -1055,7 +1058,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
     case 'caleSurchargee': return t('port.overloaded', { pct: detail.pct, label: detail.palier, m: detail.m, dr: detail.dr });
-    case 'changementDeCap': return t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee });
+    case 'changementDeCap': return detail.cote ? t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee }) : t('sv.courseChangeSansDerive', { desc: detail.rangee });
     case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
     case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });

@@ -74,6 +74,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
    *  autre compagnie. Salzenmund 69 l.35-46 */
   readonly naturesIllicites: () => readonly string[];
+  /** Les lots illicites du groupe sont-ils cachés sous des licites (`cargaisonCouverte`, `noyau/carriers.ts`). Salzenmund 71 l.49 */
+  readonly cargaisonCouverte: () => boolean;
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */

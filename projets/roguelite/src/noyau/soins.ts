@@ -47,10 +47,10 @@ export type { QualiteDeRepos };
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
 /** Les maladies portées : libellé, phase, jours restants dans la phase (aucun pour une séquelle, qui dure jusqu'à la perte de
- *  sa Localisation), symptômes. LDB 20 ; LDB 20 l.176 */
+ *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 ; LDB 20 l.176 */
 export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; jours?: number; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' ? {} : { jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY) }),
+    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY) }),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
   }));
 

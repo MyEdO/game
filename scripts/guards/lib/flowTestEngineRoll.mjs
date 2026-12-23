@@ -29,7 +29,7 @@ import { analyserCorpus } from './dialecte.mjs';
 //
 //  (R) ROULAGE. `rollTest(` / `d100(` / `TestOutcome.seal(` appelés dans le corps, OU appel d'une
 //      fonction de `src/engine/**` qui roule (clôture transitive — s'arrêter au direct raterait le
-//      délégué, exactement comme pour `resolveClash` → `rollMightTest`).
+//      délégué, exactement comme pour `resolveCrewTestByRoles` → `resolveCrewTest`).
 //
 // DEUX FAMILLES rendues, qui meurent ensemble avec le stock :
 //  - `lecteur`  : le site de roulage lui-même, dans le corps d'une fonction qui lit le nœud ;

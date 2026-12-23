@@ -14505,7 +14505,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14572,7 +14572,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -22920,7 +22920,7 @@
           "secOcc": 1,
           "b0": 4,
           "b1": 5,
-          "sum": "92e6ccf07977fbcf"
+          "sum": "019542142e77910d"
         }
       ]
     },
@@ -95822,11 +95822,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96100,9 +96096,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "massue"
-        }
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96652,11 +96646,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96837,11 +96827,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97213,11 +97199,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -97415,11 +97397,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97640,11 +97618,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98549,11 +98523,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98774,11 +98744,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "drakesmalice"
       }
     ],
     "optionals": [],
@@ -107617,11 +107583,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -107910,11 +107872,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -108151,6 +108109,1854 @@
       "criminel",
       "humain"
     ]
+  },
+  {
+    "id": "aubergiste-mediocre",
+    "type": "creatures",
+    "label": "Aubergiste médiocre",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste",
+    "type": "creatures",
+    "label": "Aubergiste",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 35,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-de-qualite",
+    "type": "creatures",
+    "label": "Aubergiste de qualité",
+    "title": "Argent 5",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 30,
+      "sociabilite": 50,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "subornation",
+        "value": 55
+      },
+      {
+        "id": "charme",
+        "value": 60
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 60
+      },
+      {
+        "id": "marchandage",
+        "value": 65
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 25
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-excellent",
+    "type": "creatures",
+    "label": "Aubergiste excellent",
+    "title": "Or 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 45,
+      "intelligence": 45,
+      "force-mentale": 45,
+      "sociabilite": 55,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "subornation",
+        "value": 60
+      },
+      {
+        "id": "charme",
+        "value": 65
+      },
+      {
+        "id": "escalade",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "resistance",
+        "value": 60
+      },
+      {
+        "id": "evaluation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 60
+      },
+      {
+        "id": "ragot",
+        "value": 70
+      },
+      {
+        "id": "marchandage",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 55
+      },
+      {
+        "id": "commandement",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "loi",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 60
+      },
+      {
+        "id": "recherche",
+        "value": 50
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 60
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "brasseur"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.49"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "domestique-de-taverne",
+    "type": "creatures",
+    "label": "Domestique de taverne",
+    "title": "Bronze 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "escalade",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "serviteur-de-taverne",
+    "type": "creatures",
+    "label": "Serviteur de taverne",
+    "title": "Bronze 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 35
+      },
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 50
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 1
+        }
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-taverne",
+    "type": "creatures",
+    "label": "Cuisinier de taverne",
+    "title": "Bronze 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 35,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 35
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-qualite",
+    "type": "creatures",
+    "label": "Cuisinier de qualité",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 45,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-excellent",
+    "type": "creatures",
+    "label": "Cuisinier excellent",
+    "title": "Argent 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 50,
+      "intelligence": 30,
+      "force-mentale": 45,
+      "sociabilite": 45,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "evaluation",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "recherche",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 45
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "licence-de-guilde"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 15
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur",
+    "type": "creatures",
+    "label": "Videur",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.7"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-de-qualite",
+    "type": "creatures",
+    "label": "Videur de qualité",
+    "title": "Argent 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.21"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-excellent",
+    "type": "creatures",
+    "label": "Videur excellent",
+    "title": "Argent 4",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 60
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "guerison",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.35"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
   },
   {
     "id": "humain-guet",

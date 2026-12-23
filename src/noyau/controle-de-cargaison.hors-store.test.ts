@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { etapeCourante } from './cargaison.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -127,6 +128,22 @@ describe('le contrôle à l’entrée d’un lieu', () => {
     expect(lots(banc)[0].passe).toBe(C);
     aller(banc, B);
     expect(mener(banc, { cache: true }).qui, 'revenu par un autre lieu').toBe('g2');
+  });
+
+  // Salzenmund 71 l.49
+  it('cachée sous autant de marchandises licites, chez chaque porteur, la Discrétion gagne 20', () => {
+    const couverture = (m: Montage) => {
+      const banc = monter(m);
+      aller(banc, B);
+      avanceEtapeCascade(banc.getState, (e) => (e.de && !e.de.result ? 6 : undefined));
+      const { mods = [] } = etapeCourante(banc.getState);
+      return mods.filter((x) => x.label === 'Cargaison de couverture').map((x) => x.value);
+    };
+    expect(couverture({})).toEqual([]);
+    expect(couverture({ lots: [TAXE, lot('laine', undefined, { enc: 9 })] })).toEqual([]);
+    expect(couverture({ lots: [TAXE, lot('laine')] })).toEqual([20]);
+    expect(couverture({ lots: [TAXE, lot('regle', 'interdite', { papiers: 'interdite' })] }), 'des papiers font un lot licite').toEqual([20]);
+    expect(couverture({ lots: [TAXE, lot('laine')], cale: [lot('fond', 'taxee-courante')] }), 'la cale reste à découvert').toEqual([]);
   });
 
   it('du navire, le meneur répond ; le pire lot désigne le porteur', () => {

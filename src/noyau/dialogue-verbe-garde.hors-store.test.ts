@@ -107,7 +107,7 @@ describe('dialogue.reponse — un id que le joueur ne peut PAS choisir est refus
 
 // LDB 22 l.64 ; CRB 046 l.5, l.89
 describe('dialogue.reponse — le prix des aliments après une mauvaise récolte', () => {
-  const repas = flowFromEffects([{ type: 'mealParty' }]);
+  const repas = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] }]);
   const menu: Dialogue = {
     id: 'carte', start: { id: 'n1' },
     nodes: [{ id: 'n1', desc: 'Bienvenue.', choices: [

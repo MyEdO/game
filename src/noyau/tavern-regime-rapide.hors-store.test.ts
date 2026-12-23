@@ -21,6 +21,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { tavernParams } from './tavernFlow';
+import { creditBourse } from './bourseFlow';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
@@ -91,21 +92,22 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     expect(jeux().length).toBeGreaterThan(0);
   });
 
-  it('active : chaque jeu se joue en UNE manche, Intermédiaire (+0), sans mouvement de bourse', () => {
+  it('active : chaque jeu se joue en UNE manche, Intermédiaire (+0), sa mise au gagnant (TAV 24 l.7)', () => {
     jouerAuRegimeRapide();
     for (const entree of jeux()) {
       const h = seul();
+      creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 100 });
       const avant = toBrass(bourseOf(get().party[0]));
-      get().jouerALaTaverne(h.id, { gameId: entree.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 500 });
+      get().jouerALaTaverne(h.id, { gameId: entree.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 50 });
       const ouverture = get().pendingCascade!;
       expect(ouverture.participants.map((s) => s.kind), `${entree.id} : la manche opposée ordinaire, rien d’autre`).toEqual(['taverneRound']);
       expect(ouverture.participants[0].difficulty, `${entree.id} : « Test opposé de Compétence Intermédiaire (+0) »`).toBe('intermediaire');
       drain();
       const res = get().tavernGames!.result!;
       expect(res.resultat.rounds, `${entree.id} : « Celui qui obtient le nombre le plus élevé de DR remporte la partie »`).toBe(1);
-      expect(res.partie, `${entree.id} : aucune mise ne se joue au régime rapide`).toEqual({ forme: 'oppose' });
-      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), `${entree.id} : aucun fait d’argent`).toEqual([]);
-      expect(toBrass(bourseOf(get().party[0])), `${entree.id} : la bourse n’a pas bougé`).toBe(avant);
+      expect(res.partie, `${entree.id} : aucun pot au régime rapide`).toEqual({ forme: 'oppose' });
+      const verse = { joueur: 50, adversaire: -50, egalite: 0 }[res.resultat.winner];
+      expect(toBrass(bourseOf(get().party[0])), `${entree.id} : la mise suit l’issue`).toBe(avant + verse);
       expect(get().sequence, `${entree.id} : la partie est dénouée`).toBeNull();
     }
   });
@@ -146,7 +148,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     const h = seul();
     get().jouerALaTaverne(h.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 0 });
     // Le régime complet REFUSERAIT cette partie (« sans mise, aucune table ne s'ouvre ») : ici elle
-    // s'ouvre, parce que le jeu rapide ne connaît ni mise ni pot.
+    // s'ouvre, parce que le jeu rapide n'a pas de pot.
     expect(get().sequence, 'la séquence est ouverte').toBeTruthy();
     drain();
     const res = get().tavernGames!.result!;

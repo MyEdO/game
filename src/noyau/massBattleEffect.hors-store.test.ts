@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -13,6 +14,7 @@ const scenes = ['pluie-de-fleches', 'ligne-de-mire', 'motivation', 'charge', 'in
 const source = { book: 'archives-de-l-empire-2', page: 82 };
 const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'stakes.json': [{ id: 'bataille-ouverture', type: 'stakes' as const, label: 'Scènes du Round', cascade: 'combat' as const, template: 'Le dé désigne une Scène du banc.', form: 'descripteur' as const, source }],
   'activities.json': [
     ...([
       ['pluie-de-fleches', 'combat'],
@@ -127,7 +129,9 @@ describe('Effet startMassBattle — sans liste de scènes ni situations', () => 
     expect(mb.pool).toEqual([...scenes]);
     expect(mb.situations).toBeUndefined();
     banc.getState().engagerLaBataille();
-    expect(banc.getState().massBattle!.situation.length).toBe(3);
+    expect(banc.getState().massBattle!.situation, 'le dé des Scènes n’est pas joué').toEqual([]);
+    avanceEtapeCascade(banc.getState, () => scenes.indexOf('charge') + 1);
+    expect(banc.getState().massBattle!.situation).toEqual(['charge', 'intrus', 'pluie-de-fleches']);
   });
 });
 

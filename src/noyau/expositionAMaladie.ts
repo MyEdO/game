@@ -1,5 +1,5 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { difficulteDeContraction, expositionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
+import { difficulteDeContraction, expositionDue, diseaseHasCapability, incubationDue, maladieDeclaree, type Disease } from '../engine/disease';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
@@ -45,12 +45,15 @@ export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefin
   return (porteurId, maladieId) => auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
 }
 
-/** LDB 20 l.12-13 */
+/** Le début de la phase de `maladie`, gardé d'une observation à l'autre tant que son décompte est le même, Durée allongée
+ *  ou non. LDB 20 l.12-13 */
 function origineDeLaPhase(precedente: PhaseObservee | undefined, maladie: Disease, maintenant: number): number {
   if (!precedente) return maintenant;
   const minutesEcoulees = (maladie.infectedMinutes ?? 0) - precedente.infectedMinutes;
-  const memeDecompte = precedente.phase === maladie.phase && precedente.durationMinutes === maladie.durationMinutes
-    && minutesEcoulees >= 0 && precedente.minutesLeft - maladie.minutesLeft === minutesEcoulees;
+  // LDB 20 l.200 ; EDOC 08 l.92
+  const allonge = maladie.durationMinutes - precedente.durationMinutes;
+  const minutesDecomptees = precedente.minutesLeft - maladie.minutesLeft + (maladieDeclaree(maladie) ? allonge : 0);
+  const memeDecompte = precedente.phase === maladie.phase && allonge >= 0 && minutesEcoulees >= 0 && minutesDecomptees === minutesEcoulees;
   if (memeDecompte) {
     const derniereOriginePossible = Math.max(maintenant, precedente.origine);
     return Math.min(derniereOriginePossible, precedente.origine + minutesEcoulees);
@@ -79,7 +82,7 @@ function releverLesSources(
   for (const [porteurId, porteur] of presentes) {
     for (const maladie of porteur.diseases ?? []) {
       const { id: maladieId, phase, minutesLeft, durationMinutes, infectedMinutes = 0 } = maladie;
-      if (!diseaseHasCapability(maladie, 'contagious', cat) || !peutExposer(phase, porteurId, maladieId)) continue;
+      if (!diseaseHasCapability(maladie, 'contagious', cat) || !peutExposer(phase, porteurId, maladieId) || incubationDue(maladie)) continue;
       const cle = cleDeMaladieDeVoyage(porteurId, maladieId);
       const origine = origineDeLaPhase(observations.get(cle), maladie, debut);
       sources.set(cle, { porteurId, maladieId, origine, phase, minutesLeft, durationMinutes, infectedMinutes });
@@ -93,7 +96,7 @@ function periodeContagieuse(maladie: Disease, origine: number, debut: number, fi
   const declaree = maladieDeclaree(maladie);
   const debutContagieux = declaree ? origine : origine + maladie.minutesLeft;
   const duree = declaree ? maladie.minutesLeft : maladie.durationMinutes;
-  const attendLeCycle = maladie.endTestPending || maladie.persistDifficulty
+  const attendLeCycle = maladie.tempsDus || maladie.endTestPending || maladie.persistDifficulty
     || diseaseHasCapability(maladie, 'persistentActive', cat) || entreeDe('maladies', maladie.id, cat)?.dureeAuFrais;
   return { debut: Math.max(debut, debutContagieux), fin: attendLeCycle ? fin : Math.min(fin, debutContagieux + duree) };
 }
