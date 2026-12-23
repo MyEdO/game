@@ -304,6 +304,10 @@ export interface BattleState {
   /** Budget de Mouvement du Tour de Course (`budgetDuTourDeCourse`), posé par l'étape de Course, lu par
    *  `movementRemaining` ; null hors Course, purgé au Tour/Round. LDB 15 l.41 */
   runBudget?: number | null;
+  /** Réserve de déplacement du Tour, en cases, à part du Mouvement et de l'Action : versée par une Course qui n'a pas coûté
+   *  l'Action (`reserveDeCourse`), au `corps` qui se déplace, dépensée en premier (`depenserLeMouvement`), purgée au Tour.
+   *  CRB 036 l.239 */
+  reserveDeMouvement?: { corps: string; total: number; reste: number } | null;
   /** Verdict du Test `calme-d-approche` › `se-rapprocher` du Tour (`retenuParLaPeur`), purgé au Tour/Round. LDB 21 l.27 */
   fearGate?: 'passed' | 'failed' | null;
   /** COOP : les SIÈGES qui demandent la PAUSE du prochain début de Round (fenêtre Chance « agir en

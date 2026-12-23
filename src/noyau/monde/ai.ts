@@ -180,6 +180,9 @@ export interface EnemyTurnInput {
   cibleDeFrenesie?: Combatant | null;
   /** Mouvement effectif en cases (dérivé de l'Encombrement par l'appelant). */
   movement: number;
+  /** Les mètres de Marche d'une case de ce Mouvement (`metresDeMarcheParCase`, `mount.ts`), l'échelle de ce que coûte un
+   *  franchissement. ABSENT = l'échelle de la scène. CRB 032 l.13 */
+  metresDeMarcheParCase?: number;
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
    *  Fuite (`completeFlee`) ou d'un Désengagement. ABSENT = la portée se calcule au Mouvement. LDB 15 l.68 ; #6793 */
   zonePosee?: ReadonlyMap<string, number>;
@@ -434,9 +437,9 @@ function bestAreaCenter(
 
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) : au plus un franchissement, compté du Mouvement qu'il coûte. */
-function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, cat?: Catalogue): DistancesDeMarche {
+function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, cat?: Catalogue, echelle?: number): DistancesDeMarche {
   const marche = distancesDeMarcheVers(scene, buts, env, cat);
-  const relais = franchissementsDeLaScene(scene, cat).flatMap((f) => {
+  const relais = franchissementsDeLaScene(scene, cat, echelle).flatMap((f) => {
     const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
     return apres === undefined ? [] : [{ avant: distancesDeMarcheVers(scene, [f.de], env, cat), cout: f.mouvement + apres }];
   });
@@ -783,7 +786,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           }
       if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => chebyshev(tileFromKey(k), c))) : null;
       else {
-        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue);
+        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue, input.metresDeMarcheParCase);
         // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
         let depart = route.vers(hereKey);
         if (depart === undefined) for (const [k, d] of reach) {
@@ -1064,7 +1067,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     }
     // Le geste d'arête depuis sa case (`franchissementsDeLaScene`), dont l'arrivée rapproche la route, Mouvement couvert.
     const ici = mesure(hereKey);
-    for (const f of franchissementsDeLaScene(scene, input.catalogue)) {
+    for (const f of franchissementsDeLaScene(scene, input.catalogue, input.metresDeMarcheParCase)) {
       if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;

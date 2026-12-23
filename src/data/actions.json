@@ -63,7 +63,21 @@
     },
     "rendu": {
       "id": "course"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.37 ; CRB 036 l.239"
+        },
+        "maison": "Une seule Course gratuite par Tour : le livre ne borne pas les Free Actions et laisse le bon sens au MJ (CRB 034 l.39 ; CRB 036 l.239).",
+        "coutDuCavalier": "gratuit"
+      }
+    ]
   },
   {
     "id": "mouvement",

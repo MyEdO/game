@@ -3042,7 +3042,7 @@ const CODEX_SPECS = {
   actions: {
     label: 'codex.fiche.actions', genre: 'codex.genre.actions', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('actions', cat).map((a) => depuisEnveloppe(a, {
-      meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction))),
+      meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction)), fact(tr('codex.fiche.coutDuCavalier'), a.coutDuCavalier && valeurFR(fichierActions, 'coutDuCavalier', a.coutDuCavalier))),
       sections: sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
     }, cat)),
   },

@@ -85,27 +85,28 @@ export function defautDeSuspension(scene: Scene, from: Pt, to: Pt, cat: Catalogu
   return analyser(scene, from, to, cat).defaut;
 }
 
-/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie — LDB 15 l.55.
+/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie, à l'échelle `metresDeMarcheParCase` du mobile
+ *  (`mount.ts`). LDB 15 l.55 ; CRB 032 l.13
  *  Lu par l'enjambée (`mouvementDeLEnjambee`), l'escalade (`mouvementDEscalade`) et la chute (`mouvementDeLaChute`). */
-export function mouvementDeLAllege(allege: number, metresParCase: number): number {
-  return climbMovementCost(allege, metresParCase);
+export function mouvementDeLAllege(allege: number, metresDeMarcheParCase: number): number {
+  return climbMovementCost(allege, metresDeMarcheParCase);
 }
 
 /** Mouvement (cases) que coûte l'enjambée d'une arête franchissable d'allège `allege` (m) : le pas et l'allège
  *  (`mouvementDeLAllege`). LDB 15 l.55 */
-export function mouvementDeLEnjambee(allege: number, metresParCase: number): number {
-  return 1 + mouvementDeLAllege(allege, metresParCase);
+export function mouvementDeLEnjambee(allege: number, metresDeMarcheParCase: number): number {
+  return 1 + mouvementDeLAllege(allege, metresDeMarcheParCase);
 }
 
 /** Mouvement (cases) que coûte l'escalade de `from` à `to` à un mobile sans Trait de grimpe : ses mètres
  *  (`metresDEscalade`), et l'allège du segment franchissable que l'escalade passe sur leur arête, de la couche de l'une à
  *  celle de l'autre. LDB 15 l.55 */
-export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresParCase: number): number {
+export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresDeMarcheParCase: number): number {
   const e = edgeOf(from.x, from.y, to.x, to.y);
   const [zBas, zHaut] = [Math.min(from.z ?? 0, to.z ?? 0), Math.max(from.z ?? 0, to.z ?? 0)];
   const alleges = e ? scene.layers.filter(({ z }) => z >= zBas && z <= zHaut).flatMap(({ z }) => aretesA(scene, e.x, e.y, e.side, z)).filter(estFranchissable).map((w) => w.allege) : [];
-  const allege = alleges.length ? mouvementDeLAllege(Math.max(...alleges), metresParCase) : 0;
-  return climbMovementCost(metresDEscalade(scene, from, to), metresParCase) + allege;
+  const allege = alleges.length ? mouvementDeLAllege(Math.max(...alleges), metresDeMarcheParCase) : 0;
+  return climbMovementCost(metresDEscalade(scene, from, to), metresDeMarcheParCase) + allege;
 }
 
 /** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l’allège de l’arête
@@ -114,11 +115,11 @@ export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresParCase
 export function mouvementDeLaChute(
   p: { metres: number; suspendu?: number; allege?: number },
   suspendre: boolean,
-  metresParCase: number,
+  metresDeMarcheParCase: number,
 ): number {
-  const allege = p.allege !== undefined ? mouvementDeLAllege(p.allege, metresParCase) : 0;
+  const allege = p.allege !== undefined ? mouvementDeLAllege(p.allege, metresDeMarcheParCase) : 0;
   const descente = suspendre && p.suspendu !== undefined && rule('fenetre-suspension') === 'descente-facile'
-    ? climbMovementCost(p.metres - p.suspendu, metresParCase)
+    ? climbMovementCost(p.metres - p.suspendu, metresDeMarcheParCase)
     : 0;
   return 1 + allege + descente;
 }

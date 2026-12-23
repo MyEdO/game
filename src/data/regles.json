@@ -547,7 +547,8 @@
             "dr": -1,
             "famille": "circonstance"
           }
-        ]
+        ],
+        "avantLeTir": true
       }
     ]
   },
@@ -4100,7 +4101,34 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.16-31"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "moving-in-combat",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "41cd18f776997700"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.9-25"
+        },
+        "allure": "course"
+      }
+    ]
   },
   {
     "id": "course",
@@ -4142,6 +4170,50 @@
           "contexte": "course"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sprinting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d93168cb4515a606"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.37"
+        },
+        "tests": [
+          {
+            "id": "courir",
+            "label": "Course",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 163,
+              "note": "CRB 035 l.37"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "contexte": "course"
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -4166,7 +4238,33 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.35-37"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "charging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "85bb01b053a3a003"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.41"
+        }
+      }
+    ]
   },
   {
     "id": "desengagement",
@@ -4272,6 +4370,34 @@
           },
           "difficulty": "intermediaire"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fleeing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "7f756c1a80753a5d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.55-57"
+        },
+        "rangees": [],
+        "tests": []
       }
     ]
   },

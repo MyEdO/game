@@ -120,6 +120,8 @@ const champs = {
   /** Le mode de touche basculé par cette action (`Combatant.modeDeTouche`), exigé par le verbe `basculerLeModeDeTouche`. */
   modeDeTouche: modeDeToucheSchema.optional(),
   coutAction: coutActionSchema,
+  /** Ce que l'acte consomme quand l'acteur est monté ; absent = `coutAction`. CRB 036 l.239 */
+  coutDuCavalier: coutActionSchema.optional(),
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
 
@@ -150,7 +152,7 @@ type EntreeAction = { id: string } & z.output<z.ZodObject<typeof champs>>;
 
 /** Champs qu'une variante de `actions.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). LDB 13 l.106 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction', 'coutDuCavalier'] as const;
 
 const doc = document(
   'actions',
@@ -176,6 +178,7 @@ const doc = document(
     },
     modeDeTouche: { label: 'Mode de touche', hint: 'Mode que l’action arme : la prochaine Melee Attack le consomme' },
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
+    coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },
     exitSafe: { label: 'Sortie sans perte', hint: 'La touche d’annulation peut déclencher cette sortie sans rien commettre' },

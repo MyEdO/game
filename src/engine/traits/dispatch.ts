@@ -416,13 +416,18 @@ export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalog
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);
 }
 
+/** Multiplicateur de toute distance de Course dû à Foulée (`hasStride`) : ×1,5. LDB 85 l.146 ; CRB 115 l.284 */
+export function multiplicateurDeFoulee(traits: TraitList | undefined, cat: Catalogue): number {
+  return hasStride(traits, cat) ? 1.5 : 1;
+}
+
 /** Multiplicateur de Mouvement de COURSE/CHARGE dû aux traits : Rampant ×0 (aucune Course — le budget de
- *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée ×1,5. */
+ *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée (`multiplicateurDeFoulee`).
+ *  LDB 85 l.63 ; CRB 115 l.37 */
 export function runMultiplier(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (hasNoRun(traits, cat)) return 0;
   if (hasLeap(traits, cat)) return 2;
-  if (hasStride(traits, cat)) return 1.5;
-  return 1;
+  return multiplicateurDeFoulee(traits, cat);
 }
 
 /** Voit dans l'obscurité comme en plein jour (Infravision) : toute case est en pleine lumière pour lui. LDB 85 l.191 ;
