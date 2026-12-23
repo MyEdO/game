@@ -19,7 +19,7 @@ import type { ModLine } from '../engine/combat';
 import { windsModLine } from '../engine/windsOfMagic';
 import type { Jeu } from './etat';
 import type { Get, PatchDeFlux } from './flowTypes';
-import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
+import { currentTargetingMode, mortSousLeSort, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
 import { apresLeReport, ecrireActeur, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
@@ -145,7 +145,7 @@ export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCas
   if (!battle || battle.over) return null;
   const { x, y } = tuile;
   const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(battle.combatants, x, y, z);
+  const occupant = combatantAtTile(battle.combatants, x, y, z) ?? mortSousLeSort(get, tuile);
   if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
   return { kind: 'case', pt: pointDeCase(x, y, z) };
 }

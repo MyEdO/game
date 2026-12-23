@@ -49,13 +49,13 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { distanceDeCombat, distanceDeContact } from './monde/footprint';
+import { distanceDeCombat, distanceDeContact, footprintN, occupiesTile } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
-import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
+import { opsContreUnAdversaire, spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
 import { depenserLeMouvement, prendreToutLeMouvement, mountOf, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
@@ -103,7 +103,7 @@ import {
   emettreLApproche,
   journaliserLEscalade,
   frappePiloteeEnAttente,
-  teleportationEnTete,
+  poserLeTeleporte,
   type AttackPreview,
   type AttackPlan,
 } from './combatFlow';
@@ -244,10 +244,10 @@ export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue):
   if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
-  const ops = spellOpsVisees(spell.effects, 'target');
-  if (ops.some(opIsDamage)) return 'ennemi';
-  const hostile = ops.some((op) => opIsHostileControl(op, cat));
-  const benefique = ops.some((op) => opIsBeneficial(op, cat));
+  const contre = opsContreUnAdversaire(spell.effects);
+  if (contre.some(opIsDamage)) return 'ennemi';
+  const hostile = contre.some((op) => opIsHostileControl(op, cat));
+  const benefique = spellOpsVisees(spell.effects, 'target').some((op) => opIsBeneficial(op, cat));
   return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
 }
 
@@ -304,6 +304,17 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
 
+/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 */
+const viseLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target'>): boolean => spell.target?.kind === 'count' && spell.target.morts === true;
+
+/** Le mort que couvre la case `pt` et que le sort armé peut viser. LDB 42 l.110 ; CRB 067 l.93 */
+export function mortSousLeSort(get: Get, pt: Pt): Combatant | undefined {
+  const { battle, catalogue: cat } = get();
+  const spell = battle?.action === 'incantation' && entreeDe('spells', battle.selectedSpellId ?? undefined, cat);
+  if (!battle || !spell || !viseLesMorts(spell)) return undefined;
+  return battle.combatants.find((c) => c.dead && c.pos && (c.pos.z ?? 0) === (pt.z ?? 0) && occupiesTile(c.pos, footprintN(c, cat), pt.x, pt.y));
+}
+
 /** Mode incantation : mêmes gates que castSpell (équipe → portée → LdV). */
 function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
@@ -318,7 +329,8 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const aff = spellAffinity(spell, cat);
   const enemyOk = campOf(target) !== campOf(active) && !isOutOfAction(target, cat);
   const allyOk = campOf(target) === campOf(active) && !target.dead && !target.outOfRencontre;
-  if (!(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
+  const mortOk = !!target.dead && viseLesMorts(spell);
+  if (!mortOk && !(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
     return { kind: 'none' };
   // Portée puis Ligne de Vue : la MÊME mesure que le clic et que `castSpell` (`castTargetBlock`) — une
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
@@ -779,24 +791,6 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 /** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`). */
 export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleportes?.[0]?.id);
 
-/** TÉLÉPORTATION (op `teleport`, LDB 47 l.517-519) : le combattant téléporté arrive sur l'une des cases en
- *  surbrillance (survol des obstacles). */
-function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): void {
-  const { battle, scene, catalogue: cat } = get();
-  const teleporte = teleporteDe(get());
-  if (!battle || !scene || !teleporte?.pos) return;
-  const k = tileKey(pt.x, pt.y, pt.z);
-  if (!battle.reachable.has(k)) return;
-  const from = { ...teleporte.pos };
-  placerLeCouple(battle, scene, teleporte, pt, cat);
-  displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
-  get().orienterSelonLeChemin(teleporte.id, [from, pt]);
-  for (const c of corpsDuCouple(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
-  const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
-  set({ battle: { ...battle, ...suite, preview: null } });
-  bus.emit(EVT.SCENE_DIRTY);
-}
-
 function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   if (!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z))) return;
   if (!executerPoussee(get, set, active, pt)) refuserGeste(get, set, { motif: 'formationBloquee' });
@@ -896,7 +890,7 @@ const DUAL_MODE = {
 const TELEPORT_MODE = {
   id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
   tileValidAt: (get, _active, pt) => !!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z)),
-  commitTile: teleportCommitTile,
+  commitTile: (get, set, _active, pt) => poserLeTeleporte(get, set, pt),
   tilePreview: (get, _active, pt) => {
     const depart = teleporteDe(get())?.pos;
     return depart ? { target: pt, path: [depart, pt], label: 'Téléporter' } : null;

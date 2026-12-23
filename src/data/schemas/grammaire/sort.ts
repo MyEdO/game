@@ -24,7 +24,7 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
  *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
 export const spellTargetSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
-  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema, maximum: z.literal(true).optional() }), { kind: { label: 'Type' }, n: { label: 'Nombre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
+  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema, maximum: z.literal(true).optional(), morts: z.literal(true).optional() }), { kind: { label: 'Type' }, n: { label: 'Nombre' }, morts: { label: 'Vise aussi un cadavre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
   nommerChamps(z.strictObject({
     kind: z.literal('area'),
     /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
@@ -107,6 +107,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   poussees: 'admis',
   teleportations: 'admis',
   rebonds: 'admis',
+  testDuLanceur: 'admis',
   dureeDeLaSource: 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });

@@ -62,8 +62,9 @@ import {
   skillDRBonusLines,
   offTerrainTestDRLines,
 } from './ops';
-import { valeurSansTirage } from './formule';
-import type { SpellRange, SpellTarget } from './spellRange';
+import { slBonus, valeurSansTirage } from './formule';
+import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
+import type { SpellData } from '../data';
 import type { SpellDuration } from './spellDuration';
 import {
   type OvercastSource,
@@ -97,7 +98,7 @@ import { bypassedAP, sourceDuTraitA, type ArmourBypass } from './armourBypass';
 import { paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
+import { casesDansLaPortee, casesDansLaPorteeSansPlancher, porteeEnCases, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import {
@@ -640,9 +641,9 @@ export function zdeDiameterMeters(target: SpellTarget | null | undefined, caster
 }
 
 /** Forme d'une Zone d'Effet en CASES, à l'échelle de la scène : un disque de Chebyshev de `rayon` cases autour de la
- *  visée, ou une ligne partie du lanceur vers la visée, bande de `largeur` cases (impaire) bornée à `longueur` cases de
- *  Chebyshev du lanceur. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
-export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number };
+ *  visée, une ligne partie du lanceur vers la visée, bande de `largeur` cases (impaire) bornée à `longueur` cases de
+ *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
+export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number };
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`casesDansLaPorteeSansPlancher`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
@@ -657,11 +658,19 @@ const metresDeLaPortee = (range: SpellRange | null | undefined, caster: Combatan
 /** La forme de la ZdE de `spell` lancé par `caster`, après `paliers` pas de Surincantation des axes Zone et Portée, à
  *  l'échelle `metresPerTile` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `meters`, la
  *  dimension que nomme la Cible (LDB 47 l.15) ; la longueur d'une `ligne-largeur` est la portée effective du sort.
- *  Null si la Cible n'est pas une ZdE chiffrable. */
+ *  Un mur est long de `lengthMeters`, que l'axe Zone multiplie (CRB 071 l.177), et de ce que son option y ajoute aux
+ *  `option` DR qu'elle a reçus (LDB 48 l.286). Null si le sort n'a pas de ZdE chiffrable. */
 export function formeDeLaZdE(
-  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, paliers: { zone: number; range: number }, metresPerTile: number,
+  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string; effects?: SpellData['effects'] } & AuxValeursInitiales, caster: Combatant, paliers: { zone: number; range: number; option?: number }, metresPerTile: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): FormeDeZdE | null {
+  const mur = murDuSort(spell);
+  if (mur) {
+    const base = valeurSurincantee('arcane', valeurSansTirage(garanti(mur.lengthMeters, 'lengthMeters', 'longueur du mur'), caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat);
+    const { lengthPerSL } = mur;
+    const ajout = lengthPerSL ? slBonus({ drDOption: paliers.option ?? 0 }, { ...lengthPerSL, amount: 1 }) * valeurSansTirage(lengthPerSL.metersFormula, caster, cat) : 0;
+    return { kind: 'mur', longueur: porteeEnCases(base + ajout, metresPerTile) };
+  }
   const target = spell.target;
   if (target?.kind !== 'area') return null;
   const initiale = spell.initiales?.target;

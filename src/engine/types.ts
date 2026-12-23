@@ -1981,6 +1981,8 @@ export interface Combatant {
   misHorsDeCombat?: string[];
   /** Les ids des cadavres récents que ce combattant a rencontrés dans la rencontre (`onCorpseFound`). LDB 85 l.17 ; #5576 */
   cadavresRencontres?: string[];
+  /** Les Domaines dont aucun Sort ne vise plus son corps (op `consacrerLeCorps`). LDB 42 l.110 ; CRB 067 l.93 */
+  corpsConsacre?: string[];
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */

@@ -127,7 +127,7 @@ import {
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
 import { cureDiseases, blessDiseaseDuration, maladieABenir, maladiesAGuerir } from './rest';
-import { boire, EFFET_D_IVRESSE } from './drunkenness';
+import { boire, EFFET_D_IVRESSE, porteurDIvresse, retirerLIvresse } from './drunkenness';
 import {
   cureCriticalWounds,
   receiveMedicalAid,
@@ -192,8 +192,8 @@ import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppres
 import { cibleDeRef, enversDeLaCible, estCibleType, identiteDeCiblage, type NomDIndividu } from './psych/ciblage';
 import { traitOctroye } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
-import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
-import { polymorphOps } from './polymorph';
+import { armeAuProfilDeLaForme, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
+import { formeDeLaMetamorphose, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
@@ -876,9 +876,8 @@ export interface OpsCtx {
   sortDuContrecoup?: string;
   /** L'aire où valent les ops marquées `dansLAire`. CRB 070 l.173 */
   aire?: AireDEffet;
-  /** Forme choisie par le lanceur pour une arme invoquée à forme libre (op `grantWeapon` +
-   *  `chooseForm`) — fixe Groupe/allonge/mains. Défaut (absent) : la 1ʳᵉ forme proposée. */
-  conjureForm?: ConjureForm;
+  /** La forme que retient le lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature ; absente : la première offerte. */
+  formeChoisie?: string;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible`, au niveau déjà atténué — fourni par
    *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
   onCorruptionExposure?: (cible: Combatant, level: ExposureLevel, nature?: NatureDInfluence, difficulty?: Difficulty) => EntreeDuJournal[];
@@ -1260,7 +1259,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'divinite', 'sortDuContrecoup', 'aire', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
@@ -1382,7 +1381,7 @@ export type RaisonSansObjet =
   /** LDB 21 l.33 */
   | { op: 'beginPsych'; psych: string; immunisePar?: string }
   | { op: 'transform' | 'endTransform' }
-  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
+  | { op: 'removePsychTrait' | 'sinMod' | 'retirerLIvresse' | 'consacrerLeCorps' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 04 l.213 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
@@ -1569,6 +1568,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'endTransform': return dansLaForme(c, o.tag) ? null : { op: 'endTransform' };
     case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? { op: 'removePsychTrait' } : null;
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
+    case 'retirerLIvresse': return porteurDIvresse(c) ? null : { op: 'retirerLIvresse' };
+    case 'consacrerLeCorps': return c.corpsConsacre?.includes(o.domaine.id) ? { op: 'consacrerLeCorps' } : null;
     case 'cureDisease':
       return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
@@ -2040,6 +2041,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
         break;
       }
+      case 'retirerLIvresse':
+        retirerLIvresse(target, sortie, cat);
+        break;
+      case 'consacrerLeCorps':
+        target.corpsConsacre = [...(target.corpsConsacre ?? []), o.domaine.id];
+        appliquer(o);
+        break;
       case 'corruptionExposure': {
         // VDM 05 l.269
         if (o.easeSteps != null) {
@@ -2736,27 +2744,27 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantWeapon': {
-        const flat = Math.max(0, formuleDuCtx(o.damage, sujets, ctx) + (o.damagePlus ?? 0));
-        // #2967
-        const appliquee = o.range !== undefined ? { ...o, damage: flat, range: Math.max(0, formuleDuCtx(o.range, sujets, ctx)) } : { ...o, damage: flat };
-        const { range } = appliquee;
-        const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref, cat)[0]) : null;
-        const item = weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`, cat));
+        const uid = `conjure-${ctx.idNeuf('it')}`;
+        const forme = 'chooseForm' in o && o.chooseForm ? ctx.formeChoisie ?? conjureFormOptions(ref, cat, o.formesDe)[0].weapon : null;
         // SET d'armes DÉDIÉ rendu actif (réutilise les loadouts) — le joueur peut rebasculer sur ses
         // armes ; à l'expiration, le set d'origine est restauré (engine/conjuredWeapons).
         // Effets « à la touche » (Épée ardente → En flammes) PORTÉS PAR L'OBJET invoqué (enchant) ;
         // equipConjuredWeapon recompose le loadout → repliés dans l'arme active. Pas d'enchantRef :
         // l'objet est retiré en bloc à l'expiration (dropExpiredGrantedWeapons).
-        if (o.onHitEffects?.length) item.enchants = [{ id: ctx.idNeuf('it'), onHitEffects: stampSource(o.onHitEffects, source) }];
-        const conjuredSet = equipConjuredWeapon(target, item, cat);
-        const duree = durationFromCtx(ctx);
-        target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({
-          label: ctx.label ?? o.label, bonus: 0,
-          duration: duree,
-          conjuredSet,
-        });
-        appliquer(appliquee, duree, objetTenu(item));
+        const tenir = (item: ItemInstance): [Duration, ObjetTenu] => {
+          if (o.onHitEffects?.length) item.enchants = [{ id: ctx.idNeuf('it'), onHitEffects: stampSource(o.onHitEffects, source) }];
+          const conjuredSet = equipConjuredWeapon(target, item, cat);
+          const duree = durationFromCtx(ctx);
+          (target.activeEffects ??= []).push({ label: ctx.label ?? o.label, bonus: 0, duration: duree, conjuredSet });
+          return [duree, objetTenu(item)];
+        };
+        if (o.profilDeLaForme) appliquer(o, ...tenir(armeAuProfilDeLaForme(o, garanti(forme, o.label, "forme d'une arme invoquée"), uid, source, resoudreTrapping, cat)));
+        else {
+          const flat = Math.max(0, formuleDuCtx(o.damage, sujets, ctx) + (o.damagePlus ?? 0));
+          // #2967
+          const appliquee = o.range !== undefined ? { ...o, damage: flat, range: Math.max(0, formuleDuCtx(o.range, sujets, ctx)) } : { ...o, damage: flat };
+          appliquer(appliquee, ...tenir(weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, appliquee.range, source, forme, uid, cat))));
+        }
         break;
       }
       case 'castWard': {
@@ -2998,9 +3006,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'polymorph':
         // Métamorphose : développée en charMod différentiel + grantTrait (auto-restitués) — pure. + id de
         // la forme le temps de l'effet (morphRef, `liveMorphRef`), restitué à l'expiration.
-        absorber(applyOps(target, polymorphOps(target, o.creature.id, cat), imbrique()));
-        applyActiveEffect(target, { label: nomDeSource(ctx, 'metamorphose'), morphRef: o.creature.id, bonus: 0, duration: durationFromCtx(ctx) }, sortie, cat);
-        appliquer(o, durationFromCtx(ctx));
+        absorber(applyOps(target, polymorphOps(target, o, ctx.formeChoisie, cat), imbrique()));
+        applyActiveEffect(target, { label: nomDeSource(ctx, 'metamorphose'), morphRef: formeDeLaMetamorphose(o, ctx.formeChoisie, cat).id, bonus: 0, duration: durationFromCtx(ctx) }, sortie, cat);
+        appliquer({ ...o, creatures: [formeDeLaMetamorphose(o, ctx.formeChoisie, cat).id] }, durationFromCtx(ctx));
         break;
       case 'transform': {
         // Applique les deltas AUTHORÉS sous le LABEL `tag` (déterministe → retrait atomique) et une durée
@@ -3030,6 +3038,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (healed > 0) soigner(who, healed, ctx.sourceSpellId != null, true);
         break;
       }
+      case 'sansDefense':
       case 'conditionWard':
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);

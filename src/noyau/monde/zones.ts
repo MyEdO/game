@@ -86,6 +86,16 @@ export interface BattleZone {
   rendu?: { id: string };
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
   impact?: ImpactEnAttente;
+  /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
+  arrivee?: Teleportation;
+}
+
+/** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
+export interface Teleportation {
+  id: string;
+  op: Extract<GameOp, { op: 'teleport' }>;
+  label: string;
+  source?: EffectSource;
 }
 
 /** Un Projectile magique à impact différé, en donnée : le point visé, le sort et son lancer figé, la forme de sa Zone et
@@ -152,10 +162,11 @@ export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeD
   return distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
 }
 
-/** Cases de la ZdE `forme` : le disque centré sur `visee`, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
+/** Cases de la ZdE `forme` : le disque centré sur `visee`, le mur en travers d'elle, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
  *  chaque case, comme `discTiles`. */
 export function casesDeLaZdE(forme: FormeDeZdE, origine: Pt, visee: Pt, z?: number): Pt[] {
   if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z);
+  if (forme.kind === 'mur') return wallTiles(origine, visee, forme.longueur, z);
   const out: Pt[] = [];
   for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
     for (let dx = -forme.longueur; dx <= forme.longueur; dx++) {
@@ -267,8 +278,8 @@ export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): Entree
  *  (pièges authorés) sont conservées telles quelles — pas de décompte, pas de dissipation. */
 export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map((z) => (z.permanent ? z : { ...z, rounds: z.rounds - 1 }));
-  const journal = next.filter((z) => !z.permanent && !z.impact && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
-  return { zones: next.filter((z) => z.permanent || z.impact || z.rounds > 0), journal };
+  const journal = next.filter((z) => !z.permanent && !z.impact && !z.arrivee && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
+  return { zones: next.filter((z) => z.permanent || z.impact || z.arrivee || z.rounds > 0), journal };
 }
 
 /** Traversée : applique l'`onCross` de chaque zone dont une case du CHEMIN fait partie —

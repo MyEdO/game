@@ -15,9 +15,9 @@ import { exigeLInterlude } from './schemas/grammaire/mecanique';
 /**
  * PARITÉ des CHAMPS DÉCLARÉS qui tiennent lieu de branchement par id (#1318 E4/C4-δ2).
  *
- * Six comportements particuliers vivent sur l'ENTRÉE du registre, jamais en test d'identité dans le
+ * Cinq comportements particuliers vivent sur l'ENTRÉE du registre, jamais en test d'identité dans le
  * moteur (`t.id === 'arme'`, `t.id !== 'bestial'`, `builtinId === 'mains-nues'`…) : soit par une
- * déclaration propre (`nonTransferable`, `unarmed`, `improvised`, `altChar`, `grantsArcaneDomain`), soit
+ * déclaration propre (`unarmed`, `improvised`, `altChar`, `grantsArcaneDomain`), soit
  * par une déclaration qui dit exactement la précondition du site (`specsSource`). Ce fichier verrouille
  * la MESURE : chaque entrée que le comportement vise porte la marque (le comportement ne se perd pas en silence) ; « ni une de plus » ne se garde
  * que là où le test cite la règle du livre qui ferme la liste.
@@ -31,10 +31,6 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
     // le catalogue de résolution, donc aucun second champ ne peut se désynchroniser d'elle.
     const armes = traits.filter((t) => t.specsSource === 'weaponsMelee' || t.specsSource === 'weaponsRanged');
     expect(armes.map((t) => `${t.id}:${t.specsSource}`)).toEqual(expect.arrayContaining(['a-distance:weaponsRanged', 'arme:weaponsMelee']));
-  });
-
-  it('TRAITS — `nonTransferable` : exactement Bestial (engine/polymorph, LDB 48 l.23)', () => {
-    expect(traits.filter((t) => t.nonTransferable).map((t) => t.id)).toEqual(['bestial']);
   });
 
   it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003)', () => {

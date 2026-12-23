@@ -38,6 +38,7 @@ import type {
   effectTriggerSchema,
   flowTestSchema,
   flowTestDeSceneSchema,
+  flowTestDeSortSchema,
   testFixeSchema,
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
@@ -179,7 +180,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age' | 'blessuresCritiques';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -240,6 +241,8 @@ export interface ActorView {
   joursSansManger?: number;
   /** Doses prises ce jour, par objet (`Combatant.dosesDuJour`), lues par `compare` via `{who, dosesDuJour}`. MSRC 04 l.148 */
   dosesDuJour?: Readonly<Record<string, number>>;
+  /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.546 */
+  blessuresCritiques?: number;
   /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
   age?: number;
   /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
@@ -709,6 +712,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
+  /** Le lanceur jette le Test, dont les branches visent la cible. CRB 071 l.408 */
+  testePar?: z.output<typeof flowTestDeSortSchema>['testePar'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
@@ -833,11 +838,22 @@ export function spellOpsVisees<E = EffectOp>(flow: Flow<E> | undefined, on: 'tar
   return opsDuSort(flow, on, true);
 }
 
+/** La Condition refuse-t-elle tout adversaire du lanceur. */
+const refuseLAdversaire = (c: Condition): boolean =>
+  c.kind === 'relation' ? c.who === 'target' && (c.is === 'allie' || c.is === 'soi')
+    : c.kind === 'not' ? c.of.kind === 'relation' && c.of.who === 'target' && c.of.is === 'adversaire'
+      : c.kind === 'all' && c.of.some(refuseLAdversaire);
+
+/** Celles de `spellOpsVisees` à la cible, hors des branches qu'aucun adversaire n'ouvre : une op hostile n'y rend pas le
+ *  sort offensif. LDB 42 l.94 ; CRB 067 l.107 */
+export const opsContreUnAdversaire = (flow: Flow | undefined): GameOp[] =>
+  flow ? spellOpsVisees(reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n)), 'target') : [];
+
 function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
   const visiter = (f: Flow<E>): void => {
     walkFlow(f, (n) => {
-      if (visees && n.kind === 'test' && passeDuNoeud(n) === 'target') {
+      if (visees && n.kind === 'test' && n.test.testePar === undefined && passeDuNoeud(n) === 'target') {
         visiter(n.echec);
         return 'ignorer';
       }

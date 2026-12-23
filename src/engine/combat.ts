@@ -86,6 +86,7 @@ import {
   desavantageDesEtats,
   sourcesDAvantage,
   cannotDefend,
+  tenuSansDefense,
   hasCondition,
   COND,
   activeCharTestModParts,
@@ -1639,8 +1640,8 @@ function passiveOutcome(
   return res;
 }
 
-/** Cible sans défense possible face à une attaque (LDB 16 l.113). */
-export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => hasCondition(c, COND.inconscient, cat);
+/** Cible sans défense possible face à une attaque. LDB 16 l.113 ; CRB 036 l.183 */
+export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => hasCondition(c, COND.inconscient, cat) || tenuSansDefense(c, cat);
 
 /** L'attaque contre une cible sans défense prend-elle le résultat choisi : règle `cible-sans-defense`, entrée effective de
  *  `cat`. LDB 16 l.113 ; CRB 036 l.183 */

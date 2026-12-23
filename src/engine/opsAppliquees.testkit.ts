@@ -172,7 +172,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 5, damagePlus: 1, qualities: ['magique'] }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_DE_LA_MATRICE) }),
   },
   {
-    nom: 'grantWeapon d’une forme choisie', ctx: { ...PENDANT_3_ROUNDS, conjureForm: FORME, resolveTrapping: (id) => (id === FORME.weapon ? RAPIERE : undefined) },
+    nom: 'grantWeapon d’une forme choisie', ctx: { ...PENDANT_3_ROUNDS, formeChoisie: FORME.weapon, resolveTrapping: (id) => (id === FORME.weapon ? RAPIERE : undefined) },
     ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }],
     attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_EN_RAPIERE) }),
   },

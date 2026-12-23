@@ -507,6 +507,14 @@ function texteDuLancer(i: IssueDuLancer): string {
   return t(ISSUE_DU_LANCER[i.id]);
 }
 
+const texteDeLaZone = (forme: NonNullable<FenetreDIncantation['zone']>['forme']): string => {
+  switch (forme.kind) {
+    case 'disque': return t('ecran.incantation.cote', { cote: forme.cote });
+    case 'ligne': return t('ecran.incantation.ligne', { largeur: forme.largeur, longueur: forme.longueur });
+    case 'mur': return t('ecran.incantation.mur', { longueur: forme.longueur });
+  }
+};
+
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
  *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée), les pas de Surincantation qui restent, les cibles
  *  supplémentaires à désigner sur la carte, l'issue. */
@@ -518,7 +526,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
-    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), f.zone.forme.kind === 'disque' ? t('ecran.incantation.cote', { cote: f.zone.forme.cote }) : t('ecran.incantation.ligne', { largeur: f.zone.forme.largeur, longueur: f.zone.forme.longueur }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
+    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), texteDeLaZone(f.zone.forme), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),

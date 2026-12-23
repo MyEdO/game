@@ -8,7 +8,7 @@ import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, isWalkable, sansLesEntites } from './monde/scene';
-import { Pt, tileKey } from './monde/path';
+import { footFits, Pt, tileKey } from './monde/path';
 import { footprintTiles, footprintN, occupiesTile } from './monde/footprint';
 import { actorIn, corpsDuCouple } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -68,6 +68,10 @@ export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatan
   for (const c of corpsDuCouple(battle, target)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
 }
 
+/** `mover`, à l'empreinte de plus d'une case, dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
+export const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean =>
+  footprintN(mover, cat) > 1 && sizeGap(c.size, mover.size, cat) < 0;
+
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
  * inférieure dont la case se retrouve SOUS son empreinte (LDB 85 l.373-374 : un plus grand « se
@@ -77,28 +81,27 @@ export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatan
 export function displaceSmaller(get: Get, mover: Combatant): boolean {
   const battle = get().battle;
   const scene = get().scene;
-  if (!battle || !scene || !mover.pos || footprintN(mover) <= 1) return false;
+  if (!battle || !scene || !mover.pos) return false;
+  const cat = catalogueDu(get());
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
-    if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
+    if (!degageDeSonChemin(mover, c, cat)) continue;
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
-    const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
+    const free = caseLibreAutourDe(scene, battle, c, c.pos, get().catalogue); // co-occupation tolérée sans case libre
     if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
   }
   return moved;
 }
 
-/** Case walkable la plus proche de `c`, non occupée (toutes empreintes) et HORS de l'empreinte de
- *  `mover` — anneaux croissants (rayon ≤ 6). `undefined` si rien (c reste, co-occupation tolérée). */
-function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant, cat: Catalogue): Pt | undefined {
+/** La case la plus proche de `centre`, à son étage, où l'empreinte de `c` tient hors de toute autre (anneaux de 1 à 6) ;
+ *  `undefined` si aucune. */
+export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatant, centre: Pt, cat: Catalogue): Pt | undefined {
   const blocked = occupied(battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
-  const cz = c.pos!.z ?? 0; // le dégagement reste sur l'étage de `c` (z-aware)
-  const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
-    !occupiesTile(mover.pos!, footprintN(mover), x, y) // garder hors empreinte du mover
-    && isWalkable(scene, x, y, cz) && !blocked.has(tileKey(x, y, cz)));
-  return p && (cz ? { ...p, z: cz } : p); // même étage que `c`
+  const z = centre.z ?? 0;
+  const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => footFits(scene, x, y, z, footprintN(c, cat), blocked, cat));
+  return p && (z ? { ...p, z } : p);
 }
 
 /** Retrait par lot d'entités de scène (un seul `set` + un seul SCENE_DIRTY). No-op si rien à retirer.

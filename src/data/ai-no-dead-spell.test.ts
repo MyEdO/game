@@ -70,6 +70,8 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const foe = enemyTarget(reqGroups);
       const placements: SpellPlacement[] = [];
       if (offensive) placements.push({ kind: 'unit', subject: foe });
+      // Un sort qui tue sous condition vise un Mort-vivant à l'agonie. LDB 42 l.110 ; LDB 48 l.546
+      if (tOps.some((o) => o.op === 'kill')) placements.push({ kind: 'unit', subject: { ...foe, wounds: { ...foe.wounds, current: 0 }, criticalWounds: 2, traits: [{ id: 'mort-vivant' }] } });
       if (hasHeal || hasSummon) { placements.push({ kind: 'self' }); placements.push({ kind: 'unit', subject: woundedAlly() }); }
 
       const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));

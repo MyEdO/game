@@ -307,7 +307,7 @@ describe('#4202 #5676 — hors sort, la zone porte sa durée et, en disque, son 
 
   it('durée et rayon : admise ; un mur sans rayon : admis', () => {
     expect(fautes(effets, declenche([ZONE]))).toEqual([]);
-    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall' }]))).toEqual([]);
+    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall', lengthMeters: 2 }]))).toEqual([]);
   });
 
   it('sans « durationRounds » : refusée', () => {
