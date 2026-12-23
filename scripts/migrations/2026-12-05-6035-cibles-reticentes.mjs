@@ -33,7 +33,7 @@ const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const RETICENT = 'Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.';
 const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 const narratif = (text) => ({ op: 'narrative', text });
-const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
+const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
 
 const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
