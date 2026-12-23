@@ -31,6 +31,15 @@
 
 ## Types de tests — simple vs spectaculaire
 
+### Règle
+
+#### Le Test › Simple ou spectaculaire
+
+- **Test simple** : tu veux seulement savoir si c'est réussi ou raté. (LDB 12 l.5)
+- **Test spectaculaire** : tu comptes aussi les Degrés de Réussite, quand l'ampleur de la réussite ou de l'échec compte. C'est le cas face à un adversaire, au combat et pour la magie. (LDB 12 l.84, LDB 12 l.88)
+
+### Preuves
+
 Il existe deux grandes catégories de tests, correspondant à deux niveaux de précision dans la résolution d'une action.
 
 **Test simple** : utilisé pour déterminer rapidement si un personnage réussit ou échoue une tâche simple. Le résultat est binaire : succès ou échec. Convient aux situations où une réponse rapide permet de faire avancer l'aventure et où la mesure exacte du succès n'est pas nécessaire.
@@ -56,6 +65,18 @@ Le chapitre ne pose pas d'arbre de décision : il énonce un critère de bascule
 
 ## Lancer le dé — mécanique de base
 
+### Règle
+
+#### Le Test › Faire un Test
+
+1. **Choisis ce que tu testes** : la Compétence qui colle le mieux à l'action, ou une Caractéristique si aucune Compétence ne convient. (LDB 12 l.7, LDB 12 l.131)
+2. **Applique la Difficulté** et les autres modificateurs à ta valeur. (LDB 12 l.9, LDB 12 l.44)
+3. **Lance 1d100.** Tu réussis si le résultat est inférieur ou égal à cette valeur, tu échoues s'il est supérieur. (LDB 12 l.11, LDB 12 l.13)
+
+**Exemple.** Athlétisme 42, Difficulté Complexe (−10) : tu réussis avec 32 ou moins. (LDB 12 l.17, LDB 12 l.149)
+
+### Preuves
+
 Pour effectuer tout test (simple ou spectaculaire), on lance **1d100** et on compare le résultat à la Compétence ou à la Caractéristique utilisée, **après** application de la Difficulté (modificateurs).
 
 - Si le résultat est **inférieur ou égal** à la valeur modifiée → **succès**.
@@ -76,6 +97,17 @@ La valeur cible est la Compétence ou la Caractéristique du personnage telle qu
 ---
 
 ## Succès et échec automatiques
+
+### Règle
+
+#### Le Test › Réussites et échecs automatiques
+
+- **01 à 05** : toujours une réussite, même si ta valeur est plus basse. Elle vaut +1 DR, ou le DR du lancer s'il est meilleur. (LDB 12 l.28, LDB 12 l.119)
+- **96 à 00** : toujours un échec, même si ta valeur est plus haute. Il vaut −1 DR, ou le DR du lancer s'il est pire. (LDB 12 l.28, LDB 12 l.121)
+
+**Au choix de la table** : change ces nombres. Le plus courant : réussite automatique sur 01 seulement, échec automatique sur 96 à 00. (LDB 12 l.32)
+
+### Preuves
 
 Quel que soit le niveau de Compétence ou de Caractéristique, il existe toujours une possibilité d'échec et une possibilité de succès.
 
@@ -102,6 +134,16 @@ Ces bandes automatiques s'appliquent à *tous* les tests, simples ou spectaculai
 
 ## Doubles — Critique et Maladresse
 
+### Règle
+
+#### Le Test › Un double
+
+**En combat**, un double (11, 22, 33…) donne un Critique si le Test est réussi, une Maladresse s'il est raté. (LDB 12 l.38, LDB 12 l.125)
+
+**Au choix de la table, pour tous les Tests** : un double réussi devient un Succès Stupéfiant, un double raté un Échec Stupéfiant. L'effet est le meilleur sur les Tests simples. (LDB 12 l.125, LDB 12 l.127)
+
+### Preuves
+
 Un **double** est un résultat de dé d100 dont le chiffre des dizaines et le chiffre des unités sont identiques : 11, 22, 33, 44, 55, 66, 77, 88, 99, ou 00.
 
 Dans le cadre des règles de base, les doubles sont un outil disponible que le MJ peut utiliser pour ajouter des conséquences spécifiques. Il existe une règle optionnelle (hors combat) :
@@ -124,6 +166,18 @@ Cette règle optionnelle fonctionne particulièrement bien avec les Tests simple
 ---
 
 ## Relance et inversion du dé
+
+### Règle
+
+#### Changer le jet › Relancer
+
+**Ignore le premier résultat** et lance de nouveau. Un Test déjà relancé ne se relance plus, sauf circonstance exceptionnelle. (LDB 12 l.40)
+
+#### Changer le jet › Inverser
+
+**Échange les dizaines et les unités** : 58 devient 85, 51 devient 15. Un double ne change pas. (LDB 12 l.42)
+
+### Preuves
 
 Deux mécanismes permettent de modifier un résultat de dé :
 
@@ -169,6 +223,18 @@ Ainsi : **valeur cible = Base + Difficulté + Σ modificateurs circonstanciels**
 
 ## Difficulté — table complète
 
+### Règle
+
+#### Difficulté › Les niveaux de Difficulté
+
+Table : LDB 12 l.143-151
+
+**Rien n'est précisé** : la Difficulté est Intermédiaire. (LDB 12 l.166)
+
+**Au-delà de ces valeurs** : seulement dans des cas exceptionnels. (LDB 12 l.137)
+
+### Preuves
+
 Avant chaque test, le MJ consulte le Tableau de Difficulté pour déterminer le modificateur approprié. Ce modificateur est ajouté (ou soustrait) à la valeur de Compétence ou de Caractéristique du personnage.
 
 | Difficulté      | Modificateur au Test |
@@ -197,6 +263,18 @@ Si aucune Difficulté n'est indiquée pour un **Test opposé**, on considère qu
 
 ## Combiner les Difficultés — cumul et plafonds
 
+### Règle
+
+#### Difficulté › Plusieurs bonus ou malus
+
+- **Plusieurs malus** : additionne-les, jusqu'à −30. (LDB 14 l.95)
+- **Plusieurs bonus** : additionne-les, jusqu'à +60. (LDB 14 l.95)
+- **Bonus et malus** : fais la somme. (LDB 14 l.96)
+
+**Exemple.** De la neige jusqu'à la taille (−30), un adversaire À Terre (+20) : −10 au Test. (LDB 14 l.96)
+
+### Preuves
+
 Quand **plusieurs facteurs** affectent un même test, on **somme** leurs modificateurs, mais chaque sens est **plafonné** :
 
 - La somme des **pénalités** ne peut dépasser **Très Difficile (−30)**.
@@ -223,6 +301,24 @@ Quand **plusieurs facteurs** affectent un même test, on **somme** leurs modific
 ---
 
 ## Degrés de Réussite (DR)
+
+### Règle
+
+#### Degrés de Réussite › Compter les DR
+
+**Dizaines de ta valeur, moins dizaines du lancer.** Prends ta valeur une fois tous les modificateurs comptés. (LDB 12 l.92)
+
+**Exemple réussi** : valeur 49, tu lances 21. 4 − 2 = +2 DR. (LDB 12 l.96)
+
+**Exemple raté** : valeur 39, tu lances 82. 3 − 8 = −5 DR. (LDB 12 l.98)
+
+**0 DR** peut être une réussite ou un échec, d'un cheveu. (LDB 12 l.94)
+
+#### Degrés de Réussite › Calcul rapide
+
+**Au choix de la table** : sur un Test réussi, le DR est le chiffre des dizaines du lancer. Un 36 réussi vaut +3 DR. Un Test raté se compte comme d'habitude. (LDB 12 l.102)
+
+### Preuves
 
 Les Degrés de Réussite (DR) sont utilisés pour définir l'efficacité d'un Test spectaculaire. Ils indiquent dans quelle mesure un test a été réussi ou raté.
 
@@ -262,6 +358,14 @@ Autrement dit, on soustrait le **chiffre des dizaines du résultat obtenu** au *
 
 ## Table des Résultats
 
+### Règle
+
+#### Degrés de Réussite › Ce que valent les DR
+
+Table : LDB 12 l.106-114
+
+### Preuves
+
 Le niveau de succès ou d'échec est qualifié par la Table des Résultats, qui aide le MJ à décrire les conséquences du test.
 
 | DR       | Résultat             | Conséquence |
@@ -287,6 +391,20 @@ Le niveau de succès ou d'échec est qualifié par la Table des Résultats, qui 
 ---
 
 ## Tests opposés
+
+### Règle
+
+#### Contre quelqu'un › Test opposé
+
+1. **Chacun fait son Test** et compte ses DR. (LDB 12 l.160)
+2. **Le DR le plus haut l'emporte**, même si les deux Tests sont ratés. (LDB 12 l.160)
+3. **À DR égaux**, la plus haute Compétence ou Caractéristique l'emporte. Encore égalité : rien ne se passe, ou vous relancez tous les deux, au choix du MJ. (LDB 12 l.160)
+
+**De combien tu gagnes** : la différence entre les deux DR. +2 contre −3, c'est une victoire de 5 DR. (LDB 12 l.164, LDB 12 l.168)
+
+**Difficulté** : elle vaut d'habitude pour les deux camps. Rien n'est précisé : Intermédiaire. (LDB 12 l.166)
+
+### Preuves
 
 Un test opposé est utilisé lorsqu'un personnage doit confronter ses capacités à celles d'un adversaire ou d'un autre personnage. C'est un test spectaculaire, mais les deux parties effectuent leur propre jet.
 
@@ -317,6 +435,19 @@ Un test opposé est utilisé lorsqu'un personnage doit confronter ses capacités
 
 ## Tests étendus
 
+### Règle
+
+#### En plusieurs fois › Test étendu
+
+**Un total de DR à atteindre**, en plusieurs Tests. Le MJ fixe ce total, et souvent un délai. (LDB 12 l.172, LDB 12 l.176)
+
+1. **À chaque Round**, fais le Test et ajoute ton DR au total. (LDB 12 l.174)
+2. **Le total tombe sous 0** : tu repars de zéro au Round suivant. (LDB 12 l.174)
+
+**Au choix de la table** : un Test réussi ajoute toujours au moins 1, un Test raté retire toujours au moins 1. (LDB 12 l.185)
+
+### Preuves
+
 Les tests étendus servent à résoudre des tâches particulièrement longues ou ardues qui nécessitent d'atteindre un certain DR total cumulé.
 
 **Mécanique** :
@@ -344,6 +475,22 @@ Les tests étendus servent à résoudre des tâches particulièrement longues ou
 
 ## Soutien (Assistance)
 
+### Règle
+
+#### À plusieurs › Se faire aider
+
+**Celui qui a le plus de chances de réussir lance**, avec +10 au Test par Personnage qui l'aide. Le MJ doit être d'accord. (LDB 12 l.189)
+
+**Pour aider** : (LDB 12 l.193)
+
+- Il te faut au moins une Augmentation dans la Compétence testée. (LDB 12 l.195)
+- Tu dois d'habitude être juste à côté. (LDB 12 l.196)
+- On n'aide pas à résister à une maladie, un poison, la peur ou un danger. (LDB 12 l.197)
+
+**Combien d'aides** : au plus le Bonus de la Caractéristique testée. (LDB 12 l.198)
+
+### Preuves
+
 Lorsque plusieurs personnages travaillent ensemble à la même tâche, ceux qui n'effectuent pas le test principal peuvent apporter leur **soutien** à celui qui lance les dés.
 
 **Règle** :
@@ -369,6 +516,18 @@ Lorsque plusieurs personnages travaillent ensemble à la même tâche, ceux qui 
 
 ## Tests Combinés
 
+### Règle
+
+#### Deux Compétences à la fois › Test combiné
+
+**Au choix de la table** : un seul lancer, comparé aux deux Compétences. (LDB 12 l.204, LDB 12 l.206)
+
+- **Réussi pour les deux** : succès. (LDB 12 l.206)
+- **Réussi pour une seule** : réussite partielle. (LDB 12 l.206)
+- **Raté pour les deux** : échec. (LDB 12 l.206)
+
+### Preuves
+
 Parfois, une situation requiert qu'un personnage réussisse deux Compétences distinctes pour accomplir une tâche unique. Plutôt que d'effectuer deux tests successifs (ce qui réduit drastiquement les chances de succès), il est possible d'effectuer un seul test.
 
 **Règle optionnelle** :
@@ -389,6 +548,17 @@ Parfois, une situation requiert qu'un personnage réussisse deux Compétences di
 
 ## Tests de Caractéristique vs Tests de Compétence
 
+### Règle
+
+#### Le Test › Ce que tu testes
+
+- **Compétence** : ta Caractéristique + tes Augmentations dans la Compétence. (LDB 09 l.17)
+- **Compétence de Base, sans Augmentation** : tu testes la Caractéristique associée. (LDB 09 l.25)
+- **Compétence Avancée, sans Augmentation** : tu ne peux pas tenter le Test. (LDB 09 l.30)
+- **Aucune Compétence ne convient** : le MJ choisit la Caractéristique la plus proche de l'action. (LDB 12 l.131)
+
+### Preuves
+
 WFRP4 distingue deux types de valeurs cibles pour un test :
 
 **Tests de Compétence** : le personnage utilise la valeur de l'une de ses Compétences (listées sur la feuille). C'est le cas le plus courant.
@@ -407,6 +577,14 @@ La mécanique du lancer est strictement identique dans les deux cas.
 
 ## Option : Tests supérieurs à 100 %
 
+### Règle
+
+#### Degrés de Réussite › Une valeur de 100 ou plus
+
+**Au choix de la table** : un Test réussi gagne +1 DR par tranche de 10 au-delà de 100. Avec 115, c'est +1 DR. (LDB 12 l.75, LDB 12 l.77, LDB 12 l.79)
+
+### Preuves
+
 Lorsque la valeur modifiée d'une Compétence ou d'une Caractéristique atteint **100 % ou plus**, la règle optionnelle suivante s'applique :
 
 - Un test réussi gagne un bonus de **+1 DR pour chaque tranche de 10 % au-delà de 100 %**.
@@ -424,6 +602,23 @@ Sans cette règle optionnelle, la valeur cible est plafonnée à 99 pour les cal
 ---
 
 ## Extensions de Difficulté : Presque Impossible et Impossible (EDO)
+
+### Règle
+
+#### Difficulté › Difficultés extrêmes
+
+**Au choix de la table**, deux niveaux de plus. (EDO 11 l.158)
+
+- **Presque Impossible** : −40 au Test. (EDO 11 l.162)
+- **Impossible** : −50 au Test. (EDO 11 l.163)
+
+**Le total des malus** s'arrête alors à −50. (EDO 11 l.158) <!-- 4e -->
+
+**Garde les réussites automatiques** : un 01 à 05 réussit toujours. (EDO 11 l.158)
+
+**Sans cette option**, lis « Très Difficile » partout où un livre écrit « Presque Impossible » ou « Impossible ». (EDO 11 l.165)
+
+### Preuves
 
 La campagne **L'Ennemi dans l'Ombre** introduit deux niveaux de Difficulté supplémentaires, à ajouter au Tableau de Difficulté standard du LDB. Ils sont utilisés dans toute la série **L'Ennemi Intérieur**.
 
@@ -490,6 +685,14 @@ En dépensant un Point de Résilience, un personnage peut choisir *lui-même* le
 ---
 
 ## Talents liés à un Test : bonus de DR
+
+### Règle
+
+#### Changer le jet › Talents
+
+**Si l'un de tes Talents cite ce Test**, un Test réussi gagne +1 DR par fois où tu as pris ce Talent. (LDB 10 l.19)
+
+### Preuves
 
 Un grand nombre de Talents (LDB 10) portent un champ **Tests** qui liste une ou plusieurs Compétences associées. La règle générale s'applique à tous sans exception :
 

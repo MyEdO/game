@@ -113,7 +113,7 @@ const RESERVES = [
   [/(Points? de )Résilience(?!\p{L})/gu, '$1Destin'],
   [/(Points? de )Détermination(?!\p{L})/gu, '$1Chance'],
 ]
-const CARACTERISTIQUE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité|Mouvement)(?!\\p{L})"
+const CARACTERISTIQUE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité|Mouvement|CC|CT|Dex|Soc|Int|FM)(?!\\p{L})"
 /** Ce qu'un ±10 change sans être la Difficulté d'un Test : une Caractéristique, des Dégâts, un compte, le jet d'une table. */
 const HORS_TEST = new RegExp(`^ ?(?:(?:à l'|à la|au|aux|en|de|d['’]) ?)?(?:${CARACTERISTIQUE}|Dégâts?|Blessures?|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|(?:lancer|jet)(?: sur l| :| de Blessure)|résultat)`, 'u')
 const MODIFICATEUR = /(?<![\d%] ?)([+−–-])\s?(\d)0(?![\d%])/g

@@ -25,6 +25,17 @@ Cette fiche porte le chapitre **PSYCHOLOGY** du CRB en entier (`CRB 041`), les *
 
 ## PSYCHOLOGY TEST — le Test de Psychologie (Cool)
 
+### Règle
+
+#### Le Test › Test de Psychologie
+
+**Face à ce qui déclenche un Trait Psychologique**, fais un Test de Calme. Le MJ en fixe la Difficulté. (CRB 041 l.9)
+
+- **Réussi** : le Trait ne t'affecte pas de toute la rencontre, sauf si les circonstances changent. (CRB 041 l.9)
+- **Raté** : tu subis le Trait. (CRB 041 l.9)
+
+### Preuves
+
 Le chapitre s'ouvre sur sa finalité : les émotions et instincts pèsent sur les réactions, et ces règles ajoutent un niveau de drame (`CRB 041 l.5`). Il compte **deux sections** : **Psychology Test** (`CRB 041 l.7`) et **Psychological Traits** (`CRB 041 l.13`), qui liste **cinq** traits, dans cet ordre : *Animosity (Target)* (`l.15`), *Fear (Rating)* (`l.21`), *Frenzy* (`l.27`), *Hatred (Target)* (`l.35`), *Terror (Rating)* (`l.41`).
 
 ### La règle du Test
@@ -99,6 +110,18 @@ Le chapitre ne dit pas non plus comment un personnage **acquiert** un trait psyc
 
 ## Animosity (Target) — l'inimitié
 
+### Règle
+
+#### Contre un groupe › Animosité (Cible)
+
+**Toujours** : un Désavantage aux Tests de Sociabilité avec ce groupe. (CRB 041 l.17)
+
+**À chaque rencontre avec lui**, fais un Test de Psychologie. Raté, tu dois l'insulter, le rabaisser ou l'attaquer. Cela fait, tu peux supporter sa présence un moment. (CRB 041 l.17)
+
+**La Peur et la Terreur** passent avant : rien ne te force à t'en prendre à ce qui t'effraie. (CRB 041 l.19)
+
+### Preuves
+
 L'*Animosity* est une **inimitié envers une Cible**, normalement un groupe de gens ou de créatures (« 'Nordlanders', 'Beastmen', or 'Nobles' ») (`CRB 041 l.17`). Trois effets :
 
 - **Disadvantage** sur **tous** les Tests fondés sur la Fellowship en interagissant avec ce groupe — la phrase n'est pas conditionnée au résultat du Psychology Test (`CRB 041 l.17`) ;
@@ -168,6 +191,23 @@ La durée pendant laquelle on supporte la Cible après l'avoir insultée ou atta
 ---
 
 ## Fear (Rating) — la Peur
+
+### Règle
+
+#### Peur et Terreur › Peur
+
+**Sa valeur (Indice)** est le total de DR à atteindre, avec un Test de Psychologie étendu, un lancer par Round. Tant que tu n'y es pas, tu as Peur. (CRB 041 l.23)
+
+**Tant que tu as Peur** : (CRB 041 l.25)
+
+- Tu ne peux pas gagner l'Élan. (CRB 041 l.25)
+- Ce qui te fait Peur a un Avantage pour t'attaquer au Corps à corps. (CRB 041 l.25)
+
+**Plusieurs sources de Peur** : un seul Test, contre l'Indice le plus haut. (CRB 041 l.23)
+
+**Tes alliés connus** ne te font pas Peur. (CRB 041 l.23)
+
+### Preuves
 
 La *Fear* est une **aversion extrême** (`CRB 041 l.23`). C'est le seul trait du chapitre résisté par un **Extended** Psychology Test :
 
@@ -317,6 +357,23 @@ La *Fear* interdit de **gagner** la Momentum (`CRB 041 l.25`) ; elle n'est pas u
 
 ## Frenzy — la Frénésie
 
+### Règle
+
+#### Se déchaîner › Frénésie
+
+**Pour entrer en Frénésie** : à ton Tour, réussis un Test de Force Mentale. (CRB 041 l.29)
+
+**Tant que tu es en Frénésie** : (CRB 041 l.31)
+
+- Aucun autre Trait Psychologique ne t'affecte. (CRB 041 l.31)
+- +1 Dégât à toutes tes attaques de Corps à corps. (CRB 041 l.31)
+- Une attaque de Corps à corps de plus par Round, en Action gratuite. (CRB 041 l.31)
+- Tu vas vers l'ennemi le plus proche et tu l'attaques. Ton Mouvement et ton Action ne servent qu'à cela. (CRB 041 l.33)
+
+**Elle cesse** quand tous les ennemis proches sont vaincus, ou quand tu deviens *Sonné* ou *Inconscient*. Tu gagnes alors un État *Exténué*. (CRB 041 l.33)
+
+### Preuves
+
 La *Frenzy* est une rage **volontaire** : on s'y met **à son tour** en réussissant un **Willpower Test** (pas un Psychology Test) (`CRB 041 l.29`). Le chapitre ne la range pas moins parmi les **Psychological Traits** (`CRB 041 l.13`, `l.27`).
 
 **Tant qu'on y est soumis** (`CRB 041 l.31`) :
@@ -405,6 +462,22 @@ Le chapitre fait durer la *Frenzy* jusqu'à ce que **tous les ennemis proches so
 
 ## Hatred (Target) — la Haine
 
+### Règle
+
+#### Contre un groupe › Haine (Cible)
+
+**Toujours, contre le groupe haï** : (CRB 041 l.39)
+
+- +1 DR à tes Tests de Corps à corps et de Projectiles. (CRB 041 l.39)
+- Il ne peut ni te faire Peur ni t'intimider. La Terreur agit encore. (CRB 041 l.39)
+- Tu ne peux pas parler ni traiter avec lui. (CRB 041 l.37)
+
+**À chaque rencontre avec lui**, fais un Test de Psychologie. Raté, tu dois le détruire par le moyen le plus rapide et le plus mortel. (CRB 041 l.37)
+
+**Pour t'arrêter** : tue l'ennemi ou fais-le fuir, ou réussis un nouveau Test à la fin d'un Round, à partir du deuxième. (CRB 041 l.37)
+
+### Preuves
+
 La *Hatred* est une **haine brûlante envers une Cible**, en général un groupe (« 'Hochlanders', 'Bog Octopuses', or 'Goblins' ») (`CRB 041 l.37`) :
 
 - **aucune interaction sociale** possible avec ce groupe, sauf peut-être pour hurler un serment de vengeance ;
@@ -470,6 +543,19 @@ Le moyen « fastest and most deadly means possible » n'est pas défini (`CRB 04
 
 ## Terror (Rating) — la Terreur
 
+### Règle
+
+#### Peur et Terreur › Terreur
+
+1. **À la première rencontre**, fais un Test de Psychologie, sauf face à un allié connu. (CRB 041 l.43)
+2. **Raté** : gagne autant d'États *Brisé* que l'Indice de Terreur, plus 1 par DR négatif après le premier. (CRB 041 l.43)
+3. **Réussi** : aucune Terreur ne t'affecte plus de toute la rencontre. (CRB 041 l.43)
+4. **Ensuite, la créature te fait Peur**, avec le même Indice. (CRB 041 l.45)
+
+**Plusieurs sources de Terreur** : un seul Test, contre l'Indice le plus haut. (CRB 041 l.43)
+
+### Preuves
+
 La *Terror* est une terreur glaçante que provoquent certaines créatures (`CRB 041 l.43`) :
 
 - **déclenchement** : **la première** rencontre d'une créature causant la *Terror*, **sauf allié connu** ; un Psychology Test **simple** (pas étendu) ;
@@ -527,6 +613,15 @@ Un échec peut se lire à **0 SL** (*Marginal Failure*, topic [ROLL DICE](tests.
 ---
 
 ## Immune to Psychology — immunités et neutralisations
+
+### Règle
+
+#### Être immunisé › Créatures sans Peur
+
+- ***Immunité Psychologique*** et ***Nuée*** : la créature ignore toute la Psychologie. (CRB 115 l.138, CRB 115 l.308)
+- ***Belliqueux*** : elle ignore la Peur tant qu'elle a l'Élan. (CRB 115 l.19)
+
+### Preuves
 
 Le livre ouvre plusieurs voies pour **ignorer** tout ou partie de la Psychologie :
 

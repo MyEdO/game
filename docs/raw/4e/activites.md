@@ -757,6 +757,17 @@ Note sur les Revenus en voyage : l'Activité *Revenus* (LDB 23) n'est **pas adap
 
 **Source :** ADE II 09 l.32-33.
 
+### Règle
+
+#### Gagner ou perdre un Trait › Convalescence
+
+**Une Activité entre deux aventures**, dans un hospice, un temple ou un monastère. Fais un Test de Calme Très Difficile (−30), plus facile si les soins sont bons. (ADE II 9 l.29, ADE II 9 l.33)
+
+- **Réussi** : retire un Trait Psychologique de ton choix. (ADE II 9 l.33)
+- **Raté** : à ta prochaine aventure, tu peux inverser un Test de Calme fait pour résister à ce Trait. (ADE II 9 l.33)
+
+### Preuves
+
 Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : surmonter un Trauma Psychologique.
 
 **Test :** Calme Très Difficile (−30) (Difficulté réductible selon qualité des soins).

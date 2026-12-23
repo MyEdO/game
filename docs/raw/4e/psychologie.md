@@ -69,6 +69,17 @@ Les instincts et émotions influencent fortement la façon dont les personnages 
 
 ## Test de Psychologie — principe général
 
+### Règle
+
+#### Le Test › Test de Psychologie
+
+**Face à ce qui déclenche un Trait Psychologique**, fais un Test de Calme au début du Round. Le MJ en fixe la Difficulté. (LDB 21 l.9)
+
+- **Réussi** : le Trait ne t'affecte pas de toute la rencontre, sauf si les circonstances changent. (LDB 21 l.9)
+- **Raté** : tu subis le Trait. (LDB 21 l.9)
+
+### Preuves
+
 Lorsqu'un personnage est exposé à un Trait Psychologique, il peut tenter de résister en réussissant un **Test de Calme** au début du Round. La Difficulté est déterminée par le MJ.
 
 > « Sur un succès, les effets sont annulés jusqu'à la fin de la rencontre, même si d'autres Tests peuvent être nécessaires si les circonstances changent. » — `LDB 21 l.9`
@@ -83,6 +94,71 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 ---
 
 ## Traits Psychologiques courants
+
+### Règle
+
+#### Peur et Terreur › Peur
+
+**Sa valeur (Indice)** est le total de DR à atteindre, avec un Test étendu de Calme à la fin de chaque Round. Tant que tu n'y es pas, tu as Peur. (LDB 21 l.25)
+
+**Tant que tu as Peur** : (LDB 21 l.27)
+
+- −1 DR à tous tes Tests liés à ce qui te fait Peur. (LDB 21 l.27)
+- Pour t'en approcher, réussis d'abord un Test de Calme Intermédiaire (+0). (LDB 21 l.27)
+- S'il s'approche de toi, réussis un Test de Calme Intermédiaire (+0) ou gagne un État *Brisé*. (LDB 21 l.27)
+
+#### Peur et Terreur › Terreur
+
+1. **À la première rencontre**, fais un Test de Calme. (LDB 21 l.54)
+2. **Raté** : gagne autant d'États *Brisé* que l'Indice de Terreur, plus 1 par DR négatif. Réussi : rien. (LDB 21 l.54)
+3. **Ensuite, la créature te fait Peur**, avec le même Indice. (LDB 21 l.56)
+
+#### Contre un groupe › Animosité (Cible)
+
+**À chaque rencontre avec le groupe visé**, fais un Test de Psychologie. (LDB 21 l.19)
+
+- **Réussi** : −20 à tes Tests de Sociabilité envers lui. (LDB 21 l.19)
+- **Raté** : tu dois t'en prendre à lui tout de suite, par des mots ou des coups, avec +1 DR quand tu le fais. (LDB 21 l.19, LDB 21 l.21)
+
+**Pour t'arrêter** : réussis un nouveau Test à la fin d'un Round. Sinon cela cesse quand le groupe est calmé ou hors de vue, ou quand tu deviens *Sonné*, *Inconscient*, ou subis un autre Trait Psychologique. (LDB 21 l.19)
+
+**La Peur et la Terreur** annulent l'Animosité. (LDB 21 l.21)
+
+#### Contre un groupe › Haine (Cible)
+
+**À chaque rencontre avec le groupe haï**, fais un Test de Psychologie. Raté, tu dois tout faire pour le détruire, vite et violemment. (LDB 21 l.39, LDB 21 l.41)
+
+**Tant que la Haine te tient** : (LDB 21 l.41)
+
+- +1 DR à tes Tests de combat contre ce groupe. (LDB 21 l.41)
+- Il ne peut ni te faire Peur ni t'intimider. La Terreur agit encore. (LDB 21 l.41)
+
+**Pour t'arrêter** : réussis un nouveau Test à la fin d'un Round. Sinon cela cesse quand tout le groupe en vue est mort ou parti, ou quand tu deviens *Inconscient*. (LDB 21 l.39)
+
+#### Contre un groupe › Préjugé (Cible)
+
+**À chaque rencontre avec le groupe visé**, fais un Test de Psychologie. (LDB 21 l.48)
+
+- **Réussi** : −10 à tes Tests de Sociabilité envers lui. (LDB 21 l.48)
+- **Raté** : tu dois l'insulter haut et fort. (LDB 21 l.48, LDB 21 l.50)
+
+**Pour t'arrêter** : réussis un nouveau Test à partir du Round suivant. Sinon cela cesse quand le groupe est parti, ou quand tu deviens *Sonné*, *Inconscient*, ou subis un autre Trait Psychologique. (LDB 21 l.48)
+
+#### Se déchaîner › Frénésie
+
+**Pour entrer en Frénésie** : réussis un Test de Force Mentale. (LDB 21 l.31)
+
+**Tant que tu es en Frénésie** : (LDB 21 l.33)
+
+- Aucun autre Trait Psychologique ne t'affecte. (LDB 21 l.33)
+- +1 à ton Bonus de Force. (LDB 21 l.33)
+- Une attaque de Corps à corps gratuite par Round. (LDB 21 l.33)
+- Tu fonces sur l'ennemi en vue le plus proche. Ta seule Action : l'attaquer, ou un Test d'Athlétisme pour l'atteindre plus vite. (LDB 21 l.33)
+- Tu ne fuis ni ne bats en retraite. (LDB 21 l.33)
+
+**Elle cesse** quand tous les ennemis en vue sont neutralisés, ou quand tu deviens *Sonné* ou *Inconscient*. Tu gagnes alors un État *Exténué*. (LDB 21 l.35)
+
+### Preuves
 
 ### Animosité (Cible)
 
@@ -274,6 +350,43 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 
 ## Traits Psychologiques personnalisés
 
+### Règle
+
+#### Autres Traits › Amour et Camaraderie
+
+- **Amour** : tu dois aider la personne aimée si on la menace. En la défendant, tu ne crains ni la Peur ni l'Intimidation, avec +1 DR à tes Tests. (LDB 21 l.75)
+- **Camaraderie** : tu dois aider le groupe visé si on le menace, avec +1 DR aux Tests faits pour le défendre. (LDB 21 l.81)
+
+#### Autres Traits › Phobie et Trauma
+
+- **Phobie** : l'objet de ta phobie te fait Peur 1, ou plus si elle est très forte. (LDB 21 l.87)
+- **Trauma** : la table choisit ce qu'il fait : cauchemars, souvenirs qui reviennent, Haine d'un groupe, Phobie… (LDB 21 l.93)
+
+**Exemple de Trauma, le feu.** Devant quelqu'un *En Flammes*, Test de Calme Intermédiaire (+0). Raté : un État *Sonné*, plus 1 par DR négatif. Chaque nuit, Test de Calme Facile (+40) ; raté : un État *Exténué*. (LDB 21 l.95)
+
+#### Autres Traits › Inventer un Trait
+
+**Décide ce qui le déclenche et ce qu'il fait**, par exemple : (LDB 21 l.64)
+
+- +1 ou −1 DR à certains Tests. (LDB 21 l.66)
+- Une immunité à d'autres Traits Psychologiques. (LDB 21 l.67)
+- Une Action ou un Mouvement imposés ou interdits. (LDB 21 l.68)
+- Des États gagnés. (LDB 21 l.69)
+
+**Assure-toi avant** que le sujet ne gêne personne à la table. (LDB 21 l.60)
+
+#### Gagner ou perdre un Trait › Au choix de la table
+
+**Phobie.** À chaque Terreur ratée, note tes États *Brisé*. Quand le total atteint ton Bonus de Force Mentale, gagne une *Phobie*, une Peur 1 liée à ce qui t'a terrorisé, et remets le compte à zéro. (ADE II 9 l.9, ADE II 9 l.11)
+
+**Animosité.** Après avoir dépensé un Point de Destin pour survivre, réussis un Test de Calme Intermédiaire (+0) ou gagne une *Animosité* envers ce qui a failli te tuer. Si tu l'avais déjà, elle devient de la *Haine*. (ADE II 9 l.15)
+
+**Trauma.** Si l'une de tes Ambitions devient impossible sous tes yeux, réussis un Test de Calme Accessible (+20) ou gagne un *Trauma*, à inventer avec la table. (ADE II 9 l.21)
+
+**Perdre un Trait.** Le MJ peut t'en retirer un si tu l'as bien joué. Tu peux aussi en retirer un au lieu de regagner un Point de Résilience. (ADE II 9 l.27)
+
+### Preuves
+
 Le LDB propose des exemples de Traits personnalisés que le MJ peut créer pour ses scénarios. Les Traits ci-dessous en font partie.
 
 ### Amour
@@ -351,6 +464,15 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 ---
 
 ## Traits de créature psychologiques
+
+### Règle
+
+#### Être immunisé › Créatures sans Peur
+
+- ***Immunité Psychologique*** et ***Nuée*** : la créature ignore toute la Psychologie. (LDB 85 l.179, LDB 85 l.253)
+- ***Belliqueux*** : elle l'ignore tant qu'elle a plus d'Avantages que son adversaire. (LDB 85 l.51)
+
+### Preuves
 
 ### Animosité (Cible) — créature
 
@@ -632,6 +754,14 @@ La **récupération** de l'État Brisé se fait par Test de Calme (Difficulté s
 ---
 
 ## Détermination contre la Psychologie
+
+### Règle
+
+#### Être immunisé › Avec un Point de Détermination
+
+**Tu ignores la Psychologie** jusqu'à la fin du prochain Round. (LDB 17 l.59)
+
+### Preuves
 
 Un Point de **Détermination** permet d'être immunisé à la Psychologie jusqu'à la fin du prochain Round.
 

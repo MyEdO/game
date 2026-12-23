@@ -1,5 +1,67 @@
 [
   {
+    "titre": "Les règles de base",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Faire un Test",
+        "sections": [
+          "4e/tests#lancer-le-dé--mécanique-de-base",
+          "4e/tests#types-de-tests--simple-vs-spectaculaire",
+          "4e/tests#tests-de-caractéristique-vs-tests-de-compétence",
+          "4e/tests#succès-et-échec-automatiques",
+          "4e/tests#doubles--critique-et-maladresse",
+          "4e/tests#degrés-de-réussite-dr",
+          "4e/tests#table-des-résultats",
+          "4e/tests#option--tests-supérieurs-à-100-",
+          "4e/tests#difficulté--table-complète",
+          "4e/tests#combiner-les-difficultés--cumul-et-plafonds",
+          "4e/tests#extensions-de-difficulté--presque-impossible-et-impossible-edo",
+          "4e/tests#relance-et-inversion-du-dé",
+          "4e/tests#talents-liés-à-un-test--bonus-de-dr",
+          "5e/tests#roll-dice--le-d100-et-le-calcul-du-success-level-sl",
+          "5e/tests#making-a-test--déclenchement-et-procédure-du-test",
+          "5e/tests#automatic-success-and-failure--01-05-et-96-100",
+          "5e/tests#criticals-and-fumbles--le-double",
+          "5e/tests#outcomes-table--lecture-du-sl-final",
+          "5e/tests#difficulty-and-character-modifiers--difficulty-table",
+          "5e/tests#advantage-and-disadvantage--inversion-des-chiffres-et-cumul",
+          "5e/tests#sl-modifiers--origine-moment-dapplication-et-marge-du-gm",
+          "5e/tests#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue"
+        ]
+      },
+      {
+        "titre": "Tests opposés, étendus et à plusieurs",
+        "sections": [
+          "4e/tests#tests-opposés",
+          "4e/tests#tests-étendus",
+          "4e/tests#soutien-assistance",
+          "4e/tests#tests-combinés",
+          "5e/tests#opposed-tests--les-tests-opposés",
+          "5e/tests#extended-tests--les-tests-étendus",
+          "5e/tests#getting-help--se-faire-aider-sur-un-test"
+        ]
+      },
+      {
+        "titre": "Destin, Chance et Résilience",
+        "sections": [
+          "4e/destin#vue-densemble--destin-vs-résilience",
+          "4e/destin#dépenser-de-la-chance",
+          "4e/destin#dépenser-du-destin",
+          "4e/destin#dépenser-de-la-détermination",
+          "4e/destin#dépenser-de-la-résilience---je-ne-faillirai-pas---et--je-te-renie--",
+          "4e/destin#regagner-du-destin-et-de-la-chance",
+          "4e/destin#regagner-de-la-résilience-et-de-la-détermination",
+          "4e/destin#motivation",
+          "5e/tests#fortune--spend-a-fortune-point-to-et-replenishing-fortune",
+          "5e/tests#fate--nature-rareté-et-replenishing-fate",
+          "5e/tests#cheating-death--how-did-that-miss-et-not-today",
+          "5e/tests#achieving-the-impossible--i-will-not-fail"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "Le combat",
     "moment": "Pendant la partie",
     "sujets": [
@@ -317,6 +379,52 @@
           "4e/traumatisme#12-exposition-chaleur-et-froid",
           "4e/traumatisme#13-faim-et-soif",
           "5e/combat#exposure-thirst-and-starvation--exposition-soif-et-faim"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Peur, Chaos et corruption",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Peur, Terreur et psychologie",
+        "sections": [
+          "4e/psychologie#test-de-psychologie--principe-général",
+          "4e/psychologie#traits-psychologiques-courants",
+          "4e/psychologie#traits-psychologiques-personnalisés",
+          "4e/activites#nouvelle-activité--convalescence--ade-ii-annexe-i",
+          "4e/psychologie#traits-de-créature-psychologiques",
+          "4e/psychologie#détermination-contre-la-psychologie",
+          "5e/psychologie#psychology-test--le-test-de-psychologie-cool",
+          "5e/psychologie#fear-rating--la-peur",
+          "5e/psychologie#terror-rating--la-terreur",
+          "5e/psychologie#animosity-target--linimitié",
+          "5e/psychologie#hatred-target--la-haine",
+          "5e/psychologie#frenzy--la-frénésie",
+          "5e/psychologie#immune-to-psychology--immunités-et-neutralisations"
+        ]
+      },
+      {
+        "titre": "Corruption et mutations",
+        "sections": [
+          "4e/corruption#influences-corruptrices--niveaux-et-dr-requis",
+          "4e/corruption#sombre-pacte--gain-volontaire-pour-relancer",
+          "4e/corruption#seuil--corrompu---déclenchement-du-test",
+          "4e/corruption#dissolution-du-corps-et-de-lesprit--procédure-de-mutation",
+          "4e/corruption#résilience---je-te-renie---ldb-17",
+          "4e/corruption#limites-de-corruption--devenir-damné",
+          "4e/corruption#perdre-des-points-de-corruption",
+          "4e/corruption#tableau-de-corruption-physique-d100-verbatim-ldb-19",
+          "4e/corruption#tables-étendues-par-dieu--edoc-chapitre-8",
+          "4e/corruption#mutations-supplémentaires-de-la-campagne-edo-eerc",
+          "4e/corruption#tableau-de-corruption-mentale-d100-verbatim-ldb-19",
+          "5e/corruption#le-test-de-corruption-corruption-test",
+          "5e/corruption#les-trois-degrés-de-corruption-minor-moderate-major",
+          "5e/corruption#le-seuil-et-la-mutation-corrupting-dissolution-of-body-and-mind",
+          "5e/corruption#limites-et-absolution-corruption-limits-absolution",
+          "5e/corruption#table-de-corruption-physique-physical-corruption-table",
+          "5e/corruption#table-de-corruption-mentale-mental-corruption-table"
         ]
       }
     ]

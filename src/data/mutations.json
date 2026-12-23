@@ -367,7 +367,20 @@
     "id": "langue-pendante",
     "type": "mutations",
     "label": "Langue pendante",
-    "desc": "-10 à tous les Tests de Langue lorsque vous parlez. Effectuez deux lancers sur le Tableau des Localisations pour déterminer où ces plumes",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Langue pendante",
+          "col": "Effet",
+          "sum": "3ba0424fec99cd6a"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -387,9 +400,21 @@
     "id": "plumes-eparses",
     "type": "mutations",
     "label": "Plumes éparses",
-    "desc": "apparaissent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Plumes éparses",
+          "col": "Effet",
+          "sum": "79fadcbeda989173"
+        }
+      ]
+    },
     "kind": "physique",
-    "note": "Deux lancers de Localisation pour déterminer où ces plumes apparaissent.",
     "source": {
       "book": "livre-de-base",
       "page": 184
@@ -1111,7 +1136,20 @@
     "id": "totalement-desequilibre",
     "type": "mutations",
     "label": "Totalement déséquilibré",
-    "desc": "-20 Sociabilité, +10 Force Mentale -10 à tous les Tests qui ne sont pas destinés à blesser autrui. +10 à tous les Tests destinés à",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Totalement déséquilibré",
+          "col": "Effet",
+          "sum": "41e5b39e6ac2aeed"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1134,9 +1172,21 @@
     "id": "infinie-malveillance",
     "type": "mutations",
     "label": "Infinie malveillance",
-    "desc": "blesser autrui.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Infinie malveillance",
+          "col": "Effet",
+          "sum": "576d8942521f5047"
+        }
+      ]
+    },
     "kind": "mentale",
-    "note": "-10 aux Tests non destinés à blesser autrui ; +10 aux Tests destinés à blesser autrui.",
     "source": {
       "book": "livre-de-base",
       "page": 185
@@ -2415,7 +2465,7 @@
     "id": "queue",
     "type": "mutations",
     "label": "Queue",
-    "desc": "Gagne le Trait de créature Attaque caudale +3\n-10 Dex ; -10 Soc ; +1 Point d'Armure à toutes les Localisations",
+    "desc": "Gagne le Trait de créature Attaque caudale +3",
     "kind": "physique",
     "passive": [
       {

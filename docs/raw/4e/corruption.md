@@ -63,6 +63,16 @@ Deux mécanismes distincts permettent d'accumuler des Points de Corruption : les
 
 ## Sombre Pacte — gain volontaire pour relancer
 
+### Règle
+
+#### Gagner de la Corruption › Sombre Pacte
+
+**Prends 1 Point de Corruption pour relancer un Test**, même s'il a déjà été relancé. C'est toujours ton choix, jamais celui du MJ. (LDB 19 l.17)
+
+**Au choix de la table** : le pacte provoque un signe inquiétant, inventé ou tiré sur le tableau des Incantations imparfaites. (LDB 19 l.21, LDB 19 l.23)
+
+### Preuves
+
 > « Vous pouvez décider de recevoir volontairement un Point de Corruption pour pouvoir relancer un Test, même si un deuxième jet a déjà été effectué. C'est toujours un choix qui vous appartient – jamais le MJ ne peut prendre cette décision à votre place. »
 > — LDB 19 l.17
 
@@ -77,6 +87,47 @@ L'option « Embrasser les Ombres » (encart) encourage le MJ à enjoliver narrat
 ---
 
 ## Influences corruptrices — niveaux et DR requis
+
+### Règle
+
+#### Gagner de la Corruption › Résister à une influence
+
+**Face à une chose, un lieu ou un être souillé par le Chaos**, fais un Test Intermédiaire (+0), au choix du MJ : Résistance contre une influence physique, Calme contre une influence spirituelle. (LDB 19 l.27, LDB 19 l.29)
+
+| Ton Test | Mineure | Modérée | Majeure |
+|---|---|---|---|
+| Raté | 1 Point | 2 Points | 3 Points |
+| 0 ou +1 DR | – | 1 Point | 2 Points |
+| +2 ou +3 DR | – | – | 1 Point |
+| +4 DR ou plus | – | – | – |
+
+(LDB 19 l.35, LDB 19 l.48, LDB 19 l.58)
+
+#### Gagner de la Corruption › Exposition mineure
+
+- Voir un démon mineur. (LDB 19 l.37)
+- Toucher un mutant, de la malepierre raffinée ou un objet imprégné de Chaos. (LDB 19 l.38)
+- Être près de malepierre. (LDB 19 l.40)
+- Rester longtemps près d'adorateurs du Chaos, d'un de leurs temples, de skavens ou d'un repaire de mutants. (LDB 19 l.41)
+- Céder au désespoir, à la rage ou aux excès, ou vouloir à tout prix changer ton sort. (LDB 19 l.39)
+
+#### Gagner de la Corruption › Exposition modérée
+
+- Être en présence de plusieurs démons. (LDB 19 l.50)
+- Toucher un démon, de la malepierre ou un objet profané. (LDB 19 l.51)
+- Rester longtemps près de malepierre raffinée. (LDB 19 l.53)
+- Passer un moment dans un lieu souillé par *Dhar*. (LDB 19 l.54)
+- S'abandonner au désespoir, à la rage ou aux excès, ou désirer ardemment être quelqu'un d'autre. (LDB 19 l.52)
+
+#### Gagner de la Corruption › Exposition majeure
+
+- Être en présence d'un démon majeur. (LDB 19 l.60)
+- Toucher longtemps un démon, de la malepierre ou un objet profané. (LDB 19 l.61)
+- Pactiser avec un démon. (LDB 19 l.62)
+- Utiliser de la malepierre raffinée. (LDB 19 l.63)
+- Rester longtemps dans un lieu souillé par *Dhar*. (LDB 19 l.64)
+
+### Preuves
 
 Quand un personnage rencontre une Influence corruptrice, il effectue un **Test de Résistance Intermédiaire (+0)** ou un **Test de Calme Intermédiaire (+0)** selon le MJ :
 - **Physique** → Résistance
@@ -141,6 +192,17 @@ Exemples d'Expositions Majeures :
 
 ## Seuil « Corrompu » — déclenchement du Test
 
+### Règle
+
+#### Muter › Quand tu risques de muter
+
+**Tu gagnes de la Corruption et ton total dépasse** ton Bonus de Force Mentale + ton Bonus d'Endurance : fais tout de suite un Test de Résistance Intermédiaire (+0). (LDB 19 l.70)
+
+- **Réussi** : rien cette fois. Tu referas le Test au prochain Point gagné. (LDB 19 l.70)
+- **Raté** : tu mutes. (LDB 19 l.70)
+
+### Preuves
+
 > « Si vous gagnez plus de Points de Corruption que votre Bonus de Force Mentale + votre Bonus d'Endurance, effectuez immédiatement un Test de Résistance Intermédiaire (+0). »
 > — LDB 19 l.70
 
@@ -167,6 +229,22 @@ Effet mécanique : le seuil de déclenchement devient `corruption > BFM + BE + n
 ---
 
 ## Dissolution du corps et de l'esprit — procédure de mutation
+
+### Règle
+
+#### Muter › Tu mutes
+
+1. **Perds des Points de Corruption** : autant que ton Bonus de Force Mentale. (LDB 19 l.76)
+2. **Corps ou esprit ?** Lance 1d100 sur le tableau ci-dessous. (LDB 19 l.76)
+3. **Quelle mutation ?** Lance 1d100 sur le tableau physique ou mental. (LDB 19 l.83)
+
+Table : LDB 19 l.78-81
+
+**Si elle se voit** : malus à tes Tests de Sociabilité, selon les circonstances. Les gens fuient, appellent la Garde ou les répurgateurs. (LDB 19 l.114)
+
+**Au choix de la table** : la mutation apparaît peu à peu, au lieu d'un coup. (LDB 19 l.181)
+
+### Preuves
 
 Quand le Test de Résistance au seuil est raté :
 
@@ -206,6 +284,14 @@ Données : `src/data/mutation-nature.json`, un document par race (`refChar` de l
 
 ## Tableau de Corruption Physique (d100, verbatim LDB 19)
 
+### Règle
+
+#### Mutations physiques › Tableau physique
+
+Table : mutationTables/physique <!-- 4e -->
+
+### Preuves
+
 > « Utilisez les descriptions ci-dessous afin d'inventer votre version de la mutation. Prenez le temps de décrire la façon dont elle se manifeste, en ne lésinant pas sur les détails perturbants. Dans tous les cas, si votre mutation est visible à l'œil, non seulement vous subirez des pénalités à vos Tests de Sociabilité en fonction des circonstances, mais il est probable que les gens prennent la fuite en vous voyant, que la Garde soit appelée, ou que les Répurgateurs interviennent, rendant votre vie de plus en plus difficile. »
 > — LDB 19 l.114
 
@@ -237,6 +323,14 @@ Données : `src/data/mutation-nature.json`, un document par race (`refChar` de l
 ---
 
 ## Tableau de Corruption Mentale (d100, verbatim LDB 19)
+
+### Règle
+
+#### Mutations mentales › Tableau mental
+
+Table : mutationTables/mentale <!-- 4e -->
+
+### Preuves
 
 > « Un esprit corrompu est peut-être moins facilement repérable que des tentacules protubérants, mais les conséquences sur votre vie peuvent être tout aussi désastreuses. »
 > — LDB 19 l.142
@@ -270,6 +364,17 @@ Données : `src/data/mutation-nature.json`, un document par race (`refChar` de l
 
 ## Limites de Corruption — devenir Damné
 
+### Règle
+
+#### Muter › Trop de mutations
+
+**Ton Personnage est perdu**, et passe au MJ, s'il a : (LDB 19 l.87, LDB 19 l.89)
+
+- plus de mutations physiques que son Bonus d'Endurance. (LDB 19 l.87)
+- ou plus de mutations mentales que son Bonus de Force Mentale. (LDB 19 l.87)
+
+### Preuves
+
 > « Une âme ne peut supporter qu'une certaine dose de Corruption avant de s'effondrer et d'être remplacée par une chose informe, mutante et bredouillante. Si vous survivez assez longtemps pour recevoir plus de mutations que la valeur de votre Bonus d'Endurance ou plus de mutations mentales que votre Bonus de Force Mentale, vous avez basculé dans le Chaos, et votre âme devient alors propriété des impitoyables dieux du Chaos. »
 > — LDB 19 l.87
 
@@ -284,6 +389,27 @@ Quand l'une de ces limites est dépassée, le personnage est **damné** : il dev
 ---
 
 ## Perdre des Points de Corruption
+
+### Règle
+
+#### Perdre de la Corruption › Sombres murmures
+
+**Le MJ te propose une trahison.** Si tu l'accomplis, perds 1 Point de Corruption. Si tu refuses, tu le gardes. (LDB 19 l.99, LDB 19 l.105)
+
+- Laisser un ennemi s'échapper. (LDB 19 l.101)
+- Tirer « par accident » sur un allié. (LDB 19 l.102)
+- S'endormir pendant ton tour de garde. (LDB 19 l.103)
+
+#### Perdre de la Corruption › Absolution
+
+**Une grande action contre le Chaos** peut t'en retirer. Le MJ dit combien. Par exemple : (LDB 19 l.171)
+
+- Purifier un temple profané par les Dieux Sombres. (LDB 19 l.173)
+- Faire un pèlerinage, et recevoir au bout la bénédiction d'un grand prêtre. (LDB 19 l.174)
+- Détruire un objet maudit, ou le rendre inoffensif. (LDB 19 l.176)
+- Entrer dans un ordre saint opposé au Chaos. (LDB 19 l.177)
+
+### Preuves
 
 ### Sombres Murmures
 
@@ -316,6 +442,14 @@ L'absolution **retire des Points de Corruption** — en quelle quantité, le RAW
 
 ## Résilience — « Je te renie ! » (LDB 17)
 
+### Règle
+
+#### Muter › Refuser une mutation
+
+**Dépense 1 Point de Résilience** : tu ne mutes pas, mais tu ne perds aucun Point de Corruption. (LDB 17 l.67)
+
+### Preuves
+
 > « **Je te renie ! :** vous pouvez choisir de ne pas développer la mutation obtenue. Et comme vous ne mutez pas, vous ne perdez aucun Point de Corruption. »
 > — LDB 17 l.67
 
@@ -337,14 +471,28 @@ Effets :
 
 ## Mutations supplémentaires de la campagne (EDO, EERC)
 
-L'Appendice 2 de *L'Ennemi dans l'Ombre* introduit cinq mutations physiques propres à la campagne (pas sur les tables d100 génériques) et des Traits de Créature associés.
+### Règle
+
+#### Mutations physiques › Mutations de L'Ennemi dans l'Ombre
+
+- **Chair nécrosée** : tu fais Peur 3, −20 de Sociabilité. (EDO 11 l.184)
+- **Crétin** : −40 d'Intelligence, jusqu'à 10 au plus bas, et le Trait *Stupide*. (EDO 11 l.190)
+- **Écailles épineuses** : −10 de Dextérité et de Sociabilité, +1 Point d'Armure partout. Il ne sert pas à dévier un Critique. (EDO 11 l.196)
+- **Pattes (Chèvre)** : +1 Mouvement. (EDO 11 l.204)
+- **Tête bestiale (Chien)** : −20 de Sociabilité, −10 d'Intelligence, le Talent *Sens aiguisé* (Odorat) et le Trait *Morsure* +5. (EDO 11 l.210)
+- **Tête pointue** : −5 d'Intelligence, −10 de Sociabilité, +1 Point d'Armure à la tête. Seuls les couvre-chefs faits pour toi te vont. (EDO 11 l.216)
+
+### Preuves
+
+L'Appendice 2 de *L'Ennemi dans l'Ombre* introduit six mutations physiques propres à la campagne (pas sur les tables d100 génériques) et des Traits de Créature associés.
 
 | Mutation | Effets |
 |---|---|
 | **Chair Nécrosée** | Gagne le Trait Peur 3, -20 Sociabilité. |
 | **Crétin** | Perdez 40 Intelligence (minimum 10). Gagne le Trait de créature Stupide. |
 | **Écailles Épineuses** | Perdez 10 Dextérité et 10 Sociabilité. Gagnez +1 PA sur tous les emplacements. Ce PA ne peut pas être utilisé pour la Déviation Critique. |
-| **Pattes (Chèvre)** | Perdez 20 Sociabilité et 10 Intelligence. Obtenez le Talent Sens aiguisé (Odorat) et le Trait Morsure +5. |
+| **Pattes (Chèvre)** | Gagnez +1 Mouvement. |
+| **Tête bestiale (Chien)** | Perdez 20 Sociabilité et 10 Intelligence. Obtenez le Talent Sens aiguisé (Odorat) et le Trait Morsure +5. |
 | **Tête Pointue** | Perdez 5 Intelligence et 10 Sociabilité. Gagnez +1 PA à la localisation Tête. Les couvre-chefs ne conviennent que s'ils sont spécialement conçus. |
 
 Ces mutations sont associées aux créatures de la campagne (mutants du Chapitre 2, cultistes). Elles ne figurent pas sur les tables d100 LDB 19 et sont attribuées directement par le MJ.
@@ -356,11 +504,113 @@ Ces mutations sont associées aux créatures de la campagne (mutants du Chapitre
 - **Fin** : quand le frénétique tombe à 1 Blessure ou moins.
 - **Code** : `declencheur-de-frenesie` (`src/data/mutations.json`), classée physique (valeur maison, le livre ne le dit pas). Son pouvoir actif est une dette ouverte : #7422.
 
-**Sources RAW** : `EDO App.2 l.183-211`, `EERC 024 l.19-21`
+**Sources RAW** : `EDO App.2 l.183-216`, `EERC 024 l.19-21`
 
 ---
 
 ## Tables étendues par dieu — EDOC chapitre 8
+
+### Règle
+
+#### Mutations physiques › Physiques, tous les dieux
+
+Table : mutationTables/edoc-phys-toute
+
+#### Mutations physiques › Physiques, Khorne
+
+Table : mutationTables/edoc-phys-khorne
+
+#### Mutations physiques › Physiques, Nurgle
+
+Table : mutationTables/edoc-phys-nurgle
+
+#### Mutations physiques › Physiques, Slaanesh
+
+Table : mutationTables/edoc-phys-slaanesh
+
+#### Mutations physiques › Physiques, Tzeentch
+
+Table : mutationTables/edoc-phys-tzeentch
+
+#### Mutations physiques › Tête bestiale
+
+**Tous les dieux** (EDOC 12 l.158)
+
+Table : mutationTables/edoc-tete-bestiale-toute
+
+**Khorne** (EDOC 12 l.156)
+
+Table : mutationTables/edoc-tete-bestiale-khorne
+
+**Nurgle** (EDOC 12 l.156)
+
+Table : mutationTables/edoc-tete-bestiale-nurgle
+
+**Slaanesh** (EDOC 12 l.156)
+
+Table : mutationTables/edoc-tete-bestiale-slaanesh
+
+**Tzeentch** (EDOC 12 l.156)
+
+Table : mutationTables/edoc-tete-bestiale-tzeentch
+
+#### Mutations physiques › Cacher une mutation
+
+**Pour ces mutations des tableaux par dieu** : (EDOC 12 l.141)
+
+- **Des vêtements la cachent** : Pattes, Grandes oreilles, Visage sans traits, Exophtalmie, Carapace, Bouche supplémentaire, Tentacule épais, Branchies, Œil unique, Visage difforme, Tête de mort, Peau hérissée de pointes, Mains et pieds à ventouses, Queue, Écailles épineuses, Trois yeux, Pieds palmés, Groin poilu, Ailes. (EDOC 12 l.143)
+- **Rien ne la cache** : Bec, Tête bestiale, Extrémités armées, Pattes d'oiseau, Peau ardente, Griffes, Nuage de mouches, Crête sur la tête, Doigts distendus, Mauvais œil, Œil pédonculé, Fourrure, Peau brillante, Sans tête, Sauteur, Langue pendante, Longs bras, Longues jambes, Long cou, Bras multiples, Jambes multiples, Crétin, Couleurs changeantes, Court sur pattes, Peau transparente, Bicéphale, Cornes asymétriques, Peau étrange. (EDOC 12 l.147)
+- **Pattes** : il te faut un Test d'Athlétisme Complexe (−10) pour marcher à une allure normale. (EDOC 12 l.145)
+
+#### Mutations mentales › Mentales, tous les dieux
+
+Table : mutationTables/edoc-mental-toute
+
+#### Mutations mentales › Mentales, Khorne
+
+Table : mutationTables/edoc-mental-khorne
+
+#### Mutations mentales › Mentales, Nurgle
+
+Table : mutationTables/edoc-mental-nurgle
+
+#### Mutations mentales › Mentales, Slaanesh
+
+Table : mutationTables/edoc-mental-slaanesh
+
+#### Mutations mentales › Mentales, Tzeentch
+
+Table : mutationTables/edoc-mental-tzeentch
+
+#### Mutations mentales › Obsessions
+
+**Pour les mutations *Haine sporadique* et *Terribles phobies***, lance 2d10. (EDOC 12 l.217, EDOC 12 l.241)
+
+| 2d10 | Obsession |
+|---|---|
+| 2 | Objets inanimés |
+| 3 | Pauvreté |
+| 4 | Feu |
+| 5 | Figures ou symboles de guerre |
+| 6 | Figures ou symboles d'autorité |
+| 7 | Figures ou symboles religieux |
+| 8 | Monstres |
+| 9 | Mutants |
+| 10 | Halflings |
+| 11 | Humains |
+| 12 | Nains |
+| 13 | Elfes |
+| 14 | Animaux sauvages |
+| 15 | Animaux domestiques |
+| 16 | Magie |
+| 17 | Maladie |
+| 18 | Eau |
+| 19 | Richesse |
+| 20 | Bonheur |
+
+(EDOC 12 l.170-197)
+
+### Preuves
 
 Le Compagnon de *L'Ennemi dans l'Ombre* (Chapitre 8 : Les mutants dans l'Empire) introduit des tables complètes de mutations **par Puissance de la Ruine** (Khorne / Nurgle / Slaanesh / Tzeentch / Toute Puissance). Ces tables remplacent ou complètent les tables LDB 19 pour les créations de PNJ mutants contextualisés.
 
@@ -376,68 +626,68 @@ Le Compagnon de *L'Ennemi dans l'Ombre* (Chapitre 8 : Les mutants dans l'Empire)
 
 | Toute Pce | Khorne | Nurgle | Slaanesh | Tzeentch | Nom | Effets |
 |---|---|---|---|---|---|---|
-| 01–07 | 01–03 | 01–04 | 01–03 | 01–05 | Pattes [1,2] | +1 Mouvement |
-| 08–09 | 04 | 05–08 | 04 | 06 | Sang acide | Gagne le Trait de créature Sang corrosif |
-| 10–12 | 05–06 | 09 | — | 07 | Bec [3] | Gagne le Trait de créature Morsure +3 |
-| 13 | 07–10 | 10–15 | 05–07 | 08–10 | Tête bestiale [3] | Voir table Tête Bestiale |
-| 14–15 | 11 | 16–19 | 08 | 11–12 | Extrémités armées [3] | Réduit la Dextérité à 0 de façon permanente. Vous ne pouvez pas être désarmé |
-| 16 | 12–13 | 20 | 09–10 | 13 | Grandes oreilles [1] | Gagne le Talent Sens aiguisé (Ouïe) |
-| 17–19 | 14–15 | — | 11 | — | Pattes d'oiseau [3] | Gagne le Trait de créature Arboricole |
-| 20–21 | 16 | — | 12 | | Visage sans traits [1] | Gagne le Trait de créature Peur 2 |
-| 22 | 17 | 21–22 | 13 | 14–15 | Souffle du feu | Gagne le Trait de créature Souffle 5 (Feu) |
-| 23 | 18–19 | 23 | 14–16 | — | Exophtalmie [1] | +10 Initiative |
-| 24 | 20 | 24–25 | — | — | Peau ardente [3] | Les créatures ou objets qui vous touchent physiquement doivent réussir un Test d'Athlétisme ou gagner un État En flammes |
-| 25–26 | 21–22 | 26–27 | 17–19 | 16–17 | Carapace [1] | +1 PA sur deux Localisations au hasard |
-| 27–28 | 23–24 | 28–31 | 20–21 | 18–20 | Griffes [3] | Les mains comptent comme une Arme aux Dégâts équivalents à votre Bonus de Force |
-| — | 25 | — | 22–25 | — | Nuage de mouches [3] | Gagne le Trait de créature Perturbant |
-| — | 26 | — | 26–29 | 21–22 | Corpulent | -1 Mouvement, +5 Force, +5 Endurance |
-| 29–30 | 27–28 | 32 | 30–31 | 23–24 | Crête sur la tête [3] | Gagne le Talent Attirant avec les mutants et les hommes-bêtes |
-| 31–32 | 29–30 | 33–35 | 32 | 25–27 | Cri assourdissant | Gagne le Trait de créature Perturbant |
-| 33–34 | 31 | 36 | — | 28–29 | Doigts distendus [3] | +10 Dextérité |
-| 35–36 | 32–33 | — | 33–34 | 30–32 | Bras élastiques | Toute arme de corps à corps compte comme ayant une Allonge de deux pas supérieure |
-| 37 | 34 | 37–39 | 35–37 | 33 | Émacié | -10 Force, +5 Agilité |
-| 38–39 | 35 | — | 38–39 | 34–36 | Mauvais œil [3] | Peut lancer le Sort Mauvais œil (LDB 49 p.255) en dépensant 1 Chance, sans Test ; subit une Incantation imparfaite mineure |
-| 40–41 | 36 | 40–41 | — | 37 | Articulations supplémentaires | +5 Agilité |
-| 42–44 | 37 | 42–43 | 40 | 38–40 | Bouche supplémentaire [1] | Jet sur le Tableau des Localisations |
-| 45 | 38–39 | — | 41–43 | 41 | Œil pédonculé [3] | Voit par dessus ou autour des obstacles |
-| 46–47 | 40 | — | 44–46 | 42–44 | Tentacule épais [1] | Gagne le Trait de créature Tentacules |
-| 48 | 41–43 | — | 47–51 | — | Odeur pestilentielle | Gagne le Trait de créature Perturbant |
-| 49 | 44 | 44 | 52 | 45–46 | Fourrure [3] | Ne souffre plus de l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés (LDB 18 l.326-334) |
-| 50 | 45–47 | — | 53–54 | 47–48 | Branchies [1] | Peut respirer sous l'eau |
-| 51–52 | 48 | 45–47 | — | 49–50 | Peau brillante [3] | Équivaut à la lueur d'une chandelle |
-| 53 | 49 | 48–50 | 55–56 | — | Sans tête [3] | Gagne le Trait de créature Peur 2 ; les coups portés à la tête sont considérés comme ratés |
-| 54 | 50–51 | 51 | 57–58 | 51 | Sauteur [3] | Mouvement réduit de 2, ne peut être augmenté ; gagne le Trait de créature Bond |
-| 55 | 52 | — | — | 52–57 | Beauté surnaturelle | +10 Sociabilité, jamais de cicatrices |
-| 56 | 53–54 | 52–55 | — | 58–59 | Peau d'acier | +2 PA à toutes les Localisations, -10 Agilité |
-| — | 55 | 56–58 | 59 | 60–61 | Langue pendante [3] | -10 à tous les Tests de Langue en parlant |
-| 57–58 | 56–57 | 59 | — | 62–63 | Longs bras [3] | Si armes de même Allonge, la vôtre est considérée comme plus longue (LDB 62 p.297) |
-| 59–60 | 58–59 | 60 | — | 64 | Longues jambes [3] | +2 Mouvement |
-| 61–62 | 60–61 | — | — | 65 | Long cou [3] | La moitié des coups au corps sont des coups à la tête |
-| 63–64 | 62 | 61–63 | 60–61 | 66–67 | Bras multiples [3] | Gagne une Attaque gratuite |
-| 65–66 | 63–64 | 64–65 | 62–63 | 68–69 | Jambes multiples [3] | +1 Mouvement |
-| 67 | 65–66 | 66 | 64–66 | 70 | Œil unique [1] | -20 CT |
-| 68–70 | 67 | — | — | 71–72 | Plumes éparses | Double jet sur le Tableau des Localisations |
-| — | 68–69 | 67 | 67–68 | 73 | Crétin [3] | -40 Int (min 10) ; gagne le Trait de créature Stupide |
-| — | 70–71 | 68 | 69 | 74 | Tête pointue | Gagne Stupide ; ne peut pas porter de heaume standard ; -5 Int ; -10 Soc ; +1 PA Tête |
-| 71–73 | 72 | 69 | 70–72 | — | Visage difforme [1] | Gagne Peur 1 ; -20 Intuition pour ceux qui essaient de détecter vos mensonges |
-| — | — | 73 | — | 73–78 | Chair putréfiée | Gagne Peur 3 et -20 Soc |
-| 74–76 | 74–75 | 70 | — | 75–77 | Couleurs changeantes [3] | Gagne le Trait de créature Perturbant |
-| 77 | 76–77 | 71 | 79 | 78 | Court sur pattes [3] | -1 Mouvement |
-| — | 78–79 | 72–75 | — | — | Tête de mort [1] | Gagne le Trait de créature Peur 2 |
-| — | — | 80 | 76–78 | — | Peau hérissée de pointes [1] | Ne peut pas porter d'armure ; +1 PA sur toutes les Localisations ; gagne une attaque gratuite (Arme +4) lors d'une Charge |
-| 78–79 | 81–82 | 79 | 80–81 | 82–83 | Mains et pieds à ventouses [1] | Gagne le Trait de créature Grimpant |
-| 80–82 | 83–84 | 80–81 | 82–84 | 84–85 | Queue [1] | Gagne le Trait de créature Attaque caudale +3 |
-| 83 | 85 | 82–84 | — | 86–87 | Écailles épineuses [1] | -10 Dex ; -10 Soc ; +1 PA à toutes les Localisations |
-| 84 | 86–87 | 85 | 85–87 | 88–90 | Trois yeux [1] | Gagne le Talent Sens aiguisé (Vue) |
+| 01–03 | 01–04 | 01–03 | 01–05 | 01–07 | Pattes [1,2] | +1 Mouvement |
+| 04 | 05–08 | 04 | 06 | 08–09 | Sang acide | Gagne le Trait de créature Sang corrosif |
+| 05–06 | 09 | — | 07 | 10–12 | Bec [3] | Gagne le Trait de créature Morsure +3 |
+| 07–10 | 10–15 | 05–07 | 08–10 | 13 | Tête bestiale [3] | Voir table Tête Bestiale |
+| 11 | 16–19 | 08 | 11–12 | 14–15 | Extrémités armées [3] | Réduit la Dextérité à 0 de façon permanente. Vous ne pouvez pas être désarmé |
+| 12–13 | 20 | 09–10 | 13 | 16 | Grandes oreilles [1] | Gagne le Talent Sens aiguisé (Ouïe) |
+| 14–15 | — | 11 | — | 17–19 | Pattes d'oiseau [3] | Gagne le Trait de créature Arboricole |
+| 16 | — | 12 | — | 20–21 | Visage sans traits [1] | Gagne le Trait de créature Peur 2 |
+| 17 | 21–22 | 13 | 14–15 | 22 | Souffle du feu | Gagne le Trait de créature Souffle 5 (Feu) |
+| 18–19 | 23 | 14–16 | — | 23 | Exophtalmie [1] | +10 Initiative |
+| 20 | 24–25 | — | — | 24 | Peau ardente [3] | Les créatures ou objets qui vous touchent physiquement doivent réussir un Test d'Athlétisme ou gagner un État En flammes |
+| 21–22 | 26–27 | 17–19 | 16–17 | 25–26 | Carapace [1] | +1 PA sur deux Localisations au hasard |
+| 23–24 | 28–31 | 20–21 | 18–20 | 27–28 | Griffes [3] | Les mains comptent comme une Arme aux Dégâts équivalents à votre Bonus de Force |
+| 25 | — | 22–25 | — | — | Nuage de mouches [3] | Gagne le Trait de créature Perturbant |
+| 26 | — | 26–29 | 21–22 | — | Corpulent | -1 Mouvement, +5 Force, +5 Endurance |
+| 27–28 | 32 | 30–31 | 23–24 | 29–30 | Crête sur la tête [3] | Gagne le Talent Attirant avec les mutants et les hommes-bêtes |
+| 29–30 | 33–35 | 32 | 25–27 | 31–32 | Cri assourdissant | Gagne le Trait de créature Perturbant |
+| 31 | 36 | — | 28–29 | 33–34 | Doigts distendus [3] | +10 Dextérité |
+| 32–33 | — | 33–34 | 30–32 | 35–36 | Bras élastiques | Toute arme de corps à corps compte comme ayant une Allonge de deux pas supérieure |
+| 34 | 37–39 | 35–37 | 33 | 37 | Émacié | -10 Force, +5 Agilité |
+| 35 | — | 38–39 | 34–36 | 38–39 | Mauvais œil [3] | Peut lancer le Sort Mauvais œil (LDB 49 p.255) en dépensant 1 Chance, sans Test ; subit une Incantation imparfaite mineure |
+| 36 | 40–41 | — | 37 | 40–41 | Articulations supplémentaires | +5 Agilité |
+| 37 | 42–43 | 40 | 38–40 | 42–44 | Bouche supplémentaire [1] | Jet sur le Tableau des Localisations |
+| 38–39 | — | 41–43 | 41 | 45 | Œil pédonculé [3] | Voit par dessus ou autour des obstacles |
+| 40 | — | 44–46 | 42–44 | 46–47 | Tentacule épais [1] | Gagne le Trait de créature Tentacules |
+| 41–43 | — | 47–51 | — | 48 | Odeur pestilentielle | Gagne le Trait de créature Perturbant |
+| 44 | 44 | 52 | 45–46 | 49 | Fourrure [3] | Ne souffre plus de l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés (LDB 18 l.326-334) |
+| 45–47 | — | 53–54 | 47–48 | 50 | Branchies [1] | Peut respirer sous l'eau |
+| 48 | 45–47 | — | 49–50 | 51–52 | Peau brillante [3] | Équivaut à la lueur d'une chandelle |
+| 49 | 48–50 | 55–56 | — | 53 | Sans tête [3] | Gagne le Trait de créature Peur 2 ; les coups portés à la tête sont considérés comme ratés |
+| 50–51 | 51 | 57–58 | 51 | 54 | Sauteur [3] | Mouvement réduit de 2, ne peut être augmenté ; gagne le Trait de créature Bond |
+| 52 | — | — | 52–57 | 55 | Beauté surnaturelle | +10 Sociabilité, jamais de cicatrices |
+| 53–54 | 52–55 | — | 58–59 | 56 | Peau d'acier | +2 PA à toutes les Localisations, -10 Agilité |
+| 55 | 56–58 | 59 | 60–61 | — | Langue pendante [3] | -10 à tous les Tests de Langue en parlant |
+| 56–57 | 59 | — | 62–63 | 57–58 | Longs bras [3] | Si armes de même Allonge, la vôtre est considérée comme plus longue (LDB 62 p.297) |
+| 58–59 | 60 | — | 64 | 59–60 | Longues jambes [3] | +2 Mouvement |
+| 60–61 | — | — | 65 | 61–62 | Long cou [3] | La moitié des coups au corps sont des coups à la tête |
+| 62 | 61–63 | 60–61 | 66–67 | 63–64 | Bras multiples [3] | Gagne une Attaque gratuite |
+| 63–64 | 64–65 | 62–63 | 68–69 | 65–66 | Jambes multiples [3] | +1 Mouvement |
+| 65–66 | 66 | 64–66 | 70 | 67 | Œil unique [1] | -20 CT |
+| 67 | — | — | 71–72 | 68–70 | Plumes éparses | Double jet sur le Tableau des Localisations |
+| 68–69 | 67 | 67–68 | 73 | — | Crétin [3] | -40 Int (min 10) ; gagne le Trait de créature Stupide |
+| 70–71 | 68 | 69 | 74 | — | Tête pointue | Gagne Stupide ; ne peut pas porter de heaume standard ; -5 Int ; -10 Soc ; +1 PA Tête |
+| 72 | 69 | 70–72 | — | 71–73 | Visage difforme [1] | Gagne Peur 1 ; -20 Intuition pour ceux qui essaient de détecter vos mensonges |
+| 73 | — | 73–78 | — | — | Chair putréfiée | Gagne Peur 3 et -20 Soc |
+| 74–75 | 70 | — | 75–77 | 74–76 | Couleurs changeantes [3] | Gagne le Trait de créature Perturbant |
+| 76–77 | 71 | 79 | 78 | 77 | Court sur pattes [3] | -1 Mouvement |
+| 78–79 | 72–75 | — | — | — | Tête de mort [1] | Gagne le Trait de créature Peur 2 |
+| 80 | 76–78 | — | 79–81 | — | Peau hérissée de pointes [1] | Ne peut pas porter d'armure ; +1 PA sur toutes les Localisations ; gagne une attaque gratuite (Arme +4) lors d'une Charge |
+| 81–82 | 79 | 80–81 | 82–83 | 78–79 | Mains et pieds à ventouses [1] | Gagne le Trait de créature Grimpant |
+| 83–84 | 80–81 | 82–84 | 84–85 | 80–82 | Queue [1] | Gagne le Trait de créature Attaque caudale +3 |
+| 85 | 82–84 | — | 86–87 | 83 | Écailles épineuses [1] | -10 Dex ; -10 Soc ; +1 PA à toutes les Localisations |
+| 86–87 | 85 | 85–87 | 88–90 | 84 | Trois yeux [1] | Gagne le Talent Sens aiguisé (Vue) |
 | 85 | 88 | 86 | 88–89 | — | Peau transparente [3] | Gagne le Trait de créature Peur 2 |
-| 86–87 | 89–90 | 87–88 | 90 | 91–92 | Bicéphale [3] | Gagne le Talent Ambidextre |
-| 88 | 91 | 89–92 | 91–92 | — | Cornes asymétriques [3] | +1 PA à la tête ; compte comme un Trait Arme dont l'indice est égal à votre BF |
-| 89–91 | 92–94 | 93–94 | 93–94 | 93–95 | Peau étrange [3] | Couleur ou texture inhabituelle (orange, rayée, tachetée, à pustules…) |
-| 92–95 | 95 | 95–96 | — | 96–97 | Malefrénésie | Gagne le Trait de créature Frénésie ; quand en Frénésie, gagne temporairement une autre mutation aléatoire |
-| 96 | 96–97 | 97 | 95–96 | 98 | Pieds palmés [1] | Gagne le Trait de créature Amphibie |
-| — | 98 | 98 | 97–00 | — | Suintement de pus | Lancer sur le Tableau de localisation |
-| 97 | 99 | 99 | — | — | Groin poilu [1] | +10 Pistage |
-| 98–00 | 00 | 00 | — | 99–00 | Ailes [1] | Gagne le Trait de créature Vol 60 |
+| 89–90 | 87–88 | 90 | 91–92 | 86–87 | Bicéphale [3] | Gagne le Talent Ambidextre |
+| 91 | 89–92 | 91–92 | — | 88 | Cornes asymétriques [3] | +1 PA à la tête ; compte comme un Trait Arme dont l'indice est égal à votre BF |
+| 92–94 | 93–94 | 93–94 | 93–95 | 89–91 | Peau étrange [3] | Couleur ou texture inhabituelle (orange, rayée, tachetée, à pustules…) |
+| 95 | 95–96 | — | 96–97 | 92–95 | Malefrénésie | Gagne le Trait de créature Frénésie ; quand en Frénésie, gagne temporairement une autre mutation aléatoire |
+| 96–97 | 97 | 95–96 | 98 | 96 | Pieds palmés [1] | Gagne le Trait de créature Amphibie |
+| 98 | 98 | 97–00 | — | — | Suintement de pus | Lancer sur le Tableau de localisation |
+| 99 | 99 | — | — | 97 | Groin poilu [1] | +10 Pistage |
+| 00 | 00 | — | 99–00 | 98–00 | Ailes [1] | Gagne le Trait de créature Vol 60 |
 
 **Notes de la table :**
 1. Mutation dissimulable seulement par des vêtements.
@@ -452,16 +702,16 @@ Utilisée quand la table physique étendue indique « Tête bestiale ». Lance s
 
 | Toute Pce | Khorne | Nurgle | Slaanesh | Tzeentch | Animal | Effets |
 |---|---|---|---|---|---|---|
-| 01–10 | 01–05 | 01–10 | 01–05 | 01–05 | Ours | +1 PA à la tête ; gagne le Trait de créature Morsure +9 |
-| 11–20 | 06–15 | 11–25 | 06–20 | 06–10 | Sanglier | +1 PA à la tête ; gagne le Trait de créature Cornes (Défenses) |
-| 21–30 | 16–25 | 26–45 | — | 11–15 | Taureau | +1 PA à la tête ; gagne le Trait de créature Cornes |
-| 31–40 | 26–30 | 46–60 | 21–35 | 16–25 | Chien | Gagne le Trait de créature Morsure +5 ; gagne le Talent Sens aiguisé (Odorat) |
-| 41–50 | 31–35 | 61–65 | 36–40 | 26–35 | Aigle | Gagne le Trait de créature Morsure +4 |
-| 51–60 | 36–50 | — | 41–60 | — | Rat | Gagne le Trait de créature Morsure +3 et Infecté |
-| 61–70 | 51–55 | — | 61–80 | — | Araignée géante | Gagne le Trait de créature Morsure +3 et Venin (Intermédiaire) |
-| 71–80 | 56–80 | 66–80 | 81–95 | 36–75 | Chèvre | Gagne le Trait de créature Cornes |
-| 81–90 | 81–95 | 81–99 | — | 76–80 | Loup | +1 PA à la tête ; gagne le Trait de créature Morsure +6 ; gagne le Talent Sens aiguisé (Odorat) |
-| 91–00 | 96–00 | 00 | 96–00 | 81–00 | Serpent | +1 PA à la tête ; gagne les Traits de créature Morsure +3 et Venin (Accessible) |
+| 01–05 | 01–10 | 01–05 | 01–05 | 01–10 | Ours | +1 PA à la tête ; gagne le Trait de créature Morsure +9 |
+| 06–15 | 11–25 | 06–20 | 06–10 | 11–20 | Sanglier | +1 PA à la tête ; gagne le Trait de créature Cornes (Défenses) |
+| 16–25 | 26–45 | — | 11–15 | 21–30 | Taureau | +1 PA à la tête ; gagne le Trait de créature Cornes |
+| 26–30 | 46–60 | 21–35 | 16–25 | 31–40 | Chien | Gagne le Trait de créature Morsure +5 ; gagne le Talent Sens aiguisé (Odorat) |
+| 31–35 | 61–65 | 36–40 | 26–35 | 41–50 | Aigle | Gagne le Trait de créature Morsure +4 |
+| 36–50 | — | 41–60 | — | 51–60 | Rat | Gagne le Trait de créature Morsure +3 et Infecté |
+| 51–55 | — | 61–80 | — | 61–70 | Araignée géante | Gagne le Trait de créature Morsure +3 et Venin (Intermédiaire) |
+| 56–80 | 66–80 | 81–95 | 36–75 | 71–80 | Chèvre | Gagne le Trait de créature Cornes |
+| 81–95 | 81–99 | — | 76–80 | 81–90 | Loup | +1 PA à la tête ; gagne le Trait de créature Morsure +6 ; gagne le Talent Sens aiguisé (Odorat) |
+| 96–00 | 00 | 96–00 | 81–00 | 91–00 | Serpent | +1 PA à la tête ; gagne les Traits de créature Morsure +3 et Venin (Accessible) |
 
 **Sources RAW** : `EDOC 12 l.150-168`
 
@@ -469,40 +719,40 @@ Utilisée quand la table physique étendue indique « Tête bestiale ». Lance s
 
 | Toute Pce | Khorne | Nurgle | Slaanesh | Tzeentch | Nom | Effets |
 |---|---|---|---|---|---|---|
-| 01–05 | 01 | — | 01–02 | 01–03 | Fuite aethyrique | Gagne le Talent Sorcier ! ; -5 Sociabilité, -5 Intelligence |
-| 06–09 | 02–04 | 01–05 | 03–04 | 04–06 | Esprit animal | Gagne le Trait de créature Bestial pendant 1d10 heures après un échec à un Test lié à la FM |
-| 10–11 | 05–08 | 06–09 | 05–07 | 07–10 | Atroces désirs | -5 Sociabilité, -5 Force Mentale |
-| 12–16 | 09 | 10–11 | 08–10 | 11–13 | Modèle de corruption | Si soumis à Psychologie, gagne le Trait de créature Corruption (Mineure) ; -10 Sociabilité |
-| 17–19 | 10–13 | 12–17 | 11–14 | 14–15 | Bête intérieure | +10 FM ; -5 Soc ; -5 Int |
-| 20–21 | 14–15 | 18–21 | 15–17 | 16–19 | Douleur transcendée | Gagne le Trait de créature Insensible à la douleur ; -20 Initiative, -20 Intelligence |
-| 22–24 | 16–19 | 22–24 | 18–21 | 20–23 | Âme blasphématoire | Gagne le Trait de créature Haine (Religion) ; +10 FM |
-| — | 20–22 | 25–29 | 22–25 | 24–25 | Esprit anéanti | Gagne le Trait Immunité Psychologique pendant 1d10 Rounds lorsque vous prenez un État Brisé ; ensuite subissez 1d10 États Brisé |
-| 25–29 | 23–24 | 30–33 | 26–27 | 26–28 | Rêves chaotiques | État Exténué les deux premières heures suivant le réveil chaque jour |
-| — | 25–27 | 34–35 | 28–32 | 29–31 | Formication | -5 Initiative, -5 Dextérité |
-| 30–34 | 28–30 | 36–38 | — | 32–34 | Imprévisible fantaisiste | -5 Initiative, -5 FM |
-| — | 31–33 | 39–43 | — | 35–37 | Haine sporadique | Gagne Haine (Cible) ; lancer sur le Tableau des Obsessions au début de chaque jour |
-| 35–39 | 34–35 | — | — | 38–41 | Corruption sublime | Gagne l'État Exténué chaque semaine sans gain de Corruption (ou sans avoir fait gagner de Corruption à autrui) ; perte des États Exténués si l'une ou l'autre situation se produit |
-| 40–41 | 36–38 | 44–48 | 33–35 | — | Pulsions de haine | Sujet à Animosité envers toutes les autres races |
-| 42–44 | 39–42 | 49–50 | 36–38 | 42–45 | Cœur desséché | +10 FM, -10 Soc |
-| 45–47 | 43–47 | — | 39–43 | 46–48 | Désespoir obsédant | Gagne le symptôme Malaise pendant 1d10 heures en cas d'échec à un Test lié à la FM |
-| — | 48–49 | 51–54 | 44–46 | 49–53 | Masochisme pressant | Gagne le Trait Belliqueux : impossible de Fuir volontairement (LDB 15 p.165) |
-| 48–52 | 50–52 | — | — | 54–58 | Pensées envieuses | -10 Sociabilité |
-| 53–54 | 53–55 | — | 47–51 | — | Répugnance persistante | Gagne le Symptôme Nausée pendant 1d10 heures après avoir été confronté à de la saleté |
-| — | 56–58 | — | 52–56 | 59–62 | Esprit solitaire | -10 à tous les Tests lorsque le Personnage est seul |
-| — | 59–61 | 55–57 | 57–59 | 63–64 | Blocage mental | -10 Intelligence |
-| 55–58 | 62–63 | 58–60 | 60–62 | — | Errance mentale | -10 Int, +10 FM ; gagne le Trait Stupide si seul |
-| 59–61 | 64–66 | — | 63–66 | 65–67 | Paranoïa galopante | Gagne le Trait Nerveux, +10 Initiative |
-| 62–64 | 67–69 | 61–63 | 67–70 | 68–72 | Panique extrême | -10 FM, +10 Agilité |
-| 65–66 | 70–72 | 64–66 | 71–74 | 73–76 | Faim intense | Gagne le Trait de créature Affamé |
-| 67–71 | 73–76 | 67–68 | 75–78 | 77–78 | Moral en berne | Gagne l'État Brisé en cas d'échec à un Test lié à la FM |
-| 72–75 | 77–79 | 69–71 | 79–83 | 79–81 | Maladie de l'âme | Gagne le Symptôme Convulsions pendant 1d10 heures en cas d'échec à un Test lié à la FM |
-| 76–80 | 80–82 | 72–75 | 84–85 | 82–83 | Esprit suspicieux | -5 Initiative, -5 Intelligence |
-| 81–83 | 83–86 | 76–77 | 86–87 | — | Terribles phobies | Gagne le Trait Effrayé (Cible) ; déterminer la Cible avec un jet sur le Tableau des Obsessions |
-| 84–86 | 87–89 | 78–82 | — | 84–87 | Accro à l'adrénaline | +10 FM, -10 Initiative |
-| 87–88 | 90–92 | 83–87 | 88–92 | 88–90 | Visions torturées | -10 Initiative |
-| 89–93 | 93–94 | 88–92 | 93–97 | 91–94 | Totalement déséquilibré | -20 Soc, +10 FM |
-| 94–97 | 95–97 | 93–97 | — | 95–98 | Infinie malveillance | -10 aux Tests ne blessant personne ; +10 sur les Tests visant à blesser |
-| 98–00 | 98–00 | 98–00 | 98–00 | 99–00 | Affreusement nerveux | +5 Agilité, -5 Sociabilité |
+| 01 | — | 01–02 | 01–03 | 01–05 | Fuite aethyrique | Gagne le Talent Sorcier ! ; -5 Sociabilité, -5 Intelligence |
+| 02–04 | 01–05 | 03–04 | 04–06 | 06–09 | Esprit animal | Gagne le Trait de créature Bestial pendant 1d10 heures après un échec à un Test lié à la FM |
+| 05–08 | 06–09 | 05–07 | 07–10 | 10–11 | Atroces désirs | -5 Sociabilité, -5 Force Mentale |
+| 09 | 10–11 | 08–10 | 11–13 | 12–16 | Modèle de corruption | Si soumis à Psychologie, gagne le Trait de créature Corruption (Mineure) ; -10 Sociabilité |
+| 10–13 | 12–17 | 11–14 | 14–15 | 17–19 | Bête intérieure | +10 FM ; -5 Soc ; -5 Int |
+| 14–15 | 18–21 | 15–17 | 16–19 | 20–21 | Douleur transcendée | Gagne le Trait de créature Insensible à la douleur ; -20 Initiative, -20 Intelligence |
+| 16–19 | 22–24 | 18–21 | 20–23 | 22–24 | Âme blasphématoire | Gagne le Trait de créature Haine (Religion) ; +10 FM |
+| 20–22 | 25–29 | 22–25 | 24–25 | — | Esprit anéanti | Gagne le Trait Immunité Psychologique pendant 1d10 Rounds lorsque vous prenez un État Brisé ; ensuite subissez 1d10 États Brisé |
+| 23–24 | 30–33 | 26–27 | 26–28 | 25–29 | Rêves chaotiques | État Exténué les deux premières heures suivant le réveil chaque jour |
+| 25–27 | 34–35 | 28–32 | 29–31 | — | Formication | -5 Initiative, -5 Dextérité |
+| 28–30 | 36–38 | — | 32–34 | 30–34 | Imprévisible fantaisiste | -5 Initiative, -5 FM |
+| 31–33 | 39–43 | — | 35–37 | — | Haine sporadique | Gagne Haine (Cible) ; lancer sur le Tableau des Obsessions au début de chaque jour |
+| 34–35 | — | — | 38–41 | 35–39 | Corruption sublime | Gagne l'État Exténué chaque semaine sans gain de Corruption (ou sans avoir fait gagner de Corruption à autrui) ; perte des États Exténués si l'une ou l'autre situation se produit |
+| 36–38 | 44–48 | 33–35 | — | 40–41 | Pulsions de haine | Sujet à Animosité envers toutes les autres races |
+| 39–42 | 49–50 | 36–38 | 42–45 | 42–44 | Cœur desséché | +10 FM, -10 Soc |
+| 43–47 | — | 39–43 | 46–48 | 45–47 | Désespoir obsédant | Gagne le symptôme Malaise pendant 1d10 heures en cas d'échec à un Test lié à la FM |
+| 48–49 | 51–54 | 44–46 | 49–53 | — | Masochisme pressant | Gagne le Trait Belliqueux : impossible de Fuir volontairement (LDB 15 p.165) |
+| 50–52 | — | — | 54–58 | 48–52 | Pensées envieuses | -10 Sociabilité |
+| 53–55 | — | 47–51 | — | 53–54 | Répugnance persistante | Gagne le Symptôme Nausée pendant 1d10 heures après avoir été confronté à de la saleté |
+| 56–58 | — | 52–56 | 59–62 | — | Esprit solitaire | -10 à tous les Tests lorsque le Personnage est seul |
+| 59–61 | 55–57 | 57–59 | 63–64 | — | Blocage mental | -10 Intelligence |
+| 62–63 | 58–60 | 60–62 | — | 55–58 | Errance mentale | -10 Int, +10 FM ; gagne le Trait Stupide si seul |
+| 64–66 | — | 63–66 | 65–67 | 59–61 | Paranoïa galopante | Gagne le Trait Nerveux, +10 Initiative |
+| 67–69 | 61–63 | 67–70 | 68–72 | 62–64 | Panique extrême | -10 FM, +10 Agilité |
+| 70–72 | 64–66 | 71–74 | 73–76 | 65–66 | Faim intense | Gagne le Trait de créature Affamé |
+| 73–76 | 67–68 | 75–78 | 77–78 | 67–71 | Moral en berne | Gagne l'État Brisé en cas d'échec à un Test lié à la FM |
+| 77–79 | 69–71 | 79–83 | 79–81 | 72–75 | Maladie de l'âme | Gagne le Symptôme Convulsions pendant 1d10 heures en cas d'échec à un Test lié à la FM |
+| 80–82 | 72–75 | 84–85 | 82–83 | 76–80 | Esprit suspicieux | -5 Initiative, -5 Intelligence |
+| 83–86 | 76–77 | 86–87 | — | 81–83 | Terribles phobies | Gagne le Trait Effrayé (Cible) ; déterminer la Cible avec un jet sur le Tableau des Obsessions |
+| 87–89 | 78–82 | — | 84–87 | 84–86 | Accro à l'adrénaline | +10 FM, -10 Initiative |
+| 90–92 | 83–87 | 88–92 | 88–90 | 87–88 | Visions torturées | -10 Initiative |
+| 93–94 | 88–92 | 93–97 | 91–94 | 89–93 | Totalement déséquilibré | -20 Soc, +10 FM |
+| 95–97 | 93–97 | — | 95–98 | 94–97 | Infinie malveillance | -10 aux Tests ne blessant personne ; +10 sur les Tests visant à blesser |
+| 98–00 | 98–00 | 98–00 | 99–00 | 98–00 | Affreusement nerveux | +5 Agilité, -5 Sociabilité |
 
 ### Tableau des Obsessions
 

@@ -23,6 +23,19 @@
 
 ## Vue d'ensemble : Destin vs Résilience
 
+### Règle
+
+#### Les réserves › Ce que tu as
+
+- **Destin** : un nombre fixe, qui donne le maximum de ta réserve de Points de Chance. (LDB 17 l.7, LDB 17 l.17)
+- **Résilience** : un nombre fixe, qui donne le maximum de ta réserve de Points de Détermination. (LDB 17 l.53)
+
+**Dépenser de la Chance ou de la Détermination** vide la réserve, qui se remplit au fil du jeu. **Dépenser du Destin ou de la Résilience** baisse ce nombre, et le maximum de la réserve avec lui, pour de bon. (LDB 17 l.7)
+
+**Qui en a** : les Personnages Joueurs, et les quelques PNJ importants que le MJ choisit. (LDB 17 l.9)
+
+### Preuves
+
 > « Que ce soit à cause de votre cran, de la chance ou d'une faveur divine, vous avez quelque chose de spécial. Le Destin et la Résilience représentent la façon dont vous sortez du lot. »
 > — LDB 17 l.5
 
@@ -79,6 +92,16 @@ Le talent **Destinée** (liste des talents Humains Reiklanders) est attribué lo
 
 ## Dépenser de la Chance
 
+### Règle
+
+#### Dépenser › 1 Point de Chance
+
+- **Relance** un Test raté. (LDB 17 l.23)
+- **Ajoute +1 DR** à un Test, après le lancer. (LDB 17 l.24)
+- **Agis quand tu veux** dans le Round, sans suivre l'Ordre d'Initiative. Tu le décides au début du Round. (LDB 17 l.25)
+
+### Preuves
+
 Dépenser 1 Point de Chance offre l'une de ces trois options (au choix du joueur) :
 
 1. **Relancer** un Test qui s'est conclu par un **échec**. (La relance ne peut se faire qu'une fois par Test — règle générale de relance, LDB 12.)
@@ -97,6 +120,17 @@ Dépenser 1 Point de Chance offre l'une de ces trois options (au choix du joueur
 ---
 
 ## Dépenser du Destin
+
+### Règle
+
+#### Dépenser › 1 Point de Destin
+
+**Au moment de mourir**, choisis : (LDB 17 l.29)
+
+- **Meurs un autre jour** : tu survis, assommé, laissé pour mort ou emporté par une rivière, mais tu sors de la rencontre. (LDB 17 l.31)
+- **Comment ça a pu rater ?** : tu évites tous les Dégâts et tu continues sans malus, toujours en plein danger. (LDB 17 l.32)
+
+### Preuves
 
 Sacrifier **1 Point de Destin permanent** (réduction définitive de l'Indice) pour éviter la mort. Deux options au choix :
 
@@ -126,6 +160,17 @@ Le MJ décrit la façon dont le personnage survit après la dépense.
 ---
 
 ## Regagner du Destin et de la Chance
+
+### Règle
+
+#### Récupérer › Chance et Destin
+
+- **Chance** : tous tes Points au début de chaque séance, jusqu'à la valeur de ton Destin. Certaines rencontres peuvent aussi en donner ou en retirer. (LDB 17 l.41)
+- **Destin** : 1 Point, accordé par le MJ pour un acte héroïque hors du commun, d'habitude à la fin d'une aventure importante. (LDB 17 l.43)
+
+**Très longues séances** : regagnez vos Points de Chance à des moments choisis, environ une fois par heure. (LDB 17 l.47)
+
+### Preuves
 
 ### Chance
 
@@ -176,6 +221,16 @@ Les Points de Destin se renouvellent très rarement — uniquement sur décision
 
 ## Dépenser de la Détermination
 
+### Règle
+
+#### Dépenser › 1 Point de Détermination
+
+- **Immunisé à la Psychologie** jusqu'à la fin du prochain Round. (LDB 17 l.59)
+- **Ignore les malus d'une Blessure critique** jusqu'au début du prochain Round. (LDB 17 l.60)
+- **Retire un État.** Si c'est À Terre, regagne aussi 1 Blessure en te relevant. (LDB 17 l.61)
+
+### Preuves
+
 Dépenser 1 Point de Détermination offre l'une de ces options, les trois du chapitre et celle que la Résistance à l'alcool ajoute :
 
 1. Demeurer **immunisé à Psychologie** jusqu'à la fin du **prochain Round**.
@@ -198,6 +253,15 @@ Dépenser 1 Point de Détermination offre l'une de ces options, les trois du cha
 ---
 
 ## Dépenser de la Résilience — « Je ne faillirai pas ! » et « Je te renie ! »
+
+### Règle
+
+#### Dépenser › 1 Point de Résilience
+
+- **Je ne faillirai pas !** : choisis le résultat du Test au lieu de le lancer, ou même après l'avoir raté. Un Test opposé est gagné d'au moins 1 DR. Sur un Coup Critique, choisis aussi l'endroit touché. (LDB 17 l.68)
+- **Je te renie !** : refuse la mutation que tu viens d'obtenir. Tu ne perds alors aucun Point de Corruption. (LDB 17 l.67)
+
+### Preuves
 
 Sacrifier **1 Point de Résilience permanent** (réduction définitive de l'Indice) offre l'une de ces deux options :
 
@@ -234,6 +298,15 @@ Règles précises :
 
 ## Regagner de la Résilience et de la Détermination
 
+### Règle
+
+#### Récupérer › Détermination et Résilience
+
+- **Détermination** : quand tu agis selon ta Motivation, demande au MJ si tu regagnes un ou plusieurs Points. (LDB 17 l.81)
+- **Résilience** : 1 Point, accordé par le MJ pour une action de grande importance qui suit ta Motivation. C'est rare. (LDB 17 l.85)
+
+### Preuves
+
 ### Détermination
 
 > « La Détermination est récupérée chaque fois que vous agissez en fonction de votre Motivation [...] Au cours de la partie, chaque fois que vous pensez avoir agi en conséquence, vous pouvez demander à votre MJ si vous pouvez regagner un ou plusieurs Points de Détermination. »
@@ -261,6 +334,18 @@ Encore plus rare que l'octroi de Points de Destin. Uniquement pour des actions d
 ---
 
 ## Motivation
+
+### Règle
+
+#### Récupérer › Ta Motivation
+
+**Un mot ou une phrase** qui dit ce qui fait avancer ton Personnage. Tu la choisis à la création. (LDB 05 l.434)
+
+- **« Amateur de sensations fortes »** : tu regagnes de la Détermination en cherchant le danger. (LDB 05 l.436)
+- **« Protéger les faibles »** : en sauvant des gens, ou en risquant ta vie pour eux. (LDB 05 l.438)
+- **« Rebelle »** : en enfreignant les règles de tes supérieurs. (LDB 05 l.441)
+
+### Preuves
 
 > « Votre Résilience s'accompagne aussi d'une Motivation. Votre Motivation peut être définie par un simple mot ou une phrase décrivant ce qui fait avancer votre Personnage. »
 > — LDB 05 l.422

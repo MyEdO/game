@@ -40,7 +40,7 @@
         }
       },
       { "titre": "Maladresses et incidents", "nom": "Table", "tables": { "Oups !": ["oups"], "Raté d’une pièce d’artillerie": ["artilleryMisfire"], "Accident de conduite": ["drivingMishap"], "Panne de vapeur": ["steamBreakdowns"], "Ivresse": ["drunkenness"] } },
-      { "titre": "Corruption et mutations", "nom": "Table", "de": ["mutationTables", "mutationNature"] },
+      { "titre": "Corruption et mutations", "nom": "Table", "de": ["mutationTables", "mutationNature"], "deplie": "mutations" },
       { "titre": "Création de personnage", "nom": "Table", "coeurDeSonEdition": true, "de": ["especesAleatoires", "carrieresAleatoires", "talentsAleatoires"] },
       {
         "titre": "En mer et sur les fleuves",

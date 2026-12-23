@@ -2,7 +2,7 @@
 // `catalogue.json` dit quelles catégories servent et où elles se rangent ; `vf.json` porte en français la règle d'une entrée que
 // le dépôt n'a qu'en VO, ou que le livre de base de la 5e réécrit sans que le dépôt ait sa prose.
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
-import { REGISTRE_LIVRES } from '../../raw/_lib.mjs'
+import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 import { echappe, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
 import { LIVRE_DE_COEUR, pourHumain } from './fiches.mjs'
 import { convertiEn5e, enFrancais, motsAnglais } from './traduction.mjs'
@@ -159,6 +159,12 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
     return [e.sub ?? '', `<b>${phrase(nom)}</b>${blessuresDe(e, corps)}${sansSonTitre(corps, nom)}`]
   }
 
+  const renvoi = (r, edition) => {
+    const e = compendium[edition][r.category].find((x) => x.id === r.id)
+    const texte = ficheHtml(cleDe(r.category, r.id), e, edition, { lien, vf, titreDe: titreDeRangee })
+    return `<b>${lien(r)}</b>${texte.replace(/\b([Vv]oir) page (\d+)(?!\d| du )/g, `$1 ${livreDuSigle(e.source.book).label} p. $2`)}`
+  }
+
   const tables = {
     /** Une catégorie dont chaque entrée est une rangée. */
     parCategorie: (nom, categorie, edition) => {
@@ -167,11 +173,11 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
       const html = rangees.length && tableATirer(rangees.map(rangee(categorie, edition)))
       return html ? { cle: cleDe('table', categorie), nom, livre, html } : null
     },
-    /** Une entrée qui est une table : ses rangées vivent dans une autre catégorie, ou renvoient à des entrées. */
-    parEntree: (categorie, rangees) => (e, edition) => {
+    /** Une entrée qui est une table : ses rangées vivent dans une autre catégorie, ou renvoient à des entrées, dépliées pour la catégorie dite. */
+    parEntree: ({ rangees, deplie }) => (e, edition) => {
       const siennes = rangees ? (compendium[edition][rangees] ?? []).filter((r) => r.group === e.label || r.group === `${e.label} (${e.source?.book})`) : []
       const refs = (e.sections ?? []).flatMap((s) => s.rows).filter((r) => r.t === 'ref' && r.badge)
-      return tableATirer(siennes.length ? siennes.map(rangee(rangees, edition)) : refs.length ? refs.map((r) => [r.badge, lien(r)]) : rangeesSousTitrees(e.sections ?? [], lien, enEdition(edition)))
+      return tableATirer(siennes.length ? siennes.map(rangee(rangees, edition)) : refs.length ? refs.map((r) => [r.badge, r.category === deplie ? renvoi(r, edition) : lien(r)]) : rangeesSousTitrees(e.sections ?? [], lien, enEdition(edition)))
     },
   }
 
@@ -201,7 +207,7 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
     return siennes.flatMap(([categorie, lue]) => {
       const cle = cleDe(categorie, lue.id)
       const e = edition === '5e' && liste.sans5e && !estDuCoeur(lue.source) ? { ...lue, meta: lue.meta?.filter((m) => !liste.sans5e.includes(m.label)) } : lue
-      const html = liste.nom === 'Table' ? tables.parEntree(categorie, liste.rangees)(e, edition) ?? ficheHtml(cle, e, edition, { lien, vf }) : ficheHtml(cle, e, edition, { lien, vf })
+      const html = liste.nom === 'Table' ? tables.parEntree(liste)(e, edition) ?? ficheHtml(cle, e, edition, { lien, vf }) : ficheHtml(cle, e, edition, { lien, vf })
       return html ? [{ cle, nom: nomDe(cle, e, edition), sous: liste.nom === 'Table' ? '' : nu(e.sub ?? ''), livre: livreDe(vf, cle, e, edition), html, groupe: e.group ?? (liste.parSousTitre ? nu(e.sub ?? '') : '') }] : []
     })
   }
