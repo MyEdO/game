@@ -10,9 +10,10 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { fabriqueLocale } from './fabriqueDId';
 import {
-  armuresSousLesRegles, armureUtilisableA, equipConflicts, ignoredArmourAP, inventaireDesDotations, itemFromTrappingById,
+  armuresSousLesRegles, equipConflicts, ignoredArmourAP, inventaireDesDotations, itemFromTrappingById,
   porteurALEquipementEffectif, wornArmourPoints,
 } from './items';
+import { armureUtilisableA } from './pieceDArmure';
 import type { ItemInstance } from './types';
 
 const vide = catalogueDeTest({});

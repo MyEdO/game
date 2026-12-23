@@ -4058,5 +4058,39 @@
       "page": 87,
       "note": "LSS 55 l.49"
     }
+  },
+  {
+    "id": "particularites-et-maledictions",
+    "type": "stakes",
+    "label": "Particularités et Malédictions",
+    "cascade": "combat",
+    "template": "Un d100 sur le Tableau des Particularités et Malédictions : ce que l’artefact garde de sa création.",
+    "form": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.152-183"
+    }
+  },
+  {
+    "id": "seance-d-artefact",
+    "type": "stakes",
+    "label": "Séance de création",
+    "cascade": "combat",
+    "template": "Le DR le plus faible du Savoir et du Métier s’ajoute au total de l’ouvrage ; à la cible atteinte, l’objet est prêt.",
+    "form": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.98"
+    }
   }
 ]

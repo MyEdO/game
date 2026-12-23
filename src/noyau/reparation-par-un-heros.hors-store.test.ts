@@ -262,8 +262,8 @@ describe('l’Activité « Réparer une armure » (ADE3 24 l.26-30)', () => {
 
 it('des PA se rendent un à un, à l’Emplacement alors le plus abîmé', () => {
   const it = objet('cotte-de-mailles', { usure: { corps: 1, brasG: 3 } });
-  remettreEnEtat(it, 2);
+  remettreEnEtat(it, catADE3, 2);
   expect(it.usure).toEqual({ corps: 1, brasG: 1 });
-  remettreEnEtat(it, 5);
+  remettreEnEtat(it, catADE3, 5);
   expect(it.usure).toBeUndefined();
 });

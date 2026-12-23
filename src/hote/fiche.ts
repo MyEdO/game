@@ -73,6 +73,7 @@ import {
   type PossessionDeLaFiche,
   type Renvoyable,
   type OffreDeTalent,
+  paDeLaPiece,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
@@ -746,7 +747,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     if (!it) {
       const candidats = e.candidats.flatMap((x) => {
         const porter = gestesDeLObjet(etat, f.id, x.uid)?.porter;
-        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: x.pa ? `${t('ecran.fiche.pa')} ${x.pa}` : null }] : [];
+        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: x.pa ? `${t('ecran.fiche.pa')} ${paDeLaPiece(x, cat)}` : null }] : [];
       });
       return ouvrir(puce(id, libelle, null), () => voletDuTerme(ou, { libelle: lieu.nom, renvoi: null }, ICONE_DE_LOCALISATION, cat, {
         sous: couche === null ? undefined : t('ecran.fiche.coucheVide', { couche }),
@@ -999,7 +1000,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  équipée ; son nombre, son argent et le contenant où elle est rangée en puces ; le bouton qui ouvre le Compendium sur
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
  *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis chacun de ses gestes
- *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, y verser une dose de poison, la ranger dans un
+ *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la ranger dans un
  *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
 function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
   if (ouverte.objet === undefined) return [];
@@ -1037,6 +1038,8 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     g.utiliser && ('choix' in g.utiliser
       ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
       : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
+    g.lire && listeDObjet('lire', t('ecran.objet.lire'), g.lire, cat),
+    g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
     simple('sortir'),

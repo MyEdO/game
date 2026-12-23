@@ -143,7 +143,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
   it('relue à la Localisation du Critique, la flèche garde sa face', () => {
     const f = bataille([porte('bassinet')]);
     const res = { hit: true, attackerRoll: 12, netSL: 0, damage: 12, critical: true } as AttackResult;
-    const blessures = (r: AttackResult) => woundsAtCritLocation(r, ARC, f.lu(), 'tete', ADE3);
+    const blessures = (r: AttackResult) => woundsAtCritLocation(r, ARC, undefined, f.lu(), 'tete', ADE3);
     expect(blessures(res) - blessures({ ...res, tirDeFace: true })).toBe(1);
   });
 });
@@ -421,9 +421,9 @@ describe('le mécanisme bloqué (ADE3 27 l.28)', () => {
 
   it('l’artisan qui remet la pièce en état le débloque, le héros qui lui rend ses PA non', () => {
     const artisan = bloque({ usure: { tete: 1 } });
-    remettreEnEtat(artisan);
+    remettreEnEtat(artisan, ADE3);
     const heros = bloque({ usure: { tete: 1 } });
-    remettreEnEtat(heros, 1);
+    remettreEnEtat(heros, ADE3, 1);
     expect([artisan.mecanismeBloque, heros.mecanismeBloque, heros.usure]).toEqual([undefined, true, undefined]);
   });
 

@@ -694,6 +694,199 @@ Table des résultats (`ADE II 04 l.43-52`) :
 
 ---
 
+## Trouver un artefact magique — ADE II 04
+
+**Source :** ADE II 04 l.17-36.
+
+> « Le MJ peut décider du type d'objets magiques découverts par les Personnages, mais s'il préfère générer un objet aléatoirement, il peut le faire à l'aide de ce tableau. » — `ADE II 04 l.21`
+
+Tableau de génération, coûts et temps de création (`ADE II 04 l.23-36`) :
+
+| d100 | Résultat | Coût de fabrication | Temps de création | Réf |
+|---|---|---|---|---|
+| 01–43 | Une arme magique | (Coût de l'arme) × 50 (par capacité) | 2 mois | `ADE II 04 l.27` |
+| 44–45 | Une flèche magique | (Coût des flèches) × 30 | 2 semaines pour 6 flèches | `ADE II 04 l.28` |
+| 46–51 | Une armure magique | (Coût de l'armure) × 50 (par capacité) | 4 mois | `ADE II 04 l.29` |
+| 52–55 | Un bouclier magique | (Coût du bouclier) × 50 (par capacité) | 4 mois | `ADE II 04 l.30` |
+| 56–60 | Un parchemin | NI de sort × 10 | 1 semaine | `ADE II 04 l.31` |
+| 61–65 | Une baguette | NI de sort × 50 | 3 semaines | `ADE II 04 l.32` |
+| 66–70 | Un bâton | – | 4 semaines | `ADE II 04 l.33` |
+| 71–89 | Un anneau | NI de sort × 200 | 4 semaines | `ADE II 04 l.34` |
+| 90–97 | Un talisman | – | 8 semaines | `ADE II 04 l.35` |
+| 98–00 | Un objet insolite | – | – | `ADE II 04 l.36` |
+
+**Voir aussi** : [Identifier un artefact magique](#identifier-un-artefact-magique--ade-ii-04), [Commander un artefact magique](#commander-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Armes magiques](combat.md).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitestrouver-un-artefact-magique-ade-ii-04)
+
+---
+
+## Commander un artefact magique — ADE II 04
+
+**Source :** ADE II 04 l.54-87.
+
+> « Les Personnages peuvent également obtenir des artefacts magiques en passant commande auprès d'un sorcier ou d'un maître des runes expérimenté. L'avantage de cette démarche pour le Personnage est d'avoir son mot à dire lors de sa création et peut prévoir les atouts du produit fini. » — `ADE II 04 l.56`
+
+> « Par exemple, les Personnages à la recherche de quelqu'un pour fabriquer une épée magique doivent trouver un sorcier expérimenté avec des compétences de forgeron. » — `ADE II 04 l.58`
+
+> « il faut respecter le prix demandé par le fabricant, mais des notions approximatives du coût sont proposées dans le tableau ci-après. » — `ADE II 04 l.69`
+
+> « Notez que les objets hautement personnalisés tels que les bâtons, les talismans et les objets insolites sont plus difficiles à commander, et le prix sera celui du créateur, forcément très élevé, et pas forcément qu'en couronnes d'or. » — `ADE II 04 l.71`
+
+> « Les artisans réputés sont fiers de leur travail et ne fabriqueront des objets qu'avec les Atouts Raffiné et Solide (**WFJDR**, page 292). Notez que cela augmente considérablement le prix de l'objet. » — `ADE II 04 l.79`
+
+> « Les Personnages peuvent commander un objet selon les règles des Activités, mais sa fabrication prendra au moins le double du temps habituel. » — `ADE II 04 l.83`
+
+> « Dans ce cas, les Activités *Consulter un expert* et *Passer commande* (**WFJDR**, pages 197 et 199) doivent avoir été complétées avant d'essayer de fabriquer l'objet. » — `ADE II 04 l.85`
+
+> « Une fois que vous avez trouvé un expert et convenu d'un prix, vous pouvez passer à la section *Le produit fini* à la page suivante. » — `ADE II 04 l.87`
+
+Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
+
+**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04), [Fabriquer un artefact magique](#fabriquer-un-artefact-magique--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitescommander-un-artefact-magique-ade-ii-04)
+
+---
+
+## Fabriquer un artefact magique — ADE II 04
+
+**Source :** ADE II 04 l.90-115.
+
+> « Un Personnage avec les Compétences requises peut essayer de créer un artefact magique lui-même à l'aide de l'Activité *Artisanat*. » — `ADE II 04 l.92`
+
+> « Lors de l'utilisation de l'Activité *Artisanat*, la création d'un objet magique nécessite généralement 20 DR au Test étendu (**WFJDR**, page 196). Lors de la fabrication d'un objet nécessitant une autre Compétence Métier, comme une lame magique nécessitant Métier (Forgeron), le sorcier concerné doit effectuer un Test de **Savoir (Magie) Très Difficile (–30)** et un Test de **Métier** approprié avec une Difficulté déterminée par la rareté de l'objet à créer. Par exemple, les Armes simples sont Courantes et nécessitent donc un Test de **Métier Accessible (+20)**. » — `ADE II 04 l.94`
+
+> « Il est acceptable pour un sorcier de collaborer avec un artisan qui lui convient pour la création d'un artefact en se concentrant chacun sur sa propre spécialité. Toutefois, dans ce cas, les deux Personnages doivent passer une Activité *Artisanat* à travailler ensemble. » — `ADE II 04 l.96`
+
+> « Une fois que le Personnage a effectué les deux Tests, ajoutez uniquement le DR du résultat le plus faible au total pour le Test étendu. Quand vous avez atteint 20 DR, l'objet est prêt. La Difficulté du Test de Savoir (Magie) peut être réduite en récupérant des ingrédients particulièrement obscurs et exotiques : de la bile d'estomac de géant, une peau de razorgor, etc. » — `ADE II 04 l.98`
+
+> « La création d'un objet magique nécessite de commencer avec les matériaux bruts. Il est impossible d'enchanter une pièce d'armure ou une arme existante de façon permanente, car la magie doit s'imprégner dans l'objet au cours du processus de fabrication. » — `ADE II 04 l.100`
+
+**Le produit fini** (`ADE II 04 l.102-115`) :
+
+> « À la fin du processus, l'artisan doit effectuer deux Tests : un Test de **Savoir (Magie) Intermédiaire (+0)** et un Test de **Métier Intermédiaire (+0)**. Calculez le DR total et consultez le tableau suivant. » — `ADE II 04 l.104`
+
+| DR | Résultat | Conséquences | Réf |
+|---|---|---|---|
+| +6 ou plus | Succès Stupéfiant | L'objet est une véritable œuvre d'art et possède l'Atout d'objet Incassable. | `ADE II 04 l.108` |
+| +4 à +5 | Succès Impressionnant | Un objet d'excellente qualité est créé sans complications. Ajoutez un Atout d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.109` |
+| +2 à +3 | Succès | L'objet est créé sans complications. | `ADE II 04 l.110` |
+| 0 à +1 | Succès Minime | L'objet est fabriqué sans défaut, mais le processus prend bien plus longtemps que prévu. La fabrication de l'artefact requiert 50 % de temps supplémentaire. | `ADE II 04 l.111` |
+| 0 à -1 | Échec Minime | L'objet est fabriqué, mais possède une Particularité ou une Malédiction. Lancez un dé sur le Tableau Particularités et Malédictions (page 56). Si le résultat indique que l'objet n'a pas d'effet ou a été fabriqué avec des runes naines, relancez le dé en ajoutant +40 au total pour déterminer le résultat. | `ADE II 04 l.112` |
+| -2 à -3 | Échec | L'objet possède deux Particularités ou Malédictions. Effectuez deux lancers sur le Tableau Particularités et Malédictions, en ajoutant +40 au total pour déterminer le résultat. En outre, l'objet présente des défauts. Ajoutez un Défaut d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.113` |
+| -4 à -5 | Échec Impressionnant | Le travail est bâclé et l'artefact obtenu est inutile. Le Sorcier doit tout recommencer. | `ADE II 04 l.114` |
+| -6 ou moins | Échec Stupéfiant | La création de l'artefact tourne mal. L'objet libère une puissante explosion magique, entraînant un choc semblable à celui d'une bombe (WFJDR, page 295). | `ADE II 04 l.115` |
+
+**Voir aussi** : [Commander un artefact magique](#commander-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Artisanat](#artisanat).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesfabriquer-un-artefact-magique-ade-ii-04)
+
+---
+
+## Tableau de créature aléatoire — ADE II 04
+
+**Source :** ADE II 04 l.118-133.
+
+> « De nombreux effets magiques s'appliquent uniquement à un type de Créature spécifique. Lors de la détermination d'une créature précise pour ces effets magiques, effectuez un lancer sur le tableau ci-dessous. » — `ADE II 04 l.120`
+
+| d100 | Résultat | Réf |
+|---|---|---|
+| 0–19 | Gobelins et snotlings | `ADE II 04 l.124` |
+| 20–29 | Orcs | `ADE II 04 l.125` |
+| 30–32 | Démons de Tzeentch | `ADE II 04 l.126` |
+| 33–35 | Démons de Nurgle | `ADE II 04 l.127` |
+| 36–38 | Démons de Khorne | `ADE II 04 l.128` |
+| 39–40 | Démons de Slaanesh | `ADE II 04 l.129` |
+| 41–55 | Démons (Tous) | `ADE II 04 l.130` |
+| 56-58 | Hommes-bêtes | `ADE II 04 l.131` |
+| 59-62 | Squelettes et zombies | `ADE II 04 l.124` |
+| 63-65 | Morts-vivants éthérés | `ADE II 04 l.125` |
+| 66-69 | Skavens et leurs infâmes semblables | `ADE II 04 l.126` |
+| 70-73 | Vampires | `ADE II 04 l.127` |
+| 74-75 | Hommes-lézards | `ADE II 04 l.128` |
+| 76-78 | Trolls | `ADE II 04 l.129` |
+| 79-81 | Humains | `ADE II 04 l.130` |
+| 82 | Halflings | `ADE II 04 l.131` |
+| 83 | Ogres | `ADE II 04 l.124` |
+| 84 | Nains | `ADE II 04 l.125` |
+| 85 | Elfes | `ADE II 04 l.126` |
+| 86 | Géants | `ADE II 04 l.127` |
+| 87-88 | Farfadets, dryades, lémures, hommes arbres | `ADE II 04 l.128` |
+| 89-90 | Bêtes* | `ADE II 04 l.129` |
+| 91 | Araignées | `ADE II 04 l.130` |
+| 92 | Mutants | `ADE II 04 l.131` |
+| 93 | Véritables fidèles** | `ADE II 04 l.124` |
+| 94 | Lanceurs de sorts*** | `ADE II 04 l.125` |
+| 95 | Araignées géantes | `ADE II 04 l.126` |
+| 96 | Manticores, chimères | `ADE II 04 l.127` |
+| 97 | Pégases | `ADE II 04 l.128` |
+| 98 | Griffons, hippogriffes, demigriffons | `ADE II 04 l.129` |
+| 99 | Dragons | `ADE II 04 l.130` |
+| 00 | Jabberslythes | `ADE II 04 l.131` |
+
+> « \*Créatures avec le Trait Bestial \*\*Créatures avec les Talents Béni ou Invocation \*\*\*Créatures avec les Talents Magie des Arcanes, Magie mineure ou Sorcier ! ou le Trait Lanceur de sorts. » — `ADE II 04 l.133`
+
+**Voir aussi** : [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Trait Haine et Groupes](psychologie.md).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitestableau-de-creature-aleatoire-ade-ii-04)
+
+---
+
+## Artefacts nommés — ADE II 04
+
+**Source :** ADE II 04 l.135-147.
+
+**Égorgeuse** :
+> « Une Égorgeuse ignore les PA d'une armure ayant le Défaut Points faibles. Sinon, cette arme fonctionne comme une Rapière normale. » — `ADE II 04 l.139`
+
+**Maille silencieuse** :
+> « La Pénalité de Discrétion de -10 habituellement imposée aux pièces d'armure de maille ne s'applique pas. Cependant, les sorts utilisés pour créer cette armure ne sont pas tout à fait au point, et ceux qui portent la Coiffe ne peuvent s'exprimer qu'en chuchotant. » — `ADE II 04 l.143`
+
+**Massue brise-tibias** :
+> « Les Blessures Critiques infligées par cette arme sur les jambes d'un adversaire bénéficient d'un bonus de +20 au lancer sur la Table des Critiques. Sinon, la massue fonctionne comme une Arme simple normale. » — `ADE II 04 l.147`
+
+**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesartefacts-nommes-ade-ii-04)
+
+---
+
+## Particularités et Malédictions — ADE II 04
+
+**Source :** ADE II 04 l.150-183.
+
+> « Lors de la génération aléatoire d'un artefact, le MJ doit lancer discrètement un dé pour savoir si l'objet a une Particularité ou une Malédiction. Les Particularités et les Malédictions ne s'appliquent pas aux parchemins, et, suivant une longue tradition (disons par courtoisie professionnelle), la plupart des bâtons ne sont pas maudits. » — `ADE II 04 l.154`
+
+| d100 | Effet | Réf |
+|---|---|---|
+| 01–20 | L'artefact n'a pas de Particularité ou de Malédiction. | `ADE II 04 l.158` |
+| 21–35 | L'artefact émet une lueur turquoise étrange dès qu'il est utilisé. L'objet a été forgé avec l'aide de rites miraculeux accomplis par un prêtre de l'un des dieux de l'Empire. Choisissez le dieu en gardant à l'esprit le tempérament de la divinité. Par exemple, Shallya n'aide jamais à la fabrication d'une arme. Les effets magiques ne fonctionnent que si l'utilisateur respecte d'abord les exigences du dieu (WFJDR, Chapitre 7) pendant au moins 32 jours consécutifs. | `ADE II 04 l.159` |
+| 36–40 | L'effet est obtenu grâce à des runes gravées par un maître des runes nain. L'objet n'a aucun effet négatif, et bénéficie des Atouts d'objet Solide et Raffiné. Cependant, il est probable que le nain qui a fabriqué cet artefact souhaite le récupérer et considère le porteur comme un voleur. L'artefact émet un faible bourdonnement constant. Cet effet augmente la Difficulté des Tests de Discrétion du porteur d'un niveau, et finit par agacer. | `ADE II 04 l.160` |
+| 41–45 | L'artefact ne fonctionne que si son utilisateur prononce un mot précis. Le mot en question dépend du MJ, et l'apprendre peut demander du temps et des efforts au Personnage. | `ADE II 04 l.161` |
+| 46–50 | Les Vents de Magie sont étroitement liés à cet artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Très Facile (+60). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites (WFJDR, page 234), car les Vents s'échappent de l'artefact. Les Personnages sans la Compétence Focalisation Mineures échouent automatiquement à ce Test. | `ADE II 04 l.162` |
+| 51–63 | L'effet a été produit à l'aide d'un enchantement temporaire sur l'objet, la magie utilisée était instable ou la durée de vie utile de l'objet touche à sa fin. Après 1d100 jours, les capacités magiques de l'objet disparaissent. | `ADE II 04 l.163` |
+| 64–69 | L'artefact puise dans l'énergie du porteur pour une partie de sa force. Ce dernier a anormalement faim, et doit manger le double de la quantité normale de nourriture, sous peine de subir un État Exténué permanent tant qu'il porte l'objet. | `ADE II 04 l.164` |
+| 70–75 | L'effet provient de ciselures sinistres, de fétiches grossiers ou de grotesques gravures sur os de baleines. Cet objet cauchemardesque peut effrayer les gens superstitieux et attirer les soupçons indésirables des Répurgateurs. Cet artefact possède le Défaut Laid. | `ADE II 04 l.165` |
+| 76–78 | Une pincée de poussière de malepierre a été utilisée pour la création de cet artefact. Ce dernier est une source de Corruption mineure (WFJDR, page 182). | `ADE II 04 l.166` |
+| 79–80 | L'objet tire sa puissance de la lumière du soleil ou de l'une des lunes. Il ne fonctionne que pendant la journée ou la nuit, et ne peut pas être utilisé en intérieur ou sous terre. Lancez 1d10 pour déterminer l'astre : 1–6 le soleil, 7–9 Mannslieb, 10 Morrslieb. | `ADE II 04 l.167` |
+| 81–84 | L'artefact a été créé par un ermite qui refuse le contact avec quiconque et dont la nature solitaire a légèrement affecté l'objet. Les Tests impliquant cet objet lorsque d'autres personnes sont présentes subissent -1 DR, tandis que ceux effectués dans la solitude bénéficient de +1 DR. | `ADE II 04 l.168` |
+| 85–89 | L'objet puise sa force dans la vitalité de son utilisateur. Chaque fois qu'il est utilisé, son utilisateur doit effectuer un Test de Résistance Intermédiaire (+0). S'il échoue, il subit un État Exténué. | `ADE II 04 l.169` |
+| 90–93 | L'individu ayant fabriqué cet objet avait beau être un puissant lanceur de sorts, il était piètre artisan. Cet artefact possède le Défaut Peu fiable. | `ADE II 04 l.170` |
+| 94–97 | L'objet est entouré d'énergies sauvages. Une créature ou un Personnage avec le Talent Seconde vue peut voir l'objet aussi clairement qu'un phare, même s'il est rangé dans un fourreau ou un sac à dos. Le porteur ne peut pas espérer se cacher de ceux dotés de Seconde vue. | `ADE II 04 l.171` |
+| 98–99 | L'objet est vampirique. Tous les matins, il doit être enduit du sang de l'utilisateur jusqu'à satiété (équivalent à une Blessure) pour que ses effets magiques persistent. Si l'objet devient inactif, l'équivalent en sang de trois Blessures de l'utilisateur est nécessaire pour le réactiver. | `ADE II 04 l.172` |
+| 100 | L'objet tire sa puissance d'un farfadet capturé, piégé à l'intérieur d'un ornement imposant ou d'un énorme pommeau. Il est retenu prisonnier par magie, mais peut effectuer un Test de Crochetage Difficile (-20) avec une Dex de 58 une fois par jour. S'il réussit, il prend temporairement le contrôle. Il est toujours piégé physiquement à l'intérieur de l'artefact, mais un bruit métallique se fait entendre tandis qu'il lutte contre ses liens. Au cours des 24 prochaines heures, il peut essayer de lancer trois sorts du Domaine de la Vie à avec une FM de 47. Il choisit les sorts les plus gênants susceptibles d'humilier le porteur (comme soigner un adversaire pendant le combat). Les farfadets sont capricieux et cruels ; s'il est libéré, il peut décider de tourmenter ses sauveurs. | `ADE II 04 l.179` |
+| 101–111 | L'énergie magique est faiblement liée à l'artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Accessible (+20). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (WFJDR, page 234), car la magie sauvage s'évapore. Les Personnages sans la Compétence Focalisation échouent automatiquement ce Test. | `ADE II 04 l.180` |
+| 112–129 | L'objet est entouré d'énergie magique. Si quelqu'un lance un sort dans un rayon de 10 mètres du porteur, cette personne subit les Vents Tourbillonnants (WFJDR, page 238). | `ADE II 04 l.181` |
+| 130–137 | L'énergie magique est à peine liée à l'artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Intermédiaire (+0). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (WFJDR, page 234), car la magie sauvage s'évapore. Les Personnages sans la Compétence Focalisation échouent automatiquement ce Test. | `ADE II 04 l.182` |
+| 138–140 | Un gros morceau de malepierre a été utilisé pour la création de cet artefact. Ce dernier est une source de Corruption Modérée (WFJDR, page 182). | `ADE II 04 l.183` |
+
+**Voir aussi** : [Fabriquer un artefact magique](#fabriquer-un-artefact-magique--ade-ii-04), [Tableau de créature aléatoire](#tableau-de-créature-aléatoire--ade-ii-04), [Identifier un artefact magique](#identifier-un-artefact-magique--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesparticularites-et-maledictions-ade-ii-04)
+
+---
+
 ## Règles optionnelles connexes
 
 | Règle | Source | Flag / Note |

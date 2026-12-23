@@ -27,6 +27,9 @@ const BLOQUEES_SANS_ISSUE = [
   'accomplir-un-rituel',
 ];
 
+/** Les Activités dont une règle porte les Tests : l'issue qu'elle désigne, et la règle. ADE II 04 l.102-115 */
+const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r.creationDArtefact.produitFini.id as string, r.id] as const] : [])));
+
 describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
   const aJet = ACTIVITIES.filter((a) => activityRolls(a));
   const jouables = aJet.filter((a) => !a.blocked);
@@ -50,7 +53,7 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('aucune Activité SANS Test ne porte d’enjeu (pas de zone muette au pied du volet)', () => {
-    const muettes = ACTIVITIES.filter((a) => !activityRolls(a) && a.stake).map((a) => a.id);
+    const muettes = ACTIVITIES.filter((a) => !activityRolls(a) && !ISSUES_DE_REGLE.has(a.id) && a.stake).map((a) => a.id);
     expect(muettes, 'une Activité sans Test n’a rien à mettre en jeu').toEqual([]);
   });
 
@@ -77,12 +80,12 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
     // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ; la réparation d'une
-    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ;
+    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; l'issue que désigne une règle ;
     // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.558-565).
     const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
     const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
-      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
+      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {

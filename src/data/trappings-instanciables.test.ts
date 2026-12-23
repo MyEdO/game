@@ -20,7 +20,7 @@ import {
 } from './index';
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
-import { isMagicWeapon } from '../engine/qualities/dispatch';
+import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { weaponFromItem } from '../engine/items';
@@ -149,7 +149,7 @@ describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () 
   });
 
   it.each(['broyeur-d-os', 'silence', 'vision-de-vie', 'baton-enchante'])('%s, instanciée, est une arme magique', (id) => {
-    expect(isMagicWeapon(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
+    expect(estMagique(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
   });
 });
 

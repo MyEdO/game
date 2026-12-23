@@ -79,7 +79,7 @@ export {
   type IssueDObjet,
 } from '../engine/faits';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
+export { distanceEnMots, fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -253,7 +253,9 @@ export {
   type DotationResolue,
   type ObjetDAuteur,
   type GabaritDObjet,
+  seMetEnUsage,
 } from '../engine/items';
+export { paDeLaPiece } from '../engine/pieceDArmure';
 export { favorRequiredActivities } from '../engine/favor';
 export {
   carriereActuelle,
@@ -385,7 +387,7 @@ export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schema
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
-export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
+export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN, rayonDuCorps } from './monde/footprint';
 export {
   bonusDe,
   charModLines,
@@ -424,7 +426,8 @@ export {
   weaponSkillId,
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
-export { validTargets } from './targeting';
+export { zoneEnPose } from './targetingHolder';
+export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
@@ -436,7 +439,8 @@ export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros }
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
 export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
-export { itineraireDeVille, passageEnVille } from './monde/itinerairesDeVille';
+export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
+export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
 export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
@@ -478,9 +482,8 @@ export {
   SORTIE_DU_PALIER_M,
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
-export { ENJAMBEE_M, espaceLibre } from './monde/batiment/espaceLibre';
-export { dansLeContour } from '../geometry/contour';
-export { carreDeLaDistanceAuSegment, contourDuNiveau } from '../geometry/contour';
+export { ENJAMBEE_M, pleinDe } from './monde/batiment/espaceLibre';
+export { carreDeLaDistanceAuSegment, contourDuNiveau, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
 export type { PorteDuBati } from './monde/bati/portesDuBati';
@@ -504,12 +507,12 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { type HorsDuTrajet, obstaclesDesDecors, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M, toucheLaVis } from './monde/volume/partsDesCases';
+export { type HorsDuTrajet, passageDeLOeil, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
-export { METRES_PER_LEVEL } from './monde/relief';
+export { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -660,22 +663,25 @@ export {
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
 export {
+  basculerLaPorteBatie,
   emptyScene,
   tileAt,
   heightAt,
   idDuCorps,
   plancherPresent,
   porteAuteur,
+  porteBatieOuverte,
   rectJouable,
   reposDeScene,
   secretAuteur,
   setDoorOpen,
   setStructureDown,
 } from './monde/scene';
-export { sceneMetresPerTile } from '../geometry/grid';
-export { EYE_H } from './monde/iso';
+export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+export { portesBatiesAuContact } from './monde/roomPortals';
+export { gesteDeLaPorte } from './marcheDuGroupe';
 export { isRoomZone } from './monde/rooms';
-export { sceneZoneTiles } from './monde/zones';
+export { contourDeLaPart, sceneZoneTiles, type PartDeZone } from './monde/zones';
 export {
   capsDeLaPose,
   effectZoneRect,
@@ -699,7 +705,8 @@ export {
 } from './sceneEditLecture';
 export { horsCarteVuDeHaut, lumiereDeLaScene, sourcesPoseesDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
-export { ambientScalar } from './monde/vision';
+export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
+export { entreesDeLaLumiere, regardsDuGroupe } from './visionState';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export {
   cleDeLaVision,

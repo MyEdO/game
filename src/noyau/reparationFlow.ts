@@ -51,7 +51,7 @@ function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemI
   if (!reparation) return undefined;
   const test: Extract<Effect, { type: 'extendedTest' }> = {
     type: 'extendedTest', skill: reparation.metier, difficulty: 'intermediaire',
-    label: t(pour ? 'ajustement.titre' : 'reparation.titre', { objet: itemLabel(item, cat) }), drCible: reparation.drParPA * paARendre(item, pour),
+    label: t(pour ? 'ajustement.titre' : 'reparation.titre', { objet: itemLabel(item, cat) }), drCible: reparation.drParPA * paARendre(item, cat, pour),
     stake: stakeRef('flux', 'reparation-d-armure', undefined, cat),
   };
   return { pour, reparation, test };
@@ -91,12 +91,12 @@ function rendreLesPA(get: Get, set: Set, uid: string, artisanId: string, pa: num
   if (!porte || pa <= 0) return [];
   const artisan = garanti(porteurParId(s, artisanId), artisanId, 'héros qui répare');
   set(ecrireLesPorteurs(s, { [porte.porteurId]: (items) => {
-    remettreEnEtat(garanti(items.find((i) => i.uid === uid), uid, 'objet réparé'), pa, pour);
+    remettreEnEtat(garanti(items.find((i) => i.uid === uid), uid, 'objet réparé'), s.catalogue, pa, pour);
     return items;
   } }, s.catalogue));
   const objet = objetTenu(porte.item);
   if (!pour) return [entreeDeFait(artisan, faitDObjet(artisan, objet, 'reparee', pa))];
-  const reste = paARendre(porte.item, pour) - pa;
+  const reste = paARendre(porte.item, s.catalogue, pour) - pa;
   return [entreeDeFait(artisan, faitDObjet(artisan, objet, 'ajustee', pa, reste > 0 ? { reste } : pour.id === artisan.id ? {} : { pour: nomDe(pour) }))];
 }
 
@@ -115,7 +115,7 @@ export function creerActionsDeReparation(get: Get, set: Set) {
       }
       const groupe = candidatsDuTestEtendu(s, test);
       if ('refus' in groupe) return;
-      get().ecrireAuJournal(rendreLesPA(get, set, uid, groupe.propose.id, paARendre(porte.item, pour), pour));
+      get().ecrireAuJournal(rendreLesPA(get, set, uid, groupe.propose.id, paARendre(porte.item, cat, pour), pour));
       get().avancerLeTemps(heuresDeReparation(porte.item, drParPA, cat, pour) * MINUTES_PAR_TEST);
     },
   } satisfies FabriqueDuNoyau;
@@ -134,7 +134,7 @@ export const TABLES = {
       const porte = objetPorte(get(), uid);
       const travail = porte && travailDeReparation(get(), porte, ajuster === true);
       if (!travail) return;
-      return { applique: rendreLesPA(get, set, uid, p.actorId, Math.min(paARendre(porte.item, travail.pour), Math.floor(total / Number(drParPA))), travail.pour) };
+      return { applique: rendreLesPA(get, set, uid, p.actorId, Math.min(paARendre(porte.item, get().catalogue, travail.pour), Math.floor(total / Number(drParPA))), travail.pour) };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

@@ -17,6 +17,7 @@
  * `engine/disease.ts` `tickDisease` → applier de `noyau/restFlow.ts`), jamais par `routeTriggeredTest`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +37,7 @@ import { sceneLieu } from './restFlow';
 import { emptyScene, type Scene } from './monde/scene';
 import { findDiseaseById, findSymptomById, maladies } from '../data';
 import type { ActivityDef } from '../engine/activities';
-import { flowDeLActivite, type ObjetCompose } from './verdictsDInterlude';
+import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude';
 
 const DATA = join(fileURLToPath(new URL('..', import.meta.url)), 'data');
 
@@ -79,13 +80,13 @@ export interface Noeud {
   source?: EffectSource;
 }
 
-/** L'objet que la composition d'une Activité à composer reçoit du kit. */
-const OBJET_COMPOSE: ObjetCompose = { id: 'arme-simple', atouts: [], prix: 1 };
+/** Ce que la composition d'une Activité reçoit du kit : l'objet à composer, l'établissement à rejoindre. */
+const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix: 1 }, rejoint: { lieu: lieuDeTest('lieu-du-kit'), etablissement: etablissementDeTest('etablissement-du-kit') } };
 
 /** L'entrée telle que son producteur la joue : le Flow d'une Activité passe par sa composition (`flowDeLActivite`). */
 function entreeJouee(fichier: string, entree: unknown): unknown {
   const { flow, ...def } = entree as ActivityDef;
-  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, { objet: OBJET_COMPOSE }) } : entree;
+  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, COMPOSITION) } : entree;
 }
 
 /** Tous les nœuds `kind:'test'` de la base app-owned, avec l'ENTRÉE qui les porte (id STABLE), jouée (`entreeJouee`). Un Flow qui tire des
@@ -137,12 +138,12 @@ function lieuDuDecor(): Scene {
   return s;
 }
 
-/** Décor HORS COMBAT des bancs de Test SUBI : aucune bataille, le lieu de repos (`lieuDuDecor`), journal et files vides,
+/** Décor HORS COMBAT des bancs de Test SUBI : aucune bataille, aucun intermède, le lieu de repos (`lieuDuDecor`), journal et files vides,
  *  aucun repos ouvert, entretien à jour — la nuit suivante en traite exactement UN jour. */
 export function decorHorsCombat(): Partial<Jeu> {
   const gameTime = 480;
   return {
-    battle: null, scene: lieuDuDecor(), flags: {}, journal: [],
+    battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
     pendingTest: null, pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
     gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(),
   };

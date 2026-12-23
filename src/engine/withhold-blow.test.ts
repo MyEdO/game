@@ -102,8 +102,8 @@ describe('Retenir ses coups sur une cible déjà à 0 : la Localisation relancé
     expect(normal.retenu).toBeUndefined();
     expect(retenu.damage).toBe(normal.damage);
     const cible = aZero({ armour: armure });
-    expect(woundsAtCritLocation(retenu, perforanteSword, cible, 'brasG')).toBe(woundsAtCritLocation(retenu, plainSword, cible, 'brasG'));
-    expect(woundsAtCritLocation(normal, perforanteSword, cible, 'brasG') - woundsAtCritLocation(retenu, perforanteSword, cible, 'brasG')).toBe(1);
+    expect(woundsAtCritLocation(retenu, perforanteSword, undefined, cible, 'brasG')).toBe(woundsAtCritLocation(retenu, plainSword, undefined, cible, 'brasG'));
+    expect(woundsAtCritLocation(normal, perforanteSword, undefined, cible, 'brasG') - woundsAtCritLocation(retenu, perforanteSword, undefined, cible, 'brasG')).toBe(1);
   });
 
   it('arme Empaleuse contre une pièce Points faibles : les PA de la Localisation relancée ne sont pas ignorés', () => {
@@ -112,7 +112,7 @@ describe('Retenir ses coups sur une cible déjà à 0 : la Localisation relancé
     const normal = resolveMeleePassive(att(), cible, empaleuseSword, atk, {}, 'corps', [], undefined, false);
     const retenu = resolveMeleePassive(att(), cible, empaleuseSword, atk, {}, 'corps', [], undefined, true);
     expect(retenu.damage).toBe(normal.damage);
-    expect(woundsAtCritLocation(normal, empaleuseSword, cible, 'brasG') - woundsAtCritLocation(retenu, empaleuseSword, cible, 'brasG')).toBe(2);
+    expect(woundsAtCritLocation(normal, empaleuseSword, undefined, cible, 'brasG') - woundsAtCritLocation(retenu, empaleuseSword, undefined, cible, 'brasG')).toBe(2);
   });
 });
 

@@ -1017,6 +1017,9 @@
           "note": "CRB 021 l.79-81"
         }
       }
+    ],
+    "grantGroups": [
+      "veritables-fideles"
     ]
   },
   {
@@ -1976,15 +1979,18 @@
           "note": "CRB 021 l.624"
         },
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "brise"
-            ],
-            "premier": true
+        "combat": {},
+        "max": 1,
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "brise"
+            },
+            "periode": "rencontre"
           }
-        },
-        "max": 1
+        ]
       }
     ]
   },
@@ -6439,7 +6445,10 @@
     },
     "combat": {
       "castingKind": "invocation"
-    }
+    },
+    "grantGroups": [
+      "veritables-fideles"
+    ]
   },
   {
     "id": "lecture-rapide",
@@ -6784,14 +6793,17 @@
         },
         "max": 1,
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "sonne"
-            ],
-            "premier": true
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "sonne"
+            },
+            "periode": "rencontre"
           }
-        },
+        ],
         "effects": []
       }
     ]
@@ -6856,7 +6868,8 @@
     "test": null,
     "specsSource": "arcaneDomains",
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "grantSpecGroups": true,
     "grantsArcaneDomain": true,
@@ -6912,7 +6925,8 @@
     },
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",
@@ -9082,14 +9096,17 @@
         },
         "max": 1,
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "extenue"
-            ],
-            "premier": true
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "extenue"
+            },
+            "periode": "rencontre"
           }
-        }
+        ]
       }
     ]
   },
@@ -10304,14 +10321,18 @@
           "note": "CRB 021 l.258"
         },
         "test": null,
-        "combat": {
-          "immunitePsyEnvers": [
-            "peur"
-          ]
-        },
+        "combat": {},
         "max": {
           "parSpecialisation": 1
-        }
+        },
+        "passive": [
+          {
+            "op": "immunitePsy",
+            "psych": [
+              "peur"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -11546,7 +11567,8 @@
     },
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",

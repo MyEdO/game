@@ -107,6 +107,9 @@ import {
   porteurEnVue,
   refusDuSiege,
   renvoyable,
+  distanceEnMots,
+  echelleDe,
+  estContinue,
   type CombatEvent,
   type FaitApplique,
   type Equipe,
@@ -120,6 +123,7 @@ import {
   type GesteDuNoyau,
   type FenetreDAttaque,
   type FenetreDIncantation,
+  type Echelle,
   type IssueDuLancer,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -145,6 +149,7 @@ import {
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
 import { deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
@@ -296,7 +301,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    * l'actif en entité : son portrait, ses Blessures en jauge quand `combat.rapides` est vide (sinon l'ordre du tour
    * les dit sous son portrait), son Avantage en puce, son Action en puce, en `reussite`
    * tant qu'elle reste à jouer, chacun de ses États en puce.
-   * son Mouvement en entité `mouvement` : un jeton par case (`jeton/<n>`), en `reussite` tant qu'il reste, puis ce qui
+   * son Mouvement en entité `mouvement` : un jeton par case (`jeton/<n>`), en `reussite` tant qu'il reste, sauf sur un plan sans cases, puis ce qui
    * reste sur le total en ligne `reste`.
    * aucune quand une fenêtre de jet tient la main : la fenêtre prend sa place.
    * aucune quand le combat est fini : la victoire ou la défaite se pose seule sur son voile.
@@ -509,21 +514,31 @@ function texteDuLancer(i: IssueDuLancer): string {
   return t(ISSUE_DU_LANCER[i.id]);
 }
 
+/** La taille d'une Zone d'Effet à l'échelle `echelle` : le diamètre d'un disque ou les côtés d'une ligne sur un plan sans
+ *  cases, un compte de cases sinon. */
+function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['forme'], echelle: Echelle): PlayerText {
+  if (forme.kind === 'ligne') return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
+  const distance = distanceEnMots(forme.cote, echelle);
+  return estContinue(echelle) ? t('ecran.incantation.disque', { distance }) : t('ecran.incantation.cote', { cote: forme.cote, distance });
+}
+
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
- *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée), les pas de Surincantation qui restent, les cibles
+ *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, les cibles
  *  supplémentaires à désigner sur la carte, l'issue. */
-function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeTest | undefined): Element[] {
+function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeJet | undefined): Element[] {
   const cible = f.surSoi ? t('ecran.incantation.surSoi') : garanti(nomEnVue(etat, f.cibleId), f.cibleId, 'cible de l’incantation');
   const avantLeJet = l?.etat === 'aJouer';
-  const revele = l?.etat === 'revele';
+  const revele = l ? l.etat === 'revele' : f.jete;
   const s = revele ? f.surincantation : null;
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
-    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), f.zone.forme.kind === 'disque' ? t('ecran.incantation.cote', { cote: f.zone.forme.cote }) : t('ecran.incantation.ligne', { largeur: f.zone.forme.largeur, longueur: f.zone.forme.longueur }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
-    l ? {
+    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), dimensionsDeLaZone(f.zone.forme, echelleDe(etat.scene)), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
+    f.ligne ? null : ligne('sansTest', t('cf.libelleSansTest')),
+    l && l.genre !== 'test' ? jetDeLaLigne(etat, 'jet', l) : null,
+    l?.genre === 'test' ? {
       ...jetDeLaLigne(etat, 'jet', l),
-      libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
+      libelle: !f.priere && l.reference?.genre === 'competence' ? refLabel('skills', l.reference) : l.test,
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
@@ -699,7 +714,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const attaque = jetDeLEtape === 'attaque' ? fenetreDAttaque(etat) : null;
   if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'attaque'));
   const incantation = jetDeLEtape === 'incantation' ? fenetreDIncantation(etat) : null;
-  if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes.find((l) => l.genre === 'test'));
+  if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes[0]);
   const defense = jetDeLEtape === 'defense' ? fenetreDeDefense(etat) : null;
   const defenseVisible = jets.find((j) => j.flux === 'defense')?.lignes.every((l) => l.etat === 'revele');
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'combattant de la Défense');
@@ -1833,10 +1848,11 @@ function issueDeLEtape(etat: Jeu): Element[] {
   return (etape.outcome ?? []).flatMap((l, i) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
 }
 
-/** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste. */
-const mouvementEnJetons = ([restant, total]: readonly [number, number]): Entite => ({
+/** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste ; sur un
+ *  plan sans cases, ce qui reste seul, en mètres. */
+const mouvementEnJetons = ([restant, total]: readonly [number, number], echelle: Echelle): Entite => ({
   type: 'entite', id: 'mouvement', ton: 'neutre', nom: t('ecran.jauge.mouvement'),
-  elements: [
+  elements: estContinue(echelle) ? [ligne('reste', t('ecran.jauge', { courant: distanceEnMots(restant, echelle), max: distanceEnMots(total, echelle) }))] : [
     ...Array.from({ length: total }, (_, i) => puce(`jeton/${i}`, t('ecran.jauge', { courant: i + 1, max: total }), null, null, i < restant ? 'reussite' : 'neutre')),
     ligne('reste', t('ecran.jauge', { courant: restant, max: total })),
   ],
@@ -1860,7 +1876,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
     elements: [
       { type: 'portrait', id: 'portrait', combattant: actif.id },
       ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
-      mouvementEnJetons(actif.mouvement),
+      mouvementEnJetons(actif.mouvement, echelleDe(etat.scene)),
       puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
       ...etatsEnPuces(actif.etats, cat),
@@ -1880,7 +1896,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
 function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
   const a = c.apercu;
   if (!a) return null;
-  if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: a.cout }));
+  if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout }));
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
   if (!cible) return null;
   const attaque = apercuDuPreview(() => etat);

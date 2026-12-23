@@ -1,7 +1,8 @@
 /** Le dé qui menace un PA d'une pièce d'armure dont le modèle le tire, son mécanisme bloqué, et ce qui le libère. ADE3 27 l.21-28 */
 import { refusDAcces } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
-import { armureUtilisableA, avantagesDuModele, briserLaPiece, deblocageDuModele, itemLabel, objetTenu, refusDuMecanisme, userLaPieceA } from '../engine/items';
+import { armureUtilisableA } from '../engine/pieceDArmure';
+import { avantagesDuModele, briserLaPiece, deblocageDuModele, itemLabel, objetTenu, refusDuMecanisme, userLaPieceA } from '../engine/items';
 import { entreeDeFait, faitDObjet, type FaitDObjet } from '../engine/faits';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -111,7 +112,7 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const { porteurId, item } = garanti(objetPorte(s, uid), uid, 'pièce bloquée');
       const porteur = garanti(porteurParId(s, porteurId), porteurId, 'porteur de la pièce');
-      ecrireLaPiece(get, set, porteurId, uid, briserLaPiece);
+      ecrireLaPiece(get, set, porteurId, uid, (it) => briserLaPiece(it, s.catalogue));
       get().ecrireAuJournal(entreeDeFait(porteur, faitDObjet(porteur, objetTenu(item), 'brisee')));
     },
   } satisfies FabriqueDuNoyau;
@@ -132,11 +133,11 @@ export const TABLES = {
       const porteur = porteurParId(get(), garanti(step.actorId, step.id, 'porteur de la pièce'));
       const it = porteur?.items?.find((i) => i.uid === uid);
       const lieu = hitLocationSchema.parse(step.meta?.localisation);
-      if (!porteur || !it || !armureUtilisableA(it, lieu)) return;
+      if (!porteur || !it || !armureUtilisableA(it, lieu, get().catalogue)) return;
       const issue = issueDUsureSchema.parse(tire.id);
       if (issue === 'intacte') return { applique: [entreeDeFait(porteur, faitDObjet(porteur, objetTenu(it), issue))] };
       const fait = ecrireLaPiece(get, set, porteur.id, uid, (piece) => {
-        if (issue === 'usee') return userLaPieceA(porteur, piece, lieu);
+        if (issue === 'usee') return userLaPieceA(porteur, piece, lieu, get().catalogue);
         piece.mecanismeBloque = true;
         return faitDObjet(porteur, objetTenu(piece), issue);
       });

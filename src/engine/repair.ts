@@ -2,12 +2,14 @@ import type { Combatant, HitLocation, ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
 import { essaiPour, objetAuProfilEffectif } from './items';
 import { refKey } from './careerSlots';
+import { paDeLaPiece } from './pieceDArmure';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { entreeDe, regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { maxBy } from './pick';
 
-type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities'>;
+type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType'>;
+type PieceAReparer = Pick<ItemInstance, 'pa' | 'usure' | 'qualities' | 'subType' | 'locs' | 'mesures'>;
 type ArmeAReparer = Pick<ItemInstance, 'trappingId' | 'damage' | 'damageTaken' | 'qualities'>;
 
 /** Dégâts subis par l'objet : PA perdus sur tous ses Emplacements pour une armure (LDB 63 l.64), Dégâts d'arme
@@ -17,13 +19,13 @@ export function degatsSubis(item: Pick<ItemInstance, 'kind' | 'damageTaken' | 'u
   return Object.values(item.usure ?? {}).reduce((n, v) => n + (v ?? 0), 0);
 }
 
-/** Les PA que l'ouvrage doit rendre à l'armure `item` : ceux qu'elle a perdus ; ajustée au héros `pour`, ceux de sa fiche
- *  sur chaque Localisation de la table des armures (les deux Bras comptent une fois, les deux Jambes aussi), au moins 1 PA
+/** Les PA que l'ouvrage doit rendre à l'armure `item` : ceux qu'elle a perdus ; ajustée au héros `pour`, ceux de la pièce
+ *  neuve (`paDeLaPiece`) sur chaque Localisation de la table des armures (les deux Bras comptent une fois, les deux Jambes aussi), au moins 1 PA
  *  par Localisation (maison, `armure-recuperee`), moins l'ouvrage déjà fait, jusqu'au dernier. ADE3 22 l.27 ; ADE3 24 l.32 */
-export function paARendre(item: Pick<ItemInstance, 'kind' | 'damageTaken' | 'usure' | 'pa' | 'locs' | 'mesures'>, pour?: Pick<Combatant, 'id'>): number {
+export function paARendre(item: PieceAReparer & Pick<ItemInstance, 'kind' | 'damageTaken'>, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number {
   if (!pour) return degatsSubis(item);
   const localisations = new Set((item.locs ?? []).map(critTableKeyFor)).size;
-  return Math.max(1, localisations * Math.max(1, item.pa ?? 0) - (item.mesures?.ouvrage ?? 0));
+  return Math.max(1, localisations * Math.max(1, paDeLaPiece(item, cat)) - (item.mesures?.ouvrage ?? 0));
 }
 
 /** La clé d'un travail sur l'objet `uid` : le réparer, ou (`ajuster`) l'ajuster à son porteur. ADE3 22 l.27 */
@@ -33,9 +35,9 @@ export const cleDuTravail = (uid: string, ajuster: boolean): string => refKey(ui
  *  `pa`, l'artisan rend aussi son mécanisme libre. L'armure ajustée au héros `pour` garde ses Dégâts : `pa` PA d'ouvrage,
  *  tous sans `pa`, et au dernier elle est faite pour lui (sans `mesures`). LDB 62 l.135 ; LDB 63 l.64 ;
  *  ADE3 22 l.27 ; ADE3 24 l.11-24 ; ADE3 27 l.28 */
-export function remettreEnEtat(item: ItemInstance, pa?: number, pour?: Pick<Combatant, 'id'>): void {
+export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, pour?: Pick<Combatant, 'id'>): void {
   if (pour) {
-    if (pa === undefined || pa >= paARendre(item, pour)) delete item.mesures;
+    if (pa === undefined || pa >= paARendre(item, cat, pour)) delete item.mesures;
     else item.mesures = { essais: {}, ...item.mesures, ouvrage: (item.mesures?.ouvrage ?? 0) + pa };
     return;
   }
@@ -66,13 +68,13 @@ export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: 
 
 /** Les heures que prend à un héros, sans Test, l'ouvrage entier de l'armure `item` (`paARendre`). LDB 63 l.66 */
 export const heuresDeReparation = (item: ItemInstance, drParPA: number, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number =>
-  Math.floor(drParPA / regle('reparation-dr-par-heure', cat)) * paARendre(item, pour);
+  Math.floor(drParPA / regle('reparation-dr-par-heure', cat)) * paARendre(item, cat, pour);
 
 /** Coût de l'ouvrage d'une armure (`paARendre`), en sous de cuivre. LDB 63 l.21, l.64 ; ADE3 22 l.27 ; #4973 */
-export function repairCostBrass(item: Pick<ItemInstance, 'pa' | 'usure' | 'locs' | 'mesures'>, basePriceBrass: number, pour?: Pick<Combatant, 'id'>): number {
-  const lost = paARendre({ ...item, kind: 'armor' }, pour);
+export function repairCostBrass(item: PieceAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {
+  const lost = paARendre({ ...item, kind: 'armor' }, cat, pour);
   if (lost <= 0) return 0;
-  const brisee = !pour && Object.values(item.usure ?? {}).some((v) => (item.pa ?? 0) - (v ?? 0) < 0);
+  const brisee = !pour && Object.values(item.usure ?? {}).some((v) => paDeLaPiece(item, cat) - (v ?? 0) < 0);
   return Math.round(basePriceBrass * Math.max(brisee ? 0.30 : 0, 0.10 * lost));
 }
 
@@ -105,5 +107,5 @@ export function isRepairable(item: ObjetAReparer, cat: Catalogue = catalogueDuPr
 export function itemRepairCostBrass(item: ObjetAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {
   return item.kind === 'melee' || item.kind === 'distance'
     ? repairWeaponCostBrass(item, basePriceBrass, cat)
-    : repairCostBrass(item, basePriceBrass, pour);
+    : repairCostBrass(item, basePriceBrass, cat, pour);
 }

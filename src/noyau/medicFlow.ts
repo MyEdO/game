@@ -494,7 +494,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
   const avant = comptePorteursDeSuite(get());
   const recu = attend ? undefined : patientDuSoin(get(), ph.targetId);
   if (recu) {
-    runConsumable(get, set, recu, item, preparation, noeud ? issueDeTest({ ...ph, roll: garanti(ph.roll, ph.healerId, 'dé du remède') }, { requis: 0 }, st.catalogue) : undefined);
+    runConsumable(get, set, recu, item, { ...(preparation ? { preparation } : {}), ...(noeud ? { soin: issueDeTest({ ...ph, roll: garanti(ph.roll, ph.healerId, 'dé du remède') }, { requis: 0 }, st.catalogue) } : {}) });
     const { battle } = get();
     if (battle) set({ battle: { ...battle, log: prolonger(get(), battle.log, drainPendingLog(get, set)) } });
   }

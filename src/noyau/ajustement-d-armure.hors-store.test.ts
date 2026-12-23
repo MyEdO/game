@@ -66,16 +66,16 @@ function apresEssai(piece: ItemInstance, { catalogue = LDB, essai = 5 } = {}) {
 describe('les PA de l’ouvrage (ADE3 22 l.27)', () => {
   const pour = { id: 'a' };
   it('chaque Localisation de la table compte une fois, à ses PA ; une doublure, 1 PA par Localisation', () => {
-    expect([objet(COTTE), objet('heaume'), objet('doublure', {}, ADE3), objet('plastron', {}, ADE3)].map((i) => paARendre(i, pour))).toEqual([4, 2, 3, 3]);
+    expect([objet(COTTE), objet('heaume'), objet('doublure', {}, ADE3), objet('plastron', {}, ADE3)].map((i) => paARendre(i, ADE3, pour))).toEqual([4, 2, 3, 3]);
   });
 
   it('la cotte de mailles, 2 PA aux Bras et au Corps : 40 % de son prix, sans compter ses Dégâts ; ses Dégâts à part, 20 %', () => {
     const abimee = objet(COTTE, { usure: { corps: 1, brasG: 1 } });
-    expect([repairCostBrass(abimee, 720, pour), repairCostBrass(abimee, 720)]).toEqual([288, 144]);
+    expect([repairCostBrass(abimee, 720, ADE3, pour), repairCostBrass(abimee, 720)]).toEqual([288, 144]);
   });
 
   it('l’ouvrage déjà fait se déduit, sans jamais l’achever avant son dernier PA', () => {
-    const cotte = (ouvrage: number) => paARendre(objet(COTTE, { mesures: { essais: { a: 'mal' }, ouvrage } }), pour);
+    const cotte = (ouvrage: number) => paARendre(objet(COTTE, { mesures: { essais: { a: 'mal' }, ouvrage } }), ADE3, pour);
     expect([cotte(3), cotte(4)]).toEqual([1, 1]);
   });
 });
