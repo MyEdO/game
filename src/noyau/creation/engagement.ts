@@ -8,7 +8,7 @@ import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/i
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import { fromBrass, type Money } from '../../engine/money';
-import { statutTenu, type PorteurDeStatut } from '../../engine/social';
+import { actorStatus, statutTenu, type PorteurDeStatut } from '../../engine/social';
 import { rollInitialWealth } from '../../engine/creation';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
@@ -319,7 +319,7 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     nom: nomDe(h),
     espece: entreeDe('species', h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
-    gages: gagesHebdo(h, cat),
+    gages: gagesHebdo(actorStatus(h, cat), cat),
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };

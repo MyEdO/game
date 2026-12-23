@@ -33,6 +33,7 @@ import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -126,7 +127,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       scene: { ...emptyScene('port', 2, 2), layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       worldMap, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
       vessel: {
-        uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), jauges: moralDeTest(),
         wounds: { current: 42, max: 50 }, usure: 4,
         criticals: ['cordages-rompus', 'cordages-rompus', 'coque-abimee'],
         cargo: [lot(PIECES, 35), lot(BOIS, 30)], ...navire,

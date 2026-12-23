@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { metaDesChamps, nommerChamps } from './meta';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
 import { formulaSchema, hitLocationSchema, plageSchema, shipSizeSchema } from './valeurs';
 
@@ -40,7 +40,10 @@ const tirageCommunSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { selon: { label: 'selon' }, entries: { label: 'rangées' } }), ADMISSION_DU_TIRAGE);
 
 /** Où porte un coup sur une coque, selon sa propulsion ou en une seule colonne. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
-export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [tirageParPropulsionSchema, tirageCommunSchema]);
+export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [
+  nommerNoeud(tirageParPropulsionSchema, { label: 'Selon la propulsion' }),
+  nommerNoeud(tirageCommunSchema, { label: 'Une seule colonne' }),
+]);
 
 /** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.678-688 */
 const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({

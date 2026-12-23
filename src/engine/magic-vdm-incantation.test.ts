@@ -131,7 +131,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
         id: 'arcane-phenomena', type: 'arcane-phenomena', label: 'Lieu témoin',
         saturationLevels: [], windSaturationEffects: [], tables: [],
         phenomena: [{
-          id, label: 'Jonction témoin', kind: 'nexus', source, desc: '',
+          id, label: 'Jonction témoin', kind: 'nexus', gatedByRule: { id: 'magie-vdm-environnementale' }, source, desc: '',
           testMods: [{ tests: ['incantation'], dr: 2, source, desc: '' }],
           niMods: [{ delta: 1, source, desc: '' }],
           critOnTens: true,

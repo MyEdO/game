@@ -13,12 +13,6 @@
     "ticket": "#5349"
   },
   {
-    "id": "4e/combat#conversion-combat-poursuite",
-    "type": "raw.manifest",
-    "label": "Conversion Combat → Poursuite",
-    "ticket": "#511"
-  },
-  {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
     "type": "raw.manifest",
     "label": "Détail mécanique de chaque Miracle",

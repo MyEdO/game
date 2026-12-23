@@ -12,11 +12,12 @@ import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
   vehicleId: 'cogue',
-  morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+  jauges: moralDeTest(),
   ...(daysToEvent === undefined ? {} : { daysToEvent }),
 });
 

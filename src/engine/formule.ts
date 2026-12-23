@@ -18,7 +18,7 @@ export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' 
 
 /** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation,
  *  ceux alloués à l'option du Sort et celui du Test de l'auteur. */
-export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'drDOption'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
+export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -124,10 +124,17 @@ export function resolveFormula(
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
  *  l'ordre d'évaluation : la valeur d'une définition liée sur les dés que la porte a posés. Hors Test, `{rolled}` et
- *  `{sl}` valent 0. PUR. */
-export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus()): number {
+ *  `{sl}` valent 0 ; `indice`, `stacks`, `gap`, `woundsDealt` et `drs` sont ceux de `resolveFormula`. PUR. */
+export function valeurAuxDes(
+  f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus(),
+  indice: number | undefined = undefined,
+  stacks: number | undefined = undefined,
+  gap: number | undefined = undefined,
+  woundsDealt: number | undefined = undefined,
+  drs: DrsDuCtx = {},
+): number {
   let rang = 0;
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++)), undefined, undefined, undefined, undefined, cat);
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++), undefined, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
@@ -137,7 +144,7 @@ const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: n
 /** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */
 export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
-  if (de === undefined) return drs.sl;
+  if (de === undefined) return drs.issue?.sl;
   if (de === 'auteur') return drs.jetDeLAuteur?.sl ?? jetDeLAuteurNonLie();
   const champ = CHAMP_DU_DR[de];
   return drs[champ] ?? drDuLancerNonLie(champ);

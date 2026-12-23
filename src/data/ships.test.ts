@@ -5,6 +5,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire } from '../engine/shipBuild';
 import { critiquesDeLaTable } from './schemas/catalogue/shipCriticals';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -111,7 +112,8 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
   });
 
   it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 13 l.573-582)', () => {
-    const sous = (table?: string) => parserSousCatalogue(schemaDesVehicules, [{ ...findVehicleById('diligence'), ...(table ? { tableDeCoque: { id: table } } : {}) }], cat);
+    const { desc: _prose, ...diligence } = garanti(findVehicleById('diligence'), 'diligence', 'véhicule');
+    const sous = (table?: string) => parserSousCatalogue(schemaDesVehicules, [{ ...diligence, ...(table ? { tableDeCoque: { id: table } } : {}) }], cat);
     expect(sous().success).toBe(true);
     expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
   });

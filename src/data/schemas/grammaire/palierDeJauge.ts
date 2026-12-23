@@ -1,0 +1,32 @@
+/** Le palier d'une jauge (`jauges.json`, `palierDeLaJauge` de `src/engine/jauges.ts`) et ses effets passifs. MDG 14 l.187-202 */
+import { z } from 'zod';
+import { structureDuDomaine } from './interne/domaine';
+import { listeSansCle } from './liste-sans-cle';
+import { passifsDe } from './mecanique';
+import { metaDesChamps, nommerChamps } from './meta';
+import { ref } from './ref';
+import { plageOuverteSchema, sourceRefSchema } from './valeurs';
+
+/** MDG 14 l.188-189, l.192, l.199-200 */
+const passifsDuRoleSchema = structureDuDomaine(nommerChamps(z.strictObject({ role: ref('crewRole'), passive: passifsDe() }), {
+  role: { label: 'Rôle à bord' },
+  passive: { label: 'Effets passifs' },
+}), { raison: 'les effets d’un palier sur le titulaire d’un rôle : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });
+
+export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...plageOuverteSchema.shape,
+  id: z.string().min(1),
+  label: z.string().min(1),
+  desc: z.string().min(1),
+  passive: passifsDe().optional(),
+  parRole: listeSansCle(z.array(passifsDuRoleSchema).min(1)).optional(),
+  source: sourceRefSchema,
+}), {
+  ...metaDesChamps(plageOuverteSchema, { exigees: true }),
+  id: { label: 'Identifiant' },
+  label: { label: 'Libellé' },
+  desc: { label: 'Texte' },
+  passive: { label: 'Effets passifs' },
+  parRole: { label: 'Effets passifs du titulaire d’un rôle' },
+  source: { label: 'Source' },
+}), { raison: 'l’effet passif d’une jauge selon son score : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });

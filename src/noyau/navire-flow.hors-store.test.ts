@@ -75,6 +75,9 @@ import { texteRedige } from '../hote/journal.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
+import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { cibleBrute, evaluateTest } from '../engine/tests';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -114,7 +117,7 @@ function etatFrais(): void {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, pendingCascade: null, suspendedCascades: [],
     flags: {}, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] },
   });
 }
 
@@ -164,9 +167,9 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
   it('l’op qui suit un Coup critique attend le dernier dé de sa file (#6389)', () => {
     applyEffects(get, set, [surLeNavire([
       { op: 'shipCritical', location: { id: 'coque' }, count: 2 },
-      { op: 'shipMorale', delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
+      { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
     ])]);
-    const moral = (): number => get().vessel!.morale.score;
+    const moral = (): number => moralDe(get().vessel).score;
     const vus = [moral()];
     while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
     expect(vus).toEqual([75, 75, 72]);
@@ -176,14 +179,14 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
   it('à quai : Blessures, Moral et Coup critique sur le navire de campagne, persistés sur `vessel`', () => {
     applyEffects(get, set, [surLeNavire([
       { op: 'wounds', amount: 5 },
-      { op: 'shipMorale', delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
+      { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
       { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
       { op: 'shipCritical', location: { id: 'coque' }, count: 1 },
     ])]);
     expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
     expect(v.wounds!.max - v.wounds!.current).toBe(5);
-    expect(v.morale.score).toBe(72);
+    expect(moralDe(v).score).toBe(72);
     expect(scoreDHumeur(v.jauges, get().catalogue)).toBe(4);
     expect(v.criticals).toHaveLength(1);
   });
@@ -223,7 +226,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
     jour('presage-divin-albatros');
     expect(etapeDePriere()).toBeUndefined();
     expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBeLessThan(0);
-    expect(get().vessel!.morale.score).toBeLessThan(75);
+    expect(moralDe(get().vessel).score).toBeLessThan(75);
   });
 
   it('albatros, avec un Prêtre de Manann (Béni (Manann)) : le Test de Prière s’ouvre, rien n’est encore appliqué', () => {
@@ -231,7 +234,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
     jour('presage-divin-albatros');
     expect(etapeDePriere()).toBeDefined();
     expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBe(0);
-    expect(get().vessel!.morale.score).toBe(75);
+    expect(moralDe(get().vessel).score).toBe(75);
   });
 
   it('feu bleu, sans Prêtre de Manann : rien ne change', () => {
@@ -239,16 +242,16 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
     jour('presage-divin-feu-bleu');
     expect(etapeDePriere()).toBeUndefined();
     expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBe(0);
-    expect(get().vessel!.morale.score).toBe(75);
+    expect(moralDe(get().vessel).score).toBe(75);
   });
 
   it('la donnée porte la RAW : albatros −2d10 / −1d10, feu bleu +2d10 / +1d10, Prière Complexe', () => {
     const ops = (id: string) => JSON.stringify(seaEvents.boardEvents.entries.find((e) => e.id === id)?.consequence);
     expect(ops('presage-divin-albatros')).toContain('"difficulty":"complexe"');
     expect(ops('presage-divin-albatros')).toContain('{"op":"jauge","jauge":{"id":"humeur-de-manann"},"delta":{"sign":-1,"dice":{"n":2,"sides":10}}}');
-    expect(ops('presage-divin-albatros')).toContain('{"op":"shipMorale","delta":{"sign":-1,"dice":{"n":1,"sides":10}}}');
+    expect(ops('presage-divin-albatros')).toContain('{"op":"jauge","jauge":{"id":"moral-d-equipage"},"delta":{"sign":-1,"dice":{"n":1,"sides":10}}}');
     expect(ops('presage-divin-feu-bleu')).toContain('{"op":"jauge","jauge":{"id":"humeur-de-manann"},"delta":{"sign":1,"dice":{"n":2,"sides":10}}}');
-    expect(ops('presage-divin-feu-bleu')).toContain('{"op":"shipMorale","delta":{"sign":1,"dice":{"n":1,"sides":10}}}');
+    expect(ops('presage-divin-feu-bleu')).toContain('{"op":"jauge","jauge":{"id":"moral-d-equipage"},"delta":{"sign":1,"dice":{"n":1,"sides":10}}}');
   });
 });
 
@@ -322,6 +325,38 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     expect(get().vessel!.criticals).toHaveLength(3);
   });
 
+  describe('la branche d’un Test d’équipage lit l’issue de ce Test (#6204 ; MDG 14 l.13)', () => {
+    const si = (condition: object, flag: string): Flow => ({ kind: 'si', condition, alors: drapeau(flag) }) as Flow;
+    const lit = (nom: string): Flow => ({ kind: 'sequence', etapes: [
+      drapeau(nom), si({ kind: 'maladresse' }, `${nom}-maladresse`), si({ kind: 'slThreshold', op: '<=', value: -4 }, `${nom}-dr`),
+    ] });
+    /** Joue le Test d'équipage de l'Ouragan puis `lit('suite')` sous un parent maladroit à DR −4, chaque marin au dé `de` ;
+     *  rend les drapeaux levés. */
+    function sousUnParentMaladroit(de: number, echec: Flow = lit('echec')): string[] {
+      const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: plan });
+      const { test } = seaEvents.boardEvents.entries.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
+      const parent = issueDeTest(evaluateTest(66, cibleBrute({ roll: 66, target: 20 })), { requis: 0 }, get().catalogue);
+      runFlow(get, set, { kind: 'sequence', etapes: [{ kind: 'test', test, reussite: lit('reussite'), echec }, lit('suite')] }, 'Parent', undefined, parent);
+      while (get().pendingCascade) avanceEtapeCascade(get, () => de, () => 'oui');
+      return Object.keys(get().flags).sort();
+    }
+    const SUITE = ['suite', 'suite-dr', 'suite-maladresse'];
+
+    it('réussi, ou raté de loin sur des doubles : son total, jamais une Maladresse ; la suite garde le parent', () => {
+      expect(sousUnParentMaladroit(1)).toEqual(['reussite', ...SUITE]);
+      etatFrais();
+      expect(sousUnParentMaladroit(99)).toEqual(['echec', 'echec-dr', ...SUITE]);
+    });
+
+    it('sans marin apte : échec à DR 0, sans Maladresse ; la suite garde le parent, même derrière un choix de la branche', () => {
+      set({ party: get().party.map((h) => ({ ...h, outOfRencontre: true })) });
+      expect(sousUnParentMaladroit(1)).toEqual(['echec', ...SUITE]);
+      set({ flags: {} });
+      expect(sousUnParentMaladroit(1, { kind: 'choix', invite: 'Tenir', oui: lit('echec') })).toEqual(['echec', ...SUITE]);
+    });
+  });
+
   it('Crabes boxeurs : M −1 et Man −1 DR jusqu’au carénage (l.184-185)', () => {
     jour('infestation-de-crabes-boxeurs');
     expect(get().vessel!.modificateurs).toEqual([expect.objectContaining({ m: -1, manDR: -1, jusqua: 'carenage' })]);
@@ -351,7 +386,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
 
   it.each([
     ['oui', (v: NonNullable<Jeu['vessel']>, t0: number) => expect(v.modificateurs).toEqual([expect.objectContaining({ m: -2, jusqua: t0 + MINUTES_PER_DAY })])],
-    ['non', (v: NonNullable<Jeu['vessel']>) => { expect(v.modificateurs ?? []).toEqual([]); expect(v.morale.score).toBeLessThan(75); }],
+    ['non', (v: NonNullable<Jeu['vessel']>) => { expect(v.modificateurs ?? []).toEqual([]); expect(moralDe(v).score).toBeLessThan(75); }],
   ])('Vaisseau fantôme (littéralement), « %s » : changer de cap (M −2 un jour) ou perdre 2d10 Moral (l.187-188)', (cle, verifie) => {
     jour('vaisseau-fantome-litteralement');
     expect(etape('choixDeFlux')).toBeDefined();
@@ -455,7 +490,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(consequence('penurie-de-nourriture')).toEqual(navire([{ op: 'provisions', gateesPct: 50 }]));
     expect(consequence('manne-de-manann')).toEqual(navire([
       { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: FRAIS } },
-      { op: 'shipMorale', delta: { sign: 1, dice: { n: 2, sides: 10 } } },
+      { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: 1, dice: { n: 2, sides: 10 } } },
     ]));
   });
 
@@ -517,7 +552,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(faitsDe(get().journal)).toContainEqual(expect.objectContaining({
       genre: 'possession', cible: get().vessel!.uid, objet: expect.objectContaining({ trapping: FRAIS }), valeur: frais, total: frais,
     }));
-    expect(get().vessel!.morale.score).toBeGreaterThan(75);
+    expect(moralDe(get().vessel).score).toBeGreaterThan(75);
   });
 
   it('un vivre hors de la liste de la cale est refusé au parse, op comme effet de scène (MDG 14 l.245-252)', () => {
@@ -619,7 +654,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     jour('manne-de-manann');
     expect(get().vessel!.provisions).toBeUndefined();
     expect(get().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison: { op: 'provisions', suivi: 'vivres' } });
-    expect(get().vessel!.morale.score).toBeGreaterThan(75);
+    expect(moralDe(get().vessel).score).toBeGreaterThan(75);
   });
 });
 
@@ -840,6 +875,10 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, equipage: { id: 'humain', nombre: 45 } }])); // l.150-151
     expect(consequence('cogue-pirate')).toEqual(surLeNavire([{ // l.171-173
       op: 'navireHostile', navire: { id: 'cogue' }, equipage: { id: 'humain', nombre: 25 }, chef: { id: 'jaego-roth' }, grandsCanons: 6, exigence: 'fouille',
+      tributLivre: { // MDG 14 l.170, valeur maison
+        kind: 'si', condition: { kind: 'regle', regle: { id: 'mer-moral-deplaisir-de-manann-au-tribut' }, valeur: true },
+        alors: surLeNavire([{ op: 'jauge', jauge: { id: 'moral-d-equipage' }, facteur: { id: 'deplaisir-de-manann' } }]),
+      },
     }]));
     expect(consequence('nemesis')).toBeUndefined(); // l.148-149 : rencontre de scénario
     expect(consequence('vents-favorables')).toEqual(surLeNavire([{ op: 'navireMod', m: 1, jusqua: 'evenementDeBord' }])); // l.228
@@ -1347,7 +1386,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   const bandeDeLEquipage = () => get().pendingCascade?.participants.find((s) => s.kind === 'maladieDeLEquipage');
   const maladiesDeLEquipage = () => (get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
   const feuilleAuHasard = (ops: GameOp[], sl?: number) =>
-    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', sl));
+    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', undefined, sl === undefined ? undefined : issueDeMarge(sl)));
   /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 15 l.161 */
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
     { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },

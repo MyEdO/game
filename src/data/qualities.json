@@ -751,9 +751,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeStrength": {
                       "charOf": "force"
                     }
@@ -788,37 +785,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
-        },
-        "effects": [
-          {
-            "trigger": "onHit",
-            "on": "victime",
-            "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": {
-                          "charOf": "force"
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
+        }
       }
     ]
   },
@@ -828,7 +795,20 @@
     "label": "Immobilisante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Quand vous effectuez un Test pour savoir si un adversaire s'empêtre dans un filet lesté, le filet a une Force de 55.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-parade",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ec4d9e481877d4c1"
+        }
+      ]
+    },
     "indice": {
       "label": "Force"
     },
@@ -862,9 +842,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeStrength": "$indice"
                   }
                 ]
@@ -897,35 +874,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
-        },
-        "effects": [
-          {
-            "trigger": "onHit",
-            "on": "victime",
-            "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": "$indice"
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
+        }
       }
     ]
   },
@@ -972,9 +921,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeThreshold": 3,
                     "entangleOnFail": true
                   }
@@ -1029,9 +975,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeThreshold": 3,
                     "entangleOnFail": true,
                     "struggleDamage": 1
@@ -1818,7 +1761,20 @@
     "label": "Déstabilisante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Déstabilisantes sont conçues pour s'accrocher à la jambe de l'adversaire ou pour le faire tomber de toute autre manière. Après avoir touché votre opposant, vous pouvez dépenser 2 Avantages et effectuer un Test opposé de Force/Athlétisme.\n\nSi vous l'emportez, votre adversaire subit l'État À Terre (s'il est monté, il fait une chute de 2 mètres puis subit l'État À Terre). Si vous perdez, rien ne se passe en dehors des effets standards du résultat de l'opposition.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "c578d9a0f86cd73b"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onHit",
@@ -1878,7 +1834,20 @@
     "label": "Taillade",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes de *Taillade* concentrent leur puissance tranchante de manière à ouvrir des blessures béantes. Si vous infligez une Blessure Critique avec cette arme, la cible subit un État *Hémorragique* en plus de tous les autres effets du Coup Critique. Vous pouvez dépenser X Avantages pour que votre opposant subisse 1 État *Hémorragique* supplémentaire.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "436f0bae927b5e87"
+        }
+      ]
+    },
     "indice": {
       "label": "Indice",
       "unite": "A"
@@ -1945,7 +1914,20 @@
     "label": "Tir de zone",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes possédant l'Atout Tir de zone tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. Les armes dotées de cet Atout se comportent un peu différemment en fonction de la portée à laquelle se trouve la cible.\n\n**Bout portant :** le tir cible un seul individu. Ajoutez l'Indice aux Dégâts de l'arme.\n\n**Portée Courte à Longue :** le tir cible un individu, mais aussi les (Indice) créatures visibles les plus proches si elles ne se trouvent pas à plus de (Indice) mètres de distance.\n\n**Portée Extrême :** comme pour Portée Courte à Longue, mais réduit les Dégâts de l'arme de (Indice).",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "f6104f4bd4853cb2"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 89
@@ -2040,7 +2022,20 @@
     "label": "Déséquilibrée",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Le poids de certaines armes est concentré dans leur tête, ce qui les rend inefficaces pour parer. Quand cette arme est utilisée pour s'opposer à une attaque, elle subit une pénalité de -1 DR sur cette attaque.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "485664fa5b1ce0b3"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 89
@@ -3140,7 +3135,20 @@
     "label": "Brise-coque",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Cette munition est conçue pour traverser les structures en bois en y laissant de gros trous. Quand elle touche une structure en bois, par exemple un bateau, elle inflige +2 Dégâts et gagne l'atout Dévastatrice.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "munitions-pour-les-pieces-d-artillerie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "409838fe4ec4b889"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 44,
@@ -3334,7 +3342,20 @@
     "label": "Équipe",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Une Équipe est un groupe d'individus entraînés requis pour faire fonctionner une machine de guerre correctement. Les armes sans Équipe complète peuvent être utilisées avec une pénalité de –20. Elles ne peuvent être utilisées avec moins de la moitié de l'Équipe nécessaire.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "machines-de-guerre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fec2683d76e63bfe"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88
@@ -3346,7 +3367,20 @@
     "label": "Poudre imprégnée d'Aqshy",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Tout Test raté incluant un 8 ou un 9 sur le dé des dizaines ou celui des unités est considéré comme une Maladresse quand vous utilisez cette poudre.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "cb91418006cb4d51"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 104
@@ -3418,6 +3452,16 @@
     "label": "Rune de Tuegobelin",
     "polarite": "atout",
     "subType": "arme",
+    "contre": {
+      "onlyGroups": [
+        "peau-verte"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "010",

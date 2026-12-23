@@ -25,14 +25,8 @@ const CHAR_ACCESS_RX = /\.characteristics\b/;
 const CHAR_ACCESS_EXEMPT: { file: string; match: string; count: number; reason: string }[] = [
   {
     file: 'src/noyau/codex/registry.ts',
-    match: 'const ch = c.characteristics',
-    count: 1,
-    reason: "garde d'existence d'une carac de créature — la VALEUR affichée passe par effectiveChar.",
-  },
-  {
-    file: 'src/noyau/codex/registry.ts',
     match: 'lv.characteristics',
-    count: 2,
+    count: 1,
     reason: "champ `characteristics: CharKey[]` d'un NIVEAU de carrière (CareerLevel), pas un Combatant.",
   },
 ];

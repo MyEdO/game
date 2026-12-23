@@ -52,16 +52,13 @@ import {
   HORIZON_DE_BENEFICE,
   isNeutralized,
   spellActionValue,
-  spellTargetHarm,
   valeurDeLaManoeuvre,
+  valeurNetteDeZone,
 } from './aiSpellValue';
 import { elanDe } from '../../engine/elan';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 
-/** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
- *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
-const FRIENDLY_FIRE_AVERSION = 2;
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -807,15 +804,20 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // EXCEPTION (AA 10 l.138) : une pièce de siège peut n'avoir QUE la STRUCTURE en vue (défenseurs cachés
   // derrière le parapet) — elle a alors un vrai coup jouable (brécher la porte, ou recharger pour la brécher),
   // on ne la fait pas errer.
+  // Un assaillant sans route vers aucun adversaire marche sur la structure la plus proche qu'il abîme en mêlée.
   if (heroes.length === 0 && shootableStructures.length === 0
       && !attaquesDeStructure.some(({ attaque, poussee }) => attaque || poussee)) {
     // Le plus proche par la distance à fermer ; sans route vers aucun, rien à approcher.
-    let closest: { c: Combatant; mesure: (k: string) => number | undefined; reste: number } | null = null;
-    for (const c of adversaires) {
-      const mesure = c.pos ? distanceAFermer(c) : null;
-      const reste = mesure?.(hereKey);
-      if (mesure && reste !== undefined && (!closest || reste < closest.reste)) closest = { c, mesure, reste };
-    }
+    const lePlusProche = (cibles: readonly Combatant[]) => {
+      let closest: { c: Combatant; mesure: (k: string) => number | undefined; reste: number } | null = null;
+      for (const c of cibles) {
+        const mesure = c.pos ? distanceAFermer(c) : null;
+        const reste = mesure?.(hereKey);
+        if (mesure && reste !== undefined && (!closest || reste < closest.reste)) closest = { c, mesure, reste };
+      }
+      return closest;
+    };
+    const closest = lePlusProche(adversaires) ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])));
     if (!closest) return forced({ kind: 'fin' });
     let to: Pt | null = null;
     let bestD: number | null = null;
@@ -1144,18 +1146,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           if (sp.range != null && chebyshev(pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(forme, pos, center);
-          let net: number;
-          if (offensiveZde) {
-            const foesIn = shootableHeroes.filter((e) => dansLaZone(e.pos!));
-            // TIR AMI : on évalue le MAL fait aux alliés couverts comme aux ennemis (dégâts ET États hostiles,
-            // via `spellTargetHarm` — l'ancien calcul ne comptait QUE les dégâts → une ZdE de contrôle KO les
-            // alliés sans pénalité). AVERSION ×2 : blesser/incapaciter un allié coûte deux fois un gain ennemi
-            // équivalent — un lanceur ne nuke pas son propre camp pour un gain marginal (retour playtest 2026-06-27).
-            const allyHarm = allies.reduce((s, a) => dansLaZone(a.pos!) ? s + sansCible.landProb * finite(spellTargetHarm(enemy, a, sp.data), 0) : s, 0);
-            net = spellActionValue(enemy, sp.data, { kind: 'area', covered: foesIn }, sansCible) - FRIENDLY_FIRE_AVERSION * allyHarm;
-          } else {
-            net = spellActionValue(enemy, sp.data, { kind: 'area', covered: allies.filter((a) => dansLaZone(a.pos!)) }, sansCible);
-          }
+          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible);
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });

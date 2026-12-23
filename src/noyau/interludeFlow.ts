@@ -97,7 +97,7 @@ import {
   type RefusDeLaDette,
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { evalCondition, lierLesTirages } from '../engine/flowCore';
+import { evalCondition, lierLesTirages, tableQuiRemplace } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
 import {
   contexteDeNaissanceDObjet,
@@ -179,7 +179,6 @@ import {
   tableDIntermede,
   tablesOffertes,
   inversionOfferte,
-  tableQuiRemplace,
   libelleDuModificateur,
   entreeDuModificateur,
   tablesDIntermedeDe,
@@ -202,7 +201,7 @@ import {
 import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
-import { isFumble } from '../engine/oups';
+import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
@@ -531,9 +530,10 @@ function regionalStep(tableId: string, cat: Catalogue): CascadeStep {
 /** L'événement régional à tirer pour les héros vivants `party` dans l'état `s` : la table régionale du premier modèle qui
  *  en porte une, et les héros dont le modèle la porte ; `undefined` si aucun n'en porte, ou si une table la remplace
  *  (`tableQuiRemplace`), tirée une fois par héros. CRB 046 l.5 ; Lustria 86 l.5 ; Lustria 87 l.7 */
-function regionalDe(party: readonly Combatant[], s: Jeu): { tableId: string; heros: string[] } | undefined {
+function regionalDe(party: readonly Combatant[], s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; heros: string[] } | undefined {
   const tableId = party.map((h) => modeleDe(h).intermede.tableRegionale).find((x) => x !== undefined);
-  if (!tableId || tableQuiRemplace(s, tableId)) return undefined;
+  const cat = catalogueDu(s);
+  if (!tableId || tableQuiRemplace(collectionDuCatalogue('effectTables', cat), tableId, conditionCtxDe(s), cat)) return undefined;
   return { tableId, heros: party.filter((h) => modeleDe(h).intermede.tableRegionale === tableId).map((h) => h.id) };
 }
 
@@ -1176,7 +1176,7 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSt
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
-    lines.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, 0));
+    lines.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, issueDeMarge(0)));
   }
   return { lines, patch: { ...gain.patch, didRevenus: true } };
 }
@@ -1198,7 +1198,7 @@ function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: n
   const lines: EntreeDuJournal[] = [entreeDeFait(h, faitDArgent(h, -costBrass), source)];
   payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });
   if (delta === 0) return { lines };
-  const op = { op: 'statusMod', amount: delta } as const;
+  const op = { op: 'statusMod', amount: delta, pourLaProchaineAventure: 'pendant' } as const;
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: h.id, camp: campOf(h), op, valeur: 1 }, nom: nomDe(h) });
   return { lines, closeOps: [op] };
 }
@@ -1603,15 +1603,15 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
   else apprentissageSansTest(get, set, c.heroId, def, c.cible.talent, tuteur);
 }
 
-/** Joue sur `h` les ops d'issue `ops` de l'Activité `def` au DR `sl` : une issue sans objet se DIT (`applyOps` la tait),
+/** Joue sur `h` les ops d'issue `ops` de l'Activité `def` sous l'issue `issue` : une issue sans objet se DIT (`applyOps` la tait),
  *  celles « pendant la prochaine aventure » partent à la clôture (`reporterALaProchaineAventure`), le reste s'applique
  *  tout de suite. Rend les lignes du journal. ACE 12 l.15 */
-function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, sl: number): EntreeDuJournal[] {
+function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, issue: IssueDeTest): EntreeDuJournal[] {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
-  const sansObjet = reussiteSansObjet(h, ops, { sl, source });
+  const sansObjet = reussiteSansObjet(h, ops, { issue, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
-  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set) };
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, issue, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set) };
   const immediate = reporterALaProchaineAventure(get, set, h.id, ops, ctx);
   if (immediate.length) lines.push(...applyOps(h, immediate, ctx));
   return lines;
@@ -1638,7 +1638,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const source: EffectSource = { kind: 'activite', id: def.id };
   // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
-  const fumble = isFumble(roll, pa.success);
+  const issue = issueDeTest({ ...pa, roll }, { requis: 0 }, get().catalogue);
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
@@ -1650,11 +1650,11 @@ function appliquerLActivite(get: Get, set: Set): void {
     if (r.patch) patch = { ...patch, ...r.patch };
   } else {
     // Défs à TABLE d'issues (bandes de DR).
-    const bands = matchOutcomes({ ...def, outcomes }, { success: pa.success, sl: pa.sl, roll, fumble });
+    const bands = matchOutcomes({ ...def, outcomes }, { issue, roll }, get().catalogue);
     for (const band of bands) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       opsDuMonde.push(...(band.ops ?? []).filter(estOpDuMonde));
-      lines.push(...jouerLesOpsDIssue(get, set, h, (band.ops ?? []).filter((o) => !estOpDuMonde(o)), def, pa.sl));
+      lines.push(...jouerLesOpsDIssue(get, set, h, (band.ops ?? []).filter((o) => !estOpDuMonde(o)), def, issue));
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct, { entite: source }));
       if (band.resolver) {
         const r = runActivityResolver(get, set, band.resolver, pa, h, st, band);
@@ -1675,16 +1675,16 @@ function appliquerLActivite(get: Get, set: Set): void {
     lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   }
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
-  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) });
+  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);
   set(touchActors(get()));
   for (const l of lines) get().ecrireAuJournal(l);
   // Après l'écriture du héros : une op du monde réécrit l'état qu'elle lit. LSS 41 l.33
-  const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, rng: battleRng(), sl: pa.sl, referent: () => h, heros: () => [h.id] });
+  const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, rng: battleRng(), issue, referent: () => h, heros: () => [h.id] });
   for (const l of lignes) get().ecrireAuJournal(l);
   // DSLF 099 l.23-41
   const suite = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
-  if (suite) jouerFlowEntier(runFlow(get, set, suite, def.label, undefined, { heroId: h.id, activite: def.id }));
+  if (suite) jouerFlowEntier(runFlow(get, set, suite, def.label, { heroId: h.id, activite: def.id }));
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */

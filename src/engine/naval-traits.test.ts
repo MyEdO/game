@@ -148,7 +148,7 @@ describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée mais
     expect(trait!.kind).toBe('amelioration');
     expect(trait!.maison).toBeTruthy();
     const op = trait!.passive![0];
-    const testTypeId = op.op === 'skillDRBonus' ? op.testType?.id : undefined;
+    const testTypeId = op.op === 'skillDRBonus' && op.testType !== 'tous' ? op.testType?.id : undefined;
     expect(testTypeId).toBe('progression-poursuite');
     expect(findCrewTestTypeById(testTypeId!)).toBeDefined();
   });

@@ -11,9 +11,13 @@ import {
   weaponDamageSpecSchema,
 } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
-import { flowHasFreeAttack, flowJeteParLAuteur, isFlowNode } from '../../../engine/flowCore';
 import { document } from '../grammaire/document';
-import { conditionSurLaVue, effetDeclencheDeManoeuvreSchema } from '../grammaire/mecanique';
+import {
+  conditionSurLaVue,
+  effetDeclencheDeManoeuvreSchema,
+} from '../grammaire/mecanique';
+import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
+import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
 
 export const file = 'maneuvers.json';
 export const famille = 'entite';
@@ -117,7 +121,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string; activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: unknown; variants?: readonly { activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: unknown }[] };
+        const e = v as { id: string; desc?: string; activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: readonly { flow: Flow }[]; variants?: readonly { activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: readonly { flow: Flow }[] }[] };
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',
@@ -128,11 +132,13 @@ const doc = document(
         for (const [path, x] of [[[], e], ...(e.variants ?? []).map((v, i) => [['variants', i], v] as const)] as const) {
           const [activation, stat, ciblage, effects] = [x.activation ?? e.activation, x.stat ?? e.stat, x.ciblage ?? e.ciblage, x.effects ?? e.effects];
           if (path.length && x.activation === undefined && x.stat === undefined && x.ciblage === undefined && x.effects === undefined) continue;
-          if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
+          if (ciblage !== 'soi' && effects?.some((y) => flowPorteUneOp(y.flow, (o) => estNomDOpDuWalkerDeCombat(o.op))))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
+          if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && effects?.some((y) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(ciblage)} ».` });
-          if ((CIBLAGES_A_PLUSIEURS.includes(ciblage) || ciblage === 'soi') && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow, true)))
+          if ((CIBLAGES_A_PLUSIEURS.includes(ciblage) || ciblage === 'soi') && effects?.some((y) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow, true)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « grantFreeAttack » oppose l’auteur à une seule cible : sous le ciblage « ${String(ciblage)} », la frappe s’écrit sous « pourChaque ».` });
-          if (activation !== 'action' && stat !== undefined && ciblage === 'melee' && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow)))
+          if (activation !== 'action' && stat !== undefined && ciblage === 'melee' && effects?.some((y) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « grantFreeAttack » — une attaque gratuite de mêlée (« stat ») est elle-même une frappe et n’en accorde aucune : l’activation est l’Action.` });
         }
       }),

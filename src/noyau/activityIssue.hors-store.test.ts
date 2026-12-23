@@ -4,6 +4,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../d
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
+import { issue } from '../engine/tests.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { ouvrirLeBanc } from './banc.testkit';
 import { appliquerIssueActivite } from './activityIssue';
@@ -35,7 +36,7 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
     const spec = travelActivitySpec(hero, activite, {}, banc.getState().catalogue);
     if (!spec || spec.target === null) throw new Error('Le pré-jet du Guet doit poser sa cible.');
     const { result } = appliquerIssueActivite(banc.getState, hero, activite, spec, {
-      roll: 22, target: spec.target, sl: 5, success: true,
+      roll: 22, target: spec.target, ...issue(5, true),
     });
     expect(result.ops).toHaveLength(1);
     const [op] = result.ops;
@@ -47,4 +48,26 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
   } finally {
     brancherLeCatalogue(() => banc.getState().catalogue);
   }
+});
+
+it.each(['4e', '5e'] as const)('au cœur %s, la bande `maladresse` d’une Activité de voyage joue sur un double raté, à la place de l’échec, et son op lit le DR du jet (LDB 12 l.127 ; CRB 024 l.43-46)', (coeur) => {
+  const source = { book: 'livre-de-base', page: 149 };
+  const [rate, maladroit] = ['rate', 'maladroit'].map((nom) => idDeFixtureSousCatalogue('etat', `${nom}-du-guet`, undefined, catalogueDeTest({})));
+  const catalogue = catalogueDeTest({
+    coeur, 'reglesOptionnelles.json': REGLES_DES_FLUX,
+    'etats.json': [rate, maladroit].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#779966', source })),
+  });
+  const parDR = (id: typeof rate) => [{ op: 'condition' as const, id: { id }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true as const } }];
+  const activite: ActivityDef = {
+    id: 'guet-maladroit', type: 'activities', label: 'Guet maladroit', icon: 'navigation/activite', contexts: ['voyage'], source,
+    tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }],
+    outcomes: [{ on: 'echec', ops: parDR(rate) }, { on: 'maladresse', ops: parDR(maladroit) }],
+  };
+  const jouer = (roll: number) => {
+    const banc = ouvrirLeBanc({ catalogue });
+    const hero = combattantDeTest({ kind: 'heros', characteristics: { initiative: 40 } });
+    appliquerIssueActivite(banc.getState, hero, activite, travelActivitySpec(hero, activite, {}, catalogue)!, { roll, target: 40, ...issue(-3, false) });
+    return [stacks(hero, rate, catalogue), stacks(hero, maladroit, catalogue)];
+  };
+  expect([jouer(66), jouer(67)]).toEqual([[0, 3], [3, 0]]);
 });

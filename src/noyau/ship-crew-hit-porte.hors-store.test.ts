@@ -28,6 +28,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -192,7 +193,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
    *  un Test d'Athlétisme Intermédiaire (+0) sous peine de subir un coup infligeant 12 Dégâts ». */
   function mer(party: Combatant[]): void {
     baseState(party);
-    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } as never);
+    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } } as never);
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     // Un navire ARMÉ : `vehicleCombatant` ne pose aucun poste (les postes viennent de la scène de
     // combat, `combatSlice.ts`) — sans poste, « Canon détaché » ne désigne personne (dit au rendu).

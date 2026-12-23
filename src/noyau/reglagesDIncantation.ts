@@ -8,6 +8,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
+import { effectiveSpellOf } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -15,6 +16,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer, incantationCritique } from '../engine/magic';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
+import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { t } from '../i18n';
 import { DIR8_ORDER } from '../geometry/dir8';
@@ -73,6 +75,14 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
 }
 
+/** Les groupes d'options de Surincantation offerts au sort en attente (`optionsDuLancement`). LDB 47 l.17 */
+export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): GroupeDuLancement[] {
+  const cat = catalogueDu(s);
+  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, cat);
+  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
+  return sort && lanceur ? optionsDuLancement(lanceur, sort, cat) : [];
+}
+
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
   ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable'
@@ -91,7 +101,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   // Le moteur règle seul le lanceur qu'il conduit (`aiDriven`) ; le réglage offert se refuse au siège qui ne pilote pas
   // le lanceur (`influencesLocally`) : la possession tranche, jamais le genre du lanceur.
   const ici = (offert: boolean): FermetureDuJet | null => (!offert || aiDriven(s, lanceur) ? 'nonOffert' : influencesLocally(s, lanceur.id) ? null : 'rangeeTemoin');
-  const ops = spellEffectOps(sort.effects);
+  const ops = spellEffectOps(effectiveSpellOf(pc, lanceur, cat)?.effects);
   const offert = {
     // LDB 46 l.26-32
     effetCritique: () => !!jet && incantationCritique(jet, sort),

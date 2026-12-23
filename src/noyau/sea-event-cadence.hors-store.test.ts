@@ -11,6 +11,7 @@ import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const mer: WorldMap = {
   id: 'mer',
@@ -36,7 +37,7 @@ function monter(graine: number): Banc {
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       gameTime: 160 * MINUTES_PER_DAY + 8 * 60,
       lastUpkeepDay: 160,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     },
   });
 }

@@ -111,14 +111,19 @@ export function navalSkillTestDR(traits: NavalTraitRef[] | undefined, skillId: s
   );
 }
 
-/** Bonus de DR (négatif = malus) à un TYPE de Test d'équipage `testTypeId` (`crew-test-types.json`, #221) —
- *  MÊME op `skillDRBonus`, ciblage agnostique de la compétence (une Poursuite se court à la Voile OU aux
- *  avirons). Ne matche QUE les ops portant un `testType` correspondant. PUR. */
-export function navalTestTypeDR(traits: NavalTraitRef[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return navalPassiveOps(traits, cat).reduce(
-    (n, op) => (op.op === 'skillDRBonus' && op.testType?.id === testTypeId && typeof op.bonus === 'number' ? n + op.bonus : n),
+/** Bonus de DR (négatif = malus) des passifs `ops` d'un navire à un TYPE de Test d'équipage `testTypeId`
+ *  (`crew-test-types.json`, #221) : l'op `skillDRBonus` à `testType`, ce type ou `tous`. PUR. */
+export function drDuTypeDeTest(ops: readonly OpPassive[], testTypeId: string): number {
+  return ops.reduce(
+    (n, op) => (op.op === 'skillDRBonus' && 'testType' in op && op.testType && (op.testType === 'tous' || op.testType.id === testTypeId) && typeof op.bonus === 'number' ? n + op.bonus : n),
     0,
   );
+}
+
+/** Le même bonus (`drDuTypeDeTest`) des Traits et Améliorations d'une coque, agnostique de la compétence : une Poursuite se
+ *  court à la Voile OU aux avirons. PUR. */
+export function navalTestTypeDR(traits: NavalTraitRef[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return drDuTypeDeTest(navalPassiveOps(traits, cat), testTypeId);
 }
 
 /** Bonus de collision du **Bélier** (MDG 12 l.221 ; valeurs en donnée) : `ic` ajouté à l'Indice de Collision

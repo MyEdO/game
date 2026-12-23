@@ -46128,6 +46128,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0,
@@ -46175,6 +46182,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0,

@@ -76,7 +76,7 @@ import {
   type EntreeDuDataset,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
-  pursuitOf,
+  pursuitOf, enCourse, roleDansLaPoursuite,
   taverneEnVue,
   fromBrass,
   totalDesBourses,
@@ -674,8 +674,9 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   }
   const course = pursuitOf(etat);
   if (!course) return [];
-  const fuit = course.partyRole === 'fleeing';
-  const noms = course.foes.map((f) => f.label);
+  const role = roleDansLaPoursuite(etat, course);
+  const fuit = role === 'fleeing';
+  const noms = enCourse(etat, fuit ? course.poursuivants : course.fuyards, fuit ? 'pursuing' : 'fleeing', course.skill).map((c) => c.label);
   const nom = noms.flatMap((n, k) => {
     const memes = noms.filter((m) => m === n).length;
     return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];

@@ -13,6 +13,7 @@ import { testValue } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte } from '../engine/types';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,7 +42,7 @@ function freshState() {
     pendingRest: null,
     pendingSeaActivities: null,
     gameTime: 8 * 60,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     journal: [],
   } as never);
 }

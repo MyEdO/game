@@ -48,9 +48,16 @@ const fin = (competence: string): NoeudDeFin => ({
   reussite: { kind: 'sequence', etapes: [] },
   echec: { kind: 'si', condition: { kind: 'location', is: 'tete' }, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'charDamage', characteristic: 'sociabilite', amount: 1 }], on: 'target' } } },
 });
+/** La fin d'un symptôme qui lit l'issue de son Test : l'Agilité sur Maladresse, la Dextérité dès −3 DR. */
+const perdre = (characteristic: 'agilite' | 'dexterite') => ({ kind: 'effet' as const, effet: { type: 'ops' as const, ops: [{ op: 'charDamage' as const, characteristic, amount: 1 }], on: 'target' as const } });
+const finQuiLitLIssue: NoeudDeFin = { ...fin('calme'), echec: { kind: 'sequence', etapes: [
+  { kind: 'si', condition: { kind: 'maladresse' }, alors: perdre('agilite') },
+  { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -3 }, alors: perdre('dexterite') },
+] } };
 const refs = catalogueDeTest({});
 const QUINTE = idDeFixtureSousCatalogue('symptome', 'quinte-du-banc', undefined, refs);
 const PUSTULES = idDeFixtureSousCatalogue('symptome', 'pustules-du-banc', undefined, refs);
+const SPASMES = idDeFixtureSousCatalogue('symptome', 'spasmes-du-banc', undefined, refs);
 const CRACHATS = idDeFixtureSousCatalogue('symptome', 'crachats-du-banc', undefined, refs);
 const maladie = (id: string, symptome: typeof QUINTE, duration: MaladieDuBanc['duration'] = dixJours, plus: Partial<MaladieDuBanc> = {}): MaladieDuBanc => ({
   type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: { dice: { n: 0, sides: 0, plus: 0 }, unit: 'days' }, duration,
@@ -64,6 +71,7 @@ const livre: Livre = {
   'regles.json': [...(bibliotheque['regles.json'] ?? []).filter((r) => r.id !== 'traitement-des-maladies'), ...REGLES_DU_TRAITEMENT],
   'symptoms.json': [
     ...(bibliotheque['symptoms.json'] ?? []),
+    { type: 'symptoms', id: SPASMES, label: 'Spasmes du banc', source, aLaFin: finQuiLitLIssue },
     { type: 'symptoms', id: QUINTE, label: 'Quinte du banc', source },
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
@@ -72,7 +80,7 @@ const livre: Livre = {
     },
   ],
   'maladies.json': [
-    ...(bibliotheque['maladies.json'] ?? []), maladie('toux-du-banc', QUINTE), maladie('verole-du-banc', PUSTULES, unJour),
+    ...(bibliotheque['maladies.json'] ?? []), maladie('toux-du-banc', QUINTE), maladie('verole-du-banc', PUSTULES, unJour), maladie('danse-du-banc', SPASMES, unJour),
     maladie('fievre-du-banc', CRACHATS), maladie('peste-du-banc', QUINTE, dixJours, { apresGuerison: 'testQuotidienAvecAvantage' }),
   ],
   'localisation.json': {
@@ -239,5 +247,20 @@ describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () =>
     const journal = capterLesEntrees(banc);
     avanceEtapeCascade(banc.getState, () => d100);
     expect([faitsDe(journal).find((f) => f.genre === 'localisation')?.valeur, vif(banc, 'h').characteristics.sociabilite]).toEqual([lieu, sociabilite]);
+  });
+  it.each([
+    [22, 'Maladresse à −1 DR', [29, 30]],
+    [45, '−3 DR, sans double', [30, 29]],
+    [44, 'Maladresse à −3 DR', [29, 29]],
+    [21, '−1 DR, sans double', [30, 30]],
+  ] as const)('raté à %i, la fin lit l’issue du jet : %s (LDB 12 l.127)', (d100, _nom, attendu) => {
+    const h = heros('h');
+    Object.assign(h.characteristics, { agilite: 30, dexterite: 30 });
+    const banc = bancDe('4e', [h], { id: 'h', maladie: 'danse-du-banc' });
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    etapeOuverte(banc, 'maladie-fin-de-symptome');
+    avanceEtapeCascade(banc.getState, () => d100);
+    const { agilite, dexterite } = vif(banc, 'h').characteristics;
+    expect([agilite, dexterite]).toEqual(attendu);
   });
 });

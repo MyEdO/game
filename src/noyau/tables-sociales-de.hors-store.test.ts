@@ -11,7 +11,7 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import type { JeuDeRegles } from '../engine/policy';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 const catalogueDeBase = catalogueDuBanc();
 const documents = livreDe(catalogueDeBase);
@@ -67,7 +67,7 @@ describe('Tables sociales — tirées au dé de leur table', () => {
     });
     const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { catalogue });
     expect(int.mock.calls).toEqual([[1, 2]]);
-    expect(ligneDe(pt.mods, RULE_REF.statut)).toBeUndefined();
+    expect(ligneDe(pt.mods, refDeRegle('statut'))).toBeUndefined();
     expect(pt.target).toBe(50);
   });
 });
@@ -80,7 +80,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
   ] as const)('Charme, d10 = %i, Statut de l’interlocuteur %j : %i', (face, vsStatus, mod) => {
     const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, vsStatus }, { face, catalogue: composerLeJeu({ regles: REACTION }) });
     expect(int.mock.calls).toEqual([[1, 10]]);
-    expect(ligneDe(pt.mods, RULE_REF.statut)?.value ?? 0).toBe(mod);
+    expect(ligneDe(pt.mods, refDeRegle('statut'))?.value ?? 0).toBe(mod);
     expect(pt.target).toBe(50 + mod);
   });
 
@@ -99,7 +99,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
       { face: 9, niveau: 4, catalogue: composerLeJeu({ regles }) },
     );
     expect(int.mock.calls).toEqual([[1, 10]]);
-    expect(ligneDe(pt.mods, RULE_REF.statut)).toMatchObject({ value: mod, famille: 'jet', ref: RULE_REF.statut });
+    expect(ligneDe(pt.mods, refDeRegle('statut'))).toMatchObject({ value: mod, famille: 'jet', ref: refDeRegle('statut') });
     expect(pt).toMatchObject({ base: 50, skillValue: 50 + mod, target: 50 + mod });
     banc.getState().jetLancer('test');
     expect(int.mock.calls).toEqual([[1, 10], [1, 100]]);
@@ -119,7 +119,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
       { face: 10, catalogue: composerLeJeu({ regles: REACTION }) },
     );
     expect(int.mock.calls).toEqual([[1, 10]]);
-    expect(ligneDe(pt.mods, RULE_REF.statut)?.value ?? 0).toBe(mod);
+    expect(ligneDe(pt.mods, refDeRegle('statut'))?.value ?? 0).toBe(mod);
     expect(pt.target).toBe(50 + mod);
   });
 

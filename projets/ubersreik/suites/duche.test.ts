@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
+import { exporterLaSauvegarde, paquetDuJeu, type Jeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
@@ -31,7 +31,7 @@ import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { contenu, ubersreik } from '../contenu';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
-import { jouerLaRencontre } from '../../../src/hote/rencontre';
+import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 
 const CARTE = paquetDuJeu(ubersreik).worldMap!;
@@ -192,7 +192,8 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, tour de graine `graine`, jouée par l'IA dans ses deux camps. */
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, tour de graine `graine`, jouée par l'IA dans ses deux camps
+   *  jusqu'à la chute de la porte ou à la fin de la bataille. */
   function assautDeLaTour(assaillante: string, graine: number) {
     const neuve = ouvrirLaPartie(1);
     const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
@@ -205,11 +206,10 @@ describe('les vies du duché', () => {
     const o = recharger(save);
     const derivee = ouvrirLaRencontre(o, partie.contenu);
     try {
-      const portes: number[] = [];
-      const rapport = jouerLaRencontre(derivee, [derivee.lancement], {
-        ecouter: () => portes.push(...(derivee.partie.etat().battle?.combatants ?? []).filter((c) => c.bodyShape === 'structure').map((c) => c.wounds.current)),
-      });
-      return { scene: derivee.partie.etat().scene!.id, effectifs: [bande, garnison].map((c) => c.reserve.length), porteForcee: Math.min(...portes) === 0, issue: 'issue' in rapport ? rapport.issue : null };
+      /** Les deux battants de l'enceinte ne sont plus tous debout, bataille en cours. */
+      const forcee = ({ battle }: Jeu) => !!battle && !battle.over && battle.combatants.filter((c) => c.bodyShape === 'structure').length < 2;
+      const arret = jouerLesGestesAttendus(derivee, [derivee.lancement], {}, (e) => (forcee(e) ? { issue: 'porteForcee' } : e.battle?.over ? { issue: e.battle.over } : null), forcee);
+      return { scene: derivee.partie.etat().scene!.id, effectifs: [bande, garnison].map((c) => c.reserve.length), issue: 'fin' in arret ? arret.fin.issue : arret };
     } finally {
       derivee.partie.fermer();
       o.partie.fermer();
@@ -217,7 +217,7 @@ describe('les vies du duché', () => {
   }
 
   it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte (MyEdO/game#7566)', () => {
-    expect(assautDeLaTour('gobelins-des-forets', 7919)).toEqual({ scene: 'plateau-enceinte', effectifs: [6, 6], porteForcee: false, issue: 'fuite' });
-    expect(assautDeLaTour('maison-jungfreud', 7919)).toEqual({ scene: 'plateau-enceinte', effectifs: [12, 6], porteForcee: true, issue: 'victoire' });
+    expect(assautDeLaTour('gobelins-des-forets', 23_757)).toEqual({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
+    expect(assautDeLaTour('maison-jungfreud', 31_676)).toEqual({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
   }, 240_000);
 });

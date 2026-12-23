@@ -294,7 +294,7 @@ export function spyApplier<T>(
 }
 
 /** Le dé au milieu de la dizaine qui donne le DR voulu contre la cible de la Course. */
-export function deAuDR(st: CascadeStep, dr: number) {
+export function deAuDR(st: { target?: number }, dr: number) {
   if (st.target == null) throw new Error('Test de Course sans cible');
   return (Math.floor(st.target / 10) - dr) * 10 + 5;
 }

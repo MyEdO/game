@@ -24,7 +24,7 @@ import drunkenness from '../../drunkenness.json';
 import weather from '../../weather.json';
 import tavernGames from '../../tavernGames.json';
 import artilleryMisfire from '../../artillery-misfire.json';
-import crewMorale from '../../crew-morale.json';
+import jauges from '../../jauges.json';
 import drivingMishap from '../../driving-mishap.json';
 import landCargo from '../../land-cargo.json';
 import seaCargo from '../../sea-cargo.json';
@@ -187,7 +187,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
 
 // LDB 05 l.552 ; #4053
 describe('classes.json — une Classe ne porte que des dotations sans texte', () => {
-  const classe = classesDuDisque[0];
+  const classe = versDisque(classesDuDisque[0]);
   const classeDotee = (trappings: unknown[]) => [{ ...classe, trappings }];
 
   it('une Classe nommée qui porte un `{text}`, à la racine ou dans un `{pick, of}`, est refusée', () => {
@@ -260,7 +260,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['mutationTables.json', mutationTables],
     ['obsessions.json', obsessions],
     ['miscast.json', miscast],
-    ['arcane-phenomena.json', arcanePhenomena],
+    ['arcane-phenomena.json', versDisque(arcanePhenomena)],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],
     ['drunkenness.json', drunkenness],
@@ -270,7 +270,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['tavernGames.json', tavernGames, [jeuDeTaverne('torchon'), 'table']],
     ['tavernGames.json', tavernGames, [jeuDeTaverne('al-zahr'), 'pot', 'rows']],
     ['artillery-misfire.json', artilleryMisfire],
-    ['crew-morale.json', crewMorale, ['bands']],
+    ['jauges.json', jauges, [String(jauges.findIndex((j) => 'paliers' in j)), 'paliers']],
     ['driving-mishap.json', drivingMishap],
     // Deux tables de tirage distinctes : la qualité SECRÈTE du vin (MSRC 13 l.97) et les rumeurs
     // commerciales (MSRC 13 l.283) — la seconde ne serait jamais atteinte sans descente.
@@ -322,7 +322,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
   };
 
 
-  for (const [fichier, data, sous = []] of SITES) {
+  for (const [fichier, servie, sous = []] of SITES) {
+    const data = versDisque(servie);
     it(`${fichier}${sous.length ? ` › ${sous.join('.')}` : ''} : sa donnée réelle passe, la MÊME rangée sans \`min\` est REFUSÉE`, () => {
       const relatif = premiereFourchette(auChemin(data, sous));
       const chemin = relatif && [...sous, ...relatif];

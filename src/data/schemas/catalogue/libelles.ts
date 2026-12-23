@@ -110,15 +110,15 @@ export function libelleDAuteur(entree: { readonly label: string; readonly source
  * `label → id`. Mesuré sur les 2 racines (`src/data`, `src/scenes`) : aucune entrée de premier niveau
  * ne porte `key` ni `name` (#1467 L1b V-P1).
  * EXCEPTION careerLevels : le libellé de niveau (« Recrue ») revient sur plusieurs carrières et
- * n'identifie rien seul → composite carrière + niveau.
+ * n'identifie rien seul → composite carrière + niveau, chaque niveau remplacé pour un alternatif.
  */
 export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText {
-  const carriere = estObjet(e.career) ? e.career.id : undefined;
-  if (typeof carriere === 'string' && typeof e.level === 'number') {
-    const libelleDeCarriere = entreeDe('careers', carriere, cat)?.label ?? carriere;
-    const prefixe = `${libelleDeCarriere} · N${e.level}`;
-    return dataLabel([prefixe, e.label].join(' ').trim());
-  }
+  const remplaces = Array.isArray(e.alternatifA) ? e.alternatifA.map((id: string) => entreeDe('careerLevels', id, cat)) : [];
+  const places = [e, ...remplaces].flatMap((n) => {
+    const carriere = estObjet(n?.career) ? n.career.id : undefined;
+    return typeof carriere === 'string' && typeof n?.level === 'number' ? [`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${n.level}`] : [];
+  });
+  if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
   return dataLabel(String(e.label ?? e.id ?? ''));
 }
 
@@ -197,6 +197,10 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
     case 'rangeesDeCritiqueDeCoque': return rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id)?.rangee;
+    case 'imparfaiteRows': {
+      const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
+      return rangee && { id, label: rangee.label };
+    }
   }
   const entree = entreeDeLaCategorie(category, id, cat);
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;
