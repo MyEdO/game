@@ -1048,7 +1048,7 @@ export function flowDeLActivite(
       if (o.op === 'giveTrapping' && o.aComposer && objet) { const { aComposer: _, ...don } = o; return { ...don, objet: { id: objet.id }, ...(objet.atouts.length ? { qualities: [...objet.atouts] } : {}) }; }
       if (o.op === 'giveTrapping' && o.aComposer && auNoir) { const { aComposer: _, ...don } = o; return [{ ...don, objet: { id: auNoir.id } }, { op: 'money', montant: { brass: -auNoir.prix } }]; }
       if (o.op === 'ecouler' && ecoule !== undefined) return { ...o, objet: ecoule };
-      if (o.op === 'statusMod' && o.aComposer && sens !== undefined) { const { aComposer: _, ...mod } = o; return sens === 'relever' ? mod : { ...mod, amount: { times: { of: mod.amount, factor: -1 } } }; }
+      if (o.op === 'statusMod' && o.aComposer && sens !== undefined) { const { aComposer: _, ...mod } = o; return sens === 'relever' ? mod : { ...mod, amount: { times: { of: mod.amount, factor: -1 } }, ...(mod.perSL ? { perSL: { ...mod.perSL, amount: -mod.perSL.amount } } : {}) }; }
       if (o.op === 'identiteDEmprunt' && identite) return { ...o, ...identite };
       if (o.op === 'blessureCritique' && o.severite === 'prixDeLObjet' && objet) return { ...o, severite: objet.prix };
       if (o.op === 'rembourser' && o.montant === undefined && montant !== undefined) return { ...o, montant };

@@ -710,7 +710,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'statusMod': {
       const duree = o.durationDays == null && o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
-      if (o.aComposer) return t('codex.op.statut.auChoix', { n: humanizeFormula(o.amount, cat), duree });
+      if (o.aComposer) return t('codex.op.statut.auChoix', { n: [o.amount !== 0 && humanizeFormula(o.amount, cat), o.perSL && humanizePerSL(o.perSL)].filter(Boolean).join(', '), duree });
       const points = typeof o.amount === 'number' && o.amount < 0 ? t('codex.op.statut.perd', { n: -o.amount, duree }) : t('codex.op.statut.gagne', { n: formuleSignee(o.amount, cat), duree });
       const plancher = o.plancher && t('codex.op.statut.plancher', { statut: libelleDuStatut(o.plancher), duree });
       const fait = !plancher ? points : o.amount === 0 ? plancher : `${points}, ${plancher}`;

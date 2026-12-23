@@ -863,6 +863,7 @@ const DECLARATIONS_D_OPS = {
   statusMod: nommerChamps(z.strictObject({
     op: z.literal('statusMod'),
     amount: formuleSansTirageSchema,
+    perSL: perSLSchema.optional(),
     /** Le Statut ne change que devant l'un de ces groupes. DPG 19 l.101 */
     groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     plancher: statutSchema.optional(),
@@ -872,7 +873,7 @@ const DECLARATIONS_D_OPS = {
     aComposer: z.literal(true).optional(),
     ...champsDuModExecute,
   }).refine((o) => o.durationDays == null || o.pourLaProchaineAventure !== 'jusquALaFin', { path: ['durationDays'], message: 'Une seule durée pour le modificateur de Standing.' }), {
-    op: { label: 'opération' }, amount: { label: 'Standing (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    op: { label: 'opération' }, amount: { label: 'Standing (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' },
     groupes: { label: 'devant', hint: 'Absent : devant tous. Devant un groupe seulement, les Revenus et les gages n’en tiennent pas compte', texte: { regime: 'technique' } },
     plancher: { label: 'Statut au moins égal à' },
     durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },

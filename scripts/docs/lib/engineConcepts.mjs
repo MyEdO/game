@@ -185,6 +185,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/skillCombatApps.ts', 'Applications de compétence en combat'],
   ['src/engine/skills.ts', 'Compétences'],
   ['src/engine/social.ts', 'Interaction sociale, Standing'],
+  ['src/engine/dettes.ts', "Dettes d'un personnage : ce qu'il doit, réclamé à la clôture de l'intermède"],
   ['src/engine/spellDuration.ts', 'Durée de sort'],
   ['src/engine/spellRange.ts', 'Portée de sort'],
   ['src/engine/spellRangeFormat.ts', 'Formatage de portée de sort'],

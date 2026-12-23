@@ -2062,13 +2062,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'statusMod': {
-        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        const amount = formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL);
         if (amount === 0 && !o.plancher) break;
         const duree: Duration = o.pourLaProchaineAventure && o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
-        const { pourLaProchaineAventure: _aventure, ...passif } = { ...sansDuree(o), amount };
+        const { perSL: _parDR, ...charge } = sansDuree(o);
+        const { pourLaProchaineAventure: _aventure, ...passif } = { ...charge, amount };
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(passif)] });
-        appliquer({ ...sansDuree(o), amount }, duree);
+        appliquer({ ...charge, amount }, duree);
         break;
       }
       case 'grantReverseToken': {

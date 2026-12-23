@@ -8317,21 +8317,11 @@
               "ops": [
                 {
                   "op": "statusMod",
-                  "amount": {
-                    "times": {
-                      "of": {
-                        "parTranche": 2,
-                        "of": {
-                          "times": {
-                            "of": {
-                              "sl": true
-                            },
-                            "factor": -1
-                          }
-                        }
-                      },
-                      "factor": -1
-                    }
+                  "amount": 0,
+                  "perSL": {
+                    "every": 2,
+                    "amount": -1,
+                    "onFailure": true
                   },
                   "durationDays": 7,
                   "pourLaProchaineAventure": "pendant",
