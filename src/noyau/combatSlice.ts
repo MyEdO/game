@@ -220,6 +220,7 @@ import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurat
 import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
+import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import {
@@ -257,6 +258,7 @@ import {
   retirerLesPions,
   raisonVerrouEtat,
   removeActiveEffects,
+  sortirDeLaRencontre,
 } from '../engine/conditions';
 import { applyActiveEffect } from '../engine/effetsActifs';
 import {
@@ -1485,6 +1487,22 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
 
+
+    // LDB 13 l.19 ; CRB 033 l.19 ; MyEdO/game#7448
+    quitterLeCombat: () => {
+      const { battle: ouvert, scene, catalogue } = get();
+      const active = ouvert && !ouvert.over ? activeCombatant(ouvert) : undefined;
+      if (!ouvert || !active || refusDeQuitterLeCombat({ scene, battle: ouvert, active }, catalogue)) return;
+      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 13 l.193
+      const battle = get().battle!;
+      const sortants = [active.id, active.mountId, active.riderId].flatMap((id) => (id ? inBattleId(battle, id) ?? [] : []));
+      const a: Applique = [];
+      for (const c of sortants) sortirDeLaRencontre(c, 'fuite', null, a, catalogue);
+      const [sortie, ...suites] = a;
+      set({ battle: { ...battle, action: null, preview: null, log: prolonger(get(), battle.log, [evDAction('fuite', 'sortie-du-combat', sortie, active.id), ...evLines(suites, 'fuite', active.id)]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+      if (!checkBattleOver(get, set)) advanceTurn(get, set);
+    },
 
     // ── Se relever d'À Terre — LDB 16 l.35 · LDB 18 l.15. Le Mouvement, pas l'Action. ──
     seRelever: () => {

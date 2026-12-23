@@ -2075,8 +2075,8 @@ export interface ToucheDuCoup extends CampsDuCoup {
   surSoi?: true;
 }
 
-/** L'issue d'un combat, lue au camp du groupe. */
-export type IssueDuGroupe = 'victoire' | 'defaite';
+/** L'issue d'un combat, lue au camp du groupe. LDB 13 l.19 ; CRB 033 l.19 */
+export type IssueDuGroupe = 'victoire' | 'defaite' | 'fuite';
 
 /** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =

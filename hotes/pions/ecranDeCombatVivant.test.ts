@@ -33,11 +33,11 @@ const DESSINS: DessinsDeLHote = {
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
 
-/** « La salle et le réduit » à la graine `graine`, en cadence `cadence`, sous la variante `variante`, ouverte à l'écran de combat en source vivante dans un écran
+/** Le scénario `scenario` (« La salle et le réduit » sans lui) à la graine `graine`, en cadence `cadence`, sous la variante `variante`, ouverte à l'écran de combat en source vivante dans un écran
  *  du document ; `close`, lue à chaque appel, la rencontre close que l'écran de combat a rendue au projet (`fin`), `null` avant ;
  *  `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
-function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {}) {
-  const ouverte = partieDuScenario('salle-et-reduit', graine, cadence, variante);
+function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {}, scenario = 'salle-et-reduit') {
+  const ouverte = partieDuScenario(scenario, graine, cadence, variante);
   const ecran = document.createElement('div');
   document.body.replaceChildren(ecran);
   let close: RencontreClose | null = null;
@@ -98,6 +98,31 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       for (const [rang, pion] of rangs) expect(rang).toBe(pion);
       expect(t.racine.querySelectorAll('.pion.camp-heros[data-jeu]:not(.ciblable)')).toHaveLength(0);
       expect(t.racine.querySelectorAll('#ordre [data-jeu]')).toHaveLength(rangs.length);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('un onglet de la barre s’ouvre au clic et le reste après un geste ; la liste d’une offre s’ouvre et se referme (#7448)', () => {
+    const t = ouvrir('manuel', 3, {}, 'dome');
+    const ouvert = () => t.racine.querySelector('#barre #gestes')!.className;
+    const onglet = (k: string) => t.racine.querySelector(`#barre [data-a="onglet"][data-k="${k}"]`);
+    const liste = () => t.racine.querySelectorAll('.main #liste [data-jeu]').length;
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!onglet('situation'));
+      expect(ouvert()).toBe('action');
+      cliquer(onglet('situation')!);
+      expect(ouvert()).toBe('situation');
+      expect(onglet('situation')).toBeNull();
+      cliquer(t.racine.querySelector('.plateau .case.jouable[data-jeu]')!);
+      vi.runAllTimers();
+      expect(ouvert(), 'le même héros joue encore').toBe('situation');
+      cliquer(onglet('gestes')!);
+      const sorts = () => t.racine.querySelector('#barre [data-id="offre/incantation"]')!;
+      cliquer(sorts());
+      expect([ouvert(), liste() > 0]).toEqual(['gestes', true]);
+      cliquer(sorts());
+      expect([ouvert(), liste()]).toEqual(['gestes', 0]);
     } finally {
       t.fermer();
     }

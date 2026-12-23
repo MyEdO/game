@@ -96,6 +96,11 @@ export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>
   return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null;
 }
 
+/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
+export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
+  return c.activeEffects?.some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
+}
+
 /** Le Mouvement du Tour est déjà entamé. */
 export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>): RaisonDuRefus | null {
   return (battle.movementUsed ?? 0) > 0 ? { motif: 'movementStarted' } : null;
