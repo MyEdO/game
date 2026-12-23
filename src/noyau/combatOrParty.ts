@@ -17,6 +17,8 @@ import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { windsModLine } from '../engine/windsOfMagic';
+import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
+import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { Jeu } from './etat';
 import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
@@ -63,14 +65,21 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
 /** Modificateur COURANT des Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`), lu par le jet
  *  naturel d'Incantation (`jetNaturelDIncantation`) et l'étape de Focalisation (`etapeDeFocalisation`). 0 hors combat
  *  ou option inactive (`battle.windsOfMagic` absent). */
-export function windsMagicModOf(battle: Jeu['battle']): number {
-  return battle?.windsOfMagic?.mod ?? 0;
+export function windsMagicModOf(battle: Jeu['battle'], lanceur: Combatant, sort: SpellLike): number {
+  return ventsSubis(battle, lanceur, sort)?.mod ?? 0;
+}
+
+/** Les Vents que subit le Test de `lanceur` pour `sort` : aucun pour une Prière, ni défavorables pour qui les ignore.
+ *  LDB 46 l.181 ; ADE II 04 l.451 */
+function ventsSubis(battle: Jeu['battle'], lanceur: Combatant, sort: SpellLike) {
+  const vents = battle?.windsOfMagic;
+  return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
 }
 
 /** La ligne des Vents COURANTS qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement révélés
  *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
-export function ventsAnnonces(battle: Jeu['battle'], jete: boolean): ModLine | null {
-  const vents = battle?.windsOfMagic;
+export function ventsAnnonces(battle: Jeu['battle'], lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
+  const vents = ventsSubis(battle, lanceur, sort);
   return vents && (jete || vents.revealed) ? windsModLine(vents) : null;
 }
 
@@ -145,7 +154,7 @@ export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCas
   if (!battle || battle.over) return null;
   const { x, y } = tuile;
   const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(battle.combatants, x, y, z);
+  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z);
   if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
   return { kind: 'case', pt: pointDeCase(x, y, z) };
 }

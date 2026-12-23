@@ -2,11 +2,21 @@
  *  le Talent de carrière de son brouillon, en document brut de la version 4, où il garde ce brouillon entier et sa
  *  divinité : appelé par la lecture du document (`lireLeDocument`), qui juge le brouillon rebâti. Des choix illisibles, qui
  *  ne rebâtissent aucun brouillon, ou dont la graine tire d'autres Initiales que celles de la fiche, laissent le PNJ sans lui,
- *  et c'est dit (`brouillonPerdu`). Né avec son Destin et sa Résilience, il devient important. LDB 17 l.9 ; LDB 18 l.46
- *  À retirer le 2027-06-03. MyEdO/game#7427 */
+ *  et c'est dit (`brouillonPerdu`). La version 3 comptait les relances des Talents d'espèce tirés (`talentRerolls`) : la
+ *  version 4 garde leurs jets (`jetsDesTalents`). Né avec son Destin et sa Résilience, il devient important. LDB 17 l.9 ; LDB 18 l.46
+ *  À retirer le 2027-06-03. MyEdO/game#7427 ; MyEdO/game#6123 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { champsDeChoix, parserSousCatalogue } from '../../src/noyau';
+import {
+  champsDeChoix,
+  fluxDeCreation,
+  parAdresse,
+  parserSousCatalogue,
+  rollDice,
+  tableDeTalents,
+  tiragesDeTalentAFaire,
+  type CreatorDraft,
+} from '../../src/noyau';
 import {
   brouillonDuPJ,
   catalogue,
@@ -28,20 +38,28 @@ export const CLE_DU_PNJ_EN_COURS_V3 = 'atelier-des-pnj-v3-en-cours';
 /** Les choix du brouillon d'un PNJ de la version 3, clé à clé ceux de la création, et sa divinité. */
 const choixSchema = z.strictObject({
   seed: champsDeChoix.seed, speciesSkillAdvances: champsDeChoix.speciesSkillAdvances, speciesTalentChoices: champsDeChoix.speciesTalentChoices,
-  randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: champsDeChoix.talentRerolls, talentsRolled: champsDeChoix.talentsRolled, specChoices: champsDeChoix.specChoices,
+  randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: parAdresse(z.number().int().nonnegative()), talentsRolled: z.boolean().optional(), specChoices: champsDeChoix.specChoices,
   careerTalent: champsDeChoix.careerTalent, divinite: z.string().optional(),
 });
+
+/** Les jets des Talents d'espèce que `d` tire (`tiragesDeTalentAFaire`), chacun recalculé de sa graine au flux de son
+ *  adresse et de son rang (`fluxDeCreation`), autant de fois que `relances` en compte et une de plus. */
+const jetsDesTalents = (d: CreatorDraft, relances: Readonly<Record<string, number>>): CreatorDraft['jetsDesTalents'] =>
+  Object.fromEntries(tiragesDeTalentAFaire(d, catalogue()).map(({ adresse, table }) => [
+    adresse,
+    Array.from({ length: (relances[adresse] ?? 0) + 1 }, (_, rang) => rollDice(tableDeTalents(table, catalogue()).die, fluxDeCreation(d.seed, 'talents', adresse, rang))),
+  ]));
 
 /** Le brouillon suivi que rebâtissent les choix `c` de `ent`, créé façon PJ : celui de leur graine, d'un PNJ important, à
  *  son espèce et à sa première carrière (`brouillonDuPJ`), sous ces choix, complété (`leve`), à leur divinité
  *  (`suiviALaDivinite`) ; lève si ses choix le refusent. */
 function brouillonRepris({ species, carrieres }: NonNullable<SceneEntity['heros']>, c: z.output<typeof choixSchema>): BrouillonSuivi {
   const d = brouillonDuPJ(species.id, Object.keys(carrieres)[0], c.seed, { important: true });
-  return suiviALaDivinite(leve({
+  const choisi: CreatorDraft = {
     ...d, careerTalent: c.careerTalent ?? d.careerTalent, speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [], speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [],
-    speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {}, talentRerolls: c.talentRerolls ?? {},
-    talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
-  }, 'presentation'), c.divinite);
+    speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {}, jetsDesTalents: {}, specChoices: c.specChoices ?? {},
+  };
+  return suiviALaDivinite(leve({ ...choisi, jetsDesTalents: c.talentsRolled === false ? {} : jetsDesTalents(choisi, c.talentRerolls ?? {}) }, 'presentation'), c.divinite);
 }
 
 /** Le document de la version 3 `brut` en document brut de la version 4 : le brouillon de chaque PNJ rebâti de ses choix

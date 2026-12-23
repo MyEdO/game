@@ -543,7 +543,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
 // ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
 import { COND, testStatePenalty, combatTestPenalty } from './conditions';
-import { passiveGlobalTestMod, passiveMods } from './trauma';
+import { passiveMods } from './trauma';
 import { applyOps } from './ops';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -574,7 +574,6 @@ describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod,
 describe('Corpus MSRC 16 — passage du symptôme vers les Tests de combat', () => {
   it('le modificateur global des Crampes abdominales atteint le combat', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
-    expect(passiveGlobalTestMod(c)).toBe(-20);
     expect(combatTestPenalty(c)).toBe(-20);
   });
 });

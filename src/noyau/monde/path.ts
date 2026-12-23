@@ -1,14 +1,18 @@
-/** Déplacement sur grille : BFS pour cases atteignables et chemins. */
+/** Déplacement : cases atteignables et chemins par parcours en largeur sur une grille, par l'espace de la scène au
+ *  déplacement libre (`espaceDeLaScene.ts`). Le mode se tranche ici, jamais chez l'appelant. */
 import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare } from './scene';
 import { hasAutoClimb, hasClimbFullSpeed } from '../../engine/traits/dispatch';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { DIR8_ORDER } from '../../geometry/dir8';
+import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
+import { echelleDe, sceneMetresPerTile, type Echelle, estContinue } from '../../geometry/grid';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
+import { espaceDeLaScene, memeNiveau, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './espaceDeLaScene';
+import { type Corps, EN_DECA_M, footprintN, pointDeContact, rayonDuCorps } from './footprint';
 
 export interface Pt {
   x: number;
@@ -169,11 +173,40 @@ export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuP
   return neighborsOf(scene, p, cat);
 }
 
-/** La case `p` est un espace clos : ses voisines fermées (`walkNeighbors`) atteignent le seuil maison `espace-clos-seuil`.
+/** Le rayon (m) du mobile sous `env`, celui d'un homme par défaut. */
+const rayonDuMobile = (scene: Scene, { rayonM }: Pick<MoveEnv, 'rayonM'>, cat: Catalogue): number => rayonM ?? rayonDuCorps({}, sceneMetresPerTile(scene), cat);
+
+/** La marche du mobile sous `env` sur une scène au déplacement libre. */
+const marcheLibre = (scene: Scene, env: Pick<MoveEnv, 'rayonM'>, cat: Catalogue): MarcheDansLEspace =>
+  espaceDeLaScene(scene, cat).pour(rayonDuMobile(scene, env, cat));
+
+/** Le point à `distance` unités de `p` dans la direction (`dx`, `dy`). */
+const aDistance = (p: Pt, dx: number, dy: number, distance: number): Pt => {
+  const l = Math.hypot(dx, dy);
+  return { x: p.x + dx * distance / l, y: p.y + dy * distance / l };
+};
+
+/** Les pas d'une unité ouverts autour de `p`, au plus un par cap : ses voisines à pied (`walkNeighbors`), au déplacement
+ *  libre les points où un homme va droit. */
+export function pasAutour(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): readonly Pt[] {
+  if (scene.deplacement !== 'libre') return walkNeighbors(scene, p, cat);
+  const marche = marcheLibre(scene, {}, cat);
+  return DIR8_ORDER.flatMap((cap) => marche.trajet(p, aDistance(p, DIR8_DELTA[cap].gx, DIR8_DELTA[cap].gy, 1)) ?? []);
+}
+
+/** Va-t-on de `de` à `vers` d'un seul pas de marche : une voisine à pied (`walkNeighbors`), au déplacement libre un trajet
+ *  droit ou une vis ? */
+export function dUnPas(scene: Scene, de: Pt, vers: Pt, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (scene.deplacement !== 'libre') return walkNeighbors(scene, de, cat).some((n) => n.x === vers.x && n.y === vers.y && pz(n) === pz(vers));
+  const marche = marcheLibre(scene, {}, cat), bout = marche.trajet(de, vers);
+  return (!!bout && memeNiveau(scene, bout, vers, cat)) || marche.cheminsDepuis(de).vers(vers)?.length === 2;
+}
+
+/** La case `p` est un espace clos : ses voisines fermées (`pasAutour`) atteignent le seuil maison `espace-clos-seuil`.
  *  Lu pour l'attaquant (`attackEnv`), pour le pareur (`defenseEnv`) et pour l'Encerclé (`estEncerclee`). LDB 14 l.74 ;
  *  CRB 036 l.168, l.195 */
 export function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
-  return DIR8_ORDER.length - walkNeighbors(scene, p, cat).length >= regle('espace-clos-seuil', cat);
+  return DIR8_ORDER.length - pasAutour(scene, p, cat).length >= regle('espace-clos-seuil', cat);
 }
 
 /** Étiquetage des COMPOSANTES CONNEXES marchables d'une scène : chaque case marchable reçoit le numéro
@@ -269,8 +302,9 @@ function jumpNeighbors(scene: Scene, p: Pt, jump: number, blocked: Set<string>, 
 }
 
 /** Les atterrissages de SAUT depuis `depart` (`jumpNeighbors`), sous les mêmes contraintes que `pathTo` : la garde
- *  d'un saut demandé hors du pathfinder (`marcheDuGroupe.sauter`). */
+ *  d'un saut demandé hors du pathfinder (`marcheDuGroupe.sauter`). Aucun au déplacement libre. */
 export function atterrissagesDeSaut(scene: Scene, depart: Pt, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  if (scene.deplacement === 'libre') return [];
   return jumpNeighbors(scene, depart, env.jump ?? 0, env.blocked, env.foot ?? 1, wallEdges(scene), cat, env.swim);
 }
 
@@ -291,7 +325,7 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
 /**
  * Contraintes de déplacement d'un mover sur la grille. Objet UNIQUE passé en dernier argument à
  * toutes les fonctions de portée/chemin — chacune lit le sous-ensemble pertinent, les champs inertes
- * sont ignorés. Côté combat, assemblé en UN point par `moveEnv(battle, mover)` (combatGeometry).
+ * sont ignorés. Côté combat, assemblé en UN point par `moveEnv` (combatGeometry).
  *
  * - `blocked` : cases infranchissables (TRANSIT) — TOUTES les fonctions.
  * - `foot`    : côté d'empreinte N×N (défaut 1) — portée + `pathTo`.
@@ -303,9 +337,12 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
  * - `swim`    : terrains d'ÉLECTION du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
  *               marine) qu'il TRAVERSE bien que `walkable:false` (RAW « pleine vitesse dans l'eau ») —
  *               toutes les fonctions de mouvement PROPRE (reachable/fly/pathTo) ; absent = terrain nu.
- *               Assemblé par `moveEnv(battle, mover)` via `requiredTerrains(mover)`.
+ *               Assemblé par `moveEnv` via `requiredTerrains(mover)`.
  * - `traverse`: capacités de TRAVERSÉE (`TraverseCapability` — Grimpant) — `reachable`/`pathTo` seulement.
- *               Assemblée par `moveEnv(battle, mover)` via `climbTraverseFor(mover.traits)`.
+ *               Assemblée par `moveEnv` via `climbTraverseFor(mover.traits)`.
+ * - `corps`, `corpsTraverses`, `rayonM` : au déplacement libre, ce que `blocked`, `noStop` et `foot` disent en cases : les
+ *               corps qu'on contourne, ceux qu'on traverse sans s'y arrêter, et le rayon (m) du mover ; `corpsEcartes` :
+ *               ceux qu'il dégage en arrivant (`displaceSmaller`).
  */
 export interface MoveEnv {
   blocked: Set<string>;
@@ -314,6 +351,10 @@ export interface MoveEnv {
   jump?: number;
   swim?: ReadonlySet<string>;
   traverse?: TraverseCapability;
+  corps?: readonly CorpsEnPlace[];
+  corpsTraverses?: readonly CorpsEnPlace[];
+  corpsEcartes?: readonly CorpsEnPlace[];
+  rayonM?: number;
 }
 
 /** `TraverseCapability` d'un mover, dérivée UNE fois de ses traits (Grimpant) — SOURCE UNIQUE consommée
@@ -322,11 +363,90 @@ export function climbTraverseFor(traits: Combatant['traits'], cat: Catalogue = c
   return hasAutoClimb(traits, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(traits, cat) } : undefined;
 }
 
+/** L'atteinte d'un corps au déplacement libre : `get` et `has` répondent pour tout point (`tileKey`), l'énumération rend
+ *  ses positions utiles. */
+export class PorteeLibre extends Map<string, number> {
+  constructor(private readonly coutDe: (p: Pt) => number | undefined, utiles: Iterable<Pt>) {
+    super();
+    for (const p of utiles) {
+      const cout = coutDe(p);
+      if (cout !== undefined) this.set(key(p.x, p.y, pz(p)), cout);
+    }
+  }
+  override get(k: string): number | undefined { return super.get(k) ?? this.coutDe(tileFromKey(k)); }
+  override has(k: string): boolean { return this.get(k) !== undefined; }
+  /** Celle des seuls points que `garde` retient. */
+  filtree(garde: (k: string) => boolean): PorteeLibre {
+    return new PorteeLibre((p) => (garde(key(p.x, p.y, pz(p))) ? this.get(key(p.x, p.y, pz(p))) : undefined), [...this.keys()].map(tileFromKey));
+  }
+}
+
+/** `portee` réduite aux points que `garde` retient : ses entrées filtrées, et sa condition au déplacement libre
+ *  (`PorteeLibre`). */
+export const porteeFiltree = (portee: ReadonlyMap<string, number>, garde: (k: string) => boolean): Map<string, number> =>
+  portee instanceof PorteeLibre ? portee.filtree(garde) : new Map([...portee].filter(([k]) => garde(k)));
+
+/** Les atteintes et les routes d'un même `env`, que les énumérations d'une décision de l'IA redemandent. */
+const marchesRetenues = memoByRef((_scene: Scene) => memoParIdentite((_cat: Catalogue) =>
+  memoParIdentite((_env: MoveEnv) => ({ portees: new Map<string, PorteeLibre>(), routes: new Map<string, DistancesDeMarche>() }))));
+
+/** Les corps sur lesquels un mobile sous `env` ne s'arrête pas. */
+const corpsInterdits = ({ corps = [], corpsTraverses = [] }: MoveEnv): CorpsEnPlace[] => [...corps, ...corpsTraverses];
+/** Tous les corps que porte `env`. */
+const tousLesCorps = (env: MoveEnv): CorpsEnPlace[] => [...corpsInterdits(env), ...env.corpsEcartes ?? []];
+
+/** Les caps d'où se cherchent les positions utiles d'une atteinte. */
+const RAYONNEMENT = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * Math.PI / 8), y: Math.sin(i * Math.PI / 8) }));
+
+/** Les points au contact de `cible` (`pointDeContact`) autour d'elle et du côté de `depart`, puis de face pour qui y vient
+ *  au plus court par `chemins`. */
+export function abordsDuCorps(scene: Scene, cible: CorpsEnPlace, rayonM: number, chemins: CheminsLibres, cat: Catalogue): { p: Pt; cout: number }[] {
+  const abord = (vers: Pt) => {
+    const p = pointDeContact(scene, cible, rayonM, vers, cat), cout = p && chemins.cout(p);
+    return p && cout !== null ? [{ p, cout }] : [];
+  };
+  const autour = [...RAYONNEMENT.map((d) => ({ x: cible.p.x + d.x, y: cible.p.y + d.y })), chemins.depart].flatMap(abord);
+  if (!autour.length) return [];
+  const auPlusCourt = chemins.vers(autour.reduce((a, b) => (b.cout < a.cout ? b : a)).p), coude = auPlusCourt?.[auPlusCourt.length - 2];
+  return coude ? [...autour, ...abord(coude)] : autour;
+}
+
+/** L'atteinte à pied au déplacement libre : ses positions utiles sont les coins et passages du bâti, le contact de chaque
+ *  corps et le bout de chaque chemin au budget. */
+function porteeAPied(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: Catalogue): PorteeLibre {
+  const mpt = sceneMetresPerTile(scene), marche = marcheLibre(scene, env, cat), corps = tousLesCorps(env);
+  const chemins = marche.cheminsDepuis(start, { corps: env.corps, budget: range * mpt });
+  const limite = range - porteeEnCases(EN_DECA_M, echelleDe(scene)), depart = key(start.x, start.y, pz(start));
+  const auBout = (p: Pt, d: { x: number; y: number }, reste: number): Pt[] => {
+    const bout = reste > 0 && (d.x || d.y) ? marche.trajet(p, aDistance(p, d.x, d.y, reste)) : null;
+    return bout ? [bout] : [];
+  };
+  function* utiles(): Iterable<Pt> {
+    yield start;
+    for (const { p, cout, de } of chemins.portee()) if (de) {
+      yield p;
+      yield* auBout(p, { x: p.x - de.x, y: p.y - de.y }, limite - porteeEnCases(cout, echelleDe(scene)));
+    }
+    for (const d of RAYONNEMENT) for (let part = 1; part > 0.1; part /= 2) yield* auBout(start, d, limite * part);
+    for (const c of corps) for (const { p } of abordsDuCorps(scene, c, rayonDuMobile(scene, env, cat), chemins, cat)) yield p;
+  }
+  return new PorteeLibre((p) => {
+    if (key(p.x, p.y, pz(p)) === depart) return 0;
+    if (env.corpsTraverses?.length && !marche.tient(p, env.corpsTraverses)) return undefined;
+    const cout = chemins.cout(p);
+    return cout === null ? undefined : porteeEnCases(cout, echelleDe(scene));
+  }, utiles());
+}
+
 /**
  * Cases atteignables depuis `start` en au plus `range` pas, en évitant les
  * cases occupées par `env.blocked`. Retourne une map clé→distance.
  */
 export function reachable(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
+  if (scene.deplacement === 'libre') {
+    const { portees } = marchesRetenues(scene)(cat)(env), cle = `${key(start.x, start.y, pz(start))}|${range}`;
+    return portees.get(cle) ?? portees.set(cle, porteeAPied(scene, start, range, env, cat)).get(cle)!;
+  }
   const dist = new Map<string, number>();
   const sz = pz(start);
   dist.set(key(start.x, start.y, sz), 0);
@@ -360,6 +480,52 @@ export interface DistancesDeMarche {
   vers(k: string): number | undefined;
 }
 
+/** `distancesDeMarcheVers` au déplacement libre : un trajet se fait dans les deux sens. */
+function distancesLibresVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue): DistancesDeMarche {
+  const { routes } = marchesRetenues(scene)(cat)(env), cle = buts.map((b) => key(b.x, b.y, pz(b))).join('|'), deja = routes.get(cle);
+  if (deja) return deja;
+  const marche = marcheLibre(scene, env, cat), corps = corpsInterdits(env), connues = new Map<string, number | undefined>();
+  const metres = marche.metresVers(buts.filter((b) => marche.tient(b, corps)), env.corps);
+  const route: DistancesDeMarche = {
+    vers(k) {
+      if (!connues.has(k)) {
+        const cout = metres(tileFromKey(k));
+        connues.set(k, cout === null ? undefined : porteeEnCases(cout, echelleDe(scene)));
+      }
+      return connues.get(k);
+    },
+  };
+  routes.set(cle, route);
+  return route;
+}
+
+/** Les places d'où un corps `mobile` prendrait `cible` à sa `portee` de mêlée, que l'appelant juge : toute case de chaque
+ *  couche autour d'elle ; au déplacement libre, seize points autour d'elle (`pointDeContact`). LDB 62 l.163-164 */
+export function placesAPortee(scene: Scene, mobile: Pick<Combatant, 'size' | 'footprint'>, cible: Corps, portee: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  const t = cible.pos;
+  if (scene.deplacement === 'libre') {
+    const mpt = sceneMetresPerTile(scene), corps = { p: t, rayonM: rayonDuCorps(cible, mpt, cat) }, rayonM = rayonDuCorps(mobile, mpt, cat);
+    return RAYONNEMENT.flatMap((d) => pointDeContact(scene, corps, rayonM, { x: t.x + d.x, y: t.y + d.y }, cat, portee) ?? []);
+  }
+  const de = portee + footprintN(mobile, cat) - 1, a = footprintN(cible, cat) - 1 + portee, places: Pt[] = [];
+  for (const { z } of scene.layers) for (let y = t.y - de; y <= t.y + a; y++) for (let x = t.x - de; x <= t.x + a; x++) places.push(pointDeCase(x, y, z));
+  return places;
+}
+
+/** Ce qu'il reste à un tireur ou un lanceur pour approcher `cible` : l'écart en ligne droite sur une grille ; au
+ *  déplacement libre, la route de marche jusqu'aux `places` de son contact, la ligne droite faute de route. */
+export function distancesDeTirVers(scene: Scene, cible: Pt, places: () => Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
+  const droite = (k: string): number => manhattan(tileFromKey(k), cible, echelleDe(scene));
+  if (scene.deplacement !== 'libre') return { vers: droite };
+  const route = distancesLibresVers(scene, places(), env, cat);
+  return { vers: (k) => route.vers(k) ?? droite(k) };
+}
+
+/** Une approche qui laisse `reste` à fermer vaut-elle son pas, depuis un point qui en laisse `ici` : toujours sur une
+ *  grille ; sur une échelle continue, quand elle ferme plus que l'en-deçà d'un arrêt (`EN_DECA_M`). */
+export const approcheUtile = (echelle: Echelle, ici: number | undefined, reste: number): boolean =>
+  !estContinue(echelle) || ici === undefined || ici - reste > porteeEnCases(EN_DECA_M, echelle);
+
 /** Distances de marche de toute case au plus proche des `buts` sous `env` : UN parcours en largeur parti de tous les buts
  *  à la fois (l'arête marchable est symétrique, `walkComponentsUncached` : la distance d'une case OÙ L'EMPREINTE TIENT aux
  *  buts est celle des buts à elle ; un départ où elle ne tient pas, que `reachable` pose à 0, n'est jamais atteint :
@@ -367,6 +533,7 @@ export interface DistancesDeMarche {
  *  l'arrêt (`env.noStop`), n'en est pas un. Borné par la demande : le parcours n'avance que jusqu'à la case demandée, et une case hors de la composante des buts l'épuise.
  *  `env.noStop` : traversées, jamais rendues. PUR. */
 export function distancesDeMarcheVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
+  if (scene.deplacement === 'libre') return distancesLibresVers(scene, buts, env, cat);
   const { blocked, foot = 1, noStop, swim } = env;
   const dist = new Map<string, number>();
   const file: Pt[] = [];
@@ -392,12 +559,28 @@ export function distancesDeMarcheVers(scene: Scene, buts: Pt[], env: MoveEnv, ca
   };
 }
 
+/** `flyReachable` au déplacement libre : ses positions utiles sont le contact de chaque corps et des points sur seize caps. */
+function porteeEnVol(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: Catalogue): PorteeLibre {
+  const marche = marcheLibre(scene, env, cat), corps = tousLesCorps(env), espace = espaceDeLaScene(scene, cat), cote = espace.coteDe(start) ?? 0;
+  const auSol = (p: Pt): Pt[] => { const sol = marche.sol(p, cote); return sol === null ? [] : [{ ...p, z: espace.pointA(p, sol).z }]; };
+  const limite = range - porteeEnCases(EN_DECA_M, echelleDe(scene));
+  return new PorteeLibre((p) => {
+    const d = distanceEntre(echelleDe(scene), start, p);
+    return !d && pz(p) === pz(start) ? 0 : d <= range && memeNiveau(scene, start, p, cat) && marche.tient(p, corpsInterdits(env)) ? d : undefined;
+  }, [
+    start,
+    ...RAYONNEMENT.flatMap((d) => [1, 0.5].flatMap((part) => auSol(aDistance(start, d.x, d.y, limite * part)))),
+    ...corps.flatMap((c) => [...RAYONNEMENT.map((d) => ({ x: c.p.x + d.x, y: c.p.y + d.y })), start].flatMap((vers) => pointDeContact(scene, c, rayonDuMobile(scene, env, cat), vers, cat) ?? [])),
+  ]);
+}
+
 /**
  * Vol (LDB 85 l.433) : destinations en LIGNE DIRECTE jusqu'à `range` cases — « elle ignore tous les
  * terrains, obstacles et personnages qui s'interposent » ; seul l'ATTERRISSAGE exige une empreinte
  * praticable et libre. Coût = distance de Tchebychev (déplacement libre dans les airs).
  */
 export function flyReachable(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
+  if (scene.deplacement === 'libre') return porteeEnVol(scene, start, range, env, cat);
   const { blocked, foot = 1, noStop, swim } = env;
   const dist = new Map<string, number>();
   const sz = pz(start); // le vol reste à l'étage du voltigeur (l'atterrissage doit y tenir)
@@ -425,14 +608,26 @@ export function moveReachFor(
   return (mouvementDeVol(mover, cat) != null ? flyReachable : reachable)(scene, start, range, env, cat);
 }
 
-/** Le sens d'une poussée : le pas de grille de `from` vers `target` (signe de dx/dy), nul quand ils se superposent. */
-export const sensDepuis = (from: Pt, target: Pt): { gx: number; gy: number } => ({ gx: Math.sign(target.x - from.x), gy: Math.sign(target.y - from.y) });
+/** Le sens d'une poussée de `from` vers `target`, nul quand ils se superposent : le pas de grille (signe de dx/dy), sur une
+ *  échelle continue le vecteur réel. */
+export const sensDepuis = (from: Pt, target: Pt, echelle?: Echelle): { gx: number; gy: number } => {
+  const [gx, gy] = [target.x - from.x, target.y - from.y];
+  return estContinue(echelle) ? { gx, gy } : { gx: Math.sign(gx), gy: Math.sign(gy) };
+};
+
+/** La glissade de `p` sur `distance` unités au plus dans la direction (`dx`, `dy`), à l'écart de tous les corps d'`env`, et
+ *  ce qu'elle a parcouru. */
+function glisseDe(scene: Scene, p: Pt, dx: number, dy: number, distance: number, env: MoveEnv, cat: Catalogue) {
+  const { p: arret, heurte } = marcheLibre(scene, env, cat).glisser(p, aDistance(p, dx, dy, distance), tousLesCorps(env));
+  return { dest: pointDeCase(arret.x, arret.y, pz(arret)), parcouru: heurte ? distanceEntre(echelleDe(scene), p, arret) : distance, heurte };
+}
 
 /**
  * POUSSÉE en ligne : la cible recule de `tiles` cases d'un pas de grille `sens` (`sensDepuis`, `DIR8_DELTA`), en
  * s'arrêtant devant la première case infranchissable ou qu'un plancher sépare de la précédente (`solEntre`)
  * (`heurte: 'obstacle'`), ou occupée (`'occupant'`). Renvoie la case
- * d'arrivée et le nombre de cases parcourues. LDB 47 l.479
+ * d'arrivée et le nombre de cases parcourues. Au déplacement libre elle glisse droit (`glisseDe`), jusqu'au mur, au corps
+ * ou au bord du sol. LDB 47 l.479
  */
 export function pushAway(
   scene: Scene, sens: { gx: number; gy: number }, target: Pt, tiles: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
@@ -440,6 +635,10 @@ export function pushAway(
   const { blocked } = env;
   const tz = pz(target); // la poussée glisse au même étage que la cible
   if ((!sens.gx && !sens.gy) || tiles <= 0) return { dest: { ...target }, pushed: 0, heurte: null };
+  if (scene.deplacement === 'libre') {
+    const { dest, parcouru, heurte } = glisseDe(scene, target, sens.gx, sens.gy, tiles, env, cat);
+    return { dest, pushed: parcouru, heurte };
+  }
   let cur = { x: target.x, y: target.y };
   let pushed = 0;
   for (let i = 0; i < tiles; i++) {
@@ -455,7 +654,7 @@ export function pushAway(
 /** Symétrique de `pushAway` : tire `target` VERS `anchor` (Langue préhensile, LDB 85 l.213 — la proie de
  *  Taille inférieure est « entraînée vers la créature »). Avance pas à pas le long de la ligne target→anchor,
  *  jusqu'à `tiles` cases, en s'arrêtant AVANT la case de l'anchor (rester adjacent) et AVANT tout obstacle, plancher
- *  (`solEntre`) ou case occupée (donc avant l'empreinte d'un grand anchor, dont les tuiles sont dans `env.blocked`). Pur. */
+ *  (`solEntre`) ou case occupée (donc avant l'empreinte d'un grand anchor, dont les tuiles sont dans `env.blocked`). Au déplacement libre, `glisseDe`. Pur. */
 export function pullToward(
   scene: Scene, anchor: Pt, target: Pt, tiles: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
 ): { dest: Pt; pulled: number } {
@@ -464,6 +663,10 @@ export function pullToward(
   const sy = Math.sign(anchor.y - target.y);
   const tz = pz(target); // la traction glisse au même étage que la proie
   if ((!sx && !sy) || tiles <= 0) return { dest: { ...target }, pulled: 0 };
+  if (scene.deplacement === 'libre') {
+    const [dx, dy] = [anchor.x - target.x, anchor.y - target.y], { dest, parcouru } = glisseDe(scene, target, dx, dy, Math.min(tiles, Math.hypot(dx, dy)), env, cat);
+    return { dest, pulled: parcouru };
+  }
   let cur = { x: target.x, y: target.y };
   let pulled = 0;
   for (let i = 0; i < tiles; i++) {
@@ -478,14 +681,10 @@ export function pullToward(
 
 /** Cases atteignables pour une FUITE (LDB 15 l.68 : « dans la direction OPPOSÉE à celle de
  *  votre adversaire ») : la portée de Course (`range`) restreinte aux cases qui n'APPROCHENT PAS `foe` —
- *  leur distance de Tchebychev à l'adversaire doit être ≥ à celle de la case de départ. Pur. */
+ *  leur distance à l'adversaire (`distanceEntre`) doit être ≥ à celle de la case de départ. Pur. */
 export function fleeReachable(scene: Scene, from: Pt, foe: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
-  const here = chebyshev(from, foe);
-  const out = new Map<string, number>();
-  for (const [k, v] of reachable(scene, from, range, env, cat)) {
-    if (chebyshev(tileFromKey(k), foe) >= here) out.set(k, v);
-  }
-  return out;
+  const echelle = echelleDe(scene), here = distanceEntre(echelle, from, foe);
+  return porteeFiltree(reachable(scene, from, range, env, cat), (k) => distanceEntre(echelle, tileFromKey(k), foe) >= here);
 }
 
 /** Les plus courts chemins (BFS) depuis une case, sous un `MoveEnv` : `vers(but)` rend le chemin de `depart` à `but`
@@ -499,8 +698,9 @@ export interface CheminsDepuis {
  *  demandé, sert tous les buts qu'on lui demande. Empreinte > 1 : chaque pas, arrivée comprise, tient entier
  *  (`footFits`). Empreinte 1×1 : une case occupée (`env.blocked`) se gagne sans se traverser, on s'arrête au contact
  *  d'un ennemi. Les sauts (`jumpNeighbors`) rejoignent des atterrissages déjà validés. (`env.noStop` ignoré : le but
- *  est validé en amont.) PUR. */
+ *  est validé en amont.) Au déplacement libre, ceux de l'espace de la scène. PUR. */
 export function cheminsDepuis(scene: Scene, depart: Pt, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
+  if (scene.deplacement === 'libre') return marcheLibre(scene, env, cat).cheminsDepuis(depart, { corps: env.corps });
   const { blocked, foot = 1, jump = 0, swim, traverse } = env;
   const edges = wallEdges(scene);
   const debut = pointDeCase(depart.x, depart.y, pz(depart));
@@ -541,7 +741,24 @@ export function pathTo(scene: Scene, start: Pt, goal: Pt, env: MoveEnv, cat: Cat
   return cheminsDepuis(scene, start, env, cat).vers(goal);
 }
 
-export function manhattan(a: Pt, b: Pt): number {
-  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+/** Où s'arrête, sur `chemin`, une course de `range` au plus dans l'atteinte `portee` : le chemin couru et son coût, `null` si
+ *  rien ne s'en court. Au dernier point atteint, au déplacement libre au milieu d'un segment. LDB 15 l.41 */
+export function arretSurLeChemin(
+  scene: Scene, chemin: readonly Pt[], portee: ReadonlyMap<string, number>, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
+): { chemin: Pt[]; cout: number } | null {
+  const cle = (p: Pt) => key(p.x, p.y, pz(p));
+  let i = chemin.length - 1;
+  while (i >= 0 && !portee.has(cle(chemin[i]))) i--;
+  if (i < 0) return null;
+  const couru = chemin.slice(0, i + 1), cout = portee.get(cle(chemin[i]))!, suivant = chemin[i + 1];
+  if (scene.deplacement !== 'libre' || !suivant) return { chemin: couru, cout };
+  const marche = marcheLibre(scene, env, cat), reste = Math.min(range - cout, distanceEntre(echelleDe(scene), chemin[i], suivant));
+  const arret = reste > 0 ? marche.trajet(chemin[i], aDistance(chemin[i], suivant.x - chemin[i].x, suivant.y - chemin[i].y, reste)) : null;
+  return arret && marche.tient(arret, corpsInterdits(env)) ? { chemin: [...couru, arret], cout: cout + reste } : { chemin: couru, cout };
+}
+
+/** L'écart en ligne droite de deux points du plan : par ses côtés sur une grille, euclidien sur une échelle continue. */
+export function manhattan(a: Pt, b: Pt, echelle?: Echelle): number {
+  return estContinue(echelle) ? distanceEntre(echelle, a, b) : Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 

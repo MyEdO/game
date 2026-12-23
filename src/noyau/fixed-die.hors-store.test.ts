@@ -76,7 +76,7 @@ beforeEach(() => {
 afterEach(() => resetDesFixes());
 
 describe('registre — l’option est une PRÉFÉRENCE de confort (zéro ligne d’UI)', () => {
-  it('la saisie est bornée aux faces du d100', () => {
+  it('la saisie est bornée aux faces du dé, celles du d100 à défaut', () => {
     expect(clampFixedRoll(0)).toBe(1);
     expect(clampFixedRoll(999)).toBe(FIXED_ROLL_MAX);
     expect(clampFixedRoll(33.7)).toBe(33);

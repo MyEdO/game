@@ -1140,12 +1140,17 @@
     "source": {
       "book": "livre-de-base",
       "page": 44
-    }
+    },
+    "famille": "chaos",
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident."
   },
   {
     "id": "necromancie",
     "type": "domains",
     "label": "Nécromancie",
+    "grantGroups": [
+      "necromancien"
+    ],
     "couleur": "#6fae6f",
     "rendu": {
       "id": "sort-de-mort"

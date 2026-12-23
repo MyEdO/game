@@ -1,3 +1,7 @@
+import { assemblerLeHeros, createHero, heroDesChoix, resolveSpeciesTalentsDetail } from '../engine/character';
+import { richesseAuxFaces } from '../engine/creation';
+import { banqueDeNoms } from '../engine/names';
+import { heroDeFiche } from '../engine/heroDeFiche';
 import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect, vi } from 'vitest';
 import { rendreCible } from '../../scripts/docs/build-all.mjs';
@@ -1144,6 +1148,13 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     expect(horsAmorce, 'primitive de dé absente de `AMORCE_DES` (scripts/guards/lib/rollSeamExclusivity.mjs)').toEqual([]);
   });
 
+  // #6127
+  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche`, ni le parcours des Talents d’espèce, ni la lecture de la richesse et d’un nom ne tire', () => {
+    const tireurs = new Set(Object.values(desRollers()).flat());
+    expect(tireurs, 'le tireur témoin').toContain(createHero.name);
+    expect([heroDesChoix, assemblerLeHeros, heroDeFiche, resolveSpeciesTalentsDetail, richesseAuxFaces, banqueDeNoms].map((f) => f.name).filter((nom) => tireurs.has(nom))).toEqual([]);
+  });
+
   it('MORSURE : un `d10` NEUF dans un applier de `src/state` est vu (fail-closed)', () => {
     const regresse = "import { d10 } from '../engine/dice';\nexport function applyChute(c, rng) { c.wounds -= d10(rng); }\n";
     expect(scanDesHorsPorte('src/state/x.ts', regresse, desRollers()).map((s) => s.name)).toEqual(['d10']);
@@ -1601,6 +1612,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts jouerLApresCoup',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
+      'src/noyau/combatFlow.ts jouerLaVolee',
       'src/noyau/combatFlow.ts jouerLeTirRapide',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
       'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
@@ -1608,6 +1620,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts resumeCleaveChain',
       'src/noyau/combatFlow.ts runCleaveChain',
       'src/noyau/combatFlow.ts runPreemptShots',
+      'src/noyau/combatFlow.ts tirerDeLaVolee',
       'src/noyau/combatSlice.ts applyBatteryVolley',
     ]);
   });

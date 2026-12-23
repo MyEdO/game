@@ -128,7 +128,7 @@ describe('trois remèdes au choix en dotation (CRB 018 l.1385)', () => {
   });
 
   it('le remède choisi naît à sa spécialisation ; le remède sans choix ne naît pas', () => {
-    const resolues = resolveTrappingChoices(dotations, { [adresseDeCreation.dotation([0])]: FIEVRE }, cat5e);
+    const resolues = resolveTrappingChoices(dotations, { [adresseDeCreation.dotation([0])]: FIEVRE }, cat5e).map(({ ref }) => ref);
     expect(inventaire(resolues).map((i) => [i.trappingId, i.spec])).toEqual([[REMEDE, FIEVRE]]);
   });
 });

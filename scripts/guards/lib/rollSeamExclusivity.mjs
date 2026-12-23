@@ -310,7 +310,7 @@ function recoitLeRngFerme(node) {
  * LA CLÔTURE SUIT TOUT APPEL DU MOTEUR, export compris. Une fonction compte si elle appelle une
  * primitive de dé (`AMORCE_DES`) ou un `.int(` DANS SON CORPS, **ou** une fonction du moteur qui
  * compte : helper module-local (`merchantFlow.rollStock` → `fullStock` → `rollDice`) comme export
- * (`creation.tirerLesDetails` → `rollAge` → `rollDice`, `pnjDeCarriere.argentDuPnj` → `statusIncome`).
+ * (`creation.tirerLesDetails` → `rollAge` → `roll`, `pnjDeCarriere.argentDuPnj` → `statusIncome`).
  * Raison : la garde ne scanne pas le moteur (règle 3), le dé d'un export qu'un autre export compose
  * n'a donc qu'UN site visible, l'appel consommateur de l'export composé. S'arrêter à l'export appelé
  * effaçait ce dé du compte, et regrouper des tirages derrière un export faisait baisser le stock sans
