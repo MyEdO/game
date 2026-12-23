@@ -13,12 +13,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { RUMEUR } from '../engine/methodeDIntrigueDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { CharKey, Combatant } from '../engine/types';
+import type { Coeur } from '../engine/modeleDeProgression';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { carnetEnVue } from './campagne';
 import { refusDuChoix } from './choixDeFenetre';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
-import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene } from './monde/scene';
@@ -29,16 +30,14 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 type Pose = Extract<Effect, { type: 'setObjective' }>;
 type Intrigue = NonNullable<Pose['intrigue']>;
 
-const [PERSUADER_EN_ACTIVITE, CALOMNIER_EN_ACTIVITE, ENCORE_CALOMNIER] = ['persuader-de-fixture', 'calomnier-de-fixture', 'encore-calomnier-de-fixture'];
-const activite = (acte: string, id: string) => ({
-  type: 'activities', id, label: id, contexts: ['interlude'], source: { book: 'livre-de-base', page: 1 }, temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'intriguer', acte: { id: acte } } },
-});
-const CAT = catalogueAvec({ 'methodes-d-intrigue.json': [RUMEUR], 'activities.json': [activite('persuader', PERSUADER_EN_ACTIVITE), activite('calomnier', CALOMNIER_EN_ACTIVITE), activite('calomnier', ENCORE_CALOMNIER)] } as never, { coeur: '4e', regles: {} });
+const [OBSERVER, PERSUADER, CALOMNIER, REDORER] = ['intrigue-observer', 'intrigue-persuader', 'calomnier', 'redorer-sa-reputation'];
+const sousLeCoeur = (coeur: Coeur) => catalogueAvec({ 'methodes-d-intrigue.json': [RUMEUR] }, { coeur, regles: {} });
+const CAT = sousLeCoeur('4e');
 const HEURE = 60;
 const [INTRIGANT, COMPAGNON] = ['intrigant', 'compagnon'];
 
 const competence = (id: string, characteristic: CharKey, spec?: string) => ({ id, characteristic, advances: 30, ...(spec ? { spec } : {}) });
-const heros = (id: string, savoirs: Combatant['skills'] = []): Combatant => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', skills: savoirs, characteristics: { sociabilite: 50, initiative: 50, force: 50, intelligence: 50 } }), fromBrass(5000), idsDeTest);
+const heros = (id: string, savoirs: Combatant['skills'] = [], plus: Partial<Combatant> = {}): Combatant => withBourseMoney(combattantDeTest({ ...plus, id, label: id, kind: 'heros', skills: savoirs, characteristics: { sociabilite: 50, initiative: 50, force: 50, intelligence: 50 } }), fromBrass(5000), idsDeTest);
 const HABILE = [
   competence('charme', 'sociabilite'), competence('subornation', 'sociabilite'), competence('intimidation', 'force'), competence('ragot', 'sociabilite'),
   competence('intuition', 'initiative'), competence('perception', 'initiative'), competence('discretion', 'force', 'urbaine'),
@@ -62,11 +61,12 @@ const poser = (id: string, intrigue: Partial<Intrigue> = {}, plus: Partial<Pose>
   } as Pose]);
 };
 
-beforeEach(() => {
-  banc = ouvrirLeBanc({ catalogue: CAT, graine: 7489, desFixes: true });
-  banc.setState({ party: [heros(INTRIGANT, HABILE), heros(COMPAGNON)] });
+function ouvrir(catalogue = CAT, party = [heros(INTRIGANT, HABILE), heros(COMPAGNON)]): void {
+  banc = ouvrirLeBanc({ catalogue, graine: 7489, desFixes: true });
+  banc.setState({ party });
   s().chargerLeProjet({ scenes: [scene()], entryId: 'cour', worldMap: null, projet: null, narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] } });
-});
+}
+beforeEach(() => ouvrir());
 
 /** La relecture qui suit chaque verbe de premier niveau (`partie.ts`). */
 const relire = (): void => relireLesConditionsDEtat(banc.getState, banc.setState);
@@ -233,17 +233,17 @@ describe('les contrecoups, les complications et les rivaux', () => {
   });
 });
 
-describe('à l’interlude', () => {
-  const entrer = (semaines = 3) => {
-    banc.setState({ screen: 'interlude' });
-    banc.actions.ouvrirLInterlude(semaines);
-    tirerSansEffet(banc.getState);
-  };
+const entrer = (semaines = 3) => {
+  banc.setState({ screen: 'interlude' });
+  banc.actions.ouvrirLInterlude(semaines);
+  tirerSansEffet(banc.getState);
+};
 
+describe('à l’interlude', () => {
   it('l’Activité mène l’acte du seul héros qui la prend, sa réponse tombe aussitôt', () => {
     poser('pacte');
     entrer();
-    pratiquer(banc.getState, INTRIGANT, PERSUADER_EN_ACTIVITE);
+    pratiquer(banc.getState, INTRIGANT, PERSUADER);
     expect(s().pendingCascade?.participants[0].actorId).toBe(INTRIGANT);
     jouerLaSuite({ ...PAR_CHARME, dr: { acteDIntrigue: 2 } });
     expect([intrigue()?.reponse, intrigue()?.adhesion, etatDe()]).toEqual([undefined, { id: 'interet-passager' }, 'rempli']);
@@ -253,7 +253,7 @@ describe('à l’interlude', () => {
     observer(4);
     persuader(-1);
     entrer();
-    pratiquer(banc.getState, INTRIGANT, PERSUADER_EN_ACTIVITE);
+    pratiquer(banc.getState, INTRIGANT, PERSUADER);
     expect(intrigue()?.adhesion).toEqual({ id: 'sympathie' });
     expect(jouerLaSuite({ ...PAR_CHARME, dr: { acteDIntrigue: 0 } })).toEqual(['complicationDIntrigue', 'acteDIntrigue', 'contrecoupDIntrigue']);
     expect(etatDe()).toBe('rempli');
@@ -262,12 +262,89 @@ describe('à l’interlude', () => {
   it('la calomnie se joue une fois par interlude, et s’oublie avec lui', () => {
     poser('pacte');
     entrer();
-    pratiquer(banc.getState, INTRIGANT, CALOMNIER_EN_ACTIVITE);
+    pratiquer(banc.getState, INTRIGANT, CALOMNIER);
     jouerLaSuite({ dr: { acteDIntrigue: 1 } });
     expect(intrigue()?.modificateurs).toEqual([{ dr: 1, label: 'La cible est calomniée' }]);
-    expect(refusDuChoix(s(), 'interlude', 'activite', ENCORE_CALOMNIER, INTRIGANT)).toEqual({ motif: 'intrigueDejaALInterlude' });
+    expect(refusDuChoix(s(), 'interlude', 'activite', CALOMNIER, INTRIGANT)).toEqual({ motif: 'intrigueDejaALInterlude' });
     clore(banc);
     expect([s().interlude, intrigue()?.faitsALInterlude]).toEqual([null, undefined]);
+  });
+});
+
+/** `difficile` : ce que la Difficulté de l'observation retire au DR. CRB 116 l.17-31 */
+describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e', 'soldat-5e', 'revenus-5e', 2]] as const)('d’interlude en interlude, en %s', (coeur, courtisan, soldat, revenus, difficile) => {
+  const progression = coeur === '5e' ? { progression: coeur } : {};
+  const [EVENTEE, CAMP] = ['Une intrigue éventée', 'Une troupe rôde'];
+  beforeEach(() => ouvrir(sousLeCoeur(coeur), [heros(INTRIGANT, HABILE, { career: courtisan, careerLevel: 1, ...progression }), heros(COMPAGNON, HABILE, { career: soldat, careerLevel: 1, ...progression })]));
+
+  const mener = (id: string, activite: string, partie: Partie): string[] => {
+    pratiquer(banc.getState, id, activite);
+    expect(s().pendingCascade?.participants.flatMap((e) => (e.actorId ? [e.actorId] : [])), 'seul celui qui la prend y joue').toEqual([id]);
+    return jouerLaSuite(partie);
+  };
+  const reste = (id: string) => s().interlude?.perHero[id]?.left;
+  const fermee = (activite: string, id = INTRIGANT) => refusDuChoix(s(), 'interlude', 'activite', activite, id);
+  /** Ce qui ferme les Revenus à `id` : le début de la raison dite. */
+  const revenusFermes = (id: string) => {
+    const r = fermee(revenus, id);
+    return r?.motif === 'accesReserve' ? [EVENTEE, CAMP].find((x) => String(r.texte).startsWith(x)) : r;
+  };
+  const redorer = (reussi: boolean): void => {
+    pratiquer(banc.getState, INTRIGANT, REDORER);
+    confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
+  };
+
+  it('observer puis persuader, une Activité chacun : la réponse tombe aussitôt et se complique ; l’interlude suivant conclut', () => {
+    poser('pacte');
+    entrer();
+    const avant = garanti(reste(INTRIGANT), INTRIGANT, 'Activités');
+    mener(INTRIGANT, OBSERVER, { dr: { acteDIntrigue: 4 + difficile } });
+    expect(intrigue()?.connus).toEqual({ 'cherche-un-ami': { precision: 'degre', contrecoup: 5 } });
+    expect(mener(INTRIGANT, PERSUADER, { ...PAR_CHARME, des: { ...PAR_CHARME.des, complicationDIntrigue: 45 }, dr: { acteDIntrigue: -1 } })).toEqual(['acteDIntrigue', 'contrecoupDIntrigue', 'complicationDIntrigue']);
+    expect([intrigue()?.reponse, intrigue()?.adhesion, intrigue()?.sourdes, etatDe()]).toEqual([undefined, { id: 'sympathie' }, ['subornation'], 'en-cours']);
+    expect([avant - reste(INTRIGANT)!, reste(COMPAGNON)]).toEqual([2, avant]);
+    clore(banc);
+    entrer();
+    mener(INTRIGANT, PERSUADER, { ...PAR_CHARME, dr: { acteDIntrigue: 1 } });
+    expect([etatDe(), s().flags['pacte-adoptee'], fermee(PERSUADER)]).toEqual(['rempli', true, { motif: 'sansIntrigue' }]);
+  });
+
+  it('démasqué, le Courtisan perd ses Revenus, le Soldat non ; redorer sa réputation, manqué puis réussi, les lui rend', () => {
+    poser('pacte');
+    poser('ligue');
+    entrer();
+    expect([revenusFermes(INTRIGANT), fermee(REDORER)?.motif]).toEqual([null, 'accesReserve']);
+    pratiquer(banc.getState, INTRIGANT, OBSERVER);
+    jouerLaSuite({ dr: { acteDIntrigue: -4 }, choix: { choixDIntrigue: 'pacte' } });
+    mener(COMPAGNON, OBSERVER, { dr: { acteDIntrigue: -4 } });
+    expect([etatDe('pacte'), etatDe('ligue'), entache(INTRIGANT), entache(COMPAGNON)]).toEqual(['echoue', 'echoue', 1, 1]);
+    expect([revenusFermes(INTRIGANT), revenusFermes(COMPAGNON)]).toEqual([EVENTEE, null]);
+    redorer(false);
+    expect([entache(INTRIGANT), fermee(REDORER)]).toEqual([1, null]);
+    redorer(true);
+    expect([entache(INTRIGANT), entache(COMPAGNON), reste(INTRIGANT)]).toEqual([0, 1, 0]);
+    clore(banc);
+    entrer();
+    expect([revenusFermes(INTRIGANT), fermee(REDORER)?.motif]).toEqual([null, 'accesReserve']);
+    pratiquer(banc.getState, INTRIGANT, revenus);
+    expect(s().pendingActivity?.heroId).toBe(INTRIGANT);
+  });
+
+  it('un camp menacé ferme les Revenus à tous, et dit sa propre raison', () => {
+    applyEffects(banc.getState, banc.setState, [INTRIGANT, COMPAGNON].map((heroId): Effect => ({ type: 'ops', on: 'heros', heroId, ops: [{ op: 'effetDurable', effet: 'camp-menace' }] })));
+    entrer();
+    expect([revenusFermes(INTRIGANT), revenusFermes(COMPAGNON)]).toEqual([CAMP, CAMP]);
+  });
+
+  it.each(['intimidation', 'commandement', 'subornation'])('redorer sa réputation se tente aussi par %s', (voie) => {
+    poser('pacte');
+    entrer();
+    mener(INTRIGANT, OBSERVER, { dr: { acteDIntrigue: -4 } });
+    pratiquer(banc.getState, INTRIGANT, REDORER);
+    s().jetRegler('test', 'voie', voie);
+    expect(s().pendingTest?.sujet).toMatchObject({ skill: { id: voie } });
+    confirmerLeTestDuFlow(banc, true, 1);
+    expect(entache(INTRIGANT)).toBe(0);
   });
 });
 

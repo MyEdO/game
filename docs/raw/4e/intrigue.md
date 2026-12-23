@@ -219,6 +219,8 @@ Le Test prend les DR des leviers, des cadres et des autres facteurs (HEPG 51 l.1
 
 > « Persuasion Tests and Complications occur as normal. » — HEPG 51 l.172
 
+Au jeu, l’Activité se choisit par acte, une Activité chacun : observer la cible, se renseigner sur elle, la persuader. L’observation y est toujours permise, un cadre compte quand sa condition est vraie, et la réponse tombe aussitôt : il n’y a donc rien à sonder.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eintriguetest-de-persuasion-et-activite-intrigue-the-persuasion-test)
 
 ---
@@ -272,6 +274,8 @@ Ses lignes sont signées : +0 à +1 et −0 à −1 se distinguent. Le +1 DR de 
 > « If the Intriguer is a Courtier, or acting as an envoy or ambassador, they will likely find that their reputation suffers, and they may struggle to find continued employment. A Courtier known to have engaged in Intrigues at court or with members of the nobility as a Target may no longer make *Income* Endeavours until they have regained the respect of their peers. » — HEPG 52 l.13
 
 > « It may suit the Target to pretend not to know they are being manipulated, hoping to learn more about the Intriguer's own motives before taking action. They may even overlook the actions of the Intriguer if they have reason to sympathise with the Agenda. In such cases the Intrigue carries on as if it were developing rather than concluded » — HEPG 52 l.15
+
+Aucune carrière ne se nomme *Courtier* : c’est la Classe *Courtiers*, dont *Envoy* (HEPG 25 l.44-52), les Courtisans de la VF. Au jeu, la réputation entachée ferme les *Revenus* à tout héros de cette Classe, sans regarder si la cible était noble ou de la cour.
 
 La durée de la mauvaise réputation n’est pas chiffrée : elle court jusqu’au regain du respect des pairs (HEPG 52 l.13). Voir [Activités d’intrigue](#activités-dintrigue-cast-aspersions-repair-reputation).
 
@@ -364,6 +368,12 @@ Option de campagne : un registre des impressions laissées, que le MJ lit comme 
 > « If you fail your Test to *Repair Reputation*, you can use another Endeavour to Test again, but you cannot successfully forge a reputation more than once between adventures. The extra effort can only be made on ensuring your one attempt works as well as it can. » — SWC 07 l.189
 
 Le bonus de levier d’une rumeur ou d’une bonne réputation n’est pas chiffré.
+
+**Au jeu :**
+
+- *Cast Aspersions* est l’Activité « Calomnier la cible d’une intrigue », une fois par cible et par interlude. Ne sont pas joués les agents de la cible, qui rendent le Test opposé (SWC 07 l.173), ni la rumeur extravagante, à Difficulté relevée (SWC 07 l.175).
+- *Repair Reputation* est l’Activité « Redorer sa réputation », ouverte au héros dont la réputation est entachée, qu’elle lève. Charme, Intimidation, Commandement et Subornation sont au choix ; la Compétence de revenu (SWC 07 l.185) ne l’est pas. Aucune bonne réputation ne s’y gagne.
+- La variante pour un autre Personnage ou un PNJ (SWC 07 l.187) n’est pas jouée. Son inverse, ternir une réputation, est « Calomnier ».
 
 **Implémente :** [État calculé](../implemente.generated.md#4eintrigueactivites-d-intrigue-cast-aspersions-repair-reputation)
 

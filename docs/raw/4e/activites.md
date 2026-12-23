@@ -517,6 +517,8 @@ Test de Compétence de Carrière :
 
 Les Personnages aux Niveaux 3-4 qui entreprennent *Revenus* **maintiennent automatiquement leur Statut** (voir *Avec le pouvoir*).
 
+Un Courtisan démasqué dans une intrigue n’en prend plus tant que sa réputation reste entachée (HEPG 52 l.13) : voir [Conclusion et démasquage](intrigue.md#conclusion-et-démasquage-is-the-intrigue-concluded).
+
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrevenus)
 
 ---
@@ -951,6 +953,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 - [`maladies.md`](maladies.md) — Flux Sanglant (événement 53-56).
 - [`destin.md`](destin.md) — Points de Chance, Points de Destin.
 - [`psychologie.md`](psychologie.md) — Traits Psychologiques, Trauma (lien Convalescence).
+- [`intrigue.md`](intrigue.md) — Activités d’intrigue : observer, se renseigner, persuader, calomnier, redorer sa réputation (HEPG 51, SWC 07).
 - [`deplacement.md`](deplacement.md) — Étapes de voyage (Activités EDOC).
 
 ---

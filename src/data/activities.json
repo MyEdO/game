@@ -990,15 +990,48 @@
     "when": {
       "kind": "not",
       "of": {
-        "kind": "effetDurable",
-        "id": "camp-menace"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "reputation-entachee"
+              },
+              {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "courtisans"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "refus": {
-      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+          "adapteDe": {
+            "book": "deft-steps-light-fingers",
+            "page": 100
+          }
+        }
+      ],
+      "texte": "Une intrigue éventée vous a coûté le respect de vos pairs : redorez votre réputation avant de reprendre vos Revenus.",
       "adapteDe": {
-        "book": "deft-steps-light-fingers",
-        "page": 100
+        "book": "guide-des-hauts-elfes",
+        "page": 125
       }
     }
   },
@@ -1062,15 +1095,48 @@
     "when": {
       "kind": "not",
       "of": {
-        "kind": "effetDurable",
-        "id": "camp-menace"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "reputation-entachee"
+              },
+              {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "courtisans"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "refus": {
-      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+          "adapteDe": {
+            "book": "deft-steps-light-fingers",
+            "page": 100
+          }
+        }
+      ],
+      "texte": "Une intrigue éventée vous a coûté le respect de vos pairs : redorez votre réputation avant de reprendre vos Revenus.",
       "adapteDe": {
-        "book": "deft-steps-light-fingers",
-        "page": 100
+        "book": "guide-des-hauts-elfes",
+        "page": 125
       }
     }
   },
@@ -8465,6 +8531,307 @@
         "genre": "echec",
         "titre": "Échec",
         "effet": "la rumeur produit l’effet inverse, d’un Standing tous les 2 DR négatifs ; à −4 DR ou pire, ta réputation de colporteur te vaut −10 en Charme et en Ragot à la prochaine aventure."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "intrigue-observer",
+    "type": "activities",
+    "label": "Intrigue : observer la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9de4f69db3d0b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "common-forms-of-leverage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c51aaa9071bff08"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "interface/oeil",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "place"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "observer"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "intrigue-se-renseigner",
+    "type": "activities",
+    "label": "Intrigue : se renseigner sur la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9de4f69db3d0b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "common-forms-of-leverage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c51aaa9071bff08"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "se-renseigner"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "intrigue-persuader",
+    "type": "activities",
+    "label": "Intrigue : persuader la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "step-4-the-persuasion-test",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9f2145363eed1ead"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "journal/dialogue",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "demeure"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "persuader"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "calomnier",
+    "type": "activities",
+    "label": "Calomnier la cible d’une intrigue",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cast-aspersions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "db6dcae027381823"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 91,
+      "note": "SWC 07 l.169-177"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "calomnier"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "La calomnie vise la cible d’une intrigue ouverte. Son Test reste Accessible : ni agents de la cible pour s’y opposer (SWC 07 l.173), ni rumeur extravagante à Difficulté relevée (SWC 07 l.175)."
+  },
+  {
+    "id": "redorer-sa-reputation",
+    "type": "activities",
+    "label": "Redorer sa réputation",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repair-reputation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "291567a3c88ac334"
+        },
+        {
+          "kind": "blocs",
+          "sec": "repair-reputation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "0afda84a0c59a16d"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 91,
+      "note": "SWC 07 l.179-189"
+    },
+    "icon": "caracteristique/soc",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "demeure"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "intimidation"
+            }
+          },
+          {
+            "skill": {
+              "id": "commandement"
+            }
+          },
+          {
+            "skill": {
+              "id": "subornation"
+            }
+          }
+        ],
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "leverLEffetDurable",
+              "effet": "reputation-entachee"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "effetDurable",
+      "id": "reputation-entachee"
+    },
+    "refus": {
+      "texte": "Votre réputation n’est pas entachée : rien n’est à redorer.",
+      "adapteDe": {
+        "book": "sea-wardens-of-cothique",
+        "page": 91
+      }
+    },
+    "maison": "Le héros choisit entre les quatre Compétences que le livre nomme ; la Compétence de revenu de sa carrière, laissée au jugement du MJ (SWC 07 l.185), n’est pas offerte. La réussite lève la réputation entachée, sans donner de bonne réputation à faire valoir. Redorer la réputation d’autrui (SWC 07 l.187) n’est pas joué.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "ta réputation n’est plus entachée : tes intrigues ne perdent plus de DR, et un Courtisan retrouve ses Revenus."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "elle le reste ; une autre Activité permet de réessayer."
       }
     ],
     "stakeForm": "descripteur"

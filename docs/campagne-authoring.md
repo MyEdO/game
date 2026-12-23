@@ -94,7 +94,8 @@ persistance — chaque combat spawn une coque fraîche.
   niveau que `from` : la vue n'est pas le verrou.
 - `refus` — raison JOUEUR de l'indisponibilité, rendue en infobulle par `GatedAction`. **EXIGÉE dès que
   `when` est posé** (`mapRouteSchema`, `src/data/schemas/defs-scenes/worldmap.ts`) : un trajet fermé MUET
-  est un cul-de-sac inexplicable.
+  est un cul-de-sac inexplicable. Plusieurs causes : `cas`, une liste de `{ when, texte }` ; la première dont la Condition est
+  vraie donne sa raison à la place de `texte` (`refusDAcces`, `src/engine/flowCore.ts`).
 - `when` d'un LIEU (`MapPlace`, `worldMap.places`) — EXISTENCE du lieu, axe NŒUD (anti-spoiler) : absent =
   toujours visible ; faux = le lieu n'entre NI dans le rendu, NI dans le cadrage de la carte, NI dans le
   balayage du rivage d'un naufrage. Les deux axes sont INDÉPENDANTS : un tronçon se ferme sans effacer
