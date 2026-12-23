@@ -139,6 +139,7 @@ import {
 } from './combatEffects';
 import { issueOpposee, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
+import { laisserLesSedentaires } from './gages';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
@@ -1371,6 +1372,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { passage, etapes } = marche.devis;
+    laisserLesSedentaires(get, set, { compagnie: id });
     if (passage?.cost) payerLePassage(get, set, id, passage.cost);
     const { mode, arrivee, ...reste } = marcheDuTour(s, ordre, marche);
     quitterLeLogement(get, set, id);

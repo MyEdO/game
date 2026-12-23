@@ -132,13 +132,17 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés (et le membre part
- *  s'il est `depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
+/** Pourquoi un membre à gages quitte sa compagnie : impayé, ou sa Conscience professionnelle, escroc ou attaché à sa région.
+ *  LDB 75 l.5 ; AA 09 l.461, l.465 */
+export type CauseDuDepart = 'impaye' | 'escroc' | 'voyage';
+
+/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés, ou le départ du membre
+ *  (`depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
 export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
   /** Ce qui a été payé, en sous de cuivre ; 0 quand rien ne l'est. */
   valeur: number;
-  depart?: true;
+  depart?: CauseDuDepart;
 }
 
 /** La note d'un membre de la réserve logé à un établissement payant : son couchage ou sa pitance payés de sa bourse, ou
@@ -663,8 +667,8 @@ export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acqui
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
   ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
 
-/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
-export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
+/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
+export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
 
 /** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et

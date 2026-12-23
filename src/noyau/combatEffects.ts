@@ -220,7 +220,7 @@ import { ouvrirLeRepos, placesOfKind, refusDuRepos, refusDuReposClos, sceneLieu 
 import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
-import { ouvrirLActiviteConfiee, refusDeConfier, refusDeLInterlude } from './interludeFlow';
+import { ouvrirLeTravailPaye, refusDeConfier, refusDeLInterlude } from './interludeFlow';
 import { fautesDeLActiviteConfiee } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros } from './entreprises';
 import { refusDeQuitterLaScene } from './entreeEnScene';
@@ -3377,10 +3377,21 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const refus = EFFECT_HANDLERS.confierUneActivite.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
       const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
-      ouvrirLActiviteConfiee(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
+      ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
     },
     refs: (e, { catalogue = catalogueDuProcessus() }) =>
       fautesDeLActiviteConfiee(e, catalogue).map((faute) => ({ level: 'error', message: `Activité confiée « ${e.activite.id} » : ${faute}` })),
+  },
+  seFaireAider: {
+    group: 'Temps & repos', label: libelleEffet('seFaireAider'), icon: 'temps/calendrier',
+    make: (cat) => ({ type: 'seFaireAider', carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, aide: { kind: 'sequence', etapes: [] } }),
+    refusDOuverture: (_e, s) => (s.interlude ? null : { motif: 'horsDInterlude' }),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.seFaireAider.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+      ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
+    },
   },
   setTime: {
     group: 'Temps & repos', label: libelleEffet('setTime'), icon: 'temps/heure',

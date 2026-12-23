@@ -351,8 +351,8 @@ export interface DetailDeStanding {
  * Le détail d'une conséquence de genre `gages`.
  */
 export interface DetailDeGages {
-  /** Présent si le membre part impayé. */
-  depart?: true;
+  /** Présent si le membre part : `impaye`, `escroc` ou, attaché à sa région, au `voyage` de sa compagnie. */
+  depart?: 'impaye' | 'escroc' | 'voyage';
 }
 
 /**

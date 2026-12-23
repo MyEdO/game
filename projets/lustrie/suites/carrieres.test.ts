@@ -274,6 +274,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const h = leverLeHeros(x, CAS.defricheur.carriere);
     const g = x.partie.etat().compagnieDuGroupe;
     jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, CAS.garde.carriere, 1) }, g, { aGages: true });
+    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
     const s = x.partie.etat();
     expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
     expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);

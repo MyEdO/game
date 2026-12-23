@@ -30,13 +30,14 @@ export interface EtatDeLEtablissement {
   readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number;
 }
 
-/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`, et
+/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`,
+ *  leur taux `pct` en centièmes, et
  *  leur montant tiré, en sous de cuivre, une fois le dé tombé. Salzenmund 65 l.74-90 */
-export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly unites: number; readonly brass?: number }
+export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly pct?: number; readonly unites: number; readonly brass?: number }
 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
- *  n'agit pas. DSLF 060 */
-export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true }
+ *  n'agit pas, la rangée de Conscience professionnelle de l'employé seul qu'elle est. DSLF 060 ; AA 09 l.450-471 */
+export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true; conscience?: string }
 
 /** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
  *  payé (`rangDuMois`). DSLF 061 l.11 */

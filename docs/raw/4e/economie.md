@@ -25,6 +25,7 @@
 - [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger)
 - [Mercenaires — Test de Commandement pour fuir](#mercenaires--test-de-commandement-pour-fuir)
 - [Mercenaires — Activité confiée ou aidée](#mercenaires--activité-confiée-ou-aidée)
+- [Mercenaires — Conscience professionnelle](#mercenaires--conscience-professionnelle)
 - [Taverne engendrée (TAV)](#taverne-engendrée-tav)
 - [Boissons, plats et lits d'une taverne (TAV)](#boissons-plats-et-lits-dune-taverne-tav)
 - [Clients d'une taverne et qualité du ragot (TAV)](#clients-dune-taverne-et-qualité-du-ragot-tav)
@@ -473,7 +474,7 @@ Un mercenaire peut aider à une Activité, ou la mener à la place du Personnage
 | Lantern (`HOW 05 l.5-7`) | aucune : intimider, livrer | porte 15 points d'Encombrement | oui, hors Activité | Test Intermédiaire (+0) de Force Mentale raté : il recourt à la violence | 6/–, 1 CO par jour, 6 CO par semaine, en pièces ou en viande |
 | Angela (`HOW 18 l.5-7`) | *Entraînement* : Pistage, Chevaucher (Cheval) | maître | non | aucun | le prix de l'Entraînement, sinon un service contre un service |
 
-**Lecture du jeu.** L'offre se paie quand on la prend, et vaut pour l'interlude suivant (`delayedEffect`, `auProchainInterlude`). L'aide est l'op `modificateurDActivite` : modificateur au Test, part du coût. L'Activité menée est l'Effet `confierUneActivite` : l'exécutant jette le Test, ses conséquences vont à l'employeur, qui n'y dépense aucune Activité ; le `revers` lit la Maladresse et le DR du même jet.
+**Lecture du jeu.** L'offre se paie quand on la prend, et vaut pour l'interlude suivant (`delayedEffect`, `auProchainInterlude`). L'aide est l'Effet `seFaireAider`, qui joue l'op `modificateurDActivite` : modificateur au Test, part du coût. L'Activité menée est l'Effet `confierUneActivite` : l'exécutant jette le Test, ses conséquences vont à l'employeur, qui n'y dépense aucune Activité ; le `revers` lit la Maladresse et le DR du même jet.
 
 **« Easy (+10) ».** La Difficulté Facile vaut +40 (`LDB 12 l.145-148`) : le nom et le nombre du livre se contredisent. L'aide vaut +10, valeur maison : c'est le bonus d'un Personnage qui apporte son soutien (`LDB 12 l.189`).
 
@@ -482,6 +483,38 @@ Un mercenaire peut aider à une Activité, ou la mener à la place du Personnage
 **Voir aussi** : *Réputation*, *Observer une cible*, *Dernières nouvelles* → LDB 23 ; paie au Statut → [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-activite-confiee-ou-aidee)
+
+---
+
+## Mercenaires — Conscience professionnelle
+
+Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-471`). Une mine tire la même table pour son personnel (`Salzenmund 65 l.72`).
+
+> « Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 09 l.456
+
+| d100 | Particularité | Ce que le jeu en fait |
+|---|---|---|
+| 01-25 | Travail honnête, paie honnête | Rien ne change |
+| 26-30 | Ne travaille que dans sa région, ne voyage pas | Un membre à gages quitte sa compagnie quand elle prend la route |
+| 31-36 | En veut à qui cesse de l'employer, ternit sa réputation | Renvoyé, il coûte 1 Standing à l'employeur jusqu'à l'ouverture du prochain interlude (maison) ; à la mine, rien (maison) |
+| 37-40 | Ambitieux et diligent | Rien ne change |
+| 41-55 | Payé double les Marktags et les Festags | Un quart de paie en plus par semaine, 2 jours sur 8 (maison) |
+| 56-60 | Escroc payé d'avance, absent au travail | Un membre à gages part aussitôt avec son avance, le travail payé à l'interlude ne se fait pas, l'employé de la mine ne vient pas |
+| 61-72 | 10 % de plus que le prix habituel | 10 % de paie en plus |
+| 73-85 | En fait le moins possible : Commandement Difficile (−20) en donnant les instructions, sinon il bâcle | Le Test à l'ouverture d'une rencontre, ou du travail payé à l'interlude ; raté, −20 à ses Tests, ou son aide perdue (maison) |
+| 86-89 | Tatillon, veut tout par écrit | Rien ne change, le contrat se tient pour écrit (maison) |
+| 90-95 | Peut abandonner son poste s'il est distrait | Sans son employeur auprès de lui, −20 à ses Tests (maison) |
+| 96-00 | Arrête de travailler dès que l'employeur a le dos tourné | De même (maison) |
+
+**Lecture du jeu.** La règle optionnelle `conscience-professionnelle`, allumée par défaut, la tire à l'embauche d'un membre à gages, à l'ouverture d'un travail payé à l'interlude, Activité menée ou aide, et pour chaque employé d'une mine. Ce que change chaque rangée est en donnée, au champ `conscience` de la table. L'avance de la première semaine et le prix d'un travail à l'interlude sont convenus avant le tirage : aucune rangée ne les change (maison). Un membre détaché d'une autre compagnie du groupe ne tire rien. Au mineur, bâcler vaut ne rien extraire, et un contremaître tient les mineurs au travail (`Salzenmund 65 l.77`). Le contremaître, l'ingénieur, l'alchimiste et l'avocat n'extraient rien : seuls leur salaire et leur venue suivent leur Conscience (maison).
+
+**Hors de cette table.** L'équipage d'un navire suit son propre système de solde et de moral (`MDG 14`).
+
+**Sources RAW** : `AA 09 l.450-471`, `Salzenmund 65 l.72-77`.
+
+**Voir aussi** : personnel de la mine → [`mine.md`](mine.md#personnel-de-la-mine-staff) ; paie au Statut → [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-conscience-professionnelle)
 
 ---
 

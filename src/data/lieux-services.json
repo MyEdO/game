@@ -4208,52 +4208,28 @@
         "id": "embaucher-un-mineur",
         "label": "Embaucher un mineur",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "marquer",
-                    "sorte": {
-                      "id": "mine"
-                    },
-                    "marque": "mineurs",
-                    "compte": 1
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "regle",
-                "regle": {
-                  "id": "conscience-des-mineurs"
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
                 },
-                "valeur": true
+                "marque": "mineurs",
+                "compte": 1
               },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    }
-                  ]
-                }
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs"
               }
-            }
-          ]
+            ]
+          }
         },
         "temps": {
           "minutes": 60
@@ -4269,80 +4245,56 @@
         "id": "embaucher-cinq-mineurs",
         "label": "Embaucher cinq mineurs",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "marquer",
-                    "sorte": {
-                      "id": "mine"
-                    },
-                    "marque": "mineurs",
-                    "compte": 5
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "regle",
-                "regle": {
-                  "id": "conscience-des-mineurs"
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
                 },
-                "valeur": true
+                "marque": "mineurs",
+                "compte": 5
               },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    }
-                  ]
-                }
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs"
+              },
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs"
+              },
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs"
+              },
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs"
+              },
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs"
               }
-            }
-          ]
+            ]
+          }
         },
         "temps": {
           "minutes": 60
@@ -4377,6 +4329,13 @@
             "ops": [
               {
                 "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "contremaitre"
+              },
+              {
+                "op": "tirerLaConscience",
                 "sorte": {
                   "id": "mine"
                 },
@@ -4421,6 +4380,13 @@
                   "id": "mine"
                 },
                 "marque": "ingenieur"
+              },
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "ingenieur"
               }
             ]
           }
@@ -4461,6 +4427,13 @@
                   "id": "mine"
                 },
                 "marque": "alchimiste"
+              },
+              {
+                "op": "tirerLaConscience",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "alchimiste"
               }
             ]
           }
@@ -4497,6 +4470,13 @@
             "ops": [
               {
                 "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "avocat"
+              },
+              {
+                "op": "tirerLaConscience",
                 "sorte": {
                   "id": "mine"
                 },
@@ -5646,6 +5626,33 @@
               }
             }
           }
+        ],
+        "consciences": [
+          {
+            "rangees": [
+              "conscience-jours-chomes"
+            ],
+            "marque": "mineurs-aux-jours-chomes"
+          },
+          {
+            "rangees": [
+              "conscience-exigeant"
+            ],
+            "marque": "mineurs-exigeants"
+          },
+          {
+            "rangees": [
+              "conscience-tire-au-flanc"
+            ],
+            "marque": "mineurs-tire-au-flanc"
+          },
+          {
+            "rangees": [
+              "conscience-distrait",
+              "conscience-dos-tourne"
+            ],
+            "marque": "mineurs-a-surveiller"
+          }
         ]
       },
       {
@@ -6305,6 +6312,9 @@
             "montant": -2880,
             "depart": true
           }
+        ],
+        "tient": [
+          "mineurs"
         ]
       },
       {

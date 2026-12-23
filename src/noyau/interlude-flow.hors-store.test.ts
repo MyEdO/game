@@ -258,6 +258,8 @@ describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CR
 });
 
 describe('Intermède — les gages des semaines de l’interlude réglés à son ouverture, avant le gaspillage (CRB 044 l.25 ; CRB 101 l.13)', () => {
+  beforeEach(() => reglerLaPartie('conscience-professionnelle', false));
+
   /** Le chef et son homme de main à gages `m`, embauché au geste du noyau, le chef gardant `reste` après l'embauche ;
    *  l'interlude d'une semaine ouvert. Rend la semaine de l'embauche et les faits de gages depuis l'ouverture. */
   function interludeAvecUnHommeDeMain(reste: number) {
@@ -296,7 +298,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
   it('le chef n’a plus rien après l’embauche : l’homme de main part impayé dès l’ouverture', () => {
     const { gages } = interludeAvecUnHommeDeMain(0);
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
-    expect(gages()).toEqual([expect.objectContaining({ cible: 'm', valeur: 0, depart: true })]);
+    expect(gages()).toEqual([expect.objectContaining({ cible: 'm', valeur: 0, depart: 'impaye' })]);
     expect(banc.getState().interlude?.perHero.m, 'l’homme de main parti ne participe pas').toBeUndefined();
   });
 });

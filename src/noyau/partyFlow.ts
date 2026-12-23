@@ -142,8 +142,18 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { gagesHebdo, semaineCourante } from '../engine/gages';
-import { entreeDeFait, faitDAcquis, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede, type FaitDAcquis } from '../engine/faits';
+import { conscienceDe, gagesHebdo, semaineCourante } from '../engine/gages';
+import {
+  entreeDeFait,
+  faitDAcquis,
+  faitDArgent,
+  faitDeGages,
+  faitDePossession,
+  faitDePx,
+  objetPossede,
+  type CauseDuDepart,
+  type FaitDAcquis,
+} from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -167,7 +177,7 @@ import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
-import { nePeutPasDifferer, applyEffects } from './combatEffects';
+import { nePeutPasDifferer, applyEffects, jouerFlowEntier } from './combatEffects';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -206,6 +216,7 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
+import { tirerLaConscienceDuMembre } from './conscience';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
  *  désigne. */
@@ -1438,17 +1449,22 @@ function avanceDesGages(
   compagnie: IdDeCompagnie, options: OptionsDeRecrutement, heros?: Pick<Combatant, 'id' | 'gages'>,
 ): AvanceDesGages | undefined {
   if (!options.aGages || (heros?.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
-  const montant = gagesHebdo(statut, catalogueDu(s));
+  const montant = gagesHebdo(statut, catalogueDu(s), heros?.gages);
   return { montant, compagnie, refus: refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, heros?.id)) };
 }
 
 /** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui la reçoit, et marque
- *  sa semaine payée. LDB 75 l.5 ; MyEdO/game#5222 ; MyEdO/game#7018 */
+ *  sa semaine payée ; à son premier contrat, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`).
+ *  LDB 75 l.5 ; AA 09 l.454 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
   const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages'), heros.id, 'avance payable (`avanceDesGages`)');
-  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat), ...(h.gages?.detacheDe !== undefined && { detacheDe: h.gages.detacheDe }) } })));
+  set((etat) => ecrireActeur(etat, heros.id, (h) => {
+    const { dangereuse: _payee, ...contrat } = h.gages ?? {};
+    return { ...h, gages: { ...contrat, payeeJusqua: semaineCourante(etat) } };
+  }));
   const brass = toBrass(avance.montant);
   get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
+  tirerLaConscienceDuMembre(get, set, heros);
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */
@@ -1493,7 +1509,19 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (!place) return;
-  set(patchDuRenvoi(s, s.forgerUnId, [place], compagnieDeLaPlace(s, place)));
+  const compagnie = compagnieDeLaPlace(s, place);
+  set(patchDuRenvoi(s, s.forgerUnId, [place], compagnie));
+  subirLesConges(get, set, [place], compagnie);
+}
+
+/** Ce que le renvoi des membres à gages de `places` vaut au premier vivant de la compagnie `compagnie` qui les employait
+ *  (`conscienceDe`, `conge`). AA 09 l.462 */
+function subirLesConges(get: Get, set: Set, places: readonly PlaceDuHeros[], compagnie: IdDeCompagnie): void {
+  const employeur = effectifDeLaCompagnie(get(), compagnie).find((h) => !h.dead && !h.gages);
+  if (employeur) for (const { heros: parti } of places) {
+    const conge = parti.dead ? undefined : conscienceDe(parti.gages?.conscience, catalogueDu(get()))?.conge;
+    if (conge) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: employeur.id, ops: conge, label: t('gages.renvoi', { name: nomDe(parti) }) }], undefined, undefined, { heroId: employeur.id }));
+  }
 }
 
 /** MyEdO/game#5219 */
@@ -1515,7 +1543,10 @@ export function renvoyerLesHeros(
     compagnie = compagnieDuPartant;
     places.push(place);
   }
-  if (compagnie !== undefined) set(patchAvecIdsNeufs(s, (idNeuf) => patchDuRenvoi(s, idNeuf, places, compagnie, portee)));
+  if (compagnie !== undefined) {
+    set(patchAvecIdsNeufs(s, (idNeuf) => patchDuRenvoi(s, idNeuf, places, compagnie, portee)));
+    subirLesConges(get, set, places, compagnie);
+  }
   return null;
 }
 
@@ -1562,12 +1593,13 @@ function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu
   };
 }
 
-/** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions : le départ
- *  d'un membre à gages impayé. LDB 75 l.5 ; MyEdO/game#5222 */
-export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
+/** Le membre à gages `h` quitte la partie pour `cause`, sans succession ni refus de siège, avec sa bourse et ses
+ *  possessions ; rend l'entrée du journal qui le dit. LDB 75 l.5 ; AA 09 l.461, l.465 ; MyEdO/game#5222 */
+export function laisserPartirLeHeros(get: Get, set: Set, h: Combatant, cause: CauseDuDepart): EntreeDuJournal {
   const s = get();
-  const place = placeDuHeros(s, heroId);
-  if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+  const place = garanti(placeDuHeros(s, h.id), h.id, 'place du partant');
+  set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== h.id) });
+  return entreeDeFait(h, faitDeGages(h, 0, cause));
 }
 
 /** Les damnés quittent leur place, groupe ou réserve, devenus PNJ : leur bourse et leurs possessions passent à l'héritier

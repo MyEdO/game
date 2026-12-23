@@ -2,34 +2,51 @@
  * LES GAGES (MyEdO/game#5222) : la semaine d'un membre engagé à gages (`Combatant.gages`), que sa compagnie lui paie
  * sans qu'il cotise (`payerUnHerosDeLaCompagnie`) à chaque semaine franchie de l'entretien, son départ impayé (`laisserPartirLeHeros`) ou,
  * détaché, son retour à sa compagnie (`transfererLeReserviste`), et le Test de Commandement du meneur à l'ouverture d'une
- * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine. LDB 75 l.5, l.7 ; CRB 101 l.13 ;
- * MyEdO/game#7018
+ * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine ; et sa Conscience
+ * professionnelle : le sédentaire qui ne voyage pas, le travail bâclé en rencontre. LDB 75 l.5, l.7 ;
+ * CRB 101 l.13 ; AA 09 l.450-471 ; MyEdO/game#7018
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { semainesCompletes } from '../engine/clock';
-import { gagesHebdo } from '../engine/gages';
+import { conscienceDe, gagesHebdo } from '../engine/gages';
 import { actorStatus } from '../engine/social';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
+import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 import { faitsDuMouvement, payerUnHerosDeLaCompagnie } from './bourseFlow';
-import { compagnieDeLaPlace, herosPlaces, placeDuHeros } from './compagnies';
+import { compagnieDeLaPlace, effectifDesVoyageurs, herosPlaces, placeDuHeros, sedentairesParmi, type VoyageursDuTrajet } from './compagnies';
+import { applyEffects, jouerFlowEntier } from './combatEffects';
 import type { CombatHook } from './combatHooks';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { ecrireActeur, meneurDuMonde } from './monde/combatants';
+import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
 import { laisserPartirLeHeros, transfererLeReserviste } from './partyFlow';
-import { openRoll, type RollRequest } from './rollSeam';
+import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
+import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const PAIE_DOUBLE = 'paieDouble';
+const ORDRE_A_L_ENGAGE = 'ordreALEngage';
 
-/** LDB 75 l.7 */
-const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRequest['test'];
+/** LDB 75 l.7 ; AA 09 l.467 */
+export const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRequest['test'];
 
 /** Les membres vivants du groupe engagé qui sont à gages. */
 const aGagesEngages = (party: readonly Combatant[]): Combatant[] => party.filter((h) => h.gages && !h.dead);
+
+/** L'employeur debout du groupe engagé : son meneur parmi les membres qui ne sont pas à gages. */
+const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurChoisi'>): Combatant | undefined =>
+  meneurDeboutDuMonde({ party: party.filter((h) => !h.gages), meneurChoisi });
+
+/** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 09 l.461 */
+export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
+  const partis = sedentairesParmi(effectifDesVoyageurs(get(), voyageurs), get().catalogue).map((h) => laisserPartirLeHeros(get, set, h, 'voyage'));
+  if (partis.length) get().ecrireAuJournal(partis);
+}
 
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
@@ -45,18 +62,21 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
   for (const { id } of herosPlaces(get())) {
     const place = placeDuHeros(get(), id);
     const gages = place?.heros.gages;
-    if (!place || !gages || place.heros.dead || semaine <= gages.payeeJusqua) continue;
+    if (!place || !gages || place.heros.dead) continue;
+    if (semaine <= gages.payeeJusqua) continue;
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
-    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue)) * semaines);
+    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue, gages)) * semaines);
     const debits = payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;
-      if (origine === undefined) laisserPartirLeHeros(get, set, id);
-      else if (transfererLeReserviste(get, set, id, origine, false) !== null) continue;
-      faits.push(entreeDeFait(place.heros, faitDeGages(place.heros, 0, true)));
+      if (origine === undefined) faits.push(laisserPartirLeHeros(get, set, place.heros, 'impaye'));
+      else if (transfererLeReserviste(get, set, id, origine, false) === null) faits.push(entreeDeFait(place.heros, faitDeGages(place.heros, 0, 'impaye')));
       continue;
     }
-    set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { payeeJusqua: semaine, ...(gages.detacheDe !== undefined && { detacheDe: gages.detacheDe }) } })));
+    set((s) => ecrireActeur(s, id, (h) => {
+      const { dangereuse: _payee, ...contrat } = gages;
+      return { ...h, gages: { ...contrat, payeeJusqua: semaine } };
+    }));
     const brass = toBrass(montant);
     faits.push(...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(place.heros, faitDArgent(place.heros, brass)), entreeDeFait(place.heros, faitDeGages(place.heros, brass)));
   }
@@ -69,21 +89,54 @@ const marquerLaSemaine = (get: Get, set: Set): void => {
   set((s) => ecrireActeur(s, ids, (h) => (h.gages ? { ...h, gages: { ...h.gages, dangereuse: true } } : h)));
 };
 
-/** Le Test de Commandement de l'employeur, meneur parmi les membres qui ne sont pas à gages, à l'ouverture d'une rencontre
- *  dangereuse où le groupe engagé compte un membre à gages ; sans employeur engagé, la semaine se marque. LDB 75 l.7 */
+/** Le Test de Commandement de l'employeur (`employeurDebout`) à l'ouverture d'une rencontre
+ *  dangereuse où le groupe engagé compte un membre à gages ; sans employeur debout, la semaine se marque. LDB 75 l.7 */
 const testDuDanger: CombatHook = {
   id: 'gages-rencontre-dangereuse',
   phase: 'onCombatStart',
   run: ({ get, set, battle }) => {
     if (!battle.dangereuse || !aGagesEngages(get().party).length) return;
-    const meneur = meneurDuMonde({ party: get().party.filter((h) => !h.gages), meneurChoisi: get().meneurChoisi });
+    const meneur = employeurDebout(get());
     if (!meneur) return marquerLaSemaine(get, set);
     openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire', stake: combatStakeRef('combat-gages-danger', undefined, get().catalogue) }, PAIE_DOUBLE);
   },
 };
 
+/** Le membre à gages `id` du groupe engagé bâcle son travail jusqu'à la fin de la rencontre, au modificateur de sa Conscience
+ *  professionnelle. AA 09 l.467-470 */
+function bacler(get: Get, set: Set, id: string): void {
+  const h = get().party.find((x) => x.id === id);
+  const bacle = conscienceDe(h?.gages?.conscience, get().catalogue)?.bacle;
+  if (bacle) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: id, ops: [{ op: 'effetDurable', effet: 'travail-bacle', finDeRencontre: true, passive: [{ op: 'testMod', amount: bacle.mod }] }] }], undefined, undefined, { heroId: id }));
+}
+
+/** À l'ouverture d'une rencontre, chaque membre à gages du groupe engagé que sa Conscience professionnelle fait bâcler
+ *  (`conscienceDe`, `bacle`) : sans ordre, sous un Test de Commandement de l'employeur debout ; sans lui, chacun.
+ *  AA 09 l.467-470 */
+const travailEnRencontre: CombatHook = {
+  id: 'gages-conscience-professionnelle',
+  phase: 'onCombatStart',
+  run: ({ get, set }) => {
+    const cat = get().catalogue;
+    const employeur = employeurDebout(get());
+    for (const h of aGagesEngages(get().party)) {
+      const bacle = conscienceDe(h.gages?.conscience, cat)?.bacle;
+      if (!bacle) continue;
+      if (!employeur) bacler(get, set, h.id);
+      else if (bacle.sans === 'ordre') {
+        const ordre = t('gages.ordre', { name: nomDe(h) });
+        const etape = monoStep({
+          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(employeur, ordre, COMMANDEMENT, cat), actor: employeur,
+          difficulty: bacle.difficulty, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, stake: combatStakeRef('travail-bacle', undefined, cat), meta: { choiceTargetId: h.id },
+        }, cat);
+        if (etape) ouvrirLEtape(get, set, etape, ordre);
+      }
+    }
+  },
+};
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [PAIE_DOUBLE] as const;
+export const GENRES_D_ETAPE = [PAIE_DOUBLE, ORDRE_A_L_ENGAGE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -93,6 +146,11 @@ export const TABLES = {
       if (step.result && !step.result.success) marquerLaSemaine(get, set);
       return {};
     },
+    /** Le Test raté laisse l'engagé visé bâcler son travail. AA 09 l.467 */
+    [ORDRE_A_L_ENGAGE]: (get, set, step) => {
+      if (step.result && !step.result.success) bacler(get, set, garanti(step.meta?.choiceTargetId, step.id, 'engagé visé'));
+      return {};
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  crochetsDeCombat: [testDuDanger],
+  crochetsDeCombat: [testDuDanger, travailEnRencontre],
 } satisfies FragmentDeTables;

@@ -1801,6 +1801,7 @@ export interface CascadeStepMeta {
     | EffectSource
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
+    | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
     | Extract<Effect, { type: 'engendrer' }>
     | import('./critiqueDeNavire').FileDeCritiques
     | Flow
@@ -1920,6 +1921,11 @@ export interface CascadeStepMeta {
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
   rangeeDeSuite?: string;
+  /** Le travail payé dont l'étape tire la Conscience professionnelle de l'employé, ou teste l'ordre que l'employeur lui
+   *  donne (`interludeFlow.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
+   *  AA 09 l.450-471 */
+  travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
+  malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */
   compte?: number;
   /** Le Contact d'un héros dont l'étape tire l'évolution (`evolutionDuContact`). DSLF 053 l.9 */

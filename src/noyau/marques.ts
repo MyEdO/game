@@ -9,6 +9,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { cleDeDe, type DemandeDe, type FormuleLiee, type GameOp } from '../engine/ops';
 import { etablissementDe } from '../engine/factions';
+import { conscienceDe } from '../engine/gages';
 import { effectifsEnPlace, marqueDeLaSorte, marquesActives, type MarquePosee } from '../engine/croissances';
 import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -118,6 +119,24 @@ export function demarquer(
     if (jet === undefined || jet > (o.chance ?? 0)) pertes.set(m.id, (pertes.get(m.id) ?? 0) + 1);
   }
   return retirerDesUnites(get, set, ref, pertes);
+}
+
+/** Un employé de la marque `marque` de l'établissement `ref`, sa Conscience professionnelle `rangee` tirée : il s'en va
+ *  quand elle le fait absent et qu'aucune marque ne le tient à son poste (`tient`), ou passe sous celle que la sienne lui
+ *  destine (`consciences`) ; seul sous une marque sans compte, il la porte (`MarquePosee.conscience`).
+ *  AA 09 l.450-471 ; Salzenmund 65 l.72, l.77 */
+export function rangerSelonSaConscience(get: Get, set: Set, ref: RefDeLieu, marque: string, rangee: string): EntreeDuJournal[] {
+  const service = etablissementDe(get().worldMap, ref);
+  if (!service) return [];
+  const cat = catalogueDu(get());
+  const parti = conscienceDe(rangee, cat)?.absent && !marquesActives(service).some((m) => declaree(get(), service, m).tient?.includes(marque));
+  const vers = marqueDeLaSorte(service.kind.id, marque, cat)?.consciences?.find((c) => c.rangees.includes(rangee));
+  if (parti || vers) return [
+    ...retirerDesUnites(get, set, ref, new Map([[marque, 1]])),
+    ...(vers ? marquer(get, set, ref, { op: 'marquer', sorte: service.kind, marque: vers.marque, compte: 1 }, Number, undefined) : []),
+  ];
+  ecrireLesMarques(get, set, ref, (marques) => marques.map((m) => (m.id === marque && m.compte === undefined ? { ...m, conscience: rangee } : m)));
+  return [];
 }
 
 /** La déclaration de la marque `m` que porte `service`. */

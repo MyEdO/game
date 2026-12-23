@@ -54,7 +54,7 @@ export interface GestionDeCompagnie {
   bande: (etat: Etat) => Entite[];
   refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
   avantCreation: (o: Partie) => Jeu | null;
-  apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
+  apres: (o: Partie) => { journal: Ligne[]; refus?: string };
 }
 
 /** Les deux réponses à l'avis d'une partie gardée (`avisDeRemplacement`), sous l'id de leur bouton : `accepte`, la partie
@@ -251,7 +251,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         if (ouverture) poser(jouerLeJeu(o, ouverture, panneau));
       }
       poser(jouerLeJeu(o, jeu, panneau));
-      const suite = config.apres(o, jeu);
+      const suite = config.apres(o);
       lignes.push(...suite.journal);
       refus = suite.refus ?? null;
     });

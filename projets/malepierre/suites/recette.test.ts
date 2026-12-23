@@ -72,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 103, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 36, chefTombe: true, pxDuSolde: [65, 0, 32, 32, 32], destinDepense: true, sequelle: true },
-  { graine: 3, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 65, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 2, chefTombe: true, pxDuSolde: [65, 32, 0, 32, 32], destinDepense: true, sequelle: true },
+  { graine: 1, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -179,7 +179,7 @@ describe('recette du projet malepierre', () => {
     for (const bande of [s.party, bandeAdverse]) {
       const [chef, ...membres] = bande;
       expect(chef!.gages, `${chef!.label}, le chef, n’est pas à gages`).toBeUndefined();
-      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toEqual({ payeeJusqua: semaineCourante(s) });
+      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toMatchObject({ payeeJusqua: semaineCourante(s) });
     }
     const payes = faits.filter((f) => f.genre === 'gages');
     expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
@@ -390,7 +390,7 @@ describe('recette du projet malepierre', () => {
         expect([...destinDeLaBataille.keys()].filter((id) => !finDeSemaine.some((h) => h.id === id)), 'un héros de la bataille ni à la compagnie ni relevé').toEqual([]);
         expect(finDeSemaine.filter((h) => destinDeLaBataille.has(h.id) && (h.fate ?? 0) > destinDeLaBataille.get(h.id)!).map((h) => h.id), 'un Destin dépensé depuis la bataille revenu à la fin de la semaine, morts relevés compris').toEqual([]);
         expect(aGages(), 'un membre à gages parti, impayé').toEqual(aGagesALaVeille);
-        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toEqual({ payeeJusqua: semaineCourante(semaine) });
+        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toMatchObject({ payeeJusqua: semaineCourante(semaine) });
 
         const s = o.partie.etat();
         const rechargee = recharger(relue(sauver(o, DATE)));
