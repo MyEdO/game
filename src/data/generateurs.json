@@ -83,5 +83,5800 @@
         }
       }
     }
+  },
+  {
+    "id": "taverne-du-vieux-monde",
+    "type": "generateurs",
+    "label": "Taverne",
+    "maison": "Composition d’adaptation (MyEdO/game#7489) : TAV laisse au MJ l’ordre des tables, le nombre de groupes de clients (deux ici) et la particularité, facultative au livre (TAV 08 l.5) et toujours tirée ici. Le personnel, les boissons, la nourriture et le couchage se tirent chacun à part ; « and roll again » ajoute un seul second plat, ou une seule seconde capacité. La soirée passée dure quatre heures.",
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 4,
+      "note": "TAV 04 l.5-21"
+    },
+    "etapes": [
+      {
+        "id": "situation",
+        "label": "Situation",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-situation",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "rang",
+        "label": "Rang",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "situation"
+          },
+          "tables": {
+            "taverne-en-ville": {
+              "id": "taverne-rang-en-ville",
+              "type": "table"
+            },
+            "taverne-de-campagne": {
+              "id": "taverne-rang-a-la-campagne",
+              "type": "table"
+            },
+            "relais-de-poste": {
+              "id": "taverne-rang-d-un-relais",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "nom",
+        "label": "Nom",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-nom",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "ambiance",
+        "label": "Ambiance",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-ambiance",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        }
+      },
+      {
+        "id": "particularite",
+        "label": "Particularité",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-particularite",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        }
+      },
+      {
+        "id": "particularite-exotique",
+        "label": "Particularité exotique",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-particularite-exotique",
+            "type": "table"
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "particularite"
+          },
+          "rangees": [
+            "taverne-particularite-exotique"
+          ]
+        }
+      },
+      {
+        "id": "personnel",
+        "label": "Personnel",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-personnel-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-personnel-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-personnel-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-personnel-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-personnel-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-personnel-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-personnel-or",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "boissons",
+        "label": "Boissons",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-boissons-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-boissons-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-boissons-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-boissons-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-boissons-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-boissons-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-boissons-or",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "nourriture",
+        "label": "Nourriture",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "personnel"
+          },
+          "tables": {
+            "personnel-bronze-1": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-2": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-3": {
+              "id": "taverne-nourriture-bronze-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-bronze-4": {
+              "id": "taverne-nourriture-bronze-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-bronze-5": {
+              "id": "taverne-nourriture-bronze-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-bronze-6": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-7": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-8": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-9": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-10": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-argent-1": {
+              "id": "taverne-nourriture-argent-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-argent-2": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-3": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-4": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-5": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-6": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-7": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-8": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-9": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-10": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-or-1": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-2": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-3": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-4": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-5": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-6": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-7": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-8": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-9": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-10": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "second-plat",
+        "label": "Second plat",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "personnel"
+          },
+          "tables": {
+            "personnel-bronze-1": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-2": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-3": {
+              "id": "taverne-nourriture-bronze-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-bronze-4": {
+              "id": "taverne-nourriture-bronze-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-bronze-5": {
+              "id": "taverne-nourriture-bronze-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-bronze-6": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-7": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-8": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-9": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-bronze-10": {
+              "id": "taverne-nourriture-bronze",
+              "type": "table"
+            },
+            "personnel-argent-1": {
+              "id": "taverne-nourriture-argent-personnel-reduit",
+              "type": "table"
+            },
+            "personnel-argent-2": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-3": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-4": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-5": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-6": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-7": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-8": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-9": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-argent-10": {
+              "id": "taverne-nourriture-argent",
+              "type": "table"
+            },
+            "personnel-or-1": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-2": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-3": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-4": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-5": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-6": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-7": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-8": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-9": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            },
+            "personnel-or-10": {
+              "id": "taverne-nourriture-or",
+              "type": "table"
+            }
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "nourriture"
+          },
+          "rangees": [
+            "nourriture-bronze-5",
+            "nourriture-bronze-8",
+            "nourriture-argent-4",
+            "nourriture-argent-8",
+            "nourriture-bronze-reduit-5",
+            "nourriture-bronze-reduit-8",
+            "nourriture-argent-reduit-4",
+            "nourriture-argent-reduit-8"
+          ]
+        }
+      },
+      {
+        "id": "couchage",
+        "label": "Couchage",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-couchage-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-couchage-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-couchage-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-couchage-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-couchage-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-couchage-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-couchage-or",
+              "type": "table"
+            }
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "situation"
+          },
+          "parRangee": {
+            "taverne-en-ville": 0,
+            "taverne-de-campagne": 0,
+            "relais-de-poste": 3
+          }
+        }
+      },
+      {
+        "id": "capacite",
+        "label": "Capacité",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-capacite-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-capacite-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-capacite-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-capacite-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-capacite-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-capacite-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-capacite-or",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "seconde-capacite",
+        "label": "Seconde capacité",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-capacite-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-capacite-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-capacite-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-capacite-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-capacite-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-capacite-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-capacite-or",
+              "type": "table"
+            }
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "capacite"
+          },
+          "rangees": [
+            "capacite-bronze-3",
+            "capacite-bronze-5",
+            "capacite-bronze-7"
+          ]
+        }
+      },
+      {
+        "id": "jeux",
+        "label": "Jeux",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-jeux-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-jeux-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-jeux-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-jeux-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-jeux-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-jeux-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-jeux-or",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "spectacle",
+        "label": "Spectacle",
+        "tirage": {
+          "sur": "selon",
+          "etape": {
+            "id": "rang"
+          },
+          "tables": {
+            "rang-de-ville-bronze": {
+              "id": "taverne-spectacle-bronze",
+              "type": "table"
+            },
+            "rang-de-campagne-bronze": {
+              "id": "taverne-spectacle-bronze",
+              "type": "table"
+            },
+            "rang-de-ville-argent": {
+              "id": "taverne-spectacle-argent",
+              "type": "table"
+            },
+            "rang-de-campagne-argent": {
+              "id": "taverne-spectacle-argent",
+              "type": "table"
+            },
+            "rang-de-relais-argent": {
+              "id": "taverne-spectacle-argent",
+              "type": "table"
+            },
+            "rang-de-ville-or": {
+              "id": "taverne-spectacle-or",
+              "type": "table"
+            },
+            "rang-de-campagne-or": {
+              "id": "taverne-spectacle-or",
+              "type": "table"
+            }
+          }
+        }
+      },
+      {
+        "id": "premiers-clients",
+        "label": "Premiers clients",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-clients",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        }
+      },
+      {
+        "id": "premiers-criminels",
+        "label": "Premiers clients : criminel",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-clients-criminels",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "premiers-clients"
+          },
+          "rangees": [
+            "clients-criminel",
+            "clients-criminel-cossu"
+          ]
+        }
+      },
+      {
+        "id": "premiers-exotiques",
+        "label": "Premiers clients : exotique",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-clients-exotiques",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "premiers-clients"
+          },
+          "rangees": [
+            "clients-exotique",
+            "clients-exotique-cossu"
+          ]
+        }
+      },
+      {
+        "id": "seconds-clients",
+        "label": "Seconds clients",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-clients",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        }
+      },
+      {
+        "id": "seconds-criminels",
+        "label": "Seconds clients : criminel",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-clients-criminels",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "seconds-clients"
+          },
+          "rangees": [
+            "clients-criminel",
+            "clients-criminel-cossu"
+          ]
+        }
+      },
+      {
+        "id": "seconds-exotiques",
+        "label": "Seconds clients : exotique",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "taverne-clients-exotiques",
+            "type": "table"
+          }
+        },
+        "mod": {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": 0,
+            "rang-de-campagne-bronze": 0,
+            "rang-de-ville-argent": 5,
+            "rang-de-campagne-argent": 5,
+            "rang-de-relais-argent": 5,
+            "rang-de-ville-or": 10,
+            "rang-de-campagne-or": 10
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "seconds-clients"
+          },
+          "rangees": [
+            "clients-exotique",
+            "clients-exotique-cossu"
+          ]
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "etablissement",
+      "sorte": {
+        "id": "auberge"
+      },
+      "nom": {
+        "id": "nom"
+      },
+      "vues": [
+        "ambiance",
+        "personnel",
+        "capacite",
+        "seconde-capacite",
+        "spectacle"
+      ],
+      "offres": [
+        {
+          "id": "boire-petite-biere",
+          "label": "Une pinte de petite bière",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "petite-biere-pinte"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 2
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-petite-biere-mauvaise",
+          "label": "Une pinte de petite bière",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "petite-biere-mauvaise"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 2
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-biere",
+          "label": "Une pinte de bière",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "biere-pinte"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 3
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-biere-mauvaise",
+          "label": "Une pinte de bière",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "biere-mauvaise"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 3
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-biere-forte",
+          "label": "Une pinte de bière forte",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "biere-forte-pinte"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 5
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-biere-naine",
+          "label": "Une pinte de bière naine",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "biere-naine-pinte"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 9
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-alcool-rude",
+          "label": "Un verre d’alcool rude",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "alcool-rude-verre"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 2
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-spiritueux",
+          "label": "Un verre de spiritueux",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "vin-spiritueux-verre"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 4
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "emporter-spiritueux",
+          "label": "Une pinte de spiritueux",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "spiritueux-pinte"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 24
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-alcool-d-excellence",
+          "label": "Un verre d’alcool d’excellence",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "alcool-d-excellence-verre"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 8
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-vin",
+          "label": "Un verre de vin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "vin-spiritueux-verre"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 4
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-vin-fin",
+          "label": "Un verre de vin fin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "vin-fin-verre"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 8
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "boire-vin-legendaire",
+          "label": "Un verre de vin légendaire",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "vin-legendaire-verre"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 48
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-en-cas",
+          "label": "Un en-cas",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "en-cas"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 2
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-ragout",
+          "label": "Un ragoût",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "ragout-de-taverne"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 4
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-plat-simple",
+          "label": "Un plat simple",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "plat-simple"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 10
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-repas",
+          "label": "Un repas",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "repas-auberge"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 12
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-en-cas-fin",
+          "label": "Un en-cas fin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "en-cas-fin"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 4
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-ragout-fin",
+          "label": "Un ragoût fin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "ragout-fin"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 8
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-repas-fin",
+          "label": "Un repas fin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "repas-fin"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 24
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-repas-somptueux",
+          "label": "Un repas somptueux",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "repas-somptueux"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 36
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-en-cas-mauvais",
+          "label": "Un en-cas",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "en-cas-mauvais"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 1
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-ragout-mauvais",
+          "label": "Un ragoût",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "ragout-mauvais"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 2
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-plat-simple-mauvais",
+          "label": "Un plat simple",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "plat-simple-mauvais"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 5
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "manger-repas-mauvais",
+          "label": "Un repas",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "giveTrapping",
+              "objet": {
+                "id": "repas-mauvais"
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          },
+          "prix": {
+            "montant": {
+              "brass": 6
+            },
+            "payeur": "groupe"
+          }
+        },
+        {
+          "id": "passer-la-soiree",
+          "label": "Passer la soirée",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "table": {
+                    "id": "evenements-de-taverne"
+                  }
+                }
+              ]
+            }
+          },
+          "temps": {
+            "minutes": 240
+          }
+        },
+        {
+          "id": "jouer-bete-tailleurs-bronze",
+          "label": "Jouer à la Bête parmi les Tailleurs",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "bete-tailleurs",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-bete-tailleurs-bronze-tournoi",
+          "label": "Jouer à la Bête parmi les Tailleurs",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "bete-tailleurs",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-pierres-bronze",
+          "label": "Jouer aux pierres",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "pierres",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-pierres-bronze-tournoi",
+          "label": "Jouer aux pierres",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "pierres",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-moulins-bronze",
+          "label": "Jouer aux moulins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "moulins",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-moulins-bronze-tournoi",
+          "label": "Jouer aux moulins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "moulins",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-al-zahr-bronze",
+          "label": "Jouer à l’Al-zahr",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "al-zahr",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-al-zahr-bronze-tournoi",
+          "label": "Jouer à l’Al-zahr",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "al-zahr",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-dominos-bronze",
+          "label": "Jouer aux dominos",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "dominos",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-dominos-bronze-tournoi",
+          "label": "Jouer aux dominos",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "dominos",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-flechettes-bronze",
+          "label": "Jouer aux fléchettes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "flechettes",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-flechettes-bronze-tournoi",
+          "label": "Jouer aux fléchettes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "flechettes",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-alvatafl-bronze",
+          "label": "Jouer à l’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "alvatafl",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-alvatafl-bronze-tournoi",
+          "label": "Jouer à l’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "alvatafl",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-pierres-argent",
+          "label": "Jouer aux pierres",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "pierres",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-pierres-argent-tournoi",
+          "label": "Jouer aux pierres",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "pierres",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-moulins-argent",
+          "label": "Jouer aux moulins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "moulins",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-moulins-argent-tournoi",
+          "label": "Jouer aux moulins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "moulins",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-cerevis-argent",
+          "label": "Jouer au Cerevis",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "cerevis",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-cerevis-argent-tournoi",
+          "label": "Jouer au Cerevis",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "cerevis",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-al-zahr-argent",
+          "label": "Jouer à l’Al-zahr",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "al-zahr",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-al-zahr-argent-tournoi",
+          "label": "Jouer à l’Al-zahr",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "al-zahr",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-dominos-argent",
+          "label": "Jouer aux dominos",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "dominos",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-dominos-argent-tournoi",
+          "label": "Jouer aux dominos",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "dominos",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-flechettes-argent",
+          "label": "Jouer aux fléchettes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "flechettes",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-flechettes-argent-tournoi",
+          "label": "Jouer aux fléchettes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "flechettes",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-alvatafl-argent",
+          "label": "Jouer à l’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "alvatafl",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-alvatafl-argent-tournoi",
+          "label": "Jouer à l’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "alvatafl",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-boules-argent",
+          "label": "Jouer aux boules",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "boules",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-boules-argent-tournoi",
+          "label": "Jouer aux boules",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "boules",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-moulins-or",
+          "label": "Jouer aux moulins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "moulins",
+                "stakeBrass": 240
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-cerevis-or",
+          "label": "Jouer au Cerevis",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "cerevis",
+                "stakeBrass": 240
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-boules-or",
+          "label": "Jouer aux boules",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "boules",
+                "stakeBrass": 240
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-alvatafl-or",
+          "label": "Jouer à l’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "alvatafl",
+                "stakeBrass": 240
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-alvatafl-grand-tournoi",
+          "label": "Jouer à l’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "alvatafl",
+                "stakeBrass": 720
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "parler-clients-famille",
+          "label": "Parler à la famille",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-trio-de-musiciens",
+          "label": "Parler aux trois musiciens",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-tribuns-radicaux",
+          "label": "Abonder dans le sens des tribuns en habits d’ouvriers",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-tribuns-radicaux-autrement",
+          "label": "Parler aux tribuns en habits d’ouvriers sans les approuver",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-anciens-grincheux",
+          "label": "Parler aux anciens",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-jeunes-du-moulin",
+          "label": "Parler aux jeunes gens hilares",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-petits-joueurs",
+          "label": "Parler aux joueurs de cartes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-compagnons-de-jeu",
+          "label": "Laisser finir les joueurs d’Alvatafl, puis leur parler",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-compagnons-de-jeu-autrement",
+          "label": "Interrompre les joueurs d’Alvatafl",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-buveurs",
+          "label": "Parler aux buveurs",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-buveur-abattu",
+          "label": "Parler au buveur solitaire",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-convoyeurs-de-betes",
+          "label": "Parler aux convoyeurs de bêtes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-comediens-au-repos",
+          "label": "Parler aux comédiens",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-grands-soiffards",
+          "label": "Parler aux deux soiffards",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-tribuns-reactionnaires",
+          "label": "Abonder dans le sens des tribuns bien mis",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-tribuns-reactionnaires-autrement",
+          "label": "Parler aux tribuns bien mis sans les approuver",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-couple-en-rendez-vous",
+          "label": "Parler au couple",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-universitaires",
+          "label": "Parler aux universitaires",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-gens-de-maison",
+          "label": "Parler aux gens de maison",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-ecclesiastiques",
+          "label": "Parler aux ecclésiastiques",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "intermediaire"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-marchand-et-ses-gens",
+          "label": "Parler au marchand et à ses gens",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-baladin",
+          "label": "Parler au baladin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-gros-joueurs",
+          "label": "Parler aux joueurs de cartes qui misent gros",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-fringants-officiers",
+          "label": "Parler aux officiers",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-jeunes-aristocrates",
+          "label": "Parler aux jeunes aristocrates",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "complexe"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-clients-haut-personnage",
+          "label": "Parler au haut personnage",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-petits-pirates",
+          "label": "Parler à la bande de rudes gaillards",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-braconnier",
+          "label": "Parler à l’homme au gibier",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-receleur",
+          "label": "Parler au vendeur de bijoux",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-ivrognes-querelleurs",
+          "label": "Parler aux trois ivrognes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-membres-d-une-bande",
+          "label": "Parler aux trois hommes que l’on respecte",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-coupe-bourse",
+          "label": "Parler au client solitaire",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-chef-de-bande",
+          "label": "Parler au notable et à son escorte",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "complexe"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-duelliste",
+          "label": "Parler aux trois jeunes gens armés",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "complexe"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-gentleman-cambrioleur",
+          "label": "Parler au client élégant",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-criminel-escroc",
+          "label": "Parler au négociant en vins fins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-voyageurs-lointains",
+          "label": "Parler aux voyageurs venus de loin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "complexe"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-theoricien-du-complot",
+          "label": "Parler au client volubile",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresFacile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-colporteurs",
+          "label": "Parler aux colporteurs",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-vendeur-de-sucreries",
+          "label": "Parler au vendeur de sucreries",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-vente-de-viande",
+          "label": "Parler aux vendeurs de viande",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "intermediaire"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-patrouille-au-repos",
+          "label": "Parler à la patrouille au repos",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-marchande-de-vin",
+          "label": "Parler à la marchande de vin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "facile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-missionnaires",
+          "label": "Parler aux missionnaires",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-guerisseur",
+          "label": "Parler au guérisseur",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-pretre-de-sigmar",
+          "label": "Parler au prêtre de Sigmar",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "accessible"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-sorcier-patente",
+          "label": "Parler au sorcier",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "intermediaire"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-celebrite",
+          "label": "Parler à la célébrité",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "intermediaire"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-avocats",
+          "label": "Parler aux avocats",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-partie-de-chasse",
+          "label": "Parler aux chasseurs",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "difficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-exotique-cortege-noble",
+          "label": "Parler au cortège",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "tresDifficile"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        },
+        {
+          "id": "parler-taverne-exotique-magicienne-sans-licence",
+          "label": "Parler à la cliente à l’écart",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ouvrirLEtablissement",
+              "ecran": "rumeurs",
+              "difficulty": "intermediaire"
+            }
+          },
+          "temps": {
+            "minutes": {
+              "rule": "auberge-recueillir-informations-minutes"
+            }
+          }
+        }
+      ],
+      "apports": [
+        {
+          "etape": {
+            "id": "boissons"
+          },
+          "parRangee": {
+            "boissons-bronze-1": {
+              "offres": [
+                "boire-petite-biere-mauvaise"
+              ]
+            },
+            "boissons-bronze-2": {
+              "offres": [
+                "boire-petite-biere"
+              ]
+            },
+            "boissons-bronze-3": {
+              "offres": [
+                "boire-biere-mauvaise"
+              ]
+            },
+            "boissons-bronze-4": {
+              "offres": [
+                "boire-biere"
+              ]
+            },
+            "boissons-bronze-5": {
+              "offres": [
+                "boire-biere"
+              ]
+            },
+            "boissons-bronze-6": {
+              "offres": [
+                "boire-petite-biere",
+                "boire-biere"
+              ]
+            },
+            "boissons-bronze-7": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte"
+              ]
+            },
+            "boissons-bronze-8": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-alcool-rude"
+              ]
+            },
+            "boissons-bronze-9": {
+              "offres": [
+                "boire-biere",
+                "boire-alcool-rude",
+                "boire-vin"
+              ]
+            },
+            "boissons-bronze-10": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-alcool-rude",
+                "boire-vin"
+              ]
+            },
+            "boissons-argent-1": {
+              "offres": [
+                "boire-biere"
+              ]
+            },
+            "boissons-argent-2": {
+              "offres": [
+                "boire-biere"
+              ]
+            },
+            "boissons-argent-3": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte"
+              ]
+            },
+            "boissons-argent-4": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte"
+              ]
+            },
+            "boissons-argent-5": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-alcool-rude"
+              ]
+            },
+            "boissons-argent-6": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-vin"
+              ]
+            },
+            "boissons-argent-7": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-naine",
+                "boire-biere-forte",
+                "boire-alcool-rude",
+                "boire-vin"
+              ]
+            },
+            "boissons-argent-8": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin"
+              ]
+            },
+            "boissons-argent-9": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin"
+              ]
+            },
+            "boissons-argent-10": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-naine",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin",
+                "boire-vin-fin"
+              ]
+            },
+            "boissons-or-1": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin"
+              ]
+            },
+            "boissons-or-2": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin",
+                "boire-vin-fin"
+              ]
+            },
+            "boissons-or-3": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin",
+                "boire-vin-fin"
+              ]
+            },
+            "boissons-or-4": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-naine",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin",
+                "boire-vin-fin"
+              ]
+            },
+            "boissons-or-5": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin-fin",
+                "boire-alcool-d-excellence"
+              ]
+            },
+            "boissons-or-6": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-naine",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin-fin",
+                "boire-alcool-d-excellence"
+              ]
+            },
+            "boissons-or-7": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin-fin",
+                "boire-vin-legendaire"
+              ]
+            },
+            "boissons-or-8": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin-fin",
+                "boire-alcool-d-excellence",
+                "boire-vin-legendaire"
+              ]
+            },
+            "boissons-or-9": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-forte",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin-fin",
+                "boire-alcool-d-excellence",
+                "boire-vin-legendaire"
+              ]
+            },
+            "boissons-or-10": {
+              "offres": [
+                "boire-biere",
+                "boire-biere-naine",
+                "boire-spiritueux",
+                "emporter-spiritueux",
+                "boire-vin-fin",
+                "boire-alcool-d-excellence",
+                "boire-vin-legendaire"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "nourriture"
+          },
+          "parRangee": {
+            "nourriture-bronze-3": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-4": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-bronze-5": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-bronze-6": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 2
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-7": {
+              "offres": [
+                "manger-ragout"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 4
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-8": {
+              "offres": [
+                "manger-ragout"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 4
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-9": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-10": {
+              "offres": [
+                "manger-plat-simple"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-1": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-argent-2": {
+              "offres": [
+                "manger-ragout"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 4
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-3": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-4": {
+              "offres": [
+                "manger-plat-simple"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-5": {
+              "offres": [
+                "manger-plat-simple"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-6": {
+              "offres": [
+                "manger-repas-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 6
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-7": {
+              "offres": [
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-8": {
+              "offres": [
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-9": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-10": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-1": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-or-2": {
+              "offres": [
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-3": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-4": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-5": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 12
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-6": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-fin"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 24
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-7": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-fin"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 24
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-8": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-fin"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 24
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-9": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-somptueux"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 36
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-or-10": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-somptueux"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 36
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-reduit-3": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-4": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-5": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-6": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 2
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-reduit-7": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 2
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-reduit-8": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 2
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-reduit-9": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-bronze-reduit-10": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-1": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-2": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 2
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-3": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-4": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-5": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-6": {
+              "offres": [
+                "manger-repas-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 6
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-7": {
+              "offres": [
+                "manger-repas-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 6
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-8": {
+              "offres": [
+                "manger-repas-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 6
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-9": {
+              "offres": [
+                "manger-ragout-mauvais",
+                "manger-plat-simple-mauvais",
+                "manger-repas-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 6
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            },
+            "nourriture-argent-reduit-10": {
+              "offres": [
+                "manger-ragout-mauvais",
+                "manger-plat-simple-mauvais",
+                "manger-repas-mauvais"
+              ],
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "repas",
+                    "prix": {
+                      "brass": 6
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "courante-galopante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 17,
+                      "note": "TAV 16 l.79-141"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "second-plat"
+          },
+          "parRangee": {
+            "nourriture-bronze-3": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-4": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-bronze-5": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-bronze-6": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ]
+            },
+            "nourriture-bronze-7": {
+              "offres": [
+                "manger-ragout"
+              ]
+            },
+            "nourriture-bronze-8": {
+              "offres": [
+                "manger-ragout"
+              ]
+            },
+            "nourriture-bronze-9": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-bronze-10": {
+              "offres": [
+                "manger-plat-simple"
+              ]
+            },
+            "nourriture-argent-1": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-argent-2": {
+              "offres": [
+                "manger-ragout"
+              ]
+            },
+            "nourriture-argent-3": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-argent-4": {
+              "offres": [
+                "manger-plat-simple"
+              ]
+            },
+            "nourriture-argent-5": {
+              "offres": [
+                "manger-plat-simple"
+              ]
+            },
+            "nourriture-argent-6": {
+              "offres": [
+                "manger-repas-mauvais"
+              ]
+            },
+            "nourriture-argent-7": {
+              "offres": [
+                "manger-repas"
+              ]
+            },
+            "nourriture-argent-8": {
+              "offres": [
+                "manger-repas"
+              ]
+            },
+            "nourriture-argent-9": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ]
+            },
+            "nourriture-argent-10": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ]
+            },
+            "nourriture-or-1": {
+              "offres": [
+                "manger-en-cas"
+              ]
+            },
+            "nourriture-or-2": {
+              "offres": [
+                "manger-repas"
+              ]
+            },
+            "nourriture-or-3": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ]
+            },
+            "nourriture-or-4": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ]
+            },
+            "nourriture-or-5": {
+              "offres": [
+                "manger-ragout",
+                "manger-plat-simple",
+                "manger-repas"
+              ]
+            },
+            "nourriture-or-6": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-fin"
+              ]
+            },
+            "nourriture-or-7": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-fin"
+              ]
+            },
+            "nourriture-or-8": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-fin"
+              ]
+            },
+            "nourriture-or-9": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-somptueux"
+              ]
+            },
+            "nourriture-or-10": {
+              "offres": [
+                "manger-en-cas-fin",
+                "manger-ragout-fin",
+                "manger-repas-somptueux"
+              ]
+            },
+            "nourriture-bronze-reduit-3": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-4": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-5": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-6": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-7": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-8": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-9": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-bronze-reduit-10": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-1": {
+              "offres": [
+                "manger-en-cas-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-2": {
+              "offres": [
+                "manger-ragout-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-3": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-4": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-5": {
+              "offres": [
+                "manger-plat-simple-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-6": {
+              "offres": [
+                "manger-repas-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-7": {
+              "offres": [
+                "manger-repas-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-8": {
+              "offres": [
+                "manger-repas-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-9": {
+              "offres": [
+                "manger-ragout-mauvais",
+                "manger-plat-simple-mauvais",
+                "manger-repas-mauvais"
+              ]
+            },
+            "nourriture-argent-reduit-10": {
+              "offres": [
+                "manger-ragout-mauvais",
+                "manger-plat-simple-mauvais",
+                "manger-repas-mauvais"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "couchage"
+          },
+          "parRangee": {
+            "couchage-bronze-1": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-bronze-2": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-bronze-3": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-bronze-4": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-bronze-5": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "verole-urticante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-bronze-6": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-bronze-7": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 5
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "verole-urticante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-bronze-8": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-bronze-9": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  },
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 60
+                    },
+                    "risque": {
+                      "maladie": {
+                        "id": "verole-urticante"
+                      },
+                      "pourcent": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-bronze-10": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  },
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-1": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-argent-2": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-3": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-4": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  },
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-5": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  },
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-6": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  },
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-7": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "commune",
+                    "prix": {
+                      "brass": 10
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.11-15"
+                    }
+                  },
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-8": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-9": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-argent-10": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  },
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-1": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-or-2": {
+              "rest": {
+                "couchages": []
+              }
+            },
+            "couchage-or-3": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-4": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-5": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "chambre",
+                    "prix": {
+                      "brass": 120
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.17-21"
+                    }
+                  },
+                  {
+                    "id": "grande",
+                    "prix": {
+                      "brass": 168
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.23-27"
+                    }
+                  },
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-6": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-7": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-8": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-9": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            },
+            "couchage-or-10": {
+              "rest": {
+                "couchages": [
+                  {
+                    "id": "belle",
+                    "prix": {
+                      "brass": 240
+                    },
+                    "source": {
+                      "book": "taverns-of-the-old-world",
+                      "page": 18,
+                      "note": "TAV 18 l.29-31"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "jeux"
+          },
+          "parRangee": {
+            "jeux-bronze-2": {
+              "offres": [
+                "jouer-bete-tailleurs-bronze"
+              ]
+            },
+            "jeux-bronze-3": {
+              "offres": [
+                "jouer-pierres-bronze"
+              ]
+            },
+            "jeux-bronze-4": {
+              "offres": [
+                "jouer-moulins-bronze"
+              ]
+            },
+            "jeux-bronze-7": {
+              "offres": [
+                "jouer-al-zahr-bronze"
+              ]
+            },
+            "jeux-bronze-8": {
+              "offres": [
+                "jouer-dominos-bronze"
+              ]
+            },
+            "jeux-bronze-9": {
+              "offres": [
+                "jouer-flechettes-bronze"
+              ]
+            },
+            "jeux-bronze-10": {
+              "offres": [
+                "jouer-alvatafl-bronze"
+              ]
+            },
+            "jeux-argent-2": {
+              "offres": [
+                "jouer-pierres-argent"
+              ]
+            },
+            "jeux-argent-3": {
+              "offres": [
+                "jouer-moulins-argent"
+              ]
+            },
+            "jeux-argent-5": {
+              "offres": [
+                "jouer-cerevis-argent"
+              ]
+            },
+            "jeux-argent-6": {
+              "offres": [
+                "jouer-al-zahr-argent"
+              ]
+            },
+            "jeux-argent-7": {
+              "offres": [
+                "jouer-dominos-argent"
+              ]
+            },
+            "jeux-argent-8": {
+              "offres": [
+                "jouer-flechettes-argent"
+              ]
+            },
+            "jeux-argent-9": {
+              "offres": [
+                "jouer-alvatafl-argent"
+              ]
+            },
+            "jeux-argent-10": {
+              "offres": [
+                "jouer-boules-argent"
+              ]
+            },
+            "jeux-or-4": {
+              "offres": [
+                "jouer-moulins-or"
+              ]
+            },
+            "jeux-or-6": {
+              "offres": [
+                "jouer-cerevis-or"
+              ]
+            },
+            "jeux-or-7": {
+              "offres": [
+                "jouer-boules-or"
+              ]
+            },
+            "jeux-or-8": {
+              "offres": [
+                "jouer-alvatafl-or"
+              ]
+            },
+            "jeux-or-9": {
+              "offres": [
+                "jouer-alvatafl-or"
+              ]
+            },
+            "jeux-or-10": {
+              "offres": [
+                "jouer-alvatafl-or"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "particularite"
+          },
+          "parRangee": {
+            "taverne-racket-ou-impots": {
+              "prixPct": 25
+            },
+            "taverne-offres-speciales": {
+              "prixPct": -50
+            },
+            "taverne-rien-a-manger": {
+              "remplace": {
+                "manger-en-cas": null,
+                "manger-ragout": null,
+                "manger-plat-simple": null,
+                "manger-repas": null,
+                "manger-en-cas-fin": null,
+                "manger-ragout-fin": null,
+                "manger-repas-fin": null,
+                "manger-repas-somptueux": null,
+                "manger-en-cas-mauvais": null,
+                "manger-ragout-mauvais": null,
+                "manger-plat-simple-mauvais": null,
+                "manger-repas-mauvais": null
+              }
+            },
+            "taverne-plats-de-mauvaise-qualite": {
+              "remplace": {
+                "manger-en-cas": "manger-en-cas-mauvais",
+                "manger-ragout": "manger-ragout-mauvais",
+                "manger-plat-simple": "manger-plat-simple-mauvais",
+                "manger-repas": "manger-repas-mauvais",
+                "manger-en-cas-fin": "manger-en-cas-mauvais",
+                "manger-ragout-fin": "manger-ragout-mauvais",
+                "manger-repas-fin": "manger-repas-mauvais",
+                "manger-repas-somptueux": "manger-repas-mauvais"
+              }
+            },
+            "taverne-personnel-absent": {
+              "remplace": {
+                "manger-en-cas": "manger-en-cas-mauvais",
+                "manger-ragout": "manger-ragout-mauvais",
+                "manger-plat-simple": "manger-plat-simple-mauvais",
+                "manger-repas": "manger-repas-mauvais",
+                "manger-en-cas-fin": "manger-en-cas-mauvais",
+                "manger-ragout-fin": "manger-ragout-mauvais",
+                "manger-repas-fin": "manger-repas-mauvais",
+                "manger-repas-somptueux": "manger-repas-mauvais"
+              }
+            },
+            "taverne-tournoi-de-des-ou-de-cartes": {
+              "remplace": {
+                "jouer-bete-tailleurs-bronze": "jouer-bete-tailleurs-bronze-tournoi",
+                "jouer-pierres-bronze": "jouer-pierres-bronze-tournoi",
+                "jouer-moulins-bronze": "jouer-moulins-bronze-tournoi",
+                "jouer-al-zahr-bronze": "jouer-al-zahr-bronze-tournoi",
+                "jouer-dominos-bronze": "jouer-dominos-bronze-tournoi",
+                "jouer-flechettes-bronze": "jouer-flechettes-bronze-tournoi",
+                "jouer-alvatafl-bronze": "jouer-alvatafl-bronze-tournoi",
+                "jouer-pierres-argent": "jouer-pierres-argent-tournoi",
+                "jouer-moulins-argent": "jouer-moulins-argent-tournoi",
+                "jouer-cerevis-argent": "jouer-cerevis-argent-tournoi",
+                "jouer-al-zahr-argent": "jouer-al-zahr-argent-tournoi",
+                "jouer-dominos-argent": "jouer-dominos-argent-tournoi",
+                "jouer-flechettes-argent": "jouer-flechettes-argent-tournoi",
+                "jouer-alvatafl-argent": "jouer-alvatafl-argent-tournoi",
+                "jouer-boules-argent": "jouer-boules-argent-tournoi"
+              }
+            },
+            "taverne-tournoi-d-alvatafl": {
+              "remplace": {
+                "jouer-alvatafl-argent": "jouer-alvatafl-grand-tournoi",
+                "jouer-alvatafl-or": "jouer-alvatafl-grand-tournoi"
+              },
+              "offres": [
+                "jouer-alvatafl-grand-tournoi"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "rang"
+          },
+          "parRangee": {
+            "rang-de-ville-bronze": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            },
+            "rang-de-campagne-bronze": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            },
+            "rang-de-ville-argent": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            },
+            "rang-de-campagne-argent": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            },
+            "rang-de-relais-argent": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            },
+            "rang-de-ville-or": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            },
+            "rang-de-campagne-or": {
+              "offres": [
+                "passer-la-soiree"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "premiers-clients"
+          },
+          "parRangee": {
+            "clients-famille": {
+              "offres": [
+                "parler-clients-famille"
+              ]
+            },
+            "clients-trio-de-musiciens": {
+              "offres": [
+                "parler-clients-trio-de-musiciens"
+              ]
+            },
+            "clients-tribuns-radicaux": {
+              "offres": [
+                "parler-clients-tribuns-radicaux",
+                "parler-clients-tribuns-radicaux-autrement"
+              ]
+            },
+            "clients-anciens-grincheux": {
+              "offres": [
+                "parler-clients-anciens-grincheux"
+              ]
+            },
+            "clients-jeunes-du-moulin": {
+              "offres": [
+                "parler-clients-jeunes-du-moulin"
+              ]
+            },
+            "clients-petits-joueurs": {
+              "offres": [
+                "parler-clients-petits-joueurs"
+              ]
+            },
+            "clients-compagnons-de-jeu": {
+              "offres": [
+                "parler-clients-compagnons-de-jeu",
+                "parler-clients-compagnons-de-jeu-autrement"
+              ]
+            },
+            "clients-buveurs": {
+              "offres": [
+                "parler-clients-buveurs"
+              ]
+            },
+            "clients-buveur-abattu": {
+              "offres": [
+                "parler-clients-buveur-abattu"
+              ]
+            },
+            "clients-convoyeurs-de-betes": {
+              "offres": [
+                "parler-clients-convoyeurs-de-betes"
+              ]
+            },
+            "clients-comediens-au-repos": {
+              "offres": [
+                "parler-clients-comediens-au-repos"
+              ]
+            },
+            "clients-grands-soiffards": {
+              "offres": [
+                "parler-clients-grands-soiffards"
+              ]
+            },
+            "clients-tribuns-reactionnaires": {
+              "offres": [
+                "parler-clients-tribuns-reactionnaires",
+                "parler-clients-tribuns-reactionnaires-autrement"
+              ]
+            },
+            "clients-couple-en-rendez-vous": {
+              "offres": [
+                "parler-clients-couple-en-rendez-vous"
+              ]
+            },
+            "clients-universitaires": {
+              "offres": [
+                "parler-clients-universitaires"
+              ]
+            },
+            "clients-gens-de-maison": {
+              "offres": [
+                "parler-clients-gens-de-maison"
+              ]
+            },
+            "clients-ecclesiastiques": {
+              "offres": [
+                "parler-clients-ecclesiastiques"
+              ]
+            },
+            "clients-marchand-et-ses-gens": {
+              "offres": [
+                "parler-clients-marchand-et-ses-gens"
+              ]
+            },
+            "clients-baladin": {
+              "offres": [
+                "parler-clients-baladin"
+              ]
+            },
+            "clients-gros-joueurs": {
+              "offres": [
+                "parler-clients-gros-joueurs"
+              ]
+            },
+            "clients-fringants-officiers": {
+              "offres": [
+                "parler-clients-fringants-officiers"
+              ]
+            },
+            "clients-jeunes-aristocrates": {
+              "offres": [
+                "parler-clients-jeunes-aristocrates"
+              ]
+            },
+            "clients-haut-personnage": {
+              "offres": [
+                "parler-clients-haut-personnage"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "premiers-criminels"
+          },
+          "parRangee": {
+            "criminel-petits-pirates": {
+              "offres": [
+                "parler-criminel-petits-pirates"
+              ]
+            },
+            "criminel-braconnier": {
+              "offres": [
+                "parler-criminel-braconnier"
+              ]
+            },
+            "criminel-receleur": {
+              "offres": [
+                "parler-criminel-receleur"
+              ]
+            },
+            "criminel-ivrognes-querelleurs": {
+              "offres": [
+                "parler-criminel-ivrognes-querelleurs"
+              ]
+            },
+            "criminel-membres-d-une-bande": {
+              "offres": [
+                "parler-criminel-membres-d-une-bande"
+              ]
+            },
+            "criminel-coupe-bourse": {
+              "offres": [
+                "parler-criminel-coupe-bourse"
+              ]
+            },
+            "criminel-chef-de-bande": {
+              "offres": [
+                "parler-criminel-chef-de-bande"
+              ]
+            },
+            "criminel-duelliste": {
+              "offres": [
+                "parler-criminel-duelliste"
+              ]
+            },
+            "criminel-gentleman-cambrioleur": {
+              "offres": [
+                "parler-criminel-gentleman-cambrioleur"
+              ]
+            },
+            "criminel-escroc": {
+              "offres": [
+                "parler-criminel-escroc"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "premiers-exotiques"
+          },
+          "parRangee": {
+            "exotique-voyageurs-lointains": {
+              "offres": [
+                "parler-exotique-voyageurs-lointains"
+              ]
+            },
+            "exotique-theoricien-du-complot": {
+              "offres": [
+                "parler-exotique-theoricien-du-complot"
+              ]
+            },
+            "exotique-colporteurs": {
+              "offres": [
+                "parler-exotique-colporteurs"
+              ]
+            },
+            "exotique-vendeur-de-sucreries": {
+              "offres": [
+                "parler-exotique-vendeur-de-sucreries"
+              ]
+            },
+            "exotique-vente-de-viande": {
+              "offres": [
+                "parler-exotique-vente-de-viande"
+              ]
+            },
+            "exotique-patrouille-au-repos": {
+              "offres": [
+                "parler-exotique-patrouille-au-repos"
+              ]
+            },
+            "exotique-marchande-de-vin": {
+              "offres": [
+                "parler-exotique-marchande-de-vin"
+              ]
+            },
+            "exotique-missionnaires": {
+              "offres": [
+                "parler-exotique-missionnaires"
+              ]
+            },
+            "exotique-guerisseur": {
+              "offres": [
+                "parler-exotique-guerisseur"
+              ]
+            },
+            "exotique-pretre-de-sigmar": {
+              "offres": [
+                "parler-exotique-pretre-de-sigmar"
+              ]
+            },
+            "exotique-sorcier-patente": {
+              "offres": [
+                "parler-exotique-sorcier-patente"
+              ]
+            },
+            "exotique-celebrite": {
+              "offres": [
+                "parler-exotique-celebrite"
+              ]
+            },
+            "exotique-avocats": {
+              "offres": [
+                "parler-exotique-avocats"
+              ]
+            },
+            "exotique-partie-de-chasse": {
+              "offres": [
+                "parler-exotique-partie-de-chasse"
+              ]
+            },
+            "exotique-cortege-noble": {
+              "offres": [
+                "parler-exotique-cortege-noble"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "seconds-clients"
+          },
+          "parRangee": {
+            "clients-famille": {
+              "offres": [
+                "parler-clients-famille"
+              ]
+            },
+            "clients-trio-de-musiciens": {
+              "offres": [
+                "parler-clients-trio-de-musiciens"
+              ]
+            },
+            "clients-tribuns-radicaux": {
+              "offres": [
+                "parler-clients-tribuns-radicaux",
+                "parler-clients-tribuns-radicaux-autrement"
+              ]
+            },
+            "clients-anciens-grincheux": {
+              "offres": [
+                "parler-clients-anciens-grincheux"
+              ]
+            },
+            "clients-jeunes-du-moulin": {
+              "offres": [
+                "parler-clients-jeunes-du-moulin"
+              ]
+            },
+            "clients-petits-joueurs": {
+              "offres": [
+                "parler-clients-petits-joueurs"
+              ]
+            },
+            "clients-compagnons-de-jeu": {
+              "offres": [
+                "parler-clients-compagnons-de-jeu",
+                "parler-clients-compagnons-de-jeu-autrement"
+              ]
+            },
+            "clients-buveurs": {
+              "offres": [
+                "parler-clients-buveurs"
+              ]
+            },
+            "clients-buveur-abattu": {
+              "offres": [
+                "parler-clients-buveur-abattu"
+              ]
+            },
+            "clients-convoyeurs-de-betes": {
+              "offres": [
+                "parler-clients-convoyeurs-de-betes"
+              ]
+            },
+            "clients-comediens-au-repos": {
+              "offres": [
+                "parler-clients-comediens-au-repos"
+              ]
+            },
+            "clients-grands-soiffards": {
+              "offres": [
+                "parler-clients-grands-soiffards"
+              ]
+            },
+            "clients-tribuns-reactionnaires": {
+              "offres": [
+                "parler-clients-tribuns-reactionnaires",
+                "parler-clients-tribuns-reactionnaires-autrement"
+              ]
+            },
+            "clients-couple-en-rendez-vous": {
+              "offres": [
+                "parler-clients-couple-en-rendez-vous"
+              ]
+            },
+            "clients-universitaires": {
+              "offres": [
+                "parler-clients-universitaires"
+              ]
+            },
+            "clients-gens-de-maison": {
+              "offres": [
+                "parler-clients-gens-de-maison"
+              ]
+            },
+            "clients-ecclesiastiques": {
+              "offres": [
+                "parler-clients-ecclesiastiques"
+              ]
+            },
+            "clients-marchand-et-ses-gens": {
+              "offres": [
+                "parler-clients-marchand-et-ses-gens"
+              ]
+            },
+            "clients-baladin": {
+              "offres": [
+                "parler-clients-baladin"
+              ]
+            },
+            "clients-gros-joueurs": {
+              "offres": [
+                "parler-clients-gros-joueurs"
+              ]
+            },
+            "clients-fringants-officiers": {
+              "offres": [
+                "parler-clients-fringants-officiers"
+              ]
+            },
+            "clients-jeunes-aristocrates": {
+              "offres": [
+                "parler-clients-jeunes-aristocrates"
+              ]
+            },
+            "clients-haut-personnage": {
+              "offres": [
+                "parler-clients-haut-personnage"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "seconds-criminels"
+          },
+          "parRangee": {
+            "criminel-petits-pirates": {
+              "offres": [
+                "parler-criminel-petits-pirates"
+              ]
+            },
+            "criminel-braconnier": {
+              "offres": [
+                "parler-criminel-braconnier"
+              ]
+            },
+            "criminel-receleur": {
+              "offres": [
+                "parler-criminel-receleur"
+              ]
+            },
+            "criminel-ivrognes-querelleurs": {
+              "offres": [
+                "parler-criminel-ivrognes-querelleurs"
+              ]
+            },
+            "criminel-membres-d-une-bande": {
+              "offres": [
+                "parler-criminel-membres-d-une-bande"
+              ]
+            },
+            "criminel-coupe-bourse": {
+              "offres": [
+                "parler-criminel-coupe-bourse"
+              ]
+            },
+            "criminel-chef-de-bande": {
+              "offres": [
+                "parler-criminel-chef-de-bande"
+              ]
+            },
+            "criminel-duelliste": {
+              "offres": [
+                "parler-criminel-duelliste"
+              ]
+            },
+            "criminel-gentleman-cambrioleur": {
+              "offres": [
+                "parler-criminel-gentleman-cambrioleur"
+              ]
+            },
+            "criminel-escroc": {
+              "offres": [
+                "parler-criminel-escroc"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "seconds-exotiques"
+          },
+          "parRangee": {
+            "exotique-voyageurs-lointains": {
+              "offres": [
+                "parler-exotique-voyageurs-lointains"
+              ]
+            },
+            "exotique-theoricien-du-complot": {
+              "offres": [
+                "parler-exotique-theoricien-du-complot"
+              ]
+            },
+            "exotique-colporteurs": {
+              "offres": [
+                "parler-exotique-colporteurs"
+              ]
+            },
+            "exotique-vendeur-de-sucreries": {
+              "offres": [
+                "parler-exotique-vendeur-de-sucreries"
+              ]
+            },
+            "exotique-vente-de-viande": {
+              "offres": [
+                "parler-exotique-vente-de-viande"
+              ]
+            },
+            "exotique-patrouille-au-repos": {
+              "offres": [
+                "parler-exotique-patrouille-au-repos"
+              ]
+            },
+            "exotique-marchande-de-vin": {
+              "offres": [
+                "parler-exotique-marchande-de-vin"
+              ]
+            },
+            "exotique-missionnaires": {
+              "offres": [
+                "parler-exotique-missionnaires"
+              ]
+            },
+            "exotique-guerisseur": {
+              "offres": [
+                "parler-exotique-guerisseur"
+              ]
+            },
+            "exotique-pretre-de-sigmar": {
+              "offres": [
+                "parler-exotique-pretre-de-sigmar"
+              ]
+            },
+            "exotique-sorcier-patente": {
+              "offres": [
+                "parler-exotique-sorcier-patente"
+              ]
+            },
+            "exotique-celebrite": {
+              "offres": [
+                "parler-exotique-celebrite"
+              ]
+            },
+            "exotique-avocats": {
+              "offres": [
+                "parler-exotique-avocats"
+              ]
+            },
+            "exotique-partie-de-chasse": {
+              "offres": [
+                "parler-exotique-partie-de-chasse"
+              ]
+            },
+            "exotique-cortege-noble": {
+              "offres": [
+                "parler-exotique-cortege-noble"
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "particularite-exotique"
+          },
+          "parRangee": {
+            "taverne-exotique-magicienne-sans-licence": {
+              "offres": [
+                "parler-taverne-exotique-magicienne-sans-licence"
+              ]
+            }
+          }
+        }
+      ]
+    }
   }
 ]

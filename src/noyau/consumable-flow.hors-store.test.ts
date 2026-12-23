@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
-import { seedBattleRng } from './battleRng';
+import { battleRng, seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
 import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
@@ -154,16 +154,15 @@ function buveur(id: string, endurance = 55): Combatant {
   return h;
 }
 
-describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
+describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG 16 l.411)', () => {
   it.each([
-    ['biere-pinte', 'intermediaire', 55, 'Intermédiaire', 'livre-de-base'],
-    ['vin-spiritueux-verre', 'difficile', 35, 'Difficile', 'livre-de-base'],
-    ['rhum-tord-boyaux', 'intermediaire', 55, 'Intermédiaire', 'mer-des-griffes'],
-  ])('%s documente sa difficulté maison et la joue', (id, difficulty, target, libelle, livre) => {
+    ['petite-biere-pinte', 'facile', 95],
+    ['biere-pinte', 'accessible', 75],
+    ['vin-spiritueux-verre', 'accessible', 75],
+    ['biere-forte-pinte', 'intermediaire', 55],
+    ['rhum-tord-boyaux', 'intermediaire', 55],
+  ])('%s joue sa difficulté', (id, difficulty, target) => {
     const fiche = findTrappingById(id);
-    expect(fiche?.source?.book).toBe(livre);
-    expect(fiche?.maison).toContain('LDB 09 l.475');
-    expect(fiche?.maison).toContain(`Difficulté de consommation ${libelle}`);
     expect(fiche?.consumable).toMatchObject({ kind: 'test', test: { difficulty } });
 
     const h = buveur('h1');
@@ -195,15 +194,15 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
     banc.getState().utiliserLObjet('verre');
     seedBattleRng(14);
     banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', target: 35, roll: 45, success: false });
+    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'accessible', target: 75, roll: 45, success: true });
     banc.getState().jetValider('test');
-    expect(alcoholFailures(banc.getState().party[0])).toBe(1);
+    expect(alcoholFailures(banc.getState().party[0])).toBe(0);
 
     const entrees = entreesDeLaCategorie('trappings', bibliothequeDe(catalogueDuProcessus()));
     const index = entrees.findIndex((entree) => entree.id === id);
     const resultat = enregistrerEntree('trappings', {
       ...entrees[index],
-      consumable: { ...flow, test: { ...flow.test, difficulty: 'intermediaire' } },
+      consumable: { ...flow, test: { ...flow.test, difficulty: 'difficile' } },
     }, index, [], catalogueDuProcessus());
     if (!resultat.ok) throw new Error(resultat.erreurs.join('\n'));
     resultat.poserALaBaseVivante();
@@ -212,12 +211,42 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
       banc.getState().utiliserLObjet('verre-edite');
       seedBattleRng(14);
       banc.getState().jetLancer('test');
-      expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'intermediaire', target: 55, roll: 45, success: true });
+      expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', target: 35, roll: 45, success: false });
       banc.getState().jetValider('test');
-      expect(alcoholFailures(banc.getState().party[1])).toBe(0);
+      expect(alcoholFailures(banc.getState().party[1])).toBe(1);
     } finally {
       resetData();
     }
+  });
+});
+
+describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
+  /** Boit l'objet `id`, chaque Test d'alcool jeté sur la graine 14, sa suite jouée sur la graine `suite` ;
+   *  rend le nombre de Tests joués. */
+  function boire(id: string, suite = 14): number {
+    const h = buveur('h1');
+    giveItem(h, id, 'chope');
+    banc.setState({ party: [h] });
+    banc.getState().utiliserLObjet('chope');
+    let tests = 0;
+    for (; banc.getState().pendingTest?.sujet?.skill?.id === 'resistance-a-l-alcool'; tests++) {
+      seedBattleRng(14);
+      banc.getState().jetLancer('test');
+      seedBattleRng(suite);
+      banc.getState().jetValider('test');
+    }
+    return tests;
+  }
+
+  it('une pinte de bière naine demande trois Tests', () => {
+    expect(boire('biere-naine-pinte')).toBe(3);
+  });
+
+  it.each([[7, true], [2, false]])('mauvaise bière, risque sur la graine %i : exposé à la Courante galopante %s', (graine, expose) => {
+    seedBattleRng(graine);
+    expect(battleRng().int(1, 10) === 1).toBe(expose);
+    expect(boire('biere-mauvaise', graine)).toBe(1);
+    expect(banc.getState().pendingCascade?.participants.some((p) => p.id === 'infection-h1-contagion-courante-galopante') ?? false).toBe(expose);
   });
 });
 
