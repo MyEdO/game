@@ -156,6 +156,8 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'arcane-phenomena.json › tables.vdm-corruption-chaotique': { die: { n: 1, sides: 100 }, ref: 'VDM 14 l.49-58 (« bandes 1–00 »)' },
   'arcane-phenomena.json › tables.vdm-corruption-necromantique': { die: { n: 1, sides: 100 }, ref: 'VDM 14 l.66-75 (« bandes 1–00 »)' },
   'arcane-phenomena.json › tables.vdm-flux-magique': { die: { n: 1, sides: 10 }, ref: 'VDM 14 l.96' },
+  'contrebande.json › generateur': { die: { n: 1, sides: 100 }, ref: 'Salzenmund 71 l.73' },
+  'contrebande.json › rumeurs': { die: { n: 1, sides: 10 }, ref: 'Salzenmund 71 l.102' },
   'land-cargo.json › rumeurs': { die: { n: 1, sides: 100 }, ref: 'MSRC 13 l.283' },
   'land-cargo.json › qualiteDuVin': { die: { n: 1, sides: 10 }, ref: 'MSRC 13 l.97' },
   'mass-battle.json › hazards': { die: { n: 1, sides: 10 }, ref: 'ADE II 08 l.311' },

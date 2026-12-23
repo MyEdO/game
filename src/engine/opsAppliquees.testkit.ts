@@ -71,6 +71,8 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'corruptionExposure (abri)', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'corruptionExposure', easeSteps: 2 }], attendus: () => unique({ op: 'corruptionExposure', easeSteps: 2 }, { rounds: 3 }) },
   { nom: 'castPenalty', ops: [{ op: 'castPenalty', mod: -10, rounds: 4 }], attendus: () => unique({ op: 'castPenalty', mod: -10 }, { rounds: 4 }) },
   { nom: 'statusMod', ops: [{ op: 'statusMod', amount: -1 }], attendus: () => unique({ op: 'statusMod', amount: -1 }) },
+  { nom: 'dette', ops: [{ op: 'dette', montant: 30 }], attendus: () => unique({ op: 'dette', montant: 30 }) },
+  { nom: 'identiteDEmprunt', ops: [{ op: 'identiteDEmprunt', statut: { tier: 'or', standing: 1 } } as never], attendus: () => unique({ op: 'identiteDEmprunt', statut: { tier: 'or', standing: 1 } } as never) },
   { nom: 'grantReverseToken', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }], attendus: () => unique({ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }) },
   { nom: 'indiceMod', porteur: { traits: [{ id: 'demoniaque', value: 8 }] }, ops: [{ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 }], attendus: () => unique({ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: 1, max: 10 }, { rounds: 1 }) },
   { nom: 'grantTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: 7 }], attendus: () => unique({ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { rounds: 7 }) },
@@ -117,7 +119,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
   { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 1 } }], attendus: () => unique({ op: 'castWard', radius: 6, mod: -20 }) },
-  { nom: 'attackWardFM', ops: [{ op: 'attackWardFM' }], attendus: () => unique({ op: 'attackWardFM' }) },
+  { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {
     nom: 'transform', ops: [{ op: 'transform', tag: 'forme-de-test', ops: [{ op: 'moveMod', mod: 1 }] }],
     attendus: () => [{ op: { op: 'moveMod', mod: 1 } }, { op: { op: 'transform', tag: 'forme-de-test', ops: [] } }],
@@ -141,6 +143,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'handGate', ctx: { location: 'brasD' }, ops: [{ op: 'handGate' }], attendus: () => unique({ op: 'handGate' }) },
   { nom: 'senseLoss', ops: [{ op: 'senseLoss', sense: 'vue' }], attendus: () => unique({ op: 'senseLoss', sense: 'vue' }) },
   { nom: 'loseTurn', ops: [{ op: 'loseTurn', what: 'action' }], attendus: () => unique({ op: 'loseTurn', what: 'action' }) },
+  { nom: 'premierEvite', ctx: { now: 600 }, ops: [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }], attendus: () => unique({ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }, { minutes: 840 }) },
   { nom: 'incomingAttackMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }], attendus: () => unique({ op: 'incomingAttackMod', mode: 'melee', amount: -10 }, { rounds: 3 }) },
   {
     nom: 'aura', ops: [{ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }],
@@ -153,7 +156,16 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => [{ op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' } }, { op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, valeur: -1 }],
   },
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
+  { nom: 'ambitionDePlus', ops: [{ op: 'ambitionDePlus' }], attendus: () => unique({ op: 'ambitionDePlus' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
+  {
+    nom: 'poserDesQualites', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }],
+    attendus: () => unique({ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }, undefined, objetTenu(EPEE)),
+  },
+  {
+    nom: 'taillerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'taillerLObjet', pour: 'petite' }],
+    attendus: () => unique({ op: 'taillerLObjet', pour: 'petite' }, undefined, objetTenu(EPEE)),
+  },
   {
     nom: 'augmentWeapon', porteur: ARME, ctx: PENDANT_3_ROUNDS, ops: [{ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'force-mentale' } }],
     attendus: () => unique({ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: 4 }, { rounds: 3 }, objetTenu(EPEE)),

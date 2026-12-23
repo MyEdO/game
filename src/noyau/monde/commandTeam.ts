@@ -17,7 +17,7 @@ import { isOutOfAction, stacks } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
-import { chebyshev } from '../../engine/grid';
+import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
@@ -30,7 +30,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 
 /** id du Défaut « Arme d'équipe » (registre de qualités) — même littéral que `engine/crewedWeapon`. */
 const ARME_D_EQUIPE = 'arme-d-equipe';
@@ -40,9 +40,9 @@ export function voiceCommandRangeM(): number {
   return rule('combat-portee-voix-m') as number;
 }
 
-/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : Chebyshev × `sceneMetresPerTile`). */
+/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
 function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
-  return !!a.pos && !!b.pos && chebyshev(a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
+  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
@@ -65,7 +65,7 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
 export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {
   if (!chef.pos || stacks(chef, etat, cat)) return [];
   const depuis = chef.pos;
-  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => distanceEntre(echelleDe(scene), depuis, a.pos!) - distanceEntre(echelleDe(scene), depuis, b.pos!));
 }
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une

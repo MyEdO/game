@@ -76,21 +76,21 @@ export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer, boutons
  *  `RAPPORT_D_UN_CRAN`, le point du cadre sous le point `point` de l'écran gardé sous lui ; sans point, celui du milieu
  *  du champ. Chaque pose remplace la pile des ronds du zoom sous le parent du champ (`.ronds-du-zoom`, retrouvée à chaque pose)
  *  par les ronds aux dessins `ronds`, chacun fermé à sa borne, à l'arrondi du cran près. */
-export function zoomDuChamp(champ: HTMLElement, { bornes: { loin, pres }, poser, ronds }: {
-  bornes: { loin: number; pres: number };
+export function zoomDuChamp(champ: HTMLElement, { bornes, poser, ronds }: {
+  bornes: { readonly loin: number; readonly pres: number };
   poser: (k: number) => void;
   ronds: Parameters<typeof rondsDuZoom>[0];
 }) {
   let cran = 1;
   let ouverture = 1;
   let k = 1;
-  const borner = (v: number) => Math.min(pres, Math.max(loin, v));
+  const borner = (v: number) => Math.min(bornes.pres, Math.max(bornes.loin, v));
   const cadrer = (o: number) => {
     ouverture = o;
     k = borner(o * cran);
     cran = k / o;
     poser(k);
-    reposerLesRondsDuZoom(champ.parentElement!.querySelector('.ronds-du-zoom')!, rondsDuZoom(ronds, { rapprocher: k < pres * (1 - 1e-9), eloigner: k > loin * (1 + 1e-9) }));
+    reposerLesRondsDuZoom(champ.parentElement!.querySelector('.ronds-du-zoom')!, rondsDuZoom(ronds, { rapprocher: k < bornes.pres * (1 - 1e-9), eloigner: k > bornes.loin * (1 + 1e-9) }));
     return k;
   };
   const zoomer = (pas: number, point?: { x: number; y: number }) => {

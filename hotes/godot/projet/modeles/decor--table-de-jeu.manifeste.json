@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-de-jeu"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "tapis",
+      "palette": "vet1",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "cire",
+      "palette": "corps",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "os",
+      "palette": "corne",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    }
+  ],
+  "glb": {
+    "sha256": "72fe0ddce26f11ecd3c4e39e7c6d7be006ec5d2ee85c73d48fab13a013af3cc4",
+    "octets": 115580
+  }
+}

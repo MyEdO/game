@@ -32,7 +32,7 @@ const EXEMPTES = new Map<string, string>([
   ["src/noyau/combatEffects.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
-  ['src/noyau/cascade.ts|st.label ?? \'Conséquences\'', AUTHORE],
+  ['src/noyau/cascade.ts|etapes[0].label ?? \'Conséquences\'', AUTHORE],
   ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/combatFlow.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],

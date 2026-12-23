@@ -180,11 +180,13 @@ function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
   expect(visite.visite, 'la visite du site par l’expédition').toBe(cie);
   expect(PAQUET.worldMap!.places.find((p) => p.id === visite.lieu.lieu)?.site, 'un site au lieu visité').toBeDefined();
-  return { x, h, cie, etapes: [...etapes.values()] };
+  const suivies = [...etapes.values()];
+  if (role && suivies.some((s) => s.tourDeCampagne!.trajets[cie]!.postes?.[h]?.activityId !== role)) throw new Error('le héros hors de combat ne tient pas son poste');
+  return { x, h, cie, etapes: suivies };
 }
 
 /** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui arrive à son site sans que la jungle
- *  l'anéantisse. MyEdO/game#7188 */
+ *  l'anéantisse, le héros à son poste jusque-là. MyEdO/game#7188 */
 function aLExpedition(cas: Cas & { employeur: string }) {
   let cause: unknown;
   for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {

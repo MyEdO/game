@@ -732,7 +732,9 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'milieux.json · source',
     'profils-de-voyage.json · source',
     'croissances.json · source',
+    'artefacts.json · source',
     'contacts.json · source',
+    'motivations.json · source',
     'mutations.json · desc',
     'qualities.json · desc',
     'qualities.json · source',
@@ -809,6 +811,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'cargoes.json · source',
     'siege-engines.json · source',
     'jauges.json · source',
+    'sortesDAmbition.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
   ];

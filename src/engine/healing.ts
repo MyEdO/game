@@ -21,11 +21,10 @@ import {
   aUnVerrouLevePar,
 } from './conditions';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
-import { applyContraction, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
+import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t } from '../i18n';
-import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { objetDuTrapping, unitesDeLObjet } from './items';
@@ -506,7 +505,7 @@ export function reussirLeSoin(target: Combatant, intBonus: number, sl: number, p
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal et la variation réelle de PB, y compris au plafond (CRB 038 l.17+19). */
 export function resolveWoundsHeal(
-  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
+  target: Combatant, intBonus: number, sl: number, success: boolean, ouvrir: OuvreurDeTemps, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
 ): { log: EntreeDuJournal[]; healed: number } {
   if (success) return reussirLeSoin(target, intBonus, sl, p, cat);
   const log = ouvrirLeSoin(target, p.bandages, false, cat);
@@ -516,6 +515,6 @@ export function resolveWoundsHeal(
   }
   const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, false, p.test), log, {}, cat);
   // LDB 09 l.263
-  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && p.test === 'guerison' && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, jour, undefined, cat));
+  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && p.test === 'guerison' && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, ouvrir, jour, undefined, cat));
   return { log, healed };
 }

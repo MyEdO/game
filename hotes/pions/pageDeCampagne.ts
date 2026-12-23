@@ -26,7 +26,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { esc, jauge, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
-import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, rencontresDuPlan, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
@@ -112,7 +112,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
       titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
       monde: p.monde!,
       motifs: motifsDesPlans(),
-      rencontres: rencontres.flatMap(({ combat, ...r }) => (combat !== null && r.numero === numero - 1 ? [rencontreDeLaCarte({ ...r, combat })] : [])),
+      rencontres: rencontresDuPlan(o, p.monde!, rencontres).flatMap(({ combat, ...r }) => (combat !== null && r.numero === numero - 1 ? [rencontreDeLaCarte({ ...r, combat })] : [])),
       panneaux: [
         { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' }, aGauche: true },
         { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },

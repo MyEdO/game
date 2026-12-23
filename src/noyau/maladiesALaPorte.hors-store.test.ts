@@ -1,0 +1,144 @@
+/**
+ * Les dés d'une maladie à la porte : leur fenêtre, leur siège et la suite qui les attend. LDB 20 l.10-14, l.200 ;
+ * EDOC 08 l.92 ; EDOC 09 l.21 ; #6539
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { desDuTest } from '../engine/dice.testkit';
+import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { applyOps } from '../engine/ops';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import type { Combatant } from '../engine/types';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { runCascadeImmediate } from './cascade';
+import { bandeDeContraction, crochetDeMaladie, porteurDeContraction } from './maladiesALaPorte';
+import { buildBand } from './rollSeam';
+import { fixtureText } from '../i18n/fixtureText';
+import { lesDesA } from './battleRng.testkit';
+import { membreParId } from './compagnies';
+
+const vide = catalogueDeTest({});
+const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-a-des-de-test', undefined, vide);
+const PHASEE = idDeFixtureSousCatalogue('maladie', 'maladie-phasee-de-test', undefined, vide);
+const LDB = { book: 'livre-de-base', page: 186 };
+const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
+const maladie = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
+  id, type: 'maladies', label: `Maladie ${id}`, source: LDB, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [], ...extra,
+});
+const base = livreDe(catalogueDuBanc());
+const CATALOGUE = catalogueDeTest({
+  ...base,
+  regles: { ...base.regles, 'maladie-mode': 'full' },
+  'maladies.json': [
+    ...(base['maladies.json'] ?? []),
+    maladie(MALADIE),
+    maladie(PHASEE, { suite: [{ symptoms: ['fievre'], duree: JOURS }], dailyTest: { test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, symptomId: 'fievre' }, symptoms: [{ symptomId: 'fievre' }] }),
+  ],
+});
+
+const heros = (id: string): Combatant => combattantDeTest({ id, kind: 'heros', label: id });
+let banc: Banc;
+const get = () => banc.getState();
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1'), heros('h2')] } }); });
+
+const infliger = (c: Combatant) => applyOps(c, [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }], {
+  auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CATALOGUE, ...crochetDeMaladie(banc.getState, banc.setState),
+});
+const maladieDe = (id: string) => membreParId(get(), id)!.diseases?.[0];
+const lesTemps: PoseDe = (e) => (e.meta?.tempsDe === 'incubation' ? 3 : e.meta?.tempsDe === 'duree' ? 7 : undefined);
+const TOMBES = { id: MALADIE, phase: 'incubation', minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 7 * MINUTES_PER_DAY };
+
+describe('la maladie que pose une op', () => {
+  it('hors séquence : la fenêtre s’ouvre sur l’incubation du porteur, puis sur la Durée ; rien n’est tiré avant', () => {
+    infliger(membreParId(get(), 'h1')!);
+    expect(maladieDe('h1')).toMatchObject({ minutesLeft: 0, durationMinutes: 0, tempsDus: [{ sur: 'incubation' }, { sur: 'duree' }] });
+    const jouees = draineEtapes(get, 10, lesTemps);
+    expect(jouees.map((e) => [e.kind, e.actorId, e.meta?.tempsDe])).toEqual([['temps-de-maladie', 'h1', 'incubation'], ['temps-de-maladie', 'h1', 'duree']]);
+    expect(maladieDe('h1')).toMatchObject(TOMBES);
+    expect(maladieDe('h1')!.tempsDus).toBeUndefined();
+  });
+
+  it('deux porteurs du même geste : chacun ses deux dés', () => {
+    for (const id of ['h1', 'h2']) infliger(membreParId(get(), id)!);
+    const jouees = draineEtapes(get, 10, lesTemps);
+    expect(jouees.map((e) => `${e.actorId}:${e.meta?.tempsDe}`).sort()).toEqual(['h1:duree', 'h1:incubation', 'h2:duree', 'h2:incubation']);
+    for (const id of ['h1', 'h2']) expect(maladieDe(id)).toMatchObject(TOMBES);
+  });
+
+  it('« Tout résoudre » joue les dés de chaque porteur', () => {
+    for (const id of ['h1', 'h2']) infliger(membreParId(get(), id)!);
+    get().jetLancer('cascade');
+    expect(get().pendingCascade!.participants.map((e) => [e.actorId, e.meta?.tempsDe, !!e.de?.result])).toEqual([
+      ['h1', 'incubation', true], ['h1', 'duree', true], ['h2', 'incubation', true], ['h2', 'duree', true],
+    ]);
+    draineEtapes(get);
+    for (const id of ['h1', 'h2']) {
+      expect(maladieDe(id)!.tempsDus, id).toBeUndefined();
+      expect(maladieDe(id)!.durationMinutes, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('sous le pilote immédiat, l’échec de deux porteurs joue leurs dés sans fenêtre', () => {
+    const porteurs = ['h1', 'h2'].map((id) => porteurDeContraction(membreParId(get(), id)!, MALADIE, undefined, sujetDeContraction(MALADIE, CATALOGUE), CATALOGUE));
+    const bande = buildBand(get, bandeDeContraction('contraction', 'maladieDeFinDeCombat', fixtureText('Contagion'), { disease: MALADIE, difficulty: 'intermediaire', entry: 'contagion' }, porteurs, CATALOGUE))!;
+    lesDesA(7, 96, () => { runCascadeImmediate(banc.getState, banc.setState, [bande]); });
+    expect([get().pendingCascade, get().suspendedCascades]).toEqual([null, []]);
+    for (const id of ['h1', 'h2']) expect(maladieDe(id)).toMatchObject({ id: MALADIE, minutesLeft: 7 * MINUTES_PER_DAY, durationMinutes: 7 * MINUTES_PER_DAY });
+  });
+
+  it('en bataille : les dés du combattant se jouent dans la fenêtre du combat, sur sa fiche de combat', () => {
+    const h = { ...heros('h1'), pos: { x: 1, y: 1 } };
+    const ennemi = combattantDeTest({ id: 'e1', kind: 'ennemi', label: 'e1', pos: { x: 5, y: 5 } });
+    banc.setState({ battle: { combatants: [h, ennemi], order: ['h1', 'e1'], turn: 0, round: 1, log: [], over: null } as never });
+    infliger(h);
+    expect(get().pendingCascade?.participants.map((e) => e.actorId)).toEqual(['h1']);
+    draineEtapes(get, 10, lesTemps);
+    expect(get().battle!.combatants.find((c) => c.id === 'h1')!.diseases?.[0]).toMatchObject(TOMBES);
+  });
+
+  it('la mort du porteur avant son dé laisse l’étape sans effet', () => {
+    infliger(membreParId(get(), 'h1')!);
+    membreParId(get(), 'h1')!.dead = true;
+    draineEtapes(get, 10, lesTemps);
+    expect(maladieDe('h1')).toMatchObject({ minutesLeft: 0, durationMinutes: 0 });
+  });
+});
+
+describe('le temps que la maladie attend', () => {
+  it('déclarée avant son dé d’incubation, elle n’attend plus que sa Durée (EDOC 09 l.21)', () => {
+    const h = heros('h1');
+    h.diseases = [contractDisease(MALADIE, undefined, CATALOGUE)!];
+    declareDisease(h, h.diseases[0]);
+    expect(h.diseases[0]).toMatchObject({ phase: 'active', tempsDus: [{ sur: 'duree' }] });
+    const ouverts: string[] = [];
+    poserLeTemps(h, MALADIE, 'incubation', 9, (_p, _id, du) => { ouverts.push(du.sur); }, undefined, CATALOGUE);
+    expect([ouverts, h.diseases[0].minutesLeft], 'le dé d’incubation déjà ouvert ne compte plus : la Durée s’ouvre').toEqual([['duree'], 0]);
+    poserLeTemps(h, MALADIE, 'duree', 5, () => {}, undefined, CATALOGUE);
+    expect(h.diseases[0]).toMatchObject({ phase: 'active', minutesLeft: 5 * MINUTES_PER_DAY, durationMinutes: 5 * MINUTES_PER_DAY });
+  });
+
+  it('un saut de six jours : la phase neuve attend son dé, puis vit les jours restants et leurs Tests quotidiens', () => {
+    const h = membreParId(get(), 'h1')!;
+    h.diseases = [contractDisease(PHASEE, { incubation: 0, duration: 2 }, CATALOGUE)!];
+    get().avancerLeTemps(6 * MINUTES_PER_DAY);
+    const jouees = draineEtapes(get, 80, (e) => (e.meta?.tempsDe === 'duree' ? 7 : 1));
+    expect(jouees.filter((e) => e.kind === 'temps-de-maladie').map((e) => e.meta?.tempsDe)).toEqual(['duree']);
+    expect(jouees.map((e) => e.id).length, 'aucune étape en double').toBe(new Set(jouees.map((e) => e.id)).size);
+    const jours = jouees.filter((e) => e.kind === 'maladie-test-quotidien').flatMap((e) => (e.participants ?? []).map(() => Number(e.meta?.day) - Number(jouees[0].meta?.day)));
+    expect(jours, 'un Test par jour vécu, chacun à son jour').toEqual([0, 1, 2, 3, 4, 5]);
+    expect(maladieDe('h1')).toMatchObject({ id: PHASEE, minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 7 * MINUTES_PER_DAY });
+  });
+
+  it('un dé qui tombe sous les jours déjà attendus mène la maladie à sa fin', () => {
+    const h = membreParId(get(), 'h1')!;
+    h.diseases = [contractDisease(PHASEE, { incubation: 0, duration: 2 }, CATALOGUE)!];
+    get().avancerLeTemps(6 * MINUTES_PER_DAY);
+    const jouees = draineEtapes(get, 80, () => 1);
+    expect(jouees.filter((e) => e.kind === 'maladie-test-quotidien').flatMap((e) => e.participants ?? []).length, 'aucun Test au-delà de la Durée tombée').toBe(3);
+    expect(membreParId(get(), 'h1')!.diseases ?? []).toEqual([]);
+  });
+});

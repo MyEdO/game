@@ -17,17 +17,17 @@ import { passifsDesRolesABord } from './shipCrew';
 import type { Combatant } from '../engine/types';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose huit
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose neuf
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les passifs projetés (`passifsProjetesSuivis`) sur le combat et le groupe que ces écritures rendent,
+ * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et le groupe que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const scene = chaisesLevees(prev, s);
-  const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
+  const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
@@ -122,6 +122,14 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   const m = s.merchant;
   const memes = s.party === prev.party && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe;
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
+}
+
+/** L'AMBITION PRISE PAR UN HÉROS QUI N'A PLUS DE PLACE (`placeDuHeros`) S'OUBLIE (`Jeu.ambitionsPrises`), par la même
+ *  observation que `meneurParti` : renvoyé, remplacé, à la retraite. MyEdO/game#7318 */
+function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'ambitionsPrises'> | null {
+  if (s.party === prev.party && s.compagnies === prev.compagnies && s.detenus === prev.detenus) return null;
+  const tenues = s.ambitionsPrises.filter(({ porteur }) => !porteur || !('heros' in porteur) || placeDuHeros(s, porteur.heros));
+  return tenues.length === s.ambitionsPrises.length ? null : { ambitionsPrises: tenues };
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés

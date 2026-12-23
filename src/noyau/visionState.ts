@@ -16,11 +16,12 @@ import {
   mapLights,
   rayonEnCases,
   combatantLights,
-  buildOpaque,
   eclairageDeLaCase,
-  type LightField,
+  enPleineLumiere,
+  reunirLesVues,
   type LightSource,
   type Viewer,
+  type LightField,
 } from './monde/vision';
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { talentPassiveMods } from '../engine/talentsPossedes';
@@ -34,7 +35,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
-import { footprintN, footprintTiles } from './monde/footprint';
+import { pointsDuCorps } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -93,7 +94,7 @@ function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, e
   const champs = champsDeLaScene(scene, [JSON.stringify([ambient, sources, fumee]), cat], () => new Map());
   const connu = champs.get(extensionTiles);
   if (connu) return connu;
-  const champ = computeLightField(scene, ambient, sources, fumee, buildOpaque(scene, cat), cat, extensionTiles);
+  const champ = computeLightField(scene, ambient, sources, fumee, undefined, cat, extensionTiles);
   champs.set(extensionTiles, champ);
   return champ;
 }
@@ -105,7 +106,7 @@ export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? 
 }
 
 /** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources` et voile du lieu (`voileDuLieu`). */
-function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
+export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
     sources: sceneLightSources(s, cat),
@@ -134,7 +135,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
   return combattants.filter((c) => !isStructure(c) && duCampDuGroupe(s, c)).flatMap((c) => {
     const corps = combatGeomOfList(combattants, c);
     const pos = corps.pos;
-    return pos ? footprintTiles(pos, footprintN(corps, cat)).map((p) => `${p.x},${p.y},${pos.z ?? 0}`) : [];
+    return pos ? pointsDuCorps(s.scene, corps, pos, cat).map((p) => `${p.x},${p.y},${p.z ?? 0}`) : [];
   });
 }
 
@@ -166,10 +167,10 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
   };
 }
 
-/** La case d'où `c` regarde : la sienne en combat, sous son empreinte (`pointDeVueDe`), celle du groupe hors combat ; aucune
+/** La case d'où `c` regarde : la sienne en combat, sous son corps (`pointDeVueDe`), celle du groupe hors combat ; aucune
  *  en combat sans case. PUR. */
-export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos' | 'size' | 'footprint'>, cat: Catalogue): PointVu | undefined {
-  return s.battle ? c.pos && pointDeVueDe(c, c.pos, cat) : s.partyPos;
+export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos' | 'size' | 'footprint'>): PointVu | undefined {
+  return s.battle ? c.pos && pointDeVueDe(c, c.pos) : s.partyPos;
 }
 
 /** L'éclairage de la case `vise` pour `porteur` qui regarde depuis `depuis` (`spectateurDe`), sous le champ de lumière de
@@ -177,11 +178,18 @@ export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pic
  *  un porteur : cible d'une attaque, attaquant d'une parade, cases d'un Test à la vue. PUR. CRB 024 l.31 */
 export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depuis: PointVu, vise: Pt, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
   const regard = spectateurDe(s.scene!, s.gameTime, [porteur], depuis, cat);
-  return eclairageDeLaCase(vise, sceneLightField(s, cat, regard.extensionTiles).light, regard, cat);
+  return eclairageDeLaCase(vise, sceneLightField(s, cat, regard.extensionTiles).light, regard, cat, s.scene);
+}
+
+/** `porteur` se tient-il sur une case en pleine lumière (`enPleineLumiere`), sous le champ de lumière de `s` sans
+ *  extension de regard ? Faux sans scène ni case. PUR. ADE II 04 l.367 */
+export function tenuEnPleineLumiere(s: VisionInput, porteur: Combatant, cat: Catalogue): boolean {
+  const pos = s.scene && caseDuRegard(s, porteur);
+  return !!pos && enPleineLumiere(pos, sceneLightField(s, cat).light, cat);
 }
 
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
-function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
+export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   if (!s.battle) return [spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat)];
   // Brouillard PARTY-ONLY : seuls les héros du GROUPE (manuels, ou héros coop d'autres joueurs)
   // révèlent la carte. Un PNJ allié piloté par l'IA (`aiControlled` : défenseur de siège, équipage
@@ -192,7 +200,7 @@ function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[]
   return s.battle.combatants
     .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
     .flatMap((c) => {
-      const pos = caseDuRegard(s, c, cat);
+      const pos = caseDuRegard(s, c);
       return pos ? [spectateurDe(scene, s.gameTime, [c], pos, cat)] : [];
     });
 }
@@ -240,15 +248,11 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
     const viewers = regardsDuGroupe(scene, s, cat);
     const siens = casesDuCampDuGroupe(s, cat);
     return vueDesEntrees(scene, [JSON.stringify([ambient, sources, voile, viewers, siens]), cat], () => {
-      const occ = buildOpaque(scene, cat);
       const light = champDeLumiere(scene, entrees, cat, 0);
       // Chaque regard sous le champ de ses sources étendues par sa Vision nocturne (`extensionTiles`).
-      const visible = new Set<string>();
-      for (const ext of new Set(viewers.map((v) => v.extensionTiles ?? 0))) {
-        for (const k of computeVisible(scene, viewers.filter((v) => (v.extensionTiles ?? 0) === ext), champDeLumiere(scene, entrees, cat, ext), voile, occ, cat)) visible.add(k);
-      }
-      for (const k of siens) visible.add(k);
-      return { visible, light };
+      const vues = [...new Set(viewers.map((v) => v.extensionTiles ?? 0))].map((ext) => computeVisible(
+        scene, viewers.filter((v) => (v.extensionTiles ?? 0) === ext), champDeLumiere(scene, entrees, cat, ext), voile, undefined, cat));
+      return { visible: reunirLesVues(vues, siens), light };
     });
   });
 }
@@ -266,16 +270,16 @@ export function perceivedTiles(s: VisionInput, viewer: Combatant): ReadonlySet<s
   const cat = s.catalogue ?? catalogueDuProcessus();
   const entrees = entreesDeLaVue(s, cat);
   const { ambient, sources, voile } = entrees;
-  const regard = spectateurDe(scene, s.gameTime, [viewer], pointDeVueDe(viewer, viewer.pos, cat), cat);
+  const regard = spectateurDe(scene, s.gameTime, [viewer], pointDeVueDe(viewer, viewer.pos), cat);
   return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile, regard])], () =>
-    computeVisible(scene, [regard], champDeLumiere(scene, entrees, cat, regard.extensionTiles ?? 0), voile, buildOpaque(scene, cat), cat));
+    computeVisible(scene, [regard], champDeLumiere(scene, entrees, cat, regard.extensionTiles ?? 0), voile, undefined, cat));
 }
 
 /** L'exploré de `s` où les cases `keys` sont fondues dans celui de la scène courante (union persistante, ne perd
- *  jamais l'ancien) ; `null` sans scène ou sans case neuve. PUR. */
+ *  jamais l'ancien) ; `null` sans scène, sans case neuve, ou au déplacement libre, où tout lieu est connu. PUR. */
 export function exploreAvec(s: Pick<EtatDeJeu, 'scene' | 'explored'>, keys: Iterable<string>): EtatDeJeu['explored'] | null {
   const { scene, explored } = s;
-  if (!scene) return null;
+  if (!scene || scene.deplacement === 'libre') return null;
   const prev = explored[scene.id];
   const merged = new Set(prev);
   for (const k of keys) merged.add(k);

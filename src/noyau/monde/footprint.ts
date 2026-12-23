@@ -20,16 +20,19 @@ import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Pt } from './path';
 import { areteSepareLeCoupEntre, solSepare, wallOnSight, type Scene, type SceneEntity } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import { reachTiles } from '../../engine/engagement';
 import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { losClear, pointDeVueDe, pointVise } from './lineOfSight';
+import { espaceDeLaScene, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
 import { grilleDesMasses, masseOcculte, solDuRegard } from './opacite';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
 
 /** Côté de l'empreinte carrée d'une créature. Un catalogue sans table des tailles garde une seule case. */
 export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -43,6 +46,16 @@ export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: C
 export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number {
   return c.footprint ?? sizeFootprint(c.size, cat);
 }
+
+/** Rayon en mètres du corps sur une scène au déplacement libre, `mpt` mètres par unité : la moitié du côté d'une empreinte
+ *  explicite, sinon celui de la Taille (`sizes.json::rayonM`). LDB 15 l.12 */
+export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.rayonM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
+}
+
+/** Le rayon (m) du corps d'un personnage de scène, celui de son combattant (`rayonDuCorps`). */
+export const rayonDeLEntite = (ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  rayonDuCorps({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, mpt, cat);
 
 /** Tuiles occupées par une empreinte carrée de côté `n` ancrée en `pos` (coin NO). Renvoie n×n tuiles. */
 export function footprintTiles(pos: Pt, n = 1): Pt[] {
@@ -165,16 +178,40 @@ export function footprintsOverlap(aPos: Pt, an: number, bPos: Pt, bn: number): b
   return footprintChebyshev(aPos, an, bPos, bn) === 0;
 }
 
+/** Ce dont le corps de `c` dépasse celui d'un homme sur une scène au déplacement libre, dans l'unité du plan ; 0 sur une
+ *  grille, où l'empreinte le dit. LDB 15 l.12 */
+export function debordDuCorps(scene: Scene | null, c: Pick<Combatant, 'size' | 'footprint'>, cat: Catalogue = catalogueDuProcessus()): number {
+  if (scene?.deplacement !== 'libre') return 0;
+  const mpt = sceneMetresPerTile(scene);
+  return porteeEnCases(rayonDuCorps(c, mpt, cat) - rayonDuCorps({}, mpt, cat), echelleDe(scene));
+}
+
+/** Ce qu'un calcul flottant peut ajouter à une distance (unité de la scène). */
+const TOLERANCE_DU_CALCUL = 1e-6;
+
+/** Au déplacement libre : l'écart des centres, hauteur comprise, moins le débord de chaque corps. LDB 15 l.12 ; CRB 035 l.7 */
+function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue): number {
+  const ecart = Math.hypot(distanceEntre(echelleDe(scene), a.pos, b.pos), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
+  return Math.max(0, ecart - (debordDuCorps(scene, a, cat) + debordDuCorps(scene, b, cat)) - TOLERANCE_DU_CALCUL);
+}
+
+/** La distance au sol de deux corps posés, hauteur ignorée, dans l'unité du plan : Chebyshev d'empreinte sur une grille.
+ *  LDB 15 l.12 */
+export const distanceAuSol = (scene: Scene | null, a: Corps, b: Corps, cat: Catalogue = catalogueDuProcessus()): number =>
+  scene?.deplacement === 'libre' ? ecartDesCorps(scene, { ...a, pos: { ...a.pos, h: 0 } }, { ...b, pos: { ...b.pos, h: 0 } }, cat)
+    : footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
+
 /**
- * Distance de COMBAT, en cases, entre deux combattants : Chebyshev d'empreinte et séparation verticale
+ * Distance de COMBAT, dans l'unité du plan, entre deux combattants : `ecartDesCorps` au déplacement libre, sinon Chebyshev d'empreinte et séparation verticale
  * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
  * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
  */
 export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
+  if (scene?.deplacement === 'libre') return ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
   const hauteurVisee = (de: Combatant, cible: Combatant) =>
-    (scene ? pointVise(scene, pointDeVueDe(de, de.pos!, cat), cible, (depuis, vers) => losClear(scene, depuis, vers, undefined, cat), cat) : cible.pos!).h ?? 0;
+    (scene ? pointVise(scene, pointDeVueDe(de, de.pos!), cible, (depuis, vers) => losClear(scene, depuis, vers, undefined, cat), cat) : cible.pos!).h ?? 0;
   const vertical = verticalTiles(hauteurVisee(b, a), hauteurVisee(a, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }
@@ -194,7 +231,11 @@ export const estCoqueTerrestrePosee = (scene: Pick<Scene, 'metresPerTile' | 'dim
   e.kind === 'personnage' && e.vehicule !== undefined && estCoqueTerrestre(e.vehicule.id, cat) && rectangleDesPontsPoses(scene, e, cat) === null;
 
 /** Un corps posé : son ancre (coin NO) et ce dont `footprintN` tire son côté, lus sur le MÊME objet. */
-export interface Corps { pos: Pt; size?: SizeCategory; footprint?: number }
+export interface Corps { pos: PiedPose; size?: SizeCategory; footprint?: number }
+
+/** Les points du plan que tient le corps `c` ancré en `pos` : les cases de son empreinte, son centre au déplacement libre. */
+export const pointsDuCorps = (scene: Scene | null, c: Pick<Combatant, 'size' | 'footprint'>, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
+  scene?.deplacement === 'libre' ? [pos] : footprintTiles(pos, footprintN(c, cat)).map((p) => ({ x: p.x, y: p.y, z: pos.z }));
 
 /** Le corps d'un combattant posé, `undefined` sans `pos`. */
 export const corpsDe = (c: Pick<Combatant, 'pos' | 'size' | 'footprint'>): Corps | undefined =>
@@ -238,13 +279,39 @@ function empreinteSeparee(scene: Scene, p: Pt, n: number, hHaut: number, cat: Ca
   return footprintTiles(p, n).every((t) => solSepare(scene, { ...t, z: p.z ?? 0 }, hHaut, cat));
 }
 
-/** Distance de CONTACT, en cases : celle de tout ce qui dit « au contact » (Allonge, adjacence, Surnombre).
+/** Distance de CONTACT, dans l'unité du plan : celle de tout ce qui dit « au contact » (Allonge, adjacence, Surnombre).
  *  `Infinity` quand un plancher sépare l'empreinte du plus bas du sol du plus haut (`empreinteSeparee`, lu à la
  *  scène), ou quand une arête les sépare pour le coup (`horizontalDeContact`). La séparation verticale se lit à
- *  l'échelle `sceneMetresPerTile` de `scene`. Sans scène, ni plafond ni arête. LDB 13 l.114 ; LDB 15 l.12. */
+ *  l'échelle `sceneMetresPerTile` de `scene`. Au déplacement libre, `ecartDesCorps`, `Infinity` quand le bâti les sépare
+ *  (`Espace.separe`). Sans scène, ni plafond ni arête. LDB 13 l.114 ; LDB 15 l.12. */
 export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
+  if (scene?.deplacement === 'libre') return espaceDeLaScene(scene, cat).separe(a.pos, b.pos) ? Infinity : ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const [bas, posBas, posHaut] = (a.pos.h ?? 0) <= (b.pos.h ?? 0) ? [a, a.pos, b.pos] : [b, b.pos, a.pos];
   if (scene && empreinteSeparee(scene, posBas, footprintN(bas, cat), posHaut.h ?? 0, cat)) return Infinity;
   return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos, cat), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
 }
+
+/** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.163-164 */
+export function porteeDuContact(scene: Scene | null): number {
+  const echelle = echelleDe(scene);
+  return estContinue(echelle) ? reachTiles(null, echelle) : 1;
+}
+
+/** Ce qu'un corps qui arrive garde (m) en deçà de la limite qu'il vise. */
+export const EN_DECA_M = 0.01;
+
+/** Au déplacement libre, le point où un corps de rayon `rayonM` prend le contact du corps `cible`, du côté de `vers` et juste
+ *  en deçà de sa `portee` (`porteeDuContact`) ; `null` sans sol à cette place. LDB 15 l.35-37 */
+export function pointDeContact(scene: Scene, cible: CorpsEnPlace, rayonM: number, vers: Pt, cat: Catalogue, portee = porteeDuContact(scene)): Pt | null {
+  const mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat), cote = espace.coteDe(cible.p);
+  const l = Math.hypot(vers.x - cible.p.x, vers.y - cible.p.y);
+  if (cote === null || !l) return null;
+  const d = portee + porteeEnCases(rayonM + cible.rayonM - 2 * rayonDuCorps({}, mpt, cat), echelleDe(scene)) - porteeEnCases(EN_DECA_M, echelleDe(scene));
+  const p = { x: cible.p.x + d * (vers.x - cible.p.x) / l, y: cible.p.y + d * (vers.y - cible.p.y) / l }, sol = espace.pour(rayonM).sol(p, cote);
+  return sol === null ? null : { ...p, z: espace.pointA(p, sol).z };
+}
+
+/** Deux combattants sont-ils au contact (`distanceDeContact`) ? LDB 13 l.114 ; LDB 62 l.163-164 */
+export const auContact = (scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  distanceDeContact(scene, a, b, cat) <= porteeDuContact(scene);

@@ -38,19 +38,22 @@ import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteurs';
-import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue/objets';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import {
+  capacitesMagiques,
+  trappingsEnVente,
+  findTrappingEnVente,
+} from '../data/schemas/catalogue/objets';
 import {
   talentSlotsUpTo,
   designationsFor,
   talentMaxReached,
-  talentAcquisitions,
-  refKey,
-  slotCovers,
   skillSlots,
+  slotCovers,
+  parseRefKey,
+  refKey,
 } from './careerSlots';
 import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
@@ -59,6 +62,8 @@ import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './typ
 import { drDesEffets } from './conditions';
 import { isTradable } from './disponibilite';
 import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
+import { sortDeLaFiche } from './lecture';
+import { genreDArtefactDe, prixDeLaFiche } from './qualities/craftEconomy';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -765,9 +770,10 @@ const CRAFT_DIFFICULTY: Record<Availability, Difficulty> = {
   exotique: 'tresDifficile',
 };
 
-/** Cible d'un Test étendu d'Artisanat : DR requis + Difficulté (LDB 23 l.78-95). */
-export function craftTarget(tier: StatusTier, avail: Availability, atouts: number, defauts: number): { dr: number; difficulty: Difficulty } {
-  let dr = CRAFT_BASE_DR[tier];
+/** Cible d'un Test étendu d'Artisanat : DR requis, depuis `base` (la gamme de prix, sauf d'un artefact), + Difficulté.
+ *  LDB 23 l.78-95 ; ADE II 04 l.94 */
+export function craftTarget(tier: StatusTier, avail: Availability, atouts: number, defauts: number, base = CRAFT_BASE_DR[tier]): { dr: number; difficulty: Difficulty } {
+  let dr = base;
   for (let i = 0; i < Math.max(0, defauts); i++) dr = Math.ceil(dr / 2); // « chaque Défaut diminue de moitié »
   dr += Math.max(0, atouts) * 5; // « chaque Atout ajoute +5 (après les Défauts) »
   return { dr: Math.max(1, dr), difficulty: CRAFT_DIFFICULTY[avail] };
@@ -796,16 +802,6 @@ export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
 
 /** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.72 ; CRB 048 l.226 */
 const tranchesDuTuteur = (parTranche: number | null, xpCost: number): number => (parTranche === null ? 1 : Math.max(1, Math.ceil(xpCost / parTranche)));
-
-/** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les qualités d'Objet de la donnée (`qualities.json`), par
- *  polarité. LDB 60 l.9-62, LDB 23 l.78 */
-export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => {
-  const qualites = collectionDuCatalogue('qualities', cat);
-  return {
-    atouts: qualites.filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => q.id),
-    defauts: qualites.filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
-  };
-});
 
 export type EntrainementOption = EntrainementCommun & (
   | { kind: 'caracteristique'; id: CharKey; spec?: undefined }
@@ -898,9 +894,22 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 // ── Catalogues des Activités (pour des sélecteurs UI alimentés par la DONNÉE — fini la saisie
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
-/** La Compétence (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`). LDB 23 l.76 ; CRB 048 l.100 */
-export function metierOf(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance | undefined {
-  return c.skills.find((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`), dans l'ordre de sa fiche.
+ *  LDB 23 l.76 ; CRB 048 l.100 */
+export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance[] {
+  return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+}
+
+/** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
+ *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
+export function sertLeMetier(
+  { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const t = entreeDe('trappings', id, cat);
+  if (t?.outillage?.role !== role) return false;
+  if (spec !== undefined && t.specsSource && poolDeSpecs({ specsSource: t.specsSource }, cat).includes(spec)) return spec === metier.spec;
+  return !t.outillage.metiers || t.outillage.metiers.some((x) => x === metier.spec);
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
@@ -911,18 +920,67 @@ const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p
  *  ADE II 02 l.751). `null` = objet NON FABRICABLE : sans
  *  Disponibilité, `craftTarget` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
-export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1): {
+export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {
   tier: StatusTier; avail: Availability; priceBrass: number; materialsBrass: number;
 } | null {
   const avail = t.availability;
   if (!isTradable(avail)) return null;
   const price = priceToMoney(t.price);
-  const priceBrass = toBrass(price) * facteurDePrix;
+  const priceBrass = toBrass(prixDeLaFiche({ price: t.price }, facteurDePrix, cat) ?? fromBrass(0));
   return {
     tier: price.gold > 0 ? 'or' : price.silver > 0 ? 'argent' : 'bronze',
     avail,
     priceBrass,
     materialsBrass: Math.max(1, Math.floor(priceBrass / 4)),
+  };
+}
+
+/** Les valeurs de la création d'un artefact (fiche `creation-d-artefact`). ADE II 04 l.92-115 */
+export const creationDArtefact = (cat: Catalogue = catalogueDuProcessus()) =>
+  garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
+
+/** Ce que désigne un ouvrage d'Artisanat : son objet, ses Atouts et Défauts, le Sort qu'il porte, et ses
+ *  matériaux `offerts` ou non. LDB 23 l.76-95 ; ADE3 11 l.19 */
+export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; sort?: string; offerts?: boolean }
+
+/** Les Atouts `atouts` font-ils de l'ouvrage `t` un artefact : il en est un par sa fiche, ou par une capacité magique ?
+ *  ADE II 04 l.25-36, l.92-94 */
+export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, atouts: readonly string[], cat: Catalogue): boolean =>
+  !!t?.artefact || capacitesMagiques(cat).some((q) => atouts.includes(q));
+
+/** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
+export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';
+
+/** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
+export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'groupesDAppartenance';
+
+/** L'ouvrage `t` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ; `null` : non
+ *  fabricable. D'un artefact (`estUnArtefact`), les DR sont ceux de la fiche, et le prix, celui de l'objet ou le NI du Sort
+ *  en couronnes, est multiplié par le coût de son genre ; ses capacités magiques ne comptent pas parmi les Atouts d'objet.
+ *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 */
+export function ouvrageDArtisanat(
+  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture'>, { atouts, defauts, sort, offerts }: OuvrageVise,
+  artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
+) {
+  const genre = genreDArtefactDe(t, cat);
+  const capacites = genre ? capacitesMagiques(cat, genre.id).filter((id) => atouts.includes(id)) : [];
+  const artefact = !!t.artefact || capacites.length > 0;
+  const cout = artefact ? genre?.cout : undefined;
+  const parNI = cout?.base === 'ni';
+  const porte = porteUnSort(t) ? sort : sortDeLaFiche(t);
+  const ni = porteUnSort(t) || porte ? entreeDe('spells', porte, cat)?.cn ?? null : cout?.ni ?? null;
+  const fiche = {
+    price: parNI ? { gold: ni ?? 0, silver: 0, brass: 0 } : t.price,
+    availability: t.availability ?? (artefact ? genre?.availability : undefined) ?? null,
+  };
+  const facteur = (parNI ? 1 : facteurDePrixALaNaissance(t, artisan, cat)) * (cout ? cout.facteur * (cout.parCapacite ? Math.max(1, capacites.length) : 1) : 1);
+  const spec = craftSpecOf(fiche, facteur, cat);
+  return spec && {
+    ...spec,
+    ...(parNI && ni === null ? { priceBrass: null, materialsBrass: null } : {}),
+    ...(offerts && !artefact ? { materialsBrass: 0 } : {}),
+    ...craftTarget(spec.tier, spec.avail, atouts.length - capacites.length, defauts.length, artefact ? creationDArtefact(cat).dr : undefined),
   };
 }
 
@@ -934,9 +992,10 @@ export interface CraftOption {
   categorie: string;
   tier: StatusTier;
   avail: Availability;
-  priceBrass: number;
-  materialsBrass: number;
-  /** Cible du Test étendu SANS Atout/Défaut (la cible réelle se recalcule au choix). */
+  /** `null` : le prix attend le Sort que portera l'ouvrage (`porteUnSort`). */
+  priceBrass: number | null;
+  materialsBrass: number | null;
+  /** Cible du Test étendu aux Atouts et Défauts visés. */
   dr: number;
   difficulty: Difficulty;
 }
@@ -946,22 +1005,22 @@ export interface CraftOption {
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
  *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
- *  version de Taille où il naît chez l'artisan de Taille `artisan` (`facteurDePrixALaNaissance`). ADE II 02 l.751 */
-export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory): CraftOption[] {
+ *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux offerts ou
+ *  non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
+export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: OuvrageVise = { atouts: [], defauts: [] }): CraftOption[] {
   return trappingsEnVente(cat)
-    .filter((t) => listedBrass(t.price) > 0)
+    .filter((t) => t.artefact || listedBrass(t.price) > 0)
     .flatMap((t) => {
-      const spec = craftSpecOf(t, facteurDePrixALaNaissance(t, artisan, cat));
-      if (!spec) return [];
-      const target = craftTarget(spec.tier, spec.avail, 0, 0);
-      return [{ id: t.id, label: t.label, categorie: t.categorie, ...spec, dr: target.dr, difficulty: target.difficulty }];
+      const ouvrage = ouvrageDArtisanat(t, vise, artisan, cat);
+      return ouvrage ? [{ id: t.id, label: t.label, categorie: t.categorie, ...ouvrage }] : [];
     })
-    .sort((a, b) => (a.categorie === b.categorie ? a.priceBrass - b.priceBrass : parLibelle(a.categorie, b.categorie)));
+    .sort((a, b) => (a.categorie === b.categorie ? (a.priceBrass ?? 0) - (b.priceBrass ?? 0) : parLibelle(a.categorie, b.categorie)));
 }
 
 export interface LearnOption {
-  /** `id` STABLE du Talent — clé de `learnFails` et du choix `interlude.talent`. */
+  /** `id` STABLE du Talent, et sa spécialisation, que porte `cleDuTalentAApprendre`. */
   id: string;
+  spec?: string;
   label: string;
   /** Coût PX de la PROCHAINE acquisition (`coutDuTalent`). */
   xpCost: number;
@@ -971,17 +1030,29 @@ export interface LearnOption {
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
  *  s'achètent par l'Avancement), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
- *  niveau, ni à spécialisation (`LearnOption` ne porte aucune spec, l'achat ne produirait pas l'identité
- *  `(talentId, spec)` que lit `arcaneDomainGate`). LDB 23 l.68 ; CRB 048 l.224 */
+ *  niveau, ni source de magie à spécialisation (`combat.castingKind`) ; un Talent à spécialisation en compte une option par spécialisation du pool.
+ *  LDB 23 l.68 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
   const apprendre = learnOptionWith(hero, cat);
-  return collectionDuCatalogue('talents', cat).flatMap((t) => apprendre(t) ?? []).sort((a, b) => parLibelle(a.label, b.label));
+  return collectionDuCatalogue('talents', cat).flatMap((t) => specsAApprendre(t, cat).flatMap((spec) => apprendre(t, spec) ?? [])).sort((a, b) => parLibelle(a.label, b.label));
 }
 
-/** L'option de `learnableTalents` du Talent `talentId`, ou `undefined` (id inconnu, Talent non apprenable). */
-export function learnOptionOf(hero: Combatant, talentId: string, cat: Catalogue = catalogueDuProcessus()): LearnOption | undefined {
-  const t = entreeDe('talents', talentId, cat);
-  return t && learnOptionWith(hero, cat)(t);
+/** La clé d'une option d'Apprentissage : la référence du Talent et de sa spécialisation (`refKey`), que lisent `learnFails`
+ *  et le choix `interlude.talent`. */
+export const cleDuTalentAApprendre = (o: Pick<LearnOption, 'id' | 'spec'>): string => refKey(o.id, o.spec);
+
+/** L'option de `learnableTalents` de clé `cle` (`cleDuTalentAApprendre`), ou `undefined` (Talent inconnu ou non apprenable). */
+export function learnOptionOf(hero: Combatant, cle: string, cat: Catalogue = catalogueDuProcessus()): LearnOption | undefined {
+  const { id, spec } = parseRefKey(cle);
+  const t = entreeDe('talents', id, cat);
+  return t && specsAApprendre(t, cat).includes(spec) ? learnOptionWith(hero, cat)(t, spec) : undefined;
+}
+
+/** Les spécialisations du Talent `t` que l'Apprentissage enseigne, `undefined` d'un Talent qui n'en a pas ; aucune d'une
+ *  source de magie à spécialisation (`combat.castingKind`). LDB 23 l.68 ; LDB 46 l.177 */
+export function specsAApprendre(t: EntreeDuDataset<'talents'>, cat: Catalogue): (string | undefined)[] {
+  const specs = poolDeSpecs(t, cat);
+  return !specs.length ? [undefined] : t.combat?.castingKind ? [] : specs;
 }
 
 /** Ce qu'un tuteur de la geôle enseigne : le Talent, ou la Compétence, que tient à l'un de ses niveaux une carrière qui s'y
@@ -992,21 +1063,20 @@ export function enseignementDeLaGeole(cat: Catalogue = catalogueDuProcessus()): 
   const competences = niveaux.flatMap((l) => skillSlots(l, Infinity, cat));
   return (cible) => ('kind' in cible
     ? cible.kind === 'competence' && competences.some((slot) => slotCovers(slot, cible.id, cible.spec, cat))
-    : talents.some((slot) => slotCovers(slot, cible.id, undefined, cat)));
+    : talents.some((slot) => slotCovers(slot, cible.id, cible.spec, cat)));
 }
 
-function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>) => LearnOption | undefined {
+function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>, spec: string | undefined) => LearnOption | undefined {
   const slots = talentSlotsUpTo(ligneDuHeros(hero, hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
-  return (t) => {
+  return (t, spec) => {
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
-    if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
-    if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement
-    if (talentMaxReached(hero, t.id, undefined, cat)) return undefined;
-    if (modeleDe(hero).apprentissage.premierNiveauSeul && talentAcquisitions(hero, t.id, undefined, cat) > 0) return undefined;
-    const xpCost = coutDuTalent(hero, t.id, undefined, cat);
-    return { id: t.id, label: t.label, xpCost, tuteur: prixDuTuteur(hero, { talent: xpCost }) };
+    if (talentEnCarriere(hero, slots, desig, t.id, spec, undefined, cat) != null) return undefined; // de carrière → Avancement
+    if (talentMaxReached(hero, t.id, spec, cat)) return undefined;
+    if (modeleDe(hero).apprentissage.premierNiveauSeul && hero.talents.some((x) => x.talentId === t.id)) return undefined;
+    const xpCost = coutDuTalent(hero, t.id, spec, cat);
+    return { id: t.id, ...(spec === undefined ? {} : { spec }), label: refLabel('talents', { id: t.id, spec }, undefined, cat), xpCost, tuteur: prixDuTuteur(hero, { talent: xpCost }) };
   };
 }
 
@@ -1029,7 +1099,7 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 }
 
 /** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`) ou une unité vendue,
- *  bête ou véhicule (`catalogEntryOf`) ; `undefined` hors du commerce. LDB 23 l.178-184 ; ADE3 69 l.13 */
+ *  bête, véhicule ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce. LDB 23 l.178-184 ; ADE3 69 l.13 */
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability'> | undefined {
   const objet = findTrappingEnVente(cle, cat);
   if (objet) return objet;
@@ -1040,13 +1110,17 @@ export function articleACommander(cle: string, cat: Catalogue = catalogueDuProce
 /** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
  *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
 export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
-  return [...trappingsEnVente(cat).map((t) => t.id), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat)]
+  return [...trappingsEnVente(cat).map((t) => t.id), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat), ...unitIdsOfKind('engin', cat)]
     .flatMap((id) => {
       const a = articleACommander(id, cat);
       return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: listedBrass(a.price) }] : [];
     })
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }
+
+/** Les objets en vente qu'aucun marchand ne tient en stock (`orderBlockOf`), à leur prix. DSLF 040 l.9-11 */
+export const objetsIntrouvables = (cat: Catalogue): { id: string; label: string; priceBrass: number }[] =>
+  trappingsEnVente(cat).flatMap((t) => (orderBlockOf(t) === null ? [{ id: t.id, label: t.label, priceBrass: listedBrass(t.price) }] : []));
 
 /** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
  *  CRB 048 l.145-153 */

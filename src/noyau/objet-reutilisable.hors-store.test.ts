@@ -1,3 +1,4 @@
+import { maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Un objet RÉUTILISABLE ne se consomme pas à l'usage (#6280) : le geste `utiliserLObjet` joue son effet et l'objet reste
  * à son porteur ; refusé sans objet, il reste aussi. Un outil qui soigne une maladie ne retire que celle qu'il vise.
@@ -11,7 +12,6 @@ import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { contractDisease } from '../engine/disease';
 import { desDuTest } from '../engine/dice.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -64,7 +64,7 @@ function avecLObjet(trappingId: string, fiche: (h: Combatant) => void = () => {}
 const heros = (banc: Banc) => banc.getState().party[0];
 const garde = (banc: Banc) => heros(banc).items?.some((i) => i.uid === 'objet');
 const porte = (...ids: string[]) => (h: Combatant) => {
-  h.diseases = ids.map((id) => contractDisease(id, desDuTest, { incubation: 0 }, catalogue)!);
+  h.diseases = ids.map((id) => maladieAuxDes(id, desDuTest, { incubation: 0 }, catalogue)!);
 };
 
 describe('L’usage d’un objet dit sa conséquence sur les biens (LDB 13 l.106)', () => {

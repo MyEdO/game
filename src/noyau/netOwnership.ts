@@ -683,7 +683,6 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   fouillerLaPiece: null,
   jouerAction: null,
   tenterLeTest: (_s, args) => [idArg(args[2])],
-  actionnerLaPorte: null,
   avancerDUnPas: null,
   pivoterLeGroupe: null,
   designerLeMeneur: PAR_ARG0.sujets,
@@ -696,6 +695,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   installerLeMembre: PAR_ARG0.sujets,
   ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
   ouvrirLeMarche: null,
+  chercherLaContrebande: null,
   evaluerLeVin: null,
   deplacerLaCargaison: (_s, args) => [idArg(args[1])],
   ouvrirLePort: null,
@@ -812,7 +812,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
     // corps refusant une ligne absente (`cibleAEvaluer`).
@@ -824,6 +824,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       sujets: PAR_PORTEUR_DE_L_OBJET.sujets,
     }],
     ['cliquerLaCase', CLIC_DU_CHAMP],
+    // La porte : hors combat, une décision de groupe ; en combat, l'actif (repli universel). MyEdO/game#6097
+    ['actionnerLaPorte', { rule: (s, seat, args) => (s.battle ? null : ROUTE_DU_MONDE.rule(s, seat, args)), sujets: null }],
     // Le réglage d'un jet en attente (`routeDuReglage`).
     ['jetRegler', ROUTE_DU_REGLAGE],
     // La sortie et la validation d'une fenêtre, par ce que son registre déclare (`routeDuGesteDeFenetre`).

@@ -73,13 +73,16 @@ export function pilote(o: PartieDeLHote) {
 /** Les graines essayées au plus. */
 const GRAINES = 200;
 
-/** La première partie, de la graine 1 en montant, que `parcours` mène à son terme, laissée ouverte à ce point ; un geste
- *  refusé en route écarte la graine. Tout lot qui ajoute un jet au monde décale les dés d'une graine fixe. MyEdO/game#7188 */
-export function premierePartie(parcours: (o: PartieDeLHote) => boolean, coeur?: unknown): { graine: number; o: PartieDeLHote } {
+/** La première partie, de la graine 1 en montant, que `parcours` mène à son terme, laissée ouverte à ce point, et ce qu'il y
+ *  rend ; `false`, `undefined` ou un geste refusé en route écarte la graine. Tout lot qui ajoute un jet au monde décale les dés d'une graine fixe. MyEdO/game#7188 */
+export function premierePartie<T>(parcours: (o: PartieDeLHote) => T | false | undefined, coeur?: unknown): { graine: number; o: PartieDeLHote; rendu: T } {
   let refus: unknown;
   for (let graine = 1; graine <= GRAINES; graine++) {
     const o = ouvrir(graine, coeur);
-    try { if (parcours(o)) return { graine, o }; } catch (e) { refus = e; }
+    try {
+      const rendu = parcours(o);
+      if (rendu !== false && rendu !== undefined) return { graine, o, rendu };
+    } catch (e) { refus = e; }
     o.partie.fermer();
   }
   throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });

@@ -1017,6 +1017,9 @@
           "note": "CRB 021 l.79-81"
         }
       }
+    ],
+    "grantGroups": [
+      "veritables-fideles"
     ]
   },
   {
@@ -1976,15 +1979,18 @@
           "note": "CRB 021 l.624"
         },
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "brise"
-            ],
-            "premier": true
+        "combat": {},
+        "max": 1,
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "brise"
+            },
+            "periode": "rencontre"
           }
-        },
-        "max": 1
+        ]
       }
     ]
   },
@@ -4955,7 +4961,7 @@
           "sec": "frappe-assommante",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "be2b2fb64ea11ecf"
         }
       ]
@@ -5921,11 +5927,41 @@
         }
       ]
     },
-    "specs": [],
+    "specsSource": "careers",
+    "identite": "testsSociaux",
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secret-identity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "25eef2d6621405b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.572-576"
+        },
+        "max": 1,
+        "test": null,
+        "identite": "interlude"
+      }
+    ]
   },
   {
     "id": "imitation",
@@ -6439,7 +6475,10 @@
     },
     "combat": {
       "castingKind": "invocation"
-    }
+    },
+    "grantGroups": [
+      "veritables-fideles"
+    ]
   },
   {
     "id": "lecture-rapide",
@@ -6461,7 +6500,7 @@
           "sec": "lecture-rapide",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "07c3076b390b96ca"
         }
       ]
@@ -6784,14 +6823,17 @@
         },
         "max": 1,
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "sonne"
-            ],
-            "premier": true
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "sonne"
+            },
+            "periode": "rencontre"
           }
-        },
+        ],
         "effects": []
       }
     ]
@@ -6856,7 +6898,8 @@
     "test": null,
     "specsSource": "arcaneDomains",
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "grantSpecGroups": true,
     "grantsArcaneDomain": true,
@@ -6912,7 +6955,8 @@
     },
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",
@@ -9082,14 +9126,17 @@
         },
         "max": 1,
         "test": null,
-        "combat": {
-          "gainReduit": {
-            "etats": [
-              "extenue"
-            ],
-            "premier": true
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "extenue"
+            },
+            "periode": "rencontre"
           }
-        }
+        ]
       }
     ]
   },
@@ -10304,14 +10351,18 @@
           "note": "CRB 021 l.258"
         },
         "test": null,
-        "combat": {
-          "immunitePsyEnvers": [
-            "peur"
-          ]
-        },
+        "combat": {},
         "max": {
           "parSpecialisation": 1
-        }
+        },
+        "passive": [
+          {
+            "op": "immunitePsy",
+            "psych": [
+              "peur"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -11546,7 +11597,8 @@
     },
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",
@@ -13404,9 +13456,9 @@
           "kind": "blocs",
           "sec": "voyageur-aguerri",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
-          "sum": "7889b54110ab5dec"
+          "b0": 2,
+          "b1": 2,
+          "sum": "0e6d1878de295179"
         }
       ]
     },

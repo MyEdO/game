@@ -4,7 +4,7 @@ import { entreeDeCompte } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
-import { fireOwnTestFailed } from './triggeredEffects';
+import { jouerLIssueDuTest } from './triggeredEffects';
 import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
@@ -33,7 +33,9 @@ import { markActed } from './combatFlow';
 import { voileDuLieu } from './meteoDuLieu';
 import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
+import { contexteDuJet, type JetDeTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { designeGaranti } from './ligneDeJet';
 import type { Cloture } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -101,11 +103,11 @@ export const GENRES_HOTES = ['jetEtendu', 'enfoncerLaPorte'] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
-    /** SEAM `onOwnTestFailed` d'un Test RATÉ — verbe de CLÔTURE (#1508) : il APPLIQUE des ops (Crampes
-     *  abdominales → Sonné/À Terre par paliers de DR, MSRC 16 l.152), donc il attend le dé comme le reste. */
-    testRateDeLActeur: (get, set, c) => {
-      const fired = fireOwnTestFailed(get, c.actorId, { sl: c.sl, rng: battleRng(), set });
-      journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
+    /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
+     *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
+    issueDuTest: (get, set, { actorId, reussi, sl, jet }) => {
+      const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, rng: battleRng(), set });
+      journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get()));
     },
   },
@@ -215,13 +217,11 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           ? reprendreTestSubi(get, set, pt, issue)
           : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.porteur, issue);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
-        //  · SEAM `onOwnTestFailed` (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat,
-        //    réf memory « JAMAIS rollTest inline chemin joueur ») : un Test RATÉ émet le trigger (Crampes
-        //    abdominales → Sonné/À Terre/Inconscient par paliers de DR, MSRC 16 l.152). Réussite forcée
-        //    (Résilience) exclue. RÉ-ENTRANCE : ce Test EST le sous-Test d'un `onOwnTestFailed` (FM de
-        //    palier 2) → il ne RÉ-ÉMET PAS. Il suit l'échec même, avant ce qui suit le Test (MSRC 16 l.152).
-        const clotures: Cloture[] = [];
-        if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
+        //  · l'issue du Test (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat) : Crampes
+        //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
+        //    Test ; celle d'un sous-Test d'issue (`issueTue`) se tait. MSRC 16 l.152 ; LDB 17 l.81
+        const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
+        const clotures: Cloture[] = pt.issueTue ? [] : [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, jet }];
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

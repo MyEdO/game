@@ -856,14 +856,39 @@ export function tenueDuNoeud(s: Parameters<typeof tenueDuLieu>[0], ref: RefDeLie
   return { tenant: enVue(), presentes: factionsPresentes(s, ref).map((id) => ({ id, nom: nomDeLaFaction(id) })) };
 }
 
-/** Le plan mis en page de la carte de la partie (`planDepuis`) au cadre qu'elle montre (`Jeu.cadreDeLaCarte`), celui
- *  où se tient le groupe (`cadreDuGroupe`) quand il n'en a pas changé depuis, vu du lieu du groupe ; `null` : la
- *  partie n'a pas de carte. PUR. MyEdO/game#4277 */
+/** Le cadre que montre la carte `carte` de la partie `s` (`Jeu.cadreDeLaCarte`), celui où se tient le groupe
+ *  (`cadreDuGroupe`) quand il n'en a pas changé depuis. PUR. MyEdO/game#4277 */
+function cadreMontre(s: Jeu, carte: WorldMap): IdDeRegion | null {
+  const duGroupe = cadreDuGroupe(s, carte);
+  return s.cadreDeLaCarte?.duGroupe === duGroupe ? s.cadreDeLaCarte.cadre : duGroupe;
+}
+
+/** Le plan mis en page de la carte de la partie (`planDepuis`) au cadre qu'elle montre (`cadreMontre`), vu du lieu du
+ *  groupe ; `null` : la partie n'a pas de carte. PUR. MyEdO/game#4277 */
 export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): PlanMisEnPage | null {
   if (!s.worldMap) return null;
-  const duGroupe = cadreDuGroupe(s, s.worldMap);
-  const choisi = s.cadreDeLaCarte?.duGroupe === duGroupe ? s.cadreDeLaCarte.cadre : duGroupe;
-  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE, choisi);
+  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE, cadreMontre(s, s.worldMap));
+}
+
+/** Un endroit de la carte : un lieu, ou la route entre deux lieux. */
+export type EndroitDeLaCarte = { lieu: string } | { entre: readonly [string, string] };
+
+/** Où l'endroit `ou` se montre au plan `plan` de la carte de `s` (`mondeEnVue`) : chaque lieu par son nœud du cadre
+ *  (`noeudsDuCadre`), une route entre deux lieux du même symbole à ce symbole ; `null` : hors du plan. PUR. */
+export function endroitAuPlan(s: Jeu, plan: Pick<PlanMisEnPage, 'lieux'>, ou: EndroitDeLaCarte): EndroitDeLaCarte | null {
+  if (!s.worldMap) return null;
+  const noeuds = noeudsDuCadre(s.worldMap, cadreMontre(s, s.worldMap));
+  const auPlan = (id: string) => {
+    const noeud = noeuds.get(id)?.id ?? id;
+    return plan.lieux.some((l) => l.id === noeud) ? noeud : null;
+  };
+  if ('lieu' in ou) {
+    const lieu = auPlan(ou.lieu);
+    return lieu === null ? null : { lieu };
+  }
+  const [a, b] = ou.entre.map(auPlan);
+  if (a === null || b === null) return null;
+  return a === b ? { lieu: a } : { entre: [a, b] };
 }
 
 /** La carte du monde qui tient la main (`fenetreDuJeu`), son plan (`mondeEnVue`), et les trajets qui partent du lieu

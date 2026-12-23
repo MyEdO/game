@@ -119,8 +119,8 @@ describe('l’ouverture d’une partie', () => {
     try {
       expect(partie.etat().battle, 'témoin : la partie s’ouvre hors combat').toBeFalsy();
       const id = partie.etat().party[0].id;
-      partie.envoyer({ type: 'ecrireLHistorique', args: [id, { motivation: 'Foi' }] });
-      expect(persistes.map(([h]) => [h.id, h.motivation])).toEqual([[id, 'Foi']]);
+      partie.envoyer({ type: 'ecrireLHistorique', args: [id, { motivation: 'sigmar' }] });
+      expect(persistes.map(([h]) => [h.id, h.motivation])).toEqual([[id, 'sigmar']]);
       expect(persistes[0][1], 'le catalogue de la partie').toBe(partie.etat().catalogue);
     } finally {
       partie.fermer();

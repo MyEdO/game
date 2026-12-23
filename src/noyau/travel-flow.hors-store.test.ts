@@ -479,7 +479,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     const rencontre = rencontreCourante();
     expect(rencontre.table?.result ?? null).toBeNull();
-    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ des: { n: faces.length, sides } });
+    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ tirage: { des: { n: faces.length, sides } } });
     expect(get().travelPlan?.evenements ?? []).toEqual([]);
     const des = vi.spyOn(battleRng(), 'int').mockImplementation(desEnSuite(faces).int);
     try {
@@ -639,7 +639,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = () => contractDisease('rhume-commun', makeRNG(2), { incubation: 1, duration: 5 })!;
+    const rhume = () => contractDisease('rhume-commun', { incubation: 1, duration: 5 })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -1288,7 +1288,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     expect(get().pendingTest).not.toBeNull();
     expect(get().party[0].diseases?.map((d) => d.id)).toContain(MALADIE);
     expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['jetDeTestDeScene', 'effet']);
-    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 1, 1]]);
+    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 1, 2]]);
     expect([jours(), get().pendingRest]).toEqual([0, null]);
 
     get().jetLancer('test');
@@ -1317,8 +1317,8 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     expect(jouerLeJour([maladie], carteAuSlot), 'la carte, seule, une fois').toEqual([titreDeMaladie]);
   });
 
-  it('[inflictDisease, exposureNight] : le Test d’exposition passe avant la carte de maladie, puis le jour se dénoue une fois', () => {
-    expect(jouerLeJour([maladie, exposition]), 'le Test, puis la carte').toEqual(['test', titreDeMaladie]);
+  it('[inflictDisease, exposureNight] : la carte de maladie et son dé passent avant le Test d’exposition, puis le jour se dénoue une fois', () => {
+    expect(jouerLeJour([maladie, exposition]), 'la carte, puis le Test ; le dé tombe sans fenêtre').toEqual([titreDeMaladie, 'test']);
   });
 
   it('[exposureNight, inflictDisease] : la carte rejoint le Test, qui n’a pas de pilote, puis le jour se dénoue une fois', () => {

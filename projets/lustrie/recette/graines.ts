@@ -7,7 +7,7 @@ import { cycle } from '../cycle';
 import { pilote, premierePartie } from '../pilote.testkit';
 
 /** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town. */
-function victoire(o: PartieDeLHote): boolean {
+function victoire(o: PartieDeLHote): true | undefined {
   const { passer, choisir, pratiquer } = pilote(o);
   const activites = () => passer(() => o.partie.etat().interlude?.phase === 'activities' && !o.partie.etat().pendingActivity && !o.partie.etat().pendingCascade);
   const travailler = (rang: number, activite: string, batiment?: string) => {
@@ -23,24 +23,25 @@ function victoire(o: PartieDeLHote): boolean {
   travailler(2, 'deforestation');
   travailler(0, 'construction', 'fortification');
   travailler(1, 'construction', 'lieu-de-divertissement');
-  return cycle(o).issue === 'victoire';
+  return cycle(o).issue === 'victoire' || undefined;
 }
 
 /** La ruine s'annonce à la première semaine et frappe au retour de Swamp Town. Lustria 87 l.15 */
-function ruine(o: PartieDeLHote): boolean {
+function ruine(o: PartieDeLHote): true | undefined {
   const { passer, choisir } = pilote(o);
   passer();
-  if (!o.partie.etat().ruinesAnnoncees[COLONIE]) return false;
+  if (!o.partie.etat().ruinesAnnoncees[COLONIE]) return undefined;
   choisir('swamp-town');
   choisir(COLONIE);
   passer(() => cycle(o).issue === 'defaite');
-  return cycle(o).issue === 'defaite';
+  return cycle(o).issue === 'defaite' || undefined;
 }
 
-function graine(parcours: (o: PartieDeLHote) => boolean): number {
-  const { graine: n, o } = premierePartie(parcours);
+/** La première graine où `parcours` aboutit, et ce qu'il y rend (`premierePartie`). */
+export function premiere<T>(parcours: (o: PartieDeLHote) => T | false | undefined): { graine: number; rendu: T } {
+  const { graine, o, rendu } = premierePartie(parcours);
   o.partie.fermer();
-  return n;
+  return { graine, rendu };
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify({ victoire: graine(victoire), ruine: graine(ruine) }));
+export const parties = () => ({ victoire: premiere(victoire).graine, ruine: premiere(ruine).graine });

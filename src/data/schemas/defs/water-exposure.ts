@@ -2,7 +2,7 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /** MSRC 16 l.11-63 */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
-import { enumNomme, plageSchema } from '../grammaire/valeurs';
+import { ecartsDuDeDeLaTable, enumNomme, plageSchema } from '../grammaire/valeurs';
 import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 import { idDe } from '../grammaire/ref';
 
@@ -59,7 +59,11 @@ const doc = document(
       disease: { label: 'Maladie' },
       rerollUnlessWounded: { label: 'Relancer sauf si blessé' },
     }),
-  ),
+  ).superRefine((table, ctx) => {
+    const ecarts = ecartsDuDeDeLaTable(table, table.entries, (r) => r.disease);
+    if (ecarts.length) ctx.addIssue({ code: 'custom', path: ['entries'], message: `Les rangées ne couvrent pas le dé d’un seul tenant : ${ecarts.join(' ; ')}.` });
+    if (table.entries[table.entries.length - 1]?.rerollUnlessWounded) ctx.addIssue({ code: 'custom', path: ['entries'], message: 'La dernière rangée se relance : un DR négatif assez grand ne laisserait qu’elle à un personnage sans blessure.' });
+  }),
   },
   {
     test: { label: "Test d'exposition", hint: "Compétence et difficulté du Test déclenché par l'exposition à l'eau" },

@@ -1,8 +1,9 @@
+import { auxDes } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, nePeutPasDifferer } from './combatEffects';
-import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
+import { type EntreeDuJournal } from '../engine/journal';
 import { sleepParty } from './restFlow';
 import type { CouvertDuJour } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
@@ -26,6 +27,8 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engi
 import { FIN } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
+import { garanti } from '../lib/garanti';
+import { scenario as scenarioDeVoyage } from '../scenes/test-scenarios/voyage';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
@@ -150,8 +153,8 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.188)', () => {
     // Infection Mineure : incubation 1 j, durée 5 j. E 40 → blessé Accessible (cible 60) réussi avec d100=10.
-    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 1, duration: 5 })!] });
-    dailyDiseaseUpkeep(c, deFixe(10), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 5 })!] });
+    dailyDiseaseUpkeep(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
     restRecovery(c, deFixe(10)); // la nuit de sommeil ne dissipe PAS l'Exténué du malaise
@@ -159,16 +162,16 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
   });
 
   it('maladie : les soins d’un soignant raccourcissent la durée (LDB 09 l.265)', () => {
-    const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 6 })!] });
-    const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 6 })!] });
-    dailyDiseaseUpkeep(cared, deFixe(10), () => {}, true);  // soigné : tick naturel −1 + soins −1
-    dailyDiseaseUpkeep(alone, deFixe(10), () => {}, false); // seul : tick naturel −1
+    const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
+    const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
+    dailyDiseaseUpkeep(cared, auxDes(deFixe(10)), () => {}, true);  // soigné : tick naturel −1 + soins −1
+    dailyDiseaseUpkeep(alone, auxDes(deFixe(10)), () => {}, false); // seul : tick naturel −1
     expect(cared.diseases![0].minutesLeft).toBe(alone.diseases![0].minutesLeft - MINUTES_PER_DAY);
   });
 
   it('maladie : le jour où elle se déclare, sa Durée n’a pas couru et les soins ne l’abrègent pas (LDB 09 l.265)', () => {
-    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 1, duration: 6 })!] });
-    dailyDiseaseUpkeep(c, deFixe(10), () => {}, true);
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 6 })!] });
+    dailyDiseaseUpkeep(c, auxDes(deFixe(10)), () => {}, true);
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY);
   });
@@ -182,7 +185,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
   it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.110)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
     restRecovery(base, deFixe(30));
-    const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 5 })!] });
+    const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 5 })!] });
     restRecovery(sick, deFixe(30)); // blessé Accessible réussi (d100=30 ≤ 60) → pas de Blessure Purulente
     expect(sick.wounds.current).toBe(base.wounds.current - 1); // exactement 1 PB de moins (1 symptôme « blessé »)
   });
@@ -352,11 +355,20 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
   };
   const privations = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation');
 
-  it('le repas du groupe : son geste, puis la faim levée du seul affamé', () => {
+  it('le repas du groupe : la faim levée du seul affamé', () => {
     banc.setState({ party: [affame(), repu()], battle: null });
     const journal = capterLesEntrees(banc);
-    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'mealParty' }]), 'rest.hors-store.test');
-    expect(journal).toEqual([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), faimLevee('a')]);
+    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] }]), 'rest.hors-store.test');
+    expect(journal).toEqual([faimLevee('a')]);
+  });
+
+  it('le repas de la scène de voyage nourrit un ogre entier : deux portions, dont la seconde ne sert qu’à lui (ADE II 02 l.751)', () => {
+    const ogre = hero({ id: 'o', label: 'Ogre', traits: [{ id: 'ogre' }] });
+    banc.setState({ party: [ogre, repu()], battle: null });
+    const { scene } = scenarioDeVoyage.construire(idsDeTest, banc.getState().catalogue);
+    const repas = scene?.dialogues?.flatMap((d) => d.nodes).flatMap((n) => n.choices ?? []).find((c) => c.id === 'juste-repas');
+    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [garanti(repas?.flow?.kind === 'sequence' ? repas.flow.etapes[0] : undefined, 'juste-repas', 'effet du repas')].flatMap((f) => (f.kind === 'effet' ? [f.effet] : []))), 'rest.hors-store.test');
+    expect(banc.getState().party.map((h) => h.hunger?.coveredDay)).toEqual([true, true]);
   });
 
   it('la pitance d’une nuit au logis : la faim levée du seul affamé', () => {

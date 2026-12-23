@@ -19,17 +19,33 @@ import {
   croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi, solDuRegard } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
-import { ancreDeLaScene, footprintChebyshev, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
+import {
+  ancreDeLaScene,
+  distanceAuSol,
+  footprintN,
+  footprintTiles,
+  pairesEnRegard,
+  type Corps,
+  rayonDuCorps,
+} from './footprint';
+import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { ancreDePart, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
+import { RAYON_DE_L_OEIL_M } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
+import { effectiveSize, type SizeCategory } from '../../engine/size';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
-import { casesDansLaPortee, chebyshev } from '../../engine/grid';
+import {
+  casesDansLaPortee,
+  chebyshev,
+  porteeEnCases,
+} from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -39,11 +55,12 @@ const worst = couvertLePlusProtecteur;
 /** Hauteur (m) des pieds de la cible au-dessus du sol de sa case, que le tireur vise quand son œil est caché. LDB 14 l.86. */
 const PIEDS_VISES_M = 0.05;
 
-/** Les hauteurs (m) visées sur la case `to` : son œil (`oeilDeLaCase`) et ses pieds (`PIEDS_VISES_M`), au-dessus de son sol.
- *  Un plancher (`plancherFranchi`) ne cache la case que s'il cache les deux. */
-export function hauteursVisees(scene: Scene, to: Pt, cat: Catalogue = catalogueDuProcessus()): { oeil: number; pieds: number } {
-  const sol = hauteurDe(scene, to);
-  return { oeil: sol + oeilDeLaCase(scene, to, cat), pieds: sol + PIEDS_VISES_M };
+/** Les hauteurs (m) visées en `to` : son œil (`oeilDeLaCase`), ses pieds (`PIEDS_VISES_M`) et leur milieu, au-dessus de son
+ *  sol. Un plancher (`plancherFranchi`) ne cache la case que s'il cache l'œil et les pieds. */
+export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = catalogueDuProcessus()): { oeil: number; milieu: number; pieds: number } {
+  const sol = scene.deplacement === 'libre' ? coteDuPied(scene, to, cat) : hauteurDe(scene, to);
+  const oeil = sol + oeilDeLaCase(scene, to, cat), pieds = sol + PIEDS_VISES_M;
+  return { oeil, milieu: (oeil + pieds) / 2, pieds };
 }
 
 /** Le cumul, colonne après colonne d'un rayon, de ce qui cache la case visée `cible` (`hauteursVisees`) : `coupe(vise)` dit
@@ -78,12 +95,27 @@ export function tilesBetween(a: Pt, b: Pt): Pt[] {
   return out;
 }
 
+/** Le trajet droit de `de` à `a`, bouts compris, tel que le lisent les zones traversées (`crossZones`). */
+export const trajetDroit = (scene: Scene, de: Pt, a: Pt): Pt[] =>
+  scene.deplacement === 'libre' ? [{ ...de }, { ...a }] : [{ ...de }, ...tilesBetween(de, a), { ...a }];
+
+/** Ce que traverse un corps poussé ou tiré de `de` à `a` : sur une grille, les cases où il entre. */
+export const trajetSubi = (scene: Scene, de: Pt, a: Pt): Pt[] => trajetDroit(scene, de, a).slice(scene.deplacement === 'libre' ? 0 : 1);
+
 /**
  * Cases d'un nuage de fumée (Souffle (Fumée)) : disque de Chebyshev `radius` autour de `center`
  * (la zone soufflée) ∪ le trajet `from`→`center` (le souffle traverse). PUR. La case source (`from`)
- * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible).
+ * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible). À une échelle continue, le disque et la bande du
+ * trajet, large d'une case.
  */
-export function smokeZone(from: Pt, center: Pt, radius: number): Pt[] {
+export function smokeZone(from: PiedPose, center: PiedPose, radius: number, echelle?: Echelle): PartDeZone[] {
+  if (estContinue(echelle)) {
+    const longueur = Math.hypot(center.x - from.x, center.y - from.y), largeur = porteeEnCases(sceneMetresPerTile(null), echelle);
+    return [
+      { ...ancreDePart(center), forme: { kind: 'disque', rayon: radius } },
+      ...(longueur ? [{ ...ancreDePart(from), forme: { kind: 'ligne' as const, longueur, largeur }, vers: { x: center.x, y: center.y } }] : []),
+    ];
+  }
   // #805 : les cases de zone portent l'étage (`z` du souffleur/centre), que `lineOfSightCover` filtre
   // (`smoky`/`shotZ` ci-dessous). `pointDeCase` omet `z` au sol.
   const z = center.z ?? from.z ?? 0;
@@ -163,8 +195,10 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
 }
 
 /** Couvert de la cible d'un coup de corps à corps : celui des arêtes qui l'abritent (`couvertDArete`), et celui de
- *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). */
+ *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). Au
+ *  déplacement libre, celui du regard d'un corps à l'autre. */
 export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+  if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
   return worst(
     couvertDArete(scene, attaquant, cible, croisee, cat),
     couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : 'none'), cat),
@@ -172,29 +206,43 @@ export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croi
 }
 
 /** Couvert de la cible d'un tir : celui du `trajet` (`lineOfSightCover` vers la case visée) et celui des
- *  arêtes qui l'abritent entre les deux corps (`couvertDArete`, croisée à un cran de moins). `AA 10 l.23`. */
+ *  arêtes qui l'abritent entre les deux corps (`couvertDArete`, croisée à un cran de moins). Au déplacement libre, le
+ *  regard du `trajet` a tout compté. `AA 10 l.23`. */
 export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+  if (scene.deplacement === 'libre') return trajet;
   return worst(trajet, couvertDArete(scene, tireur, cible, cranDeCouvertEnMoins, cat));
 }
 
-/** Ce qui voile la vue d'un lieu : les cases de fumée, et la portée (m) au-delà de laquelle le temps ne laisse rien voir
+/** Ce qui voile la vue d'un lieu : ses fumées, et la portée (m) au-delà de laquelle le temps ne laisse rien voir
  *  (`MeteoDuLieu.visibiliteM`), sans portée quand il ne la réduit pas. */
-export interface VoileDeVue { fumee: readonly Pt[]; porteeM?: number }
+export interface VoileDeVue { fumee: readonly PartDeZone[]; porteeM?: number }
 export const SANS_VOILE: VoileDeVue = Object.freeze({ fumee: [] });
 
-/** Un bout de Ligne de Vue : une case, ou l'ancre d'une empreinte de côté `cote` (cases). */
-export interface PointVu extends Pt { cote?: number }
+/** Un bout de Ligne de Vue : un point du plan, ou le corps qui s'y tient, sa Taille et son empreinte jointes. */
+export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint'>;
 
-/** La case d'un corps sous son empreinte. */
-export interface PointDeVue extends PointVu { cote: number }
+/** Le point de vue du corps `c` posé en `pos`. */
+export type PointDeVue = PointVu & { size: SizeCategory };
 
-/** Le point de vue de `c` posé en `pos`, sous son empreinte (`footprintN`). */
-export const pointDeVueDe = <P extends Pt>(c: Pick<Combatant, 'size' | 'footprint'>, pos: P, cat: Catalogue = catalogueDuProcessus()): P & PointDeVue =>
-  ({ ...pos, cote: footprintN(c, cat) });
+/** Le point de vue de `c` posé en `pos`, sous sa Taille et son empreinte. */
+export const pointDeVueDe = <P extends PiedPose>(c: Pick<Combatant, 'size' | 'footprint'>, pos: P): P & PointDeVue =>
+  ({ ...pos, size: effectiveSize(c.size), footprint: c.footprint });
 
-/** La portée du voile (cases) à `mpt` mètres par case, infinie sans : la case au contact se voit toujours. EDOC 08 l.76, l.82 ;
+/** La distance au sol, dans l'unité du plan, des corps que tiennent deux points (`distanceAuSol`). LDB 15 l.12 */
+export const distanceDeVue = (scene: Scene | null, a: PointVu, b: PointVu, cat: Catalogue): number =>
+  distanceAuSol(scene, { ...a, pos: a }, { ...b, pos: b }, cat);
+
+/** Le rayon (m) du corps que tient `p` au déplacement libre ; aucun d'un point sans corps. */
+const rayonDuPoint = (scene: Scene, p: PointVu, cat: Catalogue): number | undefined =>
+  (p.size === undefined && p.footprint === undefined ? undefined : rayonDuCorps(p, sceneMetresPerTile(scene), cat));
+
+/** La portée du voile à l'`echelle` du plan, infinie sans : la case au contact se voit toujours. EDOC 08 l.76, l.82 ;
  *  Lustria 83 l.48, l.56 */
-export const porteeDuVoile = ({ porteeM }: VoileDeVue, mpt: number): number => (porteeM === undefined ? Infinity : casesDansLaPortee(porteeM, mpt));
+export const porteeDuVoile = ({ porteeM }: VoileDeVue, echelle: Echelle): number => (porteeM === undefined ? Infinity : casesDansLaPortee(porteeM, echelle));
+
+/** Les corps de `combattants` qui couvrent qui se tient derrière eux (`lineOfSightCover`). LDB 14 l.75 */
+export const corpsInterposes = (combattants: readonly Combatant[]): PointVu[] =>
+  combattants.flatMap((c) => c.pos ? [pointDeVueDe(c, c.pos)] : []);
 
 /**
  * Couvert + Ligne de Vue du tireur `from` vers la cible `to`. `occupants` = cases occupées par
@@ -208,16 +256,24 @@ export const porteeDuVoile = ({ porteeM }: VoileDeVue, mpt: number): number => (
  * Un plancher (`grilleDesPlanchers`) bloque le tir quand il cache à l'œil de la case du tireur (`oeilDeLaCase`) à la
  * fois l'œil de la case de la cible et ses pieds (`PIEDS_VISES_M`) : le segment le franchit (`plancherFranchi`) dans
  * une colonne qu'il traverse, extrémités comprises.
+ *
+ * Au déplacement libre, le regard de l'œil du tireur à la silhouette de la cible (`Espace.regard`).
  */
 export function lineOfSightCover(
   scene: Scene,
   from: PointVu,
   to: PointVu,
-  occupants: Pt[],
+  occupants: readonly PointVu[],
   voile: VoileDeVue = SANS_VOILE,
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
-  if (footprintChebyshev(from, from.cote ?? 1, to, to.cote ?? 1) > porteeDuVoile(voile, sceneMetresPerTile(scene))) return { blocked: true, cover: 'totale' };
+  if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
+  if (scene.deplacement === 'libre') {
+    const { oeil, milieu, pieds } = hauteursVisees(scene, to, cat);
+    return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: [oeil, milieu, pieds] }, {
+      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, voile.fumee, cat),
+    });
+  }
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
   // Z-AWARE (#805) : les murs/dead-ground sont déjà filtrés par étage (sameFloor/hauteurDe) — la fumée
   // suit le même patron. Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
@@ -302,9 +358,9 @@ function plancherLePlusHaut(scene: Scene, x: number, y: number, cat: Catalogue):
  *  chaque site qui vise une cible. Une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`) se vise par la
  *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
  *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
- *  proche. Toute autre cible : sa `pos`, sous son empreinte (`pointDeVueDe`). #4106 */
+ *  proche. Toute autre cible : sa `pos` et son corps (`pointDeVueDe`). #4106 */
 export function pointVise(scene: Scene, depuis: PointDeVue, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> & PointVu {
-  if (!ancreDeLaScene(cible)) return pointDeVueDe(cible, cible.pos!, cat);
+  if (!ancreDeLaScene(cible)) return pointDeVueDe(cible, cible.pos!);
   if (isStructure(cible)) return structureAimCell(depuis, cible);
   const pont = footprintTiles(cible.pos!, footprintN(cible, cat))
     .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y, cat) ?? [])
@@ -320,7 +376,7 @@ export const cibleDegagee = (scene: Scene, depuis: PointDeVue, cible: CibleVisee
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).
  *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. */
 export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foes.some((e) => e.pos && losClear(scene, pointDeVueDe(e, e.pos, cat), pos, voile, cat));
+  return foes.some((e) => e.pos && losClear(scene, pointDeVueDe(e, e.pos), pos, voile, cat));
 }
 
 /**
@@ -346,7 +402,7 @@ export interface LosMemo {
 export function makeLosMemo(scene: Scene, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): LosMemo {
   const cache = new Map<string, { blocked: boolean; cover: CoverClass }>();
   const cover = (from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass } => {
-    const k = `${from.x},${from.y},${from.z ?? 0},${from.cote ?? 1}|${to.x},${to.y},${to.z ?? 0},${to.cote ?? 1}`;
+    const k = `${from.x},${from.y},${from.z ?? 0},${from.size ?? ''},${from.footprint ?? ''}|${to.x},${to.y},${to.z ?? 0},${to.size ?? ''},${to.footprint ?? ''}`;
     let v = cache.get(k);
     if (v === undefined) { v = lineOfSightCover(scene, from, to, [], voile, cat); cache.set(k, v); }
     return v;

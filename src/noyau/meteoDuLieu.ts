@@ -56,7 +56,7 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
   const tient = temps !== undefined && (aLEtape !== undefined || tempsPenalise(temps, etat.gameTime, cat));
   const penalise = tient && (!aLEtape || !!aLEtape.close || !abriTrouve(aLEtape.results));
   const visibiliteM = tient ? weatherVisibiliteM(temps, cat) : undefined;
-  const visibilite = travelPlan?.sea?.weather.visibilite ?? scene?.visibilite?.id;
+  const visibilite = travelPlan?.sea?.weather?.visibilite ?? scene?.visibilite?.id;
   return { ...(temps && { temps }), ...(temps && penalise && { subi: temps }), ...(visibilite && { visibilite }), ...(visibiliteM !== undefined && { visibiliteM }) };
 }
 

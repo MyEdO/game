@@ -31,8 +31,8 @@ import { tablesPosees } from './tablesPosees';
 export type EtalGenerateur = (get: Get, set: Set, rng: RNG, phase: (label: string) => void) => void;
 
 /** Les étals du jeu. Leur entrée porte le générateur et `apres`, ce qui suit l'étal une fois posé (le
- *  Test de Ragot de la halle) — il ne doit PAS s'ouvrir avant la validation du lot. */
-export type CibleDEtal = 'land' | 'port';
+ *  Test de Ragot de la halle, la rumeur du milieu) — il ne doit PAS s'ouvrir avant la validation du lot. */
+export type CibleDEtal = 'land' | 'milieu' | 'port';
 
 /**
  * Ouvre un étal : soit d'un trait, soit par la fenêtre de lot. `label` titre la fenêtre.

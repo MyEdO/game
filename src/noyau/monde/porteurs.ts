@@ -26,7 +26,7 @@ export function* sourcesEnVue(
   cat: Catalogue = catalogueDuProcessus(),
 ): Generator<Combatant, void, undefined> {
   if (!porteur.pos) return;
-  const depuis = pointDeVueDe(porteur, porteur.pos, cat);
+  const depuis = pointDeVueDe(porteur, porteur.pos);
   const voit = makeLosMemo(scene, voile, cat).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }

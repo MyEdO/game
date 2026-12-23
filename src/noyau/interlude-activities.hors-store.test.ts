@@ -25,7 +25,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { pratiquer } from './interlude.testkit';
+import { outiller, pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -105,6 +105,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     // Activité […] vous permet d'effectuer un lancer pour votre Test étendu ».
     const h = hero();
     h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
+    outiller(h);
     const itl0 = banc.getState().interlude!;
     itl0.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl0, modificateurs: undefined } });
@@ -430,7 +431,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   });
 
   // Correction coordinateur (6) : « un jet = une modale » vaut HORS combat — le FM de palier 2 d'un héros
-  // s'ouvre en MODALE de jet scène (pendingTest), jamais inline. Ré-entrance tamponnée (noOwnTestFailed).
+  // s'ouvre en MODALE de jet scène (pendingTest), jamais inline. Ré-entrance tamponnée (issueTue).
   it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS ouvre une MODALE de jet, pas un jet inline', () => {
     const h = hero();
     h.characteristics['force-mentale'] = 40;
@@ -445,7 +446,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const pt = banc.getState().pendingTest;
     expect(pt).toBeTruthy(); // le FM s'ouvre en MODALE (openSkillTest), pas résolu inline
     expect(pt!.sujet?.skill?.id ?? pt!.sujet?.characteristic).toBe('force-mentale');
-    expect(pt!.noOwnTestFailed).toBe(true); // garde de ré-entrance portée par la modale
+    expect(pt!.issueTue).toBe(true); // garde de ré-entrance portée par la modale
     const h2 = banc.getState().party.find((c) => c.id === h.id)!;
     expect(h2.conditions.some((c) => c.id === 'sonne')).toBe(true); // palier 1 (Sonné) inline
     expect(h2.conditions.some((c) => c.id === 'a-terre')).toBe(false); // palier 2 DIFFÉRÉ en modale (pas encore résolu)
@@ -488,7 +489,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     get().jetValider('cascade');
 
     const crampes = etape();
-    expect(crampes).toMatchObject({ kind: 'testDeclenche', rollLabel: 'Force Mentale', meta: { noOwnTestFailed: true } });
+    expect(crampes).toMatchObject({ kind: 'testDeclenche', rollLabel: 'Force Mentale', meta: { issueTue: true } });
     get().jetLancer('cascade', crampes.id);
     get().jetImposerLeResultat('cascade', 1, crampes.id);
     get().jetValider('cascade');

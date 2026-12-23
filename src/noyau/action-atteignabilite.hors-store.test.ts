@@ -41,10 +41,11 @@ describe('registre des actions — cohérence interne', () => {
    * ARMEMENT — « quel geste arme le mode X ? » se résout par le champ `mode` d'une entrée `armed`, l'id de l'entrée
    * porteuse étant libre (`incantation` arme `incantation`, `poussee` arme `poussee`).
    */
-  it('le mode incantation est armé par une entrée unique, `incantation`', () => {
-    const armantes = ACTIONS.filter((a) => a.armed);
-    const incantation = armantes.filter((a) => a.mode === CAST_MODE.id).map((a) => a.id);
-    expect(incantation, `le mode ${CAST_MODE.id} doit être armé par une entrée unique`).toEqual(['incantation']);
+  it('les entrées qui arment le mode incantation n’offrent jamais les mêmes candidats', () => {
+    const armantes = ACTIONS.filter((a) => a.armed && a.mode === CAST_MODE.id);
+    expect(armantes.map((a) => a.id), `le mode ${CAST_MODE.id} n’est pas armé par sa propre entrée`).toContain('incantation');
+    const candidats = armantes.map((a) => a.candidates);
+    expect(new Set(candidats).size, `deux entrées arment ${CAST_MODE.id} sur les mêmes candidats : ${candidats.join(', ')}`).toBe(candidats.length);
   });
 
   it('un mode d’INTERLUDE porte son nom de phase, et sa sortie dit si Échap peut la prendre', () => {
