@@ -39,6 +39,8 @@ const LIVRE: Required<TableDuCoeur> = {
   'attaque-de-flanc-ou-de-dos': { 'flanc-ou-dos': { mod: 20, ref: 'LDB 14 l.52-86' } },
   fuite: { 'dos-tourne': { mod: 20, ref: 'LDB 15 l.63-66' } },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -10, ref: 'LDB 14 l.52-86' } },
+  'tir-en-vol': { 'tir-en-vol': { mod: -20, ref: 'LDB 85 l.439' } },
+  'tir-indirect': { 'cible-hors-de-vue': { mod: -30, ref: 'DPG 27 l.38' } },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: -20, ref: 'LDB 14 l.116' } },
   'cible-en-contrebas': { 'en-contrebas': { mod: -10, ref: 'LDB 14 l.52-86' } },
   'cible-sous-couverture': {
@@ -150,6 +152,7 @@ const CRB: TableDuCoeur = {
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
   },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
+  'tir-en-vol': { 'tir-en-vol': { mod: -2, echelle: 'dr', ref: 'CRB 115 l.110' } },
   'cible-en-contrebas': {
     'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },
     'en-contrebas': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.171' },

@@ -7,6 +7,7 @@ import { testValue } from '../engine/skills';
 import { testScene } from '../scenes/test-fixture';
 import { montureNonDressee } from './mount';
 import { inBattleId } from './monde/combatants';
+import { refusSansCourse } from './refusDuTour';
 import { aurasDuCombat } from './monde/auras';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 
@@ -31,6 +32,12 @@ describe('la plate-forme de pavois au combat (DPG 26 l.21)', () => {
     expect(montureNonDressee(pavois, catalogue)).toBe(false);
     expect(battle.order).toContain('pavois');
     expect(accepteUnCavalier({ ...pavois, traits: pavois.traits!.filter((t) => t.id !== 'pavois-porte') }, cavalier, catalogue)).toBe(false);
+  });
+
+  it('Chevaucher ne fait pas courir ses porteurs ; à pied, le Nain court', () => {
+    const { battle, catalogue, cavalier } = monter();
+    expect(refusSansCourse(battle.combatants, cavalier, catalogue)).toEqual({ motif: 'cannotRun' });
+    expect(refusSansCourse(battle.combatants, { ...cavalier, mountId: undefined }, catalogue)).toBeNull();
   });
 
   it('la règle « Prestige du pavois » donne +10 en Perception et en Commandement au seul cavalier (DPG 26 l.23)', () => {

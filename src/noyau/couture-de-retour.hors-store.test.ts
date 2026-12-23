@@ -329,7 +329,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
-    'src/engine/persistence.ts | xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
+    'src/engine/persistence.ts | xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',

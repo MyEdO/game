@@ -14577,6 +14577,11 @@
       "book": "guide-des-nains",
       "page": 82,
       "note": "DPG 21 l.157-161"
+    },
+    "combat": {
+      "reglesIgnorees": [
+        "tir-en-vol"
+      ]
     }
   }
 ]

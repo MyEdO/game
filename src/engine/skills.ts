@@ -271,7 +271,8 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
-  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
+  const aPart = (spec: string | undefined) => !!sd.specs?.find((x) => x.id === spec)?.aPart;
+  const soeurAugmentee = sd.specsSoeursDeBase === true && !aPart(ref.spec) && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0 && !aPart(s.spec));
   return sd.acces === 'base' || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
 }
 

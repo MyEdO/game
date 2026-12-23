@@ -2745,6 +2745,9 @@
         }
       ]
     },
+    "gating": {
+      "movement": "none"
+    },
     "marqueCouleur": "#6a4a3a",
     "nonCumulable": true
   },

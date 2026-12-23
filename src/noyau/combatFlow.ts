@@ -532,6 +532,7 @@ import {
   loadedAmmo,
   porteeDeTir,
   loadWeapon,
+  garderLeCoup,
   unloadWeapon,
   setReloadProgress,
   spendChamberedRound,
@@ -560,6 +561,7 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
+import { lignesDeLaVisee } from './combat/tirIndirect';
 import {
   isOutOfAction,
   appliquerMortSubite,
@@ -663,6 +665,8 @@ import {
   desDOups,
   desDeBrisDeLame,
   casseSurMaladresse,
+  exploseAuHasard,
+  touchesDeLExplosion,
   CLE_SOLIDE,
   CLE_DE_LA_TABLE_DE_SALVE,
   armeAPoudre,
@@ -1633,7 +1637,8 @@ export function attackEnv(
       .map((c) => c.pos!);
     const losTo = viseeDe(attacker.pos!);
     const los = lineOfSightCover(scene, attacker.pos!, losTo, occupants, smokeOf(battle), cat);
-    if (los.blocked) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
+    if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // LDB 13 l.114 ; DPG 27 l.38
+    lignesDeLaVisee(battle, attacker, target, weapon, los.blocked, (de) => voit(de, viseeDe(de)), cat).forEach(poser);
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
     if (temps) {
       if (weatherRangedUseless(temps, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
@@ -1653,7 +1658,7 @@ export function attackEnv(
     const bord = target.pos && provenanceDesNavires(scene, cat).cases.get(`${target.pos.x},${target.pos.y},${target.pos.z ?? 0}`);
     const coque = exposee || isInanimate(target) ? undefined : servi?.hull ?? abord ?? (bord === undefined ? undefined : inBattleId(battle, bord));
     const station = exposee ? undefined : stationTenue(battle.combatants, target, cat)?.cover;
-    const cover = exposee ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
+    const cover = los.blocked ? 'none' : exposee ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
     couvrir(couvertLePlusProtecteur(cover, couvertLePlusProtecteur(coque ? couvertDuPoste(coque, servi?.poste, cat) : 'none', station ?? 'none')));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70) : si l'on bouge ET tire au même Round. Le Mouvement étant
@@ -1666,6 +1671,7 @@ export function attackEnv(
       ? (battle.movementUsed > 0 || (mountMovement(battle, attacker, sceneMetresPerTile(scene)) > 0 && !opts?.tirImmobile))
       : battle.movementUsed > 0);
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
+    if (mobileShot && mouvementDeVol(attacker, cat) != null && !reglesIgnorees(attacker, weapon, cat).has('tir-en-vol')) poser(ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, cat));
     // Tir dans la mêlée : sa ligne, quand la cible a des engagés qui la font ; sans eux, ni pénalité NI tir dévié.
     // LDB 14 l.112-116 ; CRB 036 l.203
     const inMelee = engagesDuTirDansLaMelee(battle, attacker, target, cat);
@@ -3163,7 +3169,7 @@ export function applyCriticalToTarget(
   if (porteur === 'vehicule-routier') {
     const panne = entreeDe('vehicles', target.creatureId, cat)?.hull?.critique;
     if (panne) {
-      log.push(...applyOps(target, panne, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: ctx?.attackerId ?? null, catalogue: cat, label: target.label }));
+      log.push(...poserLEtat(target, panne.id, 1, cat, { auteur: ctx?.attackerId ?? null }));
       return 'subie'; // DPG 28 l.49, l.61
     }
     log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' })); // EDOC 07 l.334
@@ -4299,22 +4305,7 @@ function appliquerLaTouche(
   const cat = get().catalogue;
   const taille = entamerLArmure(res, weapon, attacker, target, lieu, cat);
   if (taille) critLog.push(entreeDeFait(target, taille));
-  // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
-  const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
-  // ADE I 08 l.80
-  const atoutPaye = firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
-  const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: target }, cat).length) : undefined;
-  // LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; #126
-  if (weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !spendChamberedRound(attacker, weapon, cat)) {
-    const propre = attacker.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
-    dechargerApresUsage(objetDuNarratif(get().campaignNarratif, cat), attacker, propre, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined, get().battle?.combatants, cat);
-  }
-  // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`) ; `consumeAmmo` = source unique du décrément
-  // (stock du poste servi OU inventaire).
-  if (weapon.type === 'distance' && tireSesMunitions(attacker)) {
-    attacker.shotsThisTurn = (attacker.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
-    if (firedAmmo) consumeAmmo(attacker, firedAmmo, critLog, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0));
-  }
+  const ciblesPayees = depenserLeTir(get, attacker, target, weapon, res, critLog);
   // LDB 62 l.335 ; CRB 086 l.296
   if (res.hit && res.woundsLost && entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu) {
     for (const w of target.weapons ?? []) if (reloadProgressOf(target, w) > 0) setReloadProgress(target, w, 0);
@@ -4339,7 +4330,7 @@ function appliquerLaTouche(
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind, defense, weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: entree });
   const evKind: CombatEventKind = weapon.type === 'distance' ? 'tir' : 'attaque';
   const log = [ev(evKind, entree, attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
-  const incident = hasActiveFlag(attacker, 'maladresseIgnoree') ? null : incidentDuCoup(get(), attacker, target, weapon, res);
+  const incident = incidentDuCoup(get(), attacker, target, weapon, res);
   // LDB 14 l.142-151 ; #4330
   if (isThrownWeapon(weapon, cat) && attacker.pos && target.pos) {
     const chute: Applique = [];
@@ -4417,6 +4408,50 @@ function appliquerLaTouche(
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return res; // non suspendu : application complète terminée
+}
+
+/** Ce que le tir de `attacker` à `weapon` dépense, touché ou non : la charge de l'arme et les munitions de qui tire les
+ *  siennes, notées sur `res` ; rend les cibles que l'Atout payant du coup touche. Écriture unique du coup et du
+ *  pilonnage. LDB 62 l.229, l.231, l.335 ; ADE I 08 l.80 */
+function depenserLeTir(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, log: EntreeDuJournal[]): number | undefined {
+  const { battle, catalogue: cat } = get();
+  // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
+  const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
+  // ADE I 08 l.80
+  const atoutPaye = firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
+  const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: target }, cat).length) : undefined;
+  // LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; #126
+  if (weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !spendChamberedRound(attacker, weapon, cat)) {
+    const propre = attacker.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
+    dechargerApresUsage(objetDuNarratif(get().campaignNarratif, cat), attacker, propre, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined, get().battle?.combatants, cat);
+  }
+  // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`) ; `consumeAmmo` = source unique du décrément
+  // (stock du poste servi OU inventaire).
+  if (weapon.type === 'distance' && tireSesMunitions(attacker)) {
+    attacker.shotsThisTurn = (attacker.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
+    if (firedAmmo) res.munition = { ...firedAmmo, qty: 1 };
+    if (firedAmmo) consumeAmmo(attacker, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0));
+  }
+  return ciblesPayees;
+}
+
+/** PILONNAGE INDIRECT de la case `centre` par la pièce de `attacker`, le jet `res` porté contre `repere`, l'ennemi le plus
+ *  proche de l'impact : l'aire touche sans touche directe ni Critique, le tir se dépense, et sa Maladresse se joue en
+ *  après-coup. AA 10 l.169, l.171 ; LDB 62 l.254 ; LDB 14 l.19 */
+export function pilonner(get: Get, set: SetFn, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt): void {
+  const cat = get().catalogue;
+  const lignes: EntreeDuJournal[] = [];
+  if (res.hit && res.damage != null) {
+    lignes.push(...resolveWeaponArea(get, set,
+      { attacker, weapon, damage: res.damage, location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat), center: centre },
+      battleAreaTargets(get), battleRng()).lines);
+  }
+  depenserLeTir(get, attacker, repere, weapon, res, lignes);
+  set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lignes, 'tir', attacker.id)) } });
+  if (armeAPoudre(weapon, cat) && !estATirer(incidentDuCoup(get(), attacker, repere, weapon, res))) effrayerDuBruit(get, set, (entree, id) => journaliser(get, set, [entree], 'etat', { actorId: id }));
+  bus.emit(EVT.SCENE_DIRTY);
+  checkBattleOver(get, set);
+  jouerFlowEntier(jouerLApresCoup(get, set, { attackerId: attacker.id, targetId: repere.id, weapon, res, suite: { enchainement: { mode: 'aucun' } }, depuis: APRES_COUP[0] }) ? MAIN_RENDUE : undefined);
 }
 
 /**
@@ -4629,11 +4664,11 @@ function effrayerDuBruit(get: Get, set: SetFn, sink: (entree: EntreeDuJournal, i
   }
 }
 
-/** L'Incident de Tir du coup sur `target` : la Maladresse de l'attaquant sur ce jet en cause un. LDB 14 l.34 ;
+/** L'Incident de Tir du coup sur `target` : la Maladresse de l'attaquant sur ce jet en cause un, qu'aucun effet n'ignore. LDB 14 l.34 ;
  *  CRB 036 l.102 ; DPG 27 l.42 */
 function incidentDuCoup(s: ReturnType<Get>, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult): ReturnType<typeof incidentDeTir> {
   const cat = s.catalogue;
-  if (!attackerFumbled(res, weapon, attacker, cat)) return null;
+  if (hasActiveFlag(attacker, 'maladresseIgnoree') || !attackerFumbled(res, weapon, attacker, cat)) return null;
   const portee = weapon.type === 'distance' ? porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attacker, weapon, cat) : null;
   const auLoin = portee != null && !!attacker.pos && !!target.pos && !belowMinRangeBand(distanceDeCombat(s.scene, attacker, target, cat), portee, 'longue', sceneMetresPerTile(s.scene), cat);
   return incidentDeTir(weapon, res.attackerDetail!.roll, cat, auLoin);
@@ -4976,9 +5011,11 @@ function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, c
   return exposedCrew((c.mannedPoste.crewIds ?? []).filter((id) => id !== c.id).map((id) => porteurParId(s, id)).filter((x): x is Combatant => !!x));
 }
 
-/** Le combattant que touche le coup `coup` de la Salve de `c`, sa Localisation à tirer (AA 10 l.275-276) : clé de son dé. */
-const cleDeSalve = (coup: number, cible: Combatant): string => `${CLE_DE_SALVE}${coup}-${cible.id}`;
-const CLE_DE_SALVE = 'salve-';
+/** Des touches à Localisation tirée, `coups` sur chacune des `cibles` : celles de la Salve de l'Incident, ou de l'arme qui
+ *  explose. AA 10 l.275-276 ; DPG 24 l.9, l.19 */
+interface TouchesAuHasard { grappe: 'salve' | 'explosion'; coups: number; cibles: readonly Combatant[] }
+const jetsDesTouches = ({ grappe, coups, cibles }: TouchesAuHasard, cat: Catalogue) =>
+  Array.from({ length: coups }, (_, i) => cibles.map((cible) => ({ cle: `${grappe}-${i + 1}-${cible.id}`, cible, tableId: tableDeLocalisation(cible.bodyShape ?? 'humanoide', cat) }))).flat();
 const CLE_JAMBE = 'jambe';
 const CLE_ALLIE = 'allie';
 
@@ -4988,9 +5025,13 @@ function salveDeLOups(c: Combatant, weapon: Weapon, exposes: readonly Combatant[
   return die === undefined ? null : { ...lireSalveMisfire(die, loadRegister(c, weapon).chambered ?? 0, cat), touches: [c, ...exposes] };
 }
 
+/** Les touches de l'arme de `c` qui explose, sur lui et sur ceux que l'Incident expose. DPG 24 l.9, l.19 */
+const touchesDeLExplosionDe = (c: Combatant, weapon: Weapon, r: OupsResolved, exposes: readonly Combatant[]): TouchesAuHasard =>
+  ({ grappe: 'explosion', coups: touchesDeLExplosion(r, loadRegister(c, weapon).chambered ?? 0), cibles: [c, ...exposes] });
+
 /** Les dés que la Maladresse `m` demande encore, dans l'ordre : ceux de son tirage et de l'arme (`desDOups`), puis, la
  *  rangée connue, la jambe tordue (LDB 14 l.29), l'allié touché parmi plusieurs (LDB 14 l.30) et la Localisation de
- *  chaque touche d'une Salve (AA 10 l.275-276 ; LDB 13 l.133). */
+ *  chaque touche au hasard, d'une explosion (DPG 24 l.9) ou d'une Salve (AA 10 l.275-276 ; LDB 13 l.133). */
 function desDeLaMaladresse(s: Jeu, c: Combatant, weapon: Weapon, m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): DemandeDeCasse[] {
   const premiers = desDOups(c, weapon, m, des, cat);
   if (premiers.length) return premiers;
@@ -4999,12 +5040,12 @@ function desDeLaMaladresse(s: Jeu, c: Combatant, weapon: Weapon, m: Maladresse, 
   if (r.kind === 'trauma') suite.push({ cle: CLE_JAMBE, libelle: tr('step.localisation'), lecture: { kind: 'table', tableId: TABLE_DE_LA_JAMBE } });
   const exposes = exposesDeLOups(s, c, weapon, r, cat);
   if (r.kind === 'hitAlly' && exposes.length > 1) suite.push({ cle: CLE_ALLIE, spec: { n: 1, sides: exposes.length }, libelle: tr('step.allieTouche', { allies: exposes.map((x, i) => `${i + 1} : ${nomDe(x)}`).join(', ') }), lecture: { kind: 'rang' } });
+  const lots: TouchesAuHasard[] = [];
+  if (exploseAuHasard(weapon, r, cat)) lots.push(touchesDeLExplosionDe(c, weapon, r, exposes));
   const salve = r.kind === 'misfire' ? salveDeLOups(c, weapon, exposes, des, cat) : null;
-  if (salve && salve.entry.location !== 'brasPrincipal') {
-    for (let coup = 1; coup <= salve.hits; coup++) {
-      for (const cible of salve.touches) suite.push({ cle: cleDeSalve(coup, cible), libelle: tr('step.localisationDe', { name: nomDe(cible) }), lecture: { kind: 'table', tableId: tableDeLocalisation(cible.bodyShape ?? 'humanoide', cat) } });
-    }
-  }
+  if (salve && salve.entry.location !== 'brasPrincipal') lots.push({ grappe: 'salve', coups: salve.hits, cibles: salve.touches });
+  for (const { cle, cible, tableId } of lots.flatMap((lot) => jetsDesTouches(lot, cat)))
+    suite.push({ cle, libelle: tr('step.localisationDe', { name: nomDe(cible) }), lecture: { kind: 'table', tableId } });
   return suite.filter((d) => !des.has(d.cle));
 }
 
@@ -5032,9 +5073,10 @@ function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: read
       a.push(...poserLEtat(c, COND.sonne, 1, cat, { source: { entite: OUPS } }));
       break;
     case 'misfire': {
-      if (!r.explosion) break;
+      if (!r.explosion || exploseAuHasard(weapon, r, cat)) break;
       const degats = effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + r.explosion.dr;
-      for (const cible of [c, ...exposes]) a.push(...toucherDeLOups(c, weapon, cible, brasDeLaMain('main'), degats, cat));
+      const { coups, cibles } = touchesDeLExplosionDe(c, weapon, r, exposes);
+      for (let coup = 1; coup <= coups; coup++) for (const cible of cibles) a.push(...toucherDeLOups(c, weapon, cible, brasDeLaMain('main'), degats, cat));
       break;
     }
   }
@@ -5122,22 +5164,25 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       break;
     }
     case 'misfire': {
+      const auHasard = (lot: TouchesAuHasard, dr: number) => {
+        const degats = effectiveWeaponDamage(weapon, force, catalogue) + dr;
+        for (const { cle, cible, tableId } of jetsDesTouches(lot, catalogue)) log.push(...toucherDeLOups(c, weapon, cible, lieuTire(tableId, des.get(cle), catalogue), degats, catalogue));
+      };
+      if (exploseAuHasard(weapon, r, catalogue)) auHasard(touchesDeLExplosionDe(c, weapon, r, exposes), r.explosion!.dr);
       // AA 10 l.264, l.270-277
       const salve = salveDeLOups(c, weapon, exposes, des, catalogue);
       if (salve) {
         log.push({ ...entreeDeDonnee({ category: 'artilleryMisfire', id: salve.id }, { nature: 'prose' }), rattache: true });
-        for (let coup = 1; coup <= salve.hits; coup++) {
-          for (const s of salve.touches) {
-            const loc = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : lieuTire(tableDeLocalisation(s.bodyShape ?? 'humanoide', catalogue), des.get(cleDeSalve(coup, s)), catalogue);
-            log.push(...toucherDeLOups(c, weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + unitesDuTest(r), catalogue));
-          }
+        if (salve.entry.location !== 'brasPrincipal') auHasard({ grappe: 'salve', coups: salve.hits, cibles: salve.touches }, unitesDuTest(r));
+        else for (let coup = 1; coup <= salve.hits; coup++) {
+          for (const s of salve.touches) log.push(...toucherDeLOups(c, weapon, s, brasDeLaMain('main'), effectiveWeaponDamage(weapon, force, catalogue) + unitesDuTest(r), catalogue));
         }
       }
       if (!r.explosion) {
         const charge = chargeApresIncident(r, des);
-        if (charge === 'chargee') loadWeapon(objetDuNarratif(get().campaignNarratif, catalogue), c, weapon, undefined, catalogue); // DPG 27 l.17
+        if (charge === 'chargee') garderLeCoup(objetDuNarratif(get().campaignNarratif, catalogue), c, weapon, coup?.res.munition, catalogue); // DPG 27 l.17
         else unloadWeapon(c, weapon, undefined, charge.degagement); // CRB 036 l.112 ; DPG 27 l.16
-      } else if (tableDIncidentDeTir(catalogue)) effrayerDuBruit(get, set, (entree) => log.push(entree));
+      } else if (r.jetDuTest !== undefined) effrayerDuBruit(get, set, (entree) => log.push(entree));
       break;
     }
   }
@@ -7323,8 +7368,8 @@ export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolea
   return true;
 }
 
-/** `forme` : celle de la ZdE, `null` quand le lancement n'en chiffre aucune (lanceur hors du plateau, Cible non chiffrable). */
-export type PlacingZone = { source: ZoneEnPose['source']; label: string; casterId: string; forme: FormeDeZdE | null; rangeTiles: number | null };
+/** `aVue` : le point se pose en Ligne de Vue de l'ancre. `forme` : celle de la ZdE, `null` quand le lancement n'en chiffre aucune (lanceur hors du plateau, Cible non chiffrable). */
+export type PlacingZone = { source: ZoneEnPose['source']; label: string; casterId: string; forme: FormeDeZdE | null; rangeTiles: number | null; aVue: boolean };
 /** Gabarit de la zone EN POSE, celui qui suit le curseur : projection de `zoneEnPose`
  *  (`targetingHolder.ts`), qui en choisit la source (sort ou miracle à ZdE, pilonnage indirect).
  *  Ici se projettent libellé, ancre (`casterId`) et portée. Tout consommateur de `ZoneEnPose['source']`
@@ -7340,24 +7385,24 @@ export function placingZoneOf(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | '
       const spell = effectiveSpellOf(pc, caster, cat);
       const forme = spell && caster ? formeDuLancer(s, pc, spell, caster, cat) : null;
       return {
-        source: 'incantation', label: spell?.label ?? pc.spellId, casterId: pc.casterId, forme,
+        source: 'incantation', aVue: true, label: spell?.label ?? pc.spellId, casterId: pc.casterId, forme,
         rangeTiles: spell && caster ? porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, sceneMetresPerTile(s.scene), cat) : null,
       };
     }
-    // Pilonnage INDIRECT (AA 10 l.169/171) : l'ancre est le servant (`casterId`).
-    case 'siege': return { source: 'siege', label: 'Pilonnage', casterId: zp.aim.gunnerId, forme: { kind: 'disque', rayon: zp.aim.radius }, rangeTiles: zp.aim.rangeTiles };
+    // Pilonnage INDIRECT (AA 10 l.169/171 ; DPG 27 l.38, l.54) : l'ancre est le servant (`casterId`).
+    case 'siege': return { source: 'siege', aVue: false, label: 'Pilonnage', casterId: zp.aim.gunnerId, forme: { kind: 'disque', rayon: zp.aim.radius }, rangeTiles: zp.aim.rangeTiles };
     case undefined: return null;
     default: return zp satisfies never;
   }
 }
 
 /** La case `pt` est-elle une POSE valide pour la zone en cours ? Portée depuis l'ancre + Ligne
- *  de Vue vers le point (LDB 46 l.121) — partagé par le gabarit (couleur) et le clic. */
-export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZone, 'casterId' | 'rangeTiles'>, pt: Pt): boolean {
+ *  de Vue vers le point si elle l'exige (`aVue`, LDB 46 l.121) — partagé par le gabarit (couleur) et le clic. */
+export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZone, 'casterId' | 'rangeTiles' | 'aVue'>, pt: Pt): boolean {
   const caster = inBattleId(get().battle, pz.casterId);
   if (!caster?.pos) return false;
   if (pz.rangeTiles != null && chebyshev(caster.pos, pt) > pz.rangeTiles) return false;
-  return !castSightBlocked(get, caster.pos, pt);
+  return !pz.aVue || !castSightBlocked(get, caster.pos, pt);
 }
 
 /** Le gabarit de zone sous le curseur `hover` : la zone EN POSE (`placingZoneOf`), sinon l'aperçu à la forme initiale
@@ -7383,7 +7428,7 @@ export function zoneSousLeCurseur(get: Get, hover: Pt): { cases: Pt[]; valide: b
   if (!forme) return null;
   return {
     cases: casesDeLaZdE(forme, active.pos, hover, hover.z),
-    valide: placedZoneValidAt(get, { casterId: active.id, rangeTiles: porteeDeLaVisee(forme, spell, active, 0, mpt, cat) }, hover),
+    valide: placedZoneValidAt(get, { casterId: active.id, aVue: true, rangeTiles: porteeDeLaVisee(forme, spell, active, 0, mpt, cat) }, hover),
   };
 }
 

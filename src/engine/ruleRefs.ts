@@ -44,6 +44,8 @@ export type RuleId =
   | 'combat-deux-armes'
   | 'tirer-dans-le-tas'
   | 'tir-en-mouvement'
+  | 'tir-en-vol'
+  | 'tir-indirect'
   | 'sur-la-defensive'
   | 'empoignade'
   /** Charge : le Mouvement qui ouvre un corps à corps (`LDB 15 l.35-37`). */
@@ -128,6 +130,8 @@ export const RANGEES_DE_REGLE = {
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
   fuite: ['dos-tourne'],
   'tir-en-mouvement': ['tir-en-mouvement'],
+  'tir-en-vol': ['tir-en-vol'],
+  'tir-indirect': ['cible-hors-de-vue'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],

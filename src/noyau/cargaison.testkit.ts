@@ -118,11 +118,12 @@ export function jeterLeMarchandage(get: () => Jeu, d100: number): CascadeStep {
  *  drainée (`reprendre`) ; rend ce que le journal a reçu de sa validation. */
 export function validerLeMarchandage(get: () => Jeu, reprendre: () => void, d100?: number): EntreeDuJournal[] {
   if (d100 !== undefined) jeterLeMarchandage(get, d100);
-  const j0 = get().journal.length;
+  const avant = get().lignesAuJournal;
   get().jetValider('cascade');
   reprendre();
   draineCascadeDifferee(get, reprendre);
-  return get().journal.slice(j0);
+  const { journal, lignesAuJournal } = get();
+  return journal.slice(journal.length - (lignesAuJournal - avant));
 }
 
 /** Le port de test : Taille 10, Richesse 4, sans production. */

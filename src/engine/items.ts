@@ -2571,6 +2571,24 @@ export function loadWeapon(
   if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
 }
 
+/** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il
+ *  a décomptée revient là où elle vivait, tirée au coup suivant. Mute en place. DPG 27 l.17 */
+export function garderLeCoup(
+  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, cat: Catalogue = catalogueDuProcessus(),
+): void {
+  const restants = loadRegister(c, weapon).chambered ?? 0;
+  if (munition) {
+    const pile = munitionsDisponibles(c, weapon).find((i) => i.uid === munition.uid);
+    if (pile) pile.qty = (pile.qty ?? 0) + (munition.qty ?? 1);
+    else if (c.mannedPoste?.item.uid === weapon.uid) c.mannedPoste!.ammo = [...(c.mannedPoste!.ammo ?? []), { ...munition }];
+    else c.items = [...(c.items ?? []), { ...munition }];
+  }
+  loadWeapon(resolveTrapping, c, weapon, undefined, cat);
+  const reg = loadRegister(c, weapon, 'ecriture');
+  if (munition) reg.loadedAmmoUid = munition.uid;
+  if (reg.chambered !== undefined) reg.chambered = restants + 1;
+}
+
 /** Entrée en rencontre : CHARGE chaque arme à distance de `c`, tenue ou rangée (`armesRangees`). Une arme servie en
  *  poste n'en est pas : sa pièce suit `serveChef`. Mute en place. #6095 */
 export function chargerLesArmesDuCombattant(

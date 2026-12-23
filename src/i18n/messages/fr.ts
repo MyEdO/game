@@ -92,6 +92,7 @@ export const fr = {
   'roll.secondeLecture': '{label} · 2ᵉ lecture',
   'roll.memeDe': 'même dé',
   'roll.bonusDeDR': 'Bonus de DR',
+  'roll.observateur': 'Observateur',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
   'hitloc.tete': 'Tête',
   'hitloc.brasG': 'Bras gauche',

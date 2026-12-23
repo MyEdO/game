@@ -466,7 +466,7 @@ export interface PendingSiegeAim {
   /** Rayon de l'aire (Explosion/Tir de zone) en CASES — gabarit du placeur (`blastRadiusTiles`). */
   radius: number;
   /** Portée chiffrée (cases) du placeur depuis le servant — `null` = pas de cap dur (la bande de portée du
-   *  Test de tir gère l'éloignement) ; seule la Ligne de Vue au point est requise (`placedZoneValidAt`). */
+   *  Test de tir gère l'éloignement) ; le point se pose hors de vue comme en vue (`placedZoneValidAt`). */
   rangeTiles: number | null;
 }
 /** Balayage en attente (Frappe Mortelle d'un HÉROS plus grand, LDB 14 l.9 / 85 l.299) : après une

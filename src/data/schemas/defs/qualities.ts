@@ -42,8 +42,12 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: z.boolean().optional(),
   /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
   incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
+  /** DPG 24 l.19 */
+  explosionDeSalve: z.boolean().optional(),
   /** DPG 27 l.133 */
   pointage: pointageDeLArmeSchema.optional(),
+  /** DPG 27 l.54 */
+  sansObservateur: z.number().int().optional(),
   /** CRB 086 l.304 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** À Répétition : chargeur (Indice). */
@@ -115,6 +119,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
   incidentDeTir: { label: 'Incident de Tir sur', hint: 'Les jets qui causent un Incident de Tir, à la place de ceux du Tableau des Oups !' },
   pointage: { label: 'Pointage', hint: 'Le Test qui pointe l’arme avant chaque tir : raté, il pénalise le tir' },
+  explosionDeSalve: { label: 'Explosion de toute la Salve', hint: 'Sous une table de l’Incident de Tir, un Incident sur 00 inflige autant de touches que la Salve restante, une au moins' },
+  sansObservateur: { label: 'Modificateur sans observateur', hint: 'Ce que perd le tir quand aucun allié hors des servants ne voit la cible' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },

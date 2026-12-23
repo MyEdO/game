@@ -14,6 +14,7 @@ import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
 import { effetsAgissants } from '../engine/suspension';
+import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
@@ -131,9 +132,11 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return conditionGating(c, cat).movement === 'crawl' ? { motif: 'prone' } : null;
 }
 
-/** Un trait interdit la Course (`hasNoRun`, Rampant : MSRC 15 l.171). */
-export function refusSansCourse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return hasNoRun(c.traits, cat) ? { motif: 'cannotRun' } : null;
+/** Un trait interdit la Course, celui du porteur (`hasNoRun`, Rampant : MSRC 15 l.171) ou celui de la monture que son
+ *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
+export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
+  return hasNoRun(c.traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
@@ -146,7 +149,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour. */
 function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusABord(roster, c, cat) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusABord(roster, c, cat) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(roster, c, cat);
 }
 
 /** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */

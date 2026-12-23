@@ -1792,7 +1792,8 @@
     },
     "capabilities": {
       "monture": true,
-      "montureDeGuerre": true
+      "montureDeGuerre": true,
+      "monturePasPressee": true
     },
     "variants": [
       {

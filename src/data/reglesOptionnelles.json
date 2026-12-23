@@ -368,7 +368,7 @@
     "id": "incidents-de-tir-dpg",
     "type": "reglesOptionnelles",
     "label": "Incidents de Tir du Dwarf Player’s Guide",
-    "ref": "DPG 27 l.12-18",
+    "ref": "DPG 27 l.11-18 ; DPG 24 l.9, l.19",
     "source": {
       "book": "guide-des-nains",
       "page": 98
@@ -377,7 +377,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
-    "hint": "Toute Maladresse sur un double, avec une arme à poudre, d’Ingénierie ou explosive, se tire à la table du Dwarf Player’s Guide : l’arme s’enraye, fait long feu ou explose sur ses servants. Sur un long feu, une chance sur deux laisse l’arme chargée pour le Round suivant ; ce second essai use une munition de plus. Désactivé, l’Incident de Tir suit le livre de règles de la partie."
+    "hint": "Toute Maladresse sur un double, avec une arme à poudre, d’Ingénierie ou explosive, se tire à la table du Dwarf Player’s Guide : l’arme s’enraye, fait long feu ou explose. Une arme d’équipe qui explose touche chacun de ses servants à une Localisation tirée au hasard. Sur 00, une arme naine à Salve explose d’office, une touche par tir qu’il lui reste. Sur un long feu, une chance sur deux laisse le coup en chambre pour le Round suivant, sans munition de plus. Désactivé, l’Incident de Tir suit le livre de règles de la partie."
   },
   {
     "id": "prestige-du-pavois",

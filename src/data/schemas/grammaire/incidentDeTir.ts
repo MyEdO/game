@@ -32,13 +32,15 @@ const issueDIncidentSchema = structureDuDomaine(nommerChamps(z.strictObject({
 });
 
 /** Ce qui fait l'Incident de Tir : les jets de Maladresse qui le causent, et la table où il se tire. Sans table, le jet de
- *  la Maladresse le résout. LDB 14 l.34 ; CRB 036 l.102 */
+ *  la Maladresse le résout. LDB 14 l.34 ; CRB 036 l.102 ; DPG 24 l.9 */
 export const incidentDeTirSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jets: z.union([enumNomme({ pairs: 'les pairs', doubles: 'les doubles' }), z.array(z.number().int().min(1).max(100)).min(1)]),
   table: tableTiree(issueDIncidentSchema).optional(),
+  equipeAuHasard: z.literal(true).optional(),
 }), {
   jets: { label: 'Jets de Maladresse', hint: 'Les résultats du d100 qui font l’Incident : les pairs, les doubles, ou une liste' },
   table: { label: 'Table de l’Incident', hint: 'Absente : l’arme explose, le dé des unités du jet pour DR' },
+  equipeAuHasard: { label: 'Équipe touchée au hasard', hint: 'L’arme d’équipe qui explose touche chacun de ses servants à une Localisation tirée, et non au Bras principal' },
 }), {
   raison: 'l’Incident de Tir d’un cœur, que seul le Tableau des Oups ! compose', ticket: 7371,
 });

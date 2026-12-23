@@ -3194,7 +3194,8 @@
           "book": "guide-des-nains",
           "page": 108,
           "note": "DPG 29 l.21"
-        }
+        },
+        "aPart": true
       },
       {
         "id": "barge-a-vapeur",

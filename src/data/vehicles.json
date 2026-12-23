@@ -5358,6 +5358,7 @@
         }
       ]
     },
+    "maison": "Le Coup Critique bloque la foreuse, sur place comme en voyage, jusqu’à sa réparation ; le livre ajoute une surchauffe de chaudière qu’il ne chiffre pas (DPG 28 l.49), et le jeu ne la joue pas. La percée du roc, à 1 de Mouvement (DPG 28 l.49), attend un terrain qui se creuse : aucune scène n’en porte.",
     "enc": 60,
     "chargement": 120,
     "purchase": {
@@ -5391,14 +5392,9 @@
       },
       "bodyShape": "vehicule",
       "footprint": 2,
-      "critique": [
-        {
-          "op": "condition",
-          "id": {
-            "id": "vehicule-hors-d-usage"
-          }
-        }
-      ]
+      "critique": {
+        "id": "vehicule-hors-d-usage"
+      }
     }
   },
   {
@@ -5482,6 +5478,7 @@
         }
       ]
     },
+    "maison": "Le Coup Critique fait dérailler la draisine, arrêtée jusqu’à ce qu’on la remette sur ses rails (DPG 28 l.61) : l’état hors d’usage le porte. Les rails se posent dans la scène, au tracé de l’auteur. Le jeu n’attelle pas les wagonnets, +100 de Chargement et −1 de Mouvement chacun (DPG 28 l.61). Le Test de Conduite qui évite une rencontre souterraine (DPG 28 l.63) n’a pas d’étape où se jouer : la draisine n’en épargne aucune.",
     "enc": 75,
     "chargement": 200,
     "purchase": {
@@ -5515,14 +5512,9 @@
       },
       "bodyShape": "vehicule",
       "footprint": 2,
-      "critique": [
-        {
-          "op": "condition",
-          "id": {
-            "id": "vehicule-hors-d-usage"
-          }
-        }
-      ]
+      "critique": {
+        "id": "vehicule-hors-d-usage"
+      }
     }
   }
 ]

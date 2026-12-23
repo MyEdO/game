@@ -3795,6 +3795,36 @@
     "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.133) : le nom est maison. Le tireur joue lui-même le Test des mécanismes, avant chaque tir."
   },
   {
+    "id": "tir-observe",
+    "type": "qualities",
+    "label": "Tir observé",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mortar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6665fd8dbf4207ea"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 100,
+      "note": "DPG 27 l.54"
+    },
+    "capabilities": {
+      "sansObservateur": -20
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.54) : le nom est maison. La cible hors de vue, la pénalité du tir indirect (DPG 27 l.38) prend sa place et l’observateur y apporte son Soutien : les deux ne se cumulent pas."
+  },
+  {
     "id": "incident-sur-double-zero",
     "type": "qualities",
     "label": "Incident sur double zéro",
@@ -3823,6 +3853,36 @@
       "incidentDeTir": "doubleZero"
     },
     "maison": "Le livre décrit l’effet sans le nommer (DPG 25 l.64) : le nom est maison."
+  },
+  {
+    "id": "explosion-de-salve",
+    "type": "qualities",
+    "label": "Explosion de Salve",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salvo-rating",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3095f1dec2208c89"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 92,
+      "note": "DPG 24 l.19"
+    },
+    "capabilities": {
+      "explosionDeSalve": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer, pour les seules armes naines à Salve (DPG 24 l.19) : le nom est maison. Il se joue sous la règle « Incidents de Tir du Dwarf Player’s Guide », où il prend la place de la table des Incidents par Salve d’Aux Armes (AA 10 l.264)."
   },
   {
     "id": "explose-a-chaque-tir",

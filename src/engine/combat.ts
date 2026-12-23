@@ -56,6 +56,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   Combatant,
   HitLocation,
+  type ItemInstance,
   Weapon,
   BodyShape,
   RangeBandId,
@@ -693,6 +694,9 @@ export interface AttackResult {
    *  est tuée automatiquement. Le store applique la mise hors de combat MORTELLE par le chemin des morts
    *  normales (finalizeHeroDeath → Destin possible). Absent/false = comportement « critique » (RAW). */
   autoKill?: boolean;
+  /** La munition que ce coup a tirée, une unité, relevée avant son décompte (`consumeAmmo`) ; un long feu la rend
+   *  (`garderLeCoup`). DPG 27 l.17 */
+  munition?: ItemInstance;
   /** Ce que le coup a fait, que l'hôte rédige (`coupAuJet`, `coupApplique`) ; le gain de la cible d'un coup manqué
    *  revient au noyau (`coupDApresLElan`). */
   issue: Exclude<IssueDuCoup, { id: 'rateEtAvantage' }>;
