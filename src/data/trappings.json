@@ -37433,7 +37433,51 @@
         }
       }
     ],
-    "maison": "Du cuir souple, qui s’ajoute à toute autre armure (« an additional 2 AP », CCF 06 l.21). Encombrement d’une veste de cuir et Disponibilité Exotique, que nul livre n’imprime."
+    "maison": "Du cuir souple, qui s’ajoute à toute autre armure (« an additional 2 AP », CCF 06 l.21). Encombrement d’une veste de cuir et Disponibilité Exotique, que nul livre n’imprime. Sans vrasha, elle perd 1 PA par semaine (TOS 20 l.9), cadence reprise au cœur 4e, où le livre ne dit que sa ruine en une semaine.",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "cape-enduite"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "cape-enduite"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "damageArmour",
+                  "objet": {
+                    "id": "cape-de-dragon-des-mers"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "type": "trappings",
@@ -37475,5 +37519,1087 @@
       "id": "heaume-ouvert"
     },
     "maison": "Un heaume ouvert (CRB 087 l.80) que sa visière, sa bavière ou son camail délivre de Partielle ; Exotique, le livre n’imprimant pas sa Disponibilité."
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "barvalk",
+    "label": "Barvalk",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "8cb3c4356103e8de"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.7"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "extenue"
+            },
+            "all": true
+          },
+          {
+            "op": "narrative",
+            "text": "Exposition au froid : un Test de Résistance raté de moins compte."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "hushalta",
+    "label": "Hushalta",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "0514cdceec089765"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.9-13"
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    },
+    "maison": "Les +2 DR au Test contre l’Infection Mineure et la Blessure Purulente valent +20, deux DR d’un Test (CRB 031 l.91). Le second usage dans les dix heures double le contrecoup, les deux doses s’ajoutant.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "heal",
+            "amount": {
+              "bonusOf": "endurance"
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "inconscient"
+            },
+            "carried": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 60
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "heal",
+                        "amount": {
+                          "bonusOf": "endurance"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "diseaseTestMod",
+            "diseases": [
+              "infection-mineure",
+              "blessure-purulente"
+            ],
+            "amount": 20
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "initiative",
+                    "mod": -20,
+                    "durationHours": 2
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "intelligence",
+                    "mod": -20,
+                    "durationHours": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "manbane",
+    "label": "Manbane",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "cff2642a357ccba5"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.17"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "hemorragique"
+                            },
+                            "value": 2
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "empoisonne"
+                            },
+                            "value": 3
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "sildru",
+    "label": "Sildru",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-venom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b4df16de3e596231"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 75,
+      "note": "SWC 04 l.133-135"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "contractDisease",
+                            "disease": {
+                              "id": "blessure-purulente"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 21 l.19"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "21",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poisons-potions-and-draughts",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "46321433c5fae76e"
+            }
+          ]
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "difficile",
+                          "gate": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "immunity",
+                              "ref": {
+                                "id": "poison"
+                              }
+                            }
+                          },
+                          "menace": "poison"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "inconscient"
+                                }
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "empoisonne"
+                                },
+                                "value": 2
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "valikh",
+    "label": "Valikh",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b0a4e83fb7d242b4"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.21"
+    },
+    "maison": "La fin de la rencontre lève le poison, qui ne se compte qu’en Rounds.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "immunity",
+                        "ref": {
+                          "id": "poison"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "poison-persistant",
+                            "effects": [
+                              {
+                                "trigger": "onRoundStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "characteristic": "endurance",
+                                    "skill": {
+                                      "id": "resistance"
+                                    },
+                                    "difficulty": "complexe",
+                                    "menace": "poison"
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "sang-bouillant"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "poison-persistant"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "effetDurable",
+                                          "effet": "sang-bouillant",
+                                          "finDeRencontre": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "effetDurable",
+                                    "id": "sang-bouillant"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": {
+                                            "dice": {
+                                              "n": 1,
+                                              "sides": 10
+                                            }
+                                          },
+                                          "ignoreTB": false,
+                                          "ignoreAP": true,
+                                          "min": 1
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "trigger": "onCombatEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "poison-persistant"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "trappings",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "vrasha",
+    "label": "Vrasha",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "f7e2ca3680229305"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.23"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 58,
+        "quote": "vrasha"
+      }
+    ],
+    "maison": "Enduire une cape de dragon des mers vaut une dose par semaine (TOS 20 l.9).",
+    "preparation": "onguent",
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "insensible-a-la-douleur"
+            }
+          },
+          {
+            "op": "narrative",
+            "text": "Odorat, goût et toucher perdus. Au dixième usage, tous ces effets sont permanents."
+          }
+        ]
+      }
+    },
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "all": true
+              },
+              {
+                "op": "heal",
+                "amount": 2
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "enduit",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "cape-enduite"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "breuvage-de-sorciere",
+    "label": "Breuvage de sorcière",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "5bb9b2ba0320536f"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.25"
+    },
+    "consumableDuration": {
+      "minutes": {
+        "dice": {
+          "n": 2,
+          "sides": 10
+        }
+      }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "beginPsych",
+            "type": {
+              "id": "frenesie"
+            }
+          },
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "haine"
+            },
+            "cible": {
+              "id": "vivant"
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "complexe"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "La créature vivante la plus proche est attaquée."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "endPsych",
+                    "type": {
+                      "id": "frenesie"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "trappings",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "id": "zha-kheril",
+    "label": "Zha’Kheril",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "437abdcaeab22aef"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.27"
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "charMod",
+            "characteristic": "capacite-de-combat",
+            "mod": 5
+          },
+          {
+            "op": "charMod",
+            "characteristic": "agilite",
+            "mod": 5
+          },
+          {
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": 1,
+            "ops": [
+              {
+                "op": "charMod",
+                "characteristic": "capacite-de-combat",
+                "mod": -5
+              },
+              {
+                "op": "charMod",
+                "characteristic": "agilite",
+                "mod": -5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trait-lourd-de-faucheuse",
+    "type": "trappings",
+    "label": "Trait lourd de faucheuse",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 3
+    },
+    "qualities": [],
+    "removedQualities": [
+      "salve"
+    ],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "0926200a0fee52f1"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.34, l.46"
+    },
+    "maison": "Le tir d’un seul trait puissant : les Dégâts +9 ou +12 de la table, le second au trait unique, qui ôte Salve."
+  },
+  {
+    "id": "trait-lourd-de-faucheuse-celeste",
+    "type": "trappings",
+    "label": "Trait lourd de faucheuse céleste",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 2
+    },
+    "qualities": [],
+    "removedQualities": [
+      "salve"
+    ],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "0926200a0fee52f1"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.34, l.47"
+    },
+    "maison": "Le tir d’un seul trait puissant : les Dégâts +8 ou +10 de la table, le second au trait unique, qui ôte Salve."
   }
 ]

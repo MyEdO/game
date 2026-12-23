@@ -127,6 +127,15 @@ describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de 
     expect([apportee.competence, apportee.crew]).toEqual([{ id: 'metier', spec: 'ingenieur' }, conception.crew]);
   });
 
+  // TOS 24 l.36-39
+  it.each([
+    ['navire-corbeau', [[10, 18], [4, 30]]], ['barque-tempete', [[11, 35]]], ['soute-epave', [[8, 20], [4, 20]]], ['fleau-des-marees', [[4, 2], [3, 2]]],
+  ])('%s : sa voile, à sa Spécialisation, puis ses avirons', (id, attendu) => {
+    const props = propulsionsDuNavire(id, undefined, 'maritime', catalogueDuProcessus());
+    expect(props.map((p) => [p.m, p.crew])).toEqual(attendu);
+    expect(props[0].competence).toEqual({ id: 'voile', spec: id });
+  });
+
   // DPG 30 l.27, l.37, l.44-48
   it.each([
     ['barge-a-vapeur', 'fluvial', 3, 4], ['canonniere', 'fluvial', 4, 8],

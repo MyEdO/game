@@ -12950,5 +12950,286 @@
         }
       ]
     }
+  },
+  {
+    "id": "elfe-noir",
+    "type": "races",
+    "label": "Elfe noir",
+    "individu": "Elfe noir",
+    "groupe": "Elfes noirs",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 120,
+      "note": "TOS 41 l.7-13"
+    },
+    "maleFirstNames": [],
+    "femaleFirstNames": [],
+    "lastNames": [],
+    "firstNamePrefixes": [
+      "Aen",
+      "An",
+      "Cyn",
+      "Dran",
+      "Gh",
+      "Har",
+      "Hek",
+      "Hel",
+      "Jer",
+      "Kel",
+      "Kha",
+      "Khe",
+      "Khy",
+      "Lo",
+      "Mal",
+      "Mor",
+      "Na",
+      "Ne",
+      "Rae",
+      "Ra",
+      "Rhu",
+      "Sab",
+      "See",
+      "Sil",
+      "Vy",
+      "Ynn",
+      "Zel"
+    ],
+    "firstNameSuffixes": [
+      "ach",
+      "aen",
+      "agh",
+      "akh",
+      "ain",
+      "alla",
+      "anph",
+      "aria",
+      "arth",
+      "ath",
+      "del",
+      "ella",
+      "eth",
+      "hesh",
+      "ial",
+      "iel",
+      "illa",
+      "ion",
+      "khar",
+      "lath",
+      "lith",
+      "nar",
+      "nil",
+      "rith",
+      "ron",
+      "thir",
+      "url",
+      "us"
+    ],
+    "age": {
+      "dice": {
+        "n": 10,
+        "sides": 10,
+        "plus": 30
+      },
+      "maison": "Jet d’Âge des hauts elfes (LDB 05 l.709-711), que le livre n’imprime pas pour un elfe noir."
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 180
+      },
+      "maison": "Jet de Taille des hauts elfes (LDB 05 l.726-728), que le livre n’imprime pas pour un elfe noir."
+    },
+    "eyes": {
+      "tirages": 2,
+      "entries": [
+        {
+          "id": "au-choix",
+          "label": "Jais",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "vert",
+          "label": "Améthyste",
+          "couleur": {
+            "id": "yeux-violets"
+          },
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Aigue-marine",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "bleu",
+          "label": "Saphir",
+          "couleur": {
+            "id": "yeux-bleu-profond"
+          },
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "gris-pale",
+          "label": "Turquoise",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Émeraude",
+          "couleur": {
+            "id": "yeux-verts"
+          },
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "marron",
+          "label": "Ambre",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "noisette",
+          "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          },
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Citrine",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "noir",
+          "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          },
+          "min": 20,
+          "max": 20
+        }
+      ],
+      "maison": "Couleurs des yeux des hauts elfes (LDB 05 l.744-754 ; LDB 05 l.716), que le livre n’imprime pas pour un elfe noir."
+    },
+    "hairs": {
+      "entries": [
+        {
+          "id": "blond-blanc",
+          "label": "Argent",
+          "couleur": {
+            "id": "cheveux-argent"
+          },
+          "min": 2,
+          "max": 2
+        },
+        {
+          "id": "blond-dore",
+          "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
+          "min": 3,
+          "max": 3
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond pâle",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          },
+          "min": 4,
+          "max": 4
+        },
+        {
+          "id": "brun-dore",
+          "label": "Blond",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "brun-clair",
+          "label": "Blond intense",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Blond cuivré",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          },
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Blond ambré",
+          "couleur": {
+            "id": "cheveux-miel"
+          },
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
+          "min": 18,
+          "max": 18
+        },
+        {
+          "id": "roux",
+          "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
+          "min": 19,
+          "max": 19
+        },
+        {
+          "id": "gris",
+          "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
+          "min": 20,
+          "max": 20
+        }
+      ],
+      "maison": "Couleurs des cheveux des hauts elfes (LDB 05 l.758-768), que le livre n’imprime pas pour un elfe noir."
+    }
   }
 ]

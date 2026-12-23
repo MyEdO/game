@@ -9950,5 +9950,31 @@
         }
       }
     ]
+  },
+  {
+    "id": "calendrier-druchii",
+    "type": "regles",
+    "label": "Le calendrier druchii",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-year-at-sea",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "season-of-savagery",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "ad52dc58fd48abb7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 34,
+      "note": "TOS 10 l.126-150"
+    }
   }
 ]

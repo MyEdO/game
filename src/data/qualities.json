@@ -4003,6 +4003,29 @@
                     "id": {
                       "id": "a-terre"
                     }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "harpon-barbele"
+                    }
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "direction": "lanceur"
+                  },
+                  {
+                    "op": "wounds",
+                    "amount": 1,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }
@@ -4010,6 +4033,7 @@
           }
         }
       }
-    ]
+    ],
+    "maison": "La victime est traînée d’un trait vers le tireur, 1d10 yards lus en mètres, à l’allure du pas : 1 Dégât (EIS Companion 07 l.165-172), au moins 1 Blessure."
   }
 ]
