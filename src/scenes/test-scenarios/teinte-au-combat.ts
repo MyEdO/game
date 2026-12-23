@@ -35,7 +35,6 @@ const LAME_AETHYRIQUE: FicheDeHeros = {
   spells: [],
   fate: 4,
   resilience: 2,
-  motivation: 'Test',
 };
 
 /** La Lame aethyrique : l'épée teinte tenue, les brassards portés. */

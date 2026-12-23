@@ -1478,6 +1478,8 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['recalcul', { flux: 'poursuite', quoi: 'recalcul', sans: nom('Alix'), ecart: 2, distance: 3, evasion: 10 }, 'Distance recalculée sans Alix : +2 → Distance 3/10.'],
     ['la porte tient', { flux: 'enfoncement', porte: fixtureText('Porte de chêne'), degats: 3, reste: 1 }, 'Porte de chêne : 3 dégâts, reste 1 Blessure.'],
     ['la porte cède', { flux: 'enfoncement', porte: fixtureText('Porte de chêne'), degats: 1, reste: 0 }, 'Porte de chêne cède ! (1 dégât)'],
+    ['Distances de la poursuite complexe', { flux: 'poursuite', quoi: 'distances', round: 2, evasion: 10, distances: [{ qui: nom('Alix'), distance: 3 }, { qui: nom('Bruno'), distance: 5 }] }, 'Round 2 : Alix à 3, Bruno à 5 (évasion à 10).'],
+    ['marchandises cassées', { flux: 'poursuite', quoi: 'casse', unites: 11 }, 'Marchandises cassées : 11.'],
     ['Facteurs de poursuite', { flux: 'poursuite', quoi: 'facteurs', facteurs: ['oppose', 'allure'], requis: 2, coureurs: 4 }, 'En faveur du groupe : Test opposé remporté, allure supérieure. Obstacles à franchir : 2 sur 4.'],
     ['aucun Facteur', { flux: 'poursuite', quoi: 'facteurs', facteurs: [], requis: 4, coureurs: 4 }, 'Rien ne favorise le groupe. Obstacles à franchir : 4 sur 4.'],
     ['Obstacles franchis', { flux: 'poursuite', quoi: 'obstacles', franchis: 1, requis: 2, coureurs: 4 }, 'Obstacles franchis : 1 sur 4, il en fallait 2.'],

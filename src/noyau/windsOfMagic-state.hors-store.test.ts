@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combatFlow';
 import { seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -56,6 +57,19 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     seedBattleRng(1);
     banc.getState().lancerLeCombat('enc-mutants');
     expect(banc.getState().battle!.windsOfMagic).toBeUndefined();
+  });
+
+  it('le Test de Perception des Vents joue son issue : réussi, il reconnaît la Motivation du héros, à l’ouverture comme au Round (LDB 46 l.179-190 ; LDB 17 l.81)', () => {
+    const determination = (): number | undefined => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!.resolve;
+    reglerLaPartie('vents-tourbillonnants', 'round');
+    banc.setState({ party: [Object.assign(wizardWithSecondeVue(), { motivation: 'curieux', resilience: 3, resolve: 0 })] });
+    banc.getState().lancerLaScene(testScene());
+    lesDesA(1, 1, () => banc.getState().lancerLeCombat('enc-mutants'));
+    expect(determination()).toBe(1);
+    banc.getState().fenetreValider('debutDuRound');
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1, combatants: s.battle!.combatants.map((c) => ({ ...c, actesReconnus: undefined })) } }));
+    lesDesA(1, 1, () => advanceTurn(banc.getState, banc.setState));
+    expect(determination()).toBe(2);
   });
 
   it('option `scene` : tirage 1d10 SEEDÉ à l’ouverture — même seed → même force', () => {

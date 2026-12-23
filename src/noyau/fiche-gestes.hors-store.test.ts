@@ -209,7 +209,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
       const lu = () => partie.etat().party.find((c) => c.id === H.id)!;
       const motivation = lu().motivation;
       expect(refusDuBackground(partie.etat())).toEqual({ motif: 'backgroundInCombat' });
-      expect(refusNeuf(partie, () => partie.envoyer({ type: 'ecrireLHistorique', args: [H.id, { motivation: 'Venger mon frère' }] }))).toEqual({ motif: 'backgroundInCombat' });
+      expect(refusNeuf(partie, () => partie.envoyer({ type: 'ecrireLHistorique', args: [H.id, { motivation: 'vengeance' }] }))).toEqual({ motif: 'backgroundInCombat' });
       expect(lu().motivation, 'le background a changé en combat').toBe(motivation);
       expect(refusDeRompreUneFaveur(partie.etat())).toEqual({ motif: 'breakInCombat' });
       expect(refusNeuf(partie, () => partie.envoyer({ type: 'rompreLaFaveur', args: [H.id, 'faveur-1'] }))).toEqual({ motif: 'breakInCombat' });

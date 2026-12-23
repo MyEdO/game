@@ -40,7 +40,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   // Voile (Chaland), Spécialisation au choix : valeur d’ADAPTATION du scénario. LDB 09 l.40
   gunnar: {
@@ -56,7 +55,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   otto: {
     speciesId: 'humains-reiklander',
@@ -71,7 +69,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   lise: {
     speciesId: 'humains-reiklander',
@@ -86,7 +83,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
 } satisfies Record<string, FicheDeHeros>;
 

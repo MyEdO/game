@@ -38,7 +38,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   vigie: {
     speciesId: 'humains-reiklander',
@@ -53,7 +52,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
 } satisfies Record<string, FicheDeHeros>;
 

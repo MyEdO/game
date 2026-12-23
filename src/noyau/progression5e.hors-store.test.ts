@@ -16,7 +16,7 @@ import { preparerLesObjetsDuCatalogue } from '../engine/items';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
 import { perdreUnStanding } from '../engine/social';
-import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
+import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, learnableTalents } from '../engine/activities';
 import { buildAdvancementView } from './monde/advancement';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -288,7 +288,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     const o = appris[0];
     expect(o.xpCost).toBe(100);
     const avant = argent();
-    pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: o.id, tuteur: 4 });
+    pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: cleDuTalentAApprendre(o), tuteur: 4 });
     expect(banc.getState().pendingActivity, 'aucun Test ne s’ouvre').toBeNull();
     expect(lu().talents.find((t) => t.talentId === o.id)?.times).toBe(1);
     expect(lu().xp).toBe(100_000 - 100);

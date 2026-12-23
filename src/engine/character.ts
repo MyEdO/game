@@ -425,7 +425,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   /** PX bonus gagnés pendant la création (choix aléatoires acceptés, LDB 04/05). */
   xpBonus?: number;
   details?: HeroDetails;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   /** Apparence du héros sans son espèce de rendu, dérivée ici de `speciesId` (`especeDApparence`). Absente = aucune. */
   apparence?: Omit<NonNullable<Combatant['appearance']>, 'species'>;
   /** Niveau de carrière de la recrue : chaque Niveau en dessous est achevé par achats (`acheverLeNiveau`). Absent : 1. */
@@ -786,7 +786,7 @@ export interface HerosResolu {
   spells: readonly string[];
   xp: number;
   details?: HeroDetails;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   apparence?: CreateHeroOptions['apparence'];
   /** Le Facultatif d'espèce du héros, déjà tiré (une Mutation porte son id). #6003 */
   variante?: TraitPose;

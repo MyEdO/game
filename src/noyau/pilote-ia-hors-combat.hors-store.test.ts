@@ -35,7 +35,7 @@ describe('le pilote IA joue le verbe du joueur hors combat (MyEdO/game#5214)', (
 
   it('le verbe admis joue son effet', () => {
     const banc = ouvrir();
-    expect(jouerPourLIA(banc.getState, 'b1', (a) => a.ecrireLHistorique('b1', { motivation: 'Venger son frère' }))).toBeNull();
-    expect(heros(banc, 'b1').motivation).toBe('Venger son frère');
+    expect(jouerPourLIA(banc.getState, 'b1', (a) => a.ecrireLHistorique('b1', { motivation: 'vengeance' }))).toBeNull();
+    expect(heros(banc, 'b1').motivation).toBe('vengeance');
   });
 });

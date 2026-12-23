@@ -31,7 +31,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   mira: {
     speciesId: 'humains-reiklander',
@@ -46,7 +45,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   aldric: {
     speciesId: 'humains-reiklander',
@@ -61,7 +59,6 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Test',
   },
   greta: {
     speciesId: 'humains-reiklander',
@@ -76,7 +73,7 @@ const FICHES = {
     spells: [],
     fate: 4,
     resilience: 2,
-    motivation: 'Ramener sa compagnie vivante — quel qu’en soit le prix.',
+    motivation: 'proteger-les-faibles',
   },
 } satisfies Record<string, FicheDeHeros>;
 

@@ -859,14 +859,15 @@ export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalo
 }
 
 /** Les refus des figurants que `valeur` (Effet, op, entrée de donnée) fait naître sans dé : la créature d'une invocation
- *  (`summon`), l'équipage d'un navire hostile, dont les vagues montent (`monterLesVagues`), les adversaires d'une poursuite (`startPursuit`), à toute profondeur. #7589 */
+ *  (`summon`), l'équipage d'un navire hostile, dont les vagues montent (`monterLesVagues`), les adversaires d'une poursuite (`startPursuit`), le passant qu'un Obstacle de course met en péril, à toute profondeur. #7589 */
 export function refusDesFigurants(valeur: unknown, cat: Catalogue): string[] {
   if (Array.isArray(valeur)) return valeur.flatMap((v) => refusDesFigurants(v, cat));
   if (typeof valeur !== 'object' || valeur === null) return [];
-  const v = valeur as { op?: unknown; type?: unknown; creature?: { id: string }; addTraits?: TraitsDesignes; foes?: LivingRef[]; equipage?: { id: string } };
+  const v = valeur as { op?: unknown; type?: unknown; creature?: { id: string }; addTraits?: TraitsDesignes; foes?: LivingRef[]; equipage?: { id: string }; passant?: { id: string } };
   const siens = [
     v.op === 'summon' && v.creature ? refusDuFigurant('Invocation', { ref: v.creature.id }, cat, v.addTraits) : null,
     v.op === 'navireHostile' && v.equipage ? refusDuFigurant('Équipage hostile', { ref: v.equipage.id }, cat) : null,
+    v.passant ? refusDuFigurant('Passant', { ref: v.passant.id }, cat) : null,
     ...(v.type === 'startPursuit' ? v.foes ?? [] : []).map((f) => refusDuFigurant('Poursuite', 'id' in f ? { ref: f.id } : { statblock: f.custom }, cat)),
   ].filter((r): r is string => r !== null);
   return [...siens, ...Object.values(valeur).flatMap((x) => refusDesFigurants(x, cat))];

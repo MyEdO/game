@@ -83,7 +83,7 @@ export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap
 type PositionDuMarche = { region: Region | undefined };
 
 /** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
-const regionOuSeTientLeGroupe = (s: EtatDuMarche): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
+export const regionOuSeTientLeGroupe = (s: EtatDuMarche): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), la
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable) ou, sans elle, le libellé de son lot (`label`), et la Source de l'Entreprise qu'il vise, résolue

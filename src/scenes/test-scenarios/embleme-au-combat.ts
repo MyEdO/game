@@ -35,7 +35,6 @@ const PORTE_ECU: FicheDeHeros = {
   spells: [],
   fate: 4,
   resilience: 2,
-  motivation: 'Test',
 };
 
 /** Le Porte-écu : épée et bouclier tenus, l'emblème de sa donnée. */

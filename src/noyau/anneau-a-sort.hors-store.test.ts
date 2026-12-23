@@ -22,6 +22,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
 import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
+import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
@@ -159,6 +160,7 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
     const res = etat().pendingCast!.result!;
     expect(res).toMatchObject({ cast: true, sansTest: true, sl: 0, hit: true });
     expect(lignes()).toMatchObject([{ genre: 'table', etat: 'revele', jet: { d100: res.roll } }]);
+    expect(FLOWS.incantation.issuesDesTests(banc.getState), 'aucun Test, donc aucune issue (ADE II 04 l.465)').toEqual([]);
     expect(fermeturesDuFlux(etat(), 'incantation')).toMatchObject({ relancer: expect.any(String), annuler: expect.any(String), valider: null });
     etat().jetValider('incantation');
     const apres = etat().battle!.combatants.find((c) => c.id === e.id)!;

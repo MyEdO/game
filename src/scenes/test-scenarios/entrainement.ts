@@ -47,7 +47,6 @@ const TIREUR: FicheDeHeros = {
   spells: [],
   fate: 4,
   resilience: 2,
-  motivation: 'Exercice',
 };
 
 /** Tireur humain : arbalète (Recharge 1 → modale de rechargement) + carreaux + LANTERNE portée (halo). */

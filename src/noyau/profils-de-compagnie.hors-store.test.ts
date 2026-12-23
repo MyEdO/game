@@ -95,6 +95,7 @@ describe('la frontière du profil de compagnie', () => {
     ['effectif négatif', { ...PROFIL, effectif: -3 }, { motif: 'profilEffectif', recrues: 1, effectif: -3 }],
     ['effectif infini', { ...PROFIL, effectif: Infinity }, { motif: 'profilEffectif', recrues: 1, effectif: Infinity }],
     ['effectif au-delà des recrues', { ...PROFIL, effectif: 2 }, { motif: 'profilEffectif', recrues: 1, effectif: 2 }],
+    ['engin de siège inconnu', { ...PROFIL, engins: ['tour-de-siege' as never] }, { motif: 'enginInconnu', id: 'tour-de-siege' }],
     ['période nulle', { ...PROFIL, periode: 0 }, { motif: 'profilPeriode', periode: 0 }],
     ['période non entière', { ...PROFIL, periode: 0.5 }, { motif: 'profilPeriode', periode: 0.5 }],
     ['période infinie', { ...PROFIL, periode: Infinity }, { motif: 'profilPeriode', periode: Infinity }],

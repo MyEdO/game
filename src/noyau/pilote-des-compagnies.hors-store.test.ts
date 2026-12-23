@@ -44,7 +44,7 @@ const CATALOGUE = catalogueAvec({
 const recrue = (carriere: Id<'career'>, plan: typeof PLAN_A | typeof PLAN_B): RecrueDuProfil<Livre> => ({
   carriere, espece: 'humains-reiklander', plan, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
 });
-const PROFIL: ProfilDeCompagnie<Livre> = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
+const PROFIL = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } } satisfies ProfilDeCompagnie<Livre>;
 
 /** Le banc de graine `graine` sous le profil `pillards` et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */

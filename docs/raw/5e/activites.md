@@ -302,6 +302,8 @@ Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau d
 
 Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
 
+**Sous une identité d'emprunt** — le Talent *Secret Identity* vaut aussi pour *Banking* et *Income* : « you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill » (`CRB 021 l.576`). Le gain se compte au **Status** de la Carrière choisie, au Niveau que le Personnage tient dans la sienne (valeur maison, MyEdO/game#7628). **[au MJ]** « If the Earning Test fails, the ruse is exposed, with consequences determined by the GM. » : l'échec n'ôte que la moitié du gain, comme à tout *Income* (valeur maison, MyEdO/game#7628). *Bribery* ou *Evaluate* sous le Talent *Embezzle* (`CRB 021 l.576`) ne s'y jouent pas : ce Talent n'a pas d'effet en jeu. « treated as having the Class and Status » (`CRB 021 l.574`) : les événements d'interlude visent la Classe du Personnage lui-même, non celle de son masque (valeur maison, MyEdO/game#7628).
+
 ### Invent!
 
 Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).

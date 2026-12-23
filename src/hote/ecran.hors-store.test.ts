@@ -34,6 +34,8 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../noyau/betesDeFixture.testkit';
 import { runFlow } from '../noyau/combatEffects';
 import { testFlow } from '../noyau/monde/flow';
+import { adversaireDeCourse } from '../noyau/pursuit.testkit';
+import { ouvrirLaPoursuite } from '../noyau/pursuitFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
@@ -999,5 +1001,20 @@ describe('un mort du groupe (`groupe.heros`)', () => {
     const etat = ouvrirLeBanc({ etat: { party: [anna] } }).getState();
     const carte = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['groupe.heros'][0];
     expect(carte.elements.flatMap((e) => (e.type === 'puce' ? [[e.id, e.libelle, e.ton]] : []))).toEqual([['mort', t('ecran.mort'), 'alerte']]);
+  });
+});
+
+describe('la Distance d’une poursuite complexe (AA 10 l.310, l.346 ; MyEdO/game#451)', () => {
+  it('une jauge par poursuivi, face aux seuls poursuivants qui ne l’ont pas dépassé', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'poursuite-complexe': true }), cadence: 'manuel', desFixes: true });
+    banc.setState({ party: ['Alix', 'Bruno'].map((n) => ({ ...heroDuDuel(), id: n, label: n })) });
+    const fiches = ['x', 'y'].map((id) => adversaireDeCourse(id, 'Bandit'));
+    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'Alix' }, { id: 'Bruno' }], poursuivants: fiches.map(({ id }) => ({ id })), fiches, distance: 5 });
+    const { sequence } = banc.getState();
+    banc.setState({ sequence: { ...sequence, chargeUtile: { ...sequence!.chargeUtile, evasion: 10, positions: { Alix: 7, Bruno: 3, x: 0, y: 4 }, depasses: { y: ['Bruno'] } } } } as never);
+    const etat = banc.getState();
+    const corps = Object.values(zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])).flat();
+    expect(corps.flatMap((e) => (e.type === 'jauge' && e.id.startsWith('poursuite/') ? [[e.libelle, e.courant, e.max, e.course?.nom]] : [])))
+      .toEqual([['Alix', 3, 10, t('ecran.arrivee.plusieurs', { nom: 'Bandit', n: 2 })], ['Bruno', 3, 10, 'Bandit']]);
   });
 });

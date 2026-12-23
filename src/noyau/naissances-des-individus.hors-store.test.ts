@@ -17,6 +17,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { livrerLUnite } from './merchantFlow';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
+import { mountProfileById } from '../engine/mountTravel';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
@@ -159,13 +160,14 @@ describe('un figurant né sans dé', () => {
     expect(refus.map(({ scope, refId }) => [scope, refId])).toEqual([['worldMap', 'r'], ['trigger', 'traque']]);
   });
 
-  it('n’existe nulle part dans la donnée : invocations, équipages hostiles, adversaires de garde, profils standard d’espèce', () => {
+  it('n’existe nulle part dans la donnée : invocations, équipages hostiles, passants, adversaires de garde, bêtes d’attelage, profils standard d’espèce', () => {
     const adversaires = ACTIVITIES.flatMap((a) => (a.adversaires ?? []).map(({ id }) => id));
     const standards = profilsStandardDe(collectionDuCatalogue('species', catalogue));
-    expect([adversaires.length, standards.length].every((n) => n > 0)).toBe(true);
+    const attelages = collectionDuCatalogue('vehicles', catalogue).flatMap((v) => (v.travel?.draft ? mountProfileById(v.travel.draft.montureId, catalogue)?.creatureIds.slice(0, 1) ?? [] : []));
+    expect([adversaires.length, attelages.length, standards.length].every((n) => n > 0)).toBe(true);
     expect([
       ...refusDesFigurants(Object.values(import.meta.glob('/src/data/*.json', { eager: true, import: 'default' })), catalogue),
-      ...[...new Set([...adversaires, ...standards])].flatMap((ref) => refusDuFigurant('Figurant', { ref }, catalogue) ?? []),
+      ...[...new Set([...adversaires, ...attelages, ...standards])].flatMap((ref) => refusDuFigurant('Figurant', { ref }, catalogue) ?? []),
     ]).toEqual([]);
   });
 });

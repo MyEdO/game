@@ -149,8 +149,8 @@ describe('le roster par le pont', () => {
     appel('roster', boutonDe(s, alda, 'recruter').jeu);
     const lancee = suiteDe(appel('lancer', { lancer: campagneDeTest.id }));
     expect([lancee.vue.zones['groupe.roster'], lancee.vue.zones['groupe.avis']]).toEqual([[], []]);
-    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [alda, { motivation: 'Foi' }] }));
-    expect(chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.motivation, e.draft.motivation])).toEqual([[alda, 'Foi', 'Foi']]);
+    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [alda, { motivation: 'sigmar' }] }));
+    expect(chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.motivation, e.draft.motivation])).toEqual([[alda, 'sigmar', 'sigmar']]);
   });
 });
 
@@ -264,7 +264,7 @@ describe('un héros du groupe rouvert dans la création (#6079)', () => {
       s = suiteDe(appel('creation', { creation: null }));
     }
     appel('lancer', { lancer: campagneDeTest.id });
-    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [id, { motivation: 'Celle du pré-tiré' }] }));
+    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [id, { motivation: 'sigmar' }] }));
     expect(entreesDuRoster(), 'le pré-tiré persisté en partie n’écrit pas l’entrée de l’édité').toEqual(ecrites);
   });
 
