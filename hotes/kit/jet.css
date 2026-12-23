@@ -197,9 +197,13 @@
 
 /* sous 900 px, la fenêtre du bas passe dans le flux de sa scène fixe : ses deux camps côte à côte, ce qui les départage
    dessous sur toute la largeur, les cartes d'un choix à la ligne, puis la réserve et ses plaques, la rangée collée au pied de
-   ce qui défile ; la fin du tour, fermée pendant une décision, laisse sa place au champ */
+   ce qui défile ; la fin du tour, fermée pendant une décision, laisse sa place au champ ; la sortie d'une issue y colle au
+   pied comme la rangée */
 @media (max-width:899px){
-  .scene-fixe:has(>#jet)>#fin{display:none}
+  .scene-fixe:has(>#jet)>#fin.ferme{display:none}
+  .scene-fixe:has(>#jet)>#fin{position:sticky;bottom:0;z-index:2;flex-direction:row-reverse;justify-content:center;gap:10px;padding:10px 16px;background:linear-gradient(transparent,rgba(13,8,6,.94) 10px)}
+  .scene-fixe:has(>#jet)>#fin .bouton-rond{width:48px;height:48px}
+  .scene-fixe:has(>#jet~#fin:not(.ferme)){padding-bottom:0}
   .scene-fixe:has(>#jet){align-self:stretch;padding-top:22px}
   .scene-fixe>#jet{margin:0 8px}
   .scene-fixe>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}
