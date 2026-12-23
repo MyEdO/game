@@ -93,7 +93,7 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
     banc.setState((s) => ({ pendingActivity: { ...garanti(s.pendingActivity, HEROS, 'jet d’Activité'), roll: 95, success: verdictFixe(false), sl: drFixe(-3) } }));
     banc.getState().jetValider('activite');
-    expect([bourse(banc), banc.getState().interlude?.perHero[HEROS]?.learnFails?.[TALENT], restantes(banc)]).toEqual([5000 - 84, 1, 1]);
+    expect([bourse(banc), banc.getState().party[0].echecsDApprentissage?.[TALENT], restantes(banc)]).toEqual([5000 - 84, 1, 1]);
   });
 
   it('(d) une bourse de 50 sous : le prix tiré est refusé, l’Activité n’est pas consommée', () => {

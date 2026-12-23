@@ -5,12 +5,13 @@
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import { membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
-import type { Combatant } from '../engine/types';
-import { idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
+import type { CauseDuDeces, Combatant } from '../engine/types';
+import { estLieeAuMaitre, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
@@ -28,7 +29,7 @@ import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
 import { makeRNG, hashSeed } from '../engine/dice';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe/Carrière,
@@ -69,9 +70,14 @@ export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): str
   return uid;
 }
 
-/** Renomme l'instance (`label` — affichage pur, doctrine id/label). */
-export function renommerLaPossession(_get: Get, set: Set, uid: string, label: string): void {
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, label } : p)) }));
+/** Renomme l'instance (`label` — affichage pur, doctrine id/label), et la bête engagée dans la rencontre. */
+export function renommerLaPossession(get: Get, set: Set, uid: string, label: string): void {
+  const { catalogue } = get();
+  set((s) => {
+    const possessions = s.possessions.map((p) => (p.uid === uid ? { ...p, label } : p));
+    const renommee = possessions.find((p) => p.uid === uid);
+    return renommee ? { ...ecrireActeur(s, uid, (c) => ({ ...c, label: possessionLabel(renommee, catalogue) })), possessions } : {};
+  });
 }
 
 /** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, ou la mise en
@@ -87,7 +93,7 @@ export type GesteDePossession =
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
-export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
+export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'> & Partial<CatalogueDeLaPartie>;
 
 type Condition<G extends GesteDePossession> = (p: Possession, s: EtatDesPossessions, geste: G) => RaisonDuRefus | null;
 
@@ -125,7 +131,8 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  abandonner: { condition: () => null },
+  // ADE3 70 l.49 ; VDM 13 l.374 ; MyEdO/game#7465
+  abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };
@@ -270,10 +277,12 @@ export function cederLaPossession(get: Get, set: Set, uid: string): void {
 }
 
 /** La possession `uid` définitivement perdue, après verdict du geste ou de l'événement : marquée `destroyed`, et le fait de
- *  sa perte sur son propriétaire, sous `source`. Porte UNIQUE de la perte d'une possession du registre hors mort. */
-export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined): Applique {
+ *  sa perte sur son propriétaire, sous `source`. `deces` : la cause dont la bête meurt (`dead`), ce que constate
+ *  `constaterLesMisesHorsDeCombat` ; une chose inanimée l'ignore. Porte UNIQUE de la perte d'une possession du registre hors
+ *  de ses Blessures. */
+export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined, deces?: CauseDuDeces): Applique {
   const perdue = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession détruite');
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, destroyed: true } : p)) }));
+  set((s) => ({ possessions: s.possessions.map((p) => (p.uid !== uid ? p : deces && p.nature === 'bete' ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
   const proprietaire = garanti(membreParId(get(), perdue.ownerId), perdue.ownerId, 'propriétaire de la possession détruite');
   const nom = possessionLabel(perdue, catalogueDu(get()));
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
@@ -299,6 +308,25 @@ export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: stri
         ...p,
         learnedTraits: [...(p.learnedTraits ?? []), traitId],
         ...(tire && valeur !== undefined && { valeursDesTraitsAppris: { ...p.valeursDesTraitsAppris, [traitId]: valeur } }),
+      };
+    }),
+  }));
+}
+
+/** La bête `uid` perd le Trait appris `traitId` ; celui que l'harmonie apprend (`harmonie` du Trait) la remet à son premier
+ *  jour. ADE3 70 l.7, l.19 */
+export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: string): void {
+  const parHarmonie = entreeDe('traits', traitId, get().catalogue)?.harmonie !== undefined;
+  set((s) => ({
+    possessions: s.possessions.map((p) => {
+      if (p.uid !== uid || p.nature !== 'bete' || !p.learnedTraits?.includes(traitId)) return p;
+      const { harmonie, valeursDesTraitsAppris, ...reste } = p;
+      const { [traitId]: _perdue, ...valeurs } = valeursDesTraitsAppris ?? {};
+      return {
+        ...reste,
+        learnedTraits: p.learnedTraits.filter((id) => id !== traitId),
+        ...(Object.keys(valeurs).length ? { valeursDesTraitsAppris: valeurs } : {}),
+        ...(harmonie && !parHarmonie ? { harmonie } : {}),
       };
     }),
   }));
@@ -349,7 +377,7 @@ export function sinistrerLesCoques(
       const coque = c.possession.uid;
       const coulees = get().possessions.filter((p) => !p.destroyed
         && (p.uid === coque || (p.location.kind === 'embarquee' && p.location.hostUid === coque)));
-      return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source));
+      return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];

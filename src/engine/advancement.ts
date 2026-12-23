@@ -6,6 +6,7 @@ import { Combatant, CharKey } from './types';
 import {
   CareerSlot,
   acquerirTalent,
+  interditALEspece,
   slotCovers,
   availableChars,
   designationsFor,
@@ -77,10 +78,12 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
- *  d'une table fermée, ou d'une Caractéristique inexistante (`caracteristiqueInexistante`), l'Augmentation est refusée.
+ *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence interdite à
+ *  l'espèce (`interditALEspece`), l'Augmentation est refusée.
  *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
+  if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
@@ -106,6 +109,9 @@ export function prixDuTalent(hero: Pick<Combatant, 'progression'>, prises: numbe
   const { base, parPrise } = modeleDe(hero).coutDuTalent;
   return base + parPrise * prises;
 }
+
+/** Le prix en PX d'un Trait de créature qu'ouvre un Niveau de carrière. ADE3 71 l.5 */
+export const PX_DU_TRAIT = 100;
 
 const PORTEE_DES_TALENTS = { niveau: talentSlots, cumul: talentSlotsUpTo } as const;
 
@@ -260,14 +266,14 @@ interface ContexteDeCarriere extends ContexteDeCompletion {
 
 /** Le contexte de `hero` dans la carrière `careerId` au rang `rang` : Compétences et Caractéristiques cumulées, Compétences
  *  prolongées comprises (`niveauxDeCompetence`), Talents achetables à ce rang. LDB 07 l.43, l.76, l.103 ; CRB 045 l.58 */
-export function contexteDeCarriere(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): ContexteDeCarriere {
+export function contexteDeCarriere(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): ContexteDeCarriere {
   const levels = ligneDuHeros(hero, careerId, cat);
   return {
     career: careerId,
     level: rang,
     levels,
     niveau: levels.find((l) => l.level === rang),
-    skillSlots: skillSlots(niveauxDeCompetence(hero, careerId, cat), rang, cat),
+    skillSlots: skillSlots(niveauxDeCompetence(hero, careerId, cat), rang, cat, maitre),
     talentSlots: talentSlotsAchetables(hero, levels, rang, cat),
     careerChars: availableChars(levels, rang),
     designations: designationsFor(hero, careerId, cat),

@@ -12,7 +12,7 @@ import { BANNI_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testk
 
 /**
  * Le retrait du jeu à 0 Point de Blessure (LDB 85 l.98) : l'op `banish` portée en DONNÉE par l'`effects` d'un Trait,
- * déclenchée par `onSlain` sous la condition `woundsCurrent <= 0` (#5347). Le porteur réagit à SA PROPRE chute ; sa
+ * déclenchée par `onZeroWounds` (#5578). Le porteur réagit à SA PROPRE chute ; sa
  * mort se constate par `constaterDeces`, cause `bannissement` (#4574).
  */
 
@@ -25,22 +25,17 @@ const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
 });
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const slain = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onSlain', {} as never);
+const aZero = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onZeroWounds', {} as never);
 
-describe('banni à 0 PB (op `banish` en DONNÉE, déclenchée par onSlain) : LDB 85 l.98', () => {
+describe('banni à 0 PB (op `banish` en DONNÉE, déclenchée par onZeroWounds) : LDB 85 l.98', () => {
   it('à 0 PB : exactement le fait de mort `bannissement`, et le décès constaté', () => {
     const demon = mk({ traits: [{ id: BANNI_A_ZERO }] });
-    expect(slain(demon)).toEqual([{ sorte: 'fait', nom: 'Démon', fait: { genre: 'mort', cible: 'd', camp: 'hostile', cause: 'bannissement', valeur: -1 } }]);
+    expect(aZero(demon)).toEqual([{ sorte: 'fait', nom: 'Démon', fait: { genre: 'mort', cible: 'd', camp: 'hostile', cause: 'bannissement', valeur: -1 } }]);
     expect(demon).toMatchObject({ dead: true, deces: { genre: 'bannissement' } });
-  });
-  it('hors de combat avec des PB restants : rien, et vivant', () => {
-    const demon = mk({ traits: [{ id: BANNI_A_ZERO }], wounds: blessuresDeBase(12, 6) });
-    expect(slain(demon)).toEqual([]);
-    expect(demon.dead).toBeFalsy();
   });
   it('déjà mort à 0 PB : rien, et la cause du décès reste la sienne', () => {
     const demon = mk({ traits: [{ id: BANNI_A_ZERO }], dead: true, deces: { genre: 'coup', assaillantId: 'h' } });
-    expect(slain(demon)).toEqual([]);
+    expect(aZero(demon)).toEqual([]);
     expect(demon.deces).toEqual({ genre: 'coup', assaillantId: 'h' });
   });
 });

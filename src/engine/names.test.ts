@@ -76,10 +76,10 @@ describe('generateName — banques de noms', () => {
     expect(tirer('ogre', 'F', desEnSuite([racine - 1, terminaison - 1]))).toBe(attendu);
   });
 
-  it('CHAQUE species de species.json résout son pool (par refChar) et produit un nom (M et F)', () => {
+  it('CHAQUE species de la création résout son pool (par refChar) et produit un nom (M et F)', () => {
     // Preuve du routage par refChar : on parcourt les VRAIES espèces (les 20 variantes régionales
     // partagent la banque de leur race — `humain`, `halfling`, `nain`…).
-    for (const sp of collectionDuCatalogue('species', cat)) {
+    for (const sp of collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation)) {
       expect(entreeDe('races', sp.refChar, cat), `${sp.label} → refChar ${JSON.stringify(sp.refChar)} absent de races.json`).toBeTruthy();
       for (const sex of sexeSchema.options) {
         const n = tirer(sp.refChar, sex, makeRNG(11));

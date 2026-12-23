@@ -153,6 +153,7 @@ const dlgMedecin = {
             acts: [
               { act: 'blessures', montant: { brass: 48 } },
               { act: 'hemorragique', montant: { brass: 48 } },
+              { act: 'aideMedicale', montant: { brass: 48 } },
               { act: 'traumatisme', montant: { brass: 60 } },
               { act: 'chirurgie', montant: { brass: 72 } },
             ],
@@ -264,7 +265,7 @@ const dlgFrere = {
           id: 'recevoir-soins',
           label: 'Recevoir des soins (actes payants).',
           icon: 'medical/soins-payants',
-          flow: flowOf([{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }, { act: 'hemorragique', montant: { brass: 60 } }], entityId: { id: 'frere' } }]),
+          flow: flowOf([{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }, { act: 'hemorragique', montant: { brass: 60 } }, { act: 'aideMedicale', montant: { brass: 60 } }], entityId: { id: 'frere' } }]),
         },
         {
           id: 'recevoir-benediction',

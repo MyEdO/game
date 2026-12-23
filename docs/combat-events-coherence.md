@@ -68,10 +68,11 @@ l'événement aux TRIGGERS DE DONNÉES de `ctx.audience` via `fireTriggers`. Les
 même `sink`. `ctx.battle` est nullable : hors bataille (coup encaissé hors bataille, #3984), (a) ne joue
 pas, (b) joue.
 
-**Mise hors de combat — un seul balayage (#5347).** `onSlain`, `onKill` et `onDeath` ne s'émettent qu'au
+**Mise hors de combat — un seul balayage (#5347).** `onZeroWounds`, `onSlain`, `onKill` et `onDeath` ne s'émettent qu'au
 balayage `constaterLesMisesHorsDeCombat` (`src/noyau/combatFlow.ts`), qui lit l'état et non le chemin : il est
 appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaque verbe de premier niveau chez l'hôte
-(`appeler`, `src/noyau/partie.ts`), hors bataille compris. `onSlain` part une fois par bascule de `isOutOfAction`
+(`appeler`, `src/noyau/partie.ts`), hors bataille compris. `onZeroWounds` part le premier, une fois par chute à 0 Blessure,
+hors de combat ou non (garde `zeroNotifie`, réarmée quand les Blessures remontent, #5578). `onSlain` part une fois par bascule de `isOutOfAction`
 (garde `slainNotified`, fuite, reddition et Destin compris) ; `onKill` part en même temps sur son auteur
 (`Combatant.misHorsDeCombatPar`) s'il est debout et adversaire (`effectivelyHostile`), qui note la victime
 (`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`) ; `onDeath` part une fois au passage
@@ -79,6 +80,17 @@ appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaq
 (`basculerHorsDeCombat`, `src/engine/conditions.ts`), que composent `loseWounds`, `applyZeroWounds`,
 `constaterDeces`, `poserLEtat`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
 (`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
+Le balayage lit les combattants de la rencontre, le groupe et sa réserve, les acteurs de la scène et les bêtes du
+registre, où qu'elles soient.
+
+**Lien de vie (ADE3 70 l.49).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combatFlow.ts`) émet
+`onMortDuMaitre` sur ses bêtes ; l'`onDeath` d'une bête atteint son propriétaire par la cible `maitre`. Les deux lisent
+l'autre bout du lien par `autresDuLien` (`src/noyau/monde/combatants.ts`), en rencontre ou non. Le Trait qui porte
+`capabilities.lienDeVie` y ajoute le Trauma du survivant, sauf d'une mort par maladie (`Combatant.deces`), et, pour la
+bête, le choix de sa survie. Au naufrage, la bête sombre quand le sort de son maître est joué
+(`src/noyau/shipwreck.ts`) : noyés tous deux, aucun n'est éprouvé. La bête dont un Trait porte
+`capabilities.lienAuMaitre` sans `lienDeVie` ne survit pas à son propriétaire : elle quitte la rencontre et le registre
+(`detruireLaPossession`), sans déclencheur ni Trauma (VDM 13 l.374).
 
 **Cadavre rencontré (#5576).** `onCorpseFound` part à la fin du tour du porteur, juste avant `onTurnEnd`
 (`fireTurnEndTriggers`, `src/noyau/combat/turnHooks.ts`), une fois par tour, quand il finit au contact
@@ -101,7 +113,7 @@ Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme
 spécifique.
 
 **FAIT (#316) — le bus est l'UNIQUE porte.** Tous les sites de dispatch DIRECT de production ont migré
-vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition` ;
+vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onZeroWounds`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition` ;
 `onRoundEnd`/`onTurnStart` au site MÉTIER ; `onRoundStart` par combattant, au Round 1 comme au franchissement, par `fireRoundStartTriggers`). Les boucles internes `fireTriggers` par combattant des
 événements de CYCLE (`combat/roundHooks.ts`, `combat/turnHooks.ts`) sont la MACHINERIE DU BUS : elles
 restent des hooks ordonnés (interleave par `order`, y compris le cross-phase `onRoundStart`-depuis-un-hook-

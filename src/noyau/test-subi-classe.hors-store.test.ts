@@ -11,6 +11,8 @@
  * Anti-vacuité SANS cardinal : chaque fichier porteur doit avoir au moins un nœud RÉELLEMENT ouvert
  * (une gate fermée est un no-op légitime, compté à part), et la liste des levées est attendue VIDE.
  */
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { Possession } from '../engine/possession';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
@@ -54,6 +56,13 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 /** Coque de service : les ops de chute d'un Critique de navire dimensionnent leur hauteur dessus. */
 const coque = (): Combatant => combattantDeTest({ id: 'coque', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille' });
+
+/** Un familier de `h3`, d'une espèce qui entreprend des Activités (`activitesDuFamilier`). */
+function familierDeH3(): Possession {
+  const { catalogue } = get();
+  const fiche = collectionDuCatalogue('creatures', catalogue).find((c) => entreeDe('species', c.especeDeNaissance?.id, catalogue)?.activitesDuFamilier)!;
+  return { uid: 'familier', nature: 'bete', ownerId: 'h3', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id }, learnedTraits: [], corps: { species: fiche.especeDeNaissance!.id } };
+}
 
 function decor(): Combatant {
   seedBattleRng(1874);
@@ -216,7 +225,8 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
  *  exigent (Test ou op), les États que ses ops `removeCondition`, ou celles du produit bu, retirent, et ce que demandent les `si` qui le portent
- *  (`exigencesDuNoeud`) ; une op d'intermède ouvre l'interlude où elle se joue. */
+ *  (`exigencesDuNoeud`) ; une op d'intermède ouvre l'interlude où elle se joue, celle offerte au familier avec le familier
+ *  que vise la composition. */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
@@ -224,6 +234,10 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (ops.some(estOpDIntermede)) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
+  if (ops.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) set({
+    possessions: [familierDeH3()],
+    interlude: { weeks: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
+  });
   const duProduit = porteDe(n) === 'consommable' ? opsDesBranches((n.entree as { consumable?: Flow }).consumable) : [];
   const aRetirer = [...ops, ...duProduit].flatMap((o) => (o.op === 'removeCondition' && o.id ? [o.id.id] : []));
   const { skills, activeEffects } = exigencesDuNoeud(n);

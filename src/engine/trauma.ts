@@ -878,12 +878,13 @@ export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuP
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
 
-/** La main `hand` est-elle PERDUE (amputation non compensée par une prothèse « tout », Merveille, LDB 73) ?
+/** La main `hand` est-elle PERDUE (corps sans main d'arme, `maxWeaponHands` à 0, VDM 02 l.528 ; ou amputation non
+ *  compensée par une prothèse « tout », Merveille, LDB 73) ?
  *  Son bras : `brasDeLaMain`. Une main perdue ne peut tenir ni arme ni
  *  bouclier → `recomputeLoadout` vide le slot de loadout correspondant. (Un Crochet fournit sa PROPRE arme à
  *  part, dérivée séparément.) */
-export function handAmputated(c: Combatant, hand: Main): boolean {
-  return !!partieDuBrasInutilisable(c, hand) || !!c.traumas?.some((t) => !t.crb && t.location === brasDeLaMain(hand)
+export function handAmputated(c: Combatant, hand: Main, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands === 0) || !!partieDuBrasInutilisable(c, hand) || !!c.traumas?.some((t) => !t.crb && t.location === brasDeLaMain(hand)
     && !prosthesisCancels(c, t, 'all') && opsOfType(traumaOps(t), 'maxWeaponHands').some((o) => o.hands < 2));
 }
 
