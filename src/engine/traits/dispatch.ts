@@ -14,6 +14,7 @@ import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/traits';
 import type { PassiveMod } from '../ops';
@@ -141,7 +142,8 @@ export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boo
 // ── Profil dérivé au spawn (statblocks d'éditeur — LDB 77 « ajoutez les Traits ») ─────────────────
 /** PassiveMod[] de PROFIL des traits — la DONNÉE éditable `TraitData.passive` (vocab GameOp unifié, éditée
  *  par GameOpEditor comme un sort). SOURCE UNIQUE des modificateurs de profil de trait, lue DIRECT par le
- *  collecteur passif (liveTraits). Éditer/créer un trait à modificateur de profil = de la donnée. */
+ *  collecteur passif (liveTraits). Éditer/créer un trait à modificateur de profil = de la donnée. Une Compétence de base
+ *  au choix prend la Spécialisation de l'argument de l'instance quand le catalogue la connaît. CRB 115 l.280 */
 export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of traits ?? []) {
@@ -149,7 +151,7 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
     const src = { category: 'traits', id: t.id } as const;
-    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    for (const op of def?.passive ?? []) out.push({ op: op.op === 'competenceDeBase' ? specialiserSelonLArg(op, t, cat) : op, kind: 'intrinseque', src });
     const bonus = def?.bonusDeCaracteristiqueAppris;
     if (bonus && 'value' in t && typeof t.value === 'number') {
       const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);
@@ -157,6 +159,14 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     }
   }
   return out;
+}
+
+/** L'op `competenceDeBase` telle que l'instance `t` la donne : un choix (`skill.choix`) désigne la Spécialisation que nomme
+ *  son argument, ou toutes sans argument du catalogue. CRB 115 l.280 */
+function specialiserSelonLArg(op: Extract<PassiveMod['op'], { op: 'competenceDeBase' }>, t: TraitsDesignes[number], cat: Catalogue): Extract<PassiveMod['op'], { op: 'competenceDeBase' }> {
+  if (!op.skill.choix) return op;
+  const spec = 'arg' in t && t.arg !== undefined && specAuCatalogue('trait', t.id, t.arg, cat) ? t.arg : undefined;
+  return { ...op, skill: { id: op.skill.id, ...(spec ? { spec } : {}) } };
 }
 
 /** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour le profil d'un combattant (`caracDeProfil`)

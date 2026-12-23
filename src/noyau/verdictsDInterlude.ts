@@ -1828,7 +1828,7 @@ function voiesDuTest(
     }
     case 'ritualFocus': {
       const sp = entreeDe('spells', cibles.spellId ?? h.ritual?.spellId, cat);
-      const sk = sp ? focusSkillFor(h, sp) : undefined;
+      const sk = sp ? focusSkillFor(h, sp, cat) : undefined;
       const valeur = sp ? focusValueOf(h, sp, cat) : null;
       return sk && valeur != null ? { voies: [{ test: { skill: { id: 'focalisation', ...(sk.spec ? { spec: sk.spec } : {}) } }, valeur }] } : undefined;
     }

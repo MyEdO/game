@@ -109,7 +109,8 @@ export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuPr
 
 /** Nom d'affichage d'un État nommé, en *italique* (convention des desc : `*Hémorragique*`). */
 const stateItal = (id: string, cat: Catalogue): string => `*${refLabel('etats', { id }, undefined, cat)}*`;
-const whoLabel = (w: ActorRef): string => t(w === 'caster' ? 'codex.qui.lanceur' : 'codex.qui.cible');
+const LIBELLE_D_ACTEUR = { caster: 'codex.qui.lanceur', target: 'codex.qui.cible', victime: 'codex.qui.victime' } as const satisfies Record<ActorRef, MsgKey>;
+const whoLabel = (w: ActorRef): string => t(LIBELLE_D_ACTEUR[w]);
 
 /** Libellés JOUEUR d'un camp / d'une relation (enum FERMÉ, pas un id de registre) — pendant naturel des
  *  libellés d'atelier (« adversaire (camp ≠) »). */
@@ -827,7 +828,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'fermerLeRachat': return t('codex.op.fermerLeRachat');
     case 'rachat': return t('codex.op.rachat', { flow: humanizeFlow(o.flow, [], cat), n: o.minutes });
     case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { effets: o.effects.map((e) => `${enteteDEffetDeclenche(e)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
-    case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: deElide(CHAR_LABELS[o.rangeChar]), ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
+    case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: deElide(CHAR_LABELS[o.rangeChar]), ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) + (o.cibleVivante ? t('codex.op.aura.cibles') : '');
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
     case 'poserAttitude': return t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) });
@@ -846,7 +847,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'chanceInterdite': return t('codex.op.chanceInterdite') + (o.characteristic ? t('codex.op.chanceInterdite.auxTests', { car: deElide(CHAR_LABELS[o.characteristic]) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'penalitesDeStatutIgnorees': return t('codex.op.penalitesDeStatutIgnorees') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
-    case 'competenceDeBase': return t('codex.op.competenceDeBase', { competence: refLabel('skills', o.skill, undefined, cat) }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'competenceDeBase': return t('codex.op.competenceDeBase', { competence: refLabel('skills', o.skill, undefined, cat) }) + (o.augmentations ? t('codex.op.competenceDeBase.bonus', { n: o.augmentations }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'sortOuvert': return t('codex.op.sortOuvert', { sort: o.spell ? refLabel('spells', o.spell, undefined, cat) : t('codex.op.sortOuvert.benediction') })
       + (o.mod ? t('codex.op.sortOuvert.connu', { mod: avecSigne(o.mod) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'retraitParDetermination': return t('codex.op.retraitParDetermination', { etat: refLabel('etats', o.etat, undefined, cat) }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');

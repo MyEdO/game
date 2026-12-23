@@ -49,13 +49,13 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
 export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean } {
   const cat = catalogueDu(s);
   if (!c) return { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false };
-  const { teste, contexte, psych, menace } = jet;
+  const { teste, contexte, psych, menace, elanEngage } = jet;
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
   const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s), cat)];
   const activite = activiteJetee(s, c.id);
-  const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
+  const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...(elanEngage ? { elanEngage } : {}) };
   const bras = effets?.prise;
   const drs = [drDesTestsBruts(c, q), effets?.dr ?? 0,
     bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0,

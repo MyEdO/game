@@ -8,7 +8,7 @@ import {
   regleDElanJoue,
 } from './elan';
 import { featuresOf } from './combatFeatures/dispatch';
-import { retraitsDifferes, traitPassiveMods } from './traits/dispatch';
+import { retraitsDifferes } from './traits/dispatch';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -49,7 +49,7 @@ import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
-import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
+import { annulateurDeSequelles, causeDure, passifsAvecLesTraits, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
 import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
@@ -1095,8 +1095,7 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
-  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+  const mods = passifsAvecLesTraits(c, cat);
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
@@ -1109,14 +1108,23 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
- *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
+ *  porté, Trait, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils
+ *  cumulent. S'y ajoute la pire des auras subies, seule. CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
-  return passiveMods(c, cat).flatMap((m) => {
+  const passifs = passifsAvecLesTraits(c, cat).flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
   });
+  const aura = poolWinner(candidatsDAura(c, 'dr', ctx, cat));
+  return aura?.amount ? [...passifs, { label: srcLabel(aura.src, aura.nature, cat), dr: aura.amount, famille: 'jet', ref: aura.src }] : passifs;
+}
+
+/** Les pénalités de Test que projettent sur `c` les auras subies (`auraMods`) dans l'unité `unite`, au Test `ctx`.
+ *  LDB 85 l.262 ; CRB 115 l.96 */
+function candidatsDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): PoolCandidate[] {
+  return (c.auraMods ?? []).flatMap(({ op, src }) =>
+    (op.op === 'testMod' && op.unite === unite && op.characteristic == null && (!unite || etatScopeApplies(op, ctx, cat)) ? [{ amount: op.amount, nature: t('cond.natureAura'), src }] : []));
 }
 
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
@@ -1157,10 +1165,8 @@ export { effectRef } from './types';
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   // Auras de combat (`auraMods`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
-  const auras: PoolCandidate[] = [];
-  for (const m of c.auraMods ?? []) if (m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
-  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
+  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(candidatsDAura(c, undefined, ctx, cat))]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));

@@ -1186,6 +1186,14 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return out.filter((m) => !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
+/** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :
+ *  pour les ops qu'un profil ne cuit pas dans ses Caractéristiques (source d'Avantage, DR, Compétence de base).
+ *  CRB 115 l.11, l.62 */
+export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[] {
+  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+}
+
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;
  *  absent → toutes (pour les op-types dont la combinaison ne dépend pas du kind : moveScale/maxWeaponHands). */

@@ -901,9 +901,6 @@ export interface ActiveEffect {
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;
-  /** Compétence (id) dont le porteur use comme d'une Compétence de base (op `competenceDeBase`), lue par `possesses`
-   *  (engine/skills). Lustria 86 l.82 */
-  competenceDeBase?: string;
   /** Sort (id) que le porteur lance sans le Talent de sa famille (op `sortOuvert`), lu par `sortsDisponibles` et
    *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`) ; `dieu`,
    *  la divinité sous laquelle il le prie (`diviniteDeLaPriere`). Lustria 86 l.82 ; #6733 */
@@ -2131,7 +2128,9 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
  *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string }
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string;
+  /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé. CRB 115 l.58 */
+  elanEngage?: number }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';

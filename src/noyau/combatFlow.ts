@@ -937,13 +937,14 @@ import {
   refusDuPrixDeLEmpoignade,
   OFFRE_D_EMPOIGNADE_PAR_TENTACULE,
   MELEE_MANEUVER_KINDS,
-  rollManeuverAttacker,
-  maneuverAttackerDifficulty,
+  jetDeLAttaquant,
   resolveManeuver,
   appliquerLaManoeuvreSurCible,
   avantageDebite,
   availableAttacks,
   attaqueImmediate,
+  ouvrirLeDelai,
+  zoneAvantageuse,
   battementFoes,
   distraireFoes,
   adversairesADesarmer,
@@ -1102,7 +1103,7 @@ export function armeDeLaGratuite(attacker: Combatant, kind: string, weaponUid: s
   if (weaponUid != null && attacker.weapons.some((w) => w.uid === weaponUid)) return null;
   const attaque = attaqueNaturelle(attacker.traits ?? [], kind, cat);
   if (!attaque) throw new Error(`armeDeLaGratuite : ${attacker.id} n'a aucune attaque naturelle « ${kind} »`);
-  return armeDesTentacules(attacker, attaque) ?? freeAttackWeapon(attaque);
+  return armeDesTentacules(attacker, attaque) ?? freeAttackWeapon(attaque, cat);
 }
 
 /** Arme effectivement tirée : mêlée au contact, distance sinon (Atout Pistolet pour tirer en Combat
@@ -2765,7 +2766,7 @@ function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | 
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
   auteur.misHorsDeCombat = [...(auteur.misHorsDeCombat ?? []), c.id];
   const deLAuteur: EntreeDuJournal[] = [];
-  emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { rng: battleRng() } });
+  emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c, rng: battleRng() } });
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
 }
 
@@ -6120,7 +6121,7 @@ function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatan
  *  `centerOverride`, chaque victime subissant les Dégâts du Projectile magique `projectile`. Clôt par `checkBattleOver`.
  *  LDB 47 l.509 ; LDB 51 l.17 */
 export function applyAreaAttack(get: Get, set: SetFn, attacker: Combatant, a: CreatureAttack, centerOverride?: Combatant, projectile?: IncantationDuProjectile): boolean {
-  const atk = rollManeuverAttacker(attacker, a.stat ?? 'capacite-de-tir', battleRng(), maneuverAttackerDifficulty(a.kind), get().catalogue);
+  const atk = jetDeLAttaquant(get, attacker, a);
   const suspended = resolveManeuver(get, set, attacker, a.def, a.indice, atk, a.avantage, centerOverride, projectile);
   if (!suspended) checkBattleOver(get, set); // la cascade de défense (héros) porte son propre checkBattleOver à la fermeture
   return suspended;
@@ -10108,7 +10109,8 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 }
 
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
- *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
+ *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), manœuvre immédiate qui coûte l'Action
+ *  et touche plus d'adversaires que d'autres (`zoneAvantageuse`, CRB 115 l.374), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
  *  (`adversairesADesarmer`), Intimider la cible (`intimidationVoulue`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
  *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
@@ -10119,6 +10121,8 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleDeManoeuvre(get().scene, battle, enemy, o.def, cible, get().catalogue))
     && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
   if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
+  const immediate = offres.find((o) => o.cost.action && attaqueImmediate(o) && zoneAvantageuse(get().scene, battle, enemy, o.def!, get().catalogue));
+  if (immediate) return { action: true, jouer: () => jouerLOffre(get, immediate, cible) };
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };
   const cat = get().catalogue;
@@ -10653,7 +10657,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
 export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellData): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
-  const skill = garanti(focalisationTestee(lanceur, spell), lanceur.id, 'Compétence Focalisation du lanceur');
+  const skill = garanti(focalisationTestee(lanceur, spell, get().catalogue), lanceur.id, 'Compétence Focalisation du lanceur');
   const ni = niSansFocalisation(spell, lanceur, cat);
   const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
@@ -11826,8 +11830,8 @@ export const TABLES = {
       if (step.result.success) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
       return { applique: [] };
     },
-    // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée
-    // ou l'Action prise. LDB 85 l.290, l.318
+    // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis le Mouvement payé, le délai
+    // ouvert, l'Attaque gratuite comptée ou l'Action prise. LDB 85 l.290, l.318 ; CRB 115 l.374
     manoeuvre: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const cat = get().catalogue;
@@ -11837,6 +11841,8 @@ export const TABLES = {
       const prevActed = battle.acted;
       resolveManeuver(get, set, attaquant, a.def, a.indice, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
       const apres = inBattleId(get().battle, attaquant.id);
+      if (apres && a.def.coutDeplacement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, apres, sceneMetresPerTile(get().scene)) } });
+      if (apres) ouvrirLeDelai(apres, a.def, get().gameTime);
       if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.kind]: (apres.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
       set({ battle: a.trigger === 'action' ? markActed(get, set) : { ...get().battle!, acted: prevActed } });
       checkBattleOver(get, set);

@@ -140,6 +140,7 @@ import {
   battementFoes,
   distraireFoes,
   alliesDuRang,
+  etapeDeManoeuvre,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
@@ -1382,12 +1383,13 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active) return;
       // Les attaques IMMÉDIATES que l'offre `attaque-zone` énumère (`attaques-de-zone`), abordables (`availableAttacks`).
-      if (!availableAttacks(get().scene, active, battle, get().catalogue).some((x) => x.kind === kind && attaqueImmediate(x))) return;
+      const offre = availableAttacks(get().scene, active, battle, get().catalogue).find((x) => x.kind === kind && attaqueImmediate(x));
+      if (!offre) return;
       set({ battle: { ...battle, action: null } }); // referme le menu avant la résolution
-      // Hurlement (LDB 85 l.170) : PAS de jet d'attaquant — chaque cible tire son 1d10 + Test de
-      // Résistance (jets SUBIS montrés au feed). Aucune modale différable → résolution immédiate (le
-      // wrapper roule les jets subis + checkBattleOver). Dépense TOUS les Avantages (min 2).
-      applyWail(get, set, active);
+      // LDB 85 l.170 ; CRB 115 l.374
+      if (!offre.def!.stat) return applyWail(get, set, active);
+      const etape = etapeDeManoeuvre(get, active, { attaque: offre.id, avantage: offre.cost.advantage });
+      if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
     },
     // L'entrée qui l'admet (`refusDuGeste`) a jugé sa porte et son candidat (`manoeuvreSurSoiJouable`) ; son `activation`
     // dit si elle prend l'Action.
@@ -2869,14 +2871,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
-      // `meta.avantage` de l'étape courante de la manœuvre, de 1 à l'Avantage dépensable. LDB 85 l.290
+      // L'étape courante de la manœuvre reconstruite à l'Avantage dépensé, de 1 au dépensable : sa ligne lit le reste. LDB 85 l.290
       avantage: (n, pid) => {
         const pc = get().pendingCascade;
         const e = pc?.participants[pc.cursor];
         const attaquant = e?.id === garanti(pid, 'cascade', 'étape de la manœuvre') ? inBattleId(get().battle, e.actorId) : undefined;
         if (!pc || !e || !attaquant) return;
         const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
-        set({ pendingCascade: { ...pc, participants: pc.participants.map((x, k) => (k === pc.cursor ? { ...e, meta: { ...e.meta, avantage } } : x)) } });
+        const { attaque, cible } = e.meta ?? {};
+        const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage }, e.id);
+        if (etape) set({ pendingCascade: { ...pc, participants: pc.participants.map((x, k) => (k === pc.cursor ? etape : x)) } });
       },
     },
     desengagement: {

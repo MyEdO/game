@@ -75,6 +75,8 @@ export interface CreatureAttack {
   count?: number;
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
   type?: string;
+  /** Les ajustements d'arme de l'instance du Trait (`TraitPose.profilDArme`), lus par `freeAttackWeapon`. LDB 85 l.9 */
+  profilDArme?: TraitInstance['profilDArme'];
   /** La MANŒUVRE de 1ʳᵉ classe résolue (profil + effets AUTHORÉS) — source de TOUTE la résolution. */
   def: ManoeuvreComposee;
 }
@@ -203,6 +205,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
+        ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),
       });
     }
   }

@@ -977,7 +977,7 @@ export function openRitualFocus(
   if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
   if (sp.cn == null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
   if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
-  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
+  if (!focusSkillFor(h, sp, cat)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)

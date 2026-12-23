@@ -169,8 +169,9 @@ const brassValue = (m: Purse): number => (m.gold ?? 0) * 240 + (m.silver ?? 0) *
 const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
   op === '>=' ? a >= b : op === '<=' ? a <= b : op === '==' ? a === b : op === '<' ? a < b : a > b;
 
-/** Acteur d'un Flow visé par une comparaison : la CIBLE (l'unité affectée) ou le LANCEUR/porteur. */
-export type ActorRef = 'target' | 'caster';
+/** Acteur d'un Flow visé par une Condition : la CIBLE (l'unité affectée), le LANCEUR/porteur, ou la VICTIME de l'événement
+ *  qui a déclenché le Flow (`OpsCtx.victime`). */
+export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
@@ -290,6 +291,7 @@ export interface ConditionCtx {
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
   caster?: ActorView;
+  victime?: ActorView;
   /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
   sl?: number;
   /** Le Test dont ce Flow est la branche est une Maladresse (`isFumble`) — lu par la Condition `maladresse`. LDB 12 l.127 */
@@ -399,7 +401,7 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 /** Un côté d'une comparaison lu sur son acteur : valeur d'un État (par nom), Caractéristique (+Bonus), Compétence ou champ
  *  fixe ; `undefined` sans l'acteur. */
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
-  const a = sel.who === 'caster' ? ctx.caster : ctx.target;
+  const a = ctx[sel.who];
   if (!a) return undefined;
   if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
@@ -581,18 +583,18 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'roundDeCombat': return !!ctx.roundDeCombat;
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
     case 'capability': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       return a ? applyCompareOp(a.capabilities?.[cond.id] ?? 0, cond.op ?? '>=', cond.value ?? 1) : false;
     }
     case 'relation': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       if (!a) return false;
       if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'hostile') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
       return !!other && relationBetween(a, other) === cond.is;
     }
     case 'has': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       if (!a) return false;
       if (cond.what === 'group') return groupMatch(cond.ref.id, a.groups, cat);
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
@@ -602,9 +604,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
-    case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
-    case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
-    case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
+    case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
+    case 'navire': return ctx[cond.who]?.navire === true;
+    case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
