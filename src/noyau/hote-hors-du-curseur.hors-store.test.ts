@@ -11,10 +11,11 @@ import type { BattleState } from './etat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { deFixe } from '../engine/dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { testScene } from '../scenes/test-fixture';
 import { maybeOpenDefense, openAttackCascade, openCastCascade } from './combatFlow';
-import { sortirDeLHote, pushStep, startCascade, drDuJetDeCascade, rollBatchParticipant, stepOpposedFreeze } from './cascade';
+import { sortirDeLHote, pushStep, startCascade, rollBatchParticipant, stepOpposedFreeze } from './cascade';
 import { choiceStep, displayStep, hostStep, pushHost, surfaceRow } from './rollSeam';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
@@ -131,21 +132,25 @@ describe('#6586 — une étape-hôte au curseur reste jouable', () => {
   });
 });
 
-describe('#6586 — rangée de bande opposée : `bonusSlOnSuccess` sur une réussite', () => {
-  const rangee = (bonus?: number): BatchParticipant => ({ id: 'r', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null, ...(bonus ? { bonusSlOnSuccess: bonus } : {}) });
+describe('#6586 — rangée de bande opposée : le DR de réussite du porteur', () => {
+  const rangee = (): BatchParticipant => ({ id: 'r', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null });
+  /** L'issue du dé `de` de la rangée, dont le porteur ajoute `bonus` DR à ses réussites. */
+  const issue = (bonus: number, de: number) => {
+    banc.setState({ party: [combattantDeTest({ id: 'r', label: 'r', kind: 'heros', activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus, surReussite: true }] }] as never })] });
+    return rollBatchParticipant(rangee(), deFixe(de), { aT });
+  };
   const aT = evaluateTest(30, cibleDuTest(50), 50);
 
   it('une réussite prend le bonus avant l’opposition, qui change de camp', () => {
-    const t = evaluateTest(40, cibleDuTest(50));
-    expect(drDuJetDeCascade(rangee(), t, { aT }).success, 'sans bonus, le DR propre perd').toBe(false);
-    const avec = drDuJetDeCascade(rangee(2), t, { aT });
-    expect(avec.sl).toBe(t.sl + 2);
+    const sans = issue(0, 40);
+    expect(sans.success, 'sans bonus, le DR propre perd').toBe(false);
+    const avec = issue(2, 40);
+    expect(avec.sl).toBe(sans.sl + 2);
     expect(avec.success, 'avec le bonus, la rangée l’emporte').toBe(true);
   });
 
   it('un échec ne prend rien', () => {
-    const t = evaluateTest(70, cibleDuTest(50));
-    expect(drDuJetDeCascade(rangee(2), t, { aT })).toEqual(drDuJetDeCascade(rangee(), t, { aT }));
+    expect([issue(2, 70).sl, issue(2, 70).success]).toEqual([issue(0, 70).sl, issue(0, 70).success]);
   });
 
   it('le témoin d’une bande opposée se roule contre le jet figé de la bande', () => {

@@ -546,6 +546,22 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
 });
 
 describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences', () => {
+  it('un effet de DR à chaque Compétence du Repérage compte à chacune des deux lectures (LDB 10 l.19 ; LDB 12 l.206)', () => {
+    const lire = (bonus: number): number[] => {
+      start({}, groupeDeBataille().map((h) => Object.assign(h, { activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: ['chevaucher', 'perception'].map((id, i) => ({ skill: { id }, bonus: bonus * (i + 1) })) }] as never })));
+      prep('reperage');
+      const { id } = etape()!;
+      banc.getState().jetLancer('cascade', id);
+      banc.getState().jetImposerLeResultat('cascade', 1, id);
+      const jete = etape()!;
+      return [(jete.result as CascadeRoll).sl, secondReadOf(jete.second, jete.result as CascadeRoll)!.sl];
+    };
+    const [a, b] = lire(0);
+    banc = ouvrirLeBanc({ catalogue: catalogueDeBataille });
+    const [a2, b2] = lire(1);
+    expect([a2 - a, b2 - b].sort()).toEqual([1, 2]);
+  });
+
   it('Repérage combiné : les deux lectures réussies → +10 au bonus de Planification, scouted', () => {
     start();
     prep('reperage');

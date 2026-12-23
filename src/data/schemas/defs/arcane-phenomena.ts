@@ -121,12 +121,6 @@ export const phenomenonKindSchema = enumNomme({
   site: 'Site',
 });
 
-/** Un modificateur de NI du lieu, son passage adressé au livre ou écrit ici. */
-const niMod = nommerChamps(proseAdressable(castingNumberModSchema, { ...PROSE, exigeProse: false }), {
-  ...metaDesChamps(castingNumberModSchema, { exigees: true }),
-  ...META_PROSE,
-});
-
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */
 const TABLES = { collection: 'tables', catalogue: 'tables arcaniques' } as const satisfies PorteeLocale;
 
@@ -221,7 +215,7 @@ const doc = document(
       gatedByRule: ref('regleOptionnelle').optional(),
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
-      niMods: z.array(niMod).optional(),
+      niMods: z.array(castingNumberModSchema).optional(),
       saturation: saturationEffect.optional(),
       /** LDB 19 l.25-31. */
       influenceMalveillante: z.boolean().optional(),

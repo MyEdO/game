@@ -1483,8 +1483,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 201
-          },
-          "desc": "Le NI du Sort *L'Épée ardente de Rhuin* est réduit de 2 quand il est lancé sur elles."
+          }
         }
       ]
     },
@@ -1646,20 +1645,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 205
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "l-attache",
-                "secOcc": 1,
-                "b0": 3,
-                "b1": 3,
-                "sum": "3fb805709f62c2b3"
-              }
-            ]
           }
         }
       ]
@@ -1704,20 +1689,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 207
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "des-sites-interessants",
-                "secOcc": 1,
-                "b0": 6,
-                "b1": 6,
-                "sum": "41dbd189bd21fd2e"
-              }
-            ]
           }
         }
       ]

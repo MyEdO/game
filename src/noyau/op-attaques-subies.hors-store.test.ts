@@ -33,6 +33,6 @@ describe('op `attaquesSubies`', () => {
   });
 
   it('la fiche Codex dit le nombre d’attaques et l’assaillant', () => {
-    expect(humanizeOp(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques)) as GameOp)).toBe(t('codex.op.attaquesSubies', { nombre: '1d10', assaillant: 'Rats géants' }));
+    expect(humanizeOp(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques)) as GameOp)).toBe(t('codex.op.attaquesSubies', { nombre: '1d10', s: 's', assaillant: 'Rats géants' }));
   });
 });

@@ -24,7 +24,7 @@ describe('une primitive du kit, un fichier, deux écrans (#5220)', () => {
     try {
       const hospice = () => rendre(panneauDeService({ e, client: e.roster[0].c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'hospice').cadre);
       const bande = () => monterLeGabarit('bande', { 'groupe.heros': zoneDeLaBande(e.roster.map((h) => h.c), (c) => formatMoney(totalDesBourses([c]))) }, dessinsDeLaPage(() => e.session.partie.etat()), { campement: {
-        onglets: [], onglet: '', bataille: { id: 'bataille', libelle: 'Livrer', refus: null }, formation: [], deployee: false, gestes: [],
+        bataille: { id: 'bataille', libelle: 'Livrer', refus: null }, formation: [], deployee: false, gestes: [],
         ouvrir: { type: 'bouton', id: 'recruter', libelle: 'Recruter', jeu: { creation: { geste: 'ouvrir', args: [] } }, presse: false, focus: false, detail: null, touche: null, refus: null },
       } });
       expect(rangs(hospice()).length).toBeGreaterThan(0);

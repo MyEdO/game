@@ -37,9 +37,11 @@ import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
-import { attackHasKeyword } from '../../engine/ops';
+import { vientDeMagie } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
-import { canPushback, estMagique } from '../../engine/qualities/dispatch';
+import {
+  canPushback,
+} from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import type { DiceSpec } from '../../engine/dice';
@@ -497,7 +499,7 @@ export const TABLES = {
         // critique » (LDB 85 l.98) — le dé, lui, se lit à sa rangée ou à sa trace (`unwitnessedTraceLines`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
-        const coupMagique = attaque === 'magique' || estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
+        const coupMagique = attaque === 'magique' || vientDeMagie(target, { weapon, caster: attacker }, cat);
         const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat)];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.

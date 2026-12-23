@@ -32,6 +32,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireWakeTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
+import { issueSansFenetre } from './testSansFenetre';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
@@ -410,7 +411,7 @@ function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | unde
     const jets: RestRoll[] = [];
     const constats: EntreeDuJournal[] = [];
     const journees = Array.from({ length: n }, (_, k) => journeeDeRepos(h, { jour: dayIndex(s.gameTime) - n + k, reposDepuis }, s.catalogue));
-    const log = restRecovery(h, rng, journees, { jets, constats }, s.catalogue);
+    const log = restRecovery(h, rng, issueSansFenetre(get), journees, { jets, constats }, s.catalogue);
     const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({

@@ -2885,7 +2885,8 @@ describe('les causes du tour (MyEdO/game#7008)', () => {
       expect(etat.journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'ordre' && e.fait.numero === 1), 'l’ordre a quitté la fenêtre').toBe(false);
       expect(remonter(p, arrivee).map((f) => f.genre)).toEqual(['arrivee', 'depart', 'ordre']);
     };
-    for (let tour = 0; tour < 20 && o.partie.etat().lignesAuJournal - rangDeLOrdre(o) <= 100; tour++) jouerLeTourDeCampagne(o, JEU);
+    const ordreEnVue = () => o.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'ordre' && e.fait.numero === 1);
+    for (let tour = 0; tour < 100 && ordreEnVue(); tour++) jouerLeTourDeCampagne(o, JEU);
     horsFenetre(o);
     const archive = o.partie.etat().faitsDuTour;
     const r = rouvertAvec(o, (h) => h);

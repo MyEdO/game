@@ -19,9 +19,7 @@ const bloc = (ch, sec, b0, b1 = b0, secOcc = 1) => ({ ch, sec, secOcc, b0, b1 })
 export const ADRESSES = Object.freeze({
   'src/data/arcane-phenomena.json': {
     'arcane-phenomena.phenomena.caverne-de-l-attache': bloc('14', 'l-attache', 3),
-    'arcane-phenomena.phenomena.caverne-de-l-attache.niMods.0': bloc('14', 'l-attache', 3),
     'arcane-phenomena.phenomena.complexe-cairnapan': bloc('14', 'des-sites-interessants', 6),
-    'arcane-phenomena.phenomena.complexe-cairnapan.niMods.0': bloc('14', 'des-sites-interessants', 6),
     'arcane-phenomena.phenomena.corruption-chaotique': bloc('14', 'effets-de-la-corruption-chaotique', 0),
     'arcane-phenomena.phenomena.corruption-chaotique.testMods.0': bloc('14', 'effets-de-la-corruption-chaotique', 0),
     'arcane-phenomena.phenomena.corruption-necromantique': bloc('14', 'effets-de-la-corruption-necromantique', 0),

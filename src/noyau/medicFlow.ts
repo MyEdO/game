@@ -516,7 +516,7 @@ export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneurs
   if (!acte) return undefined;
   const soin = soinDeLActe(s, acte);
   if (soinSansTest(soin.test, catalogue, null, acte)) return undefined; // CRB 042 l.57
-  const jet = jetDuSoin(s, soin, porteurParId(s, soin.healerId));
+  const jet = jetDuSoin(soin);
   const lance: PendingHeal = { ...soin, ...jet };
   const sujet = { teste: designeGaranti(IDS_DU_TEST_DE_SOIN[soin.test], soin.test), difficulte: soin.difficulty, precision: { entite: { kind: 'etat', id: acte } } } as const;
   journaliser(get, set, [{ sorte: 'jet', camp: campDuJet(soin.healerName, sujet, { ...jet, target: soin.target }), reussi: jet.success }], 'soin', { actorId: soin.healerId });
