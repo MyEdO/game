@@ -117,12 +117,12 @@ describe.each(PORTES)('en scène, par %s', (_porte, ouvrir) => {
       expect([jet.base, jet.target], 'la cible annoncée').toEqual([valeur, valeur + bonus]);
     });
 
-  it('un Test hors de la liste ne gagne rien, et la bête n’est jamais candidate', () => {
+  it('un Test hors de la liste ne gagne rien d’une bête plus forte que son maître, qui n’est jamais candidate', () => {
     poser(35);
     const jet = ouvrir('perception');
     expect(jet.support?.ids ?? []).toEqual([]);
     expect(jet.target).toBe(35);
-    expect(fenetreDesParticipants(g())?.participants?.options.flatMap((o) => o.valeur) ?? []).not.toContain('pos-a');
+    expect(fenetreDesParticipants(g())?.participants?.options.filter((o) => o.refus === null).flatMap((o) => o.valeur) ?? []).not.toContain('pos-a');
   });
 });
 

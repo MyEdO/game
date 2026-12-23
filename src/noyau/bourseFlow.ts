@@ -12,7 +12,7 @@ import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, ty
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { ecrireActeur, meneurDuMonde } from './monde/combatants';
+import { ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import {
@@ -101,11 +101,12 @@ export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money)
   bourseCouvre(porteurs, montant) ? null : { motif: 'bourseInsuffisante', cout: montant };
 
 /** La cotisation que le `payeur` d'un prix sollicite (`porteursDeLaCotisation`) ; `payeurId` : le héros qui paie un prix
- *  `heros`, et dont la compagnie (`porteurDuFlow`) paie un prix `groupe` ou `compagnie`. MyEdO/game#5468 ;
- *  MyEdO/game#7105 */
-function cotisationDuPrix(s: EtatDesCompagnies, payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
-  if (payeur === 'heros') return { heros: payeurId };
-  return porteurDuFlow(s, payeurId) ?? (payeur === 'compagnie' ? payeur : undefined);
+ *  `heros`, et dont la compagnie (`porteurDuFlow`) paie un prix `groupe` ou `compagnie` ; une bête possédée n'a pas de
+ *  bourse, son propriétaire paie pour elle. MyEdO/game#5468 ; MyEdO/game#7105 ; #7465 */
+function cotisationDuPrix(s: EtatDesCompagnies & Pick<Jeu, 'possessions'>, payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
+  const heroId = (payeurId === undefined ? undefined : possessionEnJeu(s, payeurId)?.ownerId) ?? payeurId;
+  if (payeur === 'heros') return { heros: heroId };
+  return porteurDuFlow(s, heroId) ?? (payeur === 'compagnie' ? payeur : undefined);
 }
 
 /** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
@@ -193,7 +194,7 @@ export type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly Objets
 export const metaDuPrix = (prix: PrixResolu): MetaDuPrix =>
   ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), ...(prix.fret.length ? { fretDuChoix: prix.fret } : {}), payeurDuChoix: prix.payeur });
 /** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` (`cotisationDuPrix`). */
-export const prixDeLEtape = (s: EtatDesCompagnies, meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
+export const prixDeLEtape = (s: EtatDesCompagnies & Pick<Jeu, 'possessions'>, meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
   meta?.prixDuChoix !== undefined && meta.payeurDuChoix
     ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], fret: meta.fretDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(s, meta.payeurDuChoix, deciseurId) }
     : undefined;
@@ -311,10 +312,11 @@ function ecrireBourses(
   });
 }
 
-/** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer). */
+/** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer) ; ce que gagne une bête possédée
+ *  va à son propriétaire, comme il paie pour elle (`cotisationDuPrix`). #7465 */
 export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void {
   const { forgerUnId, catalogue } = get();
-  set((s) => patchDuCredit(s, forgerUnId, { [heroId]: m }, undefined, catalogue));
+  set((s) => patchDuCredit(s, forgerUnId, { [possessionEnJeu(s, heroId)?.ownerId ?? heroId]: m }, undefined, catalogue));
 }
 
 /** Débite la Bourse d'UN héros pour la dépense `depense` — refusé (aucune mutation) si insolvable. Renvoie le succès. */

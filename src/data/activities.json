@@ -4432,12 +4432,14 @@
       "reussite": {
         "kind": "effet",
         "effet": {
-          "type": "journal",
-          "desc": "Ton familier peut entreprendre une Activité de son propre chef ; il lui reste à la réaliser pour en avoir les bénéfices.",
-          "adapteDe": {
-            "book": "vents-de-la-magie",
-            "page": 34
-          }
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "activiteOfferte",
+              "auFamilier": true
+            }
+          ]
         }
       },
       "echec": {
@@ -4453,10 +4455,7 @@
       "page": 34
     },
     "desc": "Les familiers sont assez limités dans leurs capacités à s'améliorer, étant en partie mus par le pouvoir de leur sorcier créateur. Ils ne peuvent pas utiliser les règles d'Activités, sauf si leur créateur passe du temps à les éduquer.\n\nPour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activité et effectuer un Test de **Recherche Difficile (−20)**. Le familier peut lui apporter son soutien. S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices.\n\nLe familier peut immédiatement entreprendre l'une des Activités suivantes chaque fois que son créateur accomplit l'Activité *Améliorer un familier* :\n\n- 0 Entraînement (voir **WFJDR**, page 197)\n- 0 Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)\n- 0 Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)\n- 0 Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)",
-    "blocked": {
-      "ticket": "#731",
-      "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
-    },
+    "maison": "« celui-ci doit encore la réaliser » (VDM 02 l.783) : le livre ne dit ni qui paie le tuteur du familier, ni où il prend les objets magiques à tester. Son créateur paie de sa bourse, et les objets sont ceux de son sac ; les PX sont ceux du familier. L’offre s’accomplit « immédiatement » (VDM 02 l.785), où que soit le groupe, hors d’Altdorf compris. Valeurs d’adaptation du ticket MyEdO/game#7465.",
     "stake": [
       {
         "genre": "reussite",

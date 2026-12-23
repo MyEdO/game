@@ -5,7 +5,8 @@
  * CRB 044 l.21-25
  */
 import { membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
-import { ecrireActeur } from './monde/combatants';
+import { touchActors } from './combatOrParty';
+import { ecrireActeur, ecrireLePorteur, porteurParId } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
@@ -913,7 +914,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   const cat = get().catalogue;
   const activityId = def.id;
   const st = heroState(get(), heroId);
-  const h = get().party.find((x) => x.id === heroId);
+  const h = porteurParId(get(), heroId);
   if (!st || !h) return ouverteSansCible(def);
   // Champs de pending propres au résolveur (Test étendu, Talent, item…) — annexés à la fin.
   const extra: Partial<PendingActivity> = {};
@@ -938,7 +939,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     Object.assign(extra, metaDuPrix(tuteur));
     extra.label = stepDetail(dataLabel(def.label), dataLabel(refLabel('talents', { id: talent.id }, undefined, cat)));
   } else if (def.resolver === 'identify') {
-    const item = ciblesDActivite(h, def, cat).artefacts.find((i) => i.uid === opts.itemUid);
+    const item = ciblesDActivite(get(), h, def).artefacts.find((i) => i.uid === opts.itemUid);
     if (!item) return ouverteSansCible(def);
     extra.label = stepDetail(dataLabel(def.label), dataLabel(item.label));
   } else if (def.resolver === 'reputation') {
@@ -1184,12 +1185,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'masterWeapon': {
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
-      h.masteredWeapons = [...new Set([...(h.masteredWeapons ?? []), it.trappingId])];
+      const maitrisee = it.trappingId;
+      set((s) => ecrireLePorteur(s, h.id, (c) => ({ ...c, masteredWeapons: [...new Set([...(c.masteredWeapons ?? []), maitrisee])] })));
       return { lines: [ligneDeTexte(msg('if.masterWeapon', { name: nomDe(h), item: it.label }))] };
     }
     case 'identifyByResearch': {
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
-      const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
+      const def = garanti(activityById(pa.activityId ?? '', cat), h.id, 'Activité du jet');
+      const it = ciblesDActivite(get(), h, def).artefacts.find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       const activite = activitySource(pa);
       const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), activite ? { entite: activite } : undefined)] });
@@ -1365,7 +1368,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
 /** Apprentissage SANS Test d'un modèle qui n'en demande pas (`ModeleDeProgression.apprentissage`) : Talent acquis, tuteur
  *  `tuteur` payé ; l'Activité est consommée. CRB 048 l.224-226 */
 function apprentissageSansTest(get: Get, set: Set, heroId: string, def: ActivityDef, talentId: string, tuteur: PrixResolu): void {
-  const h = get().party.find((x) => x.id === heroId);
+  const h = porteurParId(get(), heroId);
   if (!h) return;
   const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, { entite: { kind: 'activite', id: def.id } });
   if (!ligne) return;
@@ -1380,7 +1383,7 @@ function apprentissageSansTest(get: Get, set: Set, heroId: string, def: Activity
  *  (même geste qu'`acheterLaCompetence`, LDB 09 l.42). LDB 23 l.132-136 ; CRB 048 l.216 */
 function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef, cle: string, tuteur: PrixResolu): void {
   const st = heroState(get(), heroId);
-  const h = get().party.find((x) => x.id === heroId);
+  const h = porteurParId(get(), heroId);
   const opt = h && optionDEntrainement(h, cle, get().catalogue);
   if (!st || !h || !opt) return;
   const { kind, id, spec } = opt;
@@ -1419,7 +1422,7 @@ type CibleDuTuteur = Extract<Cloture, { verbe: 'reprendreAvecLeTuteur' }>['cible
  *  `refusDEntrainement`) : le prix de son tuteur à la période (`prixDuTuteurALaPeriode`) se lie à la porte, puis
  *  l'Activité reprend (`reprendreAvecLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
 function prendreLeTuteur(get: Get, set: Set, heroId: string, def: ActivityDef, cible: CibleDuTuteur): void {
-  const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
+  const h = garanti(porteurParId(get(), heroId), heroId, 'participant de l’interlude');
   const cat = get().catalogue;
   const opt = 'talent' in cible ? learnOptionOf(h, cible.talent, cat) : optionDEntrainement(h, cible.entrainement, cat);
   const prix = prixDuTuteurALaPeriode(get(), heroId, def.id, garanti(opt, heroId, 'option du tuteur'));
@@ -1434,7 +1437,7 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
   const tuteur = resoudreLePrix(get(), c.prix, c.heroId);
   if (refuseSi(get, set, (s) => refusDuPrix(s, tuteur))) return;
   const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité du tuteur');
-  const h = garanti(get().party.find((x) => x.id === c.heroId), c.heroId, 'héros de l’interlude');
+  const h = garanti(porteurParId(get(), c.heroId), c.heroId, 'participant de l’interlude');
   if ('entrainement' in c.cible) entrainementStart(get, set, c.heroId, def, c.cible.entrainement, tuteur);
   else if (modeleDe(h).apprentissage.test) openCatalogActivity(get, set, c.heroId, def, { talentId: c.cible.talent }, tuteur);
   else apprentissageSansTest(get, set, c.heroId, def, c.cible.talent, tuteur);
@@ -1463,7 +1466,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   if (!pa || !pa.activityId) return;
   const itl = get().interlude;
   const st = itl?.perHero[pa.heroId];
-  const h = get().party.find((x) => x.id === pa.heroId);
+  const h = porteurParId(get(), pa.heroId);
   const def = activityById(pa.activityId, get().catalogue);
   set({ pendingActivity: null });
   if (refuseSi(get, set, (s) => refusDeConfirmerLActivite(s, pa))) return;
@@ -1513,7 +1516,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) });
   depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);
-  set({ party: [...get().party] });
+  set(touchActors(get()));
   for (const l of lines) get().ecrireAuJournal(l);
 }
 
@@ -1820,7 +1823,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
  *  LDB 23 l.5 */
 function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
   const def = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée'));
-  const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
+  const heros = garanti(porteurParId(get(), heroId), heroId, 'participant de l’interlude');
   if (def.flow) {
     // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
     // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4

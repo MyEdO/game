@@ -31,6 +31,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
+import { porteurParId } from './monde/combatants';
 import { nomDuLieu } from './worldMap';
 import { etablissementDe } from '../engine/factions';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -66,11 +67,13 @@ export interface DepotEnVue {
 /** Un héros de l'interlude : ses Activités restantes sur celles qu'il a reçues, ses PX et sa bourse, l'Événement de sa
  *  période (`null` tant que son dé n'est pas tombé), l'Activité qu'il compose, son icône et son enjeu par issue (`null` :
  *  il n'en compose aucune, ou sa donnée ne déclare aucun enjeu), les choix de cette Activité et sa pratique (`null` : il
- *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque. */
+ *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque (`null` : une bête n'en fait pas).
+ *  Un familier à qui son créateur a offert une Activité en est un, derrière lui : ses Activités restantes sont ses offres,
+ *  sa bourse celle de son créateur, qui paie. VDM 02 l.783-790 */
 export interface HerosDInterlude {
   id: string; nom: PlayerText; restantes: number; recues: number; px: number; bourse: Money; evenement: { id: string; nom: string } | null;
   composee: { id: string; libelle: string; icone: string; enjeu: string | null } | null;
-  composition: ChoixDInterlude[]; pratiquer: GesteDInterlude | null; activites: ActiviteEnVue[]; depot: DepotAFaire;
+  composition: ChoixDInterlude[]; pratiquer: GesteDInterlude | null; activites: ActiviteEnVue[]; depot: DepotAFaire | null;
 }
 
 /** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
@@ -84,7 +87,7 @@ export interface InterludeEnVue {
   entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
+type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
@@ -206,13 +209,15 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
-    heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
+    heros: s.party.flatMap((h) => [h, ...s.possessions.flatMap((p) => (p.ownerId === h.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))]
+      .map((participant) => ({ h: participant, maitre: h, bete: participant !== h }))).filter(({ h }) => !h.dead && itl.perHero[h.id]).map(({ h, maitre, bete }) => {
       const st = itl.perHero[h.id];
+      const offertes = bete ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
       const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
       return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
+        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (bete ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
         composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-        ...compositionDuHeros(s, h), activites: activitesDuHeros(s, h), depot: depotDuHeros(s, h),
+        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete ? null : depotDuHeros(s, h),
       };
     }),
     depots: (s.bank ?? []).map((d) => depotEnVue(s, d)),

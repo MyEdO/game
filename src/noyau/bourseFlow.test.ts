@@ -39,7 +39,7 @@ const CAT = catalogueDeTest({
 });
 
 function makeHarness(party: Combatant[]): { get: Get; set: Set } {
-  let state = { catalogue: CAT, party, compagnies, compagnieDuGroupe, flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
+  let state = { catalogue: CAT, party, possessions: [], compagnies, compagnieDuGroupe, flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   return { get, set };

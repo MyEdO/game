@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActivityDef } from '../engine/activities';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
+import { catalogueDu } from '../engine/catalogueDu';
 import { casterTalents } from '../engine/grimoire';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
@@ -16,6 +17,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { hoteDe } from './possessionsFlow';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude';
@@ -33,9 +35,12 @@ export const specialisationDeLaBete = (bete: BetePossedee, catalogue: Catalogue 
     ? entreeDe('creatures', bete.ref.id, catalogue)?.specialisationDeDressage
     : bete.ref.custom.specialisationDeDressage;
 
-export function animauxDuHeros(s: EtatDesBetesDInterlude, h: Pick<Combatant, 'id'>): BetePossedee[] {
+/** Les bêtes du héros `h` là où est le groupe ; sous `auFamilier`, celles dont l'espèce entreprend des Activités
+ *  (`activitesDuFamilier`), les familiers créés. VDM 02 l.787-790 ; VDM 13 l.528 */
+export function animauxDuHeros(s: EtatDesBetesDInterlude & Partial<CatalogueDeLaPartie>, h: Pick<Combatant, 'id'>, { auFamilier = false } = {}): BetePossedee[] {
   return s.possessions.filter((p): p is BetePossedee =>
-    p.nature === 'bete' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p));
+    p.nature === 'bete' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p)
+    && (!auFamilier || entreeDe('species', p.corps?.species, catalogueDu(s))?.activitesDuFamilier !== undefined));
 }
 
 /** Les bêtes que l'Activité `def` dresse : la Spécialisation de chacune, la voie que son Groupe lui ouvre

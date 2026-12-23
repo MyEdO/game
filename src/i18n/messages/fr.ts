@@ -2815,6 +2815,8 @@ export const fr = {
   'refus.noSpellToMemorize': '{qui} n’a aucun sort à mémoriser (Talent de lanceur et sort payant requis).',
   'refus.spellNotTarget': '{qui} : choisir un sort payant à mémoriser.',
   'refus.aucunAnimalADresser': '{qui} n’a aucun animal à dresser ici.',
+  'refus.aucunFamilierAAmeliorer': '{qui} n’a ici aucun familier créé par un Rituel.',
+  'refus.activiteHorsDuFamilier': '{qui} ne peut pas entreprendre l’Activité « {activite} » : elle n’est pas permise à son espèce.',
   'refus.reputationPurseKo': '{qui} : la bourse ne couvre pas la dépense de Réputation requise ({cout}).',
   'refus.depotRestreint': '{qui} ne peut pas faire ce dépôt pendant cette période.',
   'refus.depositPurseKo': 'La bourse de {qui} ne couvre pas ce dépôt.',
@@ -3330,6 +3332,7 @@ export const fr = {
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'dev.creatorNotMounted': "✗ créateur non monté — ouvrir l'écran de création de personnage (__wfrp.screen('creator') ou équivalent)",
   'if.acharnement': 'Acharnement',
+  'if.activiteOfferteAuFamilier': '{nom} peut entreprendre une Activité avant la fin de l’intermède, au choix : {activites}.',
   // INTERLUDE (`noyau/interludeFlow.ts`, LDB 22-23) — narration de journal, étapes et Activités.
   'if.drawTitle': 'Les nouvelles de la période',
   'if.eventGeneric': 'événement de la période',
@@ -6030,6 +6033,7 @@ export const fr = {
   'codex.op.revenusDIntermede.standing': 'Revenus calculés à Standing {n} ({classes})',
   'codex.op.coutDActivite': '{activites} : coût {n} Activité(s)',
   'codex.op.activiteOfferte': 'une Activité au choix sans en dépenser : {activites}',
+  'codex.op.activiteOfferte.auFamilier': 'le familier choisi peut entreprendre une Activité permise à son espèce',
   'codex.op.modificateurDActivite': '{activites} : {effets} ({classes})',
   'codex.op.modificateurDActivite.mod': '{n} aux Tests',
   'codex.op.modificateurDActivite.dr': '{n} DR aux Tests',

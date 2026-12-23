@@ -4891,6 +4891,11 @@
         }
       ]
     },
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "entrainement-arme-inhabituelle"
+    ],
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -5083,6 +5088,11 @@
       ]
     },
     "sortsDuMaitre": 4,
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "tester-objets-magiques"
+    ],
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -5284,6 +5294,11 @@
       ]
     },
     "sortsDuMaitre": 0,
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "tester-objets-magiques"
+    ],
     "mutationsDeLaRace": {
       "id": "humain"
     },
