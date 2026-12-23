@@ -87,9 +87,11 @@ const livreDe = (vf, cle, e, edition) => {
   return page ? { book: COEURS[edition], page } : e.source
 }
 
+const elide = (md) => md.replace(/\bde (?=[AEIOUÉ])/g, "d'")
+
 /** La fiche d'une entrée sous une édition, en HTML. */
 function ficheHtml(cle, e, edition, { lien, vf, titreDe }) {
-  const enVF = vf(cle, e, edition).texte
+  const { texte: enVF, faits: faitsEnVF } = vf(cle, e, edition)
   const dire = enVF && estDuCoeur(livreDe(vf, cle, e, edition)) ? (md) => md : enEdition(edition)
   const prose = enVF ?? e.desc ?? ''
   const anglais = !enVF && EN_VO.has(e.source?.book) && motsAnglais(prose) > 0
@@ -100,7 +102,7 @@ function ficheHtml(cle, e, edition, { lien, vf, titreDe }) {
   const texte = lue ? proseHtml(dire(lue)) : ''
   const faits = (e.meta ?? []).filter((m) => !META_DU_JEU.has(m.label))
   return [
-    faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(m.label)} <b>${phrase(dire(nu(m.value)))}</b></span>`).join('')}</div>` : '',
+    faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(m.label)} <b>${phrase(dire(elide(faitsEnVF?.[m.label] ?? nu(m.value))))}</b></span>`).join('')}</div>` : '',
     e.statblock ? profilHtml(e.statblock.profile) : '',
     e.statblock?.traits.length ? sectionHtml({ title: 'Traits', layout: 'chips', rows: e.statblock.traits }, lien, dire) : '',
     chiffree ? '' : texte,
@@ -139,12 +141,13 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
   const connues = new Set(EDITIONS.flatMap((ed) => [...parEntree].flatMap((c) => entreesDe(compendium, c, ed).map((e) => cleDe(c, e.id)))))
   const perdues = Object.entries(traduites).flatMap(([c, textes]) => Object.keys(textes).filter((id) => !(compendium['5e'][c] ?? []).some((e) => e.id === id)).map((id) => cleDe(c, id)))
   if (perdues.length) throw new Error(`vf.json : entrée absente du Compendium, ${perdues.join(', ')}`)
-  /** `{ nom, texte, page }` de la règle écrite en français pour une entrée ; `page` quand c'est le livre de base de la 5e qui la réécrit. */
+  /** `{ nom, texte, page, faits }` de la règle écrite en français pour une entrée ; `page` quand c'est le livre de base de la 5e qui la réécrit,
+   *  `faits` ce qu'il change à son en-tête, `{ Portée: … }`. */
   const vf = (cle, e, edition) => {
     const [categorie, id] = cle.split('/')
     const ecrite = [traduites[categorie]?.[id] ?? []].flat()
-    const [nom, texte, page] = ecrite.length > 1 ? ecrite : ['', ...ecrite]
-    return edition === '5e' || EN_VO.has(e.source?.book) ? { nom, texte, page } : {}
+    const [nom, texte, page, faits] = ecrite.length > 1 ? ecrite : ['', ...ecrite]
+    return edition === '5e' || EN_VO.has(e.source?.book) ? { nom, texte, page, faits } : {}
   }
   const lien = (r) => (connues.has(cleDe(r.category, r.id)) ? `<a href="#${cleDe(r.category, r.id)}">${echappe(r.show)}</a>` : echappe(r.show))
   const nomDe = (cle, e, edition) => nu(vf(cle, e, edition).nom || e.label)

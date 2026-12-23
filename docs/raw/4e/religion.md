@@ -51,6 +51,17 @@
 
 **Sources RAW** : `LDB 40 l.5-10`
 
+### Règle
+
+#### Faire une prière › Qui peut prier
+
+- **Le Talent *Béni*** donne les six Bénédictions de ton dieu. (LDB 10 l.109, LDB 41 l.5)
+- **Le Talent *Invocation*** donne ses Miracles, un par un. (LDB 10 l.625, LDB 42 l.5)
+- **Un seul dieu** : on ne prend pas deux fois *Béni* ni *Invocation*. (LDB 10 l.109, LDB 10 l.625)
+- **Avec *Invocation***, tu ne peux apprendre ni *Magie mineure* ni *Magie des Arcanes*. (LDB 10 l.625)
+
+### Preuves
+
 Deux Talents identifient les « Bienheureux » (terme officiel VF pour les personnages bénis par un dieu) :
 
 | Talent | Capacité |
@@ -71,6 +82,44 @@ Un personnage avec Invocation peut pratiquer l'un des Miracles de son culte (lis
 
 **Sources RAW** : `LDB 40 l.12-13`, `LDB 41 l.44-47`
 
+### Règle
+
+#### Bénédictions et Miracles › Les 19 Bénédictions
+
+**Portée 6 mètres, 1 cible, 6 Rounds**, sauf si le tableau dit autre chose. (LDB 41 l.52, LDB 41 l.54)
+
+| Bénédiction | Effet |
+|---|---|
+| *Bataille* | +10 en Capacité de Combat |
+| *Chance* | Relance le prochain Test raté, le second jet compte |
+| *Charisme* | +10 en Sociabilité |
+| *Conscience* | Test de Force Mentale Accessible (+20) pour briser un commandement de ton dieu, ou pas d'Action |
+| *Convalescence* | Contact, instantané. Une maladie dure 1 jour de moins, une fois par maladie |
+| *Courage* | +10 en Force Mentale |
+| *Droiture* | L'arme devient Magique |
+| *Finesse* | +10 en Dextérité |
+| *Grâce* | +10 en Agilité |
+| *Guérison* | Contact, instantané. +1 Blessure |
+| *La Chasse* | +10 en Capacité de Tir |
+| *Protection* | Pour l'attaquer, il faut réussir un Test de Force Mentale Accessible (+20) |
+| *Puissance* | +10 en Force |
+| *Sagesse* | +10 en Intelligence |
+| *Sauvagerie* | Au prochain Critique infligé, deux jets, garde le meilleur |
+| *Souffle* | Plus besoin de respirer |
+| *Ténacité* | Instantané. Retire 1 État |
+| *Vigueur* | +10 en Endurance |
+| *Vivacité* | +10 en Initiative |
+
+(LDB 41 l.50-210)
+
+#### Bénédictions et Miracles › Apprendre des Miracles
+
+**Avec *Invocation*, tu choisis un Miracle de ton dieu.** Chaque nouveau coûte **100 PX par Miracle que tu connais déjà** : 300 PX si tu en connais 3. (LDB 10 l.625)
+
+**Oublier *Invocation*** coûte 100 PX. Tu perds tous tes Miracles et ton dieu t'en veut beaucoup. (LDB 10 l.625)
+
+### Preuves
+
 | Aspect | Bénédictions | Miracles |
 |---|---|---|
 | Talent requis | Béni | Invocation |
@@ -88,6 +137,19 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 
 **Sources RAW** : `LDB 40 l.12-13`
 
+### Règle
+
+#### Faire une prière › Le Test de Prière
+
+1. **Prie à voix haute** : fais un Test de Prière Intermédiaire (+0). (LDB 40 l.13)
+2. **Réussi**, la Bénédiction ou le Miracle prend effet. (LDB 40 l.13)
+3. **Raté**, ton dieu n'écoute pas. (LDB 40 l.13)
+4. **Sur une Maladresse**, tu subis la Colère des dieux. (LDB 40 l.13)
+
+**Regarde aussi le dé des unités.** S'il est inférieur ou égal à tes Points de Péché, tu subis la Colère des dieux, même si le Test est réussi. (LDB 40 l.36)
+
+### Preuves
+
 > « Pour proférer une Bénédiction ou un Miracle, effectuez un Test de **Prière Intermédiaire (+0)**. Sur un succès, votre Bénédiction, ou votre Miracle, se manifeste selon les règles, et un DR élevé vous donnera des effets bonus. Sur un échec, les mots sont prononcés, mais votre dieu, pour quelque raison que ce soit, refuse de les entendre. Si vous faites une Maladresse au Test de Prière, vous avez offensé votre dieu et vous devez effectuer un lancer sur le tableau de la Colère des dieux. »
 
 **Compétence** : Prière → valeur = Sociabilité (ou bonus de Sociabilité selon la formule de compétence). `LDB 12 l.X` (Compétences avancées) + règle de défaut `LDB 40 l.101-101`.
@@ -100,6 +162,17 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 
 **Sources RAW** : `LDB 40 l.16-19`
 
+### Règle
+
+#### Faire une prière › Les limites
+
+- **Il faut pouvoir parler.** (LDB 40 l.17)
+- **Une prière à la fois :** attends qu'elle prenne fin avant de refaire la même. (LDB 40 l.17)
+- **Pas de cumul :** deux personnes qui font la même prière sur la même cible n'ajoutent rien. (LDB 40 l.19)
+- **Prier tout bas ou sans conviction** peut rendre le Test plus difficile, au choix du MJ. (LDB 40 l.40, LDB 40 l.42)
+
+### Preuves
+
 1. **Parole requise** : le personnage doit pouvoir s'exprimer pour entonner le rite.
 2. **Une instance par Prière** : chaque Bénédiction/Miracle ne peut être actif qu'une seule fois simultanément par lanceur. Il faut attendre la fin d'une Prière avant de la relancer.
 3. **Pas de cumul d'instances** : deux invocations de la même Prière par deux personnes différentes ne se cumulent pas (ex. deux Bénédictions de Finesse donnent toujours +10 en Dextérité, pas +20). `LDB 40 l.19`
@@ -109,6 +182,14 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 ## Petits soucis — règle optionnelle
 
 **Sources RAW** : `LDB 41 l.15-17`
+
+### Règle
+
+#### Faire une prière › Prier trop souvent
+
+**Règle optionnelle.** Répéter une prière dans la même scène, sur la même blessure ou sur la même cible peut agacer ton dieu : **1 à 3 Points de Péché** et la Colère des dieux, au choix du MJ. (LDB 41 l.17)
+
+### Preuves
 
 > « Les dieux s'irritent quand les Bienheureux abusent de leurs privilèges. Si le MJ le souhaite, des utilisations multiples de Bénédictions ou de Miracles dans une même scène, sur une même blessure, sur une cible identique ou dans une situation similaire peut provoquer la Colère des dieux, et entraîner l'attribution de Points de Péché, en général entre 1 et 3. »
 > — LDB 41 l.17
@@ -122,6 +203,18 @@ Arbitrage utilisateur du 25 novembre 2026 (#5056) : « 1 Péché dès la 2e sur 
 ## Degrés de Réussite — bénéfices bonus Bénédictions
 
 **Sources RAW** : `LDB 41 l.20-27`
+
+### Règle
+
+#### Faire une prière › Avec de bons DR
+
+**Une Bénédiction :** par tranche de **+2 DR**, choisis un bonus. Tu peux prendre plusieurs fois le même. (LDB 41 l.21, LDB 41 l.27)
+
+- **Portée :** +6 mètres (LDB 41 l.23)
+- **Cible :** +1 (LDB 41 l.23)
+- **Durée :** +6 Rounds, sauf si elle est instantanée (LDB 41 l.25, LDB 41 l.27)
+
+### Preuves
 
 Pour chaque **+2 DR** obtenus au Test de Prière sur une Bénédiction, choisir **un** des bénéfices suivants :
 
@@ -140,6 +233,17 @@ Une même option peut être choisie plusieurs fois. Si la Durée est « Instanta
 ## Degrés de Réussite — bénéfices bonus Miracles
 
 **Sources RAW** : `LDB 42 l.7-13`
+
+### Règle
+
+#### Faire une prière › Avec de bons DR
+
+**Un Miracle :** par tranche de **+2 DR**, ajoute une fois sa Portée, ses Cibles ou sa Durée de départ. Une Portée de 50 mètres passe à 100. (LDB 42 l.9)
+
+- **« Vous »** en Portée ou en Cible ne s'augmente jamais, et une Durée instantanée non plus. (LDB 42 l.11)
+- **Certains Miracles** offrent un autre bonus, dit dans leur texte. (LDB 42 l.13)
+
+### Preuves
 
 Pour chaque **+2 DR** obtenus au Test de Prière sur un Miracle, ajouter la valeur de portée, durée ou cible **égale à celle indiquée dans la description** du Miracle. Donc un Miracle à portée 50 m gagne +50 m par +2 DR.
 
@@ -165,6 +269,15 @@ La guérison (1 Blessure Critique, +1 par +2 DR) suit le Test de Prière ; la du
 
 **Sources RAW** : `LDB 41 l.44-47`
 
+### Règle
+
+#### Bénédictions et Miracles › Ce que les autres voient
+
+- **Une Bénédiction** ne se voit pas : on croit à la chance, sauf avec le Talent *Visions sacrées*. (LDB 41 l.46)
+- **Un Miracle** saute aux yeux : hurlements de loups pour Ulric, trombes d'eau salée pour Manann. (LDB 41 l.48)
+
+### Preuves
+
 > « Les Bénédictions sont subtiles, imperceptibles à ceux qui ne possèdent pas le Talent Visions sacrées… Par contre, les Miracles se manifestent ouvertement, toujours accompagnés de signes ou de présages sacrés, qui devraient refléter la situation et la divinité pertinente. »
 
 Exemples (non exhaustifs) : hurlements de loups spectraux pour Ulric, trempés d'eau salée pour Manann.
@@ -174,6 +287,24 @@ Exemples (non exhaustifs) : hurlements de loups spectraux pour Ulric, trempés d
 ## Points de Péché — définition et accumulation
 
 **Sources RAW** : `LDB 40 l.23-31`
+
+### Règle
+
+#### Péché et Colère des dieux › Gagner des Points de Péché
+
+**Chaque commandement brisé** te vaut 1 Point de Péché ou plus. Ils s'ajoutent, sans maximum. (LDB 40 l.25)
+
+| Faute | Points de Péché | Contre un prisonnier, chez Myrmidia |
+|---|---|---|
+| Légère | 1 | Lui refuser de l'eau |
+| Grave | 2 | Le battre |
+| Impardonnable | 3 ou plus | Le torturer ou le tuer |
+
+(LDB 40 l.29)
+
+**Le MJ peut prévenir** le joueur avant sa faute. (LDB 40 l.31)
+
+### Preuves
 
 Les Points de Péché représentent la disgrâce d'un Bienheureux aux yeux de son dieu.
 
@@ -191,6 +322,18 @@ Les Points de Péché représentent la disgrâce d'un Bienheureux aux yeux de so
 ## Péché et Colère Divine — déclenchement
 
 **Sources RAW** : `LDB 40 l.35-36`
+
+### Règle
+
+#### Péché et Colère des dieux › Colère des dieux
+
+**Tu tires sur ce tableau** sur une Maladresse au Test de Prière, ou quand son dé des unités est inférieur ou égal à tes Points de Péché. Le MJ peut aussi s'en servir quand tu insultes un dieu. (LDB 40 l.46)
+
+1. **Lance 1d100**, +10 par Point de Péché. (LDB 40 l.46)
+2. **Applique le résultat.** (LDB 40 l.46)
+3. **Retire 1 Point de Péché.** (LDB 40 l.46)
+
+### Preuves
 
 > « Chaque fois que vous effectuez un Test de Prière, si le dé des unités est inférieur ou égal à votre total actuel de Points de Péché, vous subirez la Colère des dieux, même si le Test de Prière est réussi. »
 
@@ -224,6 +367,50 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 ## Table d100 — Colère des dieux (verbatim)
 
 **Sources RAW** : `LDB 40 l.52-101`
+
+### Règle
+
+#### Péché et Colère des dieux › Colère des dieux
+
+« Péché » est le nombre de tes Points de Péché. (LDB 40 l.46)
+
+| 1d100 | Colère des dieux |
+|---|---|
+| 01–05 | **Visions sacrées.** Test de Résistance Accessible (+20) ou 1 *Sonné*. |
+| 06–10 | **Pense à tes actes.** Pendant 1 semaine, tes Tests de Prière réussis ne dépassent pas 0 DR. |
+| 11–15 | **Écoute mes leçons.** −10 en Prière pendant 1d10 + Péché Rounds. |
+| 16–20 | **Prouve ta dévotion.** *À Terre*, jusqu'à un Test de Prière Accessible (+20) réussi. |
+| 21–25 | **Tu abuses de ma patience.** Pas de Test de Prière pendant 1d10 Rounds. |
+| 26–30 | **Tu ne comprends pas ma volonté.** −10 aux Compétences liées à ton dieu, au choix du MJ, pendant 1d10 + Péché heures. |
+| 31–35 | **Ton manque de foi m'attriste.** Pas de Test de Prière pendant 1d10 + Péché Rounds. |
+| 36–40 | **Partage ma douleur.** 1 + Péché Blessures, sans compter l'Endurance ni les PA. Test de Résistance Accessible (+20) ou 1 *Sonné*. |
+| 41–45 | **Ta cause est indigne.** Tes cibles sont *À Terre*. Pendant 1d10 + Péché jours, toute prière à ton dieu échoue sur elles. |
+| 46–50 | **Cesse ton babil.** Pas de Test de Prière pendant 2d10 + Péché Rounds. |
+| 51–55 | **Sens ma colère.** 1d10 + Péché Blessures. Test de Résistance Intermédiaire (+0) ou 1 *Sonné*. |
+| 56–60 | **Je ne t'aiderai pas.** −10 à une Compétence liée à ton dieu, au choix du MJ, pendant 1d10 + Péché jours. |
+| 61–65 | **Blessures divines.** 1 + Péché *Hémorragique*. |
+| 66–70 | **Frappé de cécité.** *À Terre* et 1 + Péché *Aveuglé*. Seul un Test de Prière Intermédiaire (+0) réussi en retire, 1 + DR à la fois. |
+| 71–75 | **Que vas-tu sacrifier ?** 1d10 + Péché Blessures, sans compter l'Endurance ni les PA. Test de Résistance Complexe (-10) ou 1 *Sonné*. |
+| 76–80 | **Tu as péché contre moi.** Pendant 1d10 + Péché Rounds, ton Action est un Test de Prière. |
+| 81–87 | **Purge la chair.** 2d10 + Péché Blessures, sans compter l'Endurance ni les PA. Test de Résistance Difficile (-20) ou 1 *Sonné* ; à −4 DR ou pire, *Inconscient* au moins 1d10 Rounds. |
+| 88 | **Interférence démoniaque.** 1d10 démons inférieurs apparaissent à 2d10 mètres et attaquent les plus proches. |
+| 89–95 | **Redoute ma colère.** 1 + Péché *Brisé*. |
+| 96–100 | **Fais pénitence.** Tu dois faire une Pénitence. |
+| 101–105 | **Châtiment.** 0 Blessure, puis *Inconscient* jusqu'à récupérer 1 Blessure. |
+| 106–110 | **Ne prends pas mon nom en vain.** Tu perds *Béni* et *Invocation* pendant 1d10 + Péché jours. |
+| 111–115 | **Ne te fie pas à tes vanités.** Toutes tes Possessions disparaissent. Chaque Pénitence te rend un objet magique, si tu en avais. |
+| 116–120 | **Tu abuses de ma miséricorde.** Tu perds *Béni* et *Invocation* pendant 2d10 + Péché jours. |
+| 121–125 | **Contemple ta cruauté.** Des visions de tes échecs te laissent un trouble psychologique durable, à choisir avec le MJ. |
+| 126–130 | **Tonnerre et foudre.** 0 Blessure et 1 *En flammes*. |
+| 131–135 | **Souffre comme je souffre.** 1 + Péché *Hémorragique* chaque matin, jusqu'à une Pénitence faite. |
+| 136–140 | **Excommunication.** Tu perds *Béni* et *Invocation*. Une première Pénitence rend *Béni*, une seconde *Invocation*. Les fidèles de ton dieu le savent : tes Tests avec eux sont Très Difficiles (-30), sans bonus possible. |
+| 141–145 | **Prouve ta valeur.** Un Serviteur divin apparaît à 1d100 mètres et attaque, s'interpose ou te sermonne, selon le dieu. |
+| 146–150 | **Je te rejette.** Tu perds pour toujours *Béni*, *Invocation* et toutes tes Augmentations de Prière. Les fidèles de ton dieu le savent : tes Tests avec eux sont Très Difficiles (-30), sans bonus possible. |
+| 151+ | **Appelé à rendre des comptes.** Ton dieu te juge et tu ne reviens pas. Un Point de Destin te ramène, au moment choisi par le MJ, et tu subis « Je te rejette ». |
+
+(LDB 40 l.54-89)
+
+### Preuves
 
 > Modificateur au jet : +10 par Point de Péché accumulé.  
 > Après résolution : réduire Points de Péché de 1 (min 0).
@@ -270,6 +457,20 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 
 **Sources RAW** : `LDB 40 l.98-100`
 
+### Règle
+
+#### Péché et Colère des dieux › Pénitence
+
+**Le MJ choisit une Pénitence à la mesure de la faute**, ou te laisse la choisir. Si tu n'es pas assez repentant, d'autres châtiments suivent. Chaque dieu a les siennes. (LDB 40 l.100)
+
+**Tu l'apprends** par une vision, une inspiration ou, très rarement, ton dieu lui-même. Sinon, par un membre de ton culte ou par un Serviteur divin. (LDB 40 l.100)
+
+#### Péché et Colère des dieux › Serviteurs divins
+
+**Un Serviteur divin** sert un dieu comme un démon sert le Chaos. Il ressemble à un animal, loup blanc pour Ulric ou aigle doré pour Myrmidia, ou à un fidèle mort, comme un prêtre légendaire. Pour son profil, le MJ modifie un animal, un humain ou un démon. (LDB 40 l.96)
+
+### Preuves
+
 Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ détermine une pénitence appropriée à la faute (ou laisse le joueur proposer, avec châtiment supplémentaire si non repentant). Des exemples typiques sont listés dans la description de chaque culte. Les Pénitences peuvent se manifester via des visions, de l'inspiration divine, un autre membre du culte, ou un Serviteur divin.
 
 **Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96`
@@ -279,6 +480,15 @@ Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ déterm
 ## Retirer des Points de Péché
 
 **Sources RAW** : `LDB 40 l.49-50`
+
+### Règle
+
+#### Péché et Colère des dieux › Effacer des Points de Péché
+
+- **Tirer sur la Colère des dieux** en retire 1. (LDB 40 l.46, LDB 40 l.50)
+- **Un acte très pieux**, un pèlerinage difficile ou un don important à ton culte : le MJ peut en retirer 1 ou plus sur un Test de Prière réussi. Ce Test risque lui aussi la Colère des dieux. (LDB 40 l.50)
+
+### Preuves
 
 Deux seuls moyens de retirer des Points de Péché :
 
@@ -293,6 +503,16 @@ Deux seuls moyens de retirer des Points de Péché :
 ## Petites Prières — règle optionnelle
 
 **Sources RAW** : `LDB 25 l.23-24`
+
+### Règle
+
+#### Faire une prière › Prier sans être Béni
+
+**Règle optionnelle.** Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (LDB 25 l.24)
+
+**S'il t'entend**, il t'aide à sa façon, vers un but qui compte pour lui : un bonus à un jet, une Compétence ou une prière pour une seule fois. (LDB 25 l.24)
+
+### Preuves
 
 Les Prières adressées par des non-Bienheureux dans des sites sacrés peuvent exceptionnellement être entendues. Le MJ lance secrètement 1d100 : réponse sur un résultat de 01 seulement. Si le suppliant possède la Compétence Prière, le MJ peut augmenter ce pourcentage. La réponse n'est jamais un simple octroi de vœu, mais quelque chose d'utile au but de la divinité.
 
@@ -326,6 +546,367 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 ## Commandements — système (renvoi)
 
 **Sources RAW** : `LDB 40 l.23-31`, `LDB 41 l.76` (Bénédiction de Conscience), ch. 26-39 (un culte par chapitre)
+
+### Règle
+
+#### Les dix cultes de l'Empire › Les dix dieux
+
+| Dieu | Domaine | Offrandes |
+|---|---|---|
+| Manann | Mers et océans, Wasteland | Poisson, gemmes, or |
+| Morr | Mort et rêves, Ostermark | Pièces d'argent, encens, bougies |
+| Myrmidia | Stratégie, Tilée, Estalie | Lances, boucliers, vœux, trophées |
+| Ranald | Ruse, voleurs, chance, pauvres | Cartes, pièces, dés, nourriture |
+| Rhya | Fertilité, vie, été | Premières récoltes, blé, fruits |
+| Shallya | Miséricorde, guérison | Nourriture, remèdes, pièces |
+| Sigmar | Empire, Reikland | Marteaux, pièces, nourriture |
+| Taal | Nature sauvage, printemps, Talabecland | Terre laissée sauvage, premier gibier, animaux |
+| Ulric | Guerre, hiver, loups, Middenland | Armes, trophées, bière, peaux de loup |
+| Verena | Savoir, justice, sagesse | Livres, connaissances, actes justes |
+
+(LDB 25 l.40-51)
+
+#### Les dix cultes de l'Empire › Manann
+
+**Bénédictions :** *Bataille*, *Courage*, *Sauvagerie*, *Souffle*, *Ténacité*, *Vigueur*. (LDB 41 l.31)
+
+**Miracles :** *Encalminé*, *Générosité de Manann*, *Marcher sur les eaux*, *Mer déchainée*, *Vents favorables*, *Visage de l'homme noyé*. (LDB 42 l.15)
+
+**Commandements :** (LDB 26 l.33)
+
+- Ne siffle pas et ne jure pas en mer ni en terre sainte. (LDB 26 l.33)
+- Ne blesse jamais un albatros. (LDB 26 l.34)
+- La première prise revient à Manann. (LDB 26 l.35)
+- Donne une pièce d'argent et un poisson à chaque temple et sanctuaire de Manann que tu approches. (LDB 26 l.36)
+- Traque les serviteurs de Stromfels partout où ils se cachent. (LDB 26 l.37)
+
+**Pénitences :** des pèlerinages risqués en mer, des épreuves de navigation, ou une expédition contre les ennemis du dieu, surtout les fidèles de Stromfels. (LDB 26 l.29)
+
+**Autres Miracles :** *Apaiser les eaux*, *Bénédiction de l'albatros*, *Bénédiction du marinier*, *Contre-courants*, *Malédiction de la mer*, *Navigation bénie*, *Repousser une créature marine*, *Respiration aquatique*. (MDG 10 l.234)
+
+**Trois navires bénis au plus entre deux pleines lunes de Mannslieb.** Au-delà, chaque Test de Prière raté coûte au navire **1d10 d'Humeur de Manann** et te vaut **1 Point de Péché**. (MDG 10 l.236)
+
+**En mer, révère Manann avant tout autre dieu**, et respecte ses enfants : Triton, les naïades, les esprits de l'eau, les sirènes et certains monstres marins. Les autres commandements changent d'un port à l'autre : le MJ les invente. (MDG 10 l.102, MDG 10 l.108, MDG 10 l.110)
+
+**Sel sacré :** de l'eau de mer prise à marée haute à l'équinoxe de printemps, bénie par 2 heures de prière. Il a **50 % de chances** d'agir : (MDG 10 l.114, MDG 10 l.116)
+
+- **Jeté sur des eaux agitées**, il les calme. (MDG 10 l.118)
+- **Jeté dans la brume**, il l'éclaircit d'un cran : Purée de pois, Brouillard, Brume, Dégagé. (MDG 10 l.119)
+- **Frotté sur les mains d'un fidèle**, il lui donne **+1 DR** aux Tests de Navigation pendant 1d10 heures. (MDG 10 l.120)
+- **Jeté sur une créature aquatique** d'Intelligence 15 au plus, il l'oblige à un Test de Calme Complexe (-10) ou à subir 1 *Brisé*. (MDG 10 l.121)
+- **En haute mer**, il rend mangeable la nourriture gâtée. (MDG 10 l.122)
+
+#### Les dix cultes de l'Empire › Morr
+
+**Bénédictions :** *Chance*, *Courage*, *Droiture*, *Sagesse*, *Souffle*, *Ténacité*. (LDB 41 l.33)
+
+**Miracles :** *Anéantir les morts-vivants*, *Condamné*, *Main de Morr*, *Masque mortuaire*, *Rites funéraires*, *Seuil du Portail*. (LDB 42 l.72)
+
+**Commandements :** (LDB 27 l.41)
+
+- Respecte et protège les morts. (LDB 27 l.41)
+- Traque les nécromants et les morts-vivants partout où ils se rassemblent. (LDB 27 l.42)
+- Prête attention à tes rêves. (LDB 27 l.43)
+- Ne refuse jamais de conduire un service funéraire. (LDB 27 l.44)
+- Ne prends jamais part au relèvement d'un mort, sauf si Morr le permet. (LDB 27 l.45)
+
+**Pénitences :** chasser un nécromant et détruire des morts-vivants, ou retrouver et restaurer un lieu de sépulture ou un site sacré abandonné. Parfois, arrêter un serviteur de Khaine. (LDB 27 l.39)
+
+#### Les dix cultes de l'Empire › Myrmidia
+
+**Bénédictions :** *Bataille*, *Chance*, *Conscience*, *Courage*, *Droiture*, *Protection*. (LDB 41 l.34)
+
+**Miracles :** *Appel à la Fureur*, *Bouclier de Myrmidia*, *Inspirant*, *Lance de Myrmidia*, *Soleil flamboyant*, *Œil de l'aigle*. (LDB 42 l.118)
+
+**Commandements :** (LDB 28 l.37)
+
+- Agis avec honneur et dignité en toute chose. (LDB 28 l.37)
+- Respecte les prisonniers de guerre et ne tue jamais un ennemi qui se rend. (LDB 28 l.38)
+- N'aie aucune pitié pour les ennemis de l'humanité qui ne se repentent pas. (LDB 28 l.39)
+- Obéis à tous les ordres honorables. (LDB 28 l.40)
+- Préserve les faibles des horreurs de la guerre. (LDB 28 l.41)
+
+**Pénitences :** souvent militaires : vaincre un champion ennemi en combat singulier, entraîner des paysans et les mener à la défense de leur village, protéger une route de pèlerinage. (LDB 28 l.35)
+
+**Autres Miracles :** *Commander la Légion*, *Connais Ton Ennemi*, *Dévotion de la Vierge Guerrière*, *En Bon Ordre*, *En Terrain Dangereux*, *Frappe Rapide*, *Fureur Vengeresse*, *Prouesses Martiales*, *Terrifier l'Ennemi*. (AA 06 l.467)
+
+**L'honneur t'engage, toi.** Une ruse de guerre menée par ton armée ne le viole pas, si le but la justifie. (AA 06 l.219)
+
+**Les prisonniers** à respecter sont les humains, les nains, les elfes et les halflings. Exécuter un skaven, un orc ou un gobelin vaincu offense rarement la déesse ; le faire souffrir pour rien, si. (AA 06 l.223)
+
+**Un ordre contre-productif** n'est plus tenu pour honorable si tu dis pourquoi. Mais la déesse a déjà puni qui désobéissait sans voir toute la stratégie. (AA 06 l.231, AA 06 l.233)
+
+**Les faibles** sont ceux qui ne combattent pas. (AA 06 l.237)
+
+#### Les dix cultes de l'Empire › Ranald
+
+**Bénédictions :** *Chance*, *Charisme*, *Conscience*, *Finesse*, *Protection*, *Vivacité*. (LDB 41 l.35)
+
+**Miracles :** *Grâce de Ranald*, *Invitation*, *Que la chance persiste*, *Riche, pauvre, mendiant, voleur*, *Vous ne m'avez pas vu, n'est-ce pas?*, *Yeux de chat*. (LDB 42 l.165)
+
+**Commandements :** (LDB 29 l.39)
+
+- Une pièce sur dix appartient à Ranald. (LDB 29 l.39)
+- Ne livre jamais quelqu'un aux autorités : il n'y a pas de plus grand péché que dénoncer. (LDB 29 l.40)
+- Pas de violence, sauf pour te défendre. (LDB 29 l.41)
+- Mieux vaut vivre libre et mourir que vivre opprimé. (LDB 29 l.42)
+- Il n'y a pas d'honneur parmi les voleurs, mais il y en a parmi les fidèles de Ranald. (LDB 29 l.43)
+
+**Pénitences :** entrer dans un lieu verrouillé et gardé pour y reprendre un objet ou y laisser une preuve de ton passage, humilier un oppresseur des pauvres, ou faire le « Pèlerinage des Doigts », une suite d'épreuves d'adresse et de loyauté. (LDB 29 l.37)
+
+**Autres Miracles :** *Embobiner*, *Empathie parfaite*, *S’en sortir à la parole*, *Visage oublié*, à acheter en PX avec la Carrière de Prêtre du livre de base. (DSLF 015 l.5)
+
+**Un prêtre peut servir un seul visage de Ranald**, avec les mêmes Bénédictions mais d'autres Miracles. Un prêtre de niveau 2 ou plus peut passer d'un visage à l'autre : il garde les Miracles qu'il connaît. (DSLF 013 l.5, DSLF 013 l.11, DSLF 014 l.5)
+
+- **Le Rôdeur nocturne**, dieu des voleurs : *Écouler le butin*, *Longue allonge*, *Piste Froide*, *Règne du silence*, *S’en sortir à la parole*, *Sons lointains*, *Visage du pauvre*, *Grâce de Ranald*, *Invitation*, *Que la chance persiste*, *Vous ne m'avez pas vu, n'est-ce pas?*, *Yeux de chat*. (DSLF 018 l.3, DSLF 018 l.67)
+- **Le Joueur**, dieu du hasard : *Crise de confiance*, *Empathie parfaite*, *Faire monter les enjeux*, *Forcer la main du hasard*, *Fortune généreuse*, *Le Maître du jeu*, *Grâce de Ranald*, *Que la chance persiste*, *Riche, pauvre, mendiant, voleur*, *Yeux de chat*. (DSLF 019 l.3, DSLF 019 l.55)
+- **Le Trompeur**, dieu des menteurs : *Embobiner*, *Malice de Ranald*, *Un mensonge colossal*, *Un pigeon idéal*, *Visage oublié*, *Grâce de Ranald*, *Que la chance persiste*, *Riche, pauvre, mendiant, voleur*, *Vous ne m'avez pas vu, n'est-ce pas?*, *Yeux de chat*. (DSLF 022 l.3, DSLF 022 l.56)
+- **Le Protecteur**, défenseur des pauvres : *Libère ton esprit*, *Lutte des classes*, *Moment de lucidité*, *Retour à l’envoyeur*, *Serrez les rangs*, *Sous ma protection*, *Invitation*, *Que la chance persiste*, *Riche, pauvre, mendiant, voleur*, *Vous ne m'avez pas vu, n'est-ce pas?*, *Yeux de chat*. (DSLF 024 l.3, DSLF 024 l.53)
+
+**Tenter la faveur de Ranald :** avant d'acheter un Miracle, tu peux faire un Test de Prière Complexe (-10). Réussi, le Miracle coûte **moitié prix**. Raté, tu gagnes 1 Point de Péché, et il coûte 10 PX de plus par DR négatif. (DSLF 016 l.85)
+
+#### Les dix cultes de l'Empire › Rhya
+
+**Bénédictions :** *Conscience*, *Convalescence*, *Grâce*, *Guérison*, *Protection*, *Souffle*. (LDB 41 l.36)
+
+**Miracles :** *Abri de Rhya*, *Caresse de Rhya*, *Enfants de Rhya*, *Récolte de Rhya*, *Secours de Rhya*, *Union de Rhya*. (LDB 43 l.3)
+
+**Commandements :** (LDB 30 l.37)
+
+- Défends de tout mal les familles, les enfants et les cultures. (LDB 30 l.37)
+- N'aie jamais honte de la chair que Rhya t'a donnée. (LDB 30 l.38)
+- La vie est sacrée : ne fais de mal que si une autre vie est en danger. (LDB 30 l.39)
+- Ne juge jamais qui un autre aime. (LDB 30 l.40)
+- Interromps l'œuvre du Prince des Excès partout où elle paraît. (LDB 30 l.41)
+
+**Pénitences :** replanter une terre dévastée, aider un foyer brisé, entretenir un bosquet sacré, protéger une famille sans défense, même contre les huissiers et la loi. (LDB 30 l.35)
+
+**Autres Miracles :** *Abondance de Rhya*, *Apprivoisement de Rhya*, *Domination de Rhya*, *Exigence de Rhya*, *Rage de Rhya*, *Troupeau de Rhya*. (ADE3 64 l.3)
+
+#### Les dix cultes de l'Empire › Shallya
+
+**Bénédictions :** *Conscience*, *Convalescence*, *Guérison*, *Protection*, *Souffle*, *Ténacité*. (LDB 41 l.37)
+
+**Miracles :** *Amère catharsis*, *Baume pour un esprit blessé*, *Endurance de l'anachorète*, *Innocence immaculée*, *Larmes de Shallya*, *Martyr*. (LDB 43 l.52)
+
+**Commandements :** (LDB 31 l.35)
+
+- Prête toujours assistance sans juger, selon le seul besoin de la personne. (LDB 31 l.35)
+- Ne tue jamais, sauf pour te défendre ou contre un cultiste du Seigneur des Mouches. (LDB 31 l.36)
+- Traque les serviteurs du Seigneur des Mouches partout où ils sévissent. (LDB 31 l.37)
+- L'œuvre de Shallya n'est jamais finie : pas de laisser-aller. (LDB 31 l.38)
+- Ne prends jamais les armes : un bâton de marche et du courage suffisent. (LDB 31 l.39)
+
+**Pénitences :** toujours aider les malades, les pauvres ou les opprimés : soigner un village frappé par la peste jusqu'à la fin de la maladie, secourir les blessés de guerre, ou accompagner les pèlerins trop malades pour finir leur route. (LDB 31 l.33)
+
+#### Les dix cultes de l'Empire › Sigmar
+
+**Bénédictions :** *Bataille*, *Courage*, *Droiture*, *Protection*, *Puissance*, *Vigueur*. (LDB 41 l.38)
+
+**Miracles :** *Comète à Deux Queues*, *Feu de l'âme*, *Flambeau de Vertu*, *Marteau ardent de Sigmar*, *N'écoutez point la Sorcière*, *Vaincre les impies*. (LDB 43 l.109)
+
+**Commandements :** (LDB 32 l.25)
+
+- Obéis à tes ordres. (LDB 32 l.25)
+- Aide les nains et ne leur fais jamais de mal. (LDB 32 l.26)
+- Œuvre pour l'unité de l'Empire. (LDB 32 l.27)
+- Sois loyal au trône impérial. (LDB 32 l.28)
+- Éradique sans pitié les peaux-vertes, les adorateurs du Chaos et les sorcières. (LDB 32 l.29)
+
+**Pénitences :** détruire une cellule d'adorateurs du Chaos, démasquer un fonctionnaire corrompu au service de la Ruine ou d'une puissance étrangère, bâtir ou rebâtir une communauté. (LDB 32 l.23)
+
+**Rapporter le Fragment de l'Illustre pierre à son sanctuaire** efface tous les Points de Péché d'un fidèle de Sigmar ou d'Ulric. S'il n'en a pas, il peut ajouter le Talent *Béni* à sa Carrière. (EERC 008 l.51)
+
+#### Les dix cultes de l'Empire › Taal
+
+**Bénédictions :** *Bataille*, *Conscience*, *La Chasse*, *Sauvagerie*, *Souffle*, *Vigueur*. (LDB 41 l.39)
+
+**Miracles :** *Bondissant comme un cerf*, *Dent et griffe*, *Enchevêtrement*, *Instincts animaux*, *Roi de la Nature*, *Seigneur de la Chasse*. (LDB 43 l.154)
+
+**Commandements :** (LDB 33 l.43)
+
+- Offre une prière de remerciement pour chaque animal pris. (LDB 33 l.43)
+- Passe chaque année une semaine seul dans la nature sauvage. (LDB 33 l.44)
+- Évite les armures de métal et vêts-toi de peaux. (LDB 33 l.45)
+- Compte sur tes propres talents, pas sur la poudre ni sur la technologie. (LDB 33 l.46)
+- Ne blesse jamais un animal, sauf pour te défendre, te nourrir ou le sacrifier. (LDB 33 l.47)
+
+**Pénitences :** débarrasser la nature d'un monstre malade ou mutant, replanter des arbres sacrés, entretenir un bosquet, porter une pierre au sommet d'une montagne, dégager une chute d'eau. Presque toujours, il faut survivre dans la nature. (LDB 33 l.41)
+
+**Autres Miracles :** *Bénédiction de la rivière*, *Cœur d’aurochs*, *Festin de la nature*, *Paix de Taal*, *Patte déchirante*, *Secousse de Taal*, *Vent sauvage*, *Voie des terres sauvages*. (DSLF 079 l.3)
+
+#### Les dix cultes de l'Empire › Ulric
+
+**Bénédictions :** *Bataille*, *Courage*, *Puissance*, *Sauvagerie*, *Ténacité*, *Vigueur*. (LDB 41 l.40)
+
+**Miracles :** *Frisson du givre*, *Fureur d'Ulric*, *Hurlement du loup*, *Jugement du Roi de la neige*, *Morsure de l'hiver*, *Peau de loup d'hiver*. (LDB 43 l.206)
+
+**Commandements :** (LDB 34 l.39)
+
+- Obéis à tes supérieurs. (LDB 34 l.39)
+- Défends ton honneur en toute chose et ne refuse jamais un défi. (LDB 34 l.40)
+- Sois honnête et droit : hors d'une embuscade, la ruse et la tromperie sont interdites. (LDB 34 l.41)
+- Ne porte que des peaux de loups tués avec des armes faites de tes mains. (LDB 34 l.42)
+- Pas de Poudre noire, de heaume, d'arbalète ni de technologie. (LDB 34 l.43)
+
+**Pénitences :** des épreuves de force, de courage ou de combat : tuer un monstre puissant, nettoyer un repaire d'hommes-bêtes ou de hors-la-loi. (LDB 34 l.37)
+
+**Autres Miracles, si le MJ les accepte :** *Anéantissement des faibles*, *Cœur du loup*, *Engelure*, *Force du givre*, *Hurlement de la bataille*, *Morsure du loup*, *Tempête de glace*. (PDTC 35 l.5)
+
+**Rapporter le Fragment de l'Illustre pierre à son sanctuaire** efface tous les Points de Péché d'un fidèle de Sigmar ou d'Ulric. S'il n'en a pas, il peut ajouter le Talent *Béni* à sa Carrière. (EERC 008 l.51)
+
+#### Les dix cultes de l'Empire › Verena
+
+**Bénédictions :** *Chance*, *Conscience*, *Courage*, *Droiture*, *Sagesse*, *Vivacité*. (LDB 41 l.41)
+
+**Miracles :** *Entraves à la vérité*, *Épée de justice*, *Justice aveugle*, *La Vérité éclatera*, *Sagesse de la chouette*, *Verena est mon témoin*. (LDB 43 l.263)
+
+**Commandements :** (LDB 35 l.31)
+
+- Ne refuse jamais d'arbitrer une dispute quand on te le demande. (LDB 35 l.31)
+- Dis toujours la vérité, sans crainte ni faveur. (LDB 35 l.32)
+- Protège le savoir à tout prix. (LDB 35 l.33)
+- Ne combats qu'en dernier recours, quand tout le reste a échoué. (LDB 35 l.34)
+- Ne deviens jamais l'outil d'une injustice ou d'une hérésie. (LDB 35 l.35)
+
+**Pénitences :** retrouver ou préserver un savoir, réparer une injustice, régler une dispute, de la querelle de bornage entre fermiers au conflit entre deux royaumes. (LDB 35 l.29)
+
+#### Autres dieux › Handrich, dieu du commerce
+
+**Bénédictions :** *Chance*, *Charisme*, *Protection*, *Sagesse*, *Vigueur*, *Vivacité*. (ADE3 34 l.11)
+
+**Miracles :** *L’offre et la demande*, *Marché conclu*, *Porte mes fardeaux*, *Revers de fortune*, *Ruissellement*, *Topez là*. Ils s'invoquent aussi après un Test réussi, pour en améliorer le résultat. Ne pas tirer profit d'un de ces Miracles te vaut **1 Point de Péché**. (ADE3 34 l.5)
+
+**Commandements :** (ADE3 31 l.13)
+
+- **Pas de jour sans profit.** De l'argent de préférence, mais un gain pour toi suffit, comme te faire payer une tournée. Plus tu es haut placé, plus Handrich exige. (ADE3 31 l.19)
+- **Dis vrai en affaires.** Ne mens pas sur ta marchandise et ne vends rien qui ne soit pas à toi. Tu peux en revanche exagérer, taire un défaut ou te servir de ce que tu sais. (ADE3 31 l.23, ADE3 31 l.25)
+- **Aide ceux qui s'aident.** Partage tes gains sans encourager la paresse : pas d'aumône à un mendiant, plutôt un travail. (ADE3 31 l.29, ADE3 31 l.31)
+- **Obtiens toujours la meilleure affaire**, sans pitié. Ce n'est pas toujours la plus rentable : un client content revient. (ADE3 31 l.37, ADE3 31 l.39)
+
+#### Autres dieux › Stromfels, le Dieu Requin
+
+**Bénédictions :** *Bataille*, *Courage*, *Sauvagerie*, *Souffle*, *Ténacité*, *Vigueur*. (MDG 11 l.152)
+
+**Miracles :** *Faire fi de l'Humeur de Manann*, *Flairer le sang*, *Lame de fond*, *Mal de mer*, *Malédiction de la maîtresse cruelle*, *Sacrifice à Stromfels*, *Vents de tempête*. (MDG 11 l.146)
+
+**À 2 Points de Péché**, tu ne peux plus te servir du Talent *Invocation*. **À 5**, du Talent *Béni* non plus. (MDG 11 l.148)
+
+**Commandements :** (MDG 11 l.60)
+
+- **Ne fais jamais de prisonniers**, même contre rançon : abandonne-les ou jette-les à la mer. Tranche d'abord la langue d'un prêtre de Manann. (MDG 11 l.64, MDG 11 l.66)
+- **Cherche le pouvoir pour lui-même.** Respecte un chef fort, renverse un chef affaibli. (MDG 11 l.70)
+- **Le pouvoir vient de la force du corps.** Un Prêtre de Stromfels monte d'abord sa Force jusqu'au minimum du niveau suivant de sa Carrière, avant ses autres Caractéristiques. Sinon, il gagne des Points de Péché. (MDG 11 l.74)
+- **Offre un sacrifice à chaque équinoxe** : un humain ou un elfe, jeté à la mer ou noyé. (MDG 11 l.78)
+
+**Pénitences :** nager parmi les requins, partir en raid, mener un grand assaut. Pour une offense grave, combattre un requin gris à barbelures avec une dague pour seule arme. (MDG 11 l.82)
+
+#### Autres dieux › Solkan, le Vengeur
+
+**Bénédictions :** *Bataille*, *Conscience*, *Courage*, *Puissance*, *Ténacité*, *Vigueur*. (ADE3 47 l.11)
+
+**Miracles :** *Apaiser les vents*, *Fureur du soleil vertueux*, *Lame ardente*, *Lumière de stase*, *Poing de la vengeance*, *Pureté absolue*. (ADE3 47 l.5)
+
+**Avec un seul Point de Péché ou de Corruption**, tu ne peux faire ni Bénédiction ni Miracle. (ADE3 47 l.5)
+
+**Commandements :** (ADE3 45 l.3)
+
+- Révère chaque jour la lumière purificatrice du soleil. (ADE3 45 l.5)
+- Ne tolère rien de souillé par la Ruine : cherche-le et détruis-le, sans pause ni négociation. (ADE3 45 l.6)
+- Étouffe toute émotion, sauf la juste fureur. (ADE3 45 l.7)
+- Ne tolère aucun signe d'impureté : ni flirt, ni musique, ni danse, ni frivolité. (ADE3 45 l.8)
+- Pas de compromis, jamais. (ADE3 45 l.9)
+
+**Pénitences :** des épreuves de volonté et de pureté : venger un grand tort, anéantir ce qui est souillé, brûler ce qui t'est cher. (ADE3 44 l.5)
+
+#### Autres dieux › Khaine, dieu du meurtre
+
+**Commandements :** (ADE3 42 l.3)
+
+- Toute mort est sacrée, mais seul le meurtre l'est pour Khaine. (ADE3 42 l.5)
+- Le meurtre est un acte de dévotion : ne le bâcle pas. (ADE3 42 l.6)
+- Le meurtre est sa propre récompense. (ADE3 42 l.7)
+- Ne laisse passer aucune occasion de tuer. (ADE3 42 l.8)
+- Ne trahis pas le culte, même dans la mort. (ADE3 42 l.9)
+- Ne cache pas l'œuvre de Khaine, même si elle te fait découvrir. (ADE3 42 l.10)
+
+**Pénitences :** d'ordinaire, le fautif devient la prochaine victime. Un meurtre spectaculaire peut lui rendre la faveur du dieu. (ADE3 41 l.5)
+
+#### Autres dieux › La Vieille Foi
+
+**Commandements :** (ADE3 52 l.3)
+
+- Respecte tout ce qui est naturel. (ADE3 52 l.5)
+- Ne blesse un animal que pour te défendre ou te nourrir. (ADE3 52 l.6)
+- Ne trouble pas les lieux de pouvoir. (ADE3 52 l.7)
+- Prends soin des sites sacrés : répare-les, et honore-les quand on leur a manqué de respect. (ADE3 52 l.8)
+- Garde vivantes les traditions de la Vieille Foi. (ADE3 52 l.9)
+
+**Pénitences :** passer du temps seul dans la nature. La punition la plus dure est l'exil définitif. (ADE3 51 l.5, ADE3 51 l.7)
+
+#### Autres dieux › La Déesse-Araignée des gobelins
+
+**Bénédictions :** *Bataille*, *Chance*, *Courage*, *Grâce*, *La Chasse*, *Sauvagerie*. (ZI 01 l.171)
+
+**Miracles :** *Bon Baiser d'la Fosse Noire*, *Nuée d'Escampette*, *Toile surprise*. (ZI 01 l.173)
+
+#### Autres dieux › Evawn, déesse gnome
+
+**Domaine :** voyage, commerce et vol. (NADJ 15 l.125)
+
+**Bénédictions :** *Chance*, *Charisme*, *Courage*, *Finesse*, *Protection*, *Vigueur*. (NADJ 15 l.125)
+
+**Miracles :** *Abri de Rhya*, *Invitation*, *Riche, pauvre, mendiant, voleur*. (NADJ 15 l.125)
+
+**Commandements :** (NADJ 15 l.139)
+
+- Une pièce sur dix appartient à Evawn. (NADJ 15 l.141)
+- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 15 l.142)
+- Ne te fais jamais prendre à mentir. (NADJ 15 l.143)
+- Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.144)
+- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.145)
+
+#### Autres dieux › Mabyn, déesse gnome
+
+**Domaine :** ombres, vengeance et magie. (NADJ 15 l.126)
+
+**Bénédictions :** *Bataille*, *Droiture*, *Protection*, *Sagesse*, *Ténacité*, *Vigueur*. (NADJ 15 l.126)
+
+**Miracles :** *Épée de justice*, *Masque mortuaire*, *Vous ne m'avez pas vu, n'est-ce pas?* (NADJ 15 l.126)
+
+**Commandements :** (NADJ 15 l.151)
+
+- Protège à tout prix les galeries des gnomes. (NADJ 15 l.153)
+- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 15 l.154)
+- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 15 l.155)
+- Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.156)
+- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.157)
+
+#### Autres dieux › Ringil, dieu gnome
+
+**Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.127)
+
+**Bénédictions :** *Charisme*, *Conscience*, *Grâce*, *La Chasse*, *Souffle*, *Vivacité*. (NADJ 15 l.127)
+
+**Miracles :** *Bondissant comme un cerf*, *Grâce de Ranald*, *Justice aveugle*. (NADJ 15 l.127)
+
+**Commandements :** (NADJ 15 l.163)
+
+- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 15 l.165)
+- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 15 l.166)
+- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 15 l.167)
+- Une farce est la meilleure des vengeances. (NADJ 15 l.168)
+- Apprends un secret utile chaque semaine. (NADJ 15 l.169)
+
+#### Autres dieux › Prêtres nains, elfes et halflings
+
+- **Nains :** pas de Prêtre, de Nonne ni de Prêtre guerrier. Ils imitent leurs dieux ancêtres au lieu de les prier : choisis une Carrière qui ressemble à ton dieu, comme Tueur ou Soldat pour Grimnir. (LDB 36 l.9, LDB 36 l.11)
+- **Elfes :** un clergé, mais ni Bénédictions ni Miracles. Un prêtre elfe prend la Carrière de Sorcier et un Domaine à l'image de son dieu : les Bêtes pour Kurnous, la Vie pour Isha, la Lumière ou le Feu pour Asuryan. (LDB 37 l.17)
+- **Halflings :** pas de clergé ni de temples. Un ancien du village apaise le dieu au nom de tous. (LDB 38 l.9)
+
+**Les prêtres elfes de Mathlann**, dieu de la mer, ont deux Miracles : *Manteau de Mathlann*, *Poumons d’eau*. (Lustria 35 l.103)
+
+### Preuves
 
 Les commandements sont les préceptes spécifiques à chaque culte dont la violation génère des Points de Péché. Chaque culte (ch. 26-39) liste ses propres commandements. La **Bénédiction de Conscience** oblige à réussir un Test de Force Mentale pour briser un commandement de la divinité du prêtre. Catalogue séparé : commandements de chaque culte (ch. 26-39).
 

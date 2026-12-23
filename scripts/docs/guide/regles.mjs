@@ -90,6 +90,7 @@ export function chapitreDe(md, ou) {
     if (duCompendium) { la.passages.push({ fiche: duCompendium.fiche, liste: duCompendium.liste, ...balisesDe(duCompendium.balises, lieu) }); continue }
     const duLivre = TABLE_DU_LIVRE.exec(morceau)
     if (duLivre) { la.passages.push({ rangees: tableDuLivre(duLivre.groups.ref), refs: duLivre.groups.ref, ...balisesDe(duLivre.groups.balises, lieu) }); continue }
+    if (morceau.includes('\n')) throw new Error(`${lieu} : une ligne vide sépare deux passages, « ${morceau.split('\n')[1].slice(0, 80)} »`)
     const fin = FIN.exec(morceau)
     if (!fin) throw new Error(`${lieu} : le passage ne finit pas par ses réfs, « ${morceau.slice(-80)} »`)
     const { texte, refs, balises } = fin.groups

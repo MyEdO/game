@@ -86,7 +86,7 @@ const etat = { edition: 5, sans: {}, recherche: '', ouverts: {} }
 try { const garde = JSON.parse(localStorage.getItem(CLE)); if (garde) Object.assign(etat, { edition: garde.edition, sans: garde.sans }) } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ edition: etat.edition, sans: etat.sans })) } catch {} }
 const page = document.getElementById('page')
-const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase()
 const attribut = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
 /** Ce qui se lit d'un sujet avec l'édition et les livres choisis : ses sections, chacune par groupes d'un même livre. */
@@ -229,7 +229,8 @@ function afficherSujet({ sujet }, ouvrir) {
   comparer = (titre) => comparaison(blocs.find(({ t }) => t === titre))
   direDeplier()
 }
-/** Une colonne au nom d'un genre du catalogue, « Carrière » ou « Talent », mène aux fiches de ses noms. */
+/** Une colonne au nom d'un genre du catalogue, « Carrière » ou « Talent », mène aux fiches de ses noms ; un nom en
+ *  italique y mène aussi, quand une seule fiche le porte ou que le texte en dit le genre. */
 function lierLesNoms() {
   for (const table of page.querySelectorAll('.dans table')) for (const [i, th] of [...table.querySelectorAll('th')].entries()) {
     const liste = listes.find(({ genre }) => genre === th.textContent)
@@ -240,6 +241,22 @@ function lierLesNoms() {
       if (cle) cells[i].innerHTML = `<a href="#${cle}">${cells[i].innerHTML}</a>`
     }
   }
+  const parNom = Map.groupBy(listes.flatMap(({ genre, fiches }) => fiches.filter(enVigueur).map(([cle, nom, sous]) => ({ cle, nom: sous === 'Béni' ? nom.replace('Bénédiction de ', '') : nom, genre: PRIERES[(sous || '').split(' · ')[0]] ?? genre }))), ({ nom }) => plat(nom))
+  for (const i of page.querySelectorAll('.dans i')) {
+    if (i.closest('a')) continue
+    const siennes = parNom.get(plat(i.textContent)) ?? []
+    const [voulue, autre] = siennes.length > 1 ? siennes.filter(({ genre }) => genre === genreAnnonce(i)) : siennes
+    if (voulue && !autre) i.innerHTML = `<a href="#${voulue.cle}">${i.innerHTML}</a>`
+  }
+}
+const PRIERES = { Béni: 'Bénédiction', Invocation: 'Miracle' }
+/** Le genre dit juste avant un nom, « Bénédictions : … » ou « le Talent … », ou par le titre de sa colonne. */
+function genreAnnonce(i) {
+  const cellule = i.closest('td')
+  const avant = document.createRange()
+  avant.selectNodeContents(cellule ? cellule.closest('table').rows[0].cells[cellule.cellIndex] : i.closest('p, li'))
+  if (!cellule) avant.setEndBefore(i)
+  return avant.toString().match(/Bénédiction|Miracle|Talent|Sort|Trait de créature/g)?.at(-1)
 }
 let comparer = () => ''
 

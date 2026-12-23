@@ -577,6 +577,63 @@
     ]
   },
   {
+    "titre": "Les prières",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Prier",
+        "sections": [
+          "4e/religion#la-foi--qui-peut-prier-",
+          "5e/religion#the-blessed--qui-prie",
+          "4e/religion#effectuer-une-bénédiction-ou-un-miracle--procédure",
+          "5e/religion#blessings-and-miracles--le-pray-test",
+          "4e/religion#restrictions-communes",
+          "5e/religion#limitations--parole-unicité-non-cumul",
+          "4e/religion#degrés-de-réussite--bénéfices-bonus-bénédictions",
+          "4e/religion#degrés-de-réussite--bénéfices-bonus-miracles",
+          "5e/religion#success-levels--bonus-dune-bénédiction",
+          "5e/religion#success-levels-et-touch-miracles--règles-des-miracles",
+          "4e/religion#petits-soucis--règle-optionnelle",
+          "5e/religion#petty-concerns--prières-répétées",
+          "4e/religion#petites-prières--règle-optionnelle",
+          "5e/religion#little-prayers--prier-sans-être-béni",
+          "4e/religion#bénédictions-vs-miracles--différence-mécanique",
+          "5e/religion#index-des-19-bénédictions",
+          "5e/religion#index-des-60-miracles-par-culte",
+          "4e/religion#manifestations-divines--visible-vs-discret",
+          "5e/religion#blessings--acquisition-format-et-manifestation",
+          "4e/religion#points-de-péché--définition-et-accumulation",
+          "5e/religion#sin-points--gain-et-total",
+          "4e/religion#péché-et-colère-divine--déclenchement",
+          "5e/religion#sin-and-wrath--quand-la-colère-tombe",
+          "4e/religion#table-d100--colère-des-dieux-verbatim",
+          "5e/religion#wrath-of-the-gods--table-d100",
+          "4e/religion#pénitence",
+          "5e/religion#penance--la-pénitence",
+          "5e/religion#divine-servants",
+          "4e/religion#retirer-des-points-de-péché",
+          "5e/religion#absolution--retirer-des-sin-points"
+        ],
+        "dites": [
+          "4e/religion#larmes-de-shallya--prière-ininterrompue",
+          "4e/religion#colère-des-dieux--déclencheur-maladresse",
+          "5e/religion#chaos-gods--cadre"
+        ]
+      },
+      {
+        "titre": "Les dieux",
+        "sections": [
+          "4e/religion#commandements--système-renvoi",
+          "5e/religion#cults--commandements-et-pénitences-des-dix-cultes"
+        ],
+        "dites": [
+          "4e/religion#cultes--structure-générale-renvoi",
+          "5e/religion#blessings-by-cult--table"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "Objets magiques",
     "sujets": [
       {

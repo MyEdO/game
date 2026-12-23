@@ -70,6 +70,7 @@ const section = (regle, id = '4e/x#y') => ({ id, regle: `#### Partie\n\n${regle}
 test('une règle mal écrite est refusée : hors d’une partie, sans réf, sans page, de deux livres, en anglais, ou en remplaçant une absente', () => {
   const refus = (regle, motif) => assert.throws(() => blocsDuSujet([section(regle)], telle), motif)
   assert.throws(() => chapitreDe('Sans titre. (LDB 14 l.180)', 'x'), /commence par un titre/)
+  assert.throws(() => chapitreDe('#### A\n\n- Une puce. (LDB 14 l.180)\nLe texte. (LDB 14 l.180)', 'x'), /une ligne vide sépare/)
   refus('Sans réf.', /ne finit pas par ses réfs/)
   refus('| a | b |\n|---|---|\n| 1 | 2 |', /finit sans ses réfs/)
   refus('B. (LDB 999 l.1)', /n'a pas de page/)
