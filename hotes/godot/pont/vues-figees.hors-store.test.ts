@@ -1,12 +1,15 @@
 /**
- * LE TOUR DU COMBAT DANS GODOT (#7160) : sur chaque vue figée de la recette de l'écran (`figerVuesDeLEcran`), et sur la
- * vue d'un actif dans un État (`poserLEtat`), chaque élément de l'actif (`combat.actif`) et des rangs de l'ordre
- * (`combat.ordre`) a sa zone dans le meuble et le rang de Godot ; ce que le kit rend seul (`ChampDuKit`) n'en demande aucune.
+ * LES VUES FIGÉES DE L'ÉCRAN (`figerVuesDeLEcran`), figées une fois pour les deux contrats qui les lisent.
+ * Le tour du combat (#7160) : sur chaque vue, et sur celle d'un actif dans un État (`poserLEtat`), chaque élément de
+ * l'actif (`combat.actif`) et des rangs de l'ordre (`combat.ordre`) a sa zone dans le meuble et le rang de Godot ; ce que
+ * le kit rend seul (`ChampDuKit`) n'en demande aucune.
+ * Le Coup Critique (#3328) : la fenêtre de sa vue dit sa localisation, les Blessures perdues, les États infligés et ses
+ * effets, et pas seulement son titre.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { figerVuesDeLEcran } from '../recettes/ecran';
 import { nomme, zonesDeLaScene } from '../scenes.testkit';
-import type { Entite } from '../../../src/hote/elements';
+import type { Entite, Puce } from '../../../src/hote/elements';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
 import { zonesDeLEcran } from '../../../src/hote/ecran';
 import { fenetreADessiner } from '../../../src/hote/gestes';
@@ -36,11 +39,14 @@ function vueDUnActifDansUnEtat(): ReturnType<typeof zonesDeLEcran> {
 /** Les ids que les zones `elements` de la scène `scene` nomment. */
 const nommesPar = (scene: string): string[] => zonesDeLaScene(scene).filter((z) => z.source === 'elements').flatMap((z) => z.ids ?? []);
 
+let figees: ReturnType<typeof figerVuesDeLEcran>;
+beforeAll(() => { figees = figerVuesDeLEcran(); }, 60_000);
+
 describe('le tour du combat dans Godot', () => {
-  it('chaque élément de l’actif et des rangs de l’ordre a sa zone dans le meuble et le rang', { timeout: 60_000 }, () => {
+  it('chaque élément de l’actif et des rangs de l’ordre a sa zone dans le meuble et le rang', () => {
     const meuble = nommesPar('composants/meuble.tscn');
     const rang = nommesPar('composants/rang.tscn');
-    const vues = [...figerVuesDeLEcran().map((v) => v.zones), vueDUnActifDansUnEtat()];
+    const vues = [...figees.map((v) => v.zones), vueDUnActifDansUnEtat()];
     const actifs = vues.flatMap((v) => v['combat.actif']);
     const rangs = vues.flatMap((v) => v['combat.ordre']).filter((e): e is Entite => e.type === 'entite');
     expect(actifs.length * rangs.length, 'témoin : des actifs et des rangs figés').toBeGreaterThan(0);
@@ -49,5 +55,15 @@ describe('le tour du combat dans Godot', () => {
       ...actifs.flatMap((e) => e.elements).filter((x) => !nomme(meuble, x.id)).map((x) => `actif:${x.id}`),
       ...rangs.flatMap((e) => e.elements).filter((x) => !nomme(rang, x.id)).map((x) => `rang:${x.id}`),
     ], 'aucun élément sans zone').toEqual([]);
+  });
+});
+
+describe('le Coup Critique à l’écran', () => {
+  it('l’étape qui révèle un Coup Critique le dit dans la fenêtre', () => {
+    const corps = figees.find((v) => v.nom === 'Coup Critique')!.zones['fenetre.corps'];
+    const puces = corps.filter((e): e is Puce => e.type === 'puce');
+    expect(puces.find((p) => p.id === 'critique/localisation')?.valeur, 'la localisation du Coup Critique').toBeTruthy();
+    expect(new Set(puces.map((p) => p.ton)).size, 'un seul ton : celui du camp de la victime').toBe(1);
+    expect(corps.filter((e) => e.id.startsWith('critique/effet/')).length, 'chacun de ses effets en ligne').toBeGreaterThan(0);
   });
 });
