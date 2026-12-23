@@ -1328,6 +1328,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   aNourrir?: true;
   /** Le dernier matin où l'objet a eu son dû (`matinDe`). ADE II 04 l.172 */
   nourriLe?: number;
+  /** L'occupant de l'objet a la main jusqu'à la minute `jusquA`, et `sorts` Sorts à essayer. ADE II 04 l.179 */
+  emprise?: { jusquA: number; sorts: number };
   /** Ids des Particularités (`qualities.json`) que le groupe soupçonne à tort. ADE II 04 l.51-52 */
   suspectedQualities?: string[];
   /** Prothèse ENTRAÎNÉE par dépense de PX (LDB 73) : une Fausse jambe « réapprise » (200 PX, second palier

@@ -372,8 +372,10 @@ const NOMMES = [
   'available|immediate',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
-  // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard|plusLourds',
+  // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
+  'plusPrecieux|auHasard|plusLourds|reclames',
+  // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
+  'adversaire|adversaireBlesse',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.

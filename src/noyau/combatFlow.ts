@@ -8047,13 +8047,10 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
   return choixDeCiblesDuSort(spell.target).length ? filtreDeCiblesDuSort(spell.target) : undefined;
 }
 
-/** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) : aucun jet, DR = NI ; le
- *  Flow se joue par le walker (`runCastFlow`), une passe par côté (`spellFlowFor`), puis l'incantation garantie se dit. */
-function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
-  const lu = resolveSpell(spellId, get().catalogue);
-  if (!lu) return [];
+/** Joue le Sort `lu` lancé au DR `sl` par `caster` sur `target`, sans option : le Flow par le walker (`runCastFlow`), une
+ *  passe par côté (`spellFlowFor`), puis sa zone. Rend les lignes du journal, l'incantation tue. */
+export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target: Combatant, lu: SpellData, sl: number): EntreeDuJournal[] {
   const spell = choixDuLanceur(lu);
-  const sl = spell.cn ?? 0;
   const sourceSpell = sourceDissipableDe(spell, caster, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, sl }));
@@ -8067,8 +8064,16 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
       ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
   }
   poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { sl, drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
-  lignes.push(entreeDIncantation(caster, spell, { id: 'lance', dr: sl, garanti: true }));
   return lignes;
+}
+
+/** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) : aucun jet, DR = NI, le Sort joué par
+ *  `jouerLeSortLance`, puis l'incantation garantie se dit. */
+function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
+  const spell = resolveSpell(spellId, get().catalogue);
+  if (!spell) return [];
+  const sl = spell.cn ?? 0;
+  return [...jouerLeSortLance(get, set, caster, target, spell, sl), entreeDIncantation(caster, spell, { id: 'lance', dr: sl, garanti: true })];
 }
 
 /**

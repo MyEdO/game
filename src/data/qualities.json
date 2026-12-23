@@ -4867,7 +4867,7 @@
       "page": 56,
       "note": "ADE II 04 l.160"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Un nain qui voit le porteur au combat le tient pour un voleur : Préjugé (ADE II 04 l.160).",
     "agit": "sac",
     "passive": [
       {
@@ -4880,7 +4880,48 @@
           }
         ]
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "nain"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "prejuge"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "grief": {
+      "peuple": {
+        "id": "nain"
+      },
+      "visite": {
+        "id": "reclamation-du-nain"
+      }
+    }
   },
   {
     "id": "mot-de-commande",
@@ -5344,7 +5385,69 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.179"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171). Le livre ne nomme pas les Sorts, sauf soigner un adversaire (ADE II 04 l.179) : Régénération sur un adversaire blessé, à défaut Écorce sur un adversaire, depuis la place du porteur. Un Sort par Round de combat, un Test chacun, sans Incantation Imparfaite ni Contre-sort ; une Incantation Critique sous le NI passe en Puissance totale ; hors combat, rien. Le farfadet reste piégé, sa libération n’est pas jouée.",
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "empriseDeLOccupant",
+                "skill": {
+                  "id": "crochetage"
+                },
+                "valeur": 58,
+                "difficulty": "difficile",
+                "heures": 24,
+                "sorts": 3,
+                "bruit": "un bruit métallique"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "sortDeLOccupant",
+                "valeur": 47,
+                "parmi": [
+                  {
+                    "sort": {
+                      "id": "regeneration"
+                    },
+                    "cible": "adversaireBlesse"
+                  },
+                  {
+                    "sort": {
+                      "id": "ecorce"
+                    },
+                    "cible": "adversaire"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magie-faiblement-liee",
@@ -5682,7 +5785,52 @@
     ],
     "exclut": [
       "armure-en-ithilmar"
-    ]
+    ],
+    "maison": "Aucun nain ne réclame une armure offerte (ADE II 04 l.363). Un nain qui voit le porteur au combat le tient pour un voleur, l’armure portée : Préjugé (ADE II 04 l.361).",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "nain"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "prejuge"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "grief": {
+      "peuple": {
+        "id": "nain"
+      },
+      "visite": {
+        "id": "reclamation-du-nain"
+      },
+      "sauf": [
+        "armure-offerte"
+      ]
+    }
   },
   {
     "id": "armure-en-ithilmar",

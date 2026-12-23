@@ -29708,6 +29708,72 @@
     ]
   },
   {
+    "id": "reclamation-du-nain",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Réclamation du nain",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.160, l.361"
+    },
+    "maison": "Le livre dit la réclamation probable, sans chiffre (ADE II 04 l.160) : 1 chance sur 10 à l’ouverture de chaque interlude, une visite par porteur, pour tous ses objets que les nains réclament. Rendus, ils sont perdus sans contrepartie ; gardés, le grief demeure.",
+    "entries": [
+      {
+        "id": "nain-en-chemin",
+        "min": 1,
+        "max": 1,
+        "label": "Un nain cherche son œuvre",
+        "ops": [
+          {
+            "op": "parChance",
+            "chance": 10,
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "reclamation-du-nain"
+                },
+                "valeur": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nain-qui-reclame",
+        "min": 2,
+        "max": 2,
+        "label": "Un nain réclame son œuvre",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un nain vous tient pour un voleur et réclame l’œuvre des siens. La garder ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "reclames",
+                  "peuple": {
+                    "id": "nain"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "artefacts-magiques",
     "type": "tables",
     "kind": "tiree",

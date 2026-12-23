@@ -65,6 +65,8 @@ type DetailDeDonnee =
   | { nature: 'problemeDeVehicule'; vehicule: PlayerText }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
   | { nature: 'fretApporte'; enc: number }
+  /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 04 l.179 */
+  | { nature: 'occupantEnMain'; bruit: string }
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
   | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }

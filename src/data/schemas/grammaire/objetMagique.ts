@@ -5,7 +5,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { passifsDe } from './mecanique';
-import { refs } from './ref';
+import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
 import { critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
 
@@ -100,3 +100,15 @@ export const entretienDObjetSchema = structureDuDomaine(nommerChamps(z.strictObj
   blessures: { label: 'Blessures par matin' },
   reprise: { label: 'Blessures pour réactiver', hint: 'Ce qu’il en coûte le matin où l’objet dormait, la veille non servie' },
 }), { raison: 'l’entretien quotidien d’un objet : seule une Qualité le déclare', ticket: 738 });
+
+/** Le grief qu'un peuple garde contre qui porte l'objet : `visite`, la table (`tables.json`) dont la première rangée se joue
+ *  à chaque interlude de ce porteur ; `sauf`, les Qualités de l'objet qui l'en délient. ADE II 04 l.160, l.361, l.363 */
+export const griefDeQualiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  peuple: ref('groupe'),
+  visite: ref('table', undefined, 'parValeur'),
+  sauf: refs('quality', { min: 1 }).optional(),
+}), {
+  peuple: { label: 'Peuple lésé' },
+  visite: { label: 'Visite', hint: 'La table dont la première rangée se joue à l’ouverture de chaque interlude' },
+  sauf: { label: 'Sauf avec', hint: 'Un objet qui a l’une de ces Qualités n’est pas réclamé' },
+}), admission('le grief d’un peuple contre le porteur d’un objet : seule une Qualité le déclare', 738));

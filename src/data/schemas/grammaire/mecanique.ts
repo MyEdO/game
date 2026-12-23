@@ -964,6 +964,26 @@ const DECLARATIONS_D_OPS = {
     valeur: z.number().int().min(1),
     tailleMin: sizeCategorySchema,
   }), { op: { label: "opération" }, skill: { label: "Compétence de veille" }, valeur: { label: "valeur" }, tailleMin: { label: "Taille vue, au moins" } }),
+  /** L'occupant de l'objet tente de prendre la main : un Test de sa Compétence `skill`, à `valeur` ; réussi, il l'a pendant `heures`,
+   *  pour `sorts` Sorts au plus (`ItemInstance.emprise`, `noyau/combat/occupant.ts`). ADE II 04 l.179 */
+  empriseDeLOccupant: nommerChamps(z.strictObject({
+    op: z.literal('empriseDeLOccupant'),
+    skill: ref('skill'),
+    valeur: z.number().int().min(1),
+    difficulty: difficultySchema,
+    heures: z.number().int().min(1),
+    sorts: z.number().int().min(1),
+    bruit: z.string(),
+  }), { op: { label: "opération" }, skill: { label: "Compétence de l’occupant" }, valeur: { label: "valeur" }, difficulty: { label: "difficulté" }, heures: { label: "durée en heures" }, sorts: { label: "Sorts qu’il peut essayer" }, bruit: { label: "bruit entendu", texte: { regime: "designation" } } }),
+  /** L'occupant qui a la main essaie, à la `valeur` de sa Force Mentale, le premier Sort de `parmi` qui a une cible. ADE II 04 l.179 */
+  sortDeLOccupant: nommerChamps(z.strictObject({
+    op: z.literal('sortDeLOccupant'),
+    valeur: z.number().int().min(1),
+    parmi: listeSansCle(z.array(nommerChamps(z.strictObject({
+      sort: ref('spell'),
+      cible: enumNomme({ adversaire: 'un adversaire du porteur', adversaireBlesse: 'un adversaire blessé du porteur' }),
+    }), { sort: { label: "Sort" }, cible: { label: "cible" } })).min(1)),
+  }), { op: { label: "opération" }, valeur: { label: "Force Mentale de l’occupant" }, parmi: { label: "Sorts, par préférence" } }),
   /** Le porteur est immunisé à ces Traits Psychologiques : ceux du groupe que nomme la spécialisation de son Talent, d’où
    *  qu’ils viennent sans spécialisation. ADE II 04 l.484 ; CRB 021 l.258 */
   immunitePsy: nommerChamps(z.strictObject({
@@ -1244,10 +1264,12 @@ const DECLARATIONS_D_OPS = {
    *  (`objetsADelester`, `engine/items.ts`). CRB 047 l.69 ; Lustria 83 l.120 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
-    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds' }),
+    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame' }),
     encGarde: z.number().int().min(0).optional(),
-  }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
-  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" } }),
+    peuple: ref('groupe').optional(),
+  }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' })
+    .refine((o) => (o.tirage === 'reclames') === (o.peuple !== undefined), { path: ['peuple'], message: '`peuple` va avec le tirage `reclames`, et lui seul.' }),
+  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
    *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur
@@ -3917,6 +3939,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   echecDuSortHostile: 'Un Sort hostile échoue (chance sur 100)',
   briseALaPlaceDeLArmure: 'Se brise à la place de l’armure portée',
   sentinelle: 'Veille contre la Surprise',
+  empriseDeLOccupant: 'L’occupant de l’objet tente de prendre la main',
+  sortDeLOccupant: 'Sort essayé par l’occupant de l’objet',
   immunitePsy: 'Immunité à un Trait Psychologique',
   premierEvite: 'Premier État ou Critique évité (rencontre ou jour)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',

@@ -84,7 +84,7 @@ export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Ses Influences
  *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 04 l.166, l.183 */
-export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
+export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get, h).get(cle);
   if (!source) return [];
   const { stacks, affliction } = source;
@@ -94,7 +94,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { cle, rang }
     else if (EXPOSURE_LADDER.indexOf(degre) > EXPOSURE_LADDER.indexOf(retenues[i].degre)) retenues[i] = { cible: cible.id, degre, nature, difficulty };
     return [];
   };
-  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, rng: battleRng(), stacks, affliction, onCorruptionExposure });
+  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, rng: battleRng(), now: minute, stacks, affliction, onCorruptionExposure });
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */
