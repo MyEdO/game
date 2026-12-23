@@ -287,9 +287,11 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, matier
   const { story } = maison;
   const { anneau, bas, haut } = tranche ?? { anneau: e.anneau, bas: 0, haut: e.h };
   const bords = contourRecule(anneau.map(([u, v]) => ({ x: u, y: v })), RETOUR_DE_POSE_M);
-  for (const boucle of bords) for (const bord of boucle) {
+  for (const boucle of bords) for (const [i, bord] of boucle.entries()) {
     const { debut, fin } = bord;
     const longueur = Math.hypot(fin.x - debut.x, fin.y - debut.y);
+    // Un angle arrondi est une suite de pans étroits : le fil de la matière court de l'un à l'autre.
+    const fil = boucle.slice(0, i).reduce((l, b) => l + Math.hypot(b.fin.x - b.debut.x, b.fin.y - b.debut.y), 0) / 3 % 1;
     a.rattacher(e.id, 'cote' in bord ? bord.cote : null, 'masse');
     a.base(debut.x, debut.y, Math.atan2(fin.y - debut.y, fin.x - debut.x));
     if (maison.ossatureBois) {
@@ -297,11 +299,11 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, matier
       continue;
     }
     if (tour) {
-      a.panel('stone', 0xb9afa1, longueur / 2, 0, 0, longueur, story, longueur / 3, story / 3);
-      a.panel('stone', 0xb9afa1, longueur / 2, story, 0, longueur, e.h - story, longueur / 3, (e.h - story) / 3);
+      a.panel('stone', 0xb9afa1, longueur / 2, 0, 0, longueur, story, longueur / 3, story / 3, fil);
+      a.panel('stone', 0xb9afa1, longueur / 2, story, 0, longueur, e.h - story, longueur / 3, (e.h - story) / 3, fil);
       continue;
     }
-    a.panel(matiere, TEINTES[matiere], longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3);
+    a.panel(matiere, TEINTES[matiere], longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
     if ('cote' in bord && matiere !== 'stone') {
       a.panel('oak', 0x805a3b, longueur / 2, bas, 0.012, longueur, 0.21, longueur / 2, 0.105);
       a.panel('ash', 0x734e34, longueur / 2, (tranche ? haut : story) - 0.19, 0.012, longueur, 0.19, longueur / 2, 0.095);
