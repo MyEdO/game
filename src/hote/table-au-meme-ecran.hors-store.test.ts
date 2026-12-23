@@ -38,6 +38,8 @@ import { preferenceDef } from '../noyau/preferences';
 import { tableAuMemeEcran } from '../noyau/tableAuMemeEcran';
 import { jouerLesGestesAttendus } from './rencontre';
 import { compagnieParId, effectifDeLaCompagnie, membreParId } from '../noyau/compagnies';
+import { checkPartyWiped } from '../noyau/partyWipe';
+import { ecrireActeur } from '../noyau/monde/combatants';
 import { acheterAuPanier } from '../noyau/marchand.testkit';
 import { siegesRequis } from '../noyau/netOwnership';
 import { emplacementsDuGroupe, siegeDe, siegeDeLaCompagnie, siegesOfferts } from '../noyau/sieges';
@@ -777,7 +779,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
   /** Tue les héros `ids`, où qu'ils se tiennent, leur Destin dépensé d'abord, par le Flow que chacun porte. */
   const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-    for (const heroId of ids) while (!membreParId(get(), heroId)!.dead) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } as Effect }, 'Mort', undefined, { heroId });
+    for (const heroId of ids) while (!membreParId(get(), heroId)!.dead) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } as Effect }, 'Mort', { heroId });
     draineCascade(() => o.partie.etat());
     relireLesConditionsDEtat(get, set);
   };
@@ -860,6 +862,19 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     o.partie.envoyer({ type: 'fenetreFermer', args: ['aneantissement'] });
     const s = o.partie.etat();
     expect([s.partyWiped, s.compagnieDuGroupe, s.net.mySeat, compagnieParId(s, bande)]).toEqual([false, groupe, 0, undefined]);
+  });
+
+  it('le dernier héros debout d’une bande damné : la bande est anéantie, son damné à l’écran de fin (LDB 19 l.89)', () => {
+    const { o, bande } = table(A);
+    onTestFinished(() => o.partie.fermer());
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    tuer(o, 'garde');
+    set((s: Jeu) => ecrireActeur(s, ['anna'], (h) => ({ ...h, damned: true, outOfRencontre: true })));
+    checkPartyWiped(get, set);
+    expect(effectifDeLaCompagnie(get(), bande).map((h) => h.id)).toEqual(['anna', 'garde']);
+    expect(siegeQuiDoitAgir(get())).toBe(1);
+    geste(o, 'passerLaMain', 1);
+    expect(get().partyWiped).toBe(true);
   });
 
   it('un vivant en réserve : la bande n’est pas anéantie, elle reste', () => {

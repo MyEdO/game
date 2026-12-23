@@ -78,10 +78,12 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     const creuses = ACTIVITIES.filter((a) => a.stake && !a.rule && !a.desc).map((a) => a.id);
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
-    // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51).
+    // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ;
+    // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.558-565).
     const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
+    const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
-      .toEqual(['augure → regle:tableau-augure', ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
+      .toEqual(['augure → regle:tableau-augure', ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {

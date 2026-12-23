@@ -13,19 +13,21 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { groupesDe, groupMatch } from '../engine/groups';
 import { estUnAnimal } from '../engine/healing';
-import { isBestial, isMindless, isStupid } from '../engine/traits/dispatch';
+import { isMindless, isStupid } from '../engine/traits/dispatch';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { ecrireActeur } from './monde/combatants';
 import { siegeDuHeros } from './sieges';
+import { passifsDesRolesABord } from './shipCrew';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose huit
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les auras de combat (`aurasSuivies`), projetées sur le combat que ces écritures rendent,
+ * Blessures réconciliées), les passifs projetés (`passifsProjetesSuivis`) sur le combat et le groupe que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -33,29 +35,37 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
 }
 
 /**
- * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace le combat ou la scène reprojette
- * les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
- * (déplacement, lancer, dissipation, fin de Round). Les `auraMods` se posent EN PLACE sur le combattant : un flux qui tient
+ * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace le combat ou la scène reprojette
+ * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe, sa place ou le combat reprojette
+ * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202), sur le groupe hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  */
-function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
-  const battle = s.battle;
-  if (!battle || (battle === prev.battle && s.scene === prev.scene)) return {};
+function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
+  const { battle, vessel, party } = s;
+  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && (battle ? s.scene === prev.scene : party === prev.party)) return {};
+  const desRoles = passifsDesRolesABord(s);
+  const memes = (c: Combatant, voulu: Combatant['passifsProjetes']): boolean => JSON.stringify(voulu) === JSON.stringify(c.passifsProjetes);
+  if (!battle) {
+    const changes = party.filter((h) => !memes(h, desRoles.get(h.id)));
+    return changes.length ? { party: party.map((h) => (changes.includes(h) ? { ...h, passifsProjetes: desRoles.get(h.id) } : h)) } : {};
+  }
   const auras = aurasDuCombat(s.scene, battle.combatants);
   let change = false;
   for (const c of battle.combatants) {
-    const voulu = auras.get(c.id);
-    if (JSON.stringify(voulu) === JSON.stringify(c.auraMods)) continue;
-    c.auraMods = voulu;
+    const projetes = [...(auras.get(c.id) ?? []), ...(desRoles.get(c.id) ?? [])];
+    const voulu = projetes.length ? projetes : undefined;
+    if (memes(c, voulu)) continue;
+    c.passifsProjetes = voulu;
     change = true;
   }
   return change ? { battle: { ...battle } } : {};
@@ -120,10 +130,10 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
 
-/** `h` ne commande personne : un animal (`estUnAnimal`), ou un porteur du Trait Bestial, Fabriqué ou Stupide.
+/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
  *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
 const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  estUnAnimal(h, cat) || isBestial(h.traits, cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
+  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés
  *  (`placeDuHeros`) :

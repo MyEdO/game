@@ -85,14 +85,14 @@ const cibleDeRecuperation = (c: Combatant): number => clampTarget(cibleDuTest(te
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));
 
 describe('la nuit de la sœur gardée blessée : son Test de récupération, une fois', () => {
-  it('nuit d’office : l’étape à son nom se joue d’office ; à 0 DR, sa fiche gagne BE deux fois, une seule journée (LDB 18 l.296)', () => {
+  it('nuit d’office : l’étape à son nom se joue d’office ; à 0 DR, sa fiche gagne BE une fois, sans journée de repos (LDB 18 l.296)', () => {
     monte();
     garder(blesser(11));
     const avant = soeur();
     imposerLesD100(cibleDeRecuperation(avant));
     sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
-    expect(soeur().wounds.current).toBe(avant.wounds.current + 2 * be(avant));
-    expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: 2 * be(avant) });
+    expect(soeur().wounds.current).toBe(avant.wounds.current + be(avant));
+    expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: be(avant) });
     expect(s().pnjsHeberges).toEqual([]);
   });
 
@@ -104,7 +104,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
     s().fenetreValider('repos');
     expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     draineCascade(s, 50, () => cibleDeRecuperation(avant));
-    expect(soeur().wounds.current).toBe(avant.wounds.current + 2 * be(avant));
+    expect(soeur().wounds.current).toBe(avant.wounds.current + be(avant));
     expect(s().pnjsHeberges).toEqual([]);
   });
 });
@@ -173,7 +173,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
 });
 
 describe('l’hébergement et ses sorties', () => {
-  it('sous bataille, rien n’est hébergé : la sœur hors de la bataille garde la part sans jet du jour (LDB 18 l.296)', () => {
+  it('sous bataille, rien n’est hébergé : la sœur hors de la bataille ne joue pas son Test, ses Blessures attendent (LDB 18 l.296)', () => {
     monte();
     garder(blesser(11));
     const avant = soeur();
@@ -181,7 +181,7 @@ describe('l’hébergement et ses sorties', () => {
     banc.abandonner();
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(s().pnjsHeberges).toEqual([]);
-    expect(auRegistre()?.wounds.current).toBe(avant.wounds.current + be(avant));
+    expect(auRegistre()?.wounds.current).toBe(avant.wounds.current);
   });
 
   it('avec MJ, l’étape attend son siège : ce que le temps et la partie écrivent sur l’hébergée la suit au registre (LDB 72 l.18)', () => {

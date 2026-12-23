@@ -172,25 +172,25 @@ Les Traits qui suivent peuvent être intégrés à un bateau lors de sa construc
 
 Les bateaux utilitaires conçus pour travailler près du rivage ou sur une mer calme sont assemblés à la va-vite par des constructeurs navals amateurs ou commandés par des propriétaires qui veulent rogner sur le coût. Ce vaisseau mal conçu peut prendre jusqu'à 3 niveaux du Trait Peu maniable pour représenter ses défauts de fabrication. Chaque niveau impose une pénalité de –1 DR sur tous les Tests de **Ramer** et de **Voile**.
 
-0 Réduisez le coût de base de 10 % par niveau de *Peu maniable*.
+- Réduisez le coût de base de 10 % par niveau de *Peu maniable*.
 
 # **Renforcé (Indice)**
 
 Ce bateau est bâti pour le combat, avec des renforts et des plaques de bois et de métal ajoutés à des endroits stratégiques. Chaque niveau dans ce Trait ajoute 10 à l'Endurance d'un vaisseau. Un même navire peut posséder jusqu'à 3 niveaux de Renforcé.
 
-0 Retirez 10 % de la Contenance de base et ajoutez 10 % au coût de base par niveau de *Renforcé*.
+- Retirez 10 % de la Contenance de base et ajoutez 10 % au coût de base par niveau de *Renforcé*.
 
 # **Robuste**
 
 Généralement, les navires robustes ne payent pas de mine, mais sont bien fabriqués. Ce sont des modèles fiables, qui ont fait leurs preuves en haute mer lors des pires tempêtes qui soient. Tout ce qui aurait pu se détacher de ce bateau l'aurait déjà fait à ce stade. Un navire Robuste reçoit +2 DR sur ses Tests d'équipage d'Affaler les voiles (voir page 123).
 
-0 Ajoutez 10 % au coût de base.
+- Ajoutez 10 % au coût de base.
 
 # **Solide (Indice)**
 
 Les bateaux Solides sont construits pour endurer les rigueurs de la guerre. Un même navire peut posséder jusqu'à trois niveaux de Solide et chaque niveau augmente les Blessures du vaisseau de 30 %.
 
-0 Retirez 10 % de la Contenance de base et ajoutez 20 % au coût de base par niveau de Solide.
+- Retirez 10 % de la Contenance de base et ajoutez 20 % au coût de base par niveau de Solide.
 
 # **AMÉLIORATIONS**
 
@@ -429,8 +429,8 @@ Un pierrier est l'équivalent d'un tromblon en plus grand. En raison de son poid
 
 Le propriétaire du bateau doit pouvoir décider comment placer les canons (et tout autre objet lourd) à bord de son vaisseau. Certains peuvent vouloir disposer toutes leurs pièces d'artillerie d'un seul côté du bateau pour lâcher une bordée dévastatrice, ou les rassembler autour de la proue pour pulvériser ceux qui s'approchent trop. Ce positionnement peut certes fournir un avantage tactique en combat, mais il compromet la capacité de déplacement et de manœuvre du navire.
 
-- 0 Si le poids des pièces d'artillerie sur l'un des côtés du bateau dépasse 25 % de la Contenance du navire, ce dernier subit un –1 supplémentaire sur son M et sa Man, et les Tests de Navigation subissent –1 DR.
-- 0 Si le poids des pièces d'artillerie sur l'un des côtés du bateau dépasse 50 % de la Contenance du navire, ce dernier subit un –2 supplémentaire sur son M et sa Man, et les Tests de Navigation subissent –2 DR.
+- Si le poids des pièces d'artillerie sur l'un des côtés du bateau dépasse 25 % de la Contenance du navire, ce dernier subit un –1 supplémentaire sur son M et sa Man, et les Tests de Navigation subissent –1 DR.
+- Si le poids des pièces d'artillerie sur l'un des côtés du bateau dépasse 50 % de la Contenance du navire, ce dernier subit un –2 supplémentaire sur son M et sa Man, et les Tests de Navigation subissent –2 DR.
 
 Le diagramme de droite indique quatre manières dont dix canons pourraient être disposés sur le pont. Les deux placements du haut sont équilibrés et n'imposeraient pas de pénalité pour le pilotage du vaisseau. Les deux placements du bas imposeraient des pénalités, sauf si du lest de compensation, par exemple des sacs de sable, est placé de façon à rendre la répartition du poids plus uniforme.
 
@@ -467,8 +467,8 @@ Si une arme dotée du Défaut *Arme d'équipe* subit un Incident de tir, tous le
 
 Les armes possédant l'Atout *Tir de zone* tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. Les armes dotées de cet Atout se comportent un peu différemment en fonction de la portée à laquelle se trouve la cible.
 
-- 0 **Bout portant :** le tir cible un seul individu. Ajoutez l'Indice aux Dégâts de l'arme.
-- 0 **Portée Courte à Longue :** le tir cible un individu, mais aussi les (Indice) créatures visibles les plus proches. Deux cibles ne peuvent pas se trouver à plus de (Indice) mètres de distance l'une de l'autre.
-- 0 **Portée Extrême :** comme pour Portée Courte à Longue, mais réduit les Dégâts de l'arme de (Indice).
+- **Bout portant :** le tir cible un seul individu. Ajoutez l'Indice aux Dégâts de l'arme.
+- **Portée Courte à Longue :** le tir cible un individu, mais aussi les (Indice) créatures visibles les plus proches. Deux cibles ne peuvent pas se trouver à plus de (Indice) mètres de distance l'une de l'autre.
+- **Portée Extrême :** comme pour Portée Courte à Longue, mais réduit les Dégâts de l'arme de (Indice).
 
 <span id="page-106-0" data-folio="103"></span>

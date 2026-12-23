@@ -18,9 +18,10 @@ import {
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
+  BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { FORET } from '../engine/milieuxDeTest.testkit';
 
 const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
@@ -281,6 +282,13 @@ describe('décor de la carte (#5630)', () => {
     expect(lac).not.toHaveProperty('densite');
     expect([lac.motif, lac.graine]).toEqual(['eau/lac', posee.decor!.zones[0].graine]);
   });
+
+  it('le décor vidé se retire, sauf s’il porte le milieu de son terrain nu (MyEdO/game#7466)', () => {
+    const posee = ajouterZone(carte(), 'z', 'vegetation/sapin', [{ x: 10, y: 10 }, { x: 30, y: 10 }, { x: 20, y: 30 }], null);
+    expect(retirerDuDecor(posee, 'zones', 'z')).not.toHaveProperty('decor');
+    const nu = { milieu: { id: FORET }, provenanceDuMilieu: { maison: 'fixture' } };
+    expect(retirerDuDecor({ ...posee, decor: { ...posee.decor!, ...nu } }, 'zones', 'z').decor).toEqual({ poses: [], zones: [], traces: [], ...nu });
+  });
 });
 
 describe('régions de la carte (MyEdO/game#5490)', () => {
@@ -324,5 +332,11 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
     const avecDepart = { ...carte([lieu('a', 10), lieu('b', 60)]), depart: { id: lieuDeTest('a') } };
     expect(supprimerLieu(avecDepart, 'a')).toEqual(carte([lieu('b', 60)]));
     expect(supprimerLieu(avecDepart, 'b')).toEqual({ ...carte([lieu('a', 10)]), depart: { id: lieuDeTest('a') } });
+  });
+
+  it('supprimerLieu détache la région dont il est le chef-lieu, et garde celui d’un autre lieu (MyEdO/game#7563)', () => {
+    const avecChefLieu = { ...carte([lieu('a', 10), lieu('b', 60)]), regions: [{ ...region('fief'), chefLieu: { id: lieuDeTest('a') } }] };
+    expect(supprimerLieu(avecChefLieu, 'a')).toEqual({ ...carte([lieu('b', 60)]), regions: [region('fief')] });
+    expect(supprimerLieu(avecChefLieu, 'b')).toEqual({ ...avecChefLieu, places: [lieu('a', 10)] });
   });
 });

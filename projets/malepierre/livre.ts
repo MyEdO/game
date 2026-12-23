@@ -22,9 +22,9 @@ const RUINES = [
   ['filon', 98, 100, 'Filon', 'La rue entière luit sous la suie.', 'vider-le-filon', 'Vider le filon', undefined, [{ ...ECLAT, count: 3 }, EXPOSITION], 'Trois éclats de malepierre et une Exposition modérée à la Corruption.'],
 ] as const;
 
-/** Le Test d'une fouille et la valeur d'un éclat, aux livres. */
-const FOUILLE = { book: 'lustria', page: 208, note: 'Lustria 84 l.44' } as const;
-const MALEPIERRE = { book: 'deft-steps-light-fingers', page: 28, note: 'DSLF 027 l.58' } as const;
+/** Le Test d'une fouille et la valeur d'un éclat, aux livres. Lustria 84 l.44 ; DSLF 027 l.58 */
+const FOUILLE = { book: 'lustria', page: 208 } as const;
+const MALEPIERRE = { book: 'deft-steps-light-fingers', page: 28 } as const;
 const MAISON_DES_RUINES = 'Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.';
 
 /** Les vivres d'une recrue, en tête de son équipement de niveau 1. Valeur d'adaptation MyEdO/game#5215 */
@@ -41,13 +41,13 @@ const PLANS = [
 ] as const;
 
 /** Les factions de Mordheim, leur nom, leur couleur et leur source : les bandes hors les répurgateurs, de la base, puis les
- *  menaces et les camps. Valeurs d'adaptation MyEdO/game#5215 */
-const CAMP = { book: 'altdorf-couronne-de-l-empire', page: 114, note: 'ACE 05 l.1714' } as const;
+ *  menaces et les camps. ACE 05 l.1712, l.1714 ; LRCC 14 l.5 ; valeurs d'adaptation MyEdO/game#5215 */
+const CAMP = { book: 'altdorf-couronne-de-l-empire', page: 114 } as const;
 const FACTIONS = [
   ['bande-de-mordheim', 'La bande de Mordheim', '#d8a93a', CAMP],
-  ['soeurs-de-sigmar', 'Les Sœurs de Sigmar', '#b03a3a', { book: 'altdorf-couronne-de-l-empire', page: 114, note: 'ACE 05 l.1712' }],
+  ['soeurs-de-sigmar', 'Les Sœurs de Sigmar', '#b03a3a', CAMP],
   ['culte-des-possedes', 'Le Culte des Possédés', '#7a2f8f', { book: 'livre-de-base', page: 333 }],
-  ['clan-eshin', 'Le clan Eshin', '#4f6b3a', { book: 'rat-cornu-compagnon', page: 17, note: 'LRCC 14 l.5' }],
+  ['clan-eshin', 'Le clan Eshin', '#4f6b3a', { book: 'rat-cornu-compagnon', page: 17 }],
   ['mercenaires-de-marienburg', 'Les mercenaires de Marienburg', '#2f6f9f', { book: 'livre-de-base', page: 74 }],
   ['morts-vivants', 'Les Morts-Vivants', '#5a5a6a', { book: 'livre-de-base', page: 328 }],
   ['peaux-vertes', 'Les Peaux-vertes', '#7fb02e', { book: 'livre-de-base', page: 325 }],
@@ -66,21 +66,23 @@ const FACTIONS = [
 /** Les races qu'engagent la bande libre et les mercenaires de Marienburg. Valeur d'adaptation MyEdO/game#5215 */
 const RACES_LIBRES = ['humain', 'nain', 'halfling', 'haut-elfe', 'elfe-sylvain'] as const;
 
+/** Les répurgateurs, bande que la base porte déjà : la campagne la modifie (`MODIFICATIONS`). */
+const REPURGATEURS = { id: 'repurgateurs', especes: ['humain'], effectifMax: 12 } as const;
 /** Les bandes, dont un joueur fonde l'une et l'IA mène les autres : les races que chacune engage (`especes`) et ses membres
  *  vivants au plus (`effectifMax`). Valeurs d'adaptation MyEdO/game#5215 */
-const BANDES = {
-  'bande-de-mordheim': { especes: RACES_LIBRES, effectifMax: 15 },
-  'mercenaires-de-marienburg': { especes: RACES_LIBRES, effectifMax: 15 },
-  'soeurs-de-sigmar': { especes: ['humain'], effectifMax: 15 },
-  repurgateurs: { especes: ['humain'], effectifMax: 12 },
-  'culte-des-possedes': { especes: ['humain', 'homme-bete'], effectifMax: 15 },
-  'clan-eshin': { especes: ['skaven'], effectifMax: 20 },
-  'morts-vivants': { especes: ['humain', 'goule'], effectifMax: 15 },
-  'peaux-vertes': { especes: ['orc', 'gobelin'], effectifMax: 20 },
-} as const;
+const BANDES = [
+  { id: 'bande-de-mordheim', especes: RACES_LIBRES, effectifMax: 15 },
+  { id: 'mercenaires-de-marienburg', especes: RACES_LIBRES, effectifMax: 15 },
+  { id: 'soeurs-de-sigmar', especes: ['humain'], effectifMax: 15 },
+  REPURGATEURS,
+  { id: 'culte-des-possedes', especes: ['humain', 'homme-bete'], effectifMax: 15 },
+  { id: 'clan-eshin', especes: ['skaven'], effectifMax: 20 },
+  { id: 'morts-vivants', especes: ['humain', 'goule'], effectifMax: 15 },
+  { id: 'peaux-vertes', especes: ['orc', 'gobelin'], effectifMax: 20 },
+] as const;
 /** L'id d'une bande de Mordheim. */
-export type Bande = keyof typeof BANDES;
-export const IDS_DES_BANDES = Object.keys(BANDES) as Bande[];
+export type Bande = (typeof BANDES)[number]['id'];
+export const IDS_DES_BANDES: readonly Bande[] = BANDES.map(({ id }) => id);
 
 /** Les menaces, dont chacune tient un quartier. */
 const MENACES = ['choses-du-bois-mort', 'morts-sans-repos', 'courtisans-mutes', 'forcats-evades', 'gladiateurs-mutes', 'la-bete'] as const;
@@ -94,8 +96,8 @@ const PAIRES_NEUTRES: readonly (readonly [Bande, Bande])[] = [
 const hostilesA = (id: string) => [...IDS_DES_BANDES, ...MENACES]
   .filter((h) => h !== id && !PAIRES_NEUTRES.some((p) => p.some((x) => x === h) && p.some((x) => x === id)))
   .map((h) => ({ faction: { id: h as Id<'faction'> }, attitude: 'hostile' as const }));
-/** Ce que la campagne pose à la faction de la bande `id` : ses races, son effectif et ses relations. */
-const deLaBande = (id: Bande) => ({ especes: [...BANDES[id].especes], effectifMax: BANDES[id].effectifMax, relations: hostilesA(id) });
+/** Ce que la campagne pose à la faction d'une bande : ses races, son effectif et ses relations. */
+const deLaBande = ({ id, especes, effectifMax }: (typeof BANDES)[number]) => ({ especes: [...especes], effectifMax, relations: hostilesA(id) });
 
 /** La table des ruines, que tire la fouille de chaque quartier. MyEdO/game#5274 */
 const TABLE_DES_RUINES = 'ruines-de-mordheim';
@@ -110,10 +112,13 @@ export const LIVRE = {
     ...(test ? { tests: [test] } : {}), onSuccess,
     stake: [{ genre: 'reussite', titre: 'Réussite', effet }], stakeForm: 'descripteur',
   })),
-  'factions.json': FACTIONS.map(([id, label, couleur, source]) => ({
-    id, type: 'factions', label, source, maison: 'Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.', couleur,
-    ...(id in BANDES ? deLaBande(id as Bande) : id.startsWith('camp-') ? {} : { relations: hostilesA(id) }),
-  } as const)),
+  'factions.json': FACTIONS.map(([id, label, couleur, source]) => {
+    const bande = BANDES.find((b) => b.id === id);
+    return {
+      id, type: 'factions', label, source, maison: 'Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.', couleur,
+      ...(bande ? deLaBande(bande) : id.startsWith('camp-') ? {} : { relations: hostilesA(id) }),
+    } as const;
+  }),
   'plans-de-carriere.json': PLANS.map(([id, label, carac, equipement]) => ({
     id, type: 'plans-de-carriere', label, maison: `Plan de la recrue ${id} de la campagne de Mordheim, MyEdO/game#5215`, carriere: { id },
     talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: [...RATIONS, ...equipement.map((x) => ({ id: x }))] },
@@ -125,7 +130,7 @@ export const LIVRE = {
 const ECLAT_VENDU = { price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: true } as const;
 
 const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {
-  factions: { repurgateurs: deLaBande('repurgateurs') },
+  factions: { repurgateurs: deLaBande(REPURGATEURS) },
   trappings: { 'malepierre-brute': ECLAT_VENDU, 'malepierre-raffinee': ECLAT_VENDU },
 };
 

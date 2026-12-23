@@ -12,12 +12,12 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (COTES, FRONT, HAUT, apotheme, autour, bosselee, bossue, bouts, coque, courbee, decoupee, feuille,
-                       fil, froncee, lisse, normales, pave, profilee, tourne, tournee)
+from geometrie import (COTES, FRONT, HAUT, X, Y, anneau, apotheme, autour, bosselee, bossue, bouts, cap, coque, courbee, decoupee, feuille,
+                       fil, froncee, lisse, normales, pave, profilee, rond, tourne, tournee)
 from gabarit import NOEUD_EMISSIF
 from maille import lineaire, tour
 
-DECORS = ("terrier", "cocon", "toile", "champignon", "nenuphars", "roseaux", "champignons-luisants")
+DECORS = ("terrier", "cocon", "toile", "champignon", "nenuphars", "roseaux", "champignons-luisants", "nid-de-rapace")
 
 
 def semis(m, anneaux, rangs, nombre, S, taille, a, mat):
@@ -255,8 +255,34 @@ def roseaux(D, G, pieces, a):
             feuille(vert, depart, d, travers, long * a.uniform(*R["longueur"]), D["LAME"], large, epais, "roseau")
 
 
+def nid(D, G, pieces, a):
+    """Un nid de rapace d'après `NID` : corniche, coupe et branches de l'aire, œufs."""
+    N, bois = D["NID"], pieces["branches"]
+    c, _, haut = rond(G.primitives[N["corniche"]])
+    cotes, bosse, profil = N["roche"]
+    pied, dessus = c - HAUT * (haut / 2), c + HAUT * (haut / 2)
+    bossue(pieces["pierre"], pied, dessus, bosselee(a, X, Y, cotes, bosse), apotheme(G.primitives[N["corniche"]]), profil, "pierre", dessus)
+    aire = G.primitives[N["aire"]]
+    c, _, haut = rond(aire)
+    r, pied = apotheme(aire), c - HAUT * (haut / 2)
+    coque(bois, [anneau(pied + HAUT * (haut * h), X, Y, r * part, N["cotes"]) for h, part in N["coupe"]], "branches")
+    nombre, distances, hauteurs, longueurs, ecarts, montees, rayons, pans = N["branches"]
+    for k in range(nombre):
+        azimut = 360 * (k + a.random()) / nombre
+        milieu = pied + cap(azimut) * (r * a.uniform(*distances)) + HAUT * (haut * a.uniform(*hauteurs))
+        demi = cap(azimut + 90 + a.uniform(*ecarts)) * (r * a.uniform(*longueurs)) + HAUT * (haut * a.uniform(*montees))
+        fil(bois, milieu - demi, milieu + demi, r * a.uniform(*rayons), pans, "branches")
+    sections, cotes, penche = N["oeuf"]
+    fond = pied.z + haut * N["coupe"][-1][0]
+    for rang in N["oeufs"]:
+        o, _, long = rond(G.primitives[rang])
+        gros, bas = apotheme(G.primitives[rang]), Vector((o.x, o.y, fond))
+        axe = HAUT * long + cap(a.uniform(0, 360)) * (long * penche)
+        coque(pieces["os"], [anneau(bas + axe * t, X, Y, gros * part, cotes) for t, part in sections], "os", bas + axe)
+
+
 BATIR = {"terrier": terrier, "cocon": cocon, "toile": toile, "champignon": champignon, "nenuphars": nenuphars,
-         "roseaux": roseaux, "champignons-luisants": champignon}
+         "roseaux": roseaux, "champignons-luisants": champignon, "nid-de-rapace": nid}
 
 
 def construire(D, id_):

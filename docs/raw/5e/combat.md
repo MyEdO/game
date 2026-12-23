@@ -397,7 +397,7 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 - [MOMENTUM — gagner, perdre et dépenser le Momentum](#momentum--gagner-perdre-et-dépenser-le-momentum)
 - [Outnumbering — Outnumbering et Surrounded](#outnumbering--outnumbering-et-surrounded)
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach) — Melee Weapon Reach
-- aire `deplacement` (fiche à extraire) — Pursuits (`CRB 032`)
+- aire `deplacement` ([`deplacement.md`](deplacement.md#pursuits--les-poursuites)) — Pursuits (`CRB 032 l.79-141`)
 - [Broken — brisé : fuite et ralliement](etats.md#broken--brisé--fuite-et-ralliement) (`CRB 042 l.65-69`)
 - [Terror (Rating) — la Terreur](psychologie.md#terror-rating--la-terreur) (`CRB 041 l.41-45`)
 
@@ -454,6 +454,25 @@ Chaque étape porte son **Summary** dans la source :
 > « **Summary:** Damage = Weapon Damage + SL » — `CRB 036 l.42`
 
 > « **Summary:** Wounds Lost (minimum 1) = Damage − Toughness Bonus − Armour Points » — `CRB 036 l.52`
+
+### Talents qui changent l'attaque ou sa défense
+
+Les Talents du chapitre 021 qui changent la pénalité d'un Called Shot, la Damage, une Quality, un Flaw ou l'issue d'une défense, avec leur phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Accurate Shot* | « Your successful Ranged Attacks inflict +1 Damage, or +2 if you took the time to aim (page 167). » | `CRB 021 l.9` |
+| *Berserk Charge* | « When you Charge, add +2 Damage to your strike. » | `CRB 021 l.71` |
+| *Careful Strike* | « When making a Melee Attack, the penalty for making a Called Shot is reduced to -1 SL. If your attack is made with Advantage, you may make a Called Shot at no penalty. » | `CRB 021 l.101` |
+| *Deadeye Shot* | « When making a Ranged Attack, the penalty for making a Called Shot is reduced to -1 SL, or removed entirely if you are making an aimed shot (page 167). » | `CRB 021 l.175` |
+| *Dirty Fighting* | « If you make a Called Shot to the body with an unarmed strike and deal any Wounds, you may choose to sacrifice the normal Damage to inflict the *Low Blow!* Critical Wound (see page 175). » | `CRB 021 l.191` |
+| *Gunner* | « When using a Blackpowder, Engineering, or Explosive weapon, you ignore the *Dangerous* Flaw. » | `CRB 021 l.302` |
+| *In-fighter* | « Opponents receive no bonus for defending against you with a longer weapon (see page 300). » | `CRB 021 l.336` |
+| *Sharpshooter* | « Ranged Tests you make do not incur any penalties from your target being *Prone* or in cover. » | `CRB 021 l.588` |
+| *Step Aside* | « If you successfully use Dodge to defend against an attack, you may move up to 2 yards as you dive away, and no longer count as Engaged. Opponents do not gain a free attack when you do this. » | `CRB 021 l.616` |
+| *Strike Mighty Blow* | « You inflict +1 extra Damage with melee weapons, or +2 if your attack was made with Advantage. » | `CRB 021 l.632` |
+| *Strike to Stun* | « You count all Improvised Weapons as having the *Pummel* Quality. » | `CRB 021 l.640` |
+| *Sure Shot* | « Your Ranged Attacks inflict +1 Damage, and may ignore armour with the *Partial* Flaw. If your weapon has the *Impale* Quality, you can ignore armour with the *Weakpoints* Flaw as well. » | `CRB 021 l.676` |
 
 ### Silence RAW — la localisation d'un jet fait avec Disadvantage
 
@@ -1480,6 +1499,8 @@ Le chapitre `037` se clôt sur les autres façons courantes de subir des dégât
 ### Falling — la chute
 
 On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, [deplacement.md](deplacement.md#jumping-down--chute-volontaire), `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (champ `degatsDeChute`).
+
+Le Talent *Catfall* fait de toute chute de son porteur une chute délibérée : « Whenever you fall, it counts as a deliberate fall, allowing you to make an Athletics Test to reduce any Damage incurred. You also gain Advantage on Athletics Tests made while falling. » — `CRB 021 l.109`
 
 ### Drowning and Suffocation — noyade et asphyxie
 

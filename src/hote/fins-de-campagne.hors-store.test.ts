@@ -119,7 +119,7 @@ describe('rien ne se relit tant qu’une rencontre du tour attend son issue', ()
     const porteur = effectifDeLaCompagnie(o.partie.etat(), ligue)[0].id;
     const prime: Effect = { type: 'setObjective', id: 'chasser', titre: 'Chasser', desc: 'Chasser', quand: LIGUE_ABSENTE_DE_A, montantAuSolde: { brass: 600 } };
     const { get, set } = jeuBranche()!;
-    runFlow(get, set, { kind: 'effet', effet: prime }, 'Prime', undefined, { heroId: porteur });
+    runFlow(get, set, { kind: 'effet', effet: prime }, 'Prime', { heroId: porteur });
     versLaRencontre();
     const bourses = (p: PartieAuGroupe) => effectifDeLaCompagnie(p.partie.etat(), ligue).map(bourseOf);
     const avant = bourses(o);

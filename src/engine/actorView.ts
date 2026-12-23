@@ -15,11 +15,13 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { tableTotale } from '../lib/tableTotale';
 import { type Combatant, CHAR_KEYS } from './types';
 import { effectiveChar } from './characteristics';
+import { etatDeLaJauge, jaugesDuPorteur } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
-import { campOf } from './relations';
+import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
+import { actorStatus } from './social';
 import { immunityTypes } from './traits/dispatch';
 import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
@@ -29,6 +31,7 @@ import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
+import { effetsAgissants } from './suspension';
 
 /** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
  *  La vue se rebâtit à CHAQUE évaluation de Condition, et ces champs ne sont lus que par une famille.
@@ -56,8 +59,10 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     psych: (c.psychState ?? []).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
     chars: tableTotale(CHAR_KEYS, (k) => effectiveChar(c, k, cat)),
     navire: estNavire(c, cat),
+    personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
   };
+  paresseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   paresseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
   paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
@@ -70,7 +75,10 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
+  paresseux(vue, 'jauges', () => Object.fromEntries(jaugesDuPorteur('personnage', cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  if (c.details?.age !== undefined) vue.age = c.details.age;
+  if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }
 

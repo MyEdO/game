@@ -19,7 +19,7 @@ from maille import lineaire, tore, tour, tube
 
 DECORS = ("statue", "statue-d-ancetre-nain", "gargouille", "idole-chaos", "urne", "oeuf-dragon", "crane-monstre",
           "trophee-cranes", "ossements", "cranes-aux-bougies", "trophee-de-piques", "tete-de-colosse",
-          "statue-de-sorcier", "jambes-de-colosse")
+          "statue-de-sorcier", "jambes-de-colosse", "tete-monolithique")
 
 
 def pose(primitive, cote, stations):
@@ -662,10 +662,39 @@ def jambes(D, G, pieces, a):
         calage(m, Vector(pied), rayon, haut, D["TROPHEE"]["calage"], a, "sculpture")
 
 
+def pastille(m, surface, P, cotes, mat):
+    """Une pièce ovale appliquée sur `surface` (`modelee`), de `cotes` sommets, d'après `P` : son azimut, sa hauteur, ses
+    demi-étendues, ce dont elle entre dans la surface et en sort, son bombé."""
+    azimut, hauteur, (large, haut), fond, saillie, bombe = P
+    angles = [2 * math.pi * j / cotes for j in range(cotes)]
+    coque(m, [[surface(azimut - large * math.cos(t), hauteur + haut * math.sin(t), s) for t in angles] for s in (-fond, saillie)],
+          mat, surface(azimut, hauteur, saillie * bombe))
+
+
+def tete_monolithique(D, G, pieces, a):
+    """Une tête colossale d'après `TETE_MONOLITHIQUE` : dalle, tête casquée, yeux, bouche, oreilles, mousse."""
+    T, roche = D["TETE_MONOLITHIQUE"], pieces["sculpture"]
+    _, pied = profile(pieces["pierre"], G.primitives[T["dalle"]], "h", T["dalle_profil"], "pierre")
+    c, (lx, ly, _) = pave(G.primitives[T["bloc"]])
+    k, (_, _, hk) = pave(G.primitives[T["casque"]])
+    bas, haut = pied.z, k.z + hk / 2
+    demi = (lx / 2 * T["demi"][0], ly / 2 * T["demi"][1], (haut - bas) / 2)
+    surface = modelee(roche, Vector((c.x, c.y, (bas + haut) / 2)), demi, T["tete"], "sculpture")
+    for piece, mat in (("yeux", "marbre"), ("oreilles", "sculpture"), ("disques", "sculpture")):
+        for cote in COTES:
+            pastille(pieces[mat], surface, (cote * T[piece][0], *T[piece][1:]), T["cotes"], mat)
+    pastille(pieces["ombre"], surface, T["bouche"], T["cotes"], "ombre")
+    cotes, bords, fond, saillie, anneaux = T["tapis"]
+    bord = [(-360 * k / cotes + 180, a.uniform(*bords)) for k in range(cotes)]
+    coque(pieces["mousse"], [[surface(azimut, h, -fond) for azimut, h in bord]]
+          + [[surface(azimut, h + (1 - h) * t, saillie) for azimut, h in bord] for t in anneaux], "mousse",
+          Vector((c.x, c.y, haut + saillie)))
+
+
 BATIR = {"statue": statue, "statue-d-ancetre-nain": ancetre, "gargouille": gargouille, "idole-chaos": idole, "urne": urne, "oeuf-dragon": oeuf,
          "crane-monstre": crane_monstre, "trophee-cranes": trophee, "ossements": ossements, "cranes-aux-bougies": cranes_aux_bougies,
          "trophee-de-piques": piques, "tete-de-colosse": tete_de_colosse, "statue-de-sorcier": sorcier,
-         "jambes-de-colosse": jambes}
+         "jambes-de-colosse": jambes, "tete-monolithique": tete_monolithique}
 
 
 def construire(D, id_):

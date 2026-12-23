@@ -23,6 +23,9 @@ import {
   COMMANDE_RECUPERER_MODELES,
   COMMANDE_RENDU_LOGICIEL,
   COMMANDE_VERSION_PYTHON_3D,
+  JOB_DE_BRANCHE,
+  nomDeGate,
+  stepsCi,
 } from './gatesDeCi.mjs'
 
 /**
@@ -213,6 +216,27 @@ export const GATE_DE_LA_SUITE = 'test'
 export function zoneDuPush(fichiers, { ecritLu, mods = [] }) {
   const gates = [{ nom: GATE_DE_LA_SUITE }]
   return zoneDuDiff(fichiers.filter((f) => !gatesSautees([f], { gates, ecritLu, mods }).has(GATE_DE_LA_SUITE)))
+}
+
+/**
+ * Les gates que la tête d'une PR a JOUÉES, vertes, pour entrer en file (#5041) : celles du job `JOB_DE_BRANCHE` de
+ * `ci.yml`, et la suite, que `suite.yml` joue. Le ruleset exige leurs checks sur cette tête.
+ * @param {{ cwd?: string, fichier?: string }} [ci] @returns {Set<string>}
+ */
+export const gatesDeLaTete = (ci) => new Set([
+  ...stepsCi(ci).filter(({ job }) => job === JOB_DE_BRANCHE).map(({ commande }) => nomDeGate(commande)).filter((nom) => nom !== null),
+  GATE_DE_LA_SUITE,
+])
+
+/**
+ * `true` sur un commit de file (`base` : `merge_group.base_sha`) dont l'ARBRE est celui de la tête de la PR, son second
+ * parent (`Merge pull request #<N>`, méthode MERGE) : ce que cette tête a joué vert vaut pour lui (`gatesDeLaTete`).
+ */
+export function arbreDeLaTete({ base, sha, cwd = process.cwd() } = {}) {
+  if (shaNul(base)) return false
+  const depot = depotDe(cwd)
+  const tete = shaDe(depot, `${sha}^2`)
+  return tete !== null && ceQuiChange(depot, tete, sha).chemins().length === 0
 }
 
 /** Un sha vide ou fait de zéros : `github.event.merge_group.base_sha` hors `merge_group`. */

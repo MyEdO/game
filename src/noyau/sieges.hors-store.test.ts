@@ -33,7 +33,7 @@ const solo = (): NetState => initialNet();
 const groupe = [{ id: 'soldat-de-test' }];
 /** Le groupe `party` de quatre emplacements, assis sur `net`. */
 const assis = <N extends Pick<NetState, 'rangs' | 'slots' | 'ownership'>, P extends { id: string } = { id: string }>(net: N, party: P[] = []) =>
-  ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [], participantLocal: null, flags: {}, compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, possessions: [] });
+  ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [], participantLocal: null, flags: {}, compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, detenus: [], possessions: [] });
 
 const SIEGE_INCONNU = { motif: 'siegeHorsDeLaTable' } as const;
 

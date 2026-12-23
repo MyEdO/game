@@ -1,6 +1,7 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
+import { formatImperial } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
@@ -15,7 +16,7 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, availabilitySchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
-import { humanizeSansObjet, libelleDeLEvenement } from './humanize';
+import { humanizeCondition, humanizeSansObjet, libelleDeLEvenement } from './humanize';
 
 /** Le refus de chaque motif. */
 type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
@@ -89,6 +90,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'testSansAction': return `refus.testSansAction.${r.test}`;
     case 'aucunChemin': return r.etage === null ? 'refus.aucunChemin' : 'refus.aucunChemin.etage';
     case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
+    case 'poseEnDouble': return `refus.poseEnDouble.${r.pose}`;
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
     default: return `refus.${r.motif}`;
@@ -101,11 +103,13 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
-    case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': return {};
+    case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': case 'poseEnDouble': return {};
+    case 'conditionDOptionNonTenue': return { condition: humanizeCondition(r.condition, [], false, cat) };
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
     case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
+    case 'rachatFerme': return { quand: formatImperial(r.rouvre, cat) };
     case 'bourseInsuffisante': return { cout: formatMoney(r.cout) };
     case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
@@ -118,6 +122,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
       return { qui: r.qui, cout: formatMoney(r.cout) };
     case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: formatMoney(r.cout) };
+    case 'objetAuDelaDuPlafond': return { cout: formatMoney(r.cout), plafond: formatMoney(r.plafond) };
     case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
@@ -166,11 +171,12 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible': case 'rituelAlreadyStarted':
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'spellUnknown': case 'rituelAlreadyStarted':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
+    case 'leveeAuPlafond':
     case 'poseurAbsent': case 'factionDejaPrise': case 'factionSansDepart': case 'factionSansEspece':
       return { faction: refLabel('factions', r.faction, undefined, cat) };
     case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': return { role: refLabel('crewRoles', r.role, undefined, cat) };
@@ -195,21 +201,22 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'challengerAbsent': case 'adversaireAbsent': case 'equipeSansCoequipier': case 'coequipierHorsEquipe':
       return { jeu: refLabel('tavernGames', r.jeu, undefined, cat) };
     case 'coequipierSansProfil': return { jeu: refLabel('tavernGames', r.jeu, undefined, cat), profil: refLabel('creatures', r.profil, undefined, cat) };
+    case 'carriereAProlonger': return { carriere: refLabel('careers', r.carriere, undefined, cat), niveau: r.niveau };
     case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known };
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
-    case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu': case 'archetypeInconnu':
+    case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
     case 'carriereInconnue': case 'especeInconnue':
       return { id: r.id };
     case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
-    case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre':
+    case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre': case 'enceinteSansAssaut':
     case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':
       return r;
-    case 'parcoursNiveauInconnu': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':
+    case 'parcoursNiveauInconnu': case 'parcoursCarriereAProlonger': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':
     case 'parcoursTalentNonOffert': case 'parcoursCompetenceSansEmplacement': case 'parcoursDotationSansEmplacement':
     case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheTalentAuDelaDuMaxi':
     case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':

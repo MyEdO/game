@@ -264,7 +264,8 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
 
 /** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
  *  rendue (`null` avant), le panneau tenu et le refus du dernier geste ; les clés des valeurs que la fenêtre retient avant de
- *  les jouer (`clesARetenir`) et celle que le joueur a retenue. */
+ *  les jouer (`clesARetenir`) et celle que le joueur a retenue ; ce que la barre de l'actif `actif` tient ouvert (`barre`) :
+ *  l'onglet pressé, et la liste d'une offre par candidat, jusqu'au geste suivant. */
 interface Vivant extends SourceVivante {
   releve: ReturnType<typeof releveDuCombat>;
   clore: ReturnType<typeof temoinDeLaRencontre>;
@@ -273,6 +274,7 @@ interface Vivant extends SourceVivante {
   refus: string | null;
   aRetenir: ReadonlySet<string>;
   retenue: string | null;
+  barre: { actif: string | null; onglet: string | null; liste: string | null };
 }
 
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
@@ -492,7 +494,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set() };
+  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
@@ -510,6 +512,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   const rattrapee = r.i >= r.pas.length - 1;
   v.refus = null;
   v.retenue = null;
+  v.barre.liste = null;
   try {
     const c = coup();
     if (c) v.panneau = c.panneau;
@@ -609,7 +612,9 @@ function rattraper() {
   if (!v) return terminerLeCombat();
   if (!v.close) {
     $('.attente-du-tour').replaceChildren();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
+    const actif = r.pas[r.i]?.actif ?? null;
+    if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null };
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined);
     v.aRetenir = aRetenir;
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
     for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
@@ -978,8 +983,8 @@ function poserLePasALEcran(p: Pas, anime = true) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
     const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
     const offres = offresDuDeroule();
-    $('.attente-du-tour').innerHTML = rang ? `<div class="scene-fixe">${tourDeCombat({
-      'combat.actif': [rang],
+    $('.attente-du-tour').innerHTML = rang || offres.length ? `<div class="scene-fixe">${tourDeCombat({
+      'combat.actif': rang ? [rang] : [],
       'combat.offres': offres.length ? offres : [choix('deroule', t('raccourci.finDeTour'), [{ ...bouton('fin-de-tour', t('raccourci.finDeTour'), { suite: [] }, false, annonce), icone: 'interface/attendre', place: 'fin' }])],
     }, dessinsDuPas(p))}</div>` : '';
   }
@@ -1105,8 +1110,8 @@ function retirerLEcran() {
 }
 
 /** Les clics des commandes de l'écran de combat ouvert : le rond qui ouvre le menu de la partie, « Reprendre » qui le
- *  referme, ce qu'un clic change aux options tenues (`clicAuxOptions`), le zoom, le journal ouvert en entier ou refermé
- *  (`poserLeChrome`). */
+ *  referme, ce qu'un clic change aux options tenues (`clicAuxOptions`), le zoom, l'onglet et la liste de la barre de l'actif
+ *  (`barre`), le journal ouvert en entier ou refermé (`poserLeChrome`). */
 function cliquer(ev: MouseEvent) {
   const r = enCours!;
   const cible = ev.target as Element;
@@ -1120,6 +1125,14 @@ function cliquer(ev: MouseEvent) {
   }
   const rond = cible.closest<HTMLElement>('[data-zoom]');
   if (rond) return zoom!.zoomer(Number(rond.dataset.zoom));
+  const presse = cible.closest<HTMLElement>('.main #barre :is([data-a="onglet"], [data-element="choix"], [data-element="liste"])');
+  if (presse) {
+    const { barre } = r.vivant!;
+    const { k, id } = presse.dataset;
+    if (k) barre.onglet = `onglet/${k}`;
+    barre.liste = k || barre.liste === id ? null : id!;
+    return rattraper();
+  }
   if (!cible.closest('.chrome-du-combat [data-element="entite"][data-id="journal"]')) return;
   r.journalOuvert = !r.journalOuvert;
   poserLeChrome();

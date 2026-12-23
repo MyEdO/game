@@ -20,6 +20,7 @@ import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
 import { talentCorruptionThreshold } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
@@ -34,6 +35,7 @@ import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
+import { effetsAgissants } from './suspension';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
@@ -58,7 +60,7 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 /** Crans d'atténuation d'Influence corruptrice portés par le combattant (op `corruptionExposure`
  *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`). Σ des abris actifs. PUR. */
 export function corruptionEaseSteps(c: Combatant): number {
-  return (c.activeEffects ?? []).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
+  return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
 }
 
 /** Alignement d'une SOURCE de Corruption (Puissance du Chaos) : si fourni, choisit la table EDOC
@@ -92,23 +94,20 @@ export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuPro
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }
 
-/** Points de Corruption gagnés à l'issue d'un Test d'Exposition. LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
-export function corruptionGain(level: ExposureLevel, success: boolean, dr: number): number {
-  if (level === 'mineure') return success ? 0 : 1;
-  if (level === 'moderee') return success ? (dr <= 1 ? 1 : 0) : 2;
-  return success ? (dr <= 1 ? 2 : dr <= 3 ? 1 : 0) : 3;
+/** Points de Corruption gagnés à l'issue d'un Test d'Exposition, lus à `gains` de la règle : le premier palier qui couvre
+ *  le DR d'une réussite, aucun au-delà. LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
+export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue): number {
+  const gain = garanti(entreeDe('regles', 'influences-corruptrices', cat)?.gains, 'influences-corruptrices', 'gains de Corruption')[level];
+  return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec;
 }
 
-/** Seuil « Corrompu » (l.80) : BFM + BE (+ niveau d'Âme pure, LDB 10 — « Vous pouvez gagner un nombre de
- *  Points de Corruption supplémentaires égal à votre niveau d'Âme pure avant d'avoir à effectuer un Test
- *  pour savoir si vous êtes corrompu »). SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`). */
+/** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
+ *  LDB 19 l.80 ; LDB 10 ; CRB 021 l.494 */
 export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentCorruptionThreshold(c, cat);
 }
 
-/** Seuil « Corrompu » (l.80) : plus de Points de Corruption que BFM + BE. Talent Âme pure (LDB 10) :
- *  « Vous pouvez gagner un nombre de Points de Corruption supplémentaires égal à votre niveau d'Âme
- *  pure avant d'avoir à effectuer un Test pour savoir si vous êtes corrompu » → seuil +niveau. */
+/** `c` dépasse-t-il son seuil de Corruption ? LDB 19 l.80 */
 export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (c.corruption ?? 0) > corruptionThreshold(c, cat);
 }

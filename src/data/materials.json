@@ -135,6 +135,15 @@
     "metalness": 0
   },
   {
+    "id": "toile-de-jute",
+    "type": "materials",
+    "label": "Toile de jute",
+    "domain": "prop",
+    "color": "#d6b280",
+    "roughness": 0.95,
+    "metalness": 0
+  },
+  {
     "id": "toile-chaos",
     "type": "materials",
     "label": "Toile du Chaos",
@@ -686,6 +695,17 @@
     "domain": "relief",
     "built": true,
     "face": "#565a61"
+  },
+  {
+    "id": "pieux",
+    "type": "materials",
+    "label": "Pieux",
+    "domain": "relief",
+    "built": true,
+    "face": "#5c4529",
+    "foot": "#35281a",
+    "slopeTop": "#8a6a40",
+    "shadeDark": 0.66
   },
   {
     "id": "aethyrique",

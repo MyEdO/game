@@ -24,7 +24,7 @@ import { ciblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { Combatant, EffectSource } from './types';
-import { texteDe } from './journal.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const SOURCE: EffectSource = { kind: 'activite', id: 'convalescence' };
 const source = { book: 'livre-de-base', page: 167 };
@@ -191,7 +191,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
     const lignes = applyOps(c, [o], ctx());
     const change = JSON.stringify(c) !== avant;
     expect(raison == null, `sans objet = ${raison != null}, la fiche change = ${change}`).toBe(change);
-    if (raison) expect(lignes.map((e) => texteDe(e)), 'une op sans objet ne produit aucune ligne').toEqual([]);
+    if (raison) expect(lignes, 'une op sans objet ne produit aucune ligne').toEqual([]);
   });
 
   it('chaque op de retrait ou de pose nue de la matrice est sans objet sur une fiche ET agit sur une autre', () => {
@@ -208,8 +208,8 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
     const c = { ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] };
     const o: GameOp = { op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
-    expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, sl }) != null).toBe(sansObjet);
-    applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), sl });
+    expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, issue: issueDeMarge(sl) }) != null).toBe(sansObjet);
+    applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), issue: issueDeMarge(sl) });
     expect(JSON.stringify(c) !== avant).toBe(!sansObjet);
     expect(opSansObjet(FICHES.vierge(), o, { catalogue: catalogueDeLaMatrice, avantLeJet: true }), 'sans la maladie, rien à juger : sans objet').not.toBeNull();
     expect(opSansObjet({ ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] }, o, { catalogue: catalogueDeLaMatrice, avantLeJet: true }), 'avant le Test, le DR peut raccourcir').toBeNull();

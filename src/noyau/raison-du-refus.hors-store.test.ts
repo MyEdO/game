@@ -48,6 +48,7 @@ import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGe
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { focusWindLabel, isArcaneSpell } from '../engine/magic';
+import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 
 let banc: Banc;
@@ -159,16 +160,20 @@ describe('le moteur rend la raison, la table la rédige', () => {
 const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerme.')).map((cle) => cle.slice('refus.jetFerme.'.length) as FermetureDuJet);
 /** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
+  objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  rachatFerme: [{ rouvre: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
   progressionRefusee: [
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
     { qui: HILDA, quoi: { kind: 'competence', competence: { id: 'savoir' } }, raison: { motif: 'pxInsuffisants' } },
   ],
+  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
+  poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
@@ -214,6 +219,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   horsListes: [{ sort: { id: 'drain' } }],
   horsImprimes: [{ sort: { id: 'drain' } }],
   parcoursNiveauInconnu: [{ carriere: 'medecin', niveau: 5 }],
+  parcoursCarriereAProlonger: [{ carriere: 'medecin', prolongee: 'chasseur', niveau: 2 }],
   parcoursTalentsHorsParcours: [{ carriere: 'medecin' }],
   parcoursCompetencesHorsParcours: [{ carriere: 'medecin' }],
   parcoursTalentNonOffert: [{ ref: 'chirurgie', carriere: 'medecin' }],
@@ -240,6 +246,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortInapprenable: [{ qui: HILDA, sort: { id: 'drain' } }],
   grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
+  grimoireMainsPrises: [{ qui: HILDA, sort: { id: 'drain' } }],
   spellUnknown: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortHorsDePortee: [{ sort: { id: 'drain' }, portee: 12 }],
   zoneHorsDePortee: [{ sort: { id: 'drain' }, portee: 6 }],
@@ -250,6 +257,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
   regleEteinte: [{ regle: { id: 'interlude-actif' } }],
+  leveeAuPlafond: [{ faction: { id: 'main-pourpre' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
   roleSansTitulaire: [{ role: { id: 'timonier' } }],
   maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'blessure-purulente' } }],
@@ -264,6 +272,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
+  carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
   prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2 }],
   herosInconnu: [{ id: 'absent' }],
   lanceurAbsent: [{ id: 'absent' }],
@@ -291,7 +300,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   autreEtape: [{ vise: 'suite', etape: HILDA, id: 'deviation', attendu: 'table' }],
   pasCetteInteraction: [{ etape: HILDA, id: 'deviation', attendu: 'jet', sert: 'choix' }],
   choixInconnu: [{ cle: 'fuir', etape: HILDA, voies: ['devier', 'subir'] }],
-  sortIndisponible: [{ qui: HILDA, sort: { id: 'drain' } }],
   plafondDElan: [{ n: 3 }],
   reglesVerrouilleesEnCombat: [{}],
   doseDejaPrise: [
@@ -334,12 +342,13 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   factionDejaPrise: [{ faction: { id: 'main-pourpre' } }],
   factionSansDepart: [{ faction: { id: 'main-pourpre' } }],
   factionSansEspece: [{ faction: { id: 'main-pourpre' } }],
+  enceinteSansAssaut: [{ lieu: MULE, scene: 'absente' }],
   departProfilInconnu: [{ lieu: MULE, compagnie: HILDA, profil: 'absent' }],
   ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionSansOrdres: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente', profil: 'absent' }],
   choixAFaire: [
-    { choix: 'ouvrage' }, { choix: 'batiment' }, { choix: 'dieu' }, { choix: 'benediction' }, { choix: 'etablissement' }, { choix: 'vehicule' },
+    { choix: 'ouvrage' }, { choix: 'batiment' }, { choix: 'contact' }, { choix: 'dieu' }, { choix: 'benediction' }, { choix: 'etablissement' }, { choix: 'possession' },
     { choix: 'creancier' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' },
     { choix: 'discipline' },
   ],
@@ -380,7 +389,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentCarriereNonCouvert: [{ talent: { id: 'lire-ecrire' } }],
   talentNonApprenable: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   etablissementSansCredit: [{ sorte: { id: 'auberge' } }],
-  archetypeInconnu: [{ id: 'absent' }],
 };
 const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
 const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);

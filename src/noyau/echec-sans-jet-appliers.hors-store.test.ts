@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { buildStageSteps } from './travelPostes';
 import { seaActivityRefus } from './seaActivities';
 import { applierDe, startCascade } from './cascade';
-import { spyApplier, TESTE_DE_TEST, lignesDeLApplier } from './cascade.testkit';
+import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { ECHEC_SANS_JET } from '../engine/tests';
 import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
@@ -31,6 +31,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,6 @@ const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial
 
 const appliquer = (step: CascadeStep, hero?: Combatant) =>
   applierDe(step.kind)!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
-const ligneDe = (out: ReturnType<typeof appliquer>): string => lignesDeLApplier(out).join(' ');
 const refusRagot = (h: Combatant) => refusNePeutTenter(h, { skill: { id: 'ragot' } });
 
 /** Étape MONO de Ragot non tentable, montée par `monoStep` avec le refus de son porteur. */
@@ -155,13 +155,13 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
     const avant = banc.getState().gameTime;
     const out = appliquer(step, hero);
     expect(banc.getState().gameTime).toBe(avant + MINUTES_PER_DAY);
-    expect(ligneDe(out)).toContain(t('mf.rechercheSansJet'));
+    expect(out).toEqual({});
   });
 
   it('port-vente-ragot : aucun acheteur, aucune recherche d’acheteur enchaînée (MDG 15 l.366-372)', () => {
     const PORT = { taille: 4, richesse: 4, production: [] } as unknown as PortProfile;
     banc.setState({
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
       port: { placeId: 'P', label: 'Port', port: PORT, offers: [] },
     } as never);
     const hero = banc.getState().party[0];

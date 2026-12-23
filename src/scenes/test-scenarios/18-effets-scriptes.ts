@@ -104,7 +104,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
       flow: flowFromEffects([
         { type: 'journal', desc: 'Une planche vermoulue cède sous votre pied — vous plongez dans la cave à provisions !' },
         { type: 'fall', target: 'groupe', metres: 3, to: { x: 9, y: 6 } },
-        { type: 'inflictTrauma', kind: 'dechirure', severity: 'mineur', location: 'jambeD' },
+        { type: 'inflictTrauma', trauma: { id: 'dechirure-jambe-mineure' }, location: 'jambeD' },
       ]),
     },
   ],

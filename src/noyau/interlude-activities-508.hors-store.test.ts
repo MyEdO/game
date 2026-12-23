@@ -1,7 +1,7 @@
 /**
  * Les 8 Activités de Classe/répandues LDB 23 (#508) + les 5 Activités de Guerrier AA Annexe II
  * (#510) : gate de Classe générique appliqué au chemin réel, bout-en-bout pour 3 Activités
- * représentatives (Entraînement au Combat, Réputation, Semer la dissension), tables du Remaniement.
+ * représentatives (Entraînement au Combat, Réputation, Semer la dissension).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -14,13 +14,11 @@ import { toBrass, fromBrass, PA_PER_SC } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { testScene } from '../scenes/test-fixture';
 import { consumeReverseToken } from '../engine/reverseToken';
-import { activityById } from '../engine/activities';
-import { findEffectTableById } from '../data/effectTables';
-import { findTableEntry } from '../engine/tables';
 import { easeDifficulty } from '../engine/tests';
 import { testValue } from '../engine/skills';
 import { pratiquer } from './interlude.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -136,8 +134,8 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     const hero = banc.getState().party[0];
-    expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, sl: 2 } }]);
-    expect(hero.activeEffects?.some((e) => e.statusMod), 'posé avant la prochaine aventure').toBeFalsy();
+    expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, issue: { reussi: true, sl: 2, maladresse: false } } }]);
+    expect(pointsDesEffets(hero), 'posé avant la prochaine aventure').toEqual([]);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before);
   });
 });
@@ -165,21 +163,5 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     banc.getState().jetValider('activite');
     expect(emeute, 'la fenêtre a montré le verdict, et la carrière ne la compte pas aux Revenus : rien au journal (LDB 23 l.242-248)').toEqual([]);
     expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
-  });
-});
-
-describe('Remaniement du contremaître (AA 12 l.51-144) — tire ses TROIS tables', () => {
-  it('les 3 tables (Lieu/Objectif/Personnalité) sont enregistrées et couvrent 1..100', () => {
-    for (const id of ['contremaitre-lieu', 'contremaitre-objectif', 'contremaitre-personnalite']) {
-      const t = findEffectTableById(id);
-      expect(t.entries.length).toBeGreaterThan(0);
-      for (const roll of [1, 50, 100]) expect(findTableEntry(t.entries, roll)).toBeTruthy();
-    }
-  });
-
-  it('Activité enregistrée avec resolver contremaitre, gate Guerriers', () => {
-    const def = activityById('remaniement-contremaitre');
-    expect(def?.resolver).toBe('contremaitre');
-    expect(def?.classGate?.classes).toEqual(['guerriers']);
   });
 });

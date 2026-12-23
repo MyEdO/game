@@ -12,7 +12,7 @@ import { faitsDe, type Applique } from '../engine/faits';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { porteUnPionDuCritique } from '../engine/suiviDesCritiques';
 import { tirDOrigine } from '../engine/tests.testkit';
-import { applyFractureEnd, poserLesSequelles, removeSurgicalTrauma, tickTraumaRecovery, type SequelleNeuve } from '../engine/trauma';
+import { applyFractureEnd, poserLesSequelles, removeSurgicalTrauma, surgeryTraumas, tickTraumaRecovery, type SequelleNeuve } from '../engine/trauma';
 import type { Weapon } from '../engine/types';
 import { MAIN_RENDUE, runFlow } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
@@ -320,7 +320,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
     avanceEtapeCascade(get, () => 1);
     expect(porteur().critiquesEnCours).toEqual([{ id }]);
     expect(porteur().criticalWounds).toBe(1);
-    removeSurgicalTrauma(porteur(), undefined, cat);
+    removeSurgicalTrauma(porteur(), surgeryTraumas(porteur())[0].uid, cat);
   }
   expect(porteur().criticalWounds).toBe(0);
 });
@@ -334,7 +334,8 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
       ...table, entries: table.entries.map((e) => ({ ...e, traumas: ['fracture-temoin'] })),
     })),
     'traumas.json': [{ id: 'fracture-temoin', type: 'traumas', label: 'Coude', desc: 'Fracture du témoin',
-      kind: 'fracture', severity: 'majeur', source }],
+      kind: 'fracture', severity: 'majeur', source },
+    { id: 'fracture-mal-ressoudee-membre', type: 'traumas', label: 'Coude tordu', desc: 'Fracture mal ressoudée du témoin', source }],
   }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   banc.recomposer(aa);
   const get = banc.getState;
@@ -346,6 +347,6 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
   const suites: boolean[] = [];
   tickTraumaRecovery(cible, fracture.recoveryDays!, (spec) => suites.push(spec.meta?.crb === true), aa);
   expect(suites).toEqual([true]);
-  applyFractureEnd(cible, false, 'majeur', 'brasG', fracture.label, aa, [], suites[0]);
+  applyFractureEnd(cible, false, 'majeur', 'brasG', aa, suites[0]);
   expect(cible.traumas).toContainEqual(expect.objectContaining({ crb: true, fractureMalRessoudee: 'majeur' }));
 });

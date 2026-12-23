@@ -131,7 +131,7 @@ export function poserLEntrepriseDeDepart(get: Get, set: Set, heros: Pick<Combata
   if (!depart) return;
   if (!entrepriseDuHeros(get(), heros.id)) {
     const { sorte, apport, creancier } = depart;
-    const entrees = batir(get, set, sorte, heros.id, {}, { apports: { [heros.id]: apport }, ...(creancier === undefined ? {} : { creancier }) });
+    const entrees = batir(get, set, sorte, 1, heros.id, {}, { apports: { [heros.id]: apport }, ...(creancier === undefined ? {} : { creancier }) });
     if (!entrees.length) return;
     get().ecrireAuJournal(entrees);
   }

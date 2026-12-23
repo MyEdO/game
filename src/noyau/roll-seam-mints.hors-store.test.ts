@@ -16,7 +16,6 @@ import { battleRng } from './battleRng';
 import type { Jeu } from './etat';
 import {
   monoStep, tableStep, tableStepDone, hostStep, openSequence, rollStep, pushMono, pushChoice, pushHost, pushTable, pushTableDone, pushBand,
-  type HostSpec,
   type TableSpec,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -29,7 +28,7 @@ import type { PendingKey } from './stateFields';
 import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { nightBands } from './nightBands';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -37,7 +36,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
@@ -99,7 +98,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
     const step = monoStep({
       id: 'h', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU,
       ligne: { test: { characteristic: 'force-mentale' } },
-      reveal: { kind: 'effet', title: 'Ce qui vient d’arriver', lines: [ligneDeTexte('a')] },
+      reveal: { kind: 'effet', title: 'Ce qui vient d’arriver', lines: [entreeDeNarration(fixtureText('a'))] },
     }, CATALOGUE)!;
     expect(step.reveal!.title).toBe('Ce qui vient d’arriver');
   });
@@ -255,11 +254,8 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
   });
 });
 
-const ARME = { label: 'Épée', damage: 4 } as unknown as Weapon;
-
 describe('#1262 — hostStep : jamais de fenêtre sans la donnée qu’elle rend', () => {
-  for (const [jet, slot] of Object.entries(PENDING_BY_JET) as [HostJet, PendingKey | null][]) {
-    if (!slot) continue;
+  for (const [jet, slot] of Object.entries(PENDING_BY_JET) as [HostJet, PendingKey][]) {
     it(`jet:'${jet}' sans \`${slot}\` → refusé (DEV : throw) — la cadence auto validerait la fenêtre à vide`, () => {
       expect(() => hostStep(banc.getState, { id: 'h', kind: 'k', jet, actorId: 'H1' } as never)).toThrow(new RegExp(slot));
     });
@@ -272,23 +268,6 @@ describe('#1262 — hostStep : jamais de fenêtre sans la donnée qu’elle rend
       banc.setState({ [slot]: null } as never);
     });
   }
-
-  it('jet:\'maladresse\' : aucun pending à attendre, sa charge vit SUR l’étape', () => {
-    const step = hostStep(banc.getState, { id: 'f', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'H1', maladresse: { weapon: ARME, tableau: 'oups', result: null } })!;
-    expect(step.maladresse!.weapon.label).toBe('Épée');
-  });
-
-  it('jet:\'maladresse\' SANS sa charge → refusé au TYPE (union discriminée)', () => {
-    // @ts-expect-error — `maladresse` requis par la branche `jet:'maladresse'`
-    const nu: HostSpec = { id: 'f', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'H1' };
-    expect(nu.jet).toBe('maladresse');
-  });
-
-  it('une charge de Maladresse sur un AUTRE jet est inexprimable', () => {
-    // @ts-expect-error — `maladresse` interdit hors de sa branche
-    const croise: HostSpec = { id: 'x', kind: 'k', jet: 'attaque', actorId: 'H1', maladresse: { weapon: ARME, tableau: 'oups', result: null } };
-    expect(croise.jet).toBe('attaque');
-  });
 
   it('`groupOwner` est le SEUL canal de possession partagée de la famille (moment de cast partagé)', () => {
     banc.setState({ pendingCast: { marqueur: true } } as never);
@@ -398,7 +377,7 @@ describe('#1262 — les portes d’APPEND', () => {
       table: { tableId: TABLE },
       result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-      outcome: [{ entree: ligneDeTexte('ligne 60') }],
+      outcome: [{ entree: entreeDeNarration(fixtureText('ligne 60')) }],
     }, CATALOGUE);
     const [st] = etapes();
     expect(st.table!.result!.id).toBe('haute');

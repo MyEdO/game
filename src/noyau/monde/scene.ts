@@ -7,9 +7,10 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
-import type { ambianceSchema, QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
+import type { ambianceSchema, EnvironnementDeScene, QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
+import type { MagicEnvironment } from '../../engine/magicEnvironment';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
@@ -80,6 +81,8 @@ export interface SceneEntity {
   z?: number;
   /** Orientation MONDE (8 directions) — éditable, projetée au rendu (project + camRot). */
   facing?: Dir8;
+  /** DÉCOR : les degrés horaires dont il tourne au-delà de `facing`, pour suivre un mur de biais ; absent = droit. */
+  biaisDeg?: number;
   /** DÉCOR : où son corps se tient dans le jeu libre de son empreinte (`Calage`, `ancreDuDecor`) ; absent = centré. */
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */
@@ -338,11 +341,13 @@ export interface Scene {
   /** Classification écologique de la Scène (éditable) — lue par les attributs de Domaine liés à
    *  l'environnement (LDB 48 l.690 : la Vie/Ghyran gagne +10 à Incanter/Focaliser en zone rurale ou
    *  sauvage). Absent = non spécifié (aucun bonus d'environnement). */
-  environment?: 'rural' | 'urbain' | 'sauvage';
+  environment?: EnvironnementDeScene;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
+  /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
+  magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
    *  ou `'auto'`/absent = suit l'horloge via `ambiance` (extérieur de nuit = sombre). Lu par `ambientScalar`. */
   ambientLight?: string;

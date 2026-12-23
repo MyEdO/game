@@ -7,6 +7,7 @@ import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
+import { apportsDesTalents } from './talentsPossedes';
 import { SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -16,6 +17,7 @@ import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { effetsAgissants } from './suspension';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
@@ -26,21 +28,19 @@ export function bonus(value: number): number {
   return Math.floor(value / 10);
 }
 
-/**
- * Caractéristique de BASE + modificateurs de PROFIL des traits `liveTraits` (Élite/Coriace/Brutal…), SANS les
- * effets volatils (mutations/traumas/maladies/buffs). Reproduit EXACTEMENT l'ancienne valeur cuite au spawn
- * (`characteristics` incluait les charMods de trait, mais pas les mutations) — pour les rares lecteurs BRUTS
- * qui lisaient `c.characteristics[key]` et attendaient « base + traits » (roll d'Initiative, capacité
- * d'Encombrement, polymorphe, affichage). Les lecteurs qui veulent l'effectif TOTAL prennent `effectiveChar`.
- */
-export function baseWithTraits(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0);
+/** La Caractéristique `key` du profil de `c`, le +5 d'un Talent compris (« de départ », LDB 10 l.36 ; CRB 021 l.584) : sa
+ *  valeur stockée, les `charMod` de ses Traits en direct (`liveTraits`) et de ses Talents acquis, au niveau borné
+ *  (`apportsDesTalents`). Mutations, séquelles, maladies et effets actifs s'y ajoutent dans `effectiveChar`. */
+export function caracDeProfil(
+  c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'liveTraits' | 'talents'>>, key: CharKey, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
 }
 
-/** La Caractéristique initiale de `c` : sa base avec ses modificateurs de profil (`baseWithTraits`), ses Augmentations
- *  (`charAdvances`) ôtées. LDB 09 l.44 */
+/** La Caractéristique initiale de `c` : celle de son profil (`caracDeProfil`), ses Augmentations (`charAdvances`) ôtées.
+ *  LDB 10 l.36 ; CRB 021 l.584 */
 export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return baseWithTraits(c, key, cat) - (c.charAdvances?.[key] ?? 0);
+  return caracDeProfil(c, key, cat) - (c.charAdvances?.[key] ?? 0);
 }
 
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :
@@ -76,7 +76,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 /** `volatileCharEntries` sans le malus d'Encombrement. */
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
-  const entries: VolatileEntry[] = (c.activeEffects ?? []).filter((e) => e.characteristic === key && retenu(e))
+  const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
   entries.push(...penalitesDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
@@ -223,7 +223,7 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
   const mods = passiveMods(c, cat);
   const lire = (k: CharKey): number => charDesBlessures(c, k, cat, mods);
   const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
-  const effets = (c.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
+  const effets = effetsAgissants(c).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),
     facteur: facteurDesBlessures(c.traits, cat),

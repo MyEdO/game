@@ -3,15 +3,15 @@
  * faîtage (`crest`), souches (`flue`), solins et frettes (`fittings`), ferronnerie et lucarnes (`finishRoof`). Les
  * émissions sont de rôle `masse`. La souche, ses solins et sa fumée sont émis ensemble après le choix du foyer.
  */
-import { pointDEcartNul, seCoupent } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
+import { dansLeContour, pointDEcartNul, seCoupent } from '../../../geometry/contour';
 import type { OpDAngle, PlanDeCoupe } from './angles';
 import { atelierDeBati, patine, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import type { Comble } from './comble';
 import type { lotDe, Plan } from './lot';
 
 type Lignes = ReturnType<Comble['lignes']>;
-type Couverture = NonNullable<ReturnType<typeof lotDe>['maison']['couverture']>;
+type MaisonLue = ReturnType<typeof lotDe>['maison'];
+type Couverture = NonNullable<MaisonLue['couverture']>;
 
 /** L'écart sous lequel une pente, une course ou une demi-portée lue au comble égale le seuil du POC qui la juge (m) :
  *  elles se lisent par différences de hauteurs, la demi-portée de `flue` à 2e-10 près sur `rue-du-48`, et un lot du
@@ -31,6 +31,8 @@ export interface LotDeToiture {
   faitages: Lignes;
   coiffes?: readonly { centre: Plan; rayon: number }[];
   sansFenetres?: boolean;
+  /** Des lucarnes hautes et pointues sur chaque pan qui s'y prête, sans tirage. */
+  lucarnes?: MaisonLue['lucarnes'];
   comble: Pick<Comble, 'hauteur'>;
   type: string;
   seed: number;
@@ -309,7 +311,7 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
     return faitages;
   }
 
-  function finishRoof({ emprise, x, z, a, h, ring, color, faitages, coiffes, comble, type, seed, sansFenetres }: LotDeToiture) {
+  function finishRoof({ emprise, x, z, a, h, ring, color, faitages, coiffes, comble, type, seed, sansFenetres, lucarnes }: LotDeToiture) {
     const percements: OpDAngle[] = [];
     const rich = ['villas', 'marchand', 'place'].includes(type);
     for (const faitage of faitages) {
@@ -337,18 +339,18 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
           }
         }
       }
-      if (sansFenetres || seed % 4 === 0 || type === 'roc') continue;
+      if (!lucarnes && (sansFenetres || seed % 4 === 0 || type === 'roc')) continue;
       const reserves = coiffes?.map(({ centre: [cx, cz], rayon }) => {
         const dx = cx - ox, dz = cz - oz;
         return { X: dx * Math.cos(angle) + dz * Math.sin(angle), Z: dz * Math.cos(angle) - dx * Math.sin(angle), rayon };
       });
-      const count = length > 10.9 && seed % 2 === 0 ? 2 : 1;
+      const count = length > 10.9 && (lucarnes || seed % 2 === 0) ? 2 : 1;
       for (const [i, s] of sides.entries()) for (let k = 0; k < count; k++) {
         const slope = pentes[i];
         if (slope < 0.61 - PRES) continue;
         base(ox, oz, angle);
         const mid = l + (length * (k + 0.5)) / count, X = courses[i] * 0.736;
-        const R = rich ? 0.902 : 0.773, height = rich ? 1.497 : 1.25, peak = height + 0.86;
+        const R = lucarnes ? 0.66 : rich ? 0.902 : 0.773, height = lucarnes ? 1.42 : rich ? 1.497 : 1.25, pignon = lucarnes ? 1.5 : 0.86, peak = height + pignon;
         const back = peak / slope;
         const rive = R + 0.209, avance = 0.39, bois = 0.149;
         if (reserves?.some((t) => {
@@ -393,14 +395,14 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
         for (const t of sides) {
           box(t * (R + largeur / 2) / 2, (bas + haut) / 2, 0, R - largeur / 2, haut - bas, 0.193, 'mortar', wall, 2.38);
           face('worn', 0x8c6b4c, [[t * R, Y, 0], [t * R, y, 0], [t * R, y, -height / slope]], 0.713, 0.73);
-          const p = (n: number, Zp: number): PointDeBati => [t * n, top - (0.86 * n) / R, Zp];
+          const p = (n: number, Zp: number): PointDeBati => [t * n, top - (pignon * n) / R, Zp];
           const retour = (p(rive, 0)[1] - Y) / slope;
           face('roof', color, [p(rive, avance), p(rive, -retour), p(0, -back), p(0, avance)], 1, 1, 0, 0,
             [[0, 0], [(retour + avance) / 3.3, 0], [(back + avance) / 3.3, 1.37 / 3.3], [0, 1.37 / 3.3]]);
           const joue = height / slope;
           face('worn', 0x997253, [[0, top - 0.045, 0], [0, top - 0.045, -back], [t * R, y - 0.045, -joue], [t * R, y - 0.045, 0]],
             1, 1, 0, 0, [[0, 0], [back / 2.8, 0], [joue / 2.8, rampant / 2.8], [0, rampant / 2.8]]);
-          rod([0, top - 0.12, -0.084], [t * (R - 0.094), y - 0.12 + 0.86 * 0.094 / R, -0.084], 0.091, 0.12, chene);
+          rod([0, top - 0.12, -0.084], [t * (R - 0.094), y - 0.12 + pignon * 0.094 / R, -0.084], 0.091, 0.12, chene);
           box(t * (largeur / 2 + 0.051), (bas + haut) / 2, -0.117, 0.102, haut - bas, 0.107, 'ash', chene);
           const bord = t * (largeur / 2 - 0.002);
           face('ash', tablette, [[bord, bas, -0.117], [bord, bas, 0.095], [bord, haut, 0.095], [bord, haut, -0.117]], 0.106, (haut - bas) / 2);
@@ -412,7 +414,7 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
         box(0, haut + 0.039, -0.108, 2 * R - 0.17, 0.082, 0.129, 'ash', chene);
         box(0, bas - 0.039, -0.076, 2 * R - 0.12, 0.082, 0.341, 'oak', tablette);
         box(0, bas - 0.093, -0.153, largeur + 0.213, 0.048, 0.109, 'ash', chene);
-        box(0, y + 0.413, 0.152, 0.108, 0.83, 0.135, 'ash', timber);
+        box(0, y + (pignon - 0.034) / 2, 0.152, 0.108, pignon - 0.03, 0.135, 'ash', timber);
         box(0, Y + 0.066, 0.173, R * 2 + 0.238, 0.169, 0.368, 'ash', timber);
         panel('lattice', seed % 3 ? 0xffc475 : 0x483a31, 0, bas, 0.0965, largeur, haut - bas);
         box(0, Y + height * 0.5, 0.164, 0.081, height, 0.133, 'ash', timber);

@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { applyOps } from '../engine/ops';
 import { type Applique, faitsDe } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { desDuTest } from '../engine/dice.testkit';
 import { startCascade, advanceCascade, type CascadeApplier } from './cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -40,7 +40,7 @@ describe('le ton d’une conséquence d’étape naît avec son application (#45
     const appliers: Record<string, CascadeApplier> = {
       // Une ligne AUTHORÉE sans ton, puis une conséquence appliquée (Exténué) versée derrière elle.
       authoreePuisFait: () => {
-        const applique: Applique = [ligneDeTexte('Brawn tient son poste.')];
+        const applique: Applique = [entreeDeNarration(fixtureText('Brawn tient son poste.'))];
         appliquee = applyOps(banc.getState().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
         applique.push(...appliquee);
         return { applique };
@@ -57,7 +57,7 @@ describe('le ton d’une conséquence d’étape naît avec son application (#45
     const etape = validee('authoreePuisFait');
     expect(faitsDe(appliquee).length, 'l’application porte son fait').toBeGreaterThan(0);
     const [authoree, ...duFait] = etape.outcome!.map((l) => l.entree);
-    expect(authoree).toEqual({ sorte: 'ligne', texte: 'Brawn tient son poste.' });
+    expect(authoree).toEqual({ sorte: 'narration', texte: 'Brawn tient son poste.' });
     expect(duFait.length).toBeGreaterThan(0);
     expect(duFait).toEqual(appliquee);
     expect(banc.getState().journal.slice(-etape.outcome!.length)).toEqual(etape.outcome!.map((l) => l.entree));

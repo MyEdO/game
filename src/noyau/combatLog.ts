@@ -5,7 +5,7 @@
  * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + `entree`
  * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
-import { conditionIdInText, conditionSeverity } from '../engine/conditions';
+import { conditionSeverity } from '../engine/conditions';
 import { entreeDeGeste, type CampDuJet, type Designe, type EntreeDuJournal, type GesteJoue } from '../engine/journal';
 import type { ActionId } from '../data/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -118,7 +118,7 @@ export function journaliser(
   if (!evenements.length) return;
   const b = get().battle;
   if (!b) {
-    get().ecrireAuJournal(evenements.map((e) => e.entree));
+    for (const { entree, actorId } of evenements) get().ecrireAuJournal(entree, actorId);
     return;
   }
   set({ battle: { ...b, log: prolonger(get(), b.log, evenements) } });
@@ -167,11 +167,9 @@ const IMPORTANT: Set<CombatEventKind> = new Set([
 ]);
 
 /** Un évènement `condition` est important s'il nomme un État INCAPACITANT (Sonné, À terre…
- *  — sévérité ≥ 50, `conditionSeverity`). L'État est son `entite` ; un évènement d'un site encore sans id le
- *  retrouve dans son texte (`conditionIdInText`, scan partagé avec la bannière, stock de
- *  `condition-event-counter.test.ts`, #1330). */
+ *  — sévérité ≥ 50, `conditionSeverity`). L'État est son `entite`, sinon celui de son fait. #1330 */
 function isImportantCondition(e: CombatEvent, cat: Catalogue): boolean {
-  const id = (e.entite?.kind === 'etat' ? e.entite.id : undefined) ?? (e.entree.sorte === 'fait' ? (e.entree.fait.genre === 'etat' ? e.entree.fait.id : undefined) : e.entree.sorte === 'ligne' ? conditionIdInText(e.entree.texte, cat) : undefined);
+  const id = (e.entite?.kind === 'etat' ? e.entite.id : undefined) ?? (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' ? e.entree.fait.id : undefined);
   return id !== undefined && conditionSeverity(id, cat) >= 50;
 }
 

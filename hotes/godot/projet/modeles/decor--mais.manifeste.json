@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "mais"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "feuillage",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "paille",
+      "palette": "accent",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "61ab804cabd1a032fe0ab109fe359c96d9c03d09a8353739359ea9eac3c3dbcb",
+    "octets": 271152
+  }
+}

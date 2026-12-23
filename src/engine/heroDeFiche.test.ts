@@ -111,6 +111,12 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(h.size).toBe('petite');
   });
 
+  it('l’Indice formulé d’un Trait d’espèce se lit sur le profil, Talents compris', () => {
+    const species = livreDe(cat)['species.json']!.map((s) => (s.id === 'halflings' ? { ...s, traits: [{ id: 'arme', value: { bonusOf: 'force-mentale' } }] } : s));
+    const h = heroDeFiche(HALFLING_HERBORISTE, idsDeTest, catalogueDeTest({ ...livreDe(cat), 'species.json': species as never }));
+    expect(h.traits?.find((t) => t.id === 'arme')?.value).toBe(5);
+  });
+
   it('N3 à deux carrières : carrière actuelle, parcours, désignations, Niveau complété, sorts sans doublon', () => {
     const h = heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest, cat);
     const f = PRETRE_PUIS_HORS_LA_LOI;

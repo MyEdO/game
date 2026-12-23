@@ -1,5 +1,5 @@
 """Données de la scène (#4335) : un GLB par décor `pupitre-chef`, `tribune`, `balustrade-loge`, `rangee-sieges`,
-`rideau-scene`, `escalier-loge`, `lustre-opera`, `portant-costumes` et `decor-flat` de `src/data/props.json`, bâti dans
+`rideau-scene`, `rideau-de-box`, `escalier-loge`, `lustre-opera`, `portant-costumes` et `decor-flat` de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions
 d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le repère de
 `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut).
@@ -18,6 +18,8 @@ d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la
 - `rideau-scene` : une tringle de fer à pommes et ses anneaux ; une frise plissée et festonnée pendue à la tringle,
   bordée d'un galon doré qui suit ses plis ; deux pans plissés du sol à la frise, serrés à mi-hauteur vers le dehors
   par une embrasse de deux cordons dorés.
+- `rideau-de-box` (#7260, Livre d'Ubersreik 04 l.140) : la même tringle, courte ; un seul pan lourd, tiré sur le côté,
+  pendu à ses anneaux.
 - `escalier-loge` : quatre marches de planches sur leurs joues, contremarches sous le nez ; à gauche, sur la lisse
   basse de la recette, deux pilastres à chanfreins arrêtés coiffés d'une boule de laiton, un limon et une main
   courante rampants, des balustres tournés entre eux.
@@ -53,6 +55,7 @@ MATERIAUX = {
     "balustrade-loge": {**BOIS, **LAITON, **TOILE},
     "rangee-sieges": {**BOIS, **TOILE, **LAITON},
     "rideau-scene": {**FER, **TOILE, **LAITON},
+    "rideau-de-box": {**FER, **TOILE},
     "escalier-loge": {**BOIS, **LAITON},
     "lustre-opera": {**LAITON, **FER, "cire": ("corps", "cire"), "flamme": ("accent", "braises")},
     "portant-costumes": {**FER, "rouge": ("vet1", "toile-rouge"), "ardoise": ("vet2", "drap-terne"),
@@ -61,7 +64,7 @@ MATERIAUX = {
 }
 
 BUDGET_TRIANGLES = {"pupitre-chef": 1500, "tribune": 4500, "balustrade-loge": 3200, "rangee-sieges": 4500,
-                    "rideau-scene": 5000, "escalier-loge": 3000, "lustre-opera": 5000, "portant-costumes": 3000,
+                    "rideau-scene": 5000, "rideau-de-box": 1500, "escalier-loge": 3000, "lustre-opera": 5000, "portant-costumes": 3000,
                     "decor-flat": 1200}
 
 ANGLE_LISSE = {"bois": 40, "fer": 40, "laiton": 40, "toile": 60, "papier": 30, "cire": 40, "emet": 40, "rouge": 60,
@@ -208,6 +211,14 @@ RIDEAU = {
             "rangs": ((0.0, 0.92, 0.8), (0.35, 0.8, 0.75), (0.8, 0.25, 0.6), (1.0, 0.0, 0.5), (1.2, 0.2, 0.55),
                       (1.6, 0.8, 0.7), (1.9, 1.0, 0.75), (2.0, 1.0, 0.75)), "plis": 7, "pas": 4},
     "cordon": {"rayon": 0.95, "brin": 0.28, "segments": (14, 5)},
+}
+
+# Rideau de box : rangs de la tringle et du pan ; la barre de `RIDEAU`, son nombre d'anneaux sur le pan ; `rangs` du pan :
+# (part de la hauteur, part de la demi-largeur, part de la demi-épaisseur où creusent les plis) (`geometrie.onde`).
+RIDEAU_DE_BOX = {
+    "tringle": 0, "pan": 1, "anneaux": 6, "epais": 0.1,
+    "rangs": ((0.0, 1.0, 0.8), (0.3, 0.97, 0.75), (0.7, 0.9, 0.7), (0.94, 0.86, 0.6), (1.0, 0.86, 0.35)),
+    "plis": 6, "pas": 5,
 }
 
 # Escalier : rangs des marches, de la plus basse à la plus haute ; `rampe` (`geometrie.rampe`) : rang de la lisse

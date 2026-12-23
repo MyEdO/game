@@ -245,19 +245,19 @@ Le bateau des aventuriers est entreposé ici depuis sa confiscation (voir *Confi
 
 Les événements suivants peuvent être utilisés pendant que les aventuriers explorent la caverne, pour créer une atmosphère de peur et de tension.
 
-#### 0 *Traces de ventouses*
+#### *Traces de ventouses*
 
 Les aventuriers aperçoivent des traces de ventouse humides et visqueuses sur les murs et le sol de la caverne. Ces marques peuvent être effacées, mais elles laissent un résidu gluant sur tout ce qui les touche.
 
-#### 0 *Rictus*
+#### *Rictus*
 
 L'un des aventuriers aperçoit un visage souriant désincarné, qui apparaît près du plafond, flottant dans les airs, et disparaît en une fraction de seconde. Le Personnage doit faire un Test de **Calme Intermédiaire (+0)**. S'il échoue, dites à son joueur qu'il est perturbé par cette vision. Cela n'a aucune conséquence sur le jeu, mais ajoute de la tension.
 
-#### 0 *Hurlements*
+#### *Hurlements*
 
 De temps en temps, des hurlements à glacer le sang résonnent dans les galeries, ayant l'air de venir de toutes les directions. Brutagh sait où l'acoustique des tunnels crée les meilleurs échos.
 
-#### 0 *Cliquetis de pierres*
+#### *Cliquetis de pierres*
 
 Brutagh se sert du son de pierres qui s'entrechoquent pour attirer les aventuriers dans une direction plutôt qu'une autre ; par exemple, vers l'antre des chauves-souris (Zone 6) ou des rats (Zone 4).
 
@@ -1056,9 +1056,9 @@ Cette chambre est inoccupée pour le moment. Elle renferme un lit et un coffre v
 
 En ouvrant la porte, les aventuriers se trouvent assaillis par le tictac bruyant de centaines d'horloges, certaines aussi petites qu'un poing, d'autres aussi grandes que l'étage d'une tour. Les horloges indiquent toutes une heure différente, et certaines sonneront pendant que les aventuriers explorent la pièce. Vous pouvez choisir parmi les événements ci-dessous ou en inventer d'autres.
 
-- 0 **Des carillons assourdissants :** de nombreuses horloges sonnent en même temps. Le bruit est si fort que la pièce se met à trembler. Les aventuriers doivent réussir un Test de **Résistance Intermédiaire (+0)**, sinon ils gagnent l'État *Sonné*.
-- 0 **Le pendule à coucou :** un coucou de presque 1 mètre de haut sort d'une horloge et cogne un Personnage (CC 30, F 20, I 30, Dégâts BF+2). Le Personnage peut essayer d'esquiver. Le coucou attaquera ensuite toutes les heures.
-- 0 **Les chevaliers :** deux chevaliers mécaniques s'élancent l'un contre l'autre en sortant probablement d'horloges voisines. Ils frappent quiconque se trouve sur leur chemin (CC 45, F 40, I 30, Dégâts BF+6, Empaleuse). Les Personnages concernés peuvent essayer d'esquiver.
+- **Des carillons assourdissants :** de nombreuses horloges sonnent en même temps. Le bruit est si fort que la pièce se met à trembler. Les aventuriers doivent réussir un Test de **Résistance Intermédiaire (+0)**, sinon ils gagnent l'État *Sonné*.
+- **Le pendule à coucou :** un coucou de presque 1 mètre de haut sort d'une horloge et cogne un Personnage (CC 30, F 20, I 30, Dégâts BF+2). Le Personnage peut essayer d'esquiver. Le coucou attaquera ensuite toutes les heures.
+- **Les chevaliers :** deux chevaliers mécaniques s'élancent l'un contre l'autre en sortant probablement d'horloges voisines. Ils frappent quiconque se trouve sur leur chemin (CC 45, F 40, I 30, Dégâts BF+6, Empaleuse). Les Personnages concernés peuvent essayer d'esquiver.
 
 ### **57. La chambre de dame Ingrid**
 
@@ -1157,10 +1157,10 @@ Les étagères contre les murs de la pièce, sont remplies de livres sur la néc
 
 Les Personnages possédant le Talent Lire/Écrire peuvent fouiller la bibliothèque à la recherche de livres magiques en faisant un Test de **Perception Très Difficile (-30)** ou de **Recherche Intermédiaire (+0)**. Des bonus sur ce Test sont disponibles :
 
-- 0 +10 pour chaque Niveau de Carrière de Lanceur de Sorts atteint
-- 0 +10 si le Personnage possède la Compétence Savoir (Magie)
-- 0 +10 si le Personnage possède la Compétence Langue (Magick)
-- 0 Pour toute autre langue que le Personnage connaît (sauf Bataille, Grumbarth et Langage des voleurs) : +5
+- +10 pour chaque Niveau de Carrière de Lanceur de Sorts atteint
+- +10 si le Personnage possède la Compétence Savoir (Magie)
+- +10 si le Personnage possède la Compétence Langue (Magick)
+- Pour toute autre langue que le Personnage connaît (sauf Bataille, Grumbarth et Langage des voleurs) : +5
 
 Une réussite à ce Test révèle la présence d'autant de grimoires que de Degrés de Réussite.
 
@@ -1272,18 +1272,18 @@ Les joueurs grognards s'attendront sûrement à devoir affronter le monstre, mai
 
 L'éclair qui a donné la vie au monstre pourrait avoir eu des conséquences que même dame Margritte n'avait pas envisagées.
 
-- 0 Le monstre pourrait être imprégné d'électricité au point que ses attaques infligent 1d10 dégâts de foudre supplémentaires, et ne tiennent pas compte des armures en métal. Quiconque touche le monstre ou le frappe avec une arme de corps à corps en métal subira également 1d10 dégâts de foudre. Si vous le souhaitez, les pommeaux en bois ou en cuir peuvent prévenir de cet effet.
-- 0 La grande décharge électrique qu'il a reçue peut également rendre le monstre magnétique. Les armes en fer et en acier iraient donc se coller contre lui, et pour les décoller et espérer attaquer de nouveau, il faudra un Test de **Force Intermédiaire (+0)** et une Action supplémentaire. Les Personnages qui portent une armure métallique et qui s'approchent suffisamment du monstre pour pouvoir le toucher avec une arme à faible portée (60 centimètres) se retrouvent collés à la créature et gagnent un État *Empêtré*. Les tentatives d'Empoignades du monstre gagnent un bonus de +10.
-- 0 Les attaques électriques comme l'Arc de T'Essla du Domaine des Cieux ne feront pas de dégâts et donneront même au monstre le nombre de Points de Blessure qu'il aurait dû subir. Le monstre évite également tous les États engendrés par ces attaques.
+- Le monstre pourrait être imprégné d'électricité au point que ses attaques infligent 1d10 dégâts de foudre supplémentaires, et ne tiennent pas compte des armures en métal. Quiconque touche le monstre ou le frappe avec une arme de corps à corps en métal subira également 1d10 dégâts de foudre. Si vous le souhaitez, les pommeaux en bois ou en cuir peuvent prévenir de cet effet.
+- La grande décharge électrique qu'il a reçue peut également rendre le monstre magnétique. Les armes en fer et en acier iraient donc se coller contre lui, et pour les décoller et espérer attaquer de nouveau, il faudra un Test de **Force Intermédiaire (+0)** et une Action supplémentaire. Les Personnages qui portent une armure métallique et qui s'approchent suffisamment du monstre pour pouvoir le toucher avec une arme à faible portée (60 centimètres) se retrouvent collés à la créature et gagnent un État *Empêtré*. Les tentatives d'Empoignades du monstre gagnent un bonus de +10.
+- Les attaques électriques comme l'Arc de T'Essla du Domaine des Cieux ne feront pas de dégâts et donneront même au monstre le nombre de Points de Blessure qu'il aurait dû subir. Le monstre évite également tous les États engendrés par ces attaques.
 
 #### **Attendez... Quoi ?**
 
 Dame Margritte abaisse la plateforme et révèle... un simple tas de cendres noires dont la forme fait penser à celle d'un être humain. Tout le monde regarde vers la plateforme pendant un moment, perplexe et incrédule, puis :
 
-0 Les cendres se soulèvent en tourbillons et s'agglutinent pour former une silhouette humanoïde en l'espace d'1 Round. L'être attaque le Personnage le plus proche (même s'il s'agit de dame Margritte) en utilisant le profil d'un fantôme. Il
+- Les cendres se soulèvent en tourbillons et s'agglutinent pour former une silhouette humanoïde en l'espace d'1 Round. L'être attaque le Personnage le plus proche (même s'il s'agit de dame Margritte) en utilisant le profil d'un fantôme. Il
 
 - s'agit malgré tout d'un Mort-vivant, ce qui veut dire que dame Margritte a encore une chance de pouvoir le contrôler et diriger ses attaques si elle réussit son Test opposé de Force Mentale contre lui.
-- 0 Les câbles électriques raccordés au cerf-volant se décrochent et se balancent dangereusement dans la pièce, menaçant de donner une décharge infligeant 10 Points de Blessure à quiconque entre en contact avec, en ignorant les armures métalliques. Lancez 1d100 pour déterminer leur position si nécessaire. À chaque Round, tous les Personnages présents dans le laboratoire (y compris dame Margritte) devront faire un Test d'**Agilité Intermédiaire (+0)** pour éviter les câbles. Dépenser une Action pour ce Test donne un bonus équivalant l'Intelligence du Personnage.
+- Les câbles électriques raccordés au cerf-volant se décrochent et se balancent dangereusement dans la pièce, menaçant de donner une décharge infligeant 10 Points de Blessure à quiconque entre en contact avec, en ignorant les armures métalliques. Lancez 1d100 pour déterminer leur position si nécessaire. À chaque Round, tous les Personnages présents dans le laboratoire (y compris dame Margritte) devront faire un Test d'**Agilité Intermédiaire (+0)** pour éviter les câbles. Dépenser une Action pour ce Test donne un bonus équivalant l'Intelligence du Personnage.
 
 #### **La machine infernale**
 
@@ -1468,16 +1468,16 @@ Ou du moins, c'est ce qu'on croit. Au moins l'un des membres de la famille Wittg
 
 En plus des points que vous pouvez donner pour une bonne interprétation et des idées intelligentes à la fin de la session, des PX sont attribués pour les éléments suivants :
 
-- 0 30 points pour avoir convaincu les hors-la-loi de les aider.
-- 0 30 points pour avoir vaincu Kratz et les gardes.
-- 0 100 points pour être entré dans le château.
-- 0 50 points pour avoir repris la haute lice et la tour de garde.
-- 0 30 points pour avoir vaincu le capitaine Hegel.
-- 0 30 points pour avoir capturé ou tué le lieutenant Doppler.
-- 0 30 points pour avoir détruit l'expérience de dame Margritte.
-- 0 30 points pour avoir capturé ou tué dame Margritte.
-- 0 30 points pour avoir trouvé la chambre de la malepierre.
-- 0 1 Point de Destin et 150 PX si le château a été détruit.
+- 30 points pour avoir convaincu les hors-la-loi de les aider.
+- 30 points pour avoir vaincu Kratz et les gardes.
+- 100 points pour être entré dans le château.
+- 50 points pour avoir repris la haute lice et la tour de garde.
+- 30 points pour avoir vaincu le capitaine Hegel.
+- 30 points pour avoir capturé ou tué le lieutenant Doppler.
+- 30 points pour avoir détruit l'expérience de dame Margritte.
+- 30 points pour avoir capturé ou tué dame Margritte.
+- 30 points pour avoir trouvé la chambre de la malepierre.
+- 1 Point de Destin et 150 PX si le château a été détruit.
 
 Comme toujours, n'hésitez pas à attribuer des PX aux joueurs qui selon vous le méritent, en utilisant les récompenses ci-dessus comme modèle.
 

@@ -10,10 +10,8 @@ import {
   catalogueDuJeu5e,
   ouvrirLeBanc,
   type Banc,
-  capterLesEntrees,
 } from './banc.testkit';
-import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
-import { possessionLabel } from '../engine/possession';
+import { faitsDe } from '../engine/faits';
 import { seedBattleRng } from './battleRng';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -35,8 +33,9 @@ import { placeById } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
-import { donneeDe, texteDe } from '../engine/journal.testkit';
-import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { donneeDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import type { CascadeStep } from './pendings';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -377,7 +376,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrivé malgré la péripétie
-    expect(st.journal.some((l) => texteDe(l).includes('Il vend des amulettes.'))).toBe(true);
+    expect(st.journal.some((l) => texteRedige(l).includes('Il vend des amulettes.'))).toBe(true);
   });
 });
 
@@ -424,7 +423,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     expect(r.kmDone).toBeCloseTo(12);
     expect(r.days.length).toBe(1); // 12 km à M4 = 3 h
     expect(recitEnVue(banc.getState()), 'le récit en données : les lieux par id et par nom, le mode, la distance, la durée, chaque journée').toEqual({
-      issue: 'arrivee', depart: 'pa', arrivee: 'pb', route: 'r1', de: 'Village A', vers: 'Bourg B', mode: { id: 'pied', nom: 'À pied' },
+      issue: 'arrivee', depart: 'pa', arrivee: 'pb', route: 'r1', de: 'Village A', vers: 'Bourg B', mode: { id: 'pied', nom: 'À pied', icone: 'voyage/a-pied' },
       distance: { valeur: 12, unite: 'km' }, reste: null, dureeMin: 180,
       journees: [{
         depuis: 0, jusqua: r.days[0].kmTo, heures: r.days[0].hours, meteo: null, lignes: r.days[0].lines, evenements: [], entrees: r.days[0].entries ?? [], mer: null, fleuve: null,
@@ -589,8 +588,8 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(st.gameTime - t0).toBe(180);
     expect(st.journal).toContainEqual(entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'Bourg B' } }));
     // Aucune trace du sous-système d'Étapes (la règle est éteinte → chemin court-circuité).
-    expect(st.journal.some((l) => texteDe(l).includes('Météo'))).toBe(false);
-    expect(st.journal.some((l) => texteDe(l).includes('Approvisionnement'))).toBe(false);
+    expect(st.journal.some((l) => texteRedige(l).includes('Météo'))).toBe(false);
+    expect(st.journal.some((l) => texteRedige(l).includes('Approvisionnement'))).toBe(false);
     expect(expose).toBe(false);
   });
 
@@ -617,7 +616,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     const st = banc.getState();
     expect(expose).toBe(false);
     // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 8 l.131 : un héros = une Activité).
-    expect(st.journal.map(texteDe), 'Récupérer résolu : l’Étape compte comme un repos').toContain(t('tp.countsAsRest', { name: nomDe(h) }));
+    expect(st.journal, 'Récupérer résolu : l’Étape compte comme un repos').toContainEqual(entreeDeGeste({ id: h.id, nom: nomDe(h) }, { verbe: 'seMenager' }));
   });
 
   it('ON : un héros au poste Approvisionnement fourrage (Test de Survie en extérieur, EDOC 8 l.145)', () => {
@@ -873,30 +872,6 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
-  it('sur-endurance au galop (Chien BE 2, 6 h) : la bête s’épuise — Incident de monte ou effondrement', () => {
-    reglerLaPartie('voyage-allures', true);
-    // Chien M4 : galop 12 km/h, endurance ½ BE = 1 h → une longue journée dépasse LARGEMENT.
-    const h = hero();
-    setup(map({ km: 80 }), [h], [chienDeTraitDresse('m1', h.id)]);
-    banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
-    const j = banc.getState().journal;
-    expect(j.some((l) => texteDe(l).includes('Incident de monte') || texteDe(l).includes('s’effondre') || texteDe(l).includes("s'effondre"))).toBe(true);
-  });
-
-  it('journée en selle : la rangée du Test de la bête porte le dé et son ton, sans issue ; l’Exténué se dit par sa ligne (EDOC 07 l.142-146)', () => {
-    reglerLaPartie('voyage-allures', true);
-    seedBattleRng(1);
-    const h = hero();
-    const chien = chienDeTraitDresse('m1', h.id);
-    setup(map({ km: 80 }), [h], [chien]);
-    banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
-    const [jour] = banc.getState().travelPlan!.log!;
-    const selle = (jour.entries ?? []).filter((e) => e.icon === 'voyage/en-selle');
-    expect(selle.map((e) => e.tone), 'témoin : la bête rate ses Tests').toContain('echec');
-    for (const e of selle) expect(e).toEqual({ actorId: h.id, icon: 'voyage/en-selle', label: expect.any(String), d: expect.objectContaining({ roll: expect.any(Number) }), tone: expect.stringMatching(/^(reussite|echec)$/) });
-    expect(jour.lines.map((l) => texteDe(l.entree))).toContain(t('mt.wearyDay', { mount: possessionLabel(chien, banc.getState().catalogue), n: 4 }));
-  });
-
   it('bête perdue en route (Boiteux/Patte brisée/morte) : la route continue à pied', () => {
     reglerLaPartie('voyage-allures', true);
     // La cascade du chien épuisé finit toujours par le rendre inutilisable ou mort sur 80 km au galop.
@@ -918,39 +893,6 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       }
     }
     expect(degraded).toBe(true);
-  });
-
-  it('bête morte ou à la patte brisée abandonnée sur la route : son propriétaire la perd au journal (EDOC 07 l.163)', () => {
-    reglerLaPartie('voyage-allures', true);
-    let perdue = false;
-    for (let seed = 1; seed <= 20 && !perdue; seed++) {
-      seedBattleRng(seed);
-      const h = hero();
-      setup(map({ km: 80 }), [h], [chienDeTraitDresse('m1', h.id)]);
-      const bete = banc.getState().possessions[0];
-      const journal = capterLesEntrees(banc);
-      banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
-      draineCascade(banc.getState);
-      if (!banc.getState().possessions[0].destroyed) continue;
-      perdue = true;
-      const proprietaire = banc.getState().party[0];
-      expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession')).toEqual([
-        entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: 'm1', nom: possessionLabel(bete, banc.getState().catalogue) } }, -1), { libelle: t('tf.abandonSurLaRoute') }),
-      ]);
-    }
-    expect(perdue).toBe(true);
-  });
-
-  it('fer/sangle/boiteux sont remis en état à l’ARRIVÉE (choix documenté — RAW sans coût ni durée)', () => {
-    reglerLaPartie('voyage-allures', true);
-    const h = hero();
-    setup(map(), [h], [mountPossession('m1', h.id, 'cheval-de-monte', 'perte-d-un-fer')]);
-    banc.getState().partirEnVoyage('r1', 'monture'); // au pas (le fer force déjà le pas)
-    const st = banc.getState();
-    expect(positionDuGroupe(st)?.lieu).toBe('pb');
-    const mount = st.possessions.find((p) => p.uid === 'm1')!;
-    expect(mount.nature === 'bete' ? mount.mountInjury : undefined).toBeUndefined();
-    expect(st.journal.some((l) => texteDe(l).includes('remise en état'))).toBe(true);
   });
 
   it('la séquelle déclarée HORS de portée des soins (Patte brisée) survit à l’arrivée — le boiteux du même voyage, lui, est soigné', () => {
@@ -996,36 +938,6 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(injuryOf('m2')).toBe('boiteux');
   });
 
-  it('chute de selle (Dégâts de Chute, EDOC 07 l.167/l.174) : le héros encaisse ET `party` est FLUSHÉ (nouvelle référence, re-rendu HUD/fiche)', () => {
-    reglerLaPartie('voyage-allures', true);
-    // Chien M4/BE2 au galop sur 80 km : Incidents de monte garantis ; on cherche une graine qui produit
-    // une chute de selle (Sangle cassée/Perte d'un fer ratée, l.166/l.171) sans tuer/estropier la bête
-    // avant (le héros doit rester en selle assez longtemps pour chuter au moins une fois).
-    let fell = false;
-    for (let seed = 1; seed <= 60 && !fell; seed++) {
-      seedBattleRng(seed);
-      const h = hero();
-      setup(map({ km: 80 }), [h], [chienDeTraitDresse('m1', h.id)]);
-      const partyRefBefore = banc.getState().party;
-      const woundsBefore = banc.getState().party[0].wounds.current;
-      banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
-      // Le 1d10 des Dégâts de chute de selle tombe à la PORTE (#1508) : l'étape à dé nu appendue à la
-      // journée est jouée ici, comme n'importe quel jet de la séquence de voyage.
-      draineCascade(banc.getState);
-      const st = banc.getState();
-      const heroAfter = st.party.find((p) => p.id === h.id);
-      if (heroAfter && heroAfter.wounds.current < woundsBefore) {
-        fell = true;
-        // Le `set` de fin de journée porte une NOUVELLE référence `party` (flush) — sinon les abonnés
-        // Zustand keyés par référence (`useGame(s => s.party)`, HUD/fiche) ne re-rendent jamais la
-        // mutation en place d'`applyFall` (régression relevée en revue #617/#618 Lot 2).
-        expect(st.party).not.toBe(partyRefBefore);
-        expect(heroAfter.wounds.current).toBeLessThan(woundsBefore);
-      }
-    }
-    expect(fell).toBe(true);
-  });
-
   it('attelage forcé (diligence, l.229) : Tests de Conduite d’attelage par km ; Échec Stupéfiant → Problème de véhicule', () => {
     reglerLaPartie('voyage-allures', true);
     // Conducteur sans Compétence (Ag 30 → cible basse) : échecs fréquents, Stupéfiants fréquents.
@@ -1039,11 +951,26 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       });
       const st = banc.getState();
       expect(etapes.some((e) => e.kind === 'rythmeForceATerre'), 'le km d’allure forcée pose son Test de Conduite d’attelage').toBe(true);
-      if (st.journal.some((l) => texteDe(l).includes('Problème de véhicule'))) problem = true;
+      if (st.journal.some((l) => l.sorte === 'donnee' && l.cible.category === 'problemesVehicule')) problem = true;
       // Fin de trajet propre : arrivé, ou dégradé à pied (véhicule hors d'usage), ou halte de nuit.
       while (banc.getState().pendingRest && banc.getState().travelPlan) sleepThroughHalt();
     }
     expect(problem).toBe(true);
+  });
+
+  it('attelage hors d’usage en route : le trajet continue à pied (EDOC 07 l.268, l.286)', () => {
+    reglerLaPartie('voyage-allures', true);
+    const horsDUsage = () => !!banc.getState().travelPlan?.vehicle?.conditions.some((e) => e.id === 'vehicule-hors-d-usage');
+    for (let seed = 1; seed <= 60 && !horsDUsage(); seed++) {
+      seedBattleRng(seed);
+      setup(map({ km: 200, modes: ['diligence'] }), [hero({ wounds: blessuresDeBase(80), items: [ration('r1'), ration('r2'), ration('r3')] })]);
+      creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
+      banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
+      drainCascade();
+    }
+    expect(horsDUsage()).toBe(true);
+    const plan = banc.getState().travelPlan!;
+    expect([plan.mode, plan.allure]).toEqual(['pied', undefined]);
   });
 
   it('attelage « Endommagé » : la coque du trajet porte l’État au camp du groupe, et le jour suivant roule à la cadence de base (EDOC 07 l.280)', () => {

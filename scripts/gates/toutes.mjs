@@ -682,17 +682,6 @@ export const ECRIT_LU = {
       'dist/lustrie/, absent d’un checkout propre : c’est l’`ecritFerme` de `lustrie:construire`, qui le précède dans ' +
       'le job `lustrie-recette` de ci.yml, une SÉRIE',
   },
-  'lustrie:mesure': {
-    ecrit: [],
-    ...lectureDesZones(['lustrie'], [
-      'tsconfig.json', 'package.json', 'scripts/lancer-local.mjs', 'scripts/outillage-local.mjs',
-      'scripts/guards/lib/invocation.mjs', 'scripts/guards/lib/codesDeSortie.mjs',
-    ]),
-    raison:
-      'Le banc de la tranche (projets/lustrie/mesure.ts, #7007), lancé par scripts/lancer-local.mjs sous tsx, joue la ' +
-      'partie de Skeggi (`skeggi.ts`, qui lit les zones) sur vingt graines et dix mois et écrit son relevé sur la sortie ' +
-      'standard ; la sauvegarde qu’il mesure va dans un `Stockage` en mémoire (une `Map`), jamais sur le disque',
-  },
   'chroniques:construire': {
     ecrit: [],
     ecritFerme: {
@@ -916,9 +905,18 @@ export const ECRIT_LU = {
         'IMPORTE la réparation des schémas de progression (#5362), dont l’unique `writeFileSync` vit dans `main()`, ' +
         'derrière sa porte `import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-schemas-de-progression.mjs) — ' +
         'le banc n’appelle que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur ' +
-        'un livre forgé en mémoire ; `reparer-typographie.test.mjs` IMPORTE la réparation typographique (#5526), dont ' +
+        'un livre forgé en mémoire ; `reparer-profils.test.mjs` IMPORTE la réparation des profils à plat (#7482), dont ' +
+        'l’unique `writeFileSync` vit dans `main()`, derrière sa porte `import.meta.main` ET `--apply` (`main` de ' +
+        'scripts/raw/reparer-profils.mjs) — le banc n’appelle que `reparer`, PURE, sur des textes en mémoire ; `corriger-livre.test.mjs` IMPORTE ' +
+        'les corrections à la main d’un livre (#7482), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte ' +
+        '`import.meta.main` ET `--apply` — le banc n’appelle que `corriger`, PURE, sur un livre en mémoire ; `sonde-titres.test.mjs` (#7482) pose ' +
+        'un livre hors registre sous un mkdtempSync d’os.tmpdir(), retiré par rmSync ; `liste-des-signets.test.mjs` IMPORTE ' +
+        'la proposition de liste de découpe (#7482), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte ' +
+        '`import.meta.main` ET `--sortie` — le banc appelle ses fonctions PURES, et lance la CLI sur une description forgée ' +
+        'sous un mkdtempSync d’os.tmpdir(), retiré par rmSync, où sa `--sortie` sous le dépôt est refusée ; `reextract-all.test.mjs` (#7482) pose ' +
+        'son livre et ses doublures sous un mkdtempSync d’os.tmpdir(), retiré par rmSync ; `reparer-typographie.test.mjs` IMPORTE la réparation typographique (#5526), dont ' +
         'les `writeFileSync` vivent dans `main()`, derrière sa porte `import.meta.main` ET `--apply` (`main` de ' +
-        'scripts/raw/reparer-typographie.mjs) — le banc n’appelle que ses fonctions PURES et `refusDe` sur une racine ' +
+        'scripts/raw/reparer-typographie.mjs) — le banc appelle ses fonctions PURES, `refusDe` et la CLI sans `--apply`, sur une racine ' +
         'JETABLE d’os.tmpdir()',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +

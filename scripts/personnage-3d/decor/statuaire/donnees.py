@@ -1,8 +1,8 @@
 """Données de la statuaire (#4335) : un GLB par décor `statue`, `gargouille`, `idole-chaos`, `urne`, `oeuf-dragon`,
 `crane-monstre`, `trophee-cranes`, `ossements`, `statue-d-ancetre-nain`, `cranes-aux-bougies`, `trophee-de-piques`,
-`tete-de-colosse`, `statue-de-sorcier` et `jambes-de-colosse` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
-de sa recette (`gabarit.py`). Aucune illustration au corpus, hors le dessin `svg` des cinq
-derniers dans `props.json`, qui les dirige : proportions d'adaptation, chacune en fraction de la
+`tete-de-colosse`, `statue-de-sorcier`, `jambes-de-colosse` et `tete-monolithique` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
+de sa recette (`gabarit.py`). Aucune illustration au corpus, hors le dessin `svg` de
+`cranes-aux-bougies` à `jambes-de-colosse` dans `props.json`, qui les dirige : proportions d'adaptation, chacune en fraction de la
 primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, z vers le haut). Une
 position `(x, y, z)` se compte en demi-côtés depuis le centre de la primitive qui la porte, `y` vers le front de la
 recette, `x` vers le dehors pour une pièce d'un côté (`geometrie.cadre`) ; un azimut est un angle en degrés autour de la
@@ -43,6 +43,9 @@ verticale, nul au front, le même des deux côtés.
   malepierre sur la robe.
 - `jambes-de-colosse` : un socle à deux corps ; deux pieds chaussés, deux jambes galbées rompues, l'une à la cuisse,
   l'autre au genou, leurs lanières ; des éclats tombés sur le socle.
+- `tete-monolithique` : une tête colossale posée sur sa dalle, d'un seul bloc (nez épaté, arcades, orbites, joues,
+  lèvres épaisses, menton) sous un casque à bandeau ; les yeux d'albâtre, la bouche entrouverte sur l'ombre, un
+  disque à chaque oreille, la mousse du dessus qui coule sur le casque.
 
 Partie émissive : le nœud `emet` (`NOEUD_EMISSIF` de `gabarit.py`) des crânes aux bougies porte leurs flammes, celle du
 faîte dans la primitive `emet` de la recette.
@@ -77,16 +80,17 @@ MATERIAUX = {
     "tete-de-colosse": {**PIERRE, "sculpture": ("corps", "albatre"), **OMBRE, **VERT},
     "statue-de-sorcier": {**PIERRE, "sculpture": ("corps", "pierre-atre"), **OMBRE, **VERT},
     "jambes-de-colosse": {**PIERRE, "sculpture": ("corps", "pierre-atre")},
+    "tete-monolithique": {**PIERRE, **MARBRE, **OMBRE, "sculpture": ("corps", "pierre-atre"), "mousse": ("vegetal", "feuillage")},
 }
 
 BUDGET_TRIANGLES = {"statue-d-ancetre-nain": 3200, "statue": 3300, "gargouille": 3300, "idole-chaos": 4900, "urne": 2400, "oeuf-dragon": 4400,
                     "crane-monstre": 2600, "trophee-cranes": 4000, "ossements": 3600,
                     "cranes-aux-bougies": 6800, "trophee-de-piques": 2400, "tete-de-colosse": 2900,
-                    "statue-de-sorcier": 2800, "jambes-de-colosse": 2300}
+                    "statue-de-sorcier": 2800, "jambes-de-colosse": 2300, "tete-monolithique": 3600}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 50, "sculpture": 50, "chaos": 50, "os": 50, "corne": 50, "rune": 30, "ombre": 40,
                "paille": 50, "ecaille": 35, "bois": 40, "corde": 50,
-               "malepierre": 20, "cire": 50, "emet": 60, "acier": 35, "toile": 60, "rouge": 60}
+               "malepierre": 20, "cire": 50, "emet": 60, "acier": 35, "toile": 60, "rouge": 60, "mousse": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un socle garde ses arêtes,
 une figure, un os et un brin sont ronds, une écaille garde son arête."""
 
@@ -610,4 +614,26 @@ JAMBES = {
              (1.42, 0.08, 0.40, 0.08)),
     "lanieres": ((0.16, 0.68, 0.05), (0.34, 0.62, 0.05), (1.56, 0.84, 0.09)),
     "eclats": (((-0.62, -0.62, 0.98), 0.13, 0.17), ((0.62, -0.55, 0.98), 0.15, 0.14), ((0.80, -0.82, 0.48), 0.11, 0.13)),
+}
+
+# Tête monolithique : rangs de la dalle, du bloc et du casque dans la recette.
+# `dalle` : son profil (`geometrie.profile`) ; `demi` : les demi-côtés (x, y) du volume, en parts de ceux du bloc ;
+# `tete` : son modelé (`modele.modelee`), sa hauteur du dessus de la dalle à celui du casque. Une pastille
+# (`modele.pastille`) : azimut, hauteur (demi-hauteurs), demi-étendues (degrés, demi-hauteurs), ce dont elle entre dans
+# la surface et en sort (m), son bombé (fois sa saillie). `yeux`, `oreilles` : des deux côtés ; `disques` : au milieu
+# des oreilles ; `bouche`. `tapis` de mousse : ses côtés, la hauteur où descend son bord (tirée à chacun), ce dont il entre
+# dans la surface et en sort (m), ses anneaux (part du chemin de son bord au sommet).
+TETE_MONOLITHIQUE = {
+    "dalle": 0, "bloc": 1, "casque": 2, "dalle_profil": ((0.0, 0.97, 0.97, 0.05), (0.75, 1.0, 1.0, 0.06), (1.0, 0.95, 0.95, 0.08)),
+    "demi": (0.97, 0.88), "cotes": 14,
+    "tete": {"cotes": 48, "resserre": 1.25, "sommet": 1.0,
+             "profil": ((-1.0, 0.76), (-0.92, 0.84), (-0.84, 0.89), (-0.76, 0.92), (-0.70, 0.94), (-0.64, 0.945), (-0.58, 0.95), (-0.50, 0.95), (-0.40, 0.95),
+                        (-0.30, 0.95), (-0.20, 0.95), (-0.10, 0.95), (0.0, 0.95), (0.10, 0.95), (0.20, 0.95), (0.27, 0.94), (0.29, 1.0),
+                        (0.45, 1.0), (0.47, 0.96), (0.62, 0.92), (0.78, 0.82), (0.90, 0.66), (0.97, 0.44)),
+             "reliefs": ((0, -0.32, 15, 0.20, 0.20), (0, -0.08, 9, 0.32, 0.12), (28, 0.02, 17, 0.17, -0.12), (24, 0.19, 24, 0.09, 0.09),
+                         (42, -0.32, 22, 0.28, 0.05), (0, -0.56, 27, 0.10, 0.17), (0, -0.76, 25, 0.10, 0.18), (0, -0.66, 24, 0.045, -0.12),
+                         (0, -0.92, 22, 0.14, 0.06), (13, -0.36, 7, 0.10, 0.09), (0, 0.37, 14, 0.12, 0.05))},
+    "yeux": (28, 0.02, (11, 0.085), 0.10, 0.045, 1.6), "bouche": (0, -0.66, (20, 0.032), 0.10, 0.030, 1.1),
+    "oreilles": (90, -0.12, (15, 0.30), 0.12, 0.050, 1.1), "disques": (90, -0.28, (7, 0.10), 0.05, 0.085, 1.2),
+    "tapis": (26, (0.40, 0.80), 0.10, 0.030, (0.0, 0.45, 0.80)),
 }

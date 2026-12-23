@@ -35,7 +35,7 @@ import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
 import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer, tailleDuTalent } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, tailleDuTalent, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -64,15 +64,14 @@ import { sizeFromTalents, type SizeCategory } from './size';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalentDuNiveau } from './advancement';
+import { CAREER_SKILLS_ADVANCED, seuilsDAchevement, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
-import { blessuresPosees } from './characteristics';
+import { blessuresPosees, caracDeProfil } from './characteristics';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
 type SpeciesData = EntreeDuDataset<'species'>;
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
 
 /** Caractéristique d'une Compétence (skills.json) par `id` STABLE — LDB 09 : valeur de Test =
  *  Caractéristique + avances. (≠ re-lookup par libellé — multilangue-safe.) */
@@ -251,7 +250,7 @@ export interface CompetenceDeCarriere {
 
 /** Les Compétences de carrière de départ (LDB 05 l.535) : un emplacement par entrée du Niveau 1, puis les
  *  ajouts des Talents (LDB 10 l.70, l.745, l.891 ; LDB 11 l.204) qu'aucune entrée ne tient déjà (`cle`). */
-export function competencesDeCarriere(level: CareerLevelData | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
+export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
   const out: CompetenceDeCarriere[] = [];
   const refs = level?.skills ?? [];
   const slots = level ? skillSlots([level], level.level, cat) : [];
@@ -484,7 +483,7 @@ const fluxDuNiveau = (seed: number, niveau: number, quoi: string): RNG => fluxDe
 
 /** Désigne l'emplacement du Niveau `niveau` que tient le Talent de carrière `ref` de `hero`, ou refuse un Talent qu'aucun
  *  emplacement libre du Niveau ne couvre. LDB 05 l.535 ; LDB 10 l.17 */
-function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: readonly CareerLevelData[], niveau: number, { id: talentId, spec }: RefDesignee, cat: Catalogue): void {
+function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: readonly NiveauDeCarriere[], niveau: number, { id: talentId, spec }: RefDesignee, cat: Catalogue): void {
   const tSlots = talentSlots(levels, niveau, cat);
   const all = [...skillSlots(levels, niveau, cat), ...tSlots];
   const designations = designationsFor(hero, careerId, cat);
@@ -509,18 +508,19 @@ function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, sl
   return ref;
 }
 
-/** Le Niveau `niveau` de la carrière `careerId` de `hero` achevé par achats (LDB 07 l.124) : chaque Caractéristique de
- *  carrière disponible portée à `careerCompletionAdvances(niveau)` Augmentations ; autant de Compétences de carrière,
+/** Le Niveau `entree` de la carrière `careerId` de `hero` achevé par achats (LDB 07 l.124) : chaque Caractéristique de
+ *  carrière disponible, puis des Compétences de carrière, portées à leur seuil (`seuilsDAchevement`),
  *  les plus augmentées d'abord, jusqu'à `CAREER_SKILLS_ADVANCED` (un emplacement à choix non désigné est désigné au dé,
  *  `designerLeJoker`) ; faute d'en tenir un, un Talent du Niveau tiré au dé (`talentTire`). Chaque tirage prend son flux
  *  de la graine `seed` (`fluxDuNiveau`). Mute `hero`. */
-function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly CareerLevelData[], niveau: number, seed: number, cat: Catalogue): void {
-  const req = careerCompletionAdvances(niveau);
+function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly NiveauDeCarriere[], entree: NiveauDeCarriere, seed: number, cat: Catalogue): void {
+  const niveau = entree.level;
+  const seuils = seuilsDAchevement(entree);
   const caracs = caracteristiquesDeLEspece(sp);
   for (const k of new Set(availableChars(levels, niveau).filter((k) => caracs.includes(k)))) {
-    const manque = req - (hero.charAdvances?.[k] ?? 0);
+    const manque = seuils.caracteristiques - (hero.charAdvances?.[k] ?? 0);
     if (manque <= 0) continue;
-    hero.charAdvances = { ...hero.charAdvances, [k]: req };
+    hero.charAdvances = { ...hero.charAdvances, [k]: seuils.caracteristiques };
     hero.characteristics[k] += manque;
   }
   const slots = skillSlots(levels, niveau, cat);
@@ -532,7 +532,7 @@ function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, car
     if (tenues >= CAREER_SKILLS_ADVANCED) break;
     const ref = slotRef(slot, designationsFor(hero, careerId, cat)) ?? designerLeJoker(hero, careerId, slot, slots, fluxDuNiveau(seed, niveau, slot.key), cat);
     if (!ref) continue;
-    augmenterLaCompetence(hero.skills, ref, Math.max(0, req - avances(ref)), cat);
+    augmenterLaCompetence(hero.skills, ref, Math.max(0, seuils.competences - avances(ref)), cat);
     tenues++;
   }
   if (tientUnTalentDuNiveau(hero, talentSlots(levels, niveau, cat), designationsFor(hero, careerId, cat), cat)) return;
@@ -550,7 +550,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const specChoices = opts.specChoices ?? {};
   const niveau = opts.careerLevel ?? 1;
   if (!entreeDe('careers', opts.careerId, cat)) throw new Error(`Carrière inconnue : ${opts.careerId}`);
-  if (!levels.some((l) => l.level === niveau)) throw new Error(`Niveau ${niveau} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
+  for (const n of [1, niveau]) if (!levels.some((l) => l.level === n)) throw new Error(`Niveau ${n} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
 
   // 3) Attributs tirés sous l'édition du héros (rang 0 : sans relance, LDB 05 l.341), ou saisie manuelle.
   const chars = rollCharacteristics(sp, fluxDeCreation(opts.seed, 'caracteristiques', 0), cleDeProgression(opts));
@@ -650,7 +650,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   if (chosenTalent) designerLeTalentDeCarriere(heroSoFar, opts.careerId, levels, 1, chosenTalent, cat);
 
   // Niveaux franchis : chacun achevé par achats, puis le suivant commencé. LDB 07 l.124, l.137
-  for (let n = 1; n < niveau; n++) acheverLeNiveau(heroSoFar, sp, opts.careerId, levels, n, opts.seed, cat);
+  for (const l of levels.filter((x) => x.level < niveau)) acheverLeNiveau(heroSoFar, sp, opts.careerId, levels, l, opts.seed, cat);
 
   // Sorts de Magie mineure (LDB 10 l.714).
   const quota = pettySpellQuotaFor(heroSoFar, cat);
@@ -743,7 +743,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const sp = r.espece;
   // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.751) : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
-  const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k], cat) };
+  const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => caracDeProfil({ characteristics: r.characteristics, talents: r.talents }, k, cat), cat) };
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits);
 
   // La variante d'espèce : une Taille devient son Talent, tout autre Facultatif un Trait porté en direct, comme les

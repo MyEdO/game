@@ -27,6 +27,7 @@ import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 function rendu() {
   const OUTIL = 'build-sort'
   const DEF = 'src/data/schemas/defs/spells.ts'
+  const VALEURS = 'src/data/schemas/grammaire/sort.ts'
   const JSON_SORTS = 'src/data/spells.json'
   const SPEC = 'src/engine/spellspec.ts'
   const RANGE = 'src/engine/spellRange.ts'
@@ -42,11 +43,11 @@ function rendu() {
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
 
-  for (const p of [DEF, JSON_SORTS, SPEC, RANGE, DURATION]) ancre(p, 'source du générateur')
+  for (const p of [DEF, VALEURS, JSON_SORTS, SPEC, RANGE, DURATION]) ancre(p, 'source du générateur')
 
   // ── La FORME d'une entrée : champs propres + méta d'édition, lus au def ───────────────────────────
 
-  const SCHEMAS = indexerConstantes([DEF])
+  const SCHEMAS = indexerConstantes([DEF, VALEURS])
   const ENTREE = SCHEMAS.get('ritualSchema')
   const { text: DEF_SRC, sf: DEF_SF } = ENTREE
 
@@ -105,18 +106,13 @@ function rendu() {
    *  INLINE (le socle `readZodUnionMembers` ne lit que les membres NOMMÉS par un identifiant).
    *  Rend la même forme `{ rows: [{ name, fieldGroups }] }` — `renderFields` s'y applique tel quel. */
   function formesZod(nom) {
-    let appel
-    DEF_SF.forEachChild((n) => {
-      if (!ts.isVariableStatement(n)) return
-      for (const d of n.declarationList.declarations) {
-        if (ts.isIdentifier(d.name) && d.name.text === nom && d.initializer) appel = noyauZod(d.initializer, ENTREE)
-      }
-    })
-    if (!appel || !ts.isCallExpression(appel) || !/discriminatedUnion$/.test(appel.expression.getText(DEF_SF)) || !ts.isArrayLiteralExpression(appel.arguments[1])) {
-      abandon(`\`${nom}\` n'est plus un \`z.discriminatedUnion('kind', [ … ])\` dans ${DEF}`)
+    const entree = SCHEMAS.get(nom)
+    const appel = entree && noyauZod(entree.decl.initializer, entree)
+    if (!appel || !ts.isCallExpression(appel) || !/discriminatedUnion$/.test(appel.expression.getText(entree.sf)) || !ts.isArrayLiteralExpression(appel.arguments[1])) {
+      abandon(`\`${nom}\` n'est plus un \`z.discriminatedUnion('kind', [ … ])\` dans ${VALEURS}`)
     }
     const rows = appel.arguments[1].elements.map((m) => {
-      m = noyauZod(m, ENTREE)
+      m = noyauZod(m, entree)
       if (!ts.isCallExpression(m) || !ts.isObjectLiteralExpression(m.arguments[0])) {
         abandon(`membre de \`${nom}\` illisible (attendu \`z.strictObject({ … })\` inline)`)
       }
@@ -124,14 +120,14 @@ function rendu() {
       const fields = []
       for (const p of m.arguments[0].properties) {
         if (!ts.isPropertyAssignment(p)) continue
-        const cle = p.name.getText(DEF_SF).replace(/^['"]|['"]$/g, '')
-        const src = p.initializer.getText(DEF_SF)
+        const cle = p.name.getText(entree.sf).replace(/^['"]|['"]$/g, '')
+        const src = p.initializer.getText(entree.sf)
         const litt = src.match(/^z\.literal\(\s*'([^']*)'\s*\)$/)
         if (cle === 'kind' && litt) {
           name = litt[1]
           continue
         }
-        fields.push(cle + (estOptionnel(p.initializer, ENTREE) ? '?' : ''))
+        fields.push(cle + (estOptionnel(p.initializer, entree) ? '?' : ''))
       }
       if (!name) abandon(`membre de \`${nom}\` sans \`kind: z.literal('…')\``)
       return { name, fieldGroups: [fields] }
@@ -320,7 +316,7 @@ traits/mutations/talents/consommables. **Ne jamais réinventer un widget de list
 
 Cas particuliers, mesurés sur la donnée :
 
-- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`ignorePA\`,
+- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`ignorePA\`,
   \`ignoreBE\`, lus par \`missileDamage\`/\`isMagicMissile\` (\`src/engine/magic.ts\`) et résolus comme
   une attaque. ${MISSILES} entrées aujourd'hui.
 - **Souffle** — \`breathAttack\`, délégué à l'attaque de zone du Trait Souffle, pas un \`GameOp\`.

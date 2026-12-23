@@ -2,7 +2,7 @@
  * Vocabulaire GameOp ajouté pour authorer les MANŒUVRES en donnée (L1) :
  *  - Formula `{indiceOf}` : injecte l'Indice de l'attaque naturelle (`ctx.indice`) dans un `wounds` op
  *    → Dégâts « Indice » codables en GameOp (mitigés par les drapeaux ignoreTB/ignoreAP).
- *  - Condition `{slThreshold, atLeast}` : « si la marge ≥ N DR » (`ctx.sl`) → issues échelonnées d'une
+ *  - Condition `{slThreshold, atLeast}` : « si la marge ≥ N DR » (`ctx.issue`) → issues échelonnées d'une
  *    manœuvre (Regard pétrifiant : ≥6 → Pétrifié) authorées en Flow `si`.
  */
 import { elanFixe } from '../../engine/elan.testkit';
@@ -16,6 +16,7 @@ import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
 import { desDuTest } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { issueDeMarge } from '../../engine/issueDeTest';
 
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'C', kind: 'ennemi',
@@ -43,9 +44,9 @@ describe('Formula {indiceOf} — Dégâts « Indice » en GameOp', () => {
 });
 
 describe('Condition {slThreshold} — issue échelonnée sur la marge', () => {
-  it('vrai si ctx.sl ≥ atLeast', () => {
-    expect(evalCondition({ kind: 'slThreshold', op: '>=', value: 6 }, { flags: {}, gameTime: 0, sl: 6 })).toBe(true);
-    expect(evalCondition({ kind: 'slThreshold', op: '>=', value: 6 }, { flags: {}, gameTime: 0, sl: 5 })).toBe(false);
+  it('vrai si ctx.issue.sl ≥ atLeast', () => {
+    expect(evalCondition({ kind: 'slThreshold', op: '>=', value: 6 }, { flags: {}, gameTime: 0, issue: issueDeMarge(6) })).toBe(true);
+    expect(evalCondition({ kind: 'slThreshold', op: '>=', value: 6 }, { flags: {}, gameTime: 0, issue: issueDeMarge(5) })).toBe(false);
     expect(evalCondition({ kind: 'slThreshold', op: '>=', value: 6 }, { flags: {}, gameTime: 0 })).toBe(false); // sl absent = 0
   });
   it('Flow if(slThreshold) branche sur la marge (Regard : ≥6 → Pétrifié)', () => {
@@ -55,10 +56,10 @@ describe('Condition {slThreshold} — issue échelonnée sur la marge', () => {
       sinon: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
     };
     const hi = mk({ id: 'h' });
-    runPureFlowLines(hi, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 6 });
+    runPureFlowLines(hi, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(6) });
     expect(hi.conditions.find((c) => c.id === 'petrifie')).toBeTruthy();
     const lo = mk({ id: 'l' });
-    runPureFlowLines(lo, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 3 });
+    runPureFlowLines(lo, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(3) });
     expect(lo.conditions.find((c) => c.id === 'sonne')).toBeTruthy();
     expect(lo.conditions.find((c) => c.id === 'petrifie')).toBeUndefined();
   });

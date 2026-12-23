@@ -1,6 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { nomDe } from '../engine/nom';
+import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { hydratePoste } from '../engine/items';
@@ -47,6 +49,9 @@ const mouvementDe = (servant: Combatant, valeur: 1 | -1) =>
 /** Les faits `effet` que la poussée ou son annulation ajoutent au journal. */
 const effetsDuJournal = () => faitsDuJournal(banc.getState().battle!.log, 'effet');
 
+/** Les gestes de la poussée au journal. */
+const gestesDuJournal = () => banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'geste');
+
 function pushSetup() {
   const poste = mkPoste(['chef', 's1', 's2']); // 3 servants ≥ moitié de l'Équipe requise (6/2 = 3)
   const hull = mkHull(poste);
@@ -89,6 +94,7 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     expect(find(s2.id).loseNextMovement).toEqual({ kind: 'action', id: 'poussee' });
     expect(st.battle!.moveSnapshot).not.toBeNull(); // #199 : DOIT être peuplé (c'était le bug)
     expect(effetsDuJournal(), 'un Mouvement perdu par servant libre').toEqual([mouvementDe(s1, 1), mouvementDe(s2, 1)]);
+    expect(gestesDuJournal()).toEqual([{ sorte: 'geste', acteur: { id: chef.id, nom: nomDe(chef) }, geste: { verbe: 'pousser', engin: { id: hull.id, nom: nomDe(hull) }, cases: chebyshev({ x: 5, y: 6 }, dest) } }]);
   });
 
   it('un servant déjà privé de son Mouvement ne le perd pas une seconde fois, et l’annulation ne lui rend que ce que la poussée lui a pris', () => {
@@ -126,6 +132,7 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     expect(find(s2.id).loseNextMovement).toBeUndefined();
     expect(st.battle!.movementUsed).toBe(0); // Mouvement du chef re-disponible
     expect(st.battle!.moveSnapshot ?? null).toBeNull();
+    expect(gestesDuJournal().slice(1), 'la poussée défaite se dit').toEqual([{ sorte: 'geste', acteur: { id: chef.id, nom: nomDe(chef) }, geste: { verbe: 'pousser', engin: { id: hull.id, nom: nomDe(hull) }, annule: true } }]);
     expect(effetsDuJournal().slice(2), 'un Mouvement rendu par servant que la poussée privait').toEqual([mouvementDe(s1, -1), mouvementDe(s2, -1)]);
   });
 });

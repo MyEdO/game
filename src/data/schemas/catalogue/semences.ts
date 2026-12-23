@@ -12,6 +12,7 @@ export const premierOffert = <E extends { readonly id: string }>(catalogue: read
 /** Les champs d’un brouillon restent à saisir si le catalogue ne fournit aucune semence. */
 export const objetSeme = (cat: Catalogue): string => trappingsInstanciables(cat)[0]?.id ?? '';
 export const actionSemee = (cat: Catalogue) => collectionDuCatalogue('actions', cat)[0]?.id;
+export const activiteSemee = (cat: Catalogue) => collectionDuCatalogue('activities', cat)[0]?.id;
 export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions', cat)[0]?.id;
 /** La sorte d'établissement d'une Condition `etablissements` neuve. */
 export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat)[0]?.id;
@@ -22,6 +23,8 @@ export const marqueSemee = (cat: Catalogue) =>
 export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat).find((s) => s.quotaParNiveau)?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
+/** La sorte de Contact d'une Condition `contact` ou d'une op `etablirUnContact` neuve. */
+export const contactSeme = (cat: Catalogue) => collectionDuCatalogue('contacts', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */

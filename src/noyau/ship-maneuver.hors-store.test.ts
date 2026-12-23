@@ -1,24 +1,31 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
-import { rotateDir8, DIR8_DELTA } from '../geometry/dir8';
+import { rotateDir8 } from '../geometry/dir8';
 import { inFireArc, targetArc } from './monde/fireArc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
-import { ECHEC_SANS_JET, evaluateTest, cibleDuTest } from '../engine/tests';
+import { ECHEC_SANS_JET } from '../engine/tests';
 import { jete } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
-import { maneuverShip, rollShipManeuver, applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, shipManeuverParams } from './shipManeuver';
+import {
+  applyShipManeuver,
+  deriveManeuver,
+  deriveManeuverFromCrew,
+  maneuverCrewTotal,
+  maneuverSansJet,
+  manoeuvrerParLeBarreur,
+  shipManeuverParams,
+} from './shipManeuver';
 import * as navalTraitsMod from '../engine/navalTraits';
 import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
-import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { refusPersonneNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { progressionMovement } from '../engine/shipNavigation';
 import { rollSeaWeather } from '../engine/seaWeather';
 import type { TravelPlan } from './travelFlow';
-import { t } from '../i18n';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -27,8 +34,6 @@ import { scenario as embuscadeFluviale } from '../scenes/test-scenarios/16-embus
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { lancerLeScenario } from './lancementDeScenario';
 import { capEnCombat, coquesDeLaScene, provenanceDesNavires } from './planDeNavire';
-import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
@@ -117,10 +122,10 @@ it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’ori
   );
 });
 
-describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG 13)', () => {
+describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
   const helmsman = (): Combatant =>
     combattantDeTest({
-      id: 'helm', label: 'Timonier', kind: 'heros',
+      id: 'helm', label: 'Timonier', kind: 'pnj',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
       skills: [{ id: 'voile', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
@@ -129,154 +134,130 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
   const ship = (): Combatant =>
     combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
-  it('vire le navire SSI le Test réussit (virage ⇔ réussite ; barreur = meilleur en Voile)', () => {
-    seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship(), helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
-    const before = banc.getState().facing.ship;
-    const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    expect(r).toBeTruthy();
-    expect(r.helmsman).toBe('Timonier'); // le seul de l'équipage → barreur désigné
-    const after = banc.getState().facing.ship;
-    expect(after !== before).toBe(r.success); // le navire ne vire QUE sur une manœuvre réussie
-    if (r.success) expect(after).toBe('E'); // tribord 90° depuis Nord
+  const coque = () => banc.getState().battle!.combatants.find((c) => c.id === 'ship')!;
+  /** Joue la manœuvre de `navire` par son meilleur barreur, à la graine `graine`, depuis le cap Nord ; rend le journal du combat. */
+  const manoeuvrer = (navire: Combatant, equipage: Combatant[], graine: number, virage = 2) => {
+    seedBattleRng(graine);
+    banc.setState({ battle: { combatants: [navire, ...equipage], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
+    manoeuvrerParLeBarreur(banc.getState, banc.setState, 'ship', virage);
+    return banc.getState().battle!.log.map((l) => l.entree);
+  };
+  const jet = (sl: number, success = sl >= 0) => ({ sl, success });
+  const derive = (navire: Combatant, sl: number, milieu: 'maritime' | 'fluvial' = 'maritime') => deriveManeuver(navire, jet(sl), milieu, banc.getState().catalogue);
+
+  it('le Test passe par la porte : le dé du meilleur barreur se dit, et sa réussite vire puis avance le long du nouveau cap', () => {
+    const journal = manoeuvrer(ship(), [helmsman()], 7);
+    expect(journal.filter((e) => e.sorte === 'jet')).toEqual([{
+      sorte: 'jet', reussi: true,
+      camp: { nom: 'Timonier', sujet: { teste: { skill: { id: 'voile', spec: 'chaland' } }, difficulte: 'intermediaire' }, roll: 2, cible: 40, dr: 4 },
+    }]);
+    expect(banc.getState().facing.ship).toBe('E');
+    expect(coque().pos!.x).toBeGreaterThan(5);
+    expect(coque().pos!.y).toBe(5);
+  });
+
+  it('un Test raté : le cap tient, le navire avance quand même (MDG 13 l.68-75), et rien ne redit le verdict du dé', () => {
+    const faible = { ...helmsman(), skills: [{ id: 'voile', characteristic: 'agilite', advances: 1 }], characteristics: { ...helmsman().characteristics, agilite: 10 } } as Combatant;
+    const journal = manoeuvrer(ship(), [faible], 3);
+    expect(journal.filter((e) => e.sorte === 'jet')).toMatchObject([{ reussi: false }]);
+    expect(journal.map((e) => e.sorte)).toEqual(['jet', 'geste']);
+    expect(journal[1]).toMatchObject({ geste: { verbe: 'avancer', cap: 'N' } });
+    expect(banc.getState().facing.ship).toBe('N');
+    expect(coque().pos!.y).toBeLessThan(5);
   });
 
   // MSRC 07 l.176 ; MDG 12 l.89
-  it('la même barge manœuvre avec M8 en scène fluviale et M3 sur un trajet maritime', () => {
+  it('la même barge manœuvre avec M8 sur le fleuve et M3 en mer', () => {
     const barge = { ...ship(), creatureId: 'barge-fluviale' };
-    const equipage = { ...helmsman(), skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite' as const, advances: 40 }] };
-    banc.setState({ battle: { combatants: [barge, equipage], order: ['ship', 'helm'], turn: 0, log: [] } as never, travelPlan: null });
-    seedBattleRng(7);
-    const fleuve = rollShipManeuver(banc.getState, 'ship')!;
+    expect(derive(barge, 0, 'fluvial').movement).toBe(progressionMovement(8, derive(barge, 0, 'fluvial').dr));
+    expect(derive(barge, 0).movement).toBe(progressionMovement(3, derive(barge, 0).dr));
+  });
 
+  // MSRC 07 l.176 ; MDG 12 l.89
+  it('le milieu est celui du voyage en cours : la barge parcourt moins en mer que sur le fleuve', () => {
+    const barge = () => ({ ...ship(), creatureId: 'barge-fluviale', pos: { x: 5, y: 20 } });
+    const equipage = () => ({ ...helmsman(), pos: { x: 5, y: 20 }, skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite' as const, advances: 40 }] });
+    banc.setState({ travelPlan: null });
+    manoeuvrer(barge(), [equipage()], 7, 0);
+    const fleuve = 20 - coque().pos!.y;
     const mer: TravelPlan = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), mode: 'mer',
-      km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge,
+      km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge(),
       sea: {
         heading: 'ouest', weather: rollSeaWeather('ete', makeRNG(1), false, banc.getState().catalogue), windFrom: 'est',
-        daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge.wounds.current,
+        daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge().wounds.current,
       },
     };
     banc.setState({ travelPlan: mer });
-    seedBattleRng(7);
-    const ocean = rollShipManeuver(banc.getState, 'ship')!;
-
-    expect(fleuve.helmsman).toBe('Timonier');
-    expect(ocean.dr).toBe(fleuve.dr);
-    expect(fleuve.movement).toBe(progressionMovement(8, fleuve.dr));
-    expect(ocean.movement).toBe(progressionMovement(3, ocean.dr));
+    manoeuvrer(barge(), [equipage()], 7, 0);
+    expect(fleuve - (20 - coque().pos!.y)).toBe(5);
   });
 
-  it('hors combat → null', () => {
-    banc.setState({ battle: null as never });
-    expect(maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)).toBeNull();
+  it('« Peu maniable » : −1 DR par niveau, cumulé au Man de la colonne (MDG 12 l.173)', () => {
+    expect(derive({ ...ship(), creatureId: 'cogue' }, 3).dr).toBe(1);
   });
 
-  it('« Peu maniable » pénalise la manœuvre (−1 DR/niveau, MDG 12 l.173) — cumulé au Man de la colonne', () => {
-    // La cogue : Man −1 (colonne) ET Trait « Peu maniable » (−1 DR) → DR final = DR brut − 2 (colonnes distinctes).
-    const cogue = { ...ship(), creatureId: 'cogue' } as Combatant;
-    seedBattleRng(7);
-    banc.setState({ battle: { combatants: [cogue, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
-    const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    expect(r.dr).toBe(r.navDR - 2); // Man (−1) + Peu maniable (−1)
+  it('« Lissage » : M +1, DR inchangé (MDG 12 l.293)', () => {
+    const lisse = derive({ ...ship(), upgrades: [{ id: 'lissage' }] as NavalTraitRef[] }, 0);
+    expect(lisse.dr).toBe(derive(ship(), 0).dr);
+    expect(lisse.movement).toBe(derive(ship(), 0).movement + 1);
   });
 
-  it('« Lissage » (Amélioration d’instance) → M +1 : +1 au déplacement, DR inchangé (MDG 12 l.293)', () => {
-    // Même barreur/seed → même DR ; seul le M de base change. testValue ≥ −2 DR (helmsman habile) → jamais la
-    // bande M−1/M÷2 → +1 M ⇒ exactement +1 case de déplacement.
-    const run = (upgrades?: NavalTraitRef[]) => {
-      seedBattleRng(7);
-      const s = { ...ship(), upgrades } as Combatant; // bateau-de-patrouille (aucun Lissage de TYPE)
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
-      return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    };
-    const plain = run();
-    const lisse = run([{ id: 'lissage' }]);
-    expect(lisse.dr).toBe(plain.dr); // Lissage n'affecte PAS le DR (≠ Peu maniable)…
-    expect(lisse.movement).toBe(plain.movement + 1); // … mais +1 au Mouvement de base
+  it('« Bouteur » : +20 au Test de Navigation pour diriger, donc +2 DR (MSRC 12 l.66)', () => {
+    expect(derive({ ...ship(), upgrades: [{ id: 'bouteur' }] as NavalTraitRef[] }, 0).dr).toBe(derive(ship(), 0).dr + 2);
   });
 
-  it('« Bouteur » (Amélioration) → +20 au Test de Navigation pour diriger (MSRC 12 l.66) : +2 DR à la manœuvre', () => {
-    // Même barreur/seed → même navDR ; Bouteur ajoute +2 DR (÷10 de +20) au DR final, et son moveMod −1 baisse le M.
-    const run = (upgrades?: NavalTraitRef[]) => {
-      seedBattleRng(7);
-      const s = { ...ship(), upgrades } as Combatant; // bateau-de-patrouille (aucun navTestMod de TYPE)
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-      return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    };
-    const plain = run();
-    const bouteur = run([{ id: 'bouteur' }]);
-    expect(bouteur.navDR).toBe(plain.navDR); // même jet du barreur (seed identique)
-    expect(bouteur.dr).toBe(plain.dr + 2); // +20 au Test → +2 DR d'équipage
+  it('« Gréement de course » : −10 au Test de Navigation, donc −1 DR (MSRC 12 l.140)', () => {
+    expect(derive({ ...ship(), upgrades: [{ id: 'greement-de-course' }] as NavalTraitRef[] }, 0).dr).toBe(derive(ship(), 0).dr - 1);
   });
 
-  it('« Gréement de course » (Amélioration) → −10 au Test de Navigation (MSRC 12 l.140) : −1 DR à la manœuvre', () => {
-    const run = (upgrades?: NavalTraitRef[]) => {
-      seedBattleRng(7);
-      const s = { ...ship(), upgrades } as Combatant;
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-      return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    };
-    const plain = run();
-    const greement = run([{ id: 'greement-de-course' }]);
-    expect(greement.dr).toBe(plain.dr - 1); // −10 au Test → −1 DR d'équipage
+  it('pièces massées sur un bord (poids > 50 % de la Contenance) : −2 M, −2 Man, −2 DR de Navigation (MDG 12 l.432-433)', () => {
+    const postes = [{ side: 'tribord', item: { enc: 100000 }, crewIds: [] } as unknown as ShipPoste];
+    const lourd = derive({ ...ship(), postes }, 0);
+    expect(lourd.dr).toBe(derive(ship(), 0).dr - 4);
+    expect(lourd.movement).toBeLessThan(derive(ship(), 0).movement);
   });
 
-  it('succès → vire ET avance ; le barreur (à bord) suit la coque du MÊME delta (formation rigide)', () => {
-    seedBattleRng(7);
-    const s = ship();
-    const h = helmsman();
-    h.pos = { x: 5, y: 4 }; // équipier décalé d'une case → vérifie que l'offset est conservé
-    banc.setState({ battle: { combatants: [s, h], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-    const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    expect(r.success).toBe(true); // (seed 7 : manœuvre réussie — cf. test ci-dessus)
-    expect(r.advanced).toBeGreaterThan(0); // le navire AVANCE
-    const d = DIR8_DELTA[banc.getState().facing.ship]; // cap d'APRÈS le virage
-    const b = banc.getState().battle!;
-    expect(b.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 5 + d.gx * r.advanced, y: 5 + d.gy * r.advanced });
-    expect(b.combatants.find((c) => c.id === 'helm')!.pos).toEqual({ x: 5 + d.gx * r.advanced, y: 4 + d.gy * r.advanced });
+  it('la réussite du virage est celle du Test : ni le Man ni le DR final ne la changent (LDB 12 l.11 ; MDG 13 l.119)', () => {
+    const cogue = { ...ship(), creatureId: 'cogue' };
+    expect(derive(cogue, 1)).toMatchObject({ success: true, dr: -1 });
+    const { catalogue } = banc.getState();
+    expect(deriveManeuver({ ...ship(), upgrades: [{ id: 'bouteur' }] as NavalTraitRef[] }, jet(-1, false), 'maritime', catalogue)).toMatchObject({ success: false, dr: 1 });
   });
 
-  it('barreur : un marin à terre / inconscient n’est jamais désigné (RAW : il ne peut pas tenir la barre)', () => {
-    seedBattleRng(7);
-    const down = { ...helmsman(), id: 'ace', label: 'As' } as Combatant; // meilleur en Voile (Ag 40, +40)…
-    down.wounds = blessuresDeBase(10, 0, down);                              // … mais à terre (0 PB) → inapte
-    const ok = { ...helmsman(), id: 'helm', label: 'Timonier' } as Combatant;
-    ok.characteristics = { ...ok.characteristics, agilite: 30 };
-    ok.skills = [{ id: 'voile', characteristic: 'agilite', advances: 10 } as never]; // conscient mais moins bon
-    const s = { ...ship(), crewIds: ['ace', 'helm'] } as Combatant;
-    banc.setState({ battle: { combatants: [s, down, ok], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-    const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    expect(r.helmsman).toBe('Timonier'); // pas « As » malgré sa meilleure Voile : il est hors-combat
+  it('succès : le barreur, à bord, suit la coque du même déplacement', () => {
+    const h = { ...helmsman(), pos: { x: 5, y: 4 } };
+    manoeuvrer(ship(), [h], 7);
+    const { x, y } = coque().pos!;
+    expect(x).toBeGreaterThan(5);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === 'helm')!.pos).toEqual({ x, y: y - 1 });
   });
 
-  it('pièces massées sur un bord (poids > 50 % de la Contenance) → −2 M / −2 Man / −2 DR de Navigation (MDG 12 l.432-433)', () => {
-    const heavyTribord = { side: 'tribord', item: { enc: 100000 }, crewIds: [] } as unknown as ShipPoste;
-    const run = (postes?: ShipPoste[]) => {
-      seedBattleRng(7);
-      const s = { ...ship(), postes } as Combatant; // bateau-de-patrouille : Contenance 80, Man 0, aucun Trait à passif
-      banc.setState({ battle: { combatants: [s, helmsman()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-      return maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    };
-    const plain = run();
-    const heavy = run([heavyTribord]);
-    expect(heavy.dr).toBe(plain.dr - 4); // Man −2 + DR de Navigation −2 (même navDR : seed + barreur identiques)
-    expect(heavy.movement).toBeLessThan(plain.movement); // … et le M −2 réduit aussi le déplacement
+  it('un marin hors de combat n’est jamais désigné à la barre', () => {
+    const down = { ...helmsman(), id: 'ace', label: 'As' } as Combatant;
+    down.wounds = blessuresDeBase(10, 0, down);
+    const ok = { ...helmsman(), skills: [{ id: 'voile', characteristic: 'agilite', advances: 10 }] } as Combatant;
+    const journal = manoeuvrer({ ...ship(), crewIds: ['ace', 'helm'] }, [down, ok], 7);
+    expect(journal.filter((e) => e.sorte === 'jet')).toMatchObject([{ camp: { nom: 'Timonier' } }]);
   });
 
-  it('échec → PAS de virage mais le navire avance QUAND MÊME le long du cap (RAW : déplacement inconditionnel)', () => {
-    // Barreur faible (Voile ~18) sur la cogue (Man −1, Peu maniable −1) → DR final toujours < 0 (sl max 1 − 2 ≤ −1).
-    const weak = helmsman();
-    weak.skills = [{ id: 'voile', characteristic: 'agilite', advances: 0 } as never];
-    weak.characteristics = { ...weak.characteristics, agilite: 18 };
-    const cogue = { ...ship(), creatureId: 'cogue' } as Combatant;
-    seedBattleRng(3);
-    banc.setState({ battle: { combatants: [cogue, weak], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-    const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    expect(r.success).toBe(false); // manœuvre ratée
-    expect(banc.getState().facing.ship).toBe('N'); // le cap TIENT (aucun virage)
-    expect(r.advanced).toBeGreaterThan(0); // … mais le navire avance quand même (M÷2 plancher)
-    expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 5, y: 5 - r.advanced }); // plein Nord
+  it('personne ne peut tenir la barre (sans Voile, Inconscient) : le refus est dit, aucun dé, le cap tient (LDB 09 l.30 ; LDB 16 l.113 ; #2588 Q1)', () => {
+    const { competence } = shipManeuverParams(ship(), 'maritime', banc.getState().catalogue);
+    for (const h of [{ ...helmsman(), skills: [] }, { ...helmsman(), conditions: [{ id: 'inconscient', value: 1 }] }] as Combatant[]) {
+      const journal = manoeuvrer(ship(), [h], 7);
+      expect(journal.map((e) => e.sorte)).toEqual(['refus', 'geste']);
+      expect(journal[0]).toEqual(entreeDeRefus(refusPersonneNePeutTenter({ skill: competence })));
+      expect(banc.getState().facing.ship).toBe('N');
+    }
+  });
+
+  it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man (MDG 12 l.50 ; MDG 13 l.68-75, l.119)', () => {
+    const esquif = { ...ship(), creatureId: 'esquif', crewIds: [] };
+    const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
+    expect(manoeuvre).toBeGreaterThan(0);
+    expect(maneuverSansJet(esquif, 'maritime', banc.getState().catalogue)).toMatchObject({ success: false, dr: ECHEC_SANS_JET.sl, movement: baseM });
+    manoeuvrer(esquif, [], 7);
+    expect(coque().pos).toEqual({ x: 5, y: 5 - baseM });
   });
 });
 
@@ -330,85 +311,13 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   const ship2 = (): Combatant =>
     combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
-  it('rollShipManeuver NE MUTE RIEN (ni cap, ni position) — il ne fait que résoudre le Test', () => {
-    seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship2(), helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-    const res = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
-    expect(res.advanced).toBe(0); // non appliqué à ce stade (résolution du Test seule)
-    expect(banc.getState().facing.ship).toBe('N'); // cap INCHANGÉ par le jet
-    expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 5, y: 5 }); // position INCHANGÉE
-  });
-
-  it('barre qui ne peut pas tenter le Test (sans Voile, Inconsciente, aucun barreur) : ÉCHEC sans jet, le barreur imposé reste nommé (LDB 09 l.30, LDB 16 l.113, #2588 Q1)', () => {
-    const sansVoile = { ...helm2(), skills: [] } as unknown as Combatant;
-    const ko = { ...helm2(), conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Combatant;
-    for (const [nom, h, imposee] of [['sans Voile', sansVoile, 'helm'], ['Inconsciente', ko, 'helm'], ['aucun barreur', ko, undefined]] as const) {
-      seedBattleRng(7);
-      banc.setState({ battle: { combatants: [ship2(), h], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-      const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
-      expect(res.helmsman, `${nom} : le barreur imposé, sinon personne`).toBe(imposee ? h.label : undefined);
-      expect(res.roll, `${nom} : aucun jet`).toBeUndefined();
-      expect(res.success, `${nom} : le Test exigé est un ÉCHEC`).toBe(false);
-    }
-  });
-
-  it('barre non tentable : le refus NOMMÉ du barreur imposé, ou de personne sans barreur, et le journal le porte (LDB 09 l.30 ; #2588 Q1)', () => {
-    const sansVoile = { ...helm2(), skills: [] } as unknown as Combatant;
-    const { id: skill, spec } = shipManeuverParams(ship2(), 'maritime', banc.getState().catalogue).competence;
-    for (const [imposee, attendu] of [['helm', refusNePeutTenter(sansVoile, { skill: { id: skill, spec } })], [undefined, refusPersonneNePeutTenter({ skill: { id: skill, spec } })]] as const) {
-      banc.setState({ battle: { combatants: [ship2(), sansVoile], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never, journal: [] });
-      const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
-      expect(res.refus).toEqual(attendu);
-      applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 2);
-      expect(banc.getState().journal).toContainEqual(entreeDeRefus(attendu));
-      expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('shipManv.failLine', { helmsman: imposee ? nomDe(sansVoile) : t('shipManv.crewFallback'), ship: nomDe(ship2()), dr: res.dr }));
-    }
-  });
-
-  it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man — avance de M exactement, cap inchangé (MDG 12 l.50, MDG 13 l.68-75, l.119)', () => {
-    const esquif = { ...ship2(), creatureId: 'esquif', crewIds: [] } as unknown as Combatant;
-    const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
-    expect(manoeuvre).toBeGreaterThan(0);
-    banc.setState({ battle: { combatants: [esquif], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-    const r = maneuverShip(() => banc.getState(), banc.setState, 'ship', 2)!;
-    expect(r.success).toBe(false);
-    expect(r.dr).toBe(ECHEC_SANS_JET.sl);
-    expect(r.advanced).toBe(baseM);
-    expect(banc.getState().facing.ship).toBe('N');
-    expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 5, y: 5 - baseM });
-  });
-
-  it('applyShipManeuver vire (si succès) + avance le long du cap', () => {
-    seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship2(), helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-    const res = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
-    expect(res.success).toBe(true); // seed 7 → réussite (cf. tests maneuverShip)
-    const advanced = applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 2); // tribord 90°
-    expect(advanced).toBeGreaterThan(0);
-    expect(banc.getState().facing.ship).toBe('E');
-  });
-
   it('applyShipManeuver avance de 2 m par point de M, en cases à l’échelle de la scène, plancher d’une case (MDG 13 l.49 ; LDB 15 l.12)', () => {
     for (const [metresPerTile, movement, cases] of [[10, 4, 1], [10, 6, 1], [2, 4, 4], [10, 0, 0]] as const) {
       seedBattleRng(7);
       banc.setState({ battle: { combatants: [{ ...ship2(), pos: { x: 10, y: 10 } }, { ...helm2(), pos: { x: 10, y: 10 } }], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: { ...emptyScene('scene-test', 20, 20), metresPerTile } });
-      const res = { ...rollShipManeuver(() => banc.getState(), 'ship', 'helm')!, success: false, movement };
-      expect(applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 0), `M${movement} à ${metresPerTile} m/case`).toBe(cases);
-      expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 10, y: 10 - cases });
+      applyShipManeuver(() => banc.getState(), banc.setState, 'ship', { success: false, movement, dr: 0, label: '' }, 0);
+      expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos, `M${movement} à ${metresPerTile} m/case`).toEqual({ x: 10, y: 10 - cases });
     }
-  });
-
-  it('barreur seul : réussite du virage = réussite du d100 (LDB 12 l.11), le Man ne déplace que le DR (MDG 13 l.119)', () => {
-    // Cogue : Man −1 + Peu maniable −1 = −2 au DR ; un d100 réussi de justesse donne un DR final négatif.
-    let diverged = false;
-    for (const seed of Array.from({ length: 30 }, (_, i) => i + 1)) {
-      seedBattleRng(seed);
-      banc.setState({ battle: { combatants: [{ ...ship2(), creatureId: 'cogue' }, helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
-      const r = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
-      expect(r.success).toBe(evaluateTest(r.roll!, cibleDuTest(r.target!)).success); // succès ⇔ verdict du d100 (LDB 12 l.25-28), indépendant du Man / du dr
-      if (evaluateTest(r.roll!, cibleDuTest(r.target!)).success !== (r.dr >= 0)) diverged = true; // le signe du DR final et le d100 divergent
-    }
-    expect(diverged).toBe(true); // garde-fou : ce set de seeds EXERCE bien la divergence (test non vacant)
   });
 
   // Coque COMPLÈTE pour l'éperonnage : characteristics/PB (IC), creatureId (M), bodyShape (détection de coque).
@@ -459,10 +368,14 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.getState().jetLancer('manoeuvreDuNavire', 'helm'); // le PJ lance SON rôle (interactif)
     expect(banc.getState().pendingShipManeuver!.participants.every((x) => x.result)).toBe(true);
     expect(banc.getState().facing.ship).toBe('N'); // cap encore intact : application différée à la confirmation
+    const { participants, essentialRoleId, undercrew, extraDR } = banc.getState().pendingShipManeuver!;
+    const { catalogue } = banc.getState();
+    const { dr, success } = deriveManeuverFromCrew(ship(), maneuverCrewTotal(participants, essentialRoleId, undercrew, extraDR), 'maritime', catalogue);
     banc.getState().jetValider('manoeuvreDuNavire');
     const st = banc.getState();
     expect(st.pendingShipManeuver).toBeNull();
     expect(st.battle!.acted).toBe(true); // un jet = une Action
+    expect(st.battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'testDEquipage')).toEqual([{ sorte: 'testDEquipage', libelle: 'Manœuvrer', dr, reussi: success }]);
   });
 
   /** Marin ÉPINGLÉ (`shipRole`) à la barre sans Voile — Compétence Avancée sans Augmentation (LDB 09 l.30) :
@@ -491,8 +404,8 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
     const p = banc.getState().pendingShipManeuver!;
     const helmSl = jete(p.participants.find((x) => x.id === 'helm')!.result).sl;
-    const plats = maneuverCrewTotal([], p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, banc.getState().catalogue);
-    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, banc.getState().catalogue)).toBe(helmSl + plats);
+    const plats = maneuverCrewTotal([], p.essentialRoleId, p.undercrew, p.extraDR);
+    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR)).toBe(helmSl + plats);
   });
 
   it('rôle non tentable : ni jet, ni Résilience, ni Chance — aucun tirage consommé (LDB 09 l.30 ; #2588 Q1)', () => {
@@ -546,7 +459,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
       expect(p.extraDR).toBe(3); // openCrewTestPending : SEUL site d'addition du mod
       banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
       const rolled = banc.getState().pendingShipManeuver!;
-      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.moraleScore, rolled.undercrew, rolled.extraDR, banc.getState().catalogue);
+      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.undercrew, rolled.extraDR);
       const shipC = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!;
       const params = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue); // n'a jamais lu le mod `testType` (test précédent)
       const result = deriveManeuverFromCrew(shipC, total, 'maritime', banc.getState().catalogue);

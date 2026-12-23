@@ -2,7 +2,7 @@
  * Résistance à la Magie (#1007) au chemin de résolution (`applyCast`) : « tous les Sorts l'affectant »
  * (`LDB 85 l.302` / `LDB 10 l.1026`) — pas seulement le Projectile.
  *  - Projectile : les Dégâts suivent le DR réduit, et le Martyr (`LDB 43 l.107`) encaisse ces Dégâts-là ;
- *  - Sort à État/durée : `ctx.sl` réduit → magnitude moindre ;
+ *  - Sort à État/durée : `ctx.issue` réduit → magnitude moindre ;
  *  - ZONE : le plus haut score du TALENT parmi les CIBLES du lancement vaut pour tout le lancement —
  *    un porteur présent sur le terrain mais non ciblé ne compte pas (`applyCast`, `combatFlow.ts`) ;
  *  - NI par cible (sous-point #1007) : DR réduit sous le NI → le Sort n'affecte plus cette cible ;
@@ -128,7 +128,7 @@ describe('#1007 DIVERGENCE 4 — Martyr (LDB 43 l.107) : la Résistance de la ci
   });
 });
 
-describe('#1007 DIVERGENCE 3 (périmètre) — Sort NON-Projectile : `ctx.sl` réduit → magnitude moindre', () => {
+describe('#1007 DIVERGENCE 3 (périmètre) — Sort NON-Projectile : `ctx.issue` réduit → magnitude moindre', () => {
   /** `bystanders` = présents dans la bataille mais HORS des cibles du lancement (clause de zone). */
   const cast = (t: Combatant, sl: number, extraTargets: Combatant[] = [], bystanders: Combatant[] = [], ni?: number) => {
     const w = mk('heros', 'mage');

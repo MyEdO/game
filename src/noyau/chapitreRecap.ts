@@ -12,7 +12,7 @@ import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import { objectifsDeLaPartie, relireLaTenue, type Jeu, type Objective } from './etat';
 import { condCtx, conditionCtxDe } from './bourseFlow';
-import { effectifDeLaCompagnie } from './compagnies';
+import { effectifDeLaCompagnie, sansSurvivant } from './compagnies';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
 import { quitterLaPartie, vuDeLaBande } from './tableAuMemeEcran';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -118,11 +118,7 @@ export interface TermeDUneBande { bande: BandeDUnJoueur; fin?: ClotureBlock; fer
  *  PUR. MyEdO/game#7432 ; MyEdO/game#5325 */
 export function termeDUneBande(s: Jeu): TermeDUneBande | undefined {
   const bandes = bandesDesJoueurs(s).map((bande) => ({ bande, fin: finDeLaBande(s, bande) }));
-  const aneantie = ({ bande, fin }: (typeof bandes)[number]): boolean => {
-    if (fin || bandes.length === 1) return false;
-    const siens = s.compagnies.filter((c) => c.participant === bande.participant).flatMap((c) => effectifDeLaCompagnie(s, c.id));
-    return siens.length > 0 && siens.every((h) => h.dead);
-  };
+  const aneantie = ({ bande, fin }: (typeof bandes)[number]): boolean => !fin && bandes.length > 1 && sansSurvivant(s, bande.participant);
   const gagnantes = bandes.filter(({ bande, fin }) => fin && !fin.perdue && !s.victoiresLues.includes(bande.participant));
   const terme = bandes.find(({ fin }) => fin?.perdue) ?? bandes.find(aneantie) ?? gagnantes[0];
   return terme && { ...terme, ferme: bandes.length === 1 || (terme === gagnantes[0] && gagnantes.length === 1) };

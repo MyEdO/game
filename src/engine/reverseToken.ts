@@ -35,8 +35,10 @@ import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
+import { competenceDeGain } from './careerSlots';
 import { desavantagesDePrivation } from './passifsDePrivation';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetsAgissants } from './suspension';
 
 /** Issue d'un dé pour une rangée : dé, DR, réussite. */
 export type IssueDuDe = Pick<TestResult, 'roll' | 'sl' | 'success'>;
@@ -79,20 +81,21 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.sort != null && tok.sort !== q.sort) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
+  if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   if (tok.skill == null) return true;
   return refCouvre(tok.skill, q.skill ?? {});
 }
 
 /** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
-  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
+  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
 }
 
 /** Le jeton de `c` qui couvre `q` — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne
  *  se brûle pas là où un jeton taillé pour ce Test s'applique. */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q, cat)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
@@ -178,7 +181,7 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
  *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
  *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
 export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { net: number; pour: ActiveEffect[]; contre: ActiveEffect[] } {
-  const sources = c ? (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
+  const sources = c ? effetsAgissants(c).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
   const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;

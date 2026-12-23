@@ -1,0 +1,77 @@
+/**
+ * CE QUI ARRIVE LOIN DU GROUPE (`ailleurs`, MyEdO/game#7574) : le puits du journal (`ecrireAuJournal`) marque l'entrée d'une
+ * compagnie que l'IA mène sans le groupe et le tirage d'une levée (`leverLeBrouillon`), d'après leur porteur ; jamais une
+ * nouvelle du tour, ni ce que vit la compagnie qui emploie un héros du groupe. Carte et compagnie CONSTRUITES, banc de
+ * l'expédition (`bancDeLExpedition.testkit.ts`).
+ */
+import { describe, expect, it } from 'vitest';
+import { defricheurs, detacher, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
+import type { PartieAuGroupe } from '../hote/partie';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
+import { garanti } from '../lib/garanti';
+import { newDraft } from './creation/brouillon';
+import { engage } from './creation/engagement.testkit';
+import { porteurParId } from './monde/combatants';
+import { RANGEES, carteAuSite } from './sites.testkit';
+
+poserLeBancDeLExpedition();
+
+const JEU = jeuAccompagne();
+
+/** Une partie de l'expédition passée à `jouer`, puis fermée. */
+function dansLaPartie(jouer: (o: PartieAuGroupe) => void): void {
+  const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+  try { jouer(o); } finally { o.partie.fermer(); }
+}
+
+/** L'entrée d'un dé de porteur inconnu du texte, et le fait d'argent du héros `id`. */
+const de: EntreeDuJournal = { sorte: 'de', nom: null, roll: 5, total: 5 };
+const argent = (o: PartieAuGroupe, id: string): EntreeDuJournal => {
+  const h = garanti(porteurParId(o.partie.etat(), id), id, 'héros placé');
+  return entreeDeFait(h, faitDArgent(h, 10));
+};
+
+/** La marque que le puits pose à `entree`, portée par `porteur`. */
+const marque = (o: PartieAuGroupe, entree: EntreeDuJournal, porteur?: string): boolean => {
+  o.partie.etat().ecrireAuJournal(entree, porteur);
+  return o.partie.etat().journal.slice(-1)[0]!.ailleurs === true;
+};
+
+describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#7574)', () => {
+  it('une compagnie de l’IA : par son id, par son membre, par la cible d’un fait ; sans porteur, rien', () => dansLaPartie((o) => {
+    const c = defricheurs(o, false);
+    expect([marque(o, de, c), marque(o, de, 'd1'), marque(o, argent(o, 'd1')), marque(o, de)]).toEqual([true, true, true, false]);
+  }));
+
+  it('un héros du groupe, et la compagnie qui l’emploie, restent au journal du joueur', () => dansLaPartie((o) => {
+    const c = defricheurs(o, false);
+    detacher(o);
+    expect([marque(o, de, 'r1'), marque(o, argent(o, 'r1')), marque(o, de, 'd1'), marque(o, de, c)]).toEqual([false, false, false, false]);
+  }));
+
+  it('ce qu’un héros du groupe fait subir au membre d’une compagnie de l’IA reste au journal du joueur', () => dansLaPartie((o) => {
+    defricheurs(o, false);
+    o.partie.etat().recruterLeHeros(engage('r1'));
+    expect(marque(o, argent(o, 'd1'), 'r1')).toBe(false);
+  }));
+
+  it('un tour joué : les nouvelles du tour sans marque, tout le reste marqué', () => dansLaPartie((o) => {
+    defricheurs(o, false);
+    const avant = o.partie.etat().lignesAuJournal;
+    resoudreLeTour(o);
+    const { journal, lignesAuJournal } = o.partie.etat();
+    const ecrites = journal.slice(-(lignesAuJournal - avant));
+    expect(ecrites.filter((e) => e.sorte === 'tour').map((e) => e.ailleurs), 'des nouvelles, visibles').toEqual(expect.arrayContaining([undefined]));
+    expect(ecrites.filter((e) => (e.sorte === 'tour') === (e.ailleurs === true)), 'aucune entrée mal marquée').toEqual([]);
+    expect(ecrites.some((e) => e.ailleurs), 'la vie de la compagnie reste écrite').toBe(true);
+  }));
+
+  it('les dés d’une levée', () => dansLaPartie((o) => {
+    const avant = o.partie.etat().lignesAuJournal;
+    expect(o.partie.leverLeBrouillon(newDraft(7, o.partie.etat().catalogue), 'presentation')).not.toHaveProperty('refus');
+    const { journal, lignesAuJournal } = o.partie.etat();
+    expect(lignesAuJournal, 'la levée a tiré').toBeGreaterThan(avant);
+    expect(journal.slice(-(lignesAuJournal - avant)).filter((e) => !e.ailleurs)).toEqual([]);
+  }));
+});

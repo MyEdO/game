@@ -26,7 +26,7 @@ const poser = (corps: Element[], o: PagesDuLieu = {}) => {
   page.innerHTML = lieuOuvert({
     'fenetre.titre': [ligne('titre', 'Le bourg')], 'fenetre.corps': [ligne('lieu/date', '3 Jahrdrung'), ...corps],
     'fenetre.gestes': [bouton('sortir', 'Explorer', 'fenetreFermer')], 'groupe.heros': [], 'carnet.titre': [], 'journal.lignes': [ligne('journal/0', 'Il pleut.')],
-  }, dessins, '<svg data-carte></svg>', o);
+  }, dessins, { surface: '<svg data-carte></svg>', ...o });
   return page;
 };
 
@@ -44,7 +44,7 @@ describe('lieuOuvert', () => {
     expect(fermes.textContent!.split('La herse est baissée.')).toHaveLength(2);
     expect(fermes.querySelector('[data-jeu*="partirEnVoyage"]')).toBeNull();
     const ouverts = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
-    expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-jeu*="partirEnVoyage"]')].map((b) => b.disabled)).toEqual([false, true]);
+    expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-id="pied"]')].map((b) => [b.disabled, b.hasAttribute('data-jeu')])).toEqual([[false, true], [true, false]]);
     expect([...ouverts.querySelectorAll('[data-entite] > .rang > .qui')].map((q) => q.textContent!.includes('Le port') || q.textContent!.includes('Le moulin')), 'l’entité à son rang, dont les gestes passent sous le nom (MyEdO/game#7392)').toEqual([true, true]);
   });
 
@@ -56,7 +56,7 @@ describe('lieuOuvert', () => {
     ])]);
     const role = page.querySelector<HTMLElement>('details[data-id="marche/hilda"]')!;
     expect(['Hilda', 'Au mieux : Guet'].every((x) => role.querySelector('summary')!.textContent!.includes(x))).toBe(true);
-    expect([...role.querySelectorAll<HTMLButtonElement>('[data-jeu*="affecterAuRoleDeMarche"]')].map((b) => [b.textContent!.trim(), b.disabled]))
+    expect([...role.querySelectorAll<HTMLButtonElement>('[data-element="bouton"]')].map((b) => [b.textContent!.trim(), b.disabled]))
       .toEqual([['Au mieux : Guet', false], ['Monter un camp', true], ['Calme', false]]);
     expect(role.textContent).toContain('Pratiquer une Compétence');
   });
@@ -76,17 +76,16 @@ describe('lieuOuvert', () => {
     expect(ouvert.querySelector('[data-volet="journal"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('la fenêtre du lieu fermée, le groupe sur place garde le nom du lieu et ses gestes ; la carte du monde ne montre que les départs', () => {
+  it('la fenêtre du lieu fermée, le groupe sur place garde le nom du lieu et ses gestes, et sans eux aucun panneau vide', () => {
     const zones = { 'fenetre.gestes': [], 'groupe.heros': [], 'carnet.titre': [], 'exploration.gestes': [bouton('exploration/0', 'Le lieu', 'ouvrirLeLieu')], 'groupe.gestes': [bouton('creation', 'Nouveau héros', 'creer')] };
     const page = document.createElement('main');
     const montre = (z: Parameters<typeof lieuOuvert>[0]) => {
-      page.innerHTML = lieuOuvert(z, dessins, '', { nom: 'Le bourg' });
+      page.innerHTML = lieuOuvert(z, dessins, { nom: 'Le bourg' });
       return [page.querySelector('.de-titre .gothique')!.textContent, [...page.querySelectorAll('.sur-place button')].map((b) => b.textContent!.trim())];
     };
     expect(montre({ ...zones, 'fenetre.titre': [], 'fenetre.corps': [] })).toEqual(['Le bourg', ['Le lieu', 'Nouveau héros']]);
     expect(page.textContent).not.toContain('Aucun service');
-    expect(montre({ ...zones, 'fenetre.titre': [ligne('titre', 'Carte du monde')], 'fenetre.corps': [trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')])] })).toEqual(['Carte du monde', ['À pied']]);
-    expect(montre({ ...zones, 'fenetre.titre': [ligne('titre', 'Carte du monde')], 'fenetre.corps': [] })).toEqual(['Carte du monde', []]);
-    expect(page.querySelector('.sur-place'), 'sans départ, aucun panneau vide').toBeNull();
+    expect(montre({ ...zones, 'exploration.gestes': [], 'groupe.gestes': [], 'fenetre.titre': [], 'fenetre.corps': [] })).toEqual(['Le bourg', []]);
+    expect(page.querySelector('.sur-place'), 'sans geste, aucun panneau vide').toBeNull();
   });
 });

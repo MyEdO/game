@@ -9,8 +9,7 @@ export { carriedFlows, evalCondition, flowEffects, racinesDeFlow, walkFlow, type
 export { idsDeTest } from '../engine/idsDeTest.testkit';
 export { spellMoney } from '../engine/money';
 export { resetRule, setRule } from '../engine/policy';
-export { savoirVoiesFluvialesBonus } from '../engine/riverNavigation';
-export { findManannFactor } from '../engine/seaVoyage';
+export { drDuSavoirFluvial } from '../engine/riverNavigation';
 export { skillBaseValue } from '../engine/skills';
 export { prixParPassager, transportCost, travelPlanCalc, travelSpeed, type TarifDePassage } from '../engine/travel';
 export type { Characteristics } from '../engine/types';

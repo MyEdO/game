@@ -13,12 +13,6 @@
     "ticket": "#5349"
   },
   {
-    "id": "4e/combat#conversion-combat-poursuite",
-    "type": "raw.manifest",
-    "label": "Conversion Combat → Poursuite",
-    "ticket": "#511"
-  },
-  {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
     "type": "raw.manifest",
     "label": "Détail mécanique de chaque Miracle",
@@ -280,5 +274,84 @@
     "label": "Format d'une fiche d'Entreprise",
     "ticket": "#5481",
     "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
+  },
+  {
+    "id": "4e/chasse#chasse-noble-a-noble-pursuit",
+    "type": "raw.manifest",
+    "label": "Chasse noble (A Noble Pursuit)",
+    "bloque": "passage de lore (DSLF 128 l.3-35), aucune règle mécanique — vérifié au Source le 2026-12-22"
+  },
+  {
+    "id": "4e/chasse#pavillons-de-chasse-hunting-lodges",
+    "type": "raw.manifest",
+    "label": "Pavillons de chasse (Hunting Lodges)",
+    "bloque": "passage de lore (DSLF 129 l.3-25, DSLF 130 l.3-27), aucune règle mécanique — vérifié au Source le 2026-12-22"
+  },
+  {
+    "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
+    "type": "raw.manifest",
+    "label": "Chasser comme Activité (Hunting as Endeavour)",
+    "bloque": "Le rendement suit LDB 09 l.563 par EDOC 08 l.145 : la VF prime sur DSLF 118 l.15."
+  },
+  {
+    "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
+    "type": "raw.manifest",
+    "label": "Chiens de chasse et leurs dressages (Hounds)",
+    "bloque": "Dressage, poursuite, pistage et aide se jouent (DSLF 126 l.45, l.53, l.59, l.61) ; Dig, Halt, Point et Round n'ont aucun effet chiffré au livre (l.49, l.51, l.55, l.57), et le joueur conduit la bête lui-même."
+  },
+  {
+    "id": "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
+    "type": "raw.manifest",
+    "label": "Faucons de chasse et leurs dressages (Hawks)",
+    "bloque": "Dressage, poursuite et aide se jouent (DSLF 127 l.33, l.37, l.43) ; Circle et Return n'ont aucun effet chiffré au livre (l.39, l.41), et le joueur conduit la bête lui-même."
+  },
+  {
+    "id": "4e/contacts#contacts-en-exemple-example-contacts",
+    "type": "raw.manifest",
+    "label": "Contacts en exemple (Example Contacts)",
+    "bloque": "topic documentaire (quatre Contacts racontés, sans qualité ni profil), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#august-sternwachter-comme-contact",
+    "type": "raw.manifest",
+    "label": "August Sternwachter comme Contact",
+    "bloque": "contenu de scénario (un receleur nommé d’Altdorf, son profil au bestiaire) : il entre avec l’adaptation de sa ville, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#contacts-en-aventure-contacts-and-the-gm",
+    "type": "raw.manifest",
+    "label": "Contacts en aventure (Contacts and the GM)",
+    "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
+    "type": "raw.manifest",
+    "label": "Avantages de gang et autres emplois des Contacts",
+    "ticket": "#5966",
+    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
+  },
+  {
+    "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
+    "type": "raw.manifest",
+    "label": "Qui fait la loi (Who Makes the Law)",
+    "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/familiers#naissance-d-un-familier-cree",
+    "type": "raw.manifest",
+    "label": "Naissance d'un familier créé",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#comportement-et-communication",
+    "type": "raw.manifest",
+    "label": "Comportement et communication",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#corruption-et-mort-d-un-familier",
+    "type": "raw.manifest",
+    "label": "Corruption et mort d'un familier",
+    "ticket": "#7465"
   }
 ]

@@ -11,7 +11,7 @@ import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
 import { livreAugmente } from './data/schemas/catalogue/catalogue';
 import type { FaitDuTour } from './engine/journal';
 import type { Combatant } from './engine/types';
-import { LIVRE_DES_FACTIONS, GUILDE } from './engine/factionsDeTest.testkit';
+import { FACTIONS_DU_BANC, GUILDE } from './engine/factionsDeTest.testkit';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from './hote/partie';
 import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
@@ -64,7 +64,7 @@ export function poserLeBancDeLExpedition(
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
+    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC, 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

@@ -90,9 +90,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
   });
 
   it('un Sort lancé dans sa scène l’est à proximité d’une Influence corruptrice (LDB 46 l.89)', () => {
-    rencontreAupresDe('tonneau');
-    expect(castNearCorruption(g)).toBe(false);
-    rencontreAupresDe(BLOC);
-    expect(castNearCorruption(g)).toBe(true);
+    expect(castNearCorruption(g, rencontreAupresDe('tonneau').heros)).toBe(false);
+    expect(castNearCorruption(g, rencontreAupresDe(BLOC).heros)).toBe(true);
   });
 });

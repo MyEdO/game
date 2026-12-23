@@ -1005,9 +1005,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     ...terrain.decors.map((e): [number, string] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
       const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
-      const profondeur = depth(ax, ay, dims) + RANG_DU_PORTE;
+      const [x, y] = e.pos;
+      const profondeur = (e.piedM > 0 ? depth(2 * ax - x, 2 * ay - y, dims) : depth(ax, ay, dims)) + RANG_DU_PORTE;
       if (e.faces?.length && terrain.toits.length) dresses.push({ ...encombrement(e.faces), profondeur });
-      return [profondeur, aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(e.faces && !e.dessin ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`)];
+      return [profondeur, aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(!e.dessin && e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, x, y)}>${dessin}</g>`)];
     }),
     ...toitsDuPlateau(terrain.toits, dresses, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];
@@ -1030,6 +1031,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     pied: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };
 }
+
+/** Le dessin `svg` d'un plateau (`Plateau.svg`), ses ids propres à `cle` : parmi plusieurs plateaux d'une page qui en cache,
+ *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
+export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);
 
 /** Pose le dessin `contenu` dans `cadre` à l'échelle `k`, cadré sur la fenêtre `boite` de son repère (`Plateau.cadrage`) :
  *  le cadre à la taille de la fenêtre fois `k`, le contenu mis à l'échelle depuis son coin, le coin de la fenêtre au coin

@@ -8,6 +8,7 @@
  *  - Mécénat : dépôt ≥ 5 CO, retrait par Test d'Évaluation (bandes payoutPct) ;
  *  - Recherche universitaire : mémorisation avec remise (achat immédiat).
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -22,7 +23,7 @@ import { testScene } from '../scenes/test-fixture';
 import { pratiquer } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
-import { texteDe, donneeDe } from '../engine/journal.testkit';
+import { donneeDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeFait, faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -66,7 +67,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, hero().id, 'penitence');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'choixFerme' }]);
+    expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'choixFerme' }]);
   });
 
   it('Pénitence — succès : −1 Péché (−2 dès +4 DR), Activité consommée, note VERBATIM à l’écran', () => {
@@ -99,7 +100,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     forceRoll(97, false, -2);
     expect(hero().sinPoints).toBe(1); // l'échec n'expie rien
     expect(hasCondition(hero(), 'extenue')).toBe(false); // rien MAINTENANT (serait dissipé au repos)
-    expect(st().closeOps).toEqual([{ ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Pénitence', now: banc.getState().gameTime, source: { kind: 'activite', id: 'penitence' }, sl: -2 } }]);
+    expect(st().closeOps).toEqual([{ ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Pénitence', now: banc.getState().gameTime, source: { kind: 'activite', id: 'penitence' }, issue: { reussi: false, sl: -2, maladresse: false } } }]);
     const avant = banc.getState().journal.length;
     banc.getState().fenetreValider('interlude');
     expect(hasCondition(hero(), 'extenue')).toBe(true); // posé après les nuits de clôture
@@ -158,8 +159,13 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(pa?.kind).toBe('catalog');
     expect(pa?.skillLabel).toMatch(/Corps à corps/); // arme de mêlée → CC imposé (« selon la spécialisation de l'arme »)
     expect(pa?.difficulty).toBe('complexe'); // « Complexe (−10) »
+    const avant = banc.getState().journal.length;
     forceRoll(4, true, 2);
     expect(hero().masteredWeapons).toEqual(['couteau-de-harald']);
+    const arme = hero().items!.find((i) => i.uid === 'wm1')!;
+    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte !== 'narration')).toEqual([entreeDeFait(hero(), {
+      genre: 'acquis', cible: hero().id, camp: 'groupe', valeur: 1, acquis: { quoi: 'maitrise', objet: { id: 'couteau-de-harald', nom: dataLabel(arme.label) } },
+    }, { entite: { kind: 'activite', id: 'entrainement-arme-inhabituelle' } })]);
     expect(st().left).toBe(2);
   });
 

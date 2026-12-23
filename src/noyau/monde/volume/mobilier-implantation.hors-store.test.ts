@@ -91,7 +91,7 @@ function corpsBounds(ent: SceneEntity): Boite {
     const e = empriseLocaleM(p);
     // Les cotes de la recette sont MÉTRIQUES : la division par l'échelle de la scène les met en CASES.
     for (const lx of [e.x0, e.x1]) for (const ly of [e.y0, e.y1]) {
-      const [rx, ry] = rotatePropLocal(lx / MPT, ly / MPT, ent.facing ?? 'S');
+      const [rx, ry] = rotatePropLocal(lx / MPT, ly / MPT, ent);
       xs.push(ancre.x + rx);
       ys.push(ancre.y + ry);
     }
@@ -129,7 +129,7 @@ const caseBox = (x: number, y: number): Boite =>
 
 /** Boîte au sol de l'EMPREINTE d'un meuble posé (`empreinteDuProp`, #1509), depuis `pos` — le coin NO. */
 const empreinteBox = (ent: SceneEntity): Boite => {
-  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, CAT), ent.facing, MPT);
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, CAT), ent, MPT);
   return { x0: ent.pos.x - 0.5, x1: ent.pos.x + w - 0.5, y0: ent.pos.y - 0.5, y1: ent.pos.y + h - 0.5, h0: -Infinity, h1: Infinity };
 };
 
@@ -146,13 +146,13 @@ describe('le CORPS d’un meuble tient dans son EMPREINTE', () => {
       meuble('armoire', 'armoire', 8, 5, 'O'),
       meuble('comptoir', 'comptoir-droit', 11, 5, 'E'),
     ];
-    expect(poses.map((e) => empreinteDuProp(entreeDe('props', e.decor!.id, CAT), e.facing, MPT))).toEqual([{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }]);
+    expect(poses.map((e) => empreinteDuProp(entreeDe('props', e.decor!.id, CAT), e, MPT))).toEqual([{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }]);
     expect(poses.filter((e) => !contenu(corpsBounds(e), caseBox(e.pos.x, e.pos.y))).map((e) => e.id)).toEqual([]);
   });
 
   it('une table murale au cap E couvre DEUX cases — son corps sort de sa seule case, jamais de son empreinte', () => {
     const murale = meuble('murale', 'table-murale-2-tabourets', 5, 5, 'E');
-    expect(empreinteDuProp(entreeDe('props', murale.decor!.id, CAT), murale.facing, MPT)).toEqual({ w: 1, h: 2 });
+    expect(empreinteDuProp(entreeDe('props', murale.decor!.id, CAT), murale, MPT)).toEqual({ w: 1, h: 2 });
     expect(contenu(corpsBounds(murale), empreinteBox(murale)), 'dans son EMPREINTE 1×2').toBe(true);
     // CONTRE-ÉPREUVE : la même mesure contre SA SEULE case échoue — l'empreinte est bien ce qui mesure.
     expect(contenu(corpsBounds(murale), caseBox(murale.pos.x, murale.pos.y)), 'dans sa seule case').toBe(false);

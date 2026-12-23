@@ -605,7 +605,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     if (!fluxAccepte(flux, verbe)) return false;
     const w: FlowVerbs = FLOW_VERBS[flux];
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
-    if (flux === 'cascade' && (verbe === 'resister' || verbe === 'inverser')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
+    if (flux === 'cascade' && (verbe === 'resister' || verbe === 'inverser' || verbe === 'jouerSansMalus')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
@@ -618,7 +618,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  * Possession du réglage d'un jet (`jetRegler(flux, reglage, valeur, pid?)`), d'après sa déclaration (`REGLAGES_DU_JET`)
  * — un réglage que son flux ne déclare pas : personne.
  *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
- *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : les Bandages, LDB 74 l.41) : ce
+ *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : l'objet engagé dans un soin, LDB 74 l.41 ; LDB 67 l.13) : ce
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;
@@ -799,6 +799,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['incanterLeSort', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
+    // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
+    ['seRemettre', PAR_ARG0],
     ['dissiperLeSort', PAR_ARG0],
     // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
@@ -811,7 +813,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
-      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante',
+      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',

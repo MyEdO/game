@@ -122,6 +122,14 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(b.getState().gameTime).toBe(t0 + 2 * MINUTES_PER_DAY);
   });
 
+  it('à Test : les DR qu’un effet donne à sa Compétence comptent à la réussite', () => {
+    const b = banc();
+    b.setState((s) => ({ party: s.party.map((h) => (h.id === HEROS ? { ...h, activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'perception' }, bonus: 2 }] }] as never } : h)) }));
+    b.actions.entrerAuSite(RANGEES.ensevelie);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
+    expect(b.getState().pendingCascade?.participants[0]?.bonusSlOnSuccess).toBe(2);
+  });
+
   it('à Test, répétable : chaque réussite, derrière sa défense franchie, rapporte et dit la conséquence de sa prise, la fouille reste ouverte', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.vivante);

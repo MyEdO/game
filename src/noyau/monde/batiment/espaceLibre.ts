@@ -2,8 +2,7 @@
  * L'ESPACE LIBRE DES BÂTIMENTS (MyEdO/game#7260) : où un corps tient debout et par où il passe, en mètres du relevé, sans
  * case. Il lit le plan (`plan.ts`) que la 3D bâtit : rien n'arrête la marche qui ne se voie.
  */
-import { abscisseSurLeSegment, carreDeLaDistanceAuSegment } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
+import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
 import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
 import { EYE_H } from '../iso';
@@ -25,6 +24,10 @@ import {
 export const ENJAMBEE_M = 0.45;
 /** Le pas (m) d'un trajet suivi. */
 const PAS_M = 0.1;
+/** Le côté (m) d'une parcelle, qui ne garde que ce qu'un pas peut y rencontrer. */
+const PARCELLE_M = 1;
+/** La portée (m) d'un pas autour de sa parcelle : le corps, le pas et la demi-épaisseur d'un mur, ou le pied d'une volée. */
+const PORTEE_M = 2 * RAYON_DE_L_OEIL_M + 0.5;
 /** L'écart (m) sous lequel un pied est au plancher, et non sur une marche. */
 const PIED_A_PLAT_M = 0.05;
 
@@ -76,7 +79,22 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     const xs = points.map((p) => p.x), ys = points.map((p) => p.y), r = 2 * RAYON_DE_L_OEIL_M;
     return { ...plan, parois, troncons, x0: Math.min(...xs) - r, x1: Math.max(...xs) + r, y0: Math.min(...ys) - r, y1: Math.max(...ys) + r };
   });
-  const autour = ({ x, y }: Point) => lieux.filter((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 && y <= l.y1);
+  const parcelles = new Map<number, { lieux: typeof lieux; obstacles: typeof obstacles }>();
+  /** Ce qu'un pas dans la parcelle de `p` peut rencontrer. */
+  const parcelleDe = ({ x, y }: Point) => {
+    const cx = Math.floor(x / PARCELLE_M), cy = Math.floor(y / PARCELLE_M), cle = cx * 1e6 + cy;
+    const connue = parcelles.get(cle);
+    if (connue) return connue;
+    const x0 = cx * PARCELLE_M - PORTEE_M, y0 = cy * PARCELLE_M - PORTEE_M, cote = PARCELLE_M + 2 * PORTEE_M;
+    const pres = (contour: readonly Point[]) => contour.some((q) => q.x >= x0) && contour.some((q) => q.x <= x0 + cote) && contour.some((q) => q.y >= y0) && contour.some((q) => q.y <= y0 + cote);
+    const parcelle = {
+      obstacles: obstacles.filter((o) => pres(o.contour)),
+      lieux: lieux.map((l) => ({ ...l, planchers: l.planchers.filter((c) => pres(c.contour) || c.tourelles?.some(pres)), parois: l.parois.filter(({ a, b }) => pres([a, b])), troncons: l.troncons.filter((s) => pres(s.contour)) })),
+    };
+    parcelles.set(cle, parcelle);
+    return parcelle;
+  };
+  const autour = (p: Point) => parcelleDe(p).lieux.filter((l) => p.x >= l.x0 && p.x <= l.x1 && p.y >= l.y0 && p.y <= l.y1);
 
   /** Le sol où un pied quitté à la cote `y` se pose en `p` ; `null` s'il n'y tient pas debout. */
   function sol(p: Point, y: number): number | null {
@@ -105,7 +123,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
   /** Le corps au pied `y` va-t-il de `de` à `vers` sans toucher un mur, un garde-corps ni une volée ? */
   function passe(de: Point, vers: Point, y: number): boolean {
     const tete = y + EYE_H, r2 = RAYON_DE_L_OEIL_M ** 2;
-    if (obstacles.some((o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
+    if (parcelleDe(vers).obstacles.some((o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
     return autour(vers).every(({ planchers, parois, troncons }) =>
       planchers.every((c) => !c.tourelles || Math.abs(c.sol - y) > PIED_A_PLAT_M || !surLePlancher(vers, c)
         || (comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))
@@ -134,15 +152,20 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return cote;
   }
 
-  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête. */
+  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête ; contre
+   *  un garde-corps, le corps regagne d'abord cet axe sans monter. */
   function avancer(de: Point, vers: Point, y: number): { p: Point; y: number } | null {
     const h = aller(de, vers, y);
     if (h !== null) return { p: vers, y: h };
     const t = autour(de).flatMap((l) => l.troncons).find((v) => dansLeContour(de, v.contour) && Math.abs(pente(v, de) - y) <= ENJAMBEE_M);
     if (!t) return null;
-    const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(vers, t.a, t.b)), ecart = Math.hypot(axe.x - vers.x, axe.y - vers.y);
-    const p = ecart ? entrePoints(vers, axe, Math.min(1, Math.hypot(vers.x - de.x, vers.y - de.y) / ecart)) : vers, cote = aller(de, p, y);
-    return cote === null ? null : { p, y: cote };
+    const pas = Math.hypot(vers.x - de.x, vers.y - de.y);
+    for (const q of [vers, de]) {
+      const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(q, t.a, t.b)), ecart = Math.hypot(axe.x - q.x, axe.y - q.y);
+      const p = ecart ? entrePoints(q, axe, Math.min(1, pas / ecart)) : q, cote = aller(de, p, y);
+      if (cote !== null) return { p, y: cote };
+    }
+    return null;
   }
 
   /** Le bâtiment et la pièce où se tient un pied à la cote `y`. */

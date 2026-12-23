@@ -28,11 +28,12 @@ import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
+const VIF = 'talent-vif-de-fixture';
 const RIPOSTE = 'talent-riposte-de-fixture';
 const RAPIDE = 'qualite-rapide-de-fixture';
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
 const CAT = catalogueAvec({
-  'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true })],
+  'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true }), { ...talent(VIF, {}), passive: [{ op: 'charMod', characteristic: 'initiative', mod: 5 }] }],
   'qualities.json': [{ id: RAPIDE, type: 'qualities', label: RAPIDE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('5e'), passive: [{ op: 'weaponRollMod', phase: 'initiative', flatMod: 2 }] }],
 } as never, { regles: SANS_DEROUTE, coeur: '5e' }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
@@ -88,6 +89,13 @@ describe('La phase d’Initiative s’ouvre avant le premier tour (CRB 033 l.29 
       .toEqual(apres.combatants.map((c) => c.initiative).sort((a, b2) => b2! - a!));
     expect(g().pendingRoundStart, 'la pause de début de Round suit la phase').toEqual({ round: 1 });
     expect(ordreDuRoundSuivant(apres, CAT), 'aucun re-tirage par Round').toEqual(apres.baseOrder);
+  });
+
+  it('le Bonus d’Initiative et le départage comptent le +5 d’un Talent (CRB 021 l.584)', () => {
+    // 35 stocké + 5 : Bonus 4 ; à d10 égaux, il passe devant l'Initiative 38 de l'autre, au Bonus 3 + 1.
+    ouvrirLaPhase([pnj('autre', 38), pnj('vif', 35, { talents: [{ talentId: VIF, times: 1 }] })], [6, 5]);
+    draineEtapes(g);
+    expect({ initiatives: initiatives(), ordre: g().battle!.order }).toEqual({ initiatives: { autre: 9, vif: 9 }, ordre: ['vif', 'autre'] });
   });
 
   it('une monture et un objet inanimé reçoivent leur d10 comme tout combattant de la rencontre', () => {
@@ -160,6 +168,12 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
     const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
     expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
+  });
+
+  it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {
+    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
+    const jouees = draineEtapes(g);
+    expect({ jouees: genres(jouees), ordre: g().battle!.order }).toEqual({ jouees: ['initiativeDeCombat'], ordre: ['h', 'b', 'a'] });
   });
 
   it('M2 — trois à égalité : chaque entrant affronte les membres placés, du premier au dernier', () => {

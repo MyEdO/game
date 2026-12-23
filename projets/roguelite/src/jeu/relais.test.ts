@@ -1,10 +1,10 @@
 import { projeterLesEtats } from '../../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
 import {
-  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes, etablissementResolu,
-  nouvellePartie, palierSuivant, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, refusDesLarmes, rentrer, SEMAINE_DE_REPOS,
+  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes, etablissementResolu, palierSuivant, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, refusDesLarmes, rentrer, SEMAINE_DE_REPOS,
   TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type Coeur, type PartieDuRoguelite,
 } from './index';
+import { partieNeuve } from './salles.testkit';
 import {
   articleDuCatalogue, aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
   saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
@@ -21,7 +21,7 @@ import { humanizeRefus } from '../noyau';
 
 /** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), dont le quatrième héros est blessé. */
 function avecUnBlesse(graine: number, coeur?: Coeur): { e: PartieDuRoguelite; id: string } {
-  const e = nouvellePartie(graine, coeur);
+  const e = partieNeuve(graine, coeur);
   poserLaBourse(e, 1000);
   const h = e.roster[3];
   h.c.wounds.current = 1;
@@ -49,7 +49,7 @@ function opereALaVeilleDeSaSortie(e: PartieDuRoguelite, id: string): void {
 
 describe('l’Auberge relais', () => {
   it('installe tous les habitants gratuitement à la qualité du palier, également en bonne santé et sans bourse', () => {
-    const e = nouvellePartie(1);
+    const e = partieNeuve(1);
     try {
       poserLaBourse(e, 0);
       for (const qualite of ['pietre', 'normale', 'grande'] as const) {
@@ -72,7 +72,7 @@ describe('l’Auberge relais', () => {
   });
 
   it('agrandir à midi préserve la veille du malade et le nouveau palier après recharge (LDB 09 l.265)', () => {
-    const e = nouvellePartie(7);
+    const e = partieNeuve(7);
     try {
       poserLaBourse(e, 1000);
       const soigneur = e.roster.find((h) => saitSoigner(h.c))!;
@@ -110,7 +110,7 @@ describe('l’Auberge relais', () => {
   });
 
   it('sous la 4e, nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
-    const e = nouvellePartie(7, '4e');
+    const e = partieNeuve(5, '4e');
     try {
       const candidats = e.candidats.slice(0, 2).map(({ c }) => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
@@ -245,7 +245,7 @@ describe('l’Auberge relais', () => {
 
 describe('l’engagement au relais', () => {
   it('la compagnie épuisée et sans le sou engage sans frais un groupe entier, et peut repartir', () => {
-    const e = nouvellePartie(3);
+    const e = partieNeuve(3);
     for (const h of e.roster) h.c.wounds.current = 0;
     poserLaBourse(e, 0);
     expect(compagnieEpuisee(e)).toBe(true);
@@ -266,14 +266,14 @@ describe('l’engagement au relais', () => {
   });
 
   it('refuse un candidat déjà parti', () => {
-    const e = nouvellePartie(3);
+    const e = partieNeuve(3);
     expect(recruter(e, e.candidats.length)).toBe('Candidat parti.');
   });
 });
 
 describe('le renvoi au relais', () => {
   it('retire le héros sans rien rapporter : sa bourse va par tête au reste de la compagnie', () => {
-    const e = nouvellePartie(5);
+    const e = partieNeuve(5);
     const [h, ...reste] = e.roster;
     poserLaBourse(e, 30, [h]);
     const avant = reste.map((x) => toBrass(bourseDe([x])));
@@ -423,7 +423,7 @@ describe('le soin de l’hospice', () => {
 
 describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
   it('les bourses de toute la compagnie paient le palier ; un palier qu’elles ne couvrent pas est refusé sans débit ni chantier', () => {
-    const e = nouvellePartie(4);
+    const e = partieNeuve(4);
     try {
       poserLesTrophees(e, 10);
       const cout = palierSuivant(e, 'hospice')!.cout;
@@ -438,7 +438,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
   });
 
   it('l’offre qui développe le relais prend l’or et les trophées du palier tout ou rien ; le niveau monté, la chambre se lit à l’établissement (MyEdO/game#5479)', () => {
-    const e = nouvellePartie(4);
+    const e = partieNeuve(4);
     try {
       poserLesTrophees(e, 10);
       poserLaBourse(e, 1000);

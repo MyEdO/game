@@ -81,6 +81,25 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
     expect(action.kind).not.toBe('tir'); // le seul héros est hors LdV (derrière le mur) → pas de tir
   });
 
+  // Le mur barre toute la carte : nul adversaire perçu, nulle route vers lui. #7566
+  const devantLaPorteBlindee = (over: Partial<EnemyTurnInput>) => {
+    const scene = siegeScene();
+    scene.walls = Array.from({ length: 30 }, (_, x) => (x === 14 ? { x, y: 38, side: 'N' as const, structure: 'porte-blindee' } : { x, y: 38, side: 'N' as const }));
+    const porte = structureCombatant(findStructureById('porte-blindee')!, 'gate');
+    porte.pos = { x: 14, y: 38 };
+    porte.structureEdge = { x: 14, y: 38, side: 'N', z: 0 };
+    const soldat = mkActor('soldat', 'ennemi', { x: 14, y: 28 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
+    return chooseEnemyAction({ ...input(soldat, [porte]), scene, movement: 4, perceived: new Set(), ...over });
+  };
+
+  it('assaillant à pied qui ne perçoit personne et n\'a de route vers personne → marche sur la porte', () => {
+    expect(devantLaPorteBlindee({})).toMatchObject({ kind: 'deplacement', to: { x: 14, y: 32 }, thenTargetId: 'gate' });
+  });
+
+  it('le même sans structure à viser (camp qui ne donne pas l\'assaut) → passe la main', () => {
+    expect(devantLaPorteBlindee({ structures: undefined })).toStrictEqual({ kind: 'fin' });
+  });
+
   // LDB 62 l.333, AA 10 l.138 — #4187.
   const unloadedGunner = (): Combatant => {
     const g = mkGunner();
@@ -117,7 +136,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
 });
 
 describe('SIÈGE-A — drapeau allié-IA (aiControlled) piloté par aiDriven', () => {
-  const localState = { net: { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] }, party: [], compagnies: [], possessions: [] } as unknown as Jeu;
+  const localState = { net: { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] }, party: [], compagnies: [], detenus: [], possessions: [] } as unknown as Jeu;
   const c = (over: Partial<Combatant>): Combatant => ({ id: 'a', kind: 'heros', ...over }) as Combatant;
 
   it('un PNJ allié `aiControlled` est piloté par l\'IA même en jeu manuel', () => {

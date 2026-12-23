@@ -32,6 +32,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const initial = etatInitialDuJeu();
 
@@ -40,7 +41,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
   let state = {
     party,
     possessions,
-    compagnieDuGroupe: initial.compagnieDuGroupe,
+    compagnieDuGroupe: initial.compagnieDuGroupe, detenus: initial.detenus,
     ...avecLaPosition(initial, { lieu: lieuDeTest('lieu-1') }),
     flags: {},
     gameTime: 0,
@@ -65,7 +66,7 @@ const barge = (ownerId: string): Omit<NavirePossession, 'uid'> => ({
   location: { kind: 'avec-son-proprietaire' },
   items: [],
   vehicleId: 'barge-fluviale',
-  naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+  jauges: moralDeTest({ score: 0 }),
 });
 
 type VehiculePossession = Extract<Possession, { nature: 'vehicule' }>;

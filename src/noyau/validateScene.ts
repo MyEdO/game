@@ -62,7 +62,7 @@ import {
 } from './worldMap';
 import { PLAN_DEFECT_FAMILIES, scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
 import { seatAssignmentDefects } from './monde/seating';
-import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
+import { fauteDAppui, solDEtage, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { sceneEnJeu } from './lisiere';
 import { allMusicDefs } from '../data/schemas/sons/musique';
@@ -266,6 +266,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // Scènes visées : leur portée s'ouvre à la racine du projet (`projetSchema`), hors de la carte validée seule.
     for (const p of worldMap.places) {
       if (!sceneIds.has(p.scene.id)) addWm(p.id, `Lieu « ${p.label} » → scène inexistante « ${p.scene.id} »`);
+      if (p.assaut && !sceneIds.has(p.assaut.id)) addWm(p.id, `Lieu « ${p.label} » → scène d’assaut inexistante « ${p.assaut.id} »`);
       // Le schéma juge le service au catalogue ou aux établissements du lieu ; ici, le LIEU doit le résoudre
       // (`placeServices` à la scène du lieu, source unique, `noyau/worldMap.ts`), port, marché et auberge AUTOMATIQUES
       // compris (#360), chacun sous un id unique (#4277).
@@ -408,7 +409,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (horsZone.length)
           add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
       }
-      if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
+      if (e.z && !couchesDesEntites.has(e.z) && solDEtage(vue, e, cat) === undefined) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
       const appui = fauteDAppui(vue, e, cat);
       if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
       const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;

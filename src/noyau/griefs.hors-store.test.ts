@@ -250,7 +250,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
       resoudreLeTour(o);
       const [rencontre] = leFait(o, 'rencontre');
       const camps = rencontre?.genre === 'rencontre' ? rencontre.camps.map((camp) => camp.map(({ id }) => compagnieParId(o.partie.etat(), id)?.label ?? id)) : [];
-      expect([rencontre && 'lieu' in rencontre && rencontre.lieu.id, camps], 'la ligue trouve les receleurs aux ruines ; les défricheurs, sans membre, hors de lice').toEqual([RUINES, [['Vengeurs', 'Vengeurs'], ['Receleurs']]]);
+      expect([rencontre && 'lieu' in rencontre && rencontre.lieu.id, camps], 'la ligue trouve les receleurs aux ruines ; les défricheurs, sans membre, hors de lice').toEqual([RUINES, [['Vengeurs', 'Vengeurs 2'], ['Receleurs']]]);
     } finally {
       o.partie.fermer();
     }

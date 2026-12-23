@@ -1,0 +1,25 @@
+*Pages PDF 198*
+
+## <span id="page-197-0" data-folio="194"></span>**Le salaire de l'héroïsme**
+
+L'Empereur congédie tout le monde en dehors d'une poignée de serviteurs et prend la parole.
+
+*« Du Nord de l'Empire, vous êtes venus à Altdorf et ici, vous avez assisté à la destruction de l'ancien marteau. À présent, vous êtes revenus du Sud de l'Empire et avec vous vient le véritable Ghal-Maraz, le Marteau de Sigmar, symbole de l'Empire. Tout comme Ghal-Maraz nous est rendu, l'Empire va s'élever de nouveau. Les prêcheurs de rue crient que la fin des temps est arrivée, mais grâce aux exploits que vous avez accomplis, à présent que le Marteau est restauré, je suis d'avis qu'elle n'est pas encore proche.*
+
+*J'espère qu'il est évident que vous avez toute ma gratitude. Nous aurons le temps de discuter d'autres récompenses, mais pour l'heure, sachez ceci : je fonde aujourd'hui, par décret impérial, un nouvel ordre de chevalerie, les Champions du Marteau, et à chacun de vous, j'accorde le titre de membre fondateur et une pension de 100 couronnes d'or par an pour le reste de vos vies, en souhaitant qu'elles soient longues.*
+
+*Par ailleurs, lequel d'entre vous est le sosie de ce Kastor Lieberung, et vous a donc, selon ce qu'on m'en a dit, tous entraîné dans cette folle histoire ? »* Si le double de Lieberung est encore en vie, Karl Franz le regarde dans les yeux et poursuit. Sinon, il secoue la tête tristement et choisit le Personnage le mieux placé pour recevoir la baronnie de Wittgendorf.
+
+*« Beaucoup de problèmes doivent être réglés dans le Reikland, et au-delà. J'ai appris qu'au moins une lignée noble était tombée et qu'une baronnie sans baron s'étend sur les rives du Reik. À vous, j'accorde la propriété héréditaire du domaine de Wittgendorf et de son château, ainsi que le titre de baron de Wittgendorf. D'après mes informations, le château est en ruines, c'est pourquoi le Trésor impérial vous octroiera exactement 20 000 couronnes d'or pour sa restauration. »*
+
+Tandis que les Personnages digèrent cette annonce, l'Empereur prend le temps d'assurer tout PJ qui a un passé criminel que toutes ses fautes d'antan sont étouffées. Toute accusation, statut de hors-la-loi ou enquête pour hérésie est discrètement jeté aux oubliettes. Tout sorcier qui exerce de manière illégale au sein du groupe est gracié et reçoit une licence dans le Collège de son choix. Tel est le privilège de ceux qui sont entrés dans les bonnes grâces de l'Empereur.
+
+Quand l'Empereur termine, le grand marshall Kurt Helborg arrive, quelque peu débraillé après son retour en hâte d'Ubersreik. Il fait irruption dans la pièce et crée de l'agitation, manifestement irrité de devoir demander la permission d'entrer. En voyant l'Empereur guéri, son visage se détend. Il rit et déclare : *« Ha, je savais très bien que tu faisais semblant ! »* avant de prendre le bras de Karl Franz et de l'étreindre. Il commence à détailler honnêtement les problèmes à Ubersreik. Ses discussions avec Nacht indiquent que l'Empereur peut soit se réconcilier avec les Jungfreud, mais que cela va beaucoup dégrader la réputation du Trône, soit les abattre, avec une force de 5 000 soldats et beaucoup de sang. L'Empereur fronce les sourcils en entendant cela, mais se tourne de nouveau vers les Personnages avant de reprendre avec Helborg. Les Personnages ont une dernière fois l'occasion de demander des faveurs spécifiques à l'Empereur, et il accorde tout ce qui est raisonnable. Des postes au sein de sa garde personnelle, une maison de ville à Altdorf et divers titres ne dépassant pas celui de baron sont tous possibles. Il transmet les demandes déraisonnables à son chambellan et elles seront remplies, ou non, comme le décidera la Cour impériale.
+
+Une fois que toutes les requêtes ont été entendues, l'Empereur s'adresse aux Personnages une dernière fois.
+
+*« À cause de ma faiblesse, l'Empire a presque été déchiré en deux, et la noble œuvre de Magnus le Pieux a failli être détruite. Vous m'avez sauvé d'un destin terrible : risquer d'être connu dans les annales de l'Histoire comme le dernier véritable Empereur. Je vous remercie. Dans les jours à venir, n'oubliez pas que vous avez ma bienveillance, mais ne la laissez pas vous monter à la tête non plus. La faveur d'un Empereur est autant un fardeau qu'un cadeau. Nous vivons une époque difficile et lors des mois qui viennent, je vais encore faire appel à vos services, j'en suis certain. Profitez de votre victoire, savourez vos récompenses. Mais ne les laissez pas émousser vos lames, car l'Empire pourrait bien avoir de nouveau besoin d'elles. »*
+
+Il se retourne vers Helborg et ses manières redeviennent impériales.
+
+*« Nous allons régler les choses à Ubersreik sans verser davantage de sang, mon vieil ami. Et nous n'allons pas non plus faire passer le Trône pour faible ou hésitant. Je vais m'occuper de cette affaire moi-même, la première de beaucoup j'en suis sûr. Sellez Griffe Mortelle ! Je vais chevaucher cette nuit même vers Neufaljung. »* Il lance un bref regard aux Personnages*. « Puis je me rendrai à Middenheim ! Le Graf et moi devons discuter de beaucoup de choses. »*

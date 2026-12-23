@@ -47,7 +47,13 @@ export const LIVRE_DE_CORRUPTION = {
   'regles.json': [
     { id: 'influences-corruptrices', type: 'regles', label: 'Exposition', desc: '', source, tests: [
       test('physique', 'Influence physique', 'resistance'), test('spirituelle', 'Corruption spirituelle', 'calme'),
-    ] },
+    ],
+      gains: {
+        mineure: { echec: 1, reussite: [] },
+        moderee: { echec: 2, reussite: [{ drMax: 1, points: 1 }] },
+        majeure: { echec: 3, reussite: [{ drMax: 1, points: 2 }, { drMax: 3, points: 1 }] },
+      },
+    },
     { id: 'corrompu', type: 'regles', label: 'Corrompu', desc: '', source,
       tests: [test('contenir', 'Seuil de Corruption franchi', 'resistance')] },
     { id: 'sombre-pacte', type: 'regles', label: 'Sombre Pacte', desc: '', source },

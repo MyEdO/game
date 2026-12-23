@@ -12,7 +12,6 @@ import { bus, EVT } from './bus';
 import { emptyScene } from './monde/scene';
 import { rederivePassiveAttack, type AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
-import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -43,7 +42,7 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 
 /** Double réussi (LDB 13 l.183), par la couture du jeu (`rederivePassiveAttack` → `applyHit`). */
 const doubleReussi = (h: Combatant, cible: Combatant): AttackResult =>
-  rederivePassiveAttack(h, cible, epee, { roll: 44, target: 90, success: true, sl: 4, isDouble: true } as never, 'melee', { rng: makeRNG(1595) }, 'corps');
+  rederivePassiveAttack(h, cible, epee, { roll: 44, target: 90, success: true, sl: 4, isDouble: true } as never, 'melee', {}, 'corps');
 
 /** La touche FINALE telle que le jeu l'émet, et les étapes jouées. */
 function frappe(h: Combatant, cible: Combatant, res: AttackResult, grapple = false): { finale: AttackResult; etapes: string[] } {
@@ -106,7 +105,7 @@ describe('Critique obtenu, touche sans prise', () => {
     const h = mk('heros', 'h');
     const mur = mk('ennemi', 'mur', { pos: { x: 1, y: 0 }, bodyShape: 'structure', important: false });
     setBattle([h, mur]);
-    const res = rederivePassiveAttack(h, mur, epee, { roll: 21, target: 90, success: true, sl: 6, isDouble: false } as never, 'melee', { rng: makeRNG(1595) }, 'corps');
+    const res = rederivePassiveAttack(h, mur, epee, { roll: 21, target: 90, success: true, sl: 6, isDouble: false } as never, 'melee', {}, 'corps');
     const { finale } = frappe(h, mur, res, true);
     expect(finale.hit).toBe(true);
     expect(finale.sansPrise).toBeUndefined();

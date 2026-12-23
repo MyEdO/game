@@ -43,17 +43,17 @@ Pour ajouter à la confusion, certaines Provinces sont également dirigées dire
 
 En l'an 2512, les Provinces Électrices sont les suivantes :
 
-- 0 Le Grand Comté d'Averland
-- 0 Le Grand-Duché de Middenheim
-- 0 Le Grand-Duché du Middenland
-- 0 Le Grand Comté de Mootland
-- 0 Le Grand Comté de Nuln
-- 0 La Grande Principauté d'Ostland
-- 0 Le Grand-Duché de Reikland
-- 0 Le Grand Comté du Stirland
-- 0 La Grande Baronnie du Sudenland
-- 0 Le Grand-Duché de Talabheim
-- 0 Le Grand-Duché du Talabecland
+- Le Grand Comté d'Averland
+- Le Grand-Duché de Middenheim
+- Le Grand-Duché du Middenland
+- Le Grand Comté de Mootland
+- Le Grand Comté de Nuln
+- La Grande Principauté d'Ostland
+- Le Grand-Duché de Reikland
+- Le Grand Comté du Stirland
+- La Grande Baronnie du Sudenland
+- Le Grand-Duché de Talabheim
+- Le Grand-Duché du Talabecland
 
 ### ACCROCHE D'AVENTURE UN CROC DANS LE FLANC
 
@@ -80,21 +80,21 @@ Pour de nombreux habitants de l'Empire, le type de pouvoir local le plus importa
 
 Les provinces de l'Empire de 2512 CI sont les suivantes :
 
-- 0 La principauté d'Altdorf, rattachée au Reikland.
-- 0 La principauté d'Averheim, rattachée à l'Averland
-- 0 La principauté de Carroburg, rattachée au Middenland
-- 0 Le protectorat de Drakwald, rattaché au Middenland
-- 0 L'archiduché de Dunkelkoste, rattaché au Talabecland
-- 0 La baronnie de Hochland, rattachée à Talabheim
-- 0 La baronnie de Nordland, rattachée à Middenheim
-- 0 La marche du Nord, rattachée à l'Ostland
-- 0 La ligue d'Ostermark, rattachée au Talabecland
-- 0 Le comté de Sylvanie, rattaché au Stirland
-- 0 L'archiduché du Teufel supérieur, rattaché au Reikland
-- 0 La marche de Vennland, rattachée au Sudenland
-- 0 La Westenmark, rattachée à Middenheim
-- 0 Le comté de Wissenland, rattaché à Nuln
-- 0 La principauté de Wurtbad, rattachée au Stirland
+- La principauté d'Altdorf, rattachée au Reikland.
+- La principauté d'Averheim, rattachée à l'Averland
+- La principauté de Carroburg, rattachée au Middenland
+- Le protectorat de Drakwald, rattaché au Middenland
+- L'archiduché de Dunkelkoste, rattaché au Talabecland
+- La baronnie de Hochland, rattachée à Talabheim
+- La baronnie de Nordland, rattachée à Middenheim
+- La marche du Nord, rattachée à l'Ostland
+- La ligue d'Ostermark, rattachée au Talabecland
+- Le comté de Sylvanie, rattaché au Stirland
+- L'archiduché du Teufel supérieur, rattaché au Reikland
+- La marche de Vennland, rattachée au Sudenland
+- La Westenmark, rattachée à Middenheim
+- Le comté de Wissenland, rattaché à Nuln
+- La principauté de Wurtbad, rattachée au Stirland
 
 #### ACCROCHE D'AVENTURE SEMER LE CHAOS, RÉCOLTER LES RÉCOMPENSES ?
 
@@ -194,14 +194,14 @@ Les guildes de travailleurs (par exemple, les manœuvres, les cochers et les dé
 
 À l'époque de **L'Ennemi dans l'Ombre**, le Conseil d'État n'a pratiquement pas changé depuis que l'Empereur Karl Franz est arrivé au pouvoir, il y a dix ans. Ses membres sont âgés, puissants et habitués à exercer une autorité absolue. Comme son père avant lui, l'Empereur Karl Franz accorde à chacun de ses conseillers un « portefeuille » de grande envergure, ainsi qu'un titre officiel, et leur permet d'exercer la pleine autorité de l'Empereur dans leur domaine. Les Conseillers actuels sont :
 
-- 0 Le Grand Théogoniste Yorri XV du Culte de Sigmar. Il porte le titre de Grand confesseur et son portefeuille englobe toutes les questions spirituelles.
-- 0 La baronne Lotte Hochsvoll est la Haute chancelière du Trésor. Son portefeuille recouvre les affaires matérielles.
-- 0 Le Gardien gris Immanuel-Ferrand Holswig-Schliestein est le Haut chancelier du Royaume. Son portefeuille comprend les questions temporelles : c'est un code pour dire qu'il est le Maître-espion impérial.
-- 0 Le Patriarche suprême Thyrus Gormann est Haut Sorcier. Comme on peut s'y attendre, son portefeuille concerne les affaires magiques.
-- 0 La duchesse Ullana Velten est Haut Chambellan du Sceau. Son portefeuille englobe les questions d'ambassade, et plus précisément les Affaires étrangères.
-- 0 Le Reiksmarshall Kurt Helborg est le Haut Maréchal. Son portefeuille concerne les affaires martiales.
-- 0 La lectrice Agatha Böhrn du Culte de Verena est Haut Seigneur de la Loi suprême. Elle s'occupe des questions juridiques.
-- 0 La comtesse Talène Feuerbach est Haut Chambellan du Palais. Son portefeuille concerne les Affaires impériales. Cela signifie qu'elle gère toutes les propriétés impériales.
+- Le Grand Théogoniste Yorri XV du Culte de Sigmar. Il porte le titre de Grand confesseur et son portefeuille englobe toutes les questions spirituelles.
+- La baronne Lotte Hochsvoll est la Haute chancelière du Trésor. Son portefeuille recouvre les affaires matérielles.
+- Le Gardien gris Immanuel-Ferrand Holswig-Schliestein est le Haut chancelier du Royaume. Son portefeuille comprend les questions temporelles : c'est un code pour dire qu'il est le Maître-espion impérial.
+- Le Patriarche suprême Thyrus Gormann est Haut Sorcier. Comme on peut s'y attendre, son portefeuille concerne les affaires magiques.
+- La duchesse Ullana Velten est Haut Chambellan du Sceau. Son portefeuille englobe les questions d'ambassade, et plus précisément les Affaires étrangères.
+- Le Reiksmarshall Kurt Helborg est le Haut Maréchal. Son portefeuille concerne les affaires martiales.
+- La lectrice Agatha Böhrn du Culte de Verena est Haut Seigneur de la Loi suprême. Elle s'occupe des questions juridiques.
+- La comtesse Talène Feuerbach est Haut Chambellan du Palais. Son portefeuille concerne les Affaires impériales. Cela signifie qu'elle gère toutes les propriétés impériales.
 
 
 <span id="page-15-0" data-folio="15"></span>La guilde des marchands fonctionne à peu près de la même manière, en supervisant les apprentissages, mais ses membres sont libres de faire des affaires comme bon leur semble. La majorité des opérations commerciales sont basées sur la famille, et en dehors de ces familles, les nouveaux membres de la guilde ne sont pas soutenus. De temps en temps, la guilde peut intervenir lorsque la concurrence ou les conflits entre les membres menacent son unité ou sa réputation, mais, dans l'ensemble, elle se contente de laisser ses membres mener leurs affaires comme ils l'entendent.

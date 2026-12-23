@@ -8,6 +8,7 @@ import { heroDuDuel } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
 import { applyAttackResult, faitsAuJet } from './combatFlow';
+import { porteurParId } from './monde/combatants';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { resolveMelee } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
@@ -34,8 +35,11 @@ export function frapper(banc: Banc, attaquant: Combatant, cible: Combatant, des:
   return frapperEnPrevoyant(banc, attaquant, cible, des, arme).res;
 }
 
-/** `frapper`, avec les faits que la rangée du jet prévoit (`faitsAuJet`) avant l'application. */
+/** `frapper`, avec les faits que la rangée du jet prévoit (`faitsAuJet`) avant l'application. Hors bataille, l'assaillant
+ *  par valeur est celui de la série subie : une étape du coup le relit par son id (`combattantsDeLaSerie`). */
 export function frapperEnPrevoyant(banc: Banc, attaquant: Combatant, cible: Combatant, des: number[], arme: Weapon = banc.getState().party[0].weapons[0]) {
+  const s = banc.getState();
+  if (!s.battle && !s.serieSubie && !porteurParId(s, attaquant.id)) banc.setState({ serieSubie: { assaillant: attaquant, cibleId: cible.id, restantes: 1, avant: cible } });
   imposerLesD100(...des);
   const res = resolveMelee(attaquant, cible, arme, battleRng(), {}, banc.getState().catalogue);
   const prevu = faitsAuJet(banc.getState(), res, arme, attaquant, cible, undefined, false);

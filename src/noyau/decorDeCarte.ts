@@ -8,11 +8,14 @@
  * dernier : le sol, les fonds des zones semées, les aplats, les zones des régions, les tracés ; les poses par-dessus.
  * MyEdO/game#5696, MyEdO/game#5490 (plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8). PUR.
  */
+import { dansLeContour } from '../geometry/contour';
 import type { IdDeMotifDe } from '../data/schemas/motifs';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';
-import type { DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
+import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { n } from '../data/schemas/paysages/formes';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { cerne } from '../data/schemas/motifs/formes';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
@@ -46,16 +49,6 @@ export function symboleDuMotif(motif: IdDeMotifDe<'seme' | 'symbole'>, tirage: n
 }
 
 type Point = { x: number; y: number };
-
-/** `p` est-il dans le polygone `sommets` (parité des croisements d'une demi-droite horizontale) ? */
-export function dansLeContour(p: Point, sommets: readonly Point[]): boolean {
-  let dedans = false;
-  for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
-    const [a, b] = [sommets[i], sommets[j]];
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
-  }
-  return dedans;
-}
 
 /** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
 export function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {
@@ -115,13 +108,13 @@ export const merDuDecor = memoByRef((decor: DecorDeCarte): MerDuDecor => {
   return { contours: [...mers, ...autres], dans, cellules, jambes: new Map(), chemins: new Map(), traces: new Map() };
 });
 
-/** La longueur, en unités du cadre, de ce que le segment `a`–`b` du cadre passe hors de la mer `mer` (`MerDuDecor.dans`)
- *  hors du rayon d'un lieu (`RAYON_DU_LIEU`) autour de chacun des `bouts`. PUR. MyEdO/game#7300 */
-export function longueurHorsDeLaMer(a: Point, b: Point, mer: Pick<MerDuDecor, 'contours' | 'dans'>, bouts: readonly Point[]): number {
+/** La longueur, en unités du cadre, de ce que le segment `a`–`b` du cadre passe hors de l'étendue `etendue` (la mer d'un décor, ses
+ *  zones à milieu) et hors du rayon d'un lieu (`RAYON_DU_LIEU`) autour de chacun des `bouts`. PUR. MyEdO/game#7300 */
+export function longueurHorsDe(a: Point, b: Point, etendue: Pick<MerDuDecor, 'contours' | 'dans'>, bouts: readonly Point[]): number {
   const longueur = Math.hypot(b.x - a.x, b.y - a.y);
   if (longueur === 0) return 0;
   const coupes = [0, 1, ...bouts.flatMap((c) => croisementsDuCercle(a, b, c, RAYON_DU_LIEU))];
-  for (const c of mer.contours) {
+  for (const c of etendue.contours) {
     for (let i = 0; i < c.length; i++) {
       const t = croisement(a, b, c[i], c[(i + 1) % c.length]);
       if (t !== undefined) coupes.push(t);
@@ -132,17 +125,17 @@ export function longueurHorsDeLaMer(a: Point, b: Point, mer: Pick<MerDuDecor, 'c
     const m = (coupes[i] + t) / 2;
     const p = { x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m };
     const exclu = bouts.some((c) => Math.hypot(p.x - c.x, p.y - c.y) < RAYON_DU_LIEU);
-    return exclu || mer.dans(p) ? somme : somme + (t - coupes[i]) * longueur;
+    return exclu || etendue.dans(p) ? somme : somme + (t - coupes[i]) * longueur;
   }, 0);
 }
 
 /** La jambe du bout `p` dans la mer `mer` : les clés des cellules que le segment depuis `p` joint sans sortir de la mer
- *  hors du rayon de `p` (`longueurHorsDeLaMer`). Mémoïsée par bout dans `mer.jambes`. */
+ *  hors du rayon de `p` (`longueurHorsDe`). Mémoïsée par bout dans `mer.jambes`. */
 function jambe(mer: MerDuDecor, p: Point): string[] {
   const cle = `${p.x},${p.y}`;
   const deja = mer.jambes.get(cle);
   if (deja) return deja;
-  const jointes = [...mer.cellules].filter(([, c]) => longueurHorsDeLaMer(p, c, mer, [p]) === 0).map(([k]) => k);
+  const jointes = [...mer.cellules].filter(([, c]) => longueurHorsDe(p, c, mer, [p]) === 0).map(([k]) => k);
   mer.jambes.set(cle, jointes);
   return jointes;
 }
@@ -167,7 +160,7 @@ function parcoursDansLaMer(mer: MerDuDecor, a: Point) {
 
 /** Le tracé de la route de mer du bout `a` au bout `b` dans la mer du décor `decor`, en points du cadre de `a` à `b` : le
  *  plus court chemin de `a` à la jambe de `b` par la grille (`parcoursDansLaMer`), puis tendu, chaque sommet joint au plus
- *  lointain qu'il atteint sans sortir de la mer hors du rayon des deux bouts (`longueurHorsDeLaMer`) ; `[a, b]` sans
+ *  lointain qu'il atteint sans sortir de la mer hors du rayon des deux bouts (`longueurHorsDe`) ; `[a, b]` sans
  *  chemin. Mémoïsé par décor et par bouts. PUR. MyEdO/game#7300 */
 export function traceDansLaMer(decor: DecorDeCarte, a: Point, b: Point): readonly Point[] {
   const mer = merDuDecor(decor);
@@ -189,7 +182,7 @@ export function traceDansLaMer(decor: DecorDeCarte, a: Point, b: Point): readonl
   const trace = [a];
   for (let i = 0; i < brut.length - 1;) {
     let j = brut.length - 1;
-    while (j > i + 1 && longueurHorsDeLaMer(brut[i], brut[j], mer, [a, b]) > 0) j--;
+    while (j > i + 1 && longueurHorsDe(brut[i], brut[j], mer, [a, b]) > 0) j--;
     trace.push(brut[j]);
     i = j;
   }
@@ -308,27 +301,31 @@ function zoneDeLaRegion(carte: Pick<WorldMap, 'regions'> & { places: readonly Pi
   return lieux.length ? enveloppeElargie(lieux.map((p) => auCadre(p.pos)), RAYON_DU_LIEU) : undefined;
 }
 
+/** La faction qui tient un lieu de la carte ; `undefined` : aucune. MyEdO/game#7563 */
+export type FactionDuLieu = (lieu: IdDeLieu) => Id<'faction'> | undefined;
+
 /** Les zones des régions de la carte `carte` (`zoneDeLaRegion`), en fragments SVG au cadre, chaque région parente
- *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur de la faction qui la tient au catalogue
- *  `cat` (`Faction.couleur`), sinon d'un trait seul à l'encre. */
-function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): string[] {
+ *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur, au catalogue
+ *  `cat` (`Faction.couleur`), de la faction qui la tient, celle de son chef-lieu quand elle en a un (`factionDuLieu`),
+ *  sinon d'un trait seul à l'encre. */
+function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue, factionDuLieu: FactionDuLieu): string[] {
   return (carte.regions ?? [])
     .map((region) => ({ region, rang: lignee(carte, region).length }))
     .sort((a, b) => a.rang - b.rang)
     .flatMap(({ region }) => {
       const d = zoneDeLaRegion(carte, region);
       if (!d) return [];
-      const couleur = entreeDe('factions', region.tenant?.faction.id, cat)?.couleur;
+      const couleur = entreeDe('factions', region.chefLieu ? factionDuLieu(region.chefLieu.id) : region.tenant?.faction.id, cat)?.couleur;
       return [`<path d="${d}" ${couleur ? styleDeLaRegion(couleur) : STYLE_DE_LA_REGION_NEUTRE}/>`];
     });
 }
 
 /** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : son sol, le fond de ses zones semées, les aplats de ses
- *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`), ses tracés, ses
+ *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`, `factionDuLieu`), ses tracés, ses
  *  poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol et les zones de ses régions. PUR. */
-export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): DecorDuPlan {
+export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue, factionDuLieu: FactionDuLieu): DecorDuPlan {
   const decor = carte.decor;
-  const regions = zonesDesRegions(carte, cat);
+  const regions = zonesDesRegions(carte, cat, factionDuLieu);
   if (!decor) return { fragments: [SOL, ...regions], poses: [] };
   const semees = decor.zones.filter(deNature('seme'));
   return {
@@ -349,7 +346,7 @@ const STYLE_DU_SURLIGNE = 'fill="none" stroke="var(--or-eclat)" stroke-width="0.
 
 /** Le chemin qui cerne un élément de chaque collection du décor, au cadre : une pose, le cercle où le pointeur la
  *  touche (`RAYON_DU_LIEU`) ; une zone, son contour lissé ; un tracé, son trait lissé (`cheminLisse`). */
-const CERNES: { readonly [C in keyof DecorDeCarte]: (e: DecorDeCarte[C][number]) => string } = {
+const CERNES: { readonly [C in CollectionDuDecor]: (e: DecorDeCarte[C][number]) => string } = {
   poses: (p) => cercle(auCadre(p.pos), RAYON_DU_LIEU),
   zones: (z) => cheminLisse(z.contour, true),
   traces: (t) => cheminLisse(t.points, false),
@@ -361,7 +358,7 @@ const CERNES: { readonly [C in keyof DecorDeCarte]: (e: DecorDeCarte[C][number])
 export function surligneDuDecor(chemin: readonly (string | number)[], element: unknown): string | undefined {
   const collection = chemin[chemin.length - 2];
   if (typeof collection !== 'string' || !Object.prototype.hasOwnProperty.call(CERNES, collection)) return undefined;
-  const cerne = CERNES[collection as keyof DecorDeCarte] as (e: unknown) => string;
+  const cerne = CERNES[collection as CollectionDuDecor] as (e: unknown) => string;
   return `<path d="${cerne(element)}" ${STYLE_DU_SURLIGNE}/>`;
 }
 

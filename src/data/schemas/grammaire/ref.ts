@@ -80,6 +80,7 @@ export const TYPES = {
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  careerLevel: { espace: 'careerLevels.json', catalogue: 'niveaux de carrière' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },
   // CRB 046 l.9
@@ -99,6 +100,7 @@ export const TYPES = {
   table: { espace: 'tables.json', catalogue: 'tables' },
   // Lustria 84 l.11 ; MyEdO/game#5274
   tableDeSites: { espace: 'sites.json', catalogue: 'tables de sites' },
+  tableDImparfaite: { espace: 'miscast.json', catalogue: 'tables d’Incantations Imparfaites' },
   mutation: { espace: 'mutations.json', catalogue: 'mutations' },
   mutationTable: { espace: 'mutationTables.json', catalogue: 'tables de mutation' },
   etat: { espace: 'etats.json', catalogue: 'états' },
@@ -130,7 +132,6 @@ export const TYPES = {
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },
   // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
-  manannFactor: { espace: 'sea-events.json#manann.factors', catalogue: 'facteurs de l’humeur de Manann' },
   fallHeightTable: { espace: 'ship-criticals.json#tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
   incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
@@ -146,6 +147,9 @@ export const TYPES = {
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
+  // VDM 14 l.7-24 ; EER 084 l.7 : l'état magique d'un lieu, son palier de Saturation et ses phénomènes.
+  palierDeSaturation: { espace: 'arcane-phenomena.json#saturationLevels', catalogue: 'paliers de Saturation' },
+  phenomeneArcanique: { espace: 'arcane-phenomena.json#phenomena', catalogue: 'phénomènes arcaniques' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les
   // racines du catalogue, une variante nomme sa racine et ses étiquettes de naissance.
   apparence: { espace: 'apparences.json', catalogue: 'apparences' },
@@ -194,8 +198,11 @@ export const TYPES = {
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
+  // DSLF 043-053
+  contact: { espace: 'contacts.json', catalogue: 'contacts' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
+  jauge: { espace: 'jauges.json', catalogue: 'jauges' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;

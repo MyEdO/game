@@ -11,16 +11,18 @@ import type { RNG } from './dice';
 import {
   aDessouler, alcoholFailures, dessouler, drunkCharPenalties, drunkPenalty, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
 } from './drunkenness';
+import { SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
+import { suspendSource } from './suspension';
 import { effectiveChar } from './characteristics';
 import { echoirLesEffets, echuAHorloge, stacks } from './conditions';
-import { applyOps, messagePorteSansDuree, type GameOp, type OpsCtx } from './ops';
+import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { cleDeDe, demandesDeDes, desDeclaresDe } from './faitsDOp';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
-import { ligneDeTexte } from './journal';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const source = { book: 'livre-de-base' };
 /** Une gueule de bois telle que le document la déclare. */
@@ -102,16 +104,16 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
   it('un verre au Test réussi ne compte pas, et n’annonce aucun dé', () => {
     const c = hero(20);
     boit(c, CAT_4E, deFixe(1));
-    expect(desDeclaresDe({ op: 'intoxicate', reussi: true }, c, ctxDe(CAT_4E, deFixe(1), { sl: 1 }))).toEqual([]);
-    boitSansRater(c, CAT_4E, deFixe(1), { sl: 1 });
+    expect(desDeclaresDe({ op: 'intoxicate', reussi: true }, c, ctxDe(CAT_4E, deFixe(1), { issue: issueDeMarge(1) }))).toEqual([]);
+    boitSansRater(c, CAT_4E, deFixe(1), { issue: issueDeMarge(1) });
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 1 });
   });
 
-  it('Détermination (`drunkIgnore`) : les malus d’ivresse ignorés le temps de l’effet (LDB 09 l.487)', () => {
+  it('Détermination : les malus d’ivresse suspendus le temps de l’effet, l’ivresse demeure (LDB 09 l.487)', () => {
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
-    c.activeEffects = [...(c.activeEffects ?? []), { label: 'Détermination', bonus: 0, duration: { scale: 'rounds', left: 1 }, drunkIgnore: true }];
-    expect(effectiveChar(c, 'capacite-de-combat', CAT_4E)).toBe(40);
+    suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, 'Détermination', 'determination-ivresse');
+    expect([effectiveChar(c, 'capacite-de-combat', CAT_4E), alcoholFailures(c)]).toEqual([40, 1]);
   });
 });
 
@@ -146,10 +148,9 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
     expect([isDrunk(c), c.activeEffects]).toEqual([false, []]);
   });
 
-  it('sans durée, ni de l’op ni de son contexte : refusé au journal, rien posé', () => {
+  it('sans durée, ni de l’op ni de son contexte : erreur nommée, rien posé (#6723)', () => {
     const c = hero();
-    const a = applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)));
-    expect(a).toEqual([ligneDeTexte(messagePorteSansDuree('intoxicate', EFFET_D_IVRESSE))]);
+    expect(() => applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)))).toThrow(/durée de l’op.*intoxicate/);
     expect(c.activeEffects).toEqual([]);
   });
 
@@ -167,7 +168,7 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
 describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
   it('un Test raté : Exténué, aucun échec compté, l’effet de la boisson deux heures, sans rangée', () => {
     const c = hero();
-    boit(c, CAT_5E, deFixe(1), { sl: -1, now: 600 });
+    boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 600 });
     expect(stacks(c, 'extenue', CAT_5E)).toBe(1);
     expect([alcoholFailures(c), drunkPenalty(c), isDrunk(c)]).toEqual([0, 0, false]);
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 720 }]);
@@ -176,22 +177,22 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
 
   it('continuer de boire : le Test raté suivant tire STINKING DRUNK, l’échéance repoussée à deux heures du dernier verre, la gueule de bois de la variante', () => {
     const c = hero();
-    boit(c, CAT_5E, deFixe(1), { sl: -1, now: 600 });
-    expect(faitsDe(boit(c, CAT_5E, deFixe(1), { sl: -1, now: 660 })).filter((f) => f.genre === 'ivresse')).toEqual([
+    boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 600 });
+    expect(faitsDe(boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 660 })).filter((f) => f.genre === 'ivresse')).toEqual([
       { genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 0, ivre: 'hardiesse' },
     ]);
     expect(stacks(c, 'extenue', CAT_5E)).toBe(2);
     expect(effetsDIvresse(c).flatMap((e) => e.passive ?? [])).toEqual([{ op: 'skillMod', skill: { id: 'calme' }, mod: 25 }]);
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 780 }, { scale: 'clock', until: 780 }]);
     expect(porteurDIvresse(c)?.flowAtExpiry).toEqual(GUEULE_5E);
-    boit(c, CAT_5E, deFixe(1), { sl: -1, now: 700 });
+    boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 700 });
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 820 }, { scale: 'clock', until: 820 }]);
   });
 
   it('continuer de boire : un verre au Test RÉUSSI dans l’effet d’un verre raté tire STINKING DRUNK et repousse l’échéance, sans Exténué de plus', () => {
     const c = hero();
-    boit(c, CAT_5E, deFixe(1), { sl: -1, now: 600 });
-    boitSansRater(c, CAT_5E, deFixe(1), { sl: 2, now: 630 });
+    boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 600 });
+    boitSansRater(c, CAT_5E, deFixe(1), { issue: issueDeMarge(2), now: 630 });
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 0, rangee: 'hardiesse' });
     expect(stacks(c, 'extenue', CAT_5E)).toBe(1);
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 750 }, { scale: 'clock', until: 750 }]);
@@ -199,14 +200,14 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
 
   it('un verre au Test réussi, hors de l’effet d’un verre raté : rien', () => {
     const c = hero();
-    boitSansRater(c, CAT_5E, deFixe(1), { sl: 2, now: 600 });
+    boitSansRater(c, CAT_5E, deFixe(1), { issue: issueDeMarge(2), now: 600 });
     expect([c.activeEffects, stacks(c, 'extenue', CAT_5E)]).toEqual([[], 0]);
   });
 
   it('un verre raté n’abrège pas un STINKING DRUNK d’emblée plus long (CRB 031 l.98)', () => {
     const c = hero();
     applyOps(c, [{ op: 'intoxicate', ivre: true, durationHours: 15 }], ctxDe(CAT_5E, deFixe(1), { now: 0 }));
-    boit(c, CAT_5E, deFixe(1), { sl: -1, now: 60 });
+    boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 60 });
     echoirLesEffets(c, echuAHorloge(180), [], CAT_5E);
     expect([isDrunk(c), echeances(c)]).toEqual([true, [{ scale: 'clock', until: 900 }, { scale: 'clock', until: 900 }]]);
   });
@@ -214,17 +215,17 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
   it('la porte annonce le dé que fait naître un verre plus tôt dans la même liste, et c’est lui qui tire la rangée', () => {
     const c = hero();
     const deuxVerres: GameOp[] = [{ op: 'intoxicate' }, { op: 'intoxicate' }];
-    expect(demandesDeDes(deuxVerres, c, ctxDe(CAT_5E, deFixe(1), { sl: -1 })).map((d) => d.cle)).toEqual([cleDeDe(1, 'ivresse')]);
-    applyOps(c, deuxVerres, ctxDe(CAT_5E, deFixe(1), { sl: -1, now: 600, des: new Map([[cleDeDe(1, 'ivresse'), 8]]) }));
+    expect(demandesDeDes(deuxVerres, c, ctxDe(CAT_5E, deFixe(1), { issue: issueDeMarge(-1) })).map((d) => d.cle)).toEqual([cleDeDe(1, 'ivresse')]);
+    applyOps(c, deuxVerres, ctxDe(CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 600, des: new Map([[cleDeDe(1, 'ivresse'), 8]]) }));
     expect(porteurDIvresse(c)?.ivre?.rangee).toBe('hargne');
   });
 
   it('un Échec retentissant (−5 DR) : STINKING DRUNK dès le premier verre, pas à −4', () => {
     const a = hero();
-    boit(a, CAT_5E, deFixe(1), { sl: -4, now: 600 });
+    boit(a, CAT_5E, deFixe(1), { issue: issueDeMarge(-4), now: 600 });
     expect(isDrunk(a)).toBe(false);
     const b = hero();
-    boit(b, CAT_5E, deFixe(1), { sl: -5, now: 600 });
+    boit(b, CAT_5E, deFixe(1), { issue: issueDeMarge(-5), now: 600 });
     expect(porteurDIvresse(b)?.ivre).toEqual({ echecs: 0, rangee: 'hardiesse' });
   });
 });

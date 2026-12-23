@@ -1,15 +1,14 @@
 /**
  * MANŒUVRE NAVALE jouable (MDG 13 l.49-75, l.113-119 ; MDG 14 l.13) : le Test de Navigation du barreur
- * (`rollShipManeuver`) ou de l'équipage (`deriveManeuverFromCrew`) donne le virage (`virerLeNavire`, `viragesAdmis`)
+ * (`manoeuvrerParLeBarreur`) ou de l'équipage (`deriveManeuverFromCrew`) donne le virage (`virerLeNavire`, `viragesAdmis`)
  * et l'avance le long du cap (`avancerLeNavire`) ; un navire posé par ses ponts emporte ce qui est à son bord
  * (`deplacerLeNavire`, #6523).
  *
- * Jet et application séparés : `rollShipManeuver` résout le Test (RNG, aucune mutation) en `ManeuverResult`,
- * `applyShipManeuver` vire puis avance ; `maneuverShip` (IA navale, devtools, tests) compose les deux.
+ * Le jet passe par la porte (`rollSeam`), `deriveManeuver` en lit le DR et `applyShipManeuver` vire puis avance.
  *
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
-import { entreeDeRefus, ligneDeTexte, type RefusNonTentable } from '../engine/journal';
+import { entreeDeRefus, type RefusNonTentable } from '../engine/journal';
 import { battleRng } from './battleRng';
 import {
   rollTest,
@@ -23,15 +22,16 @@ import {
   cibleDe,
   cibleMesuree,
   bumpSL,
+  drCompte,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
-import { testValue, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
+import { crewRoleValue, crewRoleTestMods, crewTalentDR, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -44,19 +44,19 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
-import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { profilNavalDe, estNavire, milieuDeLaCoque } from '../engine/coque';
 import type { MilieuDeNavigation } from '../engine/shipBuild';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { RNG } from '../engine/dice';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { Get, Set } from './flowTypes';
-import type { PlayerText } from '../i18n/playerText';
 
 import type { CrewRoleRoll } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
@@ -76,7 +76,8 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
-import { testeurDOffice } from './rollSeam';
+import { openRoll, testeurDOffice } from './rollSeam';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
@@ -94,7 +95,7 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
@@ -133,9 +134,8 @@ export function forceCrewRole(
 }
 
 /** Total du Test d'équipage de MANŒUVRE (MDG 14 l.13) : Σ des DR des contributeurs, le rôle ESSENTIEL compté
- *  DOUBLE (l.19), + la bande de Moral (l.13 « bonus/pénalités… en masse »), + le **Manque de bras** global
- *  (`undercrew` : −2 DR/tranche de 10 % manquant + plafond Succès Minime, l.55), + `extraDR` (SABOTAGE,
- *  l.45-47 : −1..−5 DR imposés au Test d'équipage). Ce total tient lieu de DR de
+ *  DOUBLE (l.19), + le **Manque de bras** global (`undercrew` : −2 DR/tranche de 10 % manquant + plafond Succès Minime,
+ *  l.55), + `extraDR`, les DR plats du navire (`drPlatsDEquipage`). Ce total tient lieu de DR de
  *  Navigation que la manœuvre (ch.13) module ensuite par le Man du navire. PUR — pending MULTI de COMBAT
  *  (`ShipManeuverParticipant[]`, `roleId` matché à `essentialRoleId`, RollShell). Le même « essentiel ×2 »
  *  (l.19) est ré-implémenté sur une forme DISTINCTE par `aggregateBatchRolls` (`cascade.ts`, `BatchParticipant[]`
@@ -144,17 +144,15 @@ export function forceCrewRole(
 export function maneuverCrewTotal(
   participants: { roleId: string; result: CrewRoleRoll | null }[],
   essentialRoleId: string | undefined,
-  moraleScore: number,
   undercrew: { dr: number; capSuccesMinime: boolean } | undefined = undefined,
   extraDR = 0,
-  cat: Catalogue = catalogueDuProcessus(),
 ): number {
   let base = 0;
   for (const p of participants) {
     if (!p.result) continue;
     base += essentialRoleId && p.roleId === essentialRoleId ? p.result.sl * 2 : p.result.sl;
   }
-  let total = base + moraleBand(moraleScore, cat).crewTestDR + (undercrew?.dr ?? 0) + extraDR;
+  let total = base + (undercrew?.dr ?? 0) + extraDR;
   if (undercrew?.capSuccesMinime) total = capToSuccesMinime(total); // jamais mieux qu'un Succès Minime (l.55)
   return total;
 }
@@ -165,7 +163,7 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, milie
 ): ManeuverResult {
   const params = shipManeuverParams(ship, milieu, cat);
   const out = progressionDeLaManoeuvre(params, crewTotal);
-  return { ...out, success: crewTestSuccess(out.dr, cat), navDR: crewTotal, advanced: 0 };
+  return { ...out, success: crewTestSuccess(out.dr, cat) };
 }
 
 /** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`exposedCrew`).
@@ -178,25 +176,13 @@ export interface ManeuverResult extends ShipManeuverOutcome {
   /** Issue du virage = issue du Test qui le porte : Test individuel (LDB 12 l.11), Test d'équipage
    *  (MDG 14 l.13, l.76). */
   success: boolean;
-  /** DR du Test de Navigation du barreur (avant ajout du Man — `dr` final = `navDR` + Man + extra). */
-  navDR: number;
-  /** d100 du Test de Navigation (affichage de la RollLine). Synthétique (≈1) si réussite forcée. */
-  roll?: number;
-  /** Valeur cible du Test de Navigation (affichage). */
-  target?: number;
-  /** Nom du barreur (journal). */
-  helmsman?: PlayerText;
-  /** Refus NOMMÉ d'une barre que personne ne peut tenir (LDB 09 l.30 ; #2588 Q1) : le Test n'a pas roulé. */
-  refus?: RefusNonTentable;
-  /** Cases réellement parcourues par la coque (rempli à l'application, sinon 0). */
-  advanced: number;
 }
 
 /** Paramètres de Manœuvre d'un navire, lus en DONNÉE (facette `ship` de `vehicles.json` + Traits/Améliorations
  *  + répartition des pièces). PUR — `M`/`Man`/`extraDR` EFFECTIFS (Lissage, Peu maniable, déséquilibre des bords).
  *  `extraDR` NE PORTE PAS le `skillDRBonus` ciblé `testType:"manoeuvre"` (#221) — SOURCE UNIQUE de son addition :
- *  `openCrewTestPending` (combatSlice.ts, testTypeId='manoeuvre') pour le Test d'équipage ; `maneuverTestTypeDR`
- *  ci-dessous pour le barreur SOLO (`deriveManeuver`, hors Test d'équipage) — jamais les deux à la fois. */
+ *  `openCrewTestPending` (combatSlice.ts, testTypeId='manoeuvre') pour le Test d'équipage, `deriveManeuver` pour le
+ *  barreur seul. */
 export interface ManeuverParams {
   baseM: number;
   propulsionBloquee: boolean;
@@ -204,11 +190,6 @@ export interface ManeuverParams {
   manoeuvre: number;
   extraDR: number;
   competence: RefDesignee;
-}
-/** `skillDRBonus` ciblé `testType:"manoeuvre"` (#221) — consommé UNIQUEMENT par `deriveManeuver` (barreur solo,
- *  hors Test d'équipage) ; le Test d'équipage l'obtient déjà via `openCrewTestPending`. PUR. */
-function maneuverTestTypeDR(ship: Combatant, cat: Catalogue): number {
-  return navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat);
 }
 export function shipManeuverParams(ship: Combatant, milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus()): ManeuverParams {
   const vd = profilNavalDe(ship, cat);
@@ -258,73 +239,68 @@ function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR
   return { ...out, movement: params.propulsionBloquee ? 0 : out.movement * params.facteurDeVitesse };
 }
 
-/** `ManeuverResult` du Test de Navigation d'un barreur SOLO (PUR, aucune mutation, aucun RNG) : `success`
- *  = `nav.success` (LDB 12 l.11) ; le Man entre au DR (MDG 13 l.119 ; MDG 12 l.50). */
-function deriveManeuver(params: ManeuverParams, ship: Combatant, nav: { sl: number; roll: number; target: number; success: boolean }, helmsman: PlayerText, cat: Catalogue): ManeuverResult {
-  const navDR = nav.sl + drDuCritiqueDeNavire(ship.critEntriesSuffered, params.competence.id, cat);
-  const out = progressionDeLaManoeuvre(params, navDR, params.extraDR + maneuverTestTypeDR(ship, cat));
-  return { ...out, success: nav.success, navDR, roll: nav.roll, target: nav.target, helmsman, advanced: 0 };
+/** Manœuvre qu'obtient le Test de Navigation `jet` du barreur de `ship` : la réussite du Test fait le virage, son DR modifié
+ *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.50 */
+export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus()): ManeuverResult {
+  const params = shipManeuverParams(ship, milieu, cat);
+  const navDR = jet.sl + drDuCritiqueDeNavire(ship.critEntriesSuffered, params.competence.id, cat);
+  const out = progressionDeLaManoeuvre(params, navDR, params.extraDR + navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat));
+  return { ...out, success: jet.success };
 }
 
-/** Barre que personne ne peut tenir : aucun Test, donc rien que Man ni les modificateurs du Test ne
- *  modifient (MDG 12 l.50, MDG 13 l.119). La Progression (MDG 13 l.68-75) se lit au DR d'`ECHEC_SANS_JET`.
- *  `helmsman` : le barreur IMPOSÉ qui ne peut pas tenter, nommé au journal. LDB 09 l.30 ; #2588 Q1. */
-function maneuverSansJet(params: ManeuverParams, refus: RefusNonTentable, helmsman?: PlayerText): ManeuverResult {
-  const out = progressionDeLaManoeuvre({ ...params, manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
-  return { ...out, success: ECHEC_SANS_JET.success, navDR: ECHEC_SANS_JET.sl, ...(helmsman != null ? { helmsman } : {}), refus, advanced: 0 };
+/** Manœuvre d'un navire que personne ne peut barrer : la Progression au DR d'`ECHEC_SANS_JET`, sans aucun modificateur de
+ *  Test. PUR. MDG 12 l.50 ; MDG 13 l.68-75, l.119 ; LDB 09 l.30 ; #2588 Q1 */
+export function maneuverSansJet(ship: Combatant, milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus()): ManeuverResult {
+  const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, milieu, cat), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
+  return { ...out, success: ECHEC_SANS_JET.success };
 }
 
-/**
- * Jet du Test de Navigation du barreur (RNG de combat) → `ManeuverResult`. `helmsmanId` force le barreur,
- * sinon le meilleur de l'équipage APTE en Voile/Ramer. **PUR** (ne mute rien : ni virage, ni avance, ni log).
- * `null` hors combat / navire introuvable. La direction (`turnSteps`) est ORTHOGONALE au jet (appliquée au confirm).
- */
-export function rollShipManeuver(get: Get, shipId: string, helmsmanId?: string): ManeuverResult | null {
-  const { battle, catalogue } = get();
-  const ship = inBattleId(battle, shipId);
-  if (!battle || !ship) return null;
-  const params = shipManeuverParams(ship, milieuDeLaCoque(ship, get().travelPlan, catalogue), catalogue);
-  const crew = (ship.crewIds ?? [])
-    .map((id) => inBattleId(battle, id))
-    .filter((c): c is Combatant => !!c);
-  const imposed = helmsmanId ? inBattleId(battle, helmsmanId) : undefined;
-  const helm = helmsmanId ? (imposed && peutTenter(imposed, { skill: params.competence }, catalogue) ? imposed : undefined) : bestHelmsman(crew, params.competence, catalogue);
-  // LDB 09 l.30, MSRC 7 l.17 ; #2588 Q1.
-  if (!helm) return imposed ? maneuverSansJet(params, refusNePeutTenter(imposed, { skill: params.competence }), nomDe(imposed)) : maneuverSansJet(params, refusPersonneNePeutTenter({ skill: params.competence }));
-  const barre = { skill: params.competence };
-  return deriveManeuver(params, ship, rollTest({ porteur: helm.id, teste: barre }, testValue(helm, barre, undefined, catalogue), 'intermediaire', battleRng()), nomDe(helm), catalogue);
-}
-
-/**
- * APPLIQUE une manœuvre résolue (mutation) : sur réussite, vire de `turnSteps` crans (`virerLeNavire` re-mappe les
- * arcs) ; le navire avance TOUJOURS le long du cap (`avancerLeNavire`, MDG 13 — déplacement INCONDITIONNEL,
- * M÷2 plancher). Renvoie les cases avancées. Logue le succès (via `virerLeNavire`) ou l'échec. Appende le Test
- * d'Endurance de la coque tenue par une réparation temporaire (MDG 13 l.651 ; MSRC 7 l.117).
- */
-export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number): number {
+/** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
+ *  dans tous les cas (`avancerLeNavire`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 */
+export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number): void {
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
-  if (result.success) get().virerLeNavire(shipId, turnSteps); // vire + re-mappe les arcs + logue le nouveau cap
-  else {
-    if (result.refus != null) get().ecrireAuJournal(entreeDeRefus(result.refus));
-    get().ecrireAuJournal(ligneDeTexte(t('shipManv.failLine', { helmsman: result.helmsman ?? t('shipManv.crewFallback'), ship: nomDe(ship), dr: result.dr })));
-  }
-  const cases = casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene));
-  const advanced = get().avancerLeNavire(shipId, cases);
+  if (result.success) get().virerLeNavire(shipId, turnSteps);
+  get().avancerLeNavire(shipId, casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene)));
   reparationTemporaireApresLaManoeuvre(get, set, ship);
-  return advanced;
 }
 
-/**
- * Manœuvre COMPOSÉE (jet + application) — `helmsmanId` force le barreur. Utilisée par les devtools `__wfrp`
- * et les tests headless ; le flux différé jouable (modale) appelle `rollShipManeuver`/`applyShipManeuver`
- * séparément. `null` hors combat.
- */
-export function maneuverShip(get: Get, set: Set, shipId: string, turnSteps: number, helmsmanId?: string): ManeuverResult | null {
-  const r = rollShipManeuver(get, shipId, helmsmanId);
-  if (!r) return null;
-  const advanced = applyShipManeuver(get, set, shipId, r, turnSteps);
-  return { ...r, advanced };
+/** Le Test de Manœuvre du navire `shipId` par son meilleur barreur (`bestHelmsman`), pour virer de `turnSteps` crans ; sans
+ *  barreur, le refus est dit et la manœuvre échoue sans jet. MDG 13 l.115-119 ; LDB 09 l.30 */
+export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnSteps: number): void {
+  const { battle, catalogue, travelPlan } = get();
+  const ship = garanti(inBattleId(battle, shipId), shipId, 'manoeuvrerParLeBarreur');
+  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
+  const test = { skill: shipManeuverParams(ship, milieu, catalogue).competence };
+  const equipage = (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []);
+  const barreur = bestHelmsman(equipage, test.skill, catalogue);
+  if (!barreur) {
+    journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter(test))], 'deplacement', { actorId: shipId });
+    applyShipManeuver(get, set, shipId, maneuverSansJet(ship, milieu, catalogue), turnSteps);
+    return;
+  }
+  openRoll(get, set, {
+    side: { actorId: barreur.id }, test, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: 'manoeuvre-du-navire' }, undefined, catalogue),
+    stake: stakeRef('combat', MANOEUVRE_DU_BARREUR, undefined, catalogue),
+  }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps });
 }
+
+const MANOEUVRE_DU_BARREUR = 'manoeuvre-du-barreur';
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** MDG 13 l.68-75, l.115-119 */
+    [MANOEUVRE_DU_BARREUR]: (get, set, step) => {
+      const { battle, catalogue, travelPlan } = get();
+      const ship = inBattleId(battle, String(step.meta?.hullId));
+      if (!ship || !step.result) return;
+      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, milieuDeLaCoque(ship, travelPlan, catalogue), catalogue), Number(step.meta?.turnSteps));
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;
 
 /** Le plus grand virage d'une manœuvre, en crans d'octant : un quart de tour (valeur maison, #6523). MDG 13 l.49-75,
  *  l.113-119 */

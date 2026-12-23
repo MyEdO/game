@@ -360,16 +360,15 @@ describe('le solde se dit au journal', () => {
     return capterLesEntrees(banc);
   }
 
-  it('sous un tour de campagne ouvert : un fait du tour structuré par solde, sans ligne', () => {
+  it('sous un tour de campagne ouvert : un fait du tour structuré par solde', () => {
     const { banc, bande, autre } = ouvrir();
-    const entrees = solder(banc, bande, autre);
+    solder(banc, bande, autre);
     banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
     relire(banc);
     expect(banc.getState().faitsDuTour.map((f) => f.fait)).toEqual([
       { genre: 'objectif-rempli', numero: 1, porteur: { id: bande, nom: 'Bande' }, objectif: { id: 'livraison', nom: 'Livrer' }, paye: MONTANT, enEntier: true },
       { genre: 'objectif-echoue', numero: 1, porteur: { id: autre, nom: 'Autre' }, objectif: { id: 'escorte', nom: 'Escorter' } },
     ]);
-    expect(entrees.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(typeof lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null, CATALOGUE), 'la save garde ces faits').not.toBe('string');
   });
 
@@ -463,7 +462,7 @@ describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
     banc.getState().affecterLaCompagnieAuSiege(bande, 1);
     banc.getState().ouvrirLeLieu();
     banc.getState().passerLaMain(1);
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'setFlag', flag: 'besoin', value: true } }, 'Besoin', undefined, { heroId: 'a1' });
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'setFlag', flag: 'besoin', value: true } }, 'Besoin', { heroId: 'a1' });
     relire(banc);
     expect(offerts(banc), 'Anna n’en sait rien').toEqual([]);
     banc.getState().passerLaMain(0);

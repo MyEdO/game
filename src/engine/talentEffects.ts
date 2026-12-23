@@ -37,9 +37,9 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { effetsAgissants } from './suspension';
 
 export {
-  baseWithTalents,
   effectiveTalents,
   talentPassiveMods,
   traitGrantedTalents,
@@ -82,7 +82,7 @@ export function appliquerAcquisitions(porteur: Combatant, cat: Catalogue = catal
 /** Σ des `attrMods{attr}` d'effets ACTIFS (op `attrMod` exécutée — buff temporaire, ext. consommables) —
  *  s'ajoute aux `attrMod` passifs dans les maxima dérivés, expire avec l'effet porteur. */
 function activeAttrSum(hero: Combatant, attr: 'fortune' | 'resolve'): number {
-  return (hero.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.[attr] ?? 0), 0);
+  return effetsAgissants(hero).reduce((s, e) => s + (e.attrMods?.[attr] ?? 0), 0);
 }
 
 type Reserve = 'fortune' | 'resolve';
@@ -195,10 +195,17 @@ export function competencesAjouteesPar(t: Pick<TalentInstance, 'talentId' | 'spe
   return out;
 }
 
-/** Compétences ajoutées aux listes de carrière par les talents possédés (`competencesAjouteesPar`). */
+/** Compétences ajoutées aux listes de carrière par les talents possédés (`competencesAjouteesPar`) et les effets portés
+ *  (`ActiveEffect.passive`). Salzenmund 65 l.90 */
 export function careerSkillAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  return hero.talents.flatMap((t) => competencesAjouteesPar(t, cat));
+  return [
+    ...hero.talents.flatMap((t) => competencesAjouteesPar(t, cat)),
+    ...passifsDesEffets(hero).flatMap((op): RefASpecialisation[] => (op.op === 'grantCareerSkill' ? [op.skill] : [])),
+  ];
 }
+
+/** Les ops passives des effets que porte `hero`. */
+const passifsDesEffets = (hero: Combatant) => (hero.activeEffects ?? []).flatMap((e) => e.passive ?? []);
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
  *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
@@ -211,13 +218,14 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
 /**
  * Talents ajoutés aux listes de carrière par les talents possédés (`talentsAjoutesPar`) OU par un Trait porté
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
- * MDG 07 l.252 — Marque de Khorne) : l'op `grantCareerTalent` (data-driven, par id) sur les deux sources.
+ * MDG 07 l.252 — Marque de Khorne) OU par un effet porté (Salzenmund 65 l.90) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
   const out = hero.talents.flatMap((t) => talentsAjoutesPar(t.talentId, cat));
   for (const tr of hero.traits ?? []) {
     for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
   }
+  for (const op of passifsDesEffets(hero)) if (op.op === 'grantCareerTalent') out.push(op.talent);
   return out;
 }
 

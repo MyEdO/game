@@ -4,9 +4,9 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
   casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount, talentOuvre,
-  domainSpellsKnown, domaineDuLancement, magieMineureOuverte,
+  domainSpellsKnown, domaineDuLancement, magieMineureOuverte, sortsDuGrimoire,
 } from './grimoire';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
@@ -178,6 +178,20 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
     expect(canCastFromGrimoire(c, sp('benediction-de-guerison'), CAT)).toBe(false);
   });
 
+  it('un Sort sans NI imprimé ne s’y lit pas ; `sortsDuGrimoire` rend les seuls Sorts lisibles, dans l’ordre du catalogue', () => {
+    const livre = livreDe(CAT);
+    const cat = catalogueDeTest({ ...livre, 'spells.json': livre['spells.json']!.map((s) => (s.id === 'coeurs-ardents' ? { ...s, cn: null } : s)) });
+    const c = hero({
+      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], spells: ['cauteriser'],
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
+    });
+    const lisibles = ['arme-aethyrique', SORT_LISTE_PAR_LE_FEU, 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii'];
+    expect(sortsDuGrimoire(c, CAT)).toEqual(lisibles);
+    expect(sortsDuGrimoire(c, cat)).toEqual(lisibles.filter((id) => id !== 'coeurs-ardents'));
+    expect(canCastFromGrimoire(c, entreeDe('spells', 'coeurs-ardents', cat)!, cat)).toBe(false);
+    expect(sortsDuGrimoire({ ...c, items: [] } as Combatant, CAT)).toEqual([]);
+  });
+
   it('un sort qu’un Trait octroyé rend lançable sans livre ne se lit pas au grimoire', () => {
     const c = hero({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
@@ -219,10 +233,22 @@ describe('sort listé par un Domaine (`extraSpells`) : un sort de ce Domaine (LR
     expect(domainSpellsKnown(c, 'feu', CAT)).toBe(2);
     expect(domainSpellsKnown(c, 'ombres', CAT)).toBe(0);
   });
+  it('un Sort d’Arcane commun compte dans le Domaine de son lanceur (LDB 46 l.177, LDB 47 l.309)', () => {
+    const c = hero({ spells: ['arme-aethyrique', 'cauteriser'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    expect([domainSpellsKnown(c, 'feu', CAT), domainSpellsKnown(c, 'ombres', CAT)]).toEqual([2, 0]);
+  });
   it('se lance dans le Domaine du lanceur qui le liste', () => {
     const feu = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(domaineDuLancement(feu, sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBe('feu');
     expect(domaineDuLancement(feu, sp('destrier-d-ombre'), CAT)).toBe('ombres');
     expect(domaineDuLancement(hero(), sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBeUndefined();
+  });
+  it('un Sort d’Arcane commun se lance dans le premier Domaine du lanceur (LDB 47 l.309)', () => {
+    const arcanes = (...specs: string[]) => hero({ talents: specs.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })) });
+    expect(domaineDuLancement(arcanes('ombres'), sp('arme-aethyrique'), CAT)).toBe('ombres');
+    expect(domaineDuLancement(arcanes('ombres', 'feu'), sp('arme-aethyrique'), CAT)).toBe('ombres');
+    expect(domaineDuLancement(hero(), sp('arme-aethyrique'), CAT)).toBeUndefined();
+    expect(domaineDuLancement(arcanes('ombres'), sp(SORT_SANS_DOMAINE), CAT)).toBeUndefined();
+    expect(domaineDuLancement(arcanes('ombres'), sp('alerte'), CAT)).toBeUndefined();
   });
 });

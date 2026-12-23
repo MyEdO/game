@@ -6,7 +6,7 @@
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { groups } from '../data';
+import { factions, groups } from '../data';
 
 const VIDE = catalogueDeTest({});
 
@@ -53,14 +53,17 @@ export const catalogueDesFactionsEnCouleur = (): Catalogue => catalogueDeTest({
   'factions.json': LIVRE_DES_FACTIONS['factions.json'].map((f) => ({ ...f, couleur: COULEURS_DES_FACTIONS[f.id] })),
 });
 
-/** Le catalogue de la bibliothèque, ses factions remplacées par celles de la fixture : celui d'une partie de banc. */
-export const bibliothequeAvecLesFactions = (): Catalogue => composer({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS }, { regles: {} });
+/** Les factions de la fixture en tête, puis celles de la bibliothèque, que ses autres documents désignent. */
+export const FACTIONS_DU_BANC = [...LIVRE_DES_FACTIONS['factions.json'], ...factions];
+
+/** Le catalogue de la bibliothèque, les factions de la fixture en tête des siennes : celui d'une partie de banc. */
+export const bibliothequeAvecLesFactions = (): Catalogue => composer({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC }, { regles: {} });
 
 /** Le catalogue d'une partie de banc (`bibliothequeAvecLesFactions`), la confrérie ajoutée à ses factions et son Groupe aux
  *  Groupes de la bibliothèque. */
 export const bibliothequeAvecLaConfrerie = (): Catalogue => composer({
   ...BIBLIOTHEQUE,
-  'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 }, grantGroups: [GROUPE_DE_LA_CONFRERIE] }],
+  'factions.json': [...FACTIONS_DU_BANC, { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 }, grantGroups: [GROUPE_DE_LA_CONFRERIE] }],
   'groups.json': [...groups, { type: 'groups', id: GROUPE_DE_LA_CONFRERIE, label: 'Confrères' }],
 }, { regles: {} });
 

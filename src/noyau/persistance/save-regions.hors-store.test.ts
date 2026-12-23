@@ -1,6 +1,6 @@
 /**
  * LES RÉGIONS DE LA CARTE À LA PORTE DE LA SAUVEGARDE (MyEdO/game#5490) : une save dont la carte porte une région à
- * tenant ou présence hors du catalogue, à parente absente, des régions qui se contiennent, un lieu ou une route rangés
+ * tenant ou présence hors du catalogue, à parente ou chef-lieu absents, des régions qui se contiennent, un lieu ou une route rangés
  * dans une région absente, un décalage de météo hors de sa porte ou un lieu de départ absent est refusée ; la carte
  * saine passe.
  */
@@ -46,6 +46,7 @@ describe('les régions de la carte à la porte de la sauvegarde (MyEdO/game#5490
   it.each<[string, WorldMap]>([
     ['un tenant hors du catalogue', region(1, (r) => ({ ...r, tenant: { faction: { id: factionDeTest('inconnue') } } }))],
     ['une présence hors du catalogue', region(1, (r) => ({ ...r, presences: [factionDeTest('inconnue')] }))],
+    ['un chef-lieu absent', region(1, ({ tenant: _tenant, ...r }) => ({ ...r, chefLieu: { id: lieuDeTest('nulle-part') } }))],
     ['une parente absente', region(1, (r) => ({ ...r, parent: KISLEV }))],
     ['deux régions qui se contiennent', region(0, (r) => ({ ...r, parent: { id: regionDeTest('fief') } }))],
     ['un lieu rangé dans une région absente', { ...CARTE, places: CARTE.places.map((p) => ({ ...p, region: KISLEV })) }],

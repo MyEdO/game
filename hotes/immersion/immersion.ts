@@ -10,9 +10,10 @@ import {
   type Object3D, PerspectiveCamera, Quaternion, Scene, Shape, ShapeGeometry, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { TessellateModifier } from 'three/examples/jsm/modifiers/TessellateModifier.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
-  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, combleHabitable, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, ENJAMBEE_M, espaceLibre, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
+  angleDuDecor, aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, combleHabitable, contourDuNiveau, couronnesDuMonde, currentSeason, dansLeContour, ENJAMBEE_M, espaceLibre, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, obstaclesDesDecors, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
   type AreteDessinee, type HorsDuTrajet, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
@@ -90,6 +91,8 @@ export interface ImmersionMontee {
 
 /** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
 const CHAMP_DE_L_OEIL = 75;
+/** Côté au plus d'un triangle du sol plat : à l'échelle de la ville, sa profondeur interpolée passe devant un plancher. */
+const COTE_DU_SOL_M = 200;
 
 interface Ville {
   base: string;
@@ -157,7 +160,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   const [{ lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, plans }, aretes, { decors, decorsServis }, fond, panorama] = await Promise.all([
     bati,
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat), currentSeason(etat.gameTime, cat), mpc, servis),
+    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, (p) => rez.some((c) => dansLeContour(p, c))),
     ville && chargerLaVille(ville, cat, servis),
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
@@ -192,7 +195,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       contour.holes.push(new Path([...river.map(([x, nord]) => plan(x - origine.x, nord - origine.z)),
         ...river.map(([x, , sud]) => plan(x - origine.x, sud - origine.z)).reverse()]));
     }
-    const sol = new Mesh(ouvrirLeSol(new ShapeGeometry(contour).rotateX(-Math.PI / 2).translate(0, -0.02, 0), surLesCaves), new MeshStandardMaterial({ color: 0x867a68 }));
+    const plat = ouvrirLeSol(new ShapeGeometry(contour).rotateX(-Math.PI / 2).translate(0, -0.02, 0), surLesCaves);
+    const sol = new Mesh(new TessellateModifier(COTE_DU_SOL_M, 24).modify(plat), new MeshStandardMaterial({ color: 0x867a68 }));
     sol.receiveShadow = true;
     ensemble.add(sol);
   }
@@ -418,7 +422,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
         contour: Array.from({ length: 12 }, (_, i) => ({ x: x + rayon * Math.cos(i * Math.PI / 6), y: z + rayon * Math.sin(i * Math.PI / 6) })) }));
       const auPlan = new Set(plans.flatMap((p) => p.planchers.flatMap((c) => c.emprise ?? [])));
       const espace = espaceLibre(plans, {
-        ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: [...conduits, ...vis],
+        ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: [...conduits, ...vis, ...obstaclesDesDecors(scene3d, cat, plateau.oeilM).filter((o) => o.bas > ENJAMBEE_M)],
         comble: ({ emprise }) => combleDe(emprise!),
         dehors(p, y) {
           const { x, y: rang } = vers(p), h = hauteur(x, rang, y);
@@ -529,18 +533,20 @@ export interface GroupeDePoses {
   arete?: { garde: ReadonlySet<string> | null; echelle: Vector3 };
   caches?: readonly string[];
   luminaire?: boolean;
+  /** Sous un toit : le ciel ne se mire pas dans l'eau du décor. */
+  abrite?: boolean;
   vehicules?: { id: string; definition: string }[];
 }
 
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
-async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis) {
-  const parProp = new Map<string, Map<boolean, Matrix4[]>>();
-  for (const { prop, ancre, piedM, cap, luminaire } of posesDuMonde) {
+async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, sousUnToit: (p: { x: number; y: number }) => boolean) {
+  const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'luminaire' | 'abrite' | 'poses'>>>();
+  for (const { prop, ancre, piedM, cap, biaisDeg, luminaire } of posesDuMonde) {
     if (!servis.decors.has(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
-    const allume = luminaire === true;
-    const poses = etats.get(allume) ?? etats.set(allume, []).get(allume)!;
-    poses.push(new Matrix4().makeRotationY(-cransDepuisCapIdentite(cap) * Math.PI / 4).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
+    const etat = { luminaire: luminaire === true, abrite: sousUnToit(ancre) }, cle = JSON.stringify(etat);
+    const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
+    poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }
   const chargeur = new GLTFLoader();
   const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();
@@ -551,7 +557,7 @@ async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnT
     const palette = paletteSelon(manifeste, saison);
     try {
       const { scene } = await chargeur.loadAsync(manifeste.fichier);
-      for (const [luminaire, poses] of etats) decors.push({ racine: scene, surfaces, noeud: modele, poses, palette, caches, luminaire });
+      for (const etat of etats.values()) decors.push({ racine: scene, surfaces, noeud: modele, palette, caches, ...etat });
       decorsServis.add(prop);
     } catch (erreur) {
       console.warn(`Décor ${modele} indisponible, conservation du volume.`, erreur);
@@ -622,8 +628,11 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
   return refletantes;
 }
 
+/** La rugosité sous laquelle une matière est un miroir. */
+const MIROIR = 0.3;
+
 /** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent un motif métrique. */
-async function peindre({ racine, surfaces, arete, palette, caches, luminaire }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+async function peindre({ racine, surfaces, arete, palette, caches, luminaire, abrite }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
   const piece = racine.clone();
   const garde = arete?.garde;
   const parNom = new Map(surfaces.map((s) => [s.nom, s]));
@@ -654,10 +663,14 @@ async function peindre({ racine, surfaces, arete, palette, caches, luminaire }: 
       const couleur = surface && palette[surface.palette];
       const peinte = surface ? await matiereDuKit(base, couleur, imagesDuKit(surface.matiere, couleur !== undefined, fichiers), lire) : base.clone();
       if (surface?.palette === 'vitre' || surface?.palette === 'metal') refletantes.push(peinte);
+      else if (abrite && peinte.roughness < MIROIR) {
+        peinte.envMapIntensity = 0.1;
+        refletantes.push(peinte);
+      }
       if (emissifs.has(m)) {
         peinte.emissive.copy(peinte.color);
         peinte.emissiveMap = peinte.map;
-        peinte.emissiveIntensity = luminaire ? 1 : 0;
+        peinte.emissiveIntensity = luminaire ? ENERGIE_EN_THREE : 0;
       }
       return peinte;
     });

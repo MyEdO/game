@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { createHero } from '../engine/character';
+import { nomDe } from '../engine/nom';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { TESTE_DE_TEST } from './cascade.testkit';
@@ -65,6 +66,9 @@ describe('Bénédiction de Chance — relance gratuite au point de relance (roll
     expect(banc.getState().pendingTest!.rerolled).toBe(true); // relance effectuée
     expect(hasActiveFlag(h, 'freeReroll')).toBe(false); // drapeau consommé
     expect(h.fortune ?? 0).toBe(0); // pas de Chance dépensée
+    expect(banc.getState().journal, 'la relance consommée se dit par la fin de son effet').toEqual([
+      { sorte: 'fait', fait: { genre: 'effet', cible: hero.id, camp: 'groupe', effetActif: { libelle: 'Bénédiction de Chance' }, valeur: -1 }, nom: nomDe(hero) },
+    ]);
   });
 
   it('fortune 0 SANS drapeau : la relance reste impossible', () => {

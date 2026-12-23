@@ -9,7 +9,7 @@ import { etatInitialDuJeu } from './etat';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { talents, careerLevels, combatStakeRef, conditionIds } from '../data/index';
+import { talents, levelsForCareer, combatStakeRef, conditionIds } from '../data/index';
 import { specAuCatalogue } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { applierDe } from './cascade';
@@ -145,7 +145,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     const sv = talents.find((t) => t.id === 'savoir-vivre')!;
     expect(specAuCatalogue('talent', sv.id, 'Érudit', catalogueDuProcessus()), 'valeur PERSISTÉE par un héros de 33').toBe(false);
     expect(specAuCatalogue('talent', sv.id, 'erudits', catalogueDuProcessus())).toBe(true);
-    const slots = talentSlots(careerLevels.filter((l) => l.career.id === 'apothicaire'), 1);
+    const slots = talentSlots(levelsForCareer('apothicaire'), 1);
     const slot = slots.find((s) => s.options.some((o) => o.optionId === 'savoir-vivre'))!;
     expect(slotCovers(slot, 'savoir-vivre', 'Érudit')).toBe(false);
     expect(slotCovers(slot, 'savoir-vivre', 'erudits')).toBe(true);

@@ -8,7 +8,8 @@ import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/mond
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import { parseProject } from '../../../src/noyau/worldMap';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
-import type { Combatant } from '../../../src/noyau/index';
+import { caracDeProfil } from '../../../src/engine/characteristics';
+import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -16,11 +17,12 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le résolveur de preset du narratif chargé sur le banc. */
 const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
 
-/** Lecture au Combatant d'une clé de `profil.char` (`creatureToCombatant`, `noyau/monde/spawn.ts`). */
+/** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé. EDO 11 l.15 */
 function auCombatant(c: Combatant, cle: string): unknown {
   if (cle === 'M') return c.movement;
   if (cle === 'B') return c.wounds.max;
-  return (c.characteristics as Record<string, number | undefined>)[cle];
+  const carac = CHAR_KEYS.find((k) => k === cle);
+  return carac && caracDeProfil(c, carac);
 }
 
 /** Valeur attendue au Combatant : « - » imprimé (`null`) → 0 (#2304). */

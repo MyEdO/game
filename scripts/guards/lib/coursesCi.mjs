@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { estObjet } from '../../../src/lib/objet.mjs'
 import { TRONC, classer, fait, indisponible } from './gitPorte.mjs'
 import { parUnitesDeCode } from './lister.mjs'
-import { PORTE } from '../../gates/workflowsDuDepot.mjs'
+import { PORTE, SUITE } from '../../gates/workflowsDuDepot.mjs'
 import { DEPOT, PAR_PAGE, pagesRest } from './ticketsGh.mjs'
 import { BORNE_JOURNAL, ETAPE_INCONNUE, projeterJournal } from './journauxCi.mjs'
 
@@ -29,6 +29,9 @@ export const ANNULEE = 'cancelled'
 
 /** Nom du workflow que la sonde reconnaît (`.github/workflows/ci.yml`, `name: CI`). */
 export const WORKFLOW = 'CI'
+
+/** Nom du workflow qui joue la suite sur la tête d'une PR (`.github/workflows/suite.yml`, `name: Suite`, #5041). */
+export const WORKFLOW_DE_SUITE = 'Suite'
 
 /** Essais d'une course annulée au-delà desquels personne ne la relance plus (#2392). */
 export const PLAFOND_RELANCES = 3
@@ -139,22 +142,27 @@ export function projeterCourseRest(course) {
 }
 
 /**
- * Les courses du workflow `workflow` (fichier, id ou nom) filtrées par `commit` ou `evenement`.
+ * Les courses du workflow `workflow` (fichier, id ou nom) filtrées par `commit` ou `evenement`. Sans `workflow` nommé,
+ * un `commit` se juge sur PORTE et SUITE (`verdictDesRuns`), un `evenement` sur PORTE seule.
  * Une liste vide est un fait. Une lecture refusée est indisponible.
- * @param {{cwd?:string, limit?:number, workflow?:string, commit?:string|null, evenement?:string|null, spawn?:Function}} p
+ * @param {{cwd?:string, limit?:number, workflow?:string|null, commit?:string|null, evenement?:string|null, spawn?:Function}} p
  * @returns {{disponible:true, valeur:object[]}|{disponible:false, raison:string}}
  * @throws {TypeError} ni `commit` ni `evenement` : la question n'est pas posée.
  */
-export function coursesCi({ cwd = process.cwd(), limit = 30, workflow = PORTE, commit = null, evenement = null, spawn = spawnSync } = {}) {
+export function coursesCi({ cwd = process.cwd(), limit = 30, workflow = null, commit = null, evenement = null, spawn = spawnSync } = {}) {
   if (!commit && !evenement) throw new TypeError('coursesCi : un `commit` ou un `evenement` est la question')
   if (!Number.isSafeInteger(limit) || limit < 1) return indisponible(`coursesCi : limite invalide (${limit})`)
-  const lu = lireCoursesRest({ workflow, commit, evenement, limite: limit, appel(args) {
-    const vu = sortieGh(spawn, args, cwd)
-    return vu.disponible ? { ok: true, stdout: vu.valeur } : { ok: false, raison: vu.raison }
-  } })
-  if (!lu.ok) return indisponible(lu.raison)
+  const entrees = []
+  for (const w of workflow !== null ? [workflow] : commit ? [PORTE, SUITE] : [PORTE]) {
+    const lu = lireCoursesRest({ workflow: w, commit, evenement, limite: limit, appel(args) {
+      const vu = sortieGh(spawn, args, cwd)
+      return vu.disponible ? { ok: true, stdout: vu.valeur } : { ok: false, raison: vu.raison }
+    } })
+    if (!lu.ok) return indisponible(lu.raison)
+    entrees.push(...lu.entrees)
+  }
   try {
-    return fait(triees(lu.entrees.map(projeterCourseRest)))
+    return fait(triees(entrees.map(projeterCourseRest)))
   } catch (e) {
     return indisponible(e.message)
   }
@@ -216,14 +224,27 @@ function lectureGh(spawn, args, cwd) {
   }
 }
 
+/** Les états d'un verdict, du plus bloquant au vert. */
+const PAR_GRAVITE = ['rouge', 'annulee', 'absente', 'en-vol', 'verte']
+
 /**
  * Verdict de la CI pour un sha, lu dans les courses TRIÉES (`coursesCi` trie `createdAt`
  * décroissant). PUR. Une conclusion inconnue n'est PAS verte : elle rougit, et se nomme.
+ * La dernière course de `WORKFLOW_DE_SUITE` sur ce sha s'y ajoute (#5041) : le plus bloquant des deux verdicts l'emporte.
+ * Absente (un commit de file) ou sautée (`skipped`, une PR en brouillon), elle ne dit rien.
  * @returns {{etat:'absente'|'en-vol'|'verte'|'rouge'|'annulee', course?:object}}
  */
-export function verdictDesRuns(courses, sha, { workflow = WORKFLOW } = {}) {
+export function verdictDesRuns(courses, sha) {
+  const ci = verdictDuWorkflow(courses, sha, WORKFLOW)
+  const suite = verdictDuWorkflow(courses, sha, WORKFLOW_DE_SUITE)
+  if (suite.etat === 'absente' || suite.course.conclusion === 'skipped') return ci
+  return PAR_GRAVITE.indexOf(suite.etat) < PAR_GRAVITE.indexOf(ci.etat) ? suite : ci
+}
+
+/** Le verdict de la dernière course de `workflow` sur `sha` ; une course sans nom est de `WORKFLOW`. PUR. */
+function verdictDuWorkflow(courses, sha, workflow) {
   const notres = (courses ?? []).filter(
-    (c) => String(c?.headSha ?? '') === String(sha) && (!c?.workflowName || String(c.workflowName) === workflow),
+    (c) => String(c?.headSha ?? '') === String(sha) && String(c.workflowName || WORKFLOW) === workflow,
   )
   if (!notres.length) return { etat: 'absente' }
   const course = notres[0]

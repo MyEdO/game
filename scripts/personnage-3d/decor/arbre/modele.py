@@ -16,12 +16,12 @@ from mathutils import Vector
 
 import habillage
 import geometrie
-from geometrie import HAUT, X, Y, a_la_hauteur, anneau, autour, cap, clou, coque, lisse, normale, normales
+from geometrie import HAUT, X, Y, a_la_hauteur, anneau, apotheme, autour, cap, clou, coque, fil, lisse, normale, normales, pave, rond
 from gabarit import Gabarit
-from maille import Maille, lineaire, objet, tirage, tore
+from maille import Maille, lineaire, objet, poutre, tirage, tore
 
 DECORS = ("arbre", "hetre", "orme", "saule", "pin", "arbre-mort", "souche", "buisson", "arbre-mutant",
-          "racines-tentacules", "ronces-noires")
+          "racines-tentacules", "ronces-noires", "fromager", "paletuvier", "racines-etrangleuses")
 NOEUD_DU_FEUILLAGE = "sans-hiver"
 NOEUD_DE_LA_RAMURE = "avec-hiver"
 
@@ -446,6 +446,62 @@ def ronces(D, pieces, a):
                   tuple(axe * R["baie"] for axe in (X, Y, HAUT)), "baie")
 
 
+def lianes(m, L, a):
+    """Les lianes `L` (`LIANES`) pendues sous un houppier, fléchies, chacune ses feuilles deux à deux."""
+    nombre, hauteurs, longueurs, portees, ventres, rayon, cotes, (paires, taille) = L
+    for k in range(nombre):
+        azimut = (k + a.random()) * 360 / nombre
+        tete = cap(azimut) * a.uniform(*portees) + HAUT * a.uniform(*hauteurs)
+        long = a.uniform(*longueurs)
+        milieu = tete - HAUT * (long / 2) + cap(azimut + 90) * (long * a.uniform(*ventres))
+        pied = tete - HAUT * long
+        fil(m, tete, milieu, rayon, cotes, "feuillage")
+        fil(m, milieu, pied, rayon, cotes, "feuillage")
+        for i in range(1, paires + 1):
+            p = sur([tete, milieu, pied], i / (paires + 1))
+            for cote in (0, 180):
+                d = (cap(azimut + 90 * i + cote) - HAUT * 0.6).normalized()
+                n, b = normales(d)
+                coque(m, [[p, p + d * (taille / 2) + n * (taille / 3), p + d * taille, p + d * (taille / 2) - n * (taille / 3)]],
+                      "feuillage", p + d * (taille / 2) - b * (taille / 8))
+
+
+def echasses(D, G, bois, a):
+    """Les racines échasses d'un palétuvier d'après `ECHASSES`, et les pousses plantées entre elles."""
+    E, S = D["ECHASSES"], D["SECTIONS"]["echasse"]
+    for rang, haut in zip(E["rangs"], E["hauteurs"]):
+        c, _, _ = rond(G.primitives[rang])
+        r = apotheme(G.primitives[rang])
+        branche(bois, [(c.x * p, c.y * p, haut * h) for p, h in E["arc"]], [r * f for f in E["rayons"]], S, "bois-mort", a)
+    for azimut, portee, haut in E["pousses"]:
+        branche(bois, [cap(azimut) * (portee * p) + HAUT * (haut * h) for p, h in E["arc"]], [r * f / 2 for f in E["rayons"]], S,
+                "bois-mort", a)
+
+
+def ruine(D, G, pieces, a):
+    """Le socle de temple d'après `RUINE` : son massif harpé (`geometrie.appareil`), sa porte d'ombre, et les racines qui
+    coulent du fût le long de ses murs."""
+    R, S = D["RUINE"], D["SECTIONS"]["racine"]
+    c, (lx, ly, lz) = pave(G.primitives[R["massif"]])
+    cotes = (lx - 2 * R["retrait"], ly - 2 * R["retrait"], lz)
+    tete = c.z + lz / 2
+    o, (ox, _, oz) = pave(G.primitives[R["porte"]])
+    _, queue = geometrie.appareil(pieces["pierre"], c, cotes, c.z - lz / 2, tete, R["appareil"], R["taille"], a,
+                                  {-1: ((-ox / 2, ox / 2), (0.0, oz))})
+    fond = Vector((o.x, c.y - (cotes[1] - queue) / 2, 0.0))
+    poutre(pieces["ombre"], fond, fond + HAUT * oz, ox, queue / 2, Y, "ombre")
+    portee, depart = R["depart"]
+    for azimut, ecart, rayon in R["coulees"]:
+        def au_mur(angle, marge):
+            """Le point du mur, à `marge` au-dehors de lui, dans l'azimut `angle`."""
+            d = cap(angle)
+            return d * min((cote / 2 + marge) / abs(e) for cote, e in zip(cotes, d) if abs(e) > 1e-6)
+        arete, milieu, pied = au_mur(azimut, 0.0), au_mur(azimut + ecart / 2, rayon / 3), au_mur(azimut + ecart, R["sol"])
+        points = [cap(azimut) * portee + HAUT * depart, arete * 0.62 + HAUT * (tete + rayon * 0.8), arete + HAUT * (tete + rayon * R["crete"]),
+                  milieu + HAUT * (tete / 2), pied + HAUT * (tete * 0.03)]
+        branche(pieces["ecorce"], points, [rayon * f for f in R["rayons"]], S, "ecorce", a)
+
+
 def construire(D, id_):
     G, a, hiver = Gabarit(id_), tirage(id_), tirage(f"{id_} hiver")
     mats = habillage.materiaux(D["MATERIAUX"][id_])
@@ -454,6 +510,12 @@ def construire(D, id_):
     nues = Maille([mats["tiges" if id_ == "buisson" else "ecorce"]]) if caduc else None
     if id_ in D["ARBRES"]:
         arbre(D["ARBRES"][id_], D, D["FEUILLAGE"][id_], pieces["ecorce"], pieces["feuillage"], nues, a, hiver)
+        if id_ in D["LIANES"]:
+            lianes(pieces["feuillage"], D["LIANES"][id_], a)
+        if id_ == "paletuvier":
+            echasses(D, G, pieces["bois-mort"], a)
+        elif id_ == "racines-etrangleuses":
+            ruine(D, G, pieces, a)
     elif id_ == "arbre-mort":
         arbre_mort(D, D["ARBRE_MORT"], pieces, "bois-mort", a)
     elif id_ == "arbre-mutant":

@@ -26,24 +26,24 @@ Elles comprennent d'autres branches, dont une est chargée de garder des archive
 
 ### **Objectifs**
 
-- 0 Protéger le Reikland des révolutions, coups d'État, et tentatives de déstabilisation du pouvoir en place
-- 0 Contrecarrer les plans des autres nations et provinces qui menacent le Reikland
-- 0 Éliminer les ennemis de l'Empire
+- Protéger le Reikland des révolutions, coups d'État, et tentatives de déstabilisation du pouvoir en place
+- Contrecarrer les plans des autres nations et provinces qui menacent le Reikland
+- Éliminer les ennemis de l'Empire
 
 ### **Préoccupations Actuelles**
 
-- 0 Le Mouvement révolutionnaire
-- 0 Limiter l'influence et le pouvoir de la Bretonnie et du Wasteland
-- 0 La situation à Ubersreik
-- 0 Les ambitions et rivalités au sein du Cercle intérieur
+- Le Mouvement révolutionnaire
+- Limiter l'influence et le pouvoir de la Bretonnie et du Wasteland
+- La situation à Ubersreik
+- Les ambitions et rivalités au sein du Cercle intérieur
 
 ### **Personnalités clés**
 
-- 0 Le graf Liepmund Holzkrug, commandant de la Chambre noire (voir p. 22)
-- 0 Immanuel-Ferrand Holswig Schliestein, chef des Graukappen et oncle de l'Empereur (voir p. 20)
-- 0 Else Barnhelm est à la tête du Schattenkabinett et ne cache pas ses ambitions
-- 0 Yann Zuntermein dirige le Spionweber ; c'est un cultiste de la Main Pourpre et membre du Cercle intérieur. Il a orchestré l'annexion d'Ubersreik, sème la discorde entre Holzkrug et Holswig Schliestein, et détourne l'attention de la Chambre noire des cultes du Chaos
-- 0 Le général Erik Hoffman commande les Palissades. Il n'aime pas la politique et préfère rester au palais, loin des intrigues de l'Île noire
+- Le graf Liepmund Holzkrug, commandant de la Chambre noire (voir p. 22)
+- Immanuel-Ferrand Holswig Schliestein, chef des Graukappen et oncle de l'Empereur (voir p. 20)
+- Else Barnhelm est à la tête du Schattenkabinett et ne cache pas ses ambitions
+- Yann Zuntermein dirige le Spionweber ; c'est un cultiste de la Main Pourpre et membre du Cercle intérieur. Il a orchestré l'annexion d'Ubersreik, sème la discorde entre Holzkrug et Holswig Schliestein, et détourne l'attention de la Chambre noire des cultes du Chaos
+- Le général Erik Hoffman commande les Palissades. Il n'aime pas la politique et préfère rester au palais, loin des intrigues de l'Île noire
 
 
 <span id="page-212-0" data-folio="210"></span>### **Le Untersuchung**
@@ -52,19 +52,19 @@ Au sein de l'ordre chevaleresque de la Reiksguard, une petite organisation cherc
 
 ### **Objectifs**
 
-- 0 Enquêter et empêcher les cultes maléfiques d'infiltrer la cour impériale, les régiments de l'armée, les ordres chevaleresques, et les Collèges de Magie
-- 0 Rejoindre les cultes du Chaos pour les détruire de l'intérieur
-- 0 Trouver et détruire les livres et artéfacts en lien avec le Chaos
+- Enquêter et empêcher les cultes maléfiques d'infiltrer la cour impériale, les régiments de l'armée, les ordres chevaleresques, et les Collèges de Magie
+- Rejoindre les cultes du Chaos pour les détruire de l'intérieur
+- Trouver et détruire les livres et artéfacts en lien avec le Chaos
 
 ### **Préoccupations Actuelles**
 
-- 0 Trouver l'auteur des 13 volumes du *Nouvel Apocryphe*, des livres interdits remplis de savoir hérétique
-- 0 Une secte de Magisters Flamboyants qui semblent vénérer un Élémentaire Incarné de Feu
-- 0 Les cultes du Chaos qui infiltrent les ordres chevaleresques
+- Trouver l'auteur des 13 volumes du *Nouvel Apocryphe*, des livres interdits remplis de savoir hérétique
+- Une secte de Magisters Flamboyants qui semblent vénérer un Élémentaire Incarné de Feu
+- Les cultes du Chaos qui infiltrent les ordres chevaleresques
 
 ### **Personnalités clés**
 
-0 Le lieutenant Gottfried Braubach est un chef pragmatique qui donne à ses agents beaucoup de liberté dans leurs opérations
+- Le lieutenant Gottfried Braubach est un chef pragmatique qui donne à ses agents beaucoup de liberté dans leurs opérations
 
 ## **La Bannière Secrète**
 
@@ -72,18 +72,18 @@ La Reiksguard ne se mêle pas de politique, mais pour assurer l'unité au sein d
 
 ### **Objectifs**
 
-- 0 Surveiller les menaces à l'unité impériale, surtout dans les provinces au-delà du Reikland
-- 0 Se débarrasser des individus qui œuvrent contre l'Empereur
+- Surveiller les menaces à l'unité impériale, surtout dans les provinces au-delà du Reikland
+- Se débarrasser des individus qui œuvrent contre l'Empereur
 
 ### **Préoccupations Actuelles**
 
-- 0 Les extrémistes sigmarites et ulricains
-- 0 Les tensions entre Électeurs, surtout entre le Talabecland et Stirland, et entre le Nordland et Ostland
-- 0 Les mouvements sécessionnistes dans les provinces de l'ouest
+- Les extrémistes sigmarites et ulricains
+- Les tensions entre Électeurs, surtout entre le Talabecland et Stirland, et entre le Nordland et Ostland
+- Les mouvements sécessionnistes dans les provinces de l'ouest
 
 ### **Personnalités clés**
 
-0 Maître Lehrer est un vétéran de la Reiksguard et l'érudit attitré de la Maison capitulaire. Il est du genre à cacher son jeu
+- Maître Lehrer est un vétéran de la Reiksguard et l'érudit attitré de la Maison capitulaire. Il est du genre à cacher son jeu
 
 ## **Les yeux de l'Empereur**
 
@@ -91,17 +91,17 @@ Karl Franz sait que ses conseillers ne lui disent pas tout. Il a ses propres age
 
 ### **Objectifs**
 
-- 0 Découvrir des complots contre Karl Franz
-- 0 Enquêter sur les véritables objectifs de la Cour impériale et des autres organisations d'espionnage
+- Découvrir des complots contre Karl Franz
+- Enquêter sur les véritables objectifs de la Cour impériale et des autres organisations d'espionnage
 
 ### **Préoccupations Actuelles**
 
-- 0 Les tensions dans la Chambre noire
-- 0 Les rumeurs d'un « complot à la poudre noire » qui viserait l'Empereur
+- Les tensions dans la Chambre noire
+- Les rumeurs d'un « complot à la poudre noire » qui viserait l'Empereur
 
 ### **Personnalités clés**
 
-0 Le duc Friedrich von Fuchs est sous-secrétaire du Marshall d'Altdorf : il est sans pitié envers ses agents et ses ennemis
+- Le duc Friedrich von Fuchs est sous-secrétaire du Marshall d'Altdorf : il est sans pitié envers ses agents et ses ennemis
 
 # **Autres réseaux d'espions**
 
@@ -115,21 +115,21 @@ Les Gardiens Gris prodiguent souvent des conseils à d'autres organisations. Ils
 
 ### **Objectifs**
 
-- 0 Déjouer les plans des ennemis de l'Empire
-- 0 Protéger la pratique de la magie
-- 0 Mettre en avant les intérêts du Collège Gris
-- 0 Pratiquer la tromperie pour le plaisir
+- Déjouer les plans des ennemis de l'Empire
+- Protéger la pratique de la magie
+- Mettre en avant les intérêts du Collège Gris
+- Pratiquer la tromperie pour le plaisir
 
 ### **Préoccupations Actuelles**
 
-- 0 Les positions anti-magie du Culte de Sigmar
-- 0 La présence éventuelle de cultes de Khorn au sein d'ordres chevaleresques
-- 0 La manipulation des politiques impériales par les hauts elfes
+- Les positions anti-magie du Culte de Sigmar
+- La présence éventuelle de cultes de Khorn au sein d'ordres chevaleresques
+- La manipulation des politiques impériales par les hauts elfes
 
 ### **Personnalités clés**
 
-- 0 Immanuel-Ferrand Holswig Schliestein (voir p. 20)
-- 0 Gavius Klugge est un agent secret de « La Cape », des Gardiens Gris discrets qui offrent une protection physique contre de l'argent
+- Immanuel-Ferrand Holswig Schliestein (voir p. 20)
+- Gavius Klugge est un agent secret de « La Cape », des Gardiens Gris discrets qui offrent une protection physique contre de l'argent
 
 
 ### <span id="page-213-0" data-folio="211"></span>**Les Todbringer**
@@ -138,19 +138,19 @@ Les espions de Middenheim dans le Reikland et à Altdorf gardent l'œil sur les 
 
 ### **Objectifs**
 
-- 0 Découvrir les manœuvres politiques des nobles du Reikland et de l'Empereur
-- 0 Récolter des informations sur les membres supérieurs du Culte de Sigmar et les Comtes Électeurs
-- 0 Faire échouer les plans qui menacent les intérêts de Middenheim
+- Découvrir les manœuvres politiques des nobles du Reikland et de l'Empereur
+- Récolter des informations sur les membres supérieurs du Culte de Sigmar et les Comtes Électeurs
+- Faire échouer les plans qui menacent les intérêts de Middenheim
 
 ### **Préoccupations Actuelles**
 
-- 0 Les menaces à l'unité de l'Empire, surtout de la part du Culte de Sigmar
-- 0 Défendre l'honneur et la sécurité des Ulricains modérés d'Altdorf et du Reikland
-- 0 Les décisions étranges de l'Empereur (le coup d'État à Ubersreik et l'Édit sur les Mutants)
+- Les menaces à l'unité de l'Empire, surtout de la part du Culte de Sigmar
+- Défendre l'honneur et la sécurité des Ulricains modérés d'Altdorf et du Reikland
+- Les décisions étranges de l'Empereur (le coup d'État à Ubersreik et l'Édit sur les Mutants)
 
 ### **Personnalités clés**
 
-0 Nastassia Hess est Maître Espion et agent de confiance du baron Heinrich
+- Nastassia Hess est Maître Espion et agent de confiance du baron Heinrich
 
 ### **Autres provinces**
 
@@ -189,12 +189,12 @@ Les chevaliers de Bretonnie considèrent l'espionnage comme une pratique indigne
 
 ### **Objectifs**
 
-- 0 Estimer les forces et le déploiement des armées de l'Empire à l'ouest
-- 0 Affaiblir l'unité de la cour impériale et au sein de la Volkshalle
+- Estimer les forces et le déploiement des armées de l'Empire à l'ouest
+- Affaiblir l'unité de la cour impériale et au sein de la Volkshalle
 
 ### **Personnalités clés**
 
-0 Gaston D'Albuisse est un glouton sale et en surpoids. À première vue, il n'est que le caviste de l'Ambassade de Bretonnie, mais c'est en réalité lui qui dirige le réseau bretonnien
+- Gaston D'Albuisse est un glouton sale et en surpoids. À première vue, il n'est que le caviste de l'Ambassade de Bretonnie, mais c'est en réalité lui qui dirige le réseau bretonnien
 
 # **Les Chekistes (Kislev)**
 
@@ -202,13 +202,13 @@ Les Chekistes de la Tsarine ont une terrible réputation dans leur pays, mais le
 
 ### **Objectifs**
 
-- 0 Influencer les politiques impériales, soutenir les intérêts de Kislev et promouvoir l'alliance
-- 0 Exagérer l'importance et l'immédiateté des menaces d'incursion du Chaos au nord
-- 0 S'opposer au « gâchis » des ressources de l'Empire ailleurs qu'à Kislev
+- Influencer les politiques impériales, soutenir les intérêts de Kislev et promouvoir l'alliance
+- Exagérer l'importance et l'immédiateté des menaces d'incursion du Chaos au nord
+- S'opposer au « gâchis » des ressources de l'Empire ailleurs qu'à Kislev
 
 ### **Personnalités clés**
 
-0 Hedeon Dyakanov est un boyard qui contrôle le réseau d'Altdorf depuis Kislev. Il dispose de nombreuses relations dans le Reikland et le Wissenland, et il rend souvent visite à ses connaissances impériales
+- Hedeon Dyakanov est un boyard qui contrôle le réseau d'Altdorf depuis Kislev. Il dispose de nombreuses relations dans le Reikland et le Wissenland, et il rend souvent visite à ses connaissances impériales
 
 # **Les Marcheurs de Brume (Marienburg)**
 
@@ -216,13 +216,13 @@ Les Marcheurs de Brume défendent les intérêts des Dix : les familles marchand
 
 ### **Objectifs**
 
-- 0 Réunir des informations commerciales et politiques pour s'assurer de l'avantage marchand de Marienburg
-- 0 Surveiller et contrecarrer les complots visant à faire retomber le Wasteland dans les mains de l'Empire
+- Réunir des informations commerciales et politiques pour s'assurer de l'avantage marchand de Marienburg
+- Surveiller et contrecarrer les complots visant à faire retomber le Wasteland dans les mains de l'Empire
 
 ### **Personnalités clés**
 
-- 0 « Karla Schmidt » est un Maître Espion qui travaille comme employée au tribunal du capitaine de la Flottenliegeplatz. Elle prétend être une patriote impériale convaincue
-- 0 Paal Arhuis, commandant des Marcheurs de Brume, est posté à Marienburg, mais ses agents d'Altdorf le préoccupent
+- « Karla Schmidt » est un Maître Espion qui travaille comme employée au tribunal du capitaine de la Flottenliegeplatz. Elle prétend être une patriote impériale convaincue
+- Paal Arhuis, commandant des Marcheurs de Brume, est posté à Marienburg, mais ses agents d'Altdorf le préoccupent
 
 # **Ulthuan**
 
@@ -230,13 +230,13 @@ Les Royaumes de Saphery, Lothern, et Cothique ont tous des agents à Altdorf : e
 
 ### **Objectifs**
 
-- 0 Surveiller les progrès des humains, et les empêcher si nécessaire
-- 0 Évaluer l'utilité de l'Empire pour les asurs
-- 0 Garder un œil sur les nains
+- Surveiller les progrès des humains, et les empêcher si nécessaire
+- Évaluer l'utilité de l'Empire pour les asurs
+- Garder un œil sur les nains
 
 ### **Personnalités clés**
 
-0 Cendrus Laeoc est un Maître Espion, et l'ambassadeur de Cothique. À titre personnel, il s'inquiète que la sorcellerie humaine devienne hors de contrôle ; cela se ressent dans ses rapports à Cothique
+- Cendrus Laeoc est un Maître Espion, et l'ambassadeur de Cothique. À titre personnel, il s'inquiète que la sorcellerie humaine devienne hors de contrôle ; cela se ressent dans ses rapports à Cothique
 
 # **Naggaroth**
 
@@ -245,13 +245,13 @@ Les elfes noirs voient les humains comme du bétail, mais ils savent que l'Empir
 
 ### <span id="page-215-0" data-folio="213"></span>**Objectifs**
 
-- 0 Surveiller et contrer les progrès des humains
-- 0 Découvrir et contrecarrer les plans des Asur pour le Vieux Monde
-- 0 Trouver et exploiter les faiblesses des humains
+- Surveiller et contrer les progrès des humains
+- Découvrir et contrecarrer les plans des Asur pour le Vieux Monde
+- Trouver et exploiter les faiblesses des humains
 
 ### **Personnalités clés**
 
-0 Dalaethra Bladeborn est une Sorcière dissidente elfe qui se fait passer pour une marchande haut elfe à Asurstrasse. Elle commande un petit réseau d'agents humains, qui sont presque tous à la fois terrifiés et amoureux d'elle
+- Dalaethra Bladeborn est une Sorcière dissidente elfe qui se fait passer pour une marchande haut elfe à Asurstrasse. Elle commande un petit réseau d'agents humains, qui sont presque tous à la fois terrifiés et amoureux d'elle
 
 # **Karaz Ankor**
 
@@ -261,13 +261,13 @@ Mais les nains des Montagnes Noires et Grises sont plus malins que les autres. L
 
 ### **Objectifs**
 
-- 0 Faire attention aux signes avant-coureurs d'une trahison de l'Empire
-- 0 S'assurer que l'Empereur respecte l'ancienne alliance avec les nains
-- 0 Diminuer l'influence des hauts elfes sur les politiques de l'Empire
+- Faire attention aux signes avant-coureurs d'une trahison de l'Empire
+- S'assurer que l'Empereur respecte l'ancienne alliance avec les nains
+- Diminuer l'influence des hauts elfes sur les politiques de l'Empire
 
 ### **Personnalités clés**
 
-0 Kavgar Dromaxe est un garde de la Porte de Grombar qui utilise de l'or nain pour acheter la loyauté et les renseignements de plusieurs agents de la Chambre noire
+- Kavgar Dromaxe est un garde de la Porte de Grombar qui utilise de l'or nain pour acheter la loyauté et les renseignements de plusieurs agents de la Chambre noire
 
 ### **Utiliser les espions d'Altdorf dans une aventure**
 

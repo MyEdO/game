@@ -5,6 +5,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { maybeOpenDefense, openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
+import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
@@ -14,7 +15,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** La Localisation relancée se décide une fois par jet : LDB 18 l.53, l.55 ; LDB 17 l.68 ; LDB 23 l.209 ; AA 07 l.25, l.32 ; #1595. */
+/** La nouvelle Localisation se décide une fois par coup, choisie à la fenêtre ou tirée à l'application : LDB 18 l.53, l.55 ; LDB 17 l.68 ; LDB 23 l.209 ; AA 07 l.25, l.32 ; #1595. */
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
@@ -48,7 +49,7 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     banc.setState({ battle: null, pendingAttack: null });
   });
 
-  /** Le héros force sa touche sur une cible déjà à 0, puis choisit une Localisation autre que celle tirée. */
+  /** Le héros force sa touche sur une cible déjà à 0, puis choisit sa Localisation. */
   function forceEtChoisit(): HitLocation {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero] });
@@ -71,8 +72,8 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     banc.getState().jetLancer('attaque');
     banc.getState().jetForcerLaReussite('attaque');
     banc.getState().jetImposerLeResultat('attaque', 21);
-    expect(banc.getState().pendingAttack!.result!.critLocation, 'la touche relance la Localisation').toBeDefined();
-    const choisie: HitLocation = banc.getState().pendingAttack!.result!.critLocation === 'jambeG' ? 'brasD' : 'jambeG';
+    expect(banc.getState().pendingAttack!.result!.critLocation, 'la touche relance la Localisation').toBe('aTirer');
+    const choisie: HitLocation = 'jambeG';
     banc.getState().jetRegler('attaque', 'localisationDuCritique', choisie);
     return choisie;
   }
@@ -92,34 +93,36 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     const res = banc.getState().pendingAttack!.result!;
     expect(res.attackerRoll, 'le dé posé a changé').toBe(12);
     expect(res.critLocation).toBe(choisie);
+    banc.getState().jetValider('attaque');
+    expect(draineCascade(banc.getState), 'LDB 17 l.68 : le lieu choisi ne se tire pas').not.toContain('localisationDuCoup');
   });
 });
 
 describe('Localisation relancée — la défense dépense +1 DR puis la Chance (T8)', () => {
-  it("la Localisation de la touche reste celle du premier jet de défense", () => {
+  it("la nouvelle Localisation reste à tirer à travers les dépenses, puis se tire une fois", () => {
     let vus = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const { enemy, hero } = duel(seed);
       if (!maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])) continue;
       const g = banc.getState;
       g().jetLancer('defense');
-      const premier = g().pendingDefense!.result!.critLocation;
-      if (!premier) continue;
+      if (!g().pendingDefense!.result!.critLocation) continue;
       g().jetAjouterUnDR('defense');
       const apresBonus = g().pendingDefense!.result!;
       g().jetRelancer('defense');
       const apresChance = g().pendingDefense!.result!;
       if (!apresBonus.critLocation || !apresChance.critLocation) continue;
       vus++;
-      expect(apresBonus.critLocation, `graine ${seed}, +1 DR`).toBe(premier);
-      expect(apresChance.critLocation, `graine ${seed}, Chance`).toBe(premier);
+      expect([apresBonus.critLocation, apresChance.critLocation], `graine ${seed}`).toEqual(['aTirer', 'aTirer']);
+      g().jetValider('defense');
+      expect(draineCascade(g).filter((k) => k === 'localisationDuCoup'), `graine ${seed}`).toHaveLength(1);
     }
     expect(vus, 'des graines relancent la Localisation à travers les deux dépenses').toBeGreaterThan(3);
   });
 });
 
 describe('Localisation relancée — défense pilotée, `openSurfacedDefense` (T9)', () => {
-  it("la Localisation à l'ouverture de la fenêtre est celle de la résolution", () => {
+  it("la nouvelle Localisation due à l'ouverture de la fenêtre se tire une fois à la résolution", () => {
     let vus = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const { enemy, hero } = duel(seed, 0);
@@ -133,7 +136,8 @@ describe('Localisation relancée — défense pilotée, `openSurfacedDefense` (T
       const resolue = g().pendingDefense!.result!.critLocation;
       if (!resolue) continue;
       vus++;
-      expect(resolue, `graine ${seed}`).toBe(ouverture);
+      g().jetValider('defense');
+      expect(draineCascade(g).filter((k) => k === 'localisationDuCoup'), `graine ${seed}`).toHaveLength(1);
     }
     expect(vus, 'des graines relancent la Localisation à travers la fenêtre').toBeGreaterThan(3);
   });

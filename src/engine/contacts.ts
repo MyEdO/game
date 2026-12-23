@@ -1,0 +1,53 @@
+/**
+ * LES CONTACTS D'UN HÉROS (`Combatant.contacts`), en fonctions pures : leurs deux qualités, leur présence et leur
+ * évolution. DSLF 052, 053 ; MyEdO/game#7420
+ */
+import { relationDuContactSchema, serviceDuContactSchema, type RelationDuContact, type ServiceDuContact } from '../data/schemas/grammaire/contacts';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { MINUTES_PER_DAY } from './clock';
+
+/** Un Contact d'un héros. `lieu` : là où il l'a établi, d'où il sert toute la ville (`memeVille`) ; `absentJusqua` :
+ *  l'horloge de son retour ; `suiviJusqua` : l'horloge jusqu'où son évolution est tirée ; `recel` : la valeur des biens qu'il a écoulés dans le mois `mois` (`rangDuMois`), en sous de
+ *  cuivre. Un seul de chaque sorte par lieu. DSLF 050 ; DSLF 052 ; DSLF 053 */
+export interface Contact {
+  sorte: string;
+  lieu: IdDeLieu;
+  service: ServiceDuContact;
+  relation: RelationDuContact;
+  absentJusqua?: number;
+  suiviJusqua: number;
+  recel?: { mois: number; brass: number };
+}
+
+/** Le Contact que désigne sa sorte et son lieu. */
+export type RefDeContact = Pick<Contact, 'sorte' | 'lieu'>;
+export const memeContact = (a: RefDeContact, b: RefDeContact): boolean => a.sorte === b.sorte && a.lieu === b.lieu;
+
+/** Le plus haut D10 de chaque rang de qualité. DSLF 052 l.13-18 */
+const SEUILS_DU_D10 = [1, 3, 7, 9, 10] as const;
+const rangDuJet = (jet: number): number => SEUILS_DU_D10.findIndex((s) => jet <= s);
+/** La qualité que donne le D10 `jet`. DSLF 052 l.13-18 */
+export const serviceDuJet = (jet: number): ServiceDuContact => serviceDuContactSchema.options[rangDuJet(jet)];
+export const relationDuJet = (jet: number): RelationDuContact => relationDuContactSchema.options[rangDuJet(jet)];
+
+/** La valeur à `pas` crans de `v` dans `options`, bornée à ses extrémités. */
+const decalee = <T>(options: readonly T[], v: T, pas: number): T => options[Math.max(0, Math.min(options.length - 1, options.indexOf(v) + pas))];
+/** Le Contact `c` dont le service et la relation montent ou baissent d'autant de crans. DSLF 052 l.9 ; DSLF 053 l.16, l.24, l.26 */
+export const contactAuxCrans = (c: Contact, { service = 0, relation = 0 }: { service?: number; relation?: number }): Contact => ({
+  ...c, service: decalee(serviceDuContactSchema.options, c.service, service), relation: decalee(relationDuContactSchema.options, c.relation, relation),
+});
+
+/** Le Contact `c` est-il là à l'horloge `gameTime`. DSLF 053 l.15 */
+export const contactPresent = (c: Contact, gameTime: number): boolean => c.absentJusqua === undefined || c.absentJusqua <= gameTime;
+
+/** Ce qui sépare deux tirages de l'évolution d'un Contact, en minutes de jeu. DSLF 053 l.9 */
+const TRIMESTRE = 90 * MINUTES_PER_DAY;
+/** L'évolution du Contact `c` reste-t-elle à tirer pour un trimestre échu à l'horloge `gameTime`. DSLF 053 l.9 */
+export const trimestreEchu = (c: Contact, gameTime: number): boolean => c.suiviJusqua + TRIMESTRE <= gameTime;
+/** Le Contact `c`, son évolution tirée pour un trimestre de plus, sans dépasser l'horloge `gameTime`. DSLF 053 l.9 */
+export const contactSuivi = (c: Contact, gameTime: number): Contact => ({ ...c, suiviJusqua: Math.min(gameTime, c.suiviJusqua + TRIMESTRE) });
+
+/** Le Contact `c` a-t-il au moins le service et la relation que nomme `lu`. */
+export const contactPorte = (c: Contact, lu: { service?: ServiceDuContact; relation?: RelationDuContact }): boolean =>
+  (lu.service === undefined || serviceDuContactSchema.options.indexOf(c.service) >= serviceDuContactSchema.options.indexOf(lu.service))
+  && (lu.relation === undefined || relationDuContactSchema.options.indexOf(c.relation) >= relationDuContactSchema.options.indexOf(lu.relation));

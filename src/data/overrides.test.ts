@@ -4,11 +4,10 @@
  * restaure le seed d'origine.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { etats, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
+import { etats, seaEvents, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
 import { setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, findFallTable, shipCritSetIds } from './shipCriticals';
-import { moraleBase } from '../engine/crewMorale';
-import { manannBase } from '../engine/seaVoyage';
+import { rollPortEvent } from '../engine/seaVoyage';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
 
@@ -81,8 +80,8 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
   });
 
   it('G1 : le pas `champ` d’un chemin de collection, sœur comprise, est hors de l’en-tête', () => {
-    expect(() => setEnTete('seaManannFactors', [{ ancetre: '', champ: 'boardEvents', valeur: {} }])).toThrow(/hors de l.en-tête/);
-    expect(() => setEnTete('seaManannFactors', [{ ancetre: 'manann', champ: 'factors', valeur: [] }])).toThrow(/hors de l.en-tête/);
+    expect(() => setEnTete('seaPortEvents', [{ ancetre: '', champ: 'boardEvents', valeur: {} }])).toThrow(/hors de l.en-tête/);
+    expect(() => setEnTete('seaPortEvents', [{ ancetre: 'portEvents', champ: 'entries', valeur: [] }])).toThrow(/hors de l.en-tête/);
   });
 
   it('G2 : la clé `par` d’un pas `[clé]` est hors de l’en-tête', () => {
@@ -99,7 +98,7 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
   it('une écriture refusée n’écrit rien, même celles qui la précèdent dans le lot', () => {
     expect(() => setEnTete('seaBoardEvents', [
       { ancetre: 'boardEvents', champ: 'die', valeur: { n: 1, sides: 10 } },
-      { ancetre: '', champ: 'manann', valeur: {} },
+      { ancetre: '', champ: 'fastVoyage', valeur: {} },
     ])).toThrow(/hors de l.en-tête/);
     expect(deDeLaTable('seaBoardEvents')).toEqual({ n: 1, sides: 100 });
   });
@@ -121,8 +120,7 @@ describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’app
 
   const chute = { id: 'chute-ecrite', label: 'Chute écrite', bandes: [] };
   const lecteurs: { fichier: string; cle: DatasetKey; ancetre: string; champ: string; valeur: unknown; lire: () => unknown; attendu: unknown }[] = [
-    { fichier: 'crew-morale', cle: 'crewMoraleFactors', ancetre: '', champ: 'base', valeur: 40, lire: moraleBase, attendu: 40 },
-    { fichier: 'sea-events', cle: 'seaManannFactors', ancetre: 'manann', champ: 'base', valeur: 7, lire: () => manannBase().score, attendu: 7 },
+    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => rollPortEvent(1, { int: () => 1 }).roll, attendu: 5 },
     { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'shrapnelHit', valeur: [], lire: () => SHIP_CRIT_SET.shrapnelHit, attendu: [] },
     { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'replisSansExpose', valeur: { cible: 'greement' }, lire: () => SHIP_CRIT_SET.replisSansExpose, attendu: { cible: 'greement' } },
     { fichier: 'river-criticals', cle: 'riverCriticalsCoque', ancetre: '', champ: 'replisSansExpose', valeur: { cible: 'greement' }, lire: () => RIVER_CRIT_SET.replisSansExpose, attendu: { cible: 'greement' } },

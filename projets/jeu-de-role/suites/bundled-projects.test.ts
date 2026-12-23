@@ -11,7 +11,7 @@ import { validateScene } from '../../../src/noyau/validateScene';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { idDuCorps } from '../../../src/noyau/monde/scene';
 import { books, findCrewRoleById, findVehicleById, races } from '../../../src/data';
-import { carriedFlows, findManannFactor, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
+import { carriedFlows, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
 import type { Effect, Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import { coupeAuMot } from '../../../src/lib/coupeAuMot.mjs';
 import { coDescendre, type PointDeDonnee } from '../../../src/data/schemas/grammaire/descente';
@@ -148,21 +148,16 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 
   /**
    * EFFETS DE CAMPAGNE, relus par glob — chacun est une RÉFÉRENCE, jamais une valeur devinée :
-   * l'op `manann` référence une entrée de `seaManannFactors`,
+   * l'op `jauge` un facteur, jamais une variation brute,
    * `setVessel` un véhicule du catalogue et un roster de rôles réels en effectif non nul,
    * `setObjective` un id d'objectif non vide (la pile est keyée par id STABLE).
    */
-  it.each(bundledFiles.map((f) => [f] as const))('%s : tout Effect de campagne référence du catalogue (Manann, navire, rôles d’équipage, objectif)', (file) => {
+  it.each(bundledFiles.map((f) => [f] as const))('%s : tout Effect de campagne référence du catalogue (facteur de jauge, navire, rôles d’équipage, objectif)', (file) => {
     const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
     const fautifs: string[] = [];
     for (const { sceneId, eff } of effetsDuProjet(doc)) {
       if (eff.type === 'ops') {
-        for (const o of eff.ops) {
-          if (o.op === 'manann') {
-            const id = o.facteur?.id;
-            if (!id || !findManannFactor(id)) fautifs.push(`${sceneId} : op manann sans facteur du catalogue (« ${String(id)} »)`);
-          }
-        }
+        for (const o of eff.ops) if (o.op === 'jauge' && !('facteur' in o && o.facteur)) fautifs.push(`${sceneId} : op jauge « ${o.jauge.id} » sans facteur`);
       }
       if (eff.type === 'setVessel') {
         if (!findVehicleById(eff.navire.id)) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);

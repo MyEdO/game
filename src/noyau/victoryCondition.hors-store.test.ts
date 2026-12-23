@@ -118,7 +118,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       const resolved = banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!;
       expect(resolved.outOfRencontre).toBe(true);
       expect(resolved.exitReason).toBe('repousse');
-      expect(faitsDuJournal(banc.getState().battle!.log, 'retrait').filter((r) => r.fait.cible === enemy.id), 'la cible sortie, une fois').toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: enemy.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
+      expect(faitsDuJournal(banc.getState().battle!.log, 'presence').filter((r) => r.fait.cible === enemy.id), 'la cible sortie, une fois').toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: enemy.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
     });
 
     it("seuil ATTEINT (Blessures = atOrBelowPercent%) → la cible sort (MDG 15 l.143 « tombe à la moitié »)", () => {

@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -49,13 +49,15 @@ function intermede(party: Combatant[]): Banc {
 }
 
 const restantes = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id].left;
-const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteDe(e));
-/** Le texte de la note `on` de l'entrée `id` : le verbatim que porte sa feuille `journal`. */
+const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteRedige(e));
+/** Le texte de la note de l'entrée `id` : le verbatim que porte la feuille `journal` de la `branche` de son premier Test, sinon de son Flow. */
 const noteDe = (id: string, branche: 'reussite' | 'echec'): string => {
   const flow = activityById(id)!.flow!;
   const feuille = (f: Flow): string => (f.kind === 'effet' && f.effet.type === 'journal' ? f.effet.desc! : f.kind === 'si' ? feuille(f.alors)
     : f.kind === 'sequence' ? f.etapes.map(feuille).find(Boolean) ?? '' : '');
-  return feuille(flow.kind === 'test' ? flow[branche] : flow);
+  let test: Extract<Flow, { kind: 'test' }> | undefined;
+  walkFlow(flow, (n) => { if (n.kind === 'test') { test = n; return 'stop'; } return undefined; });
+  return feuille(test?.[branche] ?? flow);
 };
 
 describe('Entrée d’offre — le héros qui la pratique la porte et jette son Test (LDB 23 l.197)', () => {
@@ -142,14 +144,14 @@ describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le te
   it('A (soldat) porte le Flow, B (mendiant) est au groupe : A jette le Test Difficile', () => {
     const [a, b] = [heros('A', 11, 'soldat'), heros('B', 12, 'mendiant')];
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, b], scene: SCENE, flags: {} } });
-    runFlow(banc.getState, banc.setState, DURCI, 'Ragot', undefined, { heroId: a.id });
+    runFlow(banc.getState, banc.setState, DURCI, 'Ragot', { heroId: a.id });
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([a.id, 'difficile']);
   });
 
   it('B (mendiant) porte le Flow : il jette le Test Intermédiaire', () => {
     const [a, b] = [heros('A', 11, 'soldat'), heros('B', 12, 'mendiant')];
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, b], scene: SCENE, flags: {} } });
-    runFlow(banc.getState, banc.setState, DURCI, 'Ragot', undefined, { heroId: b.id });
+    runFlow(banc.getState, banc.setState, DURCI, 'Ragot', { heroId: b.id });
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([b.id, 'intermediaire']);
   });
 });
@@ -257,7 +259,7 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
   function echoue(roll: number) {
     const a = heros('A', 11);
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a], scene: SCENE, flags: {} } });
-    runFlow(banc.getState, banc.setState, BRASSAGE, 'Brassage', undefined, { heroId: a.id });
+    runFlow(banc.getState, banc.setState, BRASSAGE, 'Brassage', { heroId: a.id });
     const n = banc.getState().journal.length;
     confirmerLeTestDuFlow(banc, false, -3, roll);
     const etapes = draineEtapes(banc.getState, 40);
@@ -278,12 +280,11 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
     expect(dit).toContain('Le procédé n’a pas fonctionné.');
   });
 
-  /** MUTATION : réécrire l'Effet `journal` en `ligneDeTexte(e.desc)` (combatEffects.ts, `EFFECT_HANDLERS.journal`). */
   it('l’Effet `journal` dit sa prose par une entrée `narration`, telle quelle (#4574)', () => {
     const a = heros('A', 11);
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a], scene: SCENE, flags: {} } });
     const n = banc.getState().journal.length;
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } }, 'Brassage', undefined, { heroId: a.id });
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } }, 'Brassage', { heroId: a.id });
     expect(banc.getState().journal.slice(n)).toEqual([{ sorte: 'narration', texte: 'Le procédé n’a pas fonctionné.' }]);
   });
 });

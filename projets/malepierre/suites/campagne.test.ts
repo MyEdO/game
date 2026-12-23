@@ -48,15 +48,15 @@ const rouvrir = (save: SaveGame): PartieDeLHote => {
 /** Le tenant `faction` d'un lieu, `null` : personne. */
 const tenu = (faction: string | null) => faction && { faction: { id: faction } };
 /** La campagne neuve où restent les seules compagnies `gardees` de l'IA, chacune à son lieu, et les seuls tenants
- *  `tenants`, sans aucune fin, son tour commencé à la minute `debut`. */
-function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, debut = base.data.gameTime as number): PartieDeLHote {
+ *  `tenants`, sans aucune fin, son tour commencé à la minute `debut` et tiré à la graine `graine`. */
+function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, { debut = base.data.gameTime as number, graine = base.data.tourDeCampagne!.graine }: { debut?: number; graine?: number } = {}): PartieDeLHote {
   const save = structuredClone(base);
   const d = save.data as unknown as Record<string, unknown> & Pick<Donnees, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tourDeCampagne'> & { campaignDoc: { narratif: { clotures: unknown[] } } };
   d.compagnies = d.compagnies.filter((c) => c.id === d.compagnieDuGroupe || (c.faction !== undefined && c.faction in gardees))
     .map((c) => (c.id === d.compagnieDuGroupe ? c : { ...c, position: { lieu: gardees[c.faction!] } } as Compagnie));
   d.tenants = Object.fromEntries(d.worldMap!.places.map((p) => [p.id, tenu(tenants[p.id] ?? null)]));
   d.campaignDoc.narratif.clotures = [];
-  Object.assign(d, { gameTime: debut, lastUpkeepDay: Math.floor(debut / MINUTES_PER_DAY), tourDeCampagne: { ...d.tourDeCampagne!, debut } });
+  Object.assign(d, { gameTime: debut, lastUpkeepDay: Math.floor(debut / MINUTES_PER_DAY), tourDeCampagne: { ...d.tourDeCampagne!, debut, graine } });
   return rouvrir(save);
 }
 /** L'instant où se lève le drapeau de Mittherbst, le dernier effet daté de l'ouverture. */
@@ -89,7 +89,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it('le tour où tombe Mittherbst lève son drapeau', () => {
-    const o = monde({}, {}, jourDuDrapeau(base.data) - MINUTES_PER_DAY);
+    const o = monde({}, {}, { debut: jourDuDrapeau(base.data) - MINUTES_PER_DAY });
     expect(o.partie.etat().flags.mittherbst).toBeUndefined();
     jouer(o);
     expect(o.partie.etat().flags.mittherbst).toBe(true);
@@ -172,7 +172,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 180_000);
 
   it('une victoire paie le vainqueur, puis ouvre une fouille à la table des ruines', () => {
-    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' });
+    // La première graine, mesurée de 1 à 8, où la bande bat la Bête.
+    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
     expect(compagnie(o, BANDE).reserve.filter((m) => !m.heros.dead).map((m) => m.heros.xp), 'l’objectif principal, au premier palier').toEqual(expect.arrayContaining([50]));

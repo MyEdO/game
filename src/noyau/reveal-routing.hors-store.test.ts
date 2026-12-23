@@ -99,8 +99,8 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
     crossRound();
     const reveal = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'round')?.reveal;
     expect(reveal).toBeTruthy();
-    const deH = (l: EntreeDuJournal) => (l.sorte === 'fait' ? l.fait.cible === H.id : l.sorte === 'ligne' && l.texte.includes(H.label));
+    const deH = (l: EntreeDuJournal) => l.sorte === 'fait' && l.fait.cible === H.id;
     expect(reveal!.lines.some(deH)).toBe(true);
-    expect(reveal!.lines.every((l) => deH(l) || (l.sorte === 'ligne' && !/Mutant/i.test(l.texte)))).toBe(true);
+    expect(reveal!.lines.every(deH)).toBe(true);
   });
 });

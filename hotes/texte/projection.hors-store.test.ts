@@ -19,7 +19,7 @@ import {
   porteesDuTour,
   CLIC_DU_CHAMP,
   cleDuGeste,
-  ligneDeTexte,
+  entreeDeNarration,
   type GesteDuJeu,
 } from '../../src/noyau/index';
 import { lireLeFichier, rejouer, type LigneNumerotee, type PartieRejouee } from './partieTexte';
@@ -31,6 +31,7 @@ import { fermerLaTable, partie, verbe } from './hote.testkit';
 import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
+import { fixtureText } from '../../src/i18n/fixtureText';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -177,7 +178,7 @@ describe('le journal', () => {
     });
   });
   it('une entrée plus haute que la page se lit seule, par ses lignes (`ligne`), jusqu’à la dernière', () => {
-    const entree = (n: number, texte: string): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: ligneDeTexte(texte), heure: 0 }, differee: false });
+    const entree = (n: number, texte: string): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: entreeDeNarration(fixtureText(texte)), heure: 0 }, differee: false });
     const haute = Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n');
     const journal = [entree(0, 'A'), entree(1, haute), entree(2, 'C')];
     expect(rendreLeJournal(journal, 0)).toEqual(['0 [pas 1] A', '+2 : `lire {"quoi":"journal","depuis":1}`']);
@@ -188,6 +189,14 @@ describe('le journal', () => {
     const m = Number(suite![1]);
     expect(premiere.slice(0, -1).map((l) => l.replace(/^1 \[pas 1\] /, ''))).toEqual(haute.split('\n').slice(0, m));
     expect(rendreLeJournal(journal, 1, m)).toEqual([...haute.split('\n').slice(m), '2 [pas 1] C']);
+  });
+  it('une page se compte en lignes à lire : ce qui arrive loin du groupe ne la vide pas (MyEdO/game#7574)', () => {
+    const entree = (n: number, ailleurs: boolean): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: { ...entreeDeNarration(fixtureText(`l${n}`)), ...(ailleurs ? { ailleurs: true as const } : {}) }, heure: 0 }, differee: false });
+    const loin = 2 * BORNES.page;
+    const journal = Array.from({ length: loin + 2 }, (_, n) => entree(n, n < loin));
+    const lues = [`${loin} [pas 1] l${loin}`, `${loin + 1} [pas 1] l${loin + 1}`];
+    expect([rendreLeJournal(journal, 0), rendreLeJournal(journal)]).toEqual([lues, lues]);
+    expect(rendreLeJournal(journal.slice(0, loin))).toEqual(['journal vide']);
   });
   it('un saut de ligne interne se coupe comme une ligne', () => {
     expect(borner(['un\ndeux', 'trois'], 'journal')).toEqual(['un', 'deux', 'trois']);

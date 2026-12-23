@@ -10,7 +10,6 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { defaultParryWeapon, finishMelee, rangedDefenseModes } from '../engine/combat';
 import { protectriceAP } from '../engine/qualities/dispatch';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import { findCreatureById, findTrappingById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -25,6 +24,8 @@ import { buildScene } from './mapSpec';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { budgetsDAllure, refusDeCourse, refusDuBinome } from './refusDuTour';
 import { peutFuir, refusDEsquiveDeDesengagement } from './combat/desengagement';
+import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
+import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 
@@ -74,7 +75,7 @@ describe.each([
       expect(protectriceAP(defaultParryWeapon(X), b)).toBe(2);
       const atk = evaluateTest(11, cibleDuTest(90), 50);
       const def = evaluateTest(96, cibleDuTest(30), 30);
-      const coup = (bb?: Weapon) => finishMelee(archer, X, EPEE, atk, def, 'parade', { rng: makeRNG(1) }, 'corps', [], undefined, undefined, defaultParryWeapon(X), false, undefined, undefined, bb);
+      const coup = (bb?: Weapon) => finishMelee(archer, X, EPEE, atk, def, 'parade', {}, 'corps', [], undefined, undefined, defaultParryWeapon(X), false, undefined, undefined, bb);
       expect(coup(undefined).woundsLost! - coup(b).woundsLost!).toBe(X === P ? 0 : 2); // P pare déjà de son bouclier
     }
   });
@@ -101,6 +102,15 @@ describe.each([
       expect([bouclierDuBinome(null, [T, P], T), bouclierDuBinome(null, [T, P], P)]).toEqual([undefined, undefined]);
       expect([refusDeCourse(null, battle, T), refusDeCourse(null, battle, P)]).toEqual([null, null]);
     }
+  });
+
+  it('ne quitte pas le combat, au bord du plateau, tant qu’il tient (MyEdO/game#7448)', () => {
+    const T = tireur({ x: 0, y: 5 });
+    const P = porteur('partenaire', kind, { x: 0, y: 6 }, [BOUCLIER]);
+    const quitter = (active: Combatant) => refusDeQuitterLeCombat({ scene: emptyScene('plateau', 12, 12), battle: combat([T, P]), active }, catalogueDuProcessus());
+    expect([quitter(T), quitter(P)]).toMatchObject([{ motif: 'binomeAuBouclier' }, { motif: 'binomeAuBouclier' }]);
+    laisserTomber(P, tenu(P, BOUCLIER), idsDeTest, []);
+    expect([quitter(T), quitter(P)]).toEqual([null, null]);
   });
 
   it('sa propre monture n’est pas son partenaire : seul un autre allié au contact l’est — arbitrage du 2026-11-16, #4202', () => {

@@ -7,14 +7,24 @@ import {
   CareerSlot,
   acquerirTalent,
   slotCovers,
+  availableChars,
+  designationsFor,
   parseRefKey,
+  skillSlots,
   talentAcquisitions,
   talentSlots,
   talentSlotsUpTo,
   type EmplacementsDuNiveau,
 } from './careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  ligneDuHeros,
+  niveauVise,
+  niveauxDeCompetence,
+  premierNiveau,
+  type NiveauDeCarriere,
+} from '../data/schemas/catalogue/porteurs';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { RaisonDuRefus } from './journal';
@@ -166,6 +176,13 @@ export function careerCompletionAdvances(level: number): number {
   return 5 * level;
 }
 
+/** Augmentations exigées pour achever `niveau` : de chaque Caractéristique, que sa donnée peut fixer
+ *  (`augmentationsDeCaracteristique`), et de chaque Compétence. LDB 07 l.126-131 ; #7492 */
+export function seuilsDAchevement(niveau: Pick<NiveauDeCarriere, 'level' | 'augmentationsDeCaracteristique'>): { caracteristiques: number; competences: number } {
+  const competences = careerCompletionAdvances(niveau.level);
+  return { caracteristiques: niveau.augmentationsDeCaracteristique ?? competences, competences };
+}
+
 /** Référence `(id, spec)` couverte par un slot : l'option UNIQUE d'un slot EXPLICITE, ou — pour un
  *  slot À CHOIX ou « (Toutes) » — la désignation du héros (clé `refKey` décodée par `parseRefKey`, JAMAIS un
  *  libellé re-parsé). null = rien ne couvre ce slot (pas encore désigné, ou tirage aléatoire sans
@@ -194,10 +211,12 @@ export function isCareerLevelComplete(
     careerChars: CharKey[];
     /** Désignations du héros pour SA carrière (careerSlots.designationsFor). */
     designations: Record<string, string>;
+    /** L'entrée du Niveau jugé, qui porte ses seuils (`seuilsDAchevement`) ; absente : ceux de son rang. */
+    niveau?: NiveauDeCarriere;
   },
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  const req = careerCompletionAdvances(level);
+  const req = seuilsDAchevement(opts.niveau ?? { level }).caracteristiques;
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
@@ -211,7 +230,7 @@ export function competencesDeCompletionValidees(
   hero: Pick<Combatant, 'skills'>, level: number, opts: Pick<ContexteDeCompletion, 'skillSlots' | 'designations'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const req = careerCompletionAdvances(level);
+  const req = seuilsDAchevement({ level }).competences;
   return opts.skillSlots.filter((slot) => hero.skills.some((s) =>
     s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec, cat))).length;
 }
@@ -229,17 +248,56 @@ function tientLEmplacement(slot: CareerSlot, designations: Record<string, string
   return slot.options[0].toutes === true && slotCovers(slot, id, spec, cat);
 }
 
-/** Options de `isCareerLevelComplete` : emplacements, Caractéristiques de carrière et désignations du héros. */
+/** Options de `isCareerLevelComplete` : emplacements, Caractéristiques de carrière, désignations du héros et Niveau jugé. */
 export type ContexteDeCompletion = Parameters<typeof isCareerLevelComplete>[2];
 
-/** Le niveau `level` de la carrière courante de `hero` est-il validé pour passer au suivant, selon le critère de son
- *  modèle (`PassageDeNiveau`) ? LDB 07 l.124 ; CRB 048 l.45 */
-export function niveauValide(hero: Combatant, level: number, opts: ContexteDeCompletion, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Le contexte de la carrière `career` au rang `level` : la ligne du héros, son entrée courante à ce rang, ses emplacements. */
+interface ContexteDeCarriere extends ContexteDeCompletion {
+  career: string;
+  level: number;
+  levels: readonly NiveauDeCarriere[];
+}
+
+/** Le contexte de `hero` dans la carrière `careerId` au rang `rang` : Compétences et Caractéristiques cumulées, Compétences
+ *  prolongées comprises (`niveauxDeCompetence`), Talents achetables à ce rang. LDB 07 l.43, l.76, l.103 ; CRB 045 l.58 */
+export function contexteDeCarriere(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): ContexteDeCarriere {
+  const levels = ligneDuHeros(hero, careerId, cat);
+  return {
+    career: careerId,
+    level: rang,
+    levels,
+    niveau: levels.find((l) => l.level === rang),
+    skillSlots: skillSlots(niveauxDeCompetence(hero, careerId, cat), rang, cat),
+    talentSlots: talentSlotsAchetables(hero, levels, rang, cat),
+    careerChars: availableChars(levels, rang),
+    designations: designationsFor(hero, careerId, cat),
+  };
+}
+
+/** Le niveau `rang` de la carrière `careerId`, courante ou non, est-il achevé par `hero`, selon le critère de son modèle
+ *  (`PassageDeNiveau`) ? Jamais un rang que la carrière ne déclare pas. LDB 07 l.124 ; LDB 23 l.141 ; CRB 048 l.45 */
+export function niveauAcheve(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const ctx = contexteDeCarriere(hero, careerId, rang, cat);
+  if (!ctx.niveau) return false;
   const passage = modeleDe(hero).passage;
   switch (passage.type) {
-    case 'completion': return isCareerLevelComplete(hero, level, opts, cat);
-    case 'cases': return level <= passage.seuils.length && casesDuNiveau(hero, hero.career ?? '', level) >= passage.seuils[level - 1];
+    case 'completion': return isCareerLevelComplete(hero, rang, ctx, cat);
+    case 'cases': return rang <= passage.seuils.length && casesDuNiveau(hero, careerId, rang) >= passage.seuils[rang - 1];
   }
+}
+
+/** Un rang d'une carrière. */
+type RangDeCarriere = { carriere: { id: string }; niveau: number };
+
+/** Le rang que l'entrée dans la carrière `careerId` exige d'avoir atteint et achevé dans celle qu'elle prolonge, quand il manque
+ *  à `hero`. #7492 */
+export function prolongementManquant(hero: Combatant, careerId: string, cat: Catalogue = catalogueDuProcessus()): RangDeCarriere | undefined {
+  const prolonge = entreeDe('careers', careerId, cat)?.prolonge?.id;
+  const premier = premierNiveau(careerId, cat)?.level;
+  if (!prolonge || premier === undefined) return undefined;
+  const niveau = premier - 1;
+  const atteint = carrieresAtteintes(hero)[prolonge] ?? 0;
+  return atteint >= niveau && niveauAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
 }
 
 /** Coût en PX d'un changement de Carrière de `hero`, niveau courant validé ou non (`completed`), vers une carrière de
@@ -250,7 +308,7 @@ export function coutDuChangement(hero: Combatant, completed: boolean, sameClass 
 }
 
 export interface CareerChangeContext {
-  /** Le Niveau de Carrière COURANT est-il validé (`niveauValide`) ? */
+  /** Le Niveau de Carrière COURANT est-il validé (`niveauAcheve`) ? */
   completed: boolean;
   /** La Carrière cible est-elle de la MÊME Classe que l'actuelle (LDB 07 l.144 : sinon +100 PX) ? */
   sameClass: boolean;
@@ -261,12 +319,20 @@ export interface CareerChangeContext {
   /** La donnée de la Carrière cible ne l'ouvre pas à l'Espèce du héros (`races`) : valeur maison de l'accord du MJ.
    *  CRB 048 l.72 */
   especeFermee?: boolean;
+  /** Le premier Niveau de la Carrière cible ; absent : 1. */
+  premierNiveau?: number;
+  /** Ce qui manque à `hero` pour entrer dans une Carrière cible qui en prolonge une autre (`prolongementManquant`). */
+  prolongement?: RangDeCarriere;
+  /** L'entrée visée n'est pas celle que le héros tient au Niveau cible. */
+  autreEntree?: boolean;
+  /** L'entrée visée, alternative, est réservée à d'autres peuples que celui du héros (`races`). */
+  niveauFerme?: boolean;
 }
 
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
- *  suivant validé (coût du passage), Niveau inférieur si le modèle l'ouvre, saut sur règle optionnelle ; autre
- *  Carrière, 1er Niveau, ou le même Niveau de la Classe sur règle optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45,
- *  l.72 */
+ *  suivant ou autre entrée du même Niveau, le Niveau courant validé ou sous le premier (coût du passage), Niveau inférieur si le modèle
+ *  l'ouvre, saut sur règle optionnelle ; autre Carrière, premier Niveau, ou le même Niveau de la Classe sur règle
+ *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; #7492 */
 export function validateCareerChange(
   hero: Combatant,
   newCareer: string,
@@ -276,19 +342,21 @@ export function validateCareerChange(
   const m = modeleDe(hero);
   const base = coutDuChangement(hero, ctx.completed);
   if (!ctx.targetLevelExists) return { ok: false, cost: base, reason: { motif: 'unknownLevel' } };
+  if (ctx.niveauFerme) return { ok: false, cost: base, reason: { motif: 'niveauFerme' } };
   const cur = hero.careerLevel ?? 1;
   if (newCareer === (hero.career ?? '')) {
-    if (newLevel === cur) return { ok: false, cost: base, reason: { motif: 'sameLevel' } };
+    if (newLevel === cur && !ctx.autreEntree) return { ok: false, cost: base, reason: { motif: 'sameLevel' } };
     if (newLevel < cur) return m.changement.descente ? { ok: true, cost: base } : { ok: false, cost: base, reason: { motif: 'descenteFermee' } };
-    if (newLevel === cur + 1) {
-      if (!ctx.completed) return { ok: false, cost: m.passage.cout, reason: { motif: 'levelNotCompleted' } };
+    if (newLevel === cur || newLevel === cur + 1) {
+      if (!ctx.completed && cur >= (ctx.premierNiveau ?? 1)) return { ok: false, cost: m.passage.cout, reason: { motif: 'levelNotCompleted' } };
       return { ok: true, cost: m.passage.cout };
     }
     if (ctx.gmJump) return { ok: true, cost: base };
     return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
   if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
-  if (newLevel === 1) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
+  if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
+  if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
   if (ctx.gmJump && ctx.sameClass && ctx.completed && newLevel === cur) return { ok: true, cost: base };
   return { ok: false, cost: base, reason: { motif: 'newCareerFirstLevel' } };
 }
@@ -309,20 +377,37 @@ export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'car
   return level > (carrieresAtteintes(hero)[career] ?? 0);
 }
 
-/** Change de Carrière/Niveau si la cible est valide et les PX suffisent (mute le héros).
+/** Inscrit à `Combatant.niveauxPris` l'entrée `niveau` que prend `hero`, la dernière prise en fin de liste ; un rang que son
+ *  niveau d'origine tient seul n'y entre pas, et ce niveau s'inscrit d'abord quand il était tenu (`dejaAtteint`). #7492 */
+function inscrireLeNiveauPris(hero: Combatant, { id, level, alternatifA, career }: NiveauDeCarriere, dejaAtteint: boolean, cat: Catalogue): void {
+  const pris = hero.niveauxPris?.[career.id] ?? [];
+  const rangTenu = pris.some((x) => niveauVise(career.id, level, x, cat));
+  if (!alternatifA && !rangTenu) return;
+  const origine = !rangTenu && dejaAtteint ? [niveauVise(career.id, level, undefined, cat)!.id] : [];
+  hero.niveauxPris = { ...hero.niveauxPris, [career.id]: [...pris.filter((x) => x !== id), ...origine, id] };
+}
+
+/** Change de Carrière/Niveau si la cible est valide et les PX suffisent (mute le héros) ; `alternatif` : l'id de l'entrée
+ *  visée à ce Niveau, absent pour celui d'origine.
  *  Validation + coût par `validateCareerChange` ; les désignations d'emplacements de l'ANCIENNE
- *  carrière sont conservées (elles sont par carrière — un retour les retrouve). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté s'efface. AA 12 l.5 ; EDOC 13 l.143 ;
- *  MSRC 17 l.303 */
-export function changeCareer(hero: Combatant, newCareer: string, newLevel: number, ctx: CareerChangeContext): AdvanceResult {
+ *  carrière sont conservées (elles sont par carrière — un retour les retrouve). */
+export function changeCareer(hero: Combatant, newCareer: string, newLevel: number, ctx: CareerChangeContext, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): AdvanceResult {
   const v = validateCareerChange(hero, newCareer, newLevel, ctx);
   if (!v.ok) return v;
   if ((hero.xp ?? 0) < v.cost) return { ok: false, cost: v.cost, reason: { motif: 'pxInsuffisants' } };
   hero.xp = (hero.xp ?? 0) - v.cost;
-  const history = carrieresAtteintes(hero);
-  hero.careerHistory = { ...history, [newCareer]: Math.max(history[newCareer] ?? 0, newLevel) };
-  hero.career = newCareer;
-  hero.careerLevel = newLevel;
-  delete hero.offrandeAuNiveau;
+  poserLaCarriere(hero, newCareer, newLevel, cat, alternatif);
   return { ok: true, cost: v.cost };
+}
+
+/** Met `hero` au Niveau `level` de `career`, à l'entrée `alternatif` ou d'origine (mute le héros). L'historique garde
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté s'efface. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
+export function poserLaCarriere(hero: Combatant, career: string, level: number, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): void {
+  const history = carrieresAtteintes(hero);
+  const niveau = niveauVise(career, level, alternatif, cat);
+  if (niveau) inscrireLeNiveauPris(hero, niveau, !niveauNeuf(hero, career, level), cat);
+  if (career !== hero.career || level !== hero.careerLevel) delete hero.offrandeAuNiveau;
+  hero.careerHistory = { ...history, [career]: Math.max(history[career] ?? 0, level) };
+  hero.career = career;
+  hero.careerLevel = level;
 }

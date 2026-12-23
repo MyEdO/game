@@ -66,8 +66,8 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       };
       const refus = () => $('.refus')?.textContent ?? null;
       const etat = () => ouverte!.partie.etat();
-      const entrer = '.lieu-ouvert [data-jeu*="entrerAuSite"]';
-      joueurDeCampagne(campagne, PROJET, stockage, () => {})(section, RUINES, 'Ruines', () => {});
+      const entrer = '.lieu-ouvert [data-id="entrerAuSite"]';
+      joueurDeCampagne(campagne, PROJET, stockage, () => {}).depuisLaCarte(section, RUINES, 'Ruines', () => {});
       clic('[data-reprendre]');
       expect([$(entrer) !== null, $(`${entrer}:enabled`)], 'l’entrée fermée avant la bataille').toEqual([true, null]);
       clic('[data-tour]');

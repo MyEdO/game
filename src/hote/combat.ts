@@ -23,6 +23,7 @@ import {
   type Catalogue,
   type Combatant,
   type EntreeDuCoup,
+  type LigneDuJournal,
   type ResultatDeLAppel,
   type Scene,
   type EnnemiSansPosition,
@@ -68,6 +69,8 @@ export interface IssueDuCombat {
   /** L'état de chaque combattant de la bataille, tous camps, à son dernier relevé, hors de la vue du groupe : le compte
    *  rendu de la bataille, comme `groupe`, là où les pas sont sa vue. MyEdO/game#5794 */
   combattants: Combatant[];
+  /** Ce que les résultats relevés ont écrit au journal de la partie, celui du combat à part. MyEdO/game#7558 */
+  journal: LigneDuJournal[];
 }
 
 /** Le coup d'une `ChargeDAttaque` : une arme touche (`AttackResult.hit`) ; un sort à projectile touche
@@ -203,8 +206,8 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 }
 
 /** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
- *  les combattants de la bataille à ce relevé ; `issue` rend l'`IssueDuCombat` de la rencontre arrêtée `rencontre`, ses
- *  pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
+ *  les combattants de la bataille à ce relevé et ce qui s'écrit au journal de la partie ; `issue` rend l'`IssueDuCombat`
+ *  de la rencontre arrêtée `rencontre`, ses pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
 export function releveDuCombat(o: PartieAuGroupe): {
   relever: (resultat: ResultatDeLAppel) => void;
   pas: Pas[];
@@ -213,16 +216,18 @@ export function releveDuCombat(o: PartieAuGroupe): {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
+  const journal: LigneDuJournal[] = [];
   function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
   function issue(r: IssueDeRencontre): IssueDuCombat;
   function issue(r: IssueDeRencontre): IssueDuCombat {
     const etat = structuredClone(combattants);
-    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat };
-    return { ...r, pas, combattants: etat };
+    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal };
+    return { ...r, pas, combattants: etat, journal };
   }
   return {
     relever: (res) => {
       relever(res);
+      journal.push(...res.journal.filter((l) => l.de === 'journal'));
       const b = o.partie.etat().battle;
       if (b) combattants = b.combatants;
     },
@@ -245,7 +250,7 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
 /** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, sa `suite` sous la bannière : le titre
  *  seul, et le geste qui le ferme. PUR. */
 export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): ZonesDuRecit {
-  const [nom, ton] = issue.issue === 'victoire' ? [t('fenetre.victoire'), 'reussite' as const] : issue.issue === 'defaite' ? [t('fenetre.defaite'), 'echec' as const] : [t('ecran.issue.impasse'), 'neutre' as const];
+  const [nom, ton] = issue.issue === 'impasse' ? [t('ecran.issue.impasse'), 'neutre' as const] : [t(`fenetre.${issue.issue}`), issue.issue === 'victoire' ? 'reussite' as const : 'echec' as const];
   return {
     'recit.titre': titre(nom, ton, suite ? [suite] : []),
     'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [],
@@ -262,14 +267,14 @@ export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passe
 
 /** Ce qu'un camp a perdu sur N combats : ses combattants engagés, ceux mis hors de combat vivants (`isOutOfAction`), ses morts. */
 export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number }
-/** Le bilan de N combats : leurs issues comptées, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
+/** Le bilan de N combats : leurs issues comptées, la fuite du groupe en défaite, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
 export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['kind'], PertesDuCamp>> }
 
 /** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
  *  catalogue `cat`. MyEdO/game#6546 */
 export function bilanDesCombats(issues: readonly IssueDuCombat[], cat?: Catalogue): BilanDesCombats {
   const bilan: BilanDesCombats = { combats: issues.length, victoires: 0, defaites: 0, impasses: 0, parCamp: {} };
-  const compte = { victoire: 'victoires', defaite: 'defaites', impasse: 'impasses' } as const;
+  const compte = { victoire: 'victoires', defaite: 'defaites', fuite: 'defaites', impasse: 'impasses' } as const;
   for (const issue of issues) {
     bilan[compte[issue.issue]] += 1;
     for (const c of issue.combattants) {

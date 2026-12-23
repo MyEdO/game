@@ -9,6 +9,11 @@
 .case-du-heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
 .case-du-heros .jauge{margin-top:5px}
 .case-du-heros :is(.suite,.puces-en-ligne){margin-top:5px}
+.case-du-heros .qui>.etiquette{margin-top:9px}
+/* ce qu'un héros fait, son dessin en tête ; au-delà de quatre héros, sur une ligne */
+.case-du-heros .dit{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
+.case-du-heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:#e6dabd}
+.case-du-heros .dit .bouton-rond,.case-du-heros .dit .sceau{margin-top:2px}
 .case-du-heros .suite{display:flex;gap:4px;min-width:0;overflow:hidden}
 .case-du-heros .suite>*{flex:none}
 .case-du-heros .puces-en-ligne .etiquette{padding:0 7px;letter-spacing:.3px}
@@ -19,9 +24,35 @@
 .cases-du-bandeau>.place:nth-child(4n+1)>.case-du-heros{border-left:0;box-shadow:none}
 .cases-du-bandeau>.place:nth-child(n+5)>.case-du-heros{border-top:1px solid var(--ombre)}
 .cases-du-bandeau .case-du-heros{box-sizing:border-box;align-items:center;padding:4px 10px}
-.cases-du-bandeau .case-du-heros :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
+/* une case serrée, ou qui porte plus que ses Blessures (`en-tete`), garde son nom sur une ligne */
+:is(.cases-du-bandeau .case-du-heros,.case-du-heros.en-tete) :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
 .cases-du-bandeau .case-du-heros :is(.jauge,.suite){margin-top:3px}
+.cases-du-bandeau .case-du-heros .dit{align-items:center;gap:5px;margin-top:2px}
+.cases-du-bandeau .case-du-heros .dit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cases-du-bandeau .case-du-heros .dit .bouton-rond{margin-top:0}
 .cases-du-bandeau .case-du-heros .l2{align-items:center}
 .cases-du-bandeau .case-du-heros .puces-en-ligne{margin-top:0}
 .cases-du-bandeau .case-du-heros .puces-en-ligne .etiquette{height:16px;padding:0 6px;font-size:10px;line-height:14px}
 .cases-du-bandeau .case-du-heros>.portrait.heros{padding:3px}
+/* la bourse d'un héros du bandeau */
+.case-du-heros .bourse{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.case-du-heros .bourse b{font-weight:400;color:var(--or)}
+.case-du-heros .bourse+.dit{margin-top:4px}
+.case-du-heros .l2>.bourse{flex:1 0 auto;gap:6px;justify-content:flex-start;margin-top:0}
+/* qui le joue, à plusieurs */
+.case-du-heros .joue{display:flex;align-items:center;gap:6px;margin-top:9px}
+/* serrée, une case met le rôle de son héros à la place de ce qu'il est */
+.cases-du-bandeau .qui:has(>.etiquette){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px}
+.cases-du-bandeau .qui:has(>.etiquette)>*{grid-column:1/-1}
+.cases-du-bandeau .qui:has(>.etiquette)>.l2{grid-area:2/2}
+.cases-du-bandeau .qui:has(>.etiquette)>.l2>.sous-titre{display:none}
+.cases-du-bandeau .qui>.etiquette{grid-area:2/1;justify-self:start;max-width:100%;height:16px;margin:0;padding:0 6px;font-size:10px;line-height:14px;overflow:hidden;text-overflow:ellipsis}
+/* serrées sur une colonne : deux par rangée, toutes en vue */
+@media (max-width:899px){
+  .cases-du-bandeau{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;height:auto}
+  .cases-du-bandeau .case-du-heros .l2{flex-wrap:wrap;row-gap:0}
+  .cases-du-bandeau .qui>.etiquette{grid-column:1/-1;padding-inline:3px;letter-spacing:0}
+  .cases-du-bandeau .qui:has(>.etiquette)>.l2{grid-area:3/1/auto/-1}
+  .cases-du-bandeau>.place:nth-child(2n+1)>.case-du-heros{border-left:0;box-shadow:none}
+  .cases-du-bandeau>.place:nth-child(n+3)>.case-du-heros{border-top:1px solid var(--ombre)}
+}

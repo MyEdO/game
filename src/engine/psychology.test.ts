@@ -28,6 +28,7 @@ import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalo
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const cat = catalogueDeTest({
   ...livre,
@@ -75,7 +76,7 @@ describe('Psychologie (pur)', () => {
       id: 'c', label: 'c', kind: 'heros', characteristics: { 'force-mentale': 30 }, skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     }) as unknown as Combatant;
-    applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2), sl: -2, catalogue: cat });
+    applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2), issue: issueDeMarge(-2), catalogue: cat });
     expect(c.conditions.find((k) => k.id === 'brise')?.value).toBe(5);
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'o', indice: 3, calmeDR: 0, surmontee: false }]);
   });

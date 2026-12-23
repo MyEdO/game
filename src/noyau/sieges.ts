@@ -5,7 +5,7 @@ import type { Compagnie, Jeu, NetState } from './etat';
 import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
-import { estReservisteHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import {
   avecLaCompagnie,
   compagnieDeTenue,
@@ -182,7 +182,7 @@ export function attribuerLeHeros(net: NetState, party: GroupeAssis['party'], her
 }
 
 /** Ce que lit l'attribution d'une compagnie : le réseau et ses participants, les compagnies et ce que tient l'IA (`compagnieTenante`). */
-type CompagniesALaTable = Pick<Jeu, 'net' | 'participantLocal' | 'flags' | 'participantsDeCampagne' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+type CompagniesALaTable = Pick<Jeu, 'net' | 'participantLocal' | 'flags' | 'participantsDeCampagne' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Les compagnies que tient le siège `siege` hors de l'IA. */
 export const compagniesTenues = (s: CompagniesALaTable, siege: number): Compagnie[] =>
@@ -416,7 +416,7 @@ export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compag
 }
 
 /** Ce que lit la tenue d'un combattant par un siège (`siegeDe`). */
-type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
  *  (LDB 75 l.11) ; un héros placé (`placeDuHeros`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
@@ -454,13 +454,13 @@ const estVueDUnSiege = (s: Pick<Jeu, 'net' | 'compagnies' | 'compagnieDuGroupe'>
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
- * Un réserviste hors du groupe (`estReservisteHorsGroupe`) roule en silence, sauf s'il est tenu (`compagnieDeTenue`) par la
+ * Un membre hors du groupe (`estMembreHorsGroupe`) roule en silence, sauf s'il est tenu (`compagnieDeTenue`) par la
  * compagnie du groupe (un détaché, MyEdO/game#7015) ou par celle d'un participant présent (`tenantPresent`, MyEdO/game#6356).
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
  * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && !compagnieTenante(s, c.id) && (!estReservisteHorsGroupe(s, c.id) || estVueDUnSiege(s, compagnieDeTenue(s, placeDuHeros(s, c.id)!)));
+  if (c.kind === 'heros') return !c.aiControlled && !compagnieTenante(s, c.id) && (!estMembreHorsGroupe(s, c.id) || estVueDUnSiege(s, compagnieDeTenue(s, placeDuHeros(s, c.id)!)));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
   return false;
 }

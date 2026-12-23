@@ -23,7 +23,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { ItemInstance } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
-import { refusDeConsommer } from './consumableFlow';
+import { refusDeConsommer } from './verdictDeConsommation';
 
 /** Verse le Vétéran en Métier (Herboriste). MSRC 04 l.81 */
 const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; };

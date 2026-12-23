@@ -28,10 +28,9 @@ glisse ; le fond ne range rien d'autre, aucune règle de feuille propre à un é
 écarts. Les grilles de `PLACES` : la fenêtre du bas ; le socle (quatre cases égales du bandeau, `socle/case-*`, qu'il
 y ait quatre héros ou moins ; à la barre de l'actif une place d'onglet par famille dans l'ordre Action, Situation,
 Gestes, de même largeur active ou non, trois places de plaque et cinq de geste) ; l'actif au pied de l'ordre
-du tour (`ordre/actif`) ; les onglets des sections de la fiche, des dossiers et de la progression (cinq places, la
+du tour (`ordre/actif`) ; les onglets des sections de la fiche et des dossiers (cinq places, la
 fiche du héros dans l'ordre Attaques, Compétences, Talents, Sorts, Possessions) et ceux du panneau de bord ; la colonne du choix de la création (quatre rangées, la haute des deuxième
-et troisième, la liste et son pied : `heros.md`, « Grille du choix ») ; le pied de
-l'identité qui progresse ; le grand titre libre de l'ouverture (sur-titre, nom, filet, suite, puis au chapitre la toile
+et troisième, la liste et son pied : `heros.md`, « Grille du choix ») ; le grand titre libre de l'ouverture (sur-titre, nom, filet, suite, puis au chapitre la toile
 et le corps) et la colonne des entrées (la principale, l'instant qu'elle reprend, les autres) ; sous la bannière d'issue
 d'un combat, ce qu'elle laisse et sa sortie ; la grille des colonnes (`colonne`, `sources/gestes.js` : la tête, le corps qui défile sous
 elle, ou le plein, le corps sur la bande de la tête quand le panneau n'en a pas, ce qui décide au pied du corps
@@ -100,9 +99,9 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `ouvrir-1`, `ouvrir-2`, `journal`, `regard`, `gestes-du-groupe`, `frise` | les écrans à ouvrir, le journal (fil des évènements, hors combat et en combat), le regard et les gestes de l'exploration, la frise de la route |
 | `carte-du-monde`, `carte-de-la-ville` | les cartes d'un lieu |
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
-| `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil (ou chemin de carrière), silhouette, sections ; les deux panneaux de la progression |
+| `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil, silhouette, sections ; les deux panneaux de la fiche d'aventure (`fiche`, `hotes/kit/fiche.ts`) |
 | `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande (absent quand la création se dit hors du groupe, `creation.horsGroupe`, #7426) |
-| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
+| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `salle`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
 | `titre-libre`, `entrees`, `outils`, `seance-du-chapitre` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil, fin de séance d'un chapitre |
 | `barre-d-outils`, `volets`, `plan`, `pied`, `inspecteur` | l'outil d'édition |
 | `barre-du-compendium`, `liste-du-compendium`, `fiche-du-compendium`, `index-du-compendium` | la consultation : barre (16, 8, 1248 × 44), liste (16, 60, 300 × 644), fiche (328, 60, 936 × 644) ; l'Index posé par-dessus la liste et la fiche, sur leur rect commun (16, 60, 1248 × 644) |
@@ -171,8 +170,8 @@ principale en tête) ; aux chapitres « Continuer » au-dessus de « Plus tard �
 registre et ses `signets`, ses lignes défilent ; l'action principale au pied de l'objet qu'elle concerne, ou en
 `action-de-coin` si elle concerne tout l'écran. Le détail d'une sauvegarde choisie se pose par-dessus le registre.
 
-**3. Fiche** (fiche du héros, progression, création, dossiers) : `identite`, `profil`, puis `figure` et `sections`, ou
-les deux panneaux de la progression ; le groupe réduit au `socle` (une case par héros autre que celui de la fiche) ;
+**3. Fiche** (fiche du héros, création, dossiers) : `identite`, `profil`, puis `figure` et `sections`, ou les deux
+panneaux de la fiche d'aventure ; le groupe réduit au `socle` (une case par héros autre que celui de la fiche) ;
 `fermer`, le système dans `coins`. Le parcours par étapes (`GABARITS.parcours`, la création d'un héros ; disposition
 validée le 2026-12-15, https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) : `etapes` (la croix dedans),
 `choix`, `detail`, `registre-des-etapes` (le porteur et ce que chaque étape a retenu, sans figure), le retour au-dessus
@@ -254,7 +253,7 @@ signets.
    En combat : 22 / 76. *Changent :* options et compendium (5 pages, de 14 / 8 à 22 / 18) ; dossiers (4 pages,
    la croix remonte à 22 / 18 puisque le système descend) ; éditeur (4 pages, croix de 38 → 44 px, 37 / 19).
    La création garde 51 / 27. *Raison :* même geste, même endroit ; les deux exceptions ont une raison d'écran.
-3. **Fiche du héros : croix.** La fiche, la progression, la création et les dossiers ferment par la croix ; le
+3. **Fiche du héros : croix.** La fiche, la création et les dossiers ferment par la croix ; le
    bas-gauche reste vide. *Change :* rien. *Raison :* une fiche est un écran posé par-dessus le jeu, pas un lieu qu'on
    quitte ; la création jugée ferme déjà par la croix.
 4. **Le groupe sous une fenêtre du bas.** Hors combat, la fenêtre remplace le bandeau : le groupe disparaît, le héros
@@ -400,38 +399,35 @@ Le moteur marque en plus chaque cadre du littéral de l'alternative qui l'a émi
 
 ### Discriminant de chaque type d'état
 
-Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même nom que dans les unions internes (`Centre` `M:281`, `HerosSansDe` `M:108`). `gabarit` continue de nommer la table des cadres, `decor` le peintre de `#scene`. Aujourd'hui `gabarit` et `decor` ne suffisent pas pour douze types, que le rendu reconnaît à leur forme.
+Choix d'ingénierie, révisable : un champ `role` au premier niveau. `gabarit` continue de nommer la table des cadres, `decor` le peintre de `#scene`. Aujourd'hui `gabarit` et `decor` ne suffisent pas pour douze types, que le rendu reconnaît à leur forme.
 
 | Type (`M`) | `role` proposé | Reconnu aujourd'hui par |
 |---|---|---|
 | `EtatDeCombat<'combat'>` | `'tour'` | `gabarit` |
 | `IssueDuCombat` :505 | `'issue'` | `gabarit` |
 | `EtatDEdition` :516 | `'edition'` | `gabarit` |
-| `Poursuite` :601 | `'poursuite'` | `decor` `mer`, `foret` |
-| `Voyage` :669 | `'voyage'` | `decor` `route`, `fleuve`, `traversee` |
-| `Bord` :716 | `'bord'` | `decor` `bord` |
-| `BatailleDeMasse` :780 | `'bataille'` | `decor` `champ` |
-| `Interlude` :825 | `'interlude'` | `decor` `ville` |
-| `Nuit` :997 | `'nuit'` | `decor` `auberge`, `taverne`, `bivouac` |
-| `Soins` :1017 | `'soins'` | **forme** : `'actes' in e` (`R:1764`), `decor` `salle` partagé |
-| `Commerce` :1155 | `'commerce'` | `decor` `halle`, `quai`, `relais` |
-| `Exploration` :1288 | `'exploration'` | **forme** : pas d'`actes` (`R:1764`) |
-| `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
+| `Voyage`, poursuites comprises | `'voyage'` | **forme** : `'kit' in e`, le gabarit `trajet` du kit (`hotes/kit/trajet.ts`) devant son `decor` |
+| `Bord` | `'bord'` | **forme** : `'kit' in e`, le gabarit `bord` du kit (`hotes/kit/bord.ts`) devant son `decor` |
+| `BatailleDeMasse` | `'bataille'` | **forme** : `'kit' in e`, le gabarit `bataille` du kit (`hotes/kit/bataille.ts`) devant son `decor` `champ` |
+| `Interlude` | `'interlude'` | **forme** : `'kit' in e`, le gabarit `lieu` du kit (`hotes/kit/lieu.ts`), `decor` `ville` |
+| `Nuit` | `'nuit'` | **forme** : `'kit' in e`, le gabarit `nuit` du kit (`hotes/kit/nuit.ts`), `decor` `auberge`, `taverne`, `bivouac` |
+| `Soins` | `'soins'` | **forme** : `'kit' in e`, le gabarit `soins` du kit (`hotes/kit/soins.ts`), `decor` `cabinet`, `salle` |
+| `Commerce` | `'commerce'` | **forme** : `'kit' in e`, les gabarits `commerce` et `escale` du kit (`hotes/kit/commerce.ts`, `hotes/kit/escale.ts`), `decor` `halle`, `quai`, `relais` |
+| `Exploration` | `'exploration'` | **forme** : `'kit' in e`, le gabarit `exploration` du kit (`hotes/kit/exploration.ts`) devant son `decor` |
+| `CarteDuMonde` | `'carte-du-monde'` | **forme** : `'kit' in e`, le gabarit `carteDuMonde` du kit (`hotes/kit/carteDuMonde.ts`), `decor` `reikland` |
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
 | `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
 | `EtatDuKit<'parcours', 'fiche'>` | `'creation'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |
-| `DepenseDExperience` :1408 | `'depense'` | **forme** : `'competences' in e` (`R:1346`) |
-| `ChangementDeCarriere` :1439 | `'changement'` | **forme** : ni l'un ni l'autre (`R:1346`) |
 | `Options` :861 | `'options'` | **forme** : `'domaines' in etat` (`R:1784`) |
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `NouvellePartie` :1897 | `'nouvelle-partie'` | `decor` `compagnie` |
+| `EtatDuKit<'gestion'>` | `'nouvelle-partie'` | `decor` `compagnie`, le gabarit `gestion` du kit (`hotes/kit/compagnie.ts`) |
 | `EtatDuKit<'seance'>` | `'fin-de-seance'` | **forme** : `'kit' in e`, le gabarit `seance` du kit (`hotes/kit/seance.ts`) |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
 | `ChapitreAuKit` | `'chapitre'` | **forme** : `'kit' in e`, le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) devant son `decor` |
-| `Compendium` :1953 | `'compendium'` | `gabarit` |
+| `CompendiumAuKit` | `'compendium'` | **forme** : `'kit' in e`, le gabarit `compendium` du kit (`hotes/kit/compendium.ts`), son `extrait` |
 
 Les unions internes sans littéral reçoivent le leur dans le lot de leur gabarit. `rendu.js` les teste par leur forme à 23 endroits : `R:191`, `R:227`, `R:252-257`, `R:302`, `R:337`, `R:351`, `R:352`, `R:388`, `R:543-545`, `R:826`, `R:872`, `R:881`, `R:896`, `R:978`, `R:1008`, `R:1051`, `R:1055`, `R:1121`, `R:1225`, `R:1226`, `R:1419`, `R:1562`, `R:1724`.
 

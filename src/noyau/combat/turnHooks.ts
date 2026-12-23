@@ -41,6 +41,7 @@ import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
+import { effetsAgissants } from '../../engine/suspension';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -212,13 +213,13 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
-  if (c.activeEffects?.some((e) => e.mouvementOuAction)) {
+  if (effetsAgissants(c).some((e) => e.mouvementOuAction)) {
     const choix = surfaceOf(get, c.id) && choixDAgir(c.id);
     if (choix) pushChoice(set, choix);
     else out.loseMovement = true;
     return out;
   }
-  const gates = (c.activeEffects ?? []).filter((e) => e.testDAgir);
+  const gates = effetsAgissants(c).filter((e) => e.testDAgir);
   const chars = [...new Set(gates.map((e) => e.testDAgir!.characteristic))];
   for (const char of chars) {
     const gate = garanti(gates.find((e) => e.testDAgir!.characteristic === char), char, 'gate d’action');

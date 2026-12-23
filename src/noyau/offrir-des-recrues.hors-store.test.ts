@@ -10,6 +10,7 @@ import { tenantDe } from '../engine/factions';
 import { CHAPITRE, LE_CHAPITRE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { gagesHebdo } from '../engine/gages';
+import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass } from '../engine/money';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { withBourseMoney } from '../engine/bourse';
@@ -193,7 +194,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     offrir(o);
     const { id } = candidatsOfferts(o.partie.etat())[0]!;
     engager(o);
-    const brass = toBrass(gagesHebdo(placeDuHeros(o.partie.etat(), id)!.heros));
+    const brass = toBrass(gagesHebdo(actorStatus(placeDuHeros(o.partie.etat(), id)!.heros)));
     expect(brass).toBeGreaterThan(0);
     for (const tour of [1, 2]) {
       const { journal } = jouerLeTourDeCampagne(o, lancement);

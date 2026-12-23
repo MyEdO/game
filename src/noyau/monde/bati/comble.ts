@@ -5,9 +5,8 @@
  * Il en donne les versants (les triangles de l'anneau coupés le long des arêtes de pans), la hauteur d'un point, le profil
  * d'un côté de l'anneau et les lignes du toit (faîtages, arêtiers, noues, plis faibles).
  */
-import { aireOrientee, carreDeLaDistanceAuSegment, coupeSelonLEcart, pointDEcartNul } from '../../../geometry/contour';
+import { aireOrientee, carreDeLaDistanceAuSegment, coupeSelonLEcart, dansLeContour, pointDEcartNul } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
-import { dansLeContour } from '../../decorDeCarte';
 import type { Emprise } from '../scene';
 import type { PointDeBati, UvDeBati } from './atelier';
 import type { Plan } from './lot';

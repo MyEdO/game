@@ -29,6 +29,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const chars = (F = 30, E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: F, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
@@ -55,8 +56,8 @@ const vehiclePossession = (uid: string, ownerId: string, vehicleId: string, carg
   ({ uid, ownerId, nature: 'vehicule', vehicleId, location: { kind: 'avec-son-proprietaire' }, items: [], cargo });
 
 const slice = (over: Partial<CarrierStateSlice> = {}): CarrierStateSlice => {
-  const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
-  return { party: [], vessel: null, possessions: [], compagnies, compagnieDuGroupe, ...over };
+  const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
+  return { party: [], vessel: null, possessions: [], compagnies, compagnieDuGroupe, detenus, ...over };
 };
 
 describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => {
@@ -113,7 +114,7 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
 
   it('la barge amarrée rend sa cale accessible au groupe sur le même quai', () => {
     const cargo = [lot('sel', 10)];
-    const vessel = { uid: 'barge', vehicleId: 'barge-fluviale', escale: lieuDeTest('A'), cargo, morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
+    const vessel = { uid: 'barge', vehicleId: 'barge-fluviale', escale: lieuDeTest('A'), cargo, jauges: moralDeTest() };
     const groupe = [hero('nel')];
     const charrette = vehiclePossession('v1', 'nel', 'charrette');
     const etat = slice({ party: groupe, possessions: [charrette], vessel });
@@ -159,8 +160,8 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 3 }, ship: cale },
     { id: CHARRETTE, type: 'vehicles', label: CHARRETTE, source: { book: 'livre-du-navire-de-test', page: 1 }, enc: 10, chargement: 25 },
   ] });
-  const morale = { score: 75, lastMoraleWeek: 0, factors: [] };
-  const navire = (over: Partial<NonNullable<CarrierStateSlice['vessel']>> = {}): CarrierStateSlice['vessel'] => ({ uid: 'navire', vehicleId: NAVIRE, morale, ...over });
+  const jauges = moralDeTest();
+  const navire = (over: Partial<NonNullable<CarrierStateSlice['vessel']>> = {}): CarrierStateSlice['vessel'] => ({ uid: 'navire', vehicleId: NAVIRE, jauges, ...over });
   const statbloc = (label: string, traits: { id: string; arg: string }[] = []) => ({ custom: { type: 'statblock', label, char: {}, traits } as unknown as CustomStatblock });
   /** Un cheval Grand (Trait Taille), sans profil de monture. */
   const cheval = (uid: string, ownerId: string, over: Partial<Possession> = {}): Possession =>
@@ -237,7 +238,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
   });
 
   it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {
-    const possede: Possession = { uid: 'np', ownerId: 'a', nature: 'navire', vehicleId: NAVIRE, naval: { morale }, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('A') } }, items: [] };
+    const possede: Possession = { uid: 'np', ownerId: 'a', nature: 'navire', vehicleId: NAVIRE, jauges, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('A') } }, items: [] };
     const embarque = cheval('ch', 'a', { location: { kind: 'embarquee', hostUid: 'np' }, cargo: [lot('sel', 5)] });
     expect(contenanceAFlot(slice({ party: [hero('a')], possessions: [possede, embarque] }), lieuDeTest('A'), CAT)).toBe(77); // 100 − (18 + 5)
   });

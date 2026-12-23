@@ -15,19 +15,20 @@
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
 import {
-  bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
+  bornerLaVue, dessinerLaCarte, dessinerLeSol, styleDeLaTeinte, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
   dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
+import { contracter } from '../../src/i18n';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, PLACES_SUR_LA_SURFACE } from '../kit/ecran';
-import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
+import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, nomDeLaFiche, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
 import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
-import { ligneDeListe, puce } from '../kit/listes';
+import { defilerAuPied, ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -87,7 +88,7 @@ const nomDuLieu = (monde: MondeAMontrer, id: string) => monde.lieux.find((l) => 
 
 /** Où se tient la compagnie `c`, en une ligne. */
 const ouEst = (monde: MondeAMontrer, c: CompagnieAMontrer): string => ('lieu' in c.ou
-  ? `À ${nomDuLieu(monde, c.ou.lieu)}`
+  ? contracter('À', nomDuLieu(monde, c.ou.lieu))
   : `En marche vers ${nomDuLieu(monde, c.ou.marche.vers)}, arrivée le ${quandDuMonde(c.ou.marche.arrivee)}`);
 
 /** L'aperçu de la compagnie `c` au survol. */
@@ -128,7 +129,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
   const lieux = monde.lieux.map((l) => `<circle class="lieu${l.bandeau ? ` ${l.bandeau}` : ''}" cx="${l.x * L}" cy="${l.y * H}" r="${r * (l.bandeau ? 0.28 : 0.16)}"/>`).join('');
   const compagnies = monde.compagnies.map((c) => {
     const p = pointDeLaCompagnie(monde, c);
-    return `<circle class="compagnie ${teinte(c.faction)}" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
+    return `<circle class="compagnie"${styleDeLaTeinte(teinte(c.faction))} cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
   }).join('');
   const rencontres = m.rencontres.map((x) => {
     const p = pointDeLaRencontre(monde, x);
@@ -263,7 +264,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       const p = m.panneaux.find((x) => x.id === (choix as { panneau: string }).panneau)!;
       const lieu = choix.fiche?.lieu;
       const contenu = typeof p.contenu === 'string' ? p.contenu : registreDesDomaines({ ...p.contenu, carte: m.monde.lieux.some((l) => l.id === lieu) }, choix.fiche, choix.filtre);
-      return cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { ...o, ruban: esc(p.nom) });
+      return cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { ...o, ruban: esc((typeof p.contenu === 'string' ? undefined : nomDeLaFiche(p.contenu, choix.fiche)) ?? p.nom) });
     }
     if ('lieu' in choix) return cadreA(PLACES_SUR_LA_SURFACE.panneau, panneauDuLieu(m, choix.lieu, teinte()), { ...o, ruban: esc(nomDuLieu(m.monde, choix.lieu)) });
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
@@ -300,7 +301,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const ouvert = choix && 'panneau' in choix ? choix.panneau : null;
     const arme = (p: PanneauDeLaCarte) => (p.aGauche ? gauche.ouvert : p.id === ouvert);
     const cartes = m.socle ?? m.monde.compagnies.map((c) => carte({
-      nom: esc(c.nom), sous: esc('lieu' in c.ou ? `À ${nomDuLieu(m.monde, c.ou.lieu)}` : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
+      nom: esc(c.nom), sous: esc('lieu' in c.ou ? ouEst(m.monde, c) : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
       attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(m.monde, c),
       portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c.faction), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
       choisie: c.id === compagnieChoisie(),
@@ -320,6 +321,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const relue = liste();
     if (relue) relue.scrollTop = haut;
     ajusterLaScene(720);
+    defilerAuPied(hud);
   };
 
   /** L'échelle (pixels par unité du cadre) et le décalage, en pixels, de la `viewBox` `b` dans le fond, qu'elle couvre

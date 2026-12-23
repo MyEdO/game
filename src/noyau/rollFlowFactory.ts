@@ -19,7 +19,7 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
-import { ligneDeTexte, type FermetureDuJet, type RaisonDuRefus } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -32,8 +32,13 @@ import type { Combatant, ContexteDeTest, Difficulty, LigneDeSource, ReverseQuery
 import { RULE_REF } from '../engine/ruleRefs';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { chanceInterdite } from '../engine/skills';
-import { availableResistance, markResistanceUsed, resistanceForcedSL, resistanceImproves, type MenaceId } from '../engine/menace';
+import { entreeDUsage, leveeDuJet, levierSansMalus, subitUnMalus } from './usagesDeSeanceDuJet';
+import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
+import { prendreLUsageDeSeance } from '../engine/usagesDeSeance';
+import { availableResistance, resistanceImproves, type MenaceId } from '../engine/menace';
 import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
+import { finDEffet } from '../engine/conditions';
+import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
@@ -57,6 +62,7 @@ import {
   avecLaSourceDuPorteur,
   type CeQueTeste,
   type JetDeTest,
+  type MalusDuJet,
   type TestResult,
   cibleDuTest,
   type Cible,
@@ -76,7 +82,6 @@ import { canFixDie, influencesLocally } from './netOwnership';
 import { VERBES_DE_JET, type RollVerb } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { valeurDeLaReserve, varierLaReserve, type ReserveVariee } from '../engine/talentEffects';
 import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits';
@@ -216,12 +221,18 @@ export function fermetureDeLaResilience(a: RollActorView, v: RollInfluenceView):
   return a.resilience > 0 ? null : 'sansResilience';
 }
 
+/** Ce qu'un slot, ou le pending entier, range de la ligne de son jet. */
+type LigneRangee = Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'difficulty' | 'difficultyParts' | 'difficultyCombined'>>;
+
 /** Champs communs à tous les objets `pending*` gérés par la fabrique. */
 export interface PendingBase {
   rerolled?: boolean;
   /** Avantage acheté par la Chance avant le jet, posé par `gagnerUnAvantage` : il vaut pour chaque jet du porteur de ce
    *  Test, relances comprises (`avecLaSourceDuPorteur`), et meurt avec lui. CRB 025 l.9-10 ; CRB 024 l.52-54 */
   avantageAchete?: true;
+  /** Le Test se joue sans modificateur négatif, posé par `jouerSansMalus` avant le jet : il vaut pour chaque jet du porteur
+   *  de ce Test, relances comprises, et meurt avec lui. CRB 021 l.652 */
+  sansMalus?: true;
   /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
   forcee?: true;
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
@@ -267,9 +278,8 @@ export interface ForcedPick {
   base?: number;
   /** Le double (11) a un effet (Coup/Incantation Critique) → bouton « 11 · Critique ». */
   critable?: boolean;
-  /** FACES du dé quand ce n'est pas un d100 (dé de lot d'étal : d10…). Le champ s'y borne — sans quoi
-   *  il accepterait un 73 sur un dé à 10 faces et afficherait une valeur intirable. */
-  max?: number;
+  /** Les dés du jet ; absent : un d100. */
+  des?: Pick<DiceSpec, 'n' | 'sides'>;
 }
 
 /** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : la cible d'un dé qui le remplace
@@ -338,6 +348,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * arg) : le pending parent, pour un flux multi qui lit un contexte partagé (MONO : `slot === p`).
    */
   resolve: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, get: Get, forced?: ForcedResolve, p?: P) => Partial<Slot> | null;
+  /** Les modificateurs négatifs du jet du slot avant son dé (`malusDeLaLigne`), quand il ne range pas la ligne qui les nomme.
+   *  CRB 021 l.652 */
+  malus?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P, get: Get) => MalusDuJet | undefined;
   /** Patch de RELANCE (défaut : `resolve`) — utile en Test opposé où l'adversaire garde son jet figé. */
   reresolve?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get, p?: P) => Partial<Slot> | null;
   /**
@@ -415,8 +428,8 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    */
   caps?: {
     forcer?: boolean;
-    /** Ce flux accepte l'auto-succès du talent Résistance (Menace) (LDB 10) : son `resolve` porte la
-     *  branche `forced.sl` (DR = Bonus d'Endurance). Offert seulement sur un slot tagué `menace`. */
+    /** Ce flux accepte la réussite d'office contre une menace : son `resolve` porte la branche `forced.sl`. Offert
+     *  seulement sur un slot tagué `menace`. LDB 10 l.1016-1020 ; CRB 021 l.514 */
     resister?: boolean;
   };
   /**
@@ -468,6 +481,11 @@ export interface RollFlowHandlers {
   lancer: (get: Get, set: Set, pid?: string) => void;
   /** Chance « Gagner un Avantage » avant le jet (CRB 025 l.9). */
   gagnerUnAvantage: (get: Get, set: Set, pid?: string) => void;
+  /** Joue le Test du slot sans aucun modificateur négatif : l'usage de séance d'un Talent, avant le jet, sous
+   *  `fermetureDuSansMalus`. CRB 021 l.652 */
+  jouerSansMalus: (get: Get, set: Set, pid?: string) => void;
+  /** Le porteur et la source de la levée prise sur le slot `pid`, que comptera son dé à venir ; `null` sans elle. */
+  leveeEnAttente: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => { porteur: string; source: LigneDeSource | null } | null;
   relancer: (get: Get, set: Set, pid?: string) => void;
   ajouterUnDR: (get: Get, set: Set, pid?: string) => void;
   /** Résilience (LDB 17 l.68). Avant le jet, `auJet` encadre le geste pré-jet (`creerVerbesDeJet`) : `forcer` se passe
@@ -475,9 +493,8 @@ export interface RollFlowHandlers {
   forcerLaReussite: (get: Get, set: Set, pid?: string, auJet?: (forcer: () => boolean) => void) => void;
   /** Choix du dé d'un Test forcé (no-op sans `caps.forced` ou avant `forcerLaReussite`). */
   imposerLeResultat: (get: Get, set: Set, roll: number, pid?: string) => void;
-  /** Résistance (Menace), LDB 10 l.1016-1020 : auto-succès du premier Test qui résiste à la menace
-   *  taguée sur le slot (`menace`), DR = Bonus d'Endurance, 1× par spec et par séance. No-op sans
-   *  `caps.resister`, sans tag, sans talent disponible, ou si le Test est déjà réussi. */
+  /** Prend la réussite d'office contre la menace taguée sur le slot (`menace`), une fois par séance et par spécialisation.
+   *  No-op sous `fermetureDeLaResistance`. LDB 10 l.1016-1020 ; CRB 021 l.514 */
   resister: (get: Get, set: Set, pid?: string) => void;
   /** Ce flux sait-il RÉÉVALUER un dé saisi (option « Dés fixés ») ? Vrai ssi son ACCESSEUR DE DÉ est
    *  complet (lire où vit le dé ET réécrire l'issue re-dérivée). Faux ⇒ aucune affordance côté UI et
@@ -555,12 +572,15 @@ const sourceDeLAvantageAchete = (cat: Catalogue): LigneDeSource => {
 /** Lancer : le slot n'est pas encore lancé. Fenêtre de `opRoll`. */
 const fermetureDuLancer = (rolled: boolean): FermetureDuJet | null => (rolled ? 'jetLance' : null);
 
-/** Résistance (Menace), LDB 10 l.1016-1020 : un slot tagué `menace`, un auto-succès qui AMÉLIORE l'issue posée
- *  (`resistanceImproves`), une spec du talent encore disponible ce jour. Fenêtre de `opResist`. */
+/** Un slot tagué `menace`, une réussite d'office encore disponible cette séance (`availableResistance`), prise à son moment
+ *  et qui change l'issue posée (`resistanceImproves`). Fenêtre de `opResist`. LDB 10 l.1016-1020 ; CRB 021 l.514 */
 function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, rolled: boolean, outcome: TestOutcome, cat: Catalogue): FermetureDuJet | null {
   if (!menace) return 'sansMenace';
-  if (!resistanceImproves(actor, rolled ? { won: outcome.won, sl: outcome.sl } : null, cat)) return 'jetReussi';
-  return availableResistance(actor, menace, cat) == null ? 'sansResistance' : null;
+  const reussite = availableResistance(actor, menace, cat);
+  if (!reussite) return 'sansResistance';
+  if (!rolled) return null;
+  if (reussite.avantLeJet) return 'jetLance';
+  return resistanceImproves(reussite.sl, outcome) ? null : 'jetReussi';
 }
 
 /** Lance un slot non encore lancé (pas de dépense de point, pas de re-rendu). */
@@ -584,8 +604,8 @@ export function opReroll<P extends PendingBase>(
   const patch = reresolve();
   if (!patch) return;
   if (free) {
-    const label = consommerLaRelance(actor, competenceDuTest(teste), failed);
-    get().ecrireAuJournal(ligneDeTexte(t('roll.freeReroll', { name: nomDe(actor), src: label ?? t('roll.blessingFallback') })));
+    const consommee = garanti(consommerLaRelance(actor, competenceDuTest(teste), failed), actor.id, 'relance gratuite');
+    journaliser(get, set, [finDEffet(actor, consommee)], 'information', { actorId: actor.id });
     commit(patch, { rerolled: true, touch: true });
     return;
   }
@@ -626,19 +646,17 @@ function opForceSuccess<P extends PendingBase>(
   return commis;
 }
 
-/** Résistance (Menace), LDB 10 l.1020 : auto-succès du premier Test qui résiste à la menace du
- *  slot — MÊME mécanisme que `forcerLaReussite` (le résolveur reçoit `{ sl: BE }`), autre RESSOURCE : la
- *  spec du talent, consommée 1× par séance (compteur `resistanceUsed`, remis par `restoreFortune`).
- *  Fenêtre : avant le jet comme après (`resistanceImproves` — l'auto-succès REMPLACE l'issue posée). */
+/** Prend la réussite d'office contre la menace du slot : le résolveur reçoit le DR de `availableResistance`, l'usage se
+ *  compte au registre de séance (`usagesDeSeance`). Fenêtre : `fermetureDeLaResistance`. LDB 10 l.1020 ; CRB 021 l.514 */
 function opResist<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, outcome: TestOutcome,
   resolveResist: (sl: number) => Partial<P> | null, commit: Commit<P>, cat: Catalogue,
 ): void {
   if (!actor || fermetureDeLaResistance(actor, slot.menace, rolled, outcome, cat)) return;
-  const spec = availableResistance(actor, slot.menace!, cat)!;
-  const patch = resolveResist(resistanceForcedSL(actor, cat));
+  const { usage, sl } = availableResistance(actor, slot.menace!, cat)!;
+  const patch = resolveResist(sl);
   if (!patch) return; // précondition manquante → pas de dépense
-  commit(patch, { touch: true, depense: () => markResistanceUsed(actor, spec) });
+  commit(patch, { touch: true, depense: () => prendreLUsageDeSeance(actor, usage) });
 }
 
 /**
@@ -650,9 +668,9 @@ function opResist<P extends PendingBase>(
  */
 function opSetForcedRoll<P extends PendingBase>(
   roll: number, resolveChosen: (roll: number) => Partial<P> | null, commit: Commit<P>,
-  fixed = false,
+  fixed = false, des?: ForcedPick['des'],
 ): boolean {
-  const chosen = fixed ? clampFixedRoll(roll) : Math.floor(roll);
+  const chosen = fixed ? clampFixedRoll(roll, des && des.n * des.sides) : Math.floor(roll);
   if (chosen < 1) return false;
   const patch = resolveChosen(chosen);
   if (!patch) return false;
@@ -763,14 +781,25 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   // renversement entier. C'est la POSSESSION qui tranche, pas la seule présence du dé.
   const passive = (slot: Slot, s: Jeu, get: Get<Jeu>, p: P) =>
     !!spec.multi && spec.rolled(slot, s) && !surfaceOf(get, spec.actor(s, slot, p)?.id);
-  /** Joue `fn`, un jet du slot, sous l'Avantage que son porteur a acheté (`avantageAchete`), posé sur ses seuls jets.
-   *  CRB 025 l.9-10 ; CRB 024 l.52-54 */
-  const sousLAvantageAchete = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, fn: () => T): T => {
-    const porteur = slot.avantageAchete ? spec.actor(s, slot, p)?.id : undefined;
-    return porteur ? avecLaSourceDuPorteur(porteur, sourceDeLAvantageAchete(catalogueDu(s)), fn) : fn();
+  /** Les modificateurs négatifs du jet du slot : ceux que déclare le flux (`spec.malus`), sinon ceux de la ligne qu'il range. */
+  const malusDuSlot = (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P, get: Get): MalusDuJet | undefined => {
+    if (spec.malus) return spec.malus(s, slot, actor, p, get);
+    const range = slot as Slot & LigneRangee & { ligne?: LigneRangee };
+    const { mods, modsDR, difficultyParts, difficultyCombined, difficulty } = range.ligne ?? range;
+    return malusDeLaLigne({ mods, modsDR, difficultyParts, difficultyCombined, difficulty: difficulty ?? range.difficulty ?? (p as P & LigneRangee).difficulty }, catalogueDu(s));
+  };
+  /** Joue `fn`, un jet du slot, sous ce que son porteur a pris avant le jet, posé sur ses seuls jets : l'Avantage acheté
+   *  (`avantageAchete`), la levée des malus (`sansMalus`). CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 */
+  const sousLesPrises = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, get: Get, fn: () => T): T => {
+    const porteur = slot.avantageAchete || slot.sansMalus ? spec.actor(s, slot, p) : undefined;
+    if (!porteur) return fn();
+    const cat = catalogueDu(s);
+    const sansMalus = (): T => (slot.sansMalus
+      ? avecLaSourceDuPorteur(porteur.id, (jet, cible) => leveeDuJet(porteur, { ...jet, malus: jet.malus ?? malusDuSlot(s, slot, porteur, p, get) }, cible, cat), fn) : fn());
+    return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), sansMalus) : sansMalus();
   };
   const reresolveOf = (s: Jeu, slot: Slot, actor: Combatant, get: Get, p: P) =>
-    sousLAvantageAchete(s, slot, p, () => relancer(() => spec.reresolve ? spec.reresolve(s, slot, actor, get, p) : spec.resolve(s, slot, actor, get, undefined, p)));
+    sousLesPrises(s, slot, p, get, () => relancer(() => spec.reresolve ? spec.reresolve(s, slot, actor, get, p) : spec.resolve(s, slot, actor, get, undefined, p)));
   const L = spec.lens; // lentille de dérivation des verbes d'influence (Chance/Résilience/Résistance)
   // « Échec » (gating de la Chance/Pacte/Résistance) DÉRIVÉ de l'issue canonique, sans prédicat
   // `failed` séparé qui pourrait diverger de l'issue réelle du flux (`won`). `won` est lu sur un jet
@@ -876,6 +905,23 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste, catalogueDu(s));
     return fermetureDeLAvantage(vue, { rolled: spec.rolled(slot, s), failed: false, avantageAchete: !!slot.avantageAchete });
   };
+  /** Le jet que le slot jettera, malus compris ; `null` : son dé n'est pas un Test. */
+  const jetAVenir = (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, p: P, get: Get): JetDeTest | null => {
+    const jet = jetDuDe(s, slot, actor, p);
+    return jet && { ...jet, malus: malusDuSlot(s, slot, actor, p, get) };
+  };
+  /** Fenêtre UNIQUE de `jouerSansMalus`, lue par le verbe et par `fermetures`. CRB 021 l.652 */
+  const fermetureDuSansMalus = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get, p: P, slot: Slot, actor: Combatant | undefined): FermetureDuJet | null => {
+    if (!actor) return 'sansActeur';
+    const levier = levierSansMalus(actor, catalogueDu(s));
+    if (!levier) return 'nonOffert';
+    if (spec.jetImpose?.(slot)) return 'jetImpose';
+    if (spec.rolled(slot, s)) return 'jetLance';
+    if (slot.sansMalus) return 'dejaPris';
+    if (levier.pris) return 'usageDeSeancePris';
+    const jet = jetAVenir(s, slot, actor, p, get);
+    return jet && subitUnMalus(s, actor, jet, null) ? null : 'sansMalusALever';
+  };
   /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
   const bonusOffert = (slot: Slot): boolean => !!L || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
   /** Force le slot `pid` par la Résilience, sans juger sa fenêtre : son appelant l'a jugée (`fermetureDuForcage`). Vrai
@@ -928,6 +974,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       return {
         lancer: fenetre ? (jetPose(p, s) ? 'jetLance' : null) : fermetureDuLancer(rolled),
         gagnerUnAvantage: fige(fermetureDeLAchat(s, p, slot, actor)),
+        jouerSansMalus: fige(fermetureDuSansMalus(s, get as Get, p, slot, actor)),
         relancer: fige(impose ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
         ajouterUnDR: fige(parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert'))),
         pactiser: fige(impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
@@ -975,10 +1022,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     fixable,
     lancer(get, set, pid) {
       const s = get(); const p = pendingJouable(s); if (!p) return;
-      if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) sousLAvantageAchete(s, p as unknown as Slot, p, () => spec.onRoll!(get, set, p)); return; }
+      if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) sousLesPrises(s, p as unknown as Slot, p, get, () => spec.onRoll!(get, set, p)); return; }
       // PAS de garde `passive` : le jet INITIAL d'un témoin doit être résolu (auto-roll IA à l'ouverture).
       const loc = locate(set, get, p, pid); if (!loc) return;
-      opRoll(spec.rolled(loc.slot, s), () => sousLAvantageAchete(s, loc.slot, p, () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p)), loc.commit);
+      opRoll(spec.rolled(loc.slot, s), () => sousLesPrises(s, loc.slot, p, get, () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p)), loc.commit);
     },
     gagnerUnAvantage(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
@@ -987,6 +1034,23 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fermee = fermetureDeLAchat(s, p, loc.slot, actor);
       if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       depenserLaChance(actor!, get, set, (depense) => loc.commit({ avantageAchete: true } as Partial<Slot>, { touch: true, depense }));
+    },
+    jouerSansMalus(get, set, pid) {
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
+      const loc = locate(set, get, p, pid); if (!loc) return;
+      const actor = spec.actor(s, loc.slot, p);
+      const fermee = fermetureDuSansMalus(s, get, p, loc.slot, actor);
+      if (fermee || !actor) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee ?? 'sansActeur' }); return; }
+      const de = { id: garanti(levierSansMalus(actor, s.catalogue), actor.id, 'Talent sans malus').id };
+      loc.commit({ sansMalus: true } as Partial<Slot>, { touch: true, depense: () => prendreLUsageDeSeance(actor, de) });
+      journaliser(get, set, [entreeDUsage(actor, de)], 'information', { actorId: actor.id });
+    },
+    leveeEnAttente(get, pid) {
+      const s = get(); const p = pendingOf(s); if (!p) return null;
+      const slot = spec.multi ? slotDe(p, s, pid) : p as unknown as Slot;
+      const actor = slot?.sansMalus && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
+      const jet = slot && actor && jetAVenir(s, slot, actor, p, get as Get);
+      return jet ? { porteur: actor!.id, source: leveeDuJet(actor!, jet, cibleDuTest(0), catalogueDu(s)) } : null;
     },
     relancer(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
@@ -1036,7 +1100,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const jet = jetDuDe(s, loc.slot, actor, p);
         const policy = spec.die?.policy?.(s, p);
         if (fixed) {
-          const tr = jet ? sousLAvantageAchete(s, loc.slot, p, () => jeterLeDe(jet, r, cur.cible, cur.base, policy)) : evaluateTest(r, cur.cible, cur.base, policy);
+          const tr = jet ? sousLesPrises(s, loc.slot, p, get, () => jeterLeDe(jet, r, cur.cible, cur.base, policy)) : evaluateTest(r, cur.cible, cur.base, policy);
           return dieWrite(s, loc.slot, actor, get, tr, p);
         }
         if (r > maxForcedRoll(cur.cible.valeur, policy)) return null;
@@ -1045,12 +1109,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const tr = jet ? reussiteForcee(r, cur.cible, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
-      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;
+      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed, dieRead?.(loc.slot, actor, p, s)?.des) || !fixed) return;
       // Journal : la valeur RÉELLEMENT APPLIQUÉE, relue sur le slot FRAIS par le même `picker` qui dit où
       // vit le dé — jamais la valeur saisie (le résolveur peut en appliquer une autre).
       const fresh = handlers.slotOf(get, pid);
-      const applied = fresh ? handlers.picker?.(fresh, actor, get())?.roll : undefined;
-      if (applied != null) journaliser(get, set, [ligneDeTexte(actor ? t('roll.dieFixedBy', { name: nomDe(actor), n: applied }) : t('roll.dieFixed', { n: applied }))], 'information', { actorId: actor?.id });
+      const pose = fresh ? handlers.picker?.(fresh, actor, get()) : null;
+      if (pose) journaliser(get, set, [{ sorte: 'dePose', nom: actor ? nomDe(actor) : null, des: pose.des ?? { n: 1, sides: 100 }, roll: pose.roll }], 'information', { actorId: actor?.id });
     },
     resister(get, set, pid) {
       if (!spec.caps?.resister) return;
