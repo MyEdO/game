@@ -379,7 +379,7 @@ describe.each([
     placeCombatant(haut, scene, HAUT, CAT);
     expect([bas.pos!.h, haut.pos!.h]).toEqual([0.8, 1.95]);
     expect(distanceDeContact(scene, bas, haut, CAT)).toBe(1);
-    expect(lineOfSightCover(scene, bas.pos!, haut.pos!, [], [], CAT).blocked).toBe(false);
+    expect(lineOfSightCover(scene, bas.pos!, haut.pos!, [], undefined, CAT).blocked).toBe(false);
   });
 
   it(`monter est l’escalade ; du haut, l’escalade ou la chute à dessein ; ${cout} cases d’escalade dans les deux sens`, () => {

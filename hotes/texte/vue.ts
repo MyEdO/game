@@ -421,7 +421,7 @@ export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { 
   if (!choisies.length) {
     const barre = etatDeLaBarre(etat);
     const pertinence = options.id && barre.forme === 'ouverte' && ACTIONS.some((a) => a.id === options.id)
-      ? actionGate(options.id, { active: barre.active, battle: barre.battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, campaignNarratif: etat.campaignNarratif })
+      ? actionGate(options.id, { active: barre.active, battle: barre.battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat, campaignNarratif: etat.campaignNarratif })
       : undefined;
     const raison = pertinence && !pertinence.ok ? ` : ${humanizeRefus(pertinence.reason ?? null)}` : '';
     return [`aucune offre${options.id ? ` ${options.id}` : options.toutes ? '' : ` ouverte (${appelEcrit('lire', { quoi: 'offres', toutes: true })})`}${raison}`];

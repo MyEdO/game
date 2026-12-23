@@ -497,7 +497,7 @@ import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
-import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
+import { chambrePleine, loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
   armesDuSet,
@@ -742,6 +742,9 @@ import {
   tilesBetween,
   tileSeenByFoe,
   makeLosMemo,
+  pointDeVueDe,
+  type PointDeVue,
+  type VoileDeVue,
 } from './monde/lineOfSight';
 import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
@@ -764,7 +767,7 @@ import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
-import { bearingPostes, mostArmedSide } from './monde/shipBattery';
+import { bearingPostes, mostArmedSide, postesPretsAFaireFeu } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
@@ -802,7 +805,7 @@ import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
-import { jourDeVoyageActif, meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
+import { jourDeVoyageActif, meteoDuLieu, tempsSubiPar, voileDuLieu, type MeteoDuLieu } from './meteoDuLieu';
 import {
   weatherRangedUseless,
   weatherPowderUseless,
@@ -842,7 +845,7 @@ import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
   occupied, moveEnv, inRect,
-  isFlankOrRear, smokeOf,
+  isFlankOrRear,
 } from './monde/combatGeometry';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
@@ -1430,6 +1433,41 @@ export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
   set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ...(w ? { envWeather: w } : {}), ...(p ? { envPrecipitation: p } : {}) })) } });
 }
 
+/** Le temps `temps` rend-il l'arme à distance `arme` inutilisable : toute arme (`weatherRangedUseless`), ou la poudre
+ *  (`weatherPowderUseless`). EDOC 08 l.76, l.82, l.127 */
+function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon | ItemInstance, cat: Catalogue): boolean {
+  return temps !== undefined && (weatherRangedUseless(temps, cat) || (weatherPowderUseless(temps, cat) && groupeAPoudre(groupeDeLArme(arme, cat), cat)));
+}
+
+/** Les pièces du navire `ship` prêtes à faire feu, celles du bord `side` s'il est dit (`bearingPostes`), que le temps du lieu
+ *  laisse tirer (`tirEmpecheParLeTemps`). SOURCE UNIQUE de la bordée. MDG 14 l.128 */
+export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['side']): ShipPoste[] {
+  const cat = catalogueDu(get());
+  const { temps } = meteoDuLieu(get());
+  return (side ? bearingPostes(ship, side) : postesPretsAFaireFeu(ship)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, cat));
+}
+
+/** À l'ouverture d'un combat, le temps du lieu gâte la poudre exposée (`weatherPowderUseless`) : la charge de chaque arme à
+ *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 08 l.82 ; Lustria 83 l.56 */
+export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn): void {
+  const { battle, campaignNarratif } = get();
+  const cat = catalogueDu(get());
+  const { temps } = meteoDuLieu(get());
+  if (!battle || !temps || !weatherPowderUseless(temps, cat)) return;
+  const lignes: { entree: EntreeDuJournal; id: string }[] = [];
+  for (const c of battle.combatants) for (const arme of c.weapons ?? []) {
+    if (!groupeAPoudre(groupeDeLArme(arme, cat), cat) || !chambrePleine(c, arme)) continue;
+    const coups = loadRegister(c, arme).chambered ?? 1;
+    const charge = tireSesMunitions(c) ? loadedAmmo(objetDuNarratif(campaignNarratif, cat), c, arme, cat) : undefined;
+    unloadWeapon(c, arme);
+    if (!charge) continue;
+    const perdue: EntreeDuJournal[] = [];
+    for (let n = 0; n < coups; n++) consumeAmmo(c, charge, perdue, { libelle: dataLabel(weatherCondition(temps, cat).label) }, cat);
+    lignes.push(...perdue.map((entree) => ({ entree, id: c.id })));
+  }
+  set({ battle: { ...battle, log: prolonger(get(), battle.log, lignes.map(({ entree, id }) => ev('etat', entree, id))) } });
+}
+
 /**
  * Éclairs de la pluie diluvienne (EDOC 8 l.82, #341) : à l'OUVERTURE d'un combat sous un temps du lieu
  * (`meteoDuLieu`) qui porte `lightningNervous` en donnée `weather.json`, chaque créature au Trait
@@ -1533,27 +1571,25 @@ export function attackEnv(
     poser(ligneDeRegle('cible-sous-couverture', cover, { canal }, cat));
     poser(ligneDeRegle('cible-sous-couverture', 'couvert-ou-a-terre', { canal }, cat));
   };
+  const voile = voileDuLieu(s);
   // Le point visé de la cible (`pointVise`) : la face exposée d'une structure, le pont d'un navire sur ses ponts.
-  const voit = makeLosMemo(scene, enBataille ? smokeOf(enBataille) : [], cat).clear;
-  const viseeDe = (from: Pt): Pt => pointVise(scene, from, target, voit, cat);
+  const voit = makeLosMemo(scene, voile, cat).clear;
+  const viseeDe = (from: PointDeVue) => pointVise(scene, from, target, voit, cat);
   // Corps du couvert d'arête : l'attaquant par sa géométrie d'attaque (`attackGeomOf`) ; la cible avec sa monture
   // (`mountOf`, LDB 14), ou son point visé quand sa `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`).
   const corpsA = corpsDe(enBataille ? attackGeomOf(enBataille, attacker, weapon) : attacker);
-  const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
+  const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(pointDeVueDe(corpsA, corpsA.pos, cat)) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
     // Les corps des autres combattants couvrent ; un objet inanimé n'est pas un corps (MSRC 14 l.161).
     const occupants = battle.combatants
       .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c) && c.pos)
       .map((c) => c.pos!);
-    const losTo = viseeDe(attacker.pos!);
-    const los = lineOfSightCover(scene, attacker.pos!, losTo, occupants, smokeOf(battle), cat);
-    if (los.blocked) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
+    const depuis = pointDeVueDe(attacker, attacker.pos!, cat);
+    const los = lineOfSightCover(scene, depuis, viseeDe(depuis), occupants, voile, cat);
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
-    if (temps) {
-      if (weatherRangedUseless(temps, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
-      if (weatherPowderUseless(temps, cat) && groupeAPoudre(groupeDeLArme(weapon, cat), cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
-    }
+    if (tirEmpecheParLeTemps(temps, weapon, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
+    if (los.blocked) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
     if (subi) poser(weatherAttackLine(subi, canal, cat));
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
@@ -2074,17 +2110,17 @@ export function outOfSightTargetIds(get: Get): Set<string> {
  *  capable de voir – par exemple, avoir en Ligne de vue – votre cible ») : BINAIRE — un Sort n'est
  *  pas un tir, aucune règle ne lui applique de malus de couvert → seul `.blocked` compte.
  *  Occupants ignorés (une créature ne bloque pas la vue, elle ne donne que du couvert — hors sorts). */
-export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Pt, to: Pt): boolean {
-  const { scene, battle } = get();
+export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: PointDeVue, to: Pt): boolean {
+  const { scene } = get();
   if (!scene) return false;
-  return !losClear(scene, from, to, battle ? smokeOf(battle) : [], catalogueDu(get()));
+  return !losClear(scene, from, to, voileDuLieu(get()), catalogueDu(get()));
 }
 
 /** `castSightBlocked` vers le point que `from` vise sur `cible` (`pointVise`). */
-export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Pt, cible: Combatant): boolean {
-  const { scene, battle } = get();
+export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: PointDeVue, cible: Combatant): boolean {
+  const { scene } = get();
   if (!scene) return false;
-  return !cibleDegagee(scene, from, cible, makeLosMemo(scene, battle ? smokeOf(battle) : [], catalogueDu(get())).clear, catalogueDu(get()));
+  return !cibleDegagee(scene, from, cible, makeLosMemo(scene, voileDuLieu(get()), catalogueDu(get())).clear, catalogueDu(get()));
 }
 
 /** Raisons pour lesquelles `resolveMovement` refuse une case. `course-non-armee` et `frenesie-eloigne`
@@ -2189,7 +2225,7 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
   for (const c of battle.combatants) {
     if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (castTargetSightBlocked(get, active.pos, c)) ids.add(c.id);
+    if (castTargetSightBlocked(get, pointDeVueDe(active, active.pos, get().catalogue), c)) ids.add(c.id);
   }
   return ids;
 }
@@ -2504,18 +2540,17 @@ export function computeMoveReach(get: Get<JeuAvecCatalogue>): Map<string, number
   const active = tour.mobile;
   const geom = mountOf(battle, active) ?? active;
   const reach = moveReachFor(geom, scene, tour.case, movementRemaining(battle, active, sceneMetresPerTile(scene)), moveEnv(battle, geom, catalogueDu(get())), catalogueDu(get()));
-  return briseFleeFilter(scene, battle, active, reach, catalogueDu(get()));
+  return briseFleeFilter(scene, battle, voileDuLieu(get()), active, reach, catalogueDu(get()));
 }
 
 /** État qui verrouille l'Action et le Mouvement (`isActionLocked`) : LDB 16 l.52. Cases hors de vue de tout
  *  adversaire (`tileSeenByFoe` faux) s'il y en a, sinon celles qui ne rapprochent pas. */
-function briseFleeFilter(scene: Scene, battle: BattleState, active: Combatant, reach: Map<string, number>, cat: Catalogue): Map<string, number> {
+function briseFleeFilter(scene: Scene, battle: BattleState, voile: VoileDeVue, active: Combatant, reach: Map<string, number>, cat: Catalogue): Map<string, number> {
   if (!isActionLocked(active, cat)) return reach;
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(active) && !isOutOfAction(c, cat) && c.pos);
   if (!foes.length) return reach;
-  const smoke = smokeOf(battle);
   const hiddenTiles = new Map([...reach].filter(([k]) => {
-    return !tileSeenByFoe(scene, foes, tileFromKey(k), smoke, cat);
+    return !tileSeenByFoe(scene, foes, pointDeVueDe(active, tileFromKey(k), cat), voile, cat);
   }));
   if (hiddenTiles.size) return hiddenTiles; // une cachette atteignable → s'y mettre à l'abri (RAW)
   const distNow = Math.min(...foes.map((e) => chebyshev(active.pos!, e.pos!)));
@@ -2540,7 +2575,7 @@ export function computeRunReach(get: Get<JeuAvecCatalogue>): Map<string, number>
   if (refusDeCourse(scene, battle, active, catalogueDu(get()))) return new Map();
   const geom = mountOf(battle, active) ?? active;
   const reach = moveReachFor(geom, scene, active.pos, budgetDeCourse(battle, active, sceneMetresPerTile(scene)), moveEnv(battle, geom, catalogueDu(get())), catalogueDu(get()));
-  return briseFleeFilter(scene, battle, active, reach, catalogueDu(get()));
+  return briseFleeFilter(scene, battle, voileDuLieu(get()), active, reach, catalogueDu(get()));
 }
 
 /** Budget NOMINAL de la zone de Course depuis la case courante : le budget du Tour de Course avant DR
@@ -2599,7 +2634,7 @@ export function aiApproachPlan(
   // Les deux ré-énumérations ci-dessous rejouent l'approche à un budget de mouvement SUPÉRIEUR sur la
   // MÊME géométrie : elles partagent les mémos de la décision, Ligne de Vue, distances à fermer et Blessures espérées (posés par
   // `buildAiInput` ; un appel PUR sans mémo en reçoit ici) — une case ou une cible n'est évaluée qu'une fois.
-  const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.smoke ?? [], cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
+  const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.voile, cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
   const charge = budgets.charge != null && budgets.charge > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.charge }) : null;
   if (charge?.kind === 'deplacement' && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
   const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.course }) : action;
@@ -2615,7 +2650,7 @@ export function aiApproachPlan(
 export function frenzyTarget(get: Get, c: Combatant): Combatant | null {
   const { battle, scene } = get();
   if (!battle || !scene || !isFrenzied(c) || !c.pos) return null;
-  const visible = [...sourcesEnVue(battle, scene, c, (e) => campOf(e) !== campOf(c) && !isOutOfAction(e, get().catalogue), get().catalogue)];
+  const visible = [...sourcesEnVue(battle, scene, voileDuLieu(get()), c, (e) => campOf(e) !== campOf(c) && !isOutOfAction(e, get().catalogue), get().catalogue)];
   if (!visible.length) return null;
   return visible.sort((a, b) => {
     const da = distanceDeCombat(scene, c, a, get().catalogue), db = distanceDeCombat(scene, c, b, get().catalogue);
@@ -2634,7 +2669,7 @@ function fearedSourceTowards(get: Get, battle: BattleState, active: Combatant, d
     const src = sourcePsyAuCombat(battle, p.sourceId, cat);
     const ancre = src.ancre;
     if (!ancre?.pos || isOutOfAction(ancre, cat) || chebyshev(dest, ancre.pos) >= chebyshev(active.pos, ancre.pos)) continue;
-    if (src.genre === 'objet' && (!scene || !sourcesPsyEnVue(battle, scene, active, (c) => c.id === ancre.id, objetDuNarratif(campaignNarratif, cat), cat)
+    if (src.genre === 'objet' && (!scene || !sourcesPsyEnVue(battle, scene, voileDuLieu(get()), active, (c) => c.id === ancre.id, objetDuNarratif(campaignNarratif, cat), cat)
       .some((enVue) => idDeSource(enVue) === src.id))) continue;
     return src;
   }
@@ -4688,7 +4723,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && canPreemptRanged(s, cat) && canTakeAction(s, cat) && !s.loseNextAction && !isOutOfAction(s, cat) && !!s.pos)
     .sort((a, b) => niveauDuTirRapide(b) - niveauDuTirRapide(a)); // LDB 11 l.103
   const scene = get().scene!;
-  const voit = makeLosMemo(scene, smokeOf(battle), get().catalogue).clear;
+  const voit = makeLosMemo(scene, voileDuLieu(get()), get().catalogue).clear;
   let vus = faits;
   for (const shooter of shooters) {
     vus = [...vus, shooter.id];
@@ -4699,7 +4734,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue))
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
-      .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit, get().catalogue))?.f;
+      .find((x) => cibleDegagee(scene, pointDeVueDe(shooter, shooter.pos!, get().catalogue), x.f, voit, get().catalogue))?.f;
     if (!t0) continue;
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, t0, undefined, battle.combatants, undefined, undefined, get().catalogue);
     // Main ensanglantée (AA 07 l.117) : point IA UNIQUE `aiHandGate` ; Échec → l'arme glisse, pas de tir.
@@ -6109,10 +6144,10 @@ function freeAttackTarget(scene: Scene | null, battle: BattleState, c: Combatant
 /** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
  *  pour une manœuvre de zone ou à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleDeManoeuvre`), celui que
  *  vise `resolveManeuver` sans clic. */
-function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
+function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, voile: VoileDeVue, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
   if (offre.targeting !== 'zone') return freeAttackTarget(scene, battle, c, offre.kind!, cat);
   const foes = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
-    && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, c, offre.def, t, cat)));
+    && !(offre.def && refusDeCibleDeManoeuvre(scene, voile, c, offre.def, t, cat)));
   return foes.reduce<Combatant | undefined>((p, t) => (!p || distanceDeContact(scene, c, t, cat) < distanceDeContact(scene, c, p, cat) ? t : p), undefined);
 }
 
@@ -6372,7 +6407,7 @@ export function aiCreatureFreeAttacks(get: Get, enemy: Combatant): boolean {
     const kind = moi.pendingFreeAttacks?.shift();
     if (!kind) break;
     const offre = availableAttacks(get().scene, moi, b2, get().catalogue).find((o) => o.kind === kind);
-    const cible = offre && cibleDeLaGratuite(get().scene, b2, moi, offre, get().catalogue);
+    const cible = offre && cibleDeLaGratuite(get().scene, b2, voileDuLieu(get()), moi, offre, get().catalogue);
     if (!offre || !cible?.pos) continue;
     jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, offre, cible), cible.id);
     // Une fenêtre ouverte (défense, cascade de manœuvre) : la reprise rappelle la file à sa fermeture.
@@ -6672,7 +6707,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     : spellRangeTiles(spell.range, caster, sceneMetresPerTile(s.scene), cat);
   if (range != null && distanceDeCombat(s.scene, caster, target, cat) > range)
     return { reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: spell.id }, portee: range } };
-  if (castTargetSightBlocked(get, caster.pos, target))
+  if (castTargetSightBlocked(get, pointDeVueDe(caster, caster.pos, cat), target))
     return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
   return null;
 }
@@ -6853,7 +6888,7 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combata
   const spell = effectiveSpellOf(pc, cat);
   if (!caster || !target || !spell) return [];
   if (!isDispellableCast(pc, spell, cat)) return [];
-  return counterspellCandidates(battle, scene, caster, pc.zone && !pc.zone.center ? caster : target, cat);
+  return counterspellCandidates(battle, scene, voileDuLieu(s), caster, pc.zone && !pc.zone.center ? caster : target, cat);
 }
 
 /** Le Test de Contre-sort de chaque contre-lanceur : Langue (Magick) sur sa Caractéristique d'incantation. LDB 46 l.156 ;
@@ -7120,7 +7155,7 @@ export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZo
   const caster = inBattleId(get().battle, pz.casterId);
   if (!caster?.pos) return false;
   if (pz.rangeTiles != null && chebyshev(caster.pos, pt) > pz.rangeTiles) return false;
-  return !castSightBlocked(get, caster.pos, pt);
+  return !castSightBlocked(get, pointDeVueDe(caster, caster.pos, catalogueDu(get())), pt);
 }
 
 /** Le gabarit de zone sous le curseur `hover` : la zone EN POSE (`placingZoneOf`), sinon l'aperçu à la forme initiale
@@ -7179,7 +7214,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const range = porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, sceneMetresPerTile(get().scene), get().catalogue);
   const refus: RaisonDuRefus | null = range != null && chebyshev(caster.pos, centre) > range
     ? { motif: 'zoneHorsDePortee', sort: { id: spell.id }, portee: range }
-    : ancrage !== 'caster' && castSightBlocked(get, caster.pos, centre) ? { motif: 'sansLigneDeVue', sort: { id: spell.id } } : null;
+    : ancrage !== 'caster' && castSightBlocked(get, pointDeVueDe(caster, caster.pos, get().catalogue), centre) ? { motif: 'sansLigneDeVue', sort: { id: spell.id } } : null;
   if (refus) {
     castRefused(get, set, caster, refus);
     return;
@@ -7227,12 +7262,12 @@ export function resoudreLeSortDeZone(
 
 /** Contexte de visibilité OPTIONNEL pour filtrer des cibles de sort par Ligne de Vue
  *  (LDB 46 l.121). Absent/null (hors combat, tests purs) : pas de filtre. */
-export type SpellSight = { scene: Scene; smoke?: Pt[] } | null;
+export type SpellSight = { scene: Scene; voile: VoileDeVue } | null;
 const spellSightBlocked = (sight: SpellSight | undefined, caster: Combatant, t: Combatant, cat: Catalogue): boolean =>
-  !!sight && !!caster.pos && !!t.pos && !cibleDegagee(sight.scene, caster.pos, t, makeLosMemo(sight.scene, sight.smoke, cat).clear, cat);
-/** SpellSight depuis l'état courant (scène + fumée du combat), null hors combat. */
+  !!sight && !!caster.pos && !!t.pos && !cibleDegagee(sight.scene, pointDeVueDe(caster, caster.pos, cat), t, makeLosMemo(sight.scene, sight.voile, cat).clear, cat);
+/** SpellSight depuis l'état courant (scène + voile du lieu), null hors combat. */
 export const spellSightOf = (get: Get<JeuAvecCatalogue>): SpellSight =>
-  get().scene && get().battle ? { scene: get().scene!, smoke: smokeOf(get().battle!) } : null;
+  get().scene && get().battle ? { scene: get().scene!, voile: voileDuLieu(get()) } : null;
 
 /** Unicité RAW (arcane LDB 46 l.116-121 / divin 40 l.16-19) : un effet OU une invocation de CE sort est-il
  *  DÉJÀ actif du côté du lanceur ? `true` si un combattant ALLIÉ porte un effet de ce sort (par identité de
@@ -7293,10 +7328,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const tour = tourEnCoursDe(battle, enemy.id);
   const refuses = new Set(tour?.casesRefusees ?? []);
   const ciblesRefusees = new Set(tour?.ciblesRefusees ?? []);
-  const perceived = perceivedTiles(
-    { scene, battle, party: get().party, meneurChoisi: get().meneurChoisi, partyPos: get().partyPos, gameTime: get().gameTime, lightLevel: get().lightLevel },
-    enemy,
-  );
+  const perceived = perceivedTiles(get(), enemy);
   // Sorts connus, résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const spells: CastableSpell[] = [];
   for (const id of sortsDisponibles(enemy, get().catalogue)) {
@@ -7329,7 +7361,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);
   const poussee = cibles.length && enemy.mannedPoste?.item.kind === 'melee' ? preparerPoussee(battle, scene, enemy) : null;
   const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee' && !refusDeLArmeSansCible(get, enemy, arme)) : [];
-  const smoke = smokeOf(battle);
+  const voile = voileDuLieu(get());
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
   return {
     enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(battle, geom, get().catalogue), movement, spells,
@@ -7343,11 +7375,11 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     attaqueRefusee: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid),
     cibleDeFrenesie: frenzyTarget(get, enemy),
     sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
-    smoke, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
+    voile, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
     combatants: battle.combatants,
-    // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et les fumées de
+    // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et le voile de
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
-    losMemo: makeLosMemo(scene, smoke, get().catalogue),
+    losMemo: makeLosMemo(scene, voile, get().catalogue),
     memoDeLaDecision: nouveauMemoDeLaDecision(),
     // « Servir cette pièce » (MDG 12) : postes de siège NON servis adjacents — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
@@ -7499,6 +7531,7 @@ export function effectiveSpellOf(
 export function counterspellCandidates(
   battle: BattleState | null,
   scene: Scene | null,
+  voile: VoileDeVue,
   caster: Combatant,
   target: Combatant,
   cat: Catalogue,
@@ -7509,7 +7542,7 @@ export function counterspellCandidates(
     if (c.id !== target.id) {
       if (!c.pos || !target.pos) return false;
       if (distanceDeCombat(scene, c, target, cat) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
-      if (scene && !cibleDegagee(scene, c.pos, target, makeLosMemo(scene, smokeOf(battle), cat).clear, cat)) return false;
+      if (scene && !cibleDegagee(scene, pointDeVueDe(c, c.pos, cat), target, makeLosMemo(scene, voile, cat).clear, cat)) return false;
     }
     return !('refus' in contreSortUni([c], [c.id], cat));
   });
@@ -10142,7 +10175,7 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue);
-  const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleDeManoeuvre(get().scene, battle, enemy, o.def, cible, get().catalogue))
+  const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleDeManoeuvre(get().scene, voileDuLieu(get()), enemy, o.def, cible, get().catalogue))
     && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
   if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
@@ -10162,7 +10195,7 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
  *  CRB 037 l.33 */
 function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boolean {
   const { battle, scene, catalogue: cat } = get();
-  if (!battle || !adversairesAIntimider(battle, scene, enemy, cat).some((c) => c.id === cible.id)) return false;
+  if (!battle || !adversairesAIntimider(battle, scene, voileDuLieu(get()), enemy, cat).some((c) => c.id === cible.id)) return false;
   if ((cible.psychState ?? []).some((p) => sousPeur(p) && p.sourceId === enemy.id) || immuniseALaPeurDe(battle, cible, enemy, cat)) return false;
   const attaque = Math.max(0, ...enemy.weapons.map((w) => combatValue(enemy, w.type, w, cat)));
   return testValue(enemy, { skill: { id: 'intimidation' } }, undefined, cat) > attaque;
@@ -10361,14 +10394,14 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
   const arrivee = toPos ?? mover.pos;
   if (!battle || !arrivee) return;
   const objets = new Set(etiquettesDesObjetsPortes(mover, objetDuNarratif(campaignNarratif, cat), cat).map((s) => s.id));
-  const fumees = objets.size ? smokeOf(battle) : [];
+  const voile = voileDuLieu(get());
   const dues: { c: Combatant; indice: number | undefined }[] = [];
   for (const c of battle.combatants) {
     const pos = c.pos;
     if (c.id === mover.id || isOutOfAction(c, cat) || !pos) continue;
     if (chebyshev(arrivee, pos) >= chebyshev(fromPos, pos)) continue;
     const peur = (c.psychState ?? []).find((p) => sousPeur(p) && (p.sourceId === mover.id
-      || (p.sourceId !== undefined && objets.has(p.sourceId) && scene !== null && losClear(scene, pos, arrivee, fumees, cat))));
+      || (p.sourceId !== undefined && objets.has(p.sourceId) && scene !== null && losClear(scene, pointDeVueDe(c, pos, cat), pointDeVueDe(mover, arrivee, cat), voile, cat))));
     if (peur) dues.push({ c, indice: indiceDePeur(peur) });
   }
   if (!dues.length) return;
@@ -10887,7 +10920,7 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
   const scene = get().scene;
   if (!battle || !scene || !c.pos || isPsychImmune(c, avantageDesEngages(battle, c), get().catalogue)) return null;
   const { campaignNarratif, catalogue: cat } = get();
-  const sources = sourcesPsyEnVue(battle, scene, c, (v) => !isOutOfAction(v, cat), objetDuNarratif(campaignNarratif, cat), cat); // LDB 85 l.264-266
+  const sources = sourcesPsyEnVue(battle, scene, voileDuLieu(get()), c, (v) => !isOutOfAction(v, cat), objetDuNarratif(campaignNarratif, cat), cat); // LDB 85 l.264-266
   const neuves = sources.flatMap((source): SourceNeuve[] => {
     const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 13 l.25
     const id = idDeSource(source);
@@ -11266,9 +11299,9 @@ function shipTurnToward(admis: readonly number[], from: Dir8, to: Dir8): number 
  *  navire à portée fixe : traitée comme 0, hors du gate d'engagement naval). PUR. */
 const posteRangeM = (p: ShipPoste): number => (typeof p.item.range === 'number' ? p.item.range : 0);
 
-/** Portée maximale (m) des pièces CHARGÉES d'une coque, tous bords confondus. PUR. */
-function shipMaxPosteRange(ship: Combatant): number {
-  return Math.max(0, ...(ship.postes ?? []).filter((p) => p.loaded !== false).map(posteRangeM));
+/** Portée maximale (m) des pièces d'une coque qui tirent (`piecesQuiTirent`), tous bords confondus. PUR. */
+function shipMaxPosteRange(get: Get, ship: Combatant): number {
+  return Math.max(0, ...piecesQuiTirent(get, ship).map(posteRangeM));
 }
 
 /** Clôt le tour d'une coque IA (readability : mêmes tenues que le tour ennemi). Ne progresse PAS si la bordée a
@@ -11302,14 +11335,15 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const distMetres = chebyshev(shipPos, targetPos) * mpt;
   // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces ? → FEU.
   const side = targetArc(heading, shipPos, targetPos);
-  const bearingRange = Math.max(0, ...bearingPostes(ship, side).map(posteRangeM));
+  const bearingRange = Math.max(0, ...piecesQuiTirent(get, ship, side).map(posteRangeM));
   if (bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) {
     return endShipTurn(get, set, ship, TEMPO.aimTelegraph);
   }
   if (estAmarree(battle, ship.id)) return endShipTurn(get, set, ship); // MSRC 14 l.161
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
-  const primary = mostArmedSide(ship);
-  const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
+  const primary = mostArmedSide(piecesQuiTirent(get, ship));
+  const portee = shipMaxPosteRange(get, ship);
+  const inRange = portee > 0 && distMetres <= portee && !castTargetSightBlocked(get, pointDeVueDe(ship, shipPos, get().catalogue), target);
   const desired = inRange && primary ? headingToBear(primary, bearing) : bearing;
   manoeuvrerParLeBarreur(get, set, ship.id, shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired));
   endShipTurn(get, set, ship);
@@ -11375,7 +11409,7 @@ const DECISIONS_REMPLACABLES_PAR_LA_FRENESIE: ReadonlySet<EnemyAction['kind']> =
 function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): boolean {
   const s = get();
   const battle = s.battle!;
-  if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime }).ok) return false;
+  if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).ok) return false;
   const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
   const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
   const etape = etapeDeFrenesie(get, enemy);

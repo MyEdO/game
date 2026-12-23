@@ -27,11 +27,12 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { rayonDuDisque } from '../engine/grid';
-import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
-import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
+import { combatantsWithinRadius } from './monde/combatGeometry';
+import { voileDuLieu } from './meteoDuLieu';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
 import { RNG } from '../engine/dice';
@@ -124,7 +125,7 @@ export function resolveWeaponArea(
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
-  const { catalogue: cat, campaignNarratif, scene, battle } = get();
+  const { catalogue: cat, campaignNarratif, scene } = get();
   const quals = resolveQualities(weapon, cat);
 
   // ── Tir de zone (Aux Armes p.89 / MDG 12) ──────────────────────────────────────────────────────────
@@ -143,8 +144,8 @@ export function resolveWeaponArea(
     } else {
       // Courte-Longue : cible + Indice plus proches VISIBLES du tireur. Extrême : idem mais −Indice aux Dégâts. AA 08 l.93 ; MDG 12 l.471
       const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;
-      const depuis = hit.attacker.pos;
-      const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
+      const depuis = hit.attacker.pos && pointDeVueDe(hit.attacker, hit.attacker.pos, cat);
+      const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(get()), cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id, rng));

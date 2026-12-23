@@ -5,7 +5,7 @@ import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { decorsEnCase, decorsEnCaseEtage, entitesEnCaseEtage } from './decorIndex';
 import { distanceDeContact } from './footprint';
-import { couvertDuCoup, couvertDuTir, lineOfSightCover, makeLosMemo } from './lineOfSight';
+import { couvertDuCoup, couvertDuTir, lineOfSightCover, makeLosMemo, SANS_VOILE } from './lineOfSight';
 import { sourcesPsyEnVue } from './porteurs';
 import type { Scene, SceneEntity } from './scene';
 
@@ -56,12 +56,12 @@ describe('contact et couvert sous le catalogue de la partie', () => {
     const cible = { id: 'cible', pos: vers, bodyShape: 'humanoide' } as Combatant;
     const bataille = { combatants: [attaquant, cible], zones: [] } as unknown as BattleState;
 
-    const vueFermee = makeLosMemo(scene, [], ferme);
+    const vueFermee = makeLosMemo(scene, undefined, ferme);
     expect(vueFermee.clear(de, vers)).toBe(false);
-    expect(makeLosMemo(scene, [], abrite).clear(de, vers)).toBe(true);
+    expect(makeLosMemo(scene, undefined, abrite).clear(de, vers)).toBe(true);
     expect(vueFermee.clear(de, vers)).toBe(false);
-    expect(sourcesPsyEnVue(bataille, scene, attaquant, () => true, () => undefined, ferme)).toEqual([]);
-    expect(sourcesPsyEnVue(bataille, scene, attaquant, () => true, () => undefined, abrite))
+    expect(sourcesPsyEnVue(bataille, scene, SANS_VOILE, attaquant, () => true, () => undefined, ferme)).toEqual([]);
+    expect(sourcesPsyEnVue(bataille, scene, SANS_VOILE, attaquant, () => true, () => undefined, abrite))
       .toEqual([{ genre: 'combattant', c: cible }]);
 
     expect(distanceDeContact(scene, attaquant, cible, abrite)).toBe(Infinity);
@@ -103,8 +103,8 @@ describe('contact et couvert sous le catalogue de la partie', () => {
     expect(decorsEnCase(scene, 2, 2, long)).toEqual(couverture);
     expect(decorsEnCaseEtage(scene, 2, 2, 0, long)).toEqual([meuble]);
     expect(entitesEnCaseEtage(scene, 2, 2, 0, long)).toEqual([]);
-    expect(lineOfSightCover(scene, de, vers, [], [], long)).toEqual({ blocked: false, cover: 'moyenne' });
-    expect(lineOfSightCover(scene, de, vers, [], [], court)).toEqual({ blocked: false, cover: 'none' });
+    expect(lineOfSightCover(scene, de, vers, [], undefined, long)).toEqual({ blocked: false, cover: 'moyenne' });
+    expect(lineOfSightCover(scene, de, vers, [], undefined, court)).toEqual({ blocked: false, cover: 'none' });
   });
 
   it('la Taille d’une cible de siège se relit dans le catalogue qui juge le coup', () => {

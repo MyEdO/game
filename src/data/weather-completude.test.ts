@@ -212,7 +212,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
   });
   it('Pluie diluvienne : visibilité ~0, tir -20, poudre morte, Tests physiques -10, éclairs Nerveux', () => {
     const cat = catalogueDuProcessus();
-    expect(weatherVisibiliteM('pluie-diluvienne', cat)).toBe(0);
+    expect(weatherVisibiliteM('pluie-diluvienne', cat)).toBeLessThan(weatherVisibiliteM('pluie', cat)!);
     expect(weatherAttackLine('pluie-diluvienne', 'distance', cat)).toMatchObject({ value: -20 });
     expect(weatherPowderUseless('pluie-diluvienne', cat)).toBe(true);
     expect(weatherLightningNervous('pluie-diluvienne', cat)).toBe(true);
@@ -231,7 +231,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
   });
   it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
     const cat = catalogueDuProcessus();
-    expect(weatherVisibiliteM('blizzard', cat)).toBe(0);
+    expect(weatherVisibiliteM('blizzard', cat)).toBeLessThan(weatherVisibiliteM('neige', cat)!);
     expect(weatherRangedUseless('blizzard', cat)).toBe(true);
     expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
     expect(weatherResistanceTest('blizzard', cat)).toMatchObject({ difficulty: 'intermediaire', onFail: 'extenue' });

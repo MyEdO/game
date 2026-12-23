@@ -15,7 +15,7 @@ import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
-import { losBlockingTiles, barrierTilesFor } from './zones';
+import { barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -285,9 +285,6 @@ export function combatantsWithinRadius(
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
-
-/** Cases bloquant la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lues de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>): Pt[] => losBlockingTiles(battle.zones);
 
 const DIR8_RING: Dir8[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 /** Flanc/dos (LDB 14 l.62) : l'attaquant frappe-t-il hors du champ de vision avant du défenseur ?

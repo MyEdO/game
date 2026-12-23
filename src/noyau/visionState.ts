@@ -28,7 +28,8 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
 import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
-import { smokeOf } from './monde/combatGeometry';
+import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
+import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { isStructure } from '../engine/structures';
@@ -41,10 +42,10 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from '../engine/suspension';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vueDeLaScene`. */
-export interface VisionInput {
+export interface VisionInput extends Pick<EtatDeJeu, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
   catalogue?: Catalogue;
   scene: Scene | null;
-  battle: { combatants: Combatant[]; zones?: BattleState['zones'] } | null;
+  battle: (Pick<BattleState, 'zones'> & { combatants: Combatant[] }) | null;
   party?: Combatant[];
   meneurChoisi: EtatDeJeu['meneurChoisi'];
   partyPos: Pt;
@@ -80,20 +81,19 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
   return sources;
 }
 
-/** Champ de lumière + fumée de la scène (SOURCE UNIQUE pour la vue du groupe, la perception ennemie et l'éclairage du
+/** Champ de lumière de la scène (SOURCE UNIQUE pour la vue du groupe, la perception ennemie et l'éclairage du
  *  combat) : plancher ambiant + `sceneLightSources`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
-export function sceneLightField(s: VisionInput, occ?: Occ, cat: Catalogue = s.catalogue ?? catalogueDuProcessus(), extensionTiles = 0): { light: ReturnType<typeof computeLightField>; smoke: Pt[] } {
-  const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
-  return { light: computeLightField(s.scene!, ambient, sources, smoke, occ, cat, extensionTiles), smoke };
+export function sceneLightField(s: VisionInput, occ?: Occ, cat: Catalogue = s.catalogue ?? catalogueDuProcessus(), extensionTiles = 0): { light: ReturnType<typeof computeLightField> } {
+  const { ambient, sources, voile } = entreesDeLaVue(s, cat);
+  return { light: computeLightField(s.scene!, ambient, sources, voile.fumee, occ, cat, extensionTiles) };
 }
 
-/** Les entrées du champ de lumière de `s` : plancher ambiant, `sceneLightSources` et cases de fumée des zones du
- *  combat (L11). */
-function entreesDeLaLumiere(s: VisionInput, cat: Catalogue): { ambient: number; sources: LightSource[]; smoke: Pt[] } {
+/** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources` et voile du lieu (`voileDuLieu`). */
+function entreesDeLaVue(s: VisionInput, cat: Catalogue): { ambient: number; sources: LightSource[]; voile: VoileDeVue } {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
     sources: sceneLightSources(s, cat),
-    smoke: s.battle?.zones ? smokeOf(s.battle) : [],
+    voile: voileDuLieu({ ...s, catalogue: cat }),
   };
 }
 
@@ -131,7 +131,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
  * l'échelle de la scène. Plusieurs porteurs (le groupe en exploration) gardent le meilleur de chacun. SOURCE UNIQUE du
  * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429`
  */
-export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: Pt, cat: Catalogue): Viewer {
+export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: PointVu, cat: Catalogue): Viewer {
   const mpt = sceneMetresPerTile(scene);
   const seesInDark = porteurs.some((c) => traitSeesInDark(c.traits, cat));
   let porteeM = 0;
@@ -152,15 +152,16 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
   };
 }
 
-/** La case d'où `c` regarde : la sienne en combat, celle du groupe hors combat ; aucune en combat sans case. PUR. */
-export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos'>): Pt | undefined {
-  return s.battle ? c.pos : s.partyPos;
+/** La case d'où `c` regarde : la sienne en combat, sous son empreinte (`pointDeVueDe`), celle du groupe hors combat ; aucune
+ *  en combat sans case. PUR. */
+export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos' | 'size' | 'footprint'>, cat: Catalogue): PointVu | undefined {
+  return s.battle ? c.pos && pointDeVueDe(c, c.pos, cat) : s.partyPos;
 }
 
 /** L'éclairage de la case `vise` pour `porteur` qui regarde depuis `depuis` (`spectateurDe`), sous le champ de lumière de
  *  `s` étendu par sa Vision nocturne (`sceneLightField`, `eclairageDeLaCase`). SOURCE UNIQUE de l'éclairage d'une case pour
  *  un porteur : cible d'une attaque, attaquant d'une parade, cases d'un Test à la vue. PUR. CRB 024 l.31 */
-export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depuis: Pt, vise: Pt, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
+export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depuis: PointVu, vise: Pt, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
   const regard = spectateurDe(s.scene!, s.gameTime, [porteur], depuis, cat);
   return eclairageDeLaCase(vise, sceneLightField(s, undefined, cat, regard.extensionTiles).light, regard, cat);
 }
@@ -177,7 +178,7 @@ function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[]
   return s.battle.combatants
     .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
     .flatMap((c) => {
-      const pos = caseDuRegard(s, c);
+      const pos = caseDuRegard(s, c, cat);
       return pos ? [spectateurDe(scene, s.gameTime, [c], pos, cat)] : [];
     });
 }
@@ -200,7 +201,7 @@ export function computeStateVisible(s: VisionInput): Set<string> {
   return computeStateVisibleAndLight(s).visible;
 }
 
-type VueEtLumiere = { visible: Set<string>; light: StateLight; smoke: Pt[] };
+type VueEtLumiere = { visible: Set<string>; light: StateLight };
 
 /** La vue d'une scène, mémoïsée sur les entrées de `VisionInput` et le drapeau `REVEAL_ALL` : la transition du
  *  jeu et le rendu lisent le MÊME calcul. */
@@ -216,24 +217,24 @@ const vueDesEntrees = memoByRefDeps<Scene, VueEtLumiere>();
  *  `!scene` retournent un champ PLAT (plein jour) valide pour ne jamais casser le consommateur. */
 export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
   const scene = s.scene;
-  if (!scene) return { visible: new Set(), light: FLAT_LIGHT, smoke: [] };
+  if (!scene) return { visible: new Set(), light: FLAT_LIGHT };
   const cat = s.catalogue ?? catalogueDuProcessus();
-  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, cat, REVEAL_ALL], () => {
-    if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT, smoke: [] };
-    const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
+  return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne, s.compagnieDuGroupe, cat, REVEAL_ALL], () => {
+    if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT };
+    const { ambient, sources, voile } = entreesDeLaVue(s, cat);
     const viewers = regardsDuGroupe(scene, s, cat);
     const siens = casesDuCampDuGroupe(s, cat);
-    return vueDesEntrees(scene, [JSON.stringify([ambient, sources, smoke, viewers, siens]), cat], () => {
+    return vueDesEntrees(scene, [JSON.stringify([ambient, sources, voile, viewers, siens]), cat], () => {
       const occ = buildOpaque(scene, cat);
-      const light = computeLightField(scene, ambient, sources, smoke, occ, cat);
+      const light = computeLightField(scene, ambient, sources, voile.fumee, occ, cat);
       // Chaque regard sous le champ de ses sources étendues par sa Vision nocturne (`extensionTiles`).
       const visible = new Set<string>();
       for (const ext of new Set(viewers.map((v) => v.extensionTiles ?? 0))) {
-        const champ = ext ? computeLightField(scene, ambient, sources, smoke, occ, cat, ext) : light;
-        for (const k of computeVisible(scene, viewers.filter((v) => (v.extensionTiles ?? 0) === ext), champ, smoke, occ, cat)) visible.add(k);
+        const champ = ext ? computeLightField(scene, ambient, sources, voile.fumee, occ, cat, ext) : light;
+        for (const k of computeVisible(scene, viewers.filter((v) => (v.extensionTiles ?? 0) === ext), champ, voile, occ, cat)) visible.add(k);
       }
       for (const k of siens) visible.add(k);
-      return { visible, light, smoke };
+      return { visible, light };
     });
   });
 }
@@ -249,11 +250,11 @@ export function perceivedTiles(s: VisionInput, viewer: Combatant): ReadonlySet<s
   const scene = s.scene;
   if (!scene || !viewer.pos) return new Set();
   const cat = s.catalogue ?? catalogueDuProcessus();
-  const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
-  const regard = spectateurDe(scene, s.gameTime, [viewer], viewer.pos, cat);
-  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, smoke, regard])], () => {
+  const { ambient, sources, voile } = entreesDeLaVue(s, cat);
+  const regard = spectateurDe(scene, s.gameTime, [viewer], pointDeVueDe(viewer, viewer.pos, cat), cat);
+  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile, regard])], () => {
     const occ = buildOpaque(scene, cat);
-    return computeVisible(scene, [regard], sceneLightField(s, occ, cat, regard.extensionTiles).light, smoke, occ, cat);
+    return computeVisible(scene, [regard], sceneLightField(s, occ, cat, regard.extensionTiles).light, voile, occ, cat);
   });
 }
 

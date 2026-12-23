@@ -75,10 +75,10 @@ const GRAINES = 200;
 
 /** La première partie, de la graine 1 en montant, que `parcours` mène à son terme, laissée ouverte à ce point ; un geste
  *  refusé en route écarte la graine. Tout lot qui ajoute un jet au monde décale les dés d'une graine fixe. MyEdO/game#7188 */
-export function premierePartie(parcours: (o: PartieDeLHote) => boolean): { graine: number; o: PartieDeLHote } {
+export function premierePartie(parcours: (o: PartieDeLHote) => boolean, coeur?: unknown): { graine: number; o: PartieDeLHote } {
   let refus: unknown;
   for (let graine = 1; graine <= GRAINES; graine++) {
-    const o = ouvrir(graine);
+    const o = ouvrir(graine, coeur);
     try { if (parcours(o)) return { graine, o }; } catch (e) { refus = e; }
     o.partie.fermer();
   }

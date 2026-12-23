@@ -4,13 +4,15 @@
  * de l'Étape de la compagnie du groupe au tour de campagne, sinon celui de la scène ; la visibilité celle du jour de mer actif, sinon celle de la scène. Un intérieur n'en a
  * aucun. #2533 c.6071899887 ; EDOC 08 l.82
  */
-import type { Jeu } from './etat';
+import type { BattleState, Jeu } from './etat';
 import type { TravelRecapDay } from './travelFlow';
-import { tempsPenalise, type Weather } from '../engine/travelStages';
+import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { abriTrouve } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { VoileDeVue } from './monde/lineOfSight';
 import { isIndoor } from './monde/scene';
+import { losBlockingTiles } from './monde/zones';
 import type { IdDeCompagnie } from './designations';
 import { compagnieDeLaPlace, placeDuHeros, type EtatDesPlaces } from './compagnies';
 
@@ -21,6 +23,9 @@ export interface MeteoDuLieu {
   temps?: Weather;
   subi?: Weather;
   visibilite?: string;
+  /** La portée (m) où ce temps borne la vue (`weatherVisibiliteM`), à son créneau ou à toute heure de l'Étape, abri compris.
+   *  EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.52, l.56 */
+  visibiliteM?: number;
 }
 
 /** Le jour de voyage EN COURS de `plan` (`plan.recap`, interruption comprise : l'embuscade se joue sous sa météo), ou
@@ -46,9 +51,13 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
   const etape = travelPlan?.stage ?? (compagnie === undefined ? undefined : etat.tourDeCampagne?.trajets[compagnie]?.stage);
   const enRoute = travelPlan ? activeDayWeather({ travelPlan }) : etape?.weather;
   const temps = enRoute ?? scene?.weather?.id;
-  const penalise = enRoute !== undefined && etape ? etape.close || !abriTrouve(etape.results) : temps && tempsPenalise(temps, etat.gameTime, catalogueDu(etat));
+  const cat = catalogueDu(etat);
+  const aLEtape = enRoute === undefined ? undefined : etape;
+  const tient = temps !== undefined && (aLEtape !== undefined || tempsPenalise(temps, etat.gameTime, cat));
+  const penalise = tient && (!aLEtape || !!aLEtape.close || !abriTrouve(aLEtape.results));
+  const visibiliteM = tient ? weatherVisibiliteM(temps, cat) : undefined;
   const visibilite = travelPlan?.sea?.weather.visibilite ?? scene?.visibilite?.id;
-  return { ...(temps && { temps }), ...(temps && penalise && { subi: temps }), ...(visibilite && { visibilite }) };
+  return { ...(temps && { temps }), ...(temps && penalise && { subi: temps }), ...(visibilite && { visibilite }), ...(visibiliteM !== undefined && { visibiliteM }) };
 }
 
 /** Le temps que subit le héros `heroId` là où se tient sa compagnie (`compagnieDeLaPlace`, `meteoDuLieu`), celui du
@@ -58,3 +67,8 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
   if (place?.ou === 'geole') return undefined;
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }
+
+/** Le voile de la vue au lieu : les cases opaques des zones du combat en cours et la portée où le temps la borne. SOURCE
+ *  UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.56 */
+export const voileDuLieu = (etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }): VoileDeVue =>
+  ({ fumee: losBlockingTiles(etat.battle?.zones), porteeM: meteoDuLieu(etat).visibiliteM });

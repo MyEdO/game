@@ -105,6 +105,7 @@ import {
   surincantationDuMoteur,
   defenseEnv,
 } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
 import {
   bestDefenseMode,
 } from './combatManeuvers';
@@ -368,7 +369,7 @@ function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combat
     + (test.skill ? skillDRBonus(actor, test.skill, undefined, cat) : 0)
     + charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat)
     + offTerrainTestDR(actor, cat)
-    + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);
+    + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s), actor, test, cat) : 0);
 }
 
 

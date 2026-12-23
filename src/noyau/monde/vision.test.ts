@@ -24,6 +24,7 @@ import { METRES_PER_LEVEL } from './relief';
 import { computeStateVisible, sceneLightSources } from '../visionState';
 import { parseWalledAscii } from './asciiMap';
 import { sceneMer } from '../../scenes/fixtures/volumes.testkit';
+import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const structures = collectionDuCatalogue('structures', CAT);
@@ -275,6 +276,12 @@ describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
     expect(v.has(`${6 - R},0,0`)).toBe(true); // bord du rayon : éclairé, en vue
     expect(v.has(`${6 - R - 1},0,0`)).toBe(false); // hors du rayon, près du viewer mais sombre → invisible
   });
+  it('au-delà de la portée du voile, ni case claire ni source lointaine ne se voit (EDOC 08 l.76)', () => {
+    const s = { ...scene(13, 1), metresPerTile: 2, entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
+    const light = computeLightField(s, 1, mapLights(s, CAT), undefined, undefined, CAT);
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 12, darkTiles: 0 }], light, { fumee: [], porteeM: 7 }, undefined, CAT);
+    expect([3, 4, 8].map((x) => v.has(`${x},0,0`))).toEqual([true, false, false]);
+  });
   it('en ténèbres (rayon ambiant 0), on voit une source DISTANTE en vue (feu dans le noir)', () => {
     const s = { ...scene(13, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     const light = computeLightField(s, 0, mapLights(s, CAT), undefined, undefined, CAT); // ténèbres + brasero
@@ -438,7 +445,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
   ];
 
   const vueAu = (carte: Scene, x: number, y: number, z: number) =>
-    computeStateVisible({ catalogue: CAT, scene: carte, battle: null, party: [], meneurChoisi: null, partyPos: z ? { x, y, z } : { x, y }, gameTime: DAY, lightLevel: null });
+    computeStateVisible({ catalogue: CAT, scene: carte, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: z ? { x, y, z } : { x, y }, gameTime: DAY, lightLevel: null });
 
   it('la carte-fixture porte bien les cinq cas du contrat — refend pleine, porte, fenêtre, clayonnage, étage', () => {
     const carte = carteTemoin();

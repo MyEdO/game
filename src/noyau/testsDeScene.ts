@@ -29,6 +29,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { markActed } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
 import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
@@ -165,7 +166,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         // Le DR d'un Chef de guerre en vue, pris par le Test réussi, ne se reprend pas ce Round. LDB 10 l.1085
         const enCombat = get().battle;
         const jeteur = enCombat && pt.success ? inBattleId(enCombat, pt.actorId) : undefined;
-        if (enCombat && jeteur && drDuChefDeGuerreEnVue(enCombat, get().scene, jeteur, pt.sujet ?? {}, get().catalogue)) {
+        if (enCombat && jeteur && drDuChefDeGuerreEnVue(enCombat, get().scene, voileDuLieu(get()), jeteur, pt.sujet ?? {}, get().catalogue)) {
           jeteur.chefDeGuerreRound = enCombat.round;
           set(touchActors(get()));
         }

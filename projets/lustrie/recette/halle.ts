@@ -3,8 +3,8 @@
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { effetDArgentDuGroupe, fenetreDuJeu, flowFromEffects, marcheEnVue } from '../../../src/noyau';
-import { garder, ouvrir } from '../partie';
-import { pilote } from '../pilote.testkit';
+import { garder } from '../partie';
+import { pilote, premierePartie } from '../pilote.testkit';
 
 function sauvegarde(o: PartieDeLHote): Record<string, string> {
   const contenu = new Map<string, string>();
@@ -17,58 +17,58 @@ function sauvegarde(o: PartieDeLHote): Record<string, string> {
   return Object.fromEntries(contenu);
 }
 
+/** La sauvegarde de la première partie que `parcours` mène à son terme. MyEdO/game#7188 */
+function gardee(parcours: (o: PartieDeLHote) => boolean): Record<string, string> {
+  const { o } = premierePartie(parcours);
+  try { return sauvegarde(o); } finally { o.partie.fermer(); }
+}
+
 function halle() {
-  const o = ouvrir(8);
-  const etat = o.partie.etat;
-  const { passer, choisir, agir, decider } = pilote(o);
-  const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;
-  try {
+  let achat: Record<string, string> = {};
+  /** Le marché de Swamp Town vend du bois, et le lot acheté s'y revend. */
+  function boisRevendable(o: PartieDeLHote): boolean {
+    const etat = o.partie.etat;
+    const { passer, choisir, agir, decider } = pilote(o);
+    const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;
     choisir('swamp-town');
     passer();
     agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
     choisir(NOM_DE_VERBE.ouvrirLeMarche);
     passer(jusqua('marcheDeTerre'));
-    const bois = 'bois-terre';
-    const offre = marcheEnVue(etat(), etat().catalogue)?.offres.find((e) => e.id === bois);
-    if (!offre) throw new Error('Bois absent de la halle.');
+    const offre = marcheEnVue(etat(), etat().catalogue)?.offres.find((e) => e.id === 'bois-terre');
+    if (!offre) return false;
     agir({ type: offre.acheter.geste.verbe, args: offre.acheter.geste.args });
     agir({ type: NOM_DE_VERBE.fenetreChoisir, args: ['marcheDeTerre', 'encombrement', 20] });
-    const achat = sauvegarde(o);
+    achat = sauvegarde(o);
     decider(true);
     decider('acheter');
     passer(jusqua('marcheDeTerre'));
     const lots = marcheEnVue(etat(), etat().catalogue)?.cargaison.flatMap((c) => c.lots);
-    if (!lots?.some((l) => l.cargo === offre.id && l.enc === 20 && !l.vendre.refus)) throw new Error('Lot de bois non vendable.');
-    const vente = sauvegarde(o);
-    return { achat, vente };
-  } finally { o.partie.fermer(); }
+    return !!lots?.some((l) => l.cargo === offre.id && l.enc === 20 && !l.vendre.refus);
+  }
+  const vente = gardee(boisRevendable);
+  return { achat, vente };
 }
 
 /** L'échoppe de Swamp Town ouverte à une compagnie qui rapporte les ornements d'une pyramide, le lot à 7 CO. Lustria 84 l.45 */
-function butin() {
-  const o = ouvrir(8);
+function butin(o: PartieDeLHote): boolean {
   const { passer, choisir, agir } = pilote(o);
-  try {
-    choisir('swamp-town');
-    passer();
-    agir(o.partie.jouerLeFlowDeScene({
-      label: 'Butin de la pyramide',
-      flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'ornements-d-or' }, price: { gold: 7, silver: 0, brass: 0 } }] }]),
-    }));
-    choisir('boutique/');
-    return sauvegarde(o);
-  } finally { o.partie.fermer(); }
+  choisir('swamp-town');
+  passer();
+  agir(o.partie.jouerLeFlowDeScene({
+    label: 'Butin de la pyramide',
+    flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'ornements-d-or' }, price: { gold: 7, silver: 0, brass: 0 } }] }]),
+  }));
+  choisir('boutique/');
+  return true;
 }
 
 /** À la fondation, la cogue est à quai et le marché maritime du comptoir est accessible. */
-function port() {
-  const o = ouvrir(2);
+function port(o: PartieDeLHote): boolean {
   const { passer, choisir } = pilote(o);
-  try {
-    choisir(NOM_DE_VERBE.ouvrirLePort);
-    passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'port');
-    return sauvegarde(o);
-  } finally { o.partie.fermer(); }
+  choisir(NOM_DE_VERBE.ouvrirLePort);
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'port');
+  return true;
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify({ ...halle(), butin: butin(), port: port() }));
+if (import.meta.main) process.stdout.write(JSON.stringify({ ...halle(), butin: gardee(butin), port: gardee(port) }));

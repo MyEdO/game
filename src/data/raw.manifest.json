@@ -258,7 +258,7 @@
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Météo",
     "ticket": "#6498",
-    "bloque": "Non joués : la visibilité réduite en combat (Lustria 83 l.48, l.52, l.56), la donnée `visibiliteM` n’étant pas lue, et la poudre exposée gâtée par la Pluie torrentielle (l.56), qui n’empêche que le tir ; la mauvaise humeur des Averses, sans valeur (l.52), et les sons sous un cri qu’elle couvre (l.56), le jeu ne graduant pas la force d’un son."
+    "bloque": "Non joués : la mauvaise humeur des Averses, sans valeur (l.52), et les sons sous un cri qu’elle couvre (l.56), le jeu ne graduant pas la force d’un son."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-activites-de-voyage-endeavours",

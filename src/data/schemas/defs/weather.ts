@@ -71,8 +71,8 @@ const doc = document(
        *  patron de l'enveloppe (`grammaire/document.ts`) : tant que le nom venait du catalogue i18n, le
        *  non-vide était acquis par construction — la donnée reprend la garantie avec la charge. */
       label: z.string().min(1),
-      /** Visibilité en mètres (0 ≈ nulle) — plafonne la portée du tir en combat. */
-      visibiliteM: z.number().optional(),
+      /** La portée (m) où ce temps borne la vue (`VoileDeVue`) ; absente, il ne la réduit pas. EDOC 08 l.76, l.82 */
+      visibiliteM: z.number().positive().optional(),
       /** Armes à distance INUTILES (blizzard). */
       rangedUseless: z.boolean().optional(),
       /** Poudre à canon exposée inutilisable (pluie diluvienne). */

@@ -25,11 +25,11 @@ import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi, solDuRegard } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
-import { ancreDeLaScene, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
+import { ancreDeLaScene, footprintChebyshev, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
 import { pointDeCase, type Pt } from './path';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
-import { chebyshev } from '../../engine/grid';
+import { casesDansLaPortee, chebyshev } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -177,9 +177,28 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
   return worst(trajet, couvertDArete(scene, tireur, cible, cranDeCouvertEnMoins, cat));
 }
 
+/** Ce qui voile la vue d'un lieu : les cases de fumée, et la portée (m) au-delà de laquelle le temps ne laisse rien voir
+ *  (`MeteoDuLieu.visibiliteM`), sans portée quand il ne la réduit pas. */
+export interface VoileDeVue { fumee: readonly Pt[]; porteeM?: number }
+export const SANS_VOILE: VoileDeVue = Object.freeze({ fumee: [] });
+
+/** Un bout de Ligne de Vue : une case, ou l'ancre d'une empreinte de côté `cote` (cases). */
+export interface PointVu extends Pt { cote?: number }
+
+/** La case d'un corps sous son empreinte. */
+export interface PointDeVue extends PointVu { cote: number }
+
+/** Le point de vue de `c` posé en `pos`, sous son empreinte (`footprintN`). */
+export const pointDeVueDe = <P extends Pt>(c: Pick<Combatant, 'size' | 'footprint'>, pos: P, cat: Catalogue = catalogueDuProcessus()): P & PointDeVue =>
+  ({ ...pos, cote: footprintN(c, cat) });
+
+/** La portée du voile (cases) à `mpt` mètres par case, infinie sans : la case au contact se voit toujours. EDOC 08 l.76, l.82 ;
+ *  Lustria 83 l.48, l.56 */
+export const porteeDuVoile = ({ porteeM }: VoileDeVue, mpt: number): number => (porteeM === undefined ? Infinity : casesDansLaPortee(porteeM, mpt));
+
 /**
  * Couvert + Ligne de Vue du tireur `from` vers la cible `to`. `occupants` = cases occupées par
- * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `smoke` = cases enfumées
+ * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `voile` = portée de la vue et cases enfumées
  * (Souffle (Fumée)) qui BLOQUENT entièrement la vue (RAW « bloquant les Lignes de vue ») —
  * y compris si le tireur ou la cible est DANS la fumée. `blocked:true` = pas de tir (la Ligne de Vue
  * est requise pour tirer, `13` l.114) ; un bloqueur de vue ADJACENT à la cible = couverture totale
@@ -192,19 +211,20 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
  */
 export function lineOfSightCover(
   scene: Scene,
-  from: Pt,
-  to: Pt,
+  from: PointVu,
+  to: PointVu,
   occupants: Pt[],
-  smoke: Pt[] = [],
+  voile: VoileDeVue = SANS_VOILE,
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
+  if (footprintChebyshev(from, from.cote ?? 1, to, to.cote ?? 1) > porteeDuVoile(voile, sceneMetresPerTile(scene))) return { blocked: true, cover: 'totale' };
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
   // Z-AWARE (#805) : les murs/dead-ground sont déjà filtrés par étage (sameFloor/hauteurDe) — la fumée
   // suit le même patron. Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
   // héritée sans `z` (appelant tiers) retombe sur le SOL (`0`) — une fumée au sol n'aveugle QUE le sol.
-  if (smoke.length) {
+  if (voile.fumee.length) {
     const shotZ = from.z ?? 0;
-    const smoky = (p: Pt) => smoke.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
+    const smoky = (p: Pt) => voile.fumee.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
     if (smoky(from) || smoky(to) || tilesBetween(from, to).some(smoky)) return { blocked: true, cover: 'totale' };
   }
   // Murs d'arête (Scene.walls) : barrière pleine entre deux cases → vue entièrement bloquée.
@@ -257,12 +277,12 @@ export function lineOfSightCover(
   return { blocked: false, cover };
 }
 
-/** Ligne de Vue DÉGAGÉE de `from` vers `to` (fumées comprises) ? Wrapper bas-niveau UNIQUE du
+/** Ligne de Vue DÉGAGÉE de `from` vers `to` (voile compris) ? Wrapper bas-niveau UNIQUE du
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
  *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`, `hasFoeInLoS`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
-export const losClear = (scene: Scene, from: Pt, to: Pt, smoke: Pt[] = [], cat: Catalogue = catalogueDuProcessus()): boolean =>
-  !lineOfSightCover(scene, from, to, [], smoke, cat).blocked;
+export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
 
 /** Une cible posée (`pos`), telle que `pointVise` la lit. */
 export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint'>;
@@ -282,9 +302,9 @@ function plancherLePlusHaut(scene: Scene, x: number, y: number, cat: Catalogue):
  *  chaque site qui vise une cible. Une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`) se vise par la
  *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
  *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
- *  proche. Toute autre cible : sa `pos`. #4106 */
-export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> {
-  if (!ancreDeLaScene(cible)) return cible.pos!;
+ *  proche. Toute autre cible : sa `pos`, sous son empreinte (`pointDeVueDe`). #4106 */
+export function pointVise(scene: Scene, depuis: PointDeVue, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> & PointVu {
+  if (!ancreDeLaScene(cible)) return pointDeVueDe(cible, cible.pos!, cat);
   if (isStructure(cible)) return structureAimCell(depuis, cible);
   const pont = footprintTiles(cible.pos!, footprintN(cible, cat))
     .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y, cat) ?? [])
@@ -293,14 +313,14 @@ export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: Los
 }
 
 /** La Ligne de Vue de `depuis` vers `cible` est-elle dégagée au point qu'il en vise (`pointVise`) ? */
-export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): boolean =>
+export const cibleDegagee = (scene: Scene, depuis: PointDeVue, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): boolean =>
   voit(depuis, pointVise(scene, depuis, cible, voit, cat));
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).
  *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. */
-export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: Pt, smoke: Pt[] = [], cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foes.some((e) => e.pos && losClear(scene, e.pos, pos, smoke, cat));
+export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return foes.some((e) => e.pos && losClear(scene, pointDeVueDe(e, e.pos, cat), pos, voile, cat));
 }
 
 /**
@@ -310,25 +330,25 @@ export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: Pt, smoke: P
  * REJOUE l'énumération entière à deux budgets de mouvement supérieurs (Charge puis Course). Le mémo
  * rend la case déjà évaluée sans re-tracer le rayon.
  *
- * La scène, les fumées et le catalogue sont capturés à la création. Les occupants sont toujours absents.
+ * La scène, le voile et le catalogue sont capturés à la création. Les occupants sont toujours absents.
  * Le mémo ne vaut que pour ces entrées : c'est ce qui
  * borne sa validité, pas une convention d'appel. Sa DURÉE de vie est la décision : les positions, les
  * `scene.flags` (porte ouverte, structure abattue) et le relief n'y bougent pas. Il ne vit JAMAIS au
  * niveau du module : aucune fuite entre deux tours, aucune dépendance à l'ordre des tests.
  */
 export interface LosMemo {
-  /** `lineOfSightCover(scène, from, to, [], fumées)` mémoïsé. */
-  cover(from: Pt, to: Pt): { blocked: boolean; cover: CoverClass };
-  /** `losClear(scène, from, to, fumées)` mémoïsé (même entrée de mémo que `cover`). */
-  clear(from: Pt, to: Pt): boolean;
+  /** `lineOfSightCover(scène, from, to, [], voile)` mémoïsé. */
+  cover(from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass };
+  /** `losClear(scène, from, to, voile)` mémoïsé (même entrée de mémo que `cover`). */
+  clear(from: PointVu, to: PointVu): boolean;
 }
 
-export function makeLosMemo(scene: Scene, smoke: Pt[] = [], cat: Catalogue = catalogueDuProcessus()): LosMemo {
+export function makeLosMemo(scene: Scene, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): LosMemo {
   const cache = new Map<string, { blocked: boolean; cover: CoverClass }>();
-  const cover = (from: Pt, to: Pt): { blocked: boolean; cover: CoverClass } => {
-    const k = `${from.x},${from.y},${from.z ?? 0}|${to.x},${to.y},${to.z ?? 0}`;
+  const cover = (from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass } => {
+    const k = `${from.x},${from.y},${from.z ?? 0},${from.cote ?? 1}|${to.x},${to.y},${to.z ?? 0},${to.cote ?? 1}`;
     let v = cache.get(k);
-    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], smoke, cat); cache.set(k, v); }
+    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], voile, cat); cache.set(k, v); }
     return v;
   };
   return { cover, clear: (from, to) => !cover(from, to).blocked };

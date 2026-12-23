@@ -27,10 +27,10 @@ import {
   type GrilleDesPlanchers,
 } from './opacite';
 import { oeilDeLaCase } from './iso';
-import { hauteursVisees, regardCache } from './lineOfSight';
+import { SANS_VOILE, hauteursVisees, porteeDuVoile, regardCache, type PointVu, type VoileDeVue } from './lineOfSight';
 import { etendueDeLArete } from './aretes';
 import { sceneIsDark } from './sceneRules';
-import { ancreDuDecor } from './footprint';
+import { ancreDuDecor, footprintChebyshev } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
 import { chebyshev } from '../../engine/grid';
@@ -41,17 +41,20 @@ import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { effetsAgissants, type EffetSuspendable } from '../../engine/suspension';
 
-/** Un observateur : sa case, son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
+/** Un observateur : sa case, sous son empreinte (`PointVu`), son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
  *  (cases qu'il voit en pleine lumière sous une lumière non nulle), l'extension que sa Vision nocturne donne au rayon de
  *  chaque source, et s'il voit dans l'obscurité comme en plein jour. `LDB 11 l.176` ; `LDB 85 l.191` ; `CRB 115 l.80-82` */
 export interface Viewer {
-  pos: Pt;
+  pos: PointVu;
   z?: number;
   radiusTiles: number;
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
 }
+
+/** La distance (cases) de l'empreinte de `spectateur` à la case `c`. LDB 15 l.12 */
+const distanceDuRegard = ({ pos }: Viewer, c: Pt): number => footprintChebyshev(pos, pos.cote ?? 1, c, 1);
 
 /** Une source de lumière ponctuelle (torche portée, brasero posé…). */
 export interface LightSource {
@@ -326,7 +329,7 @@ export function combatantLights(c: {
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
   if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur.seesInDark) return 'plein';
-  if (chebyshev(spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
+  if (distanceDuRegard(spectateur, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
 }
 
@@ -359,7 +362,7 @@ function falloff(d: number, radius: number): number {
  * `LDB 11 l.176`
  */
 export function computeLightField(
-  scene: Scene, ambient: number, sources: readonly LightSource[], smoke: Pt[] = [],
+  scene: Scene, ambient: number, sources: readonly LightSource[], smoke: readonly Pt[] = [],
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(), extensionTiles = 0,
 ): LightField {
   const opacite = occ ?? buildOpaque(scene, cat);
@@ -393,12 +396,13 @@ export function computeLightField(
  * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
  */
 export function computeVisible(
-  scene: Scene, viewers: Viewer[], light: LightField, smoke: Pt[] = [],
+  scene: Scene, viewers: Viewer[], light: LightField, voile: VoileDeVue = SANS_VOILE,
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
-  const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
+  const plafond = porteeDuVoile(voile, sceneMetresPerTile(scene));
+  const smokeSet = new Set(voile.fumee.map((s) => `${s.x},${s.y}`));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
   const seuilDeVue = regle('eclairage-seuil-de-vue', cat);
@@ -409,12 +413,13 @@ export function computeVisible(
     const z = v.z ?? 0;
     const viewerH = hauteurDe(scene, { ...v.pos, z });
     const oeil = viewerH + oeilDeLaCase(scene, { ...v.pos, z }, cat);
-    const R = Math.max(v.radiusTiles, v.darkTiles);
-    const [x0, x1] = bornes(v.pos.x, R, w - 1);
-    const [y0, y1] = bornes(v.pos.y, R, h - 1);
+    const R = Math.min(plafond, Math.max(v.radiusTiles, v.darkTiles));
+    const debord = (v.pos.cote ?? 1) - 1;
+    const [x0, x1] = bornes(v.pos.x, R + debord, w - 1);
+    const [y0, y1] = bornes(v.pos.y, R + debord, h - 1);
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
-        const d = chebyshev(v.pos, { x, y });
+        const d = distanceDuRegard(v, { x, y });
         if (d > R) continue;
         for (let zr = Math.max(z, maxZ); zr >= 0; zr--) {
           const k = `${x},${y},${zr}`;
@@ -440,7 +445,9 @@ export function computeVisible(
         const vz = v.z ?? 0;
         const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
         const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }, cat), cible: hauteursVisees(scene, { x, y, z }, cat) };
-        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, solDuRegard(scene, { ...v.pos, z: vz }, { x, y, z }), regard)) {
+        const d = distanceDuRegard(v, { x, y });
+        if (d > plafond) continue;
+        if ((d === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, solDuRegard(scene, { ...v.pos, z: vz }, { x, y, z }), regard)) {
           vis.add(k);
           const pied = piedDeMasse(scene, opacite, x, y, z);
           if (pied) pieds.push({ ...pied, rang: -1 });
@@ -450,10 +457,10 @@ export function computeVisible(
     }
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
-    const R = Math.max(v.radiusTiles, v.darkTiles);
+    const R = Math.min(plafond, Math.max(v.radiusTiles, v.darkTiles));
     const oeil = hauteurDe(scene, { ...v.pos, z }) + oeilDeLaCase(scene, { ...v.pos, z }, cat);
     for (const pied of pieds) {
-      const d = chebyshev(v.pos, pied);
+      const d = distanceDuRegard(v, pied);
       if (d > R) continue;
       const faces = pied.masses.filter(({ x, y, dx, dy }) => (v.pos.x - x) * dx + (v.pos.y - y) * dy >= 1);
       if (!faces.length) continue;

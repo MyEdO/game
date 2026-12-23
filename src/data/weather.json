@@ -453,7 +453,7 @@
           }
         ]
       },
-      "visibiliteM": 0,
+      "visibiliteM": 5,
       "physicalTestMod": -10,
       "powderUseless": true,
       "lightningNervous": true,
@@ -467,7 +467,8 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
         "note": "EDOC 8 « Pluie diluvienne » l.82"
-      }
+      },
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
     },
     {
       "id": "neige",
@@ -519,7 +520,7 @@
           }
         ]
       },
-      "visibiliteM": 0,
+      "visibiliteM": 5,
       "movementWalkOnly": true,
       "rangedUseless": true,
       "resistanceTest": {
@@ -537,7 +538,8 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
         "note": "EDOC 8 « Blizzard » l.127"
-      }
+      },
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable."
     },
     {
       "id": "moiteur-etouffante",
@@ -667,7 +669,7 @@
           }
         ]
       },
-      "visibiliteM": 0,
+      "visibiliteM": 5,
       "physicalTestMod": -10,
       "powderUseless": true,
       "lightningNervous": true,
@@ -770,7 +772,7 @@
         "page": 203,
         "note": "Lustria 83 l.56"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable."
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
     },
     {
       "id": "tempete-tropicale",
@@ -789,7 +791,7 @@
           }
         ]
       },
-      "visibiliteM": 0,
+      "visibiliteM": 5,
       "physicalTestMod": -10,
       "powderUseless": true,
       "lightningNervous": true,
@@ -939,7 +941,7 @@
         "page": 203,
         "note": "Lustria 83 l.60"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables."
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
     }
   ],
   "temperatures": [

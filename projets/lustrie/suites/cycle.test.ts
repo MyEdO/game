@@ -140,9 +140,21 @@ it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagn
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+/** Une fouille, le marché de Swamp Town, et la compagnie rentre au comptoir. */
+function fouilleEtRentre(o: PartieDeLHote): boolean {
+  const { passer, choisir } = pilote(o);
+  for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town', 'ouvrirLeMarche']) choisir(id);
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'marcheDeTerre');
+  choisir(COLONIE);
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'recitDeVoyage');
+  return lieuDuGroupe(o.partie.etat())?.id === COLONIE && o.partie.etat().travelRecap?.status === 'arrived';
+}
+
 it('part, fouille, passe au marché et ne rouvre la semaine qu’après le récit du retour', () => {
-  const o = ouvrir(7);
-  const { zones, passer, choisir } = pilote(o);
+  const trouvee = premierePartie(fouilleEtRentre);
+  trouvee.o.partie.fermer();
+  const o = ouvrir(trouvee.graine);
+  const { passer, choisir } = pilote(o);
   const etat = o.partie.etat;
   try {
     expect(cycle(o).commandes).toEqual([]);
@@ -165,11 +177,6 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     choisir('ouvrirLeMarche');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
     expect(fenetreDuJeu(etat())?.cle).toBe('marcheDeTerre');
-    const halle = zones()['fenetre.corps'];
-    expect(halle.some((e) => e.id.startsWith('offre/'))).toBe(false);
-    expect(halle.find((e) => e.id === 'marche/vide')?.type).toBe('ligne');
-    expect(halle.find((e) => e.id === 'marche/production')).toMatchObject({ valeur: 'Bois, Produits de luxe' });
-    expect(halle.find((e) => e.id === 'marche/demande')).toMatchObject({ valeur: 'Vivres' });
     choisir(COLONIE);
     passer(() => fenetreDuJeu(etat())?.cle === 'recitDeVoyage');
     const arrivee = etat();
@@ -181,6 +188,26 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     expect(etat().interlude?.weeks).toBe(1);
     expect(cycle(o).objectif).toBe('De retour au comptoir');
     expect(cycle(o).commandes).toEqual([]);
+  } finally { o.partie.fermer(); }
+}, 60_000);
+
+/** Le marché de Swamp Town s'ouvre sans aucune offre. */
+function halleSansOffre(o: PartieDeLHote): boolean {
+  const { passer, choisir } = pilote(o);
+  choisir('swamp-town');
+  choisir('ouvrirLeMarche');
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'marcheDeTerre');
+  return marcheEnVue(o.partie.etat(), o.partie.etat().catalogue)?.offres.length === 0;
+}
+
+it('la halle sans offre le dit, avec ce que le lieu produit et demande', () => {
+  const { o } = premierePartie(halleSansOffre);
+  try {
+    const halle = pilote(o).zones()['fenetre.corps'];
+    expect(halle.some((e) => e.id.startsWith('offre/'))).toBe(false);
+    expect(halle.find((e) => e.id === 'marche/vide')?.type).toBe('ligne');
+    expect(halle.find((e) => e.id === 'marche/production')).toMatchObject({ valeur: 'Bois, Produits de luxe' });
+    expect(halle.find((e) => e.id === 'marche/demande')).toMatchObject({ valeur: 'Vivres' });
   } finally { o.partie.fermer(); }
 }, 60_000);
 
@@ -201,20 +228,20 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(235, '4e');
+/** La compagnie, arrivée à Swamp Town, y ouvre la boutique, un joyau au sac. */
+function porteUnJoyauALaBoutique(o: PartieDeLHote): boolean {
+  const { agir, choisir, passer } = pilote(o);
+  choisir('swamp-town');
+  passer();
+  agir(o.partie.jouerLeFlowDeScene({ label: 'Trouvaille', flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'joyau' } }] }]) }));
+  choisir('boutique');
+  return marchandEnVue(o.partie.etat(), o.partie.etat().catalogue) !== null;
+}
+
+it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6506)', () => {
+  const { o } = premierePartie(porteUnJoyauALaBoutique, '4e');
   try {
-    const { choisir, agir, passer, pratiquer } = pilote(o);
-    passer(() => o.partie.etat().interlude?.phase === 'activities');
-    pratiquer(o.partie.etat().party[0].id, 'rationnement');
-    choisir('bassins-de-jade');
-    choisir('entrerAuSite');
-    choisir('fouille/eviter-la-patrouille');
-    choisir('fouille/plonger-dans-les-ruines');
-    choisir('fouille/fuir-la-patrouille');
-    choisir('quitterLeSite');
-    choisir('skeggi');
-    choisir('boutique');
+    const { agir } = pilote(o);
     const boutique = () => marchandEnVue(o.partie.etat(), o.partie.etat().catalogue)!;
     const avant = boutique();
     const joyau = avant.vente.heros.flatMap((h) => h.possessions).find((p) => p.objet === 'joyau')!;

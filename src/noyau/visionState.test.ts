@@ -9,6 +9,7 @@ import type { Combatant } from '../engine/types';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { MUR_DE_CHATEAU_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 
@@ -69,7 +70,7 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
   });
 
   it('c’est bien CETTE liste que le champ de lumière consomme (aucune seconde collecte)', () => {
-    const input = { catalogue: CAT, scene: avecBrasero(), battle: null, party: [porteur('h1', 1, 1, true)], meneurChoisi: null, partyPos: { x: 1, y: 1 }, gameTime: DAY, lightLevel: 0 };
+    const input = { catalogue: CAT, scene: avecBrasero(), battle: null, party: [porteur('h1', 1, 1, true)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 1 }, gameTime: DAY, lightLevel: 0 };
     const attendu = computeLightField(input.scene, 0, sceneLightSources(input, CAT), undefined, undefined, CAT);
     const { light } = sceneLightField(input, undefined, CAT);
     for (const [x, y] of [[5, 0], [1, 1], [8, 2]]) expect(light.at(x, y)).toBeCloseTo(attendu.at(x, y), 12);
@@ -85,7 +86,7 @@ describe('la vision et la lumière sous deux catalogues privés', () => {
     const couloir = scene(5, 1, [{ x: 1, y: 0, side: 'E', structure: cloison.id }]);
     const porteurDeLumiere = porteur('h1', 0, 0, true);
     const entree = { scene: couloir, battle: null, party: [porteurDeLumiere], meneurChoisi: null,
-      partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: 0 };
+      partyPos: { x: 0, y: 0 }, ...AUCUN_VOYAGE, gameTime: DAY, lightLevel: 0 };
     const derriere = '2,0,0';
 
     const ferme = { ...entree, catalogue: fermee };
@@ -145,7 +146,7 @@ describe('relais à étage — la lumière PORTÉE éclaire l’étage de son po
 describe('computeStateVisible — exploration', () => {
   it('voit dans le rayon, bloqué par un mur', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]); // arête (2,0)|(3,0)
-    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(vis.has('0,0,0')).toBe(true);
     expect(vis.has('2,0,0')).toBe(true);
     expect(vis.has('3,0,0')).toBe(false); // derrière le mur
@@ -156,7 +157,7 @@ describe('computeStateVisible — combat (union des héros vivants)', () => {
   it('un héros de chaque côté du mur → union couvre les deux côtés', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
     const battle = { combatants: [hero(0, 0), hero(5, 0)] } as any;
-    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(vis.has('2,0,0')).toBe(true); // vu par le héros A
     expect(vis.has('3,0,0')).toBe(true); // vu par le héros B (de l'autre côté)
   });
@@ -164,7 +165,7 @@ describe('computeStateVisible — combat (union des héros vivants)', () => {
     const down = { ...hero(5, 0), dead: true } as Combatant;
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
     const battle = { combatants: [hero(0, 0), down] } as any;
-    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(vis.has('3,0,0')).toBe(false); // le seul à voir derrière le mur est à terre
   });
 });
@@ -172,7 +173,7 @@ describe('computeStateVisible — combat (union des héros vivants)', () => {
 describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutualise sceneLightField)', () => {
   it('le `visible` est IDENTIQUE à computeStateVisible pour la même entrée, + un champ de lumière utilisable', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
-    const input = { catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null };
+    const input = { catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null };
     const only = computeStateVisible(input);
     const both = computeStateVisibleAndLight(input);
     expect([...both.visible].sort()).toEqual([...only].sort());
@@ -182,7 +183,7 @@ describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutu
   it('un pas qui ne change ni lumière, ni fumée, ni regard du groupe rend la MÊME vue ; un héros qui marche en rend une autre', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
     const ennemi = (pv: number) => ({ id: 'e1', kind: 'ennemi', pos: { x: 5, y: 0 }, wounds: { current: pv, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
-    const vue = (h: Combatant, e: Combatant) => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: { combatants: [h, e] }, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    const vue = (h: Combatant, e: Combatant) => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: { combatants: [h, e] }, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     const avant = vue(hero(0, 0), ennemi(10));
     expect(vue(hero(0, 0), ennemi(4)), 'l’ennemi blessé').toBe(avant);
     const apres = vue(hero(3, 0), ennemi(4));
@@ -190,7 +191,7 @@ describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutu
   });
 
   it('scène absente : `visible` vide + lumière PLATE valide (jamais undefined)', () => {
-    const both = computeStateVisibleAndLight({ catalogue: CAT, scene: null, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    const both = computeStateVisibleAndLight({ catalogue: CAT, scene: null, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(both.visible.size).toBe(0);
     expect(both.light.at(0, 0)).toBe(1);
   });
@@ -208,8 +209,8 @@ describe('REVEAL_ALL (brouillard OFF) — le `visible` de la carte entière gard
   it('deux pas consécutifs sur la MÊME scène rendent le MÊME Set (référence), couvrant toutes les cases', () => {
     const s = scene(4, 3);
     const [a, b] = withRevealAll(() => [
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(1, 0)], meneurChoisi: null, partyPos: { x: 1, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
+      computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
+      computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(1, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
     ]);
     expect(b).toBe(a); // ← échoue si `allTiles` n'est plus mémoïsé par référence de scène
     expect(a.size).toBe(4 * 3);
@@ -220,8 +221,8 @@ describe('REVEAL_ALL (brouillard OFF) — le `visible` de la carte entière gard
     const s1 = scene(4, 3);
     const s2 = scene(2, 2);
     const [a, c] = withRevealAll(() => [
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s1, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s2, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
+      computeStateVisibleAndLight({ catalogue: CAT, scene: s1, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
+      computeStateVisibleAndLight({ catalogue: CAT, scene: s2, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
     ]);
     expect(c).not.toBe(a);
     expect(c.size).toBe(2 * 2);
@@ -230,8 +231,8 @@ describe('REVEAL_ALL (brouillard OFF) — le `visible` de la carte entière gard
 
   it('le brouillard REVENU redonne la vue calculée, pas la carte entière', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
-    withRevealAll(() => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }));
-    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    withRevealAll(() => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }));
+    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(vis.has('5,0,0')).toBe(false); // derrière l'arête murée : le mur occulte de nouveau
   });
 });

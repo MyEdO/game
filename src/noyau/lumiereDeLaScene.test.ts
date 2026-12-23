@@ -10,7 +10,7 @@ import { couleurDeMatiere } from './monde/volume/matieres';
 import { posesDesDecors } from './monde/volume/volume';
 import type { Combatant } from '../engine/types';
 import type { TravelPlan } from './travelFlow';
-import { voyageSous } from './meteoDuLieu.testkit';
+import { AUCUN_VOYAGE, voyageSous } from './meteoDuLieu.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const ambiance = CAT['ambiance.json'];
@@ -18,7 +18,7 @@ const MIDI = 12 * 60;
 const MINUIT = 0;
 
 function etat(scene: Scene, gameTime: number, lightLevel: number | null = null, travelPlan: TravelPlan | null = null) {
-  return { scene, battle: null, travelPlan, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime, lightLevel, explored: {} };
+  return { scene, battle: null, ...AUCUN_VOYAGE, travelPlan, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime, lightLevel, explored: {} };
 }
 
 describe('lumiereDeLaScene', () => {

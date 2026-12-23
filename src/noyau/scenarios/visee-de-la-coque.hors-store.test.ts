@@ -22,7 +22,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-type Case = { x: number; y: number; z: number };
+type Case = { x: number; y: number; z: number; cote: 1 };
 const g = () => banc.getState();
 const construire = (id: string) => testScenarios.find((s) => s.id === id)!.construire(idsDeTest, g().catalogue);
 const cle = (c: Case) => `${c.x},${c.y},${c.z}`;
@@ -37,7 +37,7 @@ function dehors(raw: Scene, scene: Scene): Case[] {
   for (const { z } of scene.layers) for (let y = 0; y < scene.dimensions.h; y++) for (let x = 0; x < scene.dimensions.w; x++) {
     if (!isWalkable(scene, x, y, z, nage, g().catalogue)) continue;
     if (prov.flottaison.has(`${x},${y},0`) || prov.cases.has(`${x},${y},${z}`)) continue;
-    out.push({ x, y, z });
+    out.push({ x, y, z, cote: 1 });
   }
   return out;
 }
@@ -51,7 +51,7 @@ function pontHaut(scene: Scene, coque: Combatant): Case[] {
     const zs = scene.layers.map((l) => l.z).filter((z) => plancherPresent(scene, x, y, z, g().catalogue));
     if (!zs.length) return [];
     const z = zs.reduce((a, b) => (heightAt(scene, x, y, b) > heightAt(scene, x, y, a) ? b : a));
-    return [{ x, y, z }];
+    return [{ x, y, z, cote: 1 }];
   });
 }
 
@@ -179,7 +179,7 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
     placeCombatant(humain, scene, cale);
     const voit = makeLosMemo(scene).clear;
     for (const c of dehors(raw, scene)) {
-      expect(pointVise(scene, c, humain, voit)).toBe(humain.pos);
+      expect(pointVise(scene, c, humain, voit)).toEqual({ ...humain.pos, cote: 1 });
       expect(cibleDegagee(scene, c, humain, voit)).toBe(losClear(scene, c, humain.pos!));
     }
   });

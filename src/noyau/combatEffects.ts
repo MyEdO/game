@@ -1604,7 +1604,7 @@ export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic
 /** Les sources du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
  *  case éclairée pour lui (`eclairagePourLePorteur`), la cible est dans le noir. CRB 024 l.31 */
 function sourcesDuRegard(s: EtatDeJeu, regarde: readonly Pt[], acteur: Combatant, cat: Catalogue): LigneDeSource[] {
-  const depuis = caseDuRegard(s, acteur);
+  const depuis = caseDuRegard(s, acteur, cat);
   if (!depuis || regarde.some((c) => eclairagePourLePorteur(s, acteur, depuis, c, cat) !== 'noir')) return [];
   const noir = ligneDeRegle('cible-dissimulee', 'obscurite', undefined, cat);
   if (noir && !('sens' in noir)) throw new Error('Règle « cible-dissimulee » : la rangée « obscurite » en vigueur n’est pas une source de Désavantage.');
