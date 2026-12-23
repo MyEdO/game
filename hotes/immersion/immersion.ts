@@ -6,14 +6,14 @@
  * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
  */
 import {
-  ACESFilmicToneMapping, AgXToneMapping, Box3, CineonToneMapping, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshStandardMaterial, NoToneMapping, Path,
+  ACESFilmicToneMapping, AgXToneMapping, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, Path,
   type Object3D, PerspectiveCamera, Quaternion, Scene, Shape, ShapeGeometry, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
-  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, deposerLeBati, ENJAMBEE_M, espaceDeLaScene, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, posesDesDecors, RAYON_DE_L_OEIL_M, reperesDuReleve, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
-  type AreteDessinee, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
+  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, deposerLeBati, ENJAMBEE_M, espaceDeLaScene, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, pleinDe, posesDesDecors, RAYON_DE_L_OEIL_M, reperesDuReleve, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
+  type AreteDessinee, type Jeu, type JeuDuNoyau, type PoseDeDecor, type Pt, type RoleDAnimation,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
@@ -81,6 +81,9 @@ export interface ImmersionMontee {
   scene: Scene;
   camera: PerspectiveCamera;
   survoler(vue: Panorama | null): void;
+  /** Regarde à la verticale le point `centre` de la scène, sur `hauteurM` mètres de haut, la ville coupée au-dessus du sol où se
+   *  tient `coupe` (`COUPE_M`). */
+  plonger(centre: { x: number; y: number }, hauteurM: number, coupe: Pt): void;
   poserAdresse(arrivee: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil): void;
   dessiner(): void;
   poser(vue: VueDeLOeil): void;
@@ -94,6 +97,12 @@ const PAS_DE_LA_VUE_M = 0.25;
 /** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
 const DETOUR = { facteur: 2, jeuM: 40 };
 const AUCUNE: ReadonlySet<string> = new Set();
+/** Où se coupe la ville vue de haut (m au-dessus d'un sol) : au-dessus des têtes et des meubles, sous le linteau des portes. */
+const COUPE_M = 2.1;
+/** La teinte des murs tranchés par la coupe. */
+const TRANCHE = 0xb9a888;
+/** Ce que la tranche des murs cède (m) à la coupe pour rester en vue. */
+const SOUS_LA_COUPE_M = 0.01;
 
 /** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
 const CHAMP_DE_L_OEIL = 75;
@@ -106,28 +115,26 @@ interface Ville {
   service?: ServiceDeVisite;
 }
 
-async function chargerLaVille({ base, signal }: Ville, cat: JeuDuNoyau['catalogue'], servis: Servis) {
-  const lire = texturesServies(new TextureLoader(), servis.textures);
-  const adresseDeLEau = `${base}/eau.json`;
-  const [eau, vehicules] = await Promise.all([
-    fetch(adresseDeLEau, { signal, cache: 'no-cache' }).then(async (r): Promise<EauDuReleve | undefined> => {
-      if (r.status === 404) return undefined;
-      if (!r.ok) throw new Error(`Relevé inaccessible (${r.status}) : ${adresseDeLEau}`);
-      return r.json();
-    }),
-    posesDesVehicules(base, signal, cat, servis),
-  ]);
+async function lireLEau(base: string, signal?: AbortSignal): Promise<EauDuReleve | undefined> {
+  const adresse = `${base}/eau.json`;
+  const r = await fetch(adresse, { signal, cache: 'no-cache' });
+  if (r.status === 404) return undefined;
+  if (!r.ok) throw new Error(`Relevé inaccessible (${r.status}) : ${adresse}`);
+  return r.json();
+}
+
+async function chargerLaFlotte({ base, signal }: Ville, cat: JeuDuNoyau['catalogue'], servis: Servis) {
   const flotte = new Group();
-  await instancier(flotte, vehicules, servis.fichiers, lire);
+  await instancier(flotte, await posesDesVehicules(base, signal, cat, servis), servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
   flotte.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
-  return { eau, flotte };
+  return flotte;
 }
 
 /** Monte dans `racine` l'immersion de la scène de `etat`, ses textures et ses kits lus de `servis`, sous `reglages` ;
  *  rendue une fois tout chargé, l'ombre calculée sur le monde entier. */
-export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
+export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
   ville?.signal.throwIfAborted();
   const scene3d = etat.scene!;
   const cat = etat.catalogue;
@@ -161,29 +168,31 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   const matieres = new Map<string, Promise<Material>>();
   const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
   const monde = new Group();
-  const [batiment, aretes, { decors, decorsServis }, fond, panorama] = await Promise.all([
+  const [batiment, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     bati,
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     decorsPoses(posesDesDecors(sceneDuVolume, cat), currentSeason(etat.gameTime, cat), mpc, servis),
-    ville && chargerLaVille(ville, cat, servis),
+    releve && !reglages.apercu ? lireLEau(releve, ville?.signal) : undefined,
+    ville && chargerLaFlotte(ville, cat, servis),
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
   await respirer();
   const { lots, cheminees, portes, escaliers, conduits, plans } = batiment;
   deposerLeBati(scene3d, cat, batiment);
   let ouvertes = AUCUNE, espace = espaceDeLaScene(scene3d, cat, { portesOuvertes: ouvertes });
-  const eau = fond?.eau && scene3d.fleuve && { ...fond.eau, fleuve: scene3d.fleuve };
+  const eau = eauDuReleve && scene3d.fleuve && { ...eauDuReleve, fleuve: scene3d.fleuve };
   const { origine } = milieu;
   const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
     .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
   const ensemble = new Group();
   scene.add(ensemble);
-  if (fond) {
-    fond.flotte.position.set(-origine.x, 0, -origine.z);
-    ensemble.add(fond.flotte);
+  const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide }));
+  if (flotte) {
+    flotte.position.set(-origine.x, 0, -origine.z);
+    ensemble.add(flotte);
   }
   // Le sol plat hors du bâti couvre les tracés, la marche et le plan d'eau, percé du lit du fleuve.
-  if (fond || (reglages.apercu && milieu.contours.length)) {
+  if (ville || milieu.contours.length) {
     const etendue = new Box3();
     for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
     etendue.expandByScalar(BORD_DU_SOL_M);
@@ -249,7 +258,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     survol?.pilote.demonter();
     averses?.demonter();
     ciel?.demonter();
-    fond?.flotte.traverse((o) => {
+    flotte?.traverse((o) => {
       if (!(o instanceof InstancedMesh)) return;
       o.dispose();
       o.geometry.dispose();
@@ -276,7 +285,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   }
   const instantDuCiel = () => ville ? ville.climat() : instantFixe!;
   function dessiner() {
-    if (!visible() || !peindre || !oeil) return;
+    if (!visible() || !peindre || !(oeil || survol)) return;
     aDessiner = false;
     if (ciel) {
       camera.updateMatrixWorld();
@@ -314,7 +323,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     const hauteurSous = (oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
       const locale = hauteurDeLOeil(volume.hauteurs, { oeilM, oeilsSousPlafond: plateau.oeilsSousPlafond }, x, y, z);
       if (reglages.apercu && !z) return oeilM > plateau.oeilM ? oeilM : locale ?? oeilM;
-      if (locale !== null || !fond || z !== 0) return locale;
+      if (locale !== null || !ville || z !== 0) return locale;
       const niveau = marche(oeilM).auRez.sol({ x, y }, depuis);
       return niveau === null ? null : niveau + oeilM;
     };
@@ -361,6 +370,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
             pilote: piloterLePanorama(camera, toile, vue, origine),
             position: position.clone(), rotation: rotation.clone(), fov, near,
           };
+          rendu.shadowMap.needsUpdate = true;
           oeil?.suspendre(true);
           habitants?.suspendre(true);
           indications.hidden = true;
@@ -382,10 +392,35 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
         indications.hidden = false;
         etages?.indiquer();
         battants?.indiquer(etages?.auRez());
+        rendu.shadowMap.needsUpdate = true;
       }
-      rendu.shadowMap.needsUpdate = true;
       aDessiner = true;
       derniere = undefined;
+    }
+    /** La tranche des murs et des cloisons à la hauteur `y`, leurs portes et passages ouverts. */
+    function trancher(y: number) {
+      const points: number[] = [], indices: number[] = [];
+      for (const paroi of plans.flatMap((p) => p.planchers.flatMap((c) => c.parois))) {
+        if (paroi.bas >= y || paroi.haut <= y) continue;
+        for (const plein of pleinDe(paroi, paroi.bas, () => true)) {
+          const i = points.length / 3;
+          for (const p of plein) points.push(p.x - origine.x, 0, p.y - origine.z);
+          indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+        }
+      }
+      tranche.geometry.dispose();
+      tranche.geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(points), 3)).setIndex(indices);
+      tranche.position.y = y;
+      if (!tranche.parent) ensemble.add(tranche);
+    }
+    function plonger(centre: { x: number; y: number }, hauteurM: number, coupe: Pt) {
+      const { x, y: z } = enReleve(centre), altitude = (espace.coteDe(coupe) ?? 0) + COUPE_M;
+      if (!tranche.parent || tranche.position.y !== altitude - SOUS_LA_COUPE_M) trancher(altitude - SOUS_LA_COUPE_M);
+      survoler({
+        id: '', nom: '', centre: [x, 0, z], a: 0, b: 0, r: hauteurM, champ: CHAMP_DE_L_OEIL, adapter: 'plan', rapport: 0, pres: 0,
+        rayonMin: hauteurM, rayonMax: hauteurM, inclinaisonMin: 0,
+        plan: { altitude, limitesX: [x, x], limitesZ: [z, z] },
+      });
     }
     function poser(vue: VueDeLOeil) {
       if (demonte) return;
@@ -522,7 +557,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     ajuster();
     accueillirLesHabitants();
     rendu.setAnimationLoop(image);
-    return { rendu, scene, camera, adresses, dessiner, poser, poserAdresse, survoler, demonter };
+    return { rendu, scene, camera, adresses, dessiner, poser, poserAdresse, survoler, plonger, demonter };
   } catch (erreur) {
     demonter();
     throw erreur;

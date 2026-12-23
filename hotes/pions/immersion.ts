@@ -7,9 +7,10 @@
  */
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { ouvrirLaPartieDuCommun, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import type { TerrainEnVue } from '../../src/hote/projection';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
 import type {
-  AdresseDeVille, COURBES, ModeleServi, Panorama, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+  AdresseDeVille, COURBES, ImmersionMontee, ModeleServi, Panorama, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
@@ -51,6 +52,9 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
   }
   return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
 }
+
+/** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
+const finesseDeLImmersion = (l: number, h: number) => densiteDeLEcran(devicePixelRatio, l * h);
 
 export interface Visite {
   scenario: string;
@@ -123,7 +127,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
       : cadrages ?? vuesDuPlan(etat.scene!, donnees!.depart, aspect);
     const vue = vues.find((v) => v.nom === nom) ?? vues[0];
     const reglages: Reglages = {
-      courbe, controle, apercu, finesse: (l, h) => densiteDeLEcran(devicePixelRatio, l * h),
+      courbe, controle, apercu, finesse: finesseDeLImmersion,
     };
     const projection = trace ? { ...etat, scene: { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments } } : etat;
     const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
@@ -144,6 +148,15 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   } finally {
     partie.fermer();
   }
+}
+
+/** Monte dans `racine` la ville d'un combat au déplacement libre (`TerrainEnVue.libre`), que `plonger` fait voir de haut, sur le
+ *  relevé de la ville servie sous l'id de sa scène. MyEdO/game#7456 */
+export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullable<TerrainEnVue['libre']>, avancer: (part: number) => void): Promise<ImmersionMontee> {
+  const [ressources, villes, { monterLImmersion }] = await Promise.all([servis(), lire<VillesServies>('vues/villes.json'), import('../immersion/immersion')]);
+  const ville = villes[etat.scene!.id];
+  if (ville?.releve) ressources.releve = dossierDuReleve(ville.base);
+  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion }, undefined, avancer);
 }
 
 export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {
