@@ -15,7 +15,7 @@
  */
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { AttackResult } from '../engine/combat';
 import type { RegleOptionnelleId } from '../engine/policy';
@@ -41,6 +41,12 @@ export interface CombatHookCtx {
   /** Les cibles d'un sort résolu (`onCastResolved`). */
   targets?: readonly Combatant[];
   weapon?: Weapon;
+  /** L'exemplaire dont se projette l'arme du coup (`onAttackResolved`), lu avant qu'un lancer ne l'ôte à son porteur. */
+  objet?: ItemInstance;
+  /** La munition que le coup a tirée (`onAttackResolved`), lue avant qu'il ne la consomme. */
+  munition?: ItemInstance;
+  /** Où porte la touche (`onHitTaken`). */
+  location?: HitLocation;
   res?: AttackResult;
   /** Journalise une entrée (option : attribuée à un combattant). */
   sink: (entree: EntreeDuJournal, c?: Combatant) => void;

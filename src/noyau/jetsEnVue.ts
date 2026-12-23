@@ -138,7 +138,8 @@ import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn, porteurParId } from './monde/combatants';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
-import { designeDuSujet, drDeLaDifficulte, drDuPorteur } from './ligneDeJet';
+import { drDuPorteur } from '../engine/conditions';
+import { designeDuSujet, drDeLaDifficulte } from './ligneDeJet';
 import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -285,10 +286,12 @@ export interface DetailDObjet {
   objet: { armure: HitLocation } | { id: string; nom: string };
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
+  /** `menacee` : la Localisation où la pièce risque de perdre un PA. ADE3 27 l.21 */
+  lieu?: HitLocation;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
-   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
-   *  artisan) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
-  issue: IssueDObjet | 'reparee' | ConnaissanceDObjet['issue'];
+   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé), `menacee` (un dé va dire si elle s'use), `bloquee` ou
+   *  `debloquee` (son mécanisme), `reparee` (objet tenu remis en état) ou `ajustee` (l'armure à son porteur) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
+  issue: IssueDObjet | 'menacee' | 'reparee' | 'ajustee' | ConnaissanceDObjet['issue'];
   /** `identifiee` : la magie de l'objet connue avec lui. */
   magie?: true;
   /** `evaluee` : l'estimation en sous de cuivre, absente pour un objet sans prix de catalogue. LDB 59 l.41 */
@@ -888,7 +891,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   };
 }
 
-/** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté dans la colonne de DR, ses modificateurs
+/** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
  *  déclarés (`modsDR`), puis les États et passifs du porteur hors combat (`drDuPorteur`) ; le jet posé `r` en garde la
  *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
 function surLeDR(
@@ -1062,6 +1065,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(sort, pc.spellId),
       mods: annonce?.mods,
+      sources: annonce?.sources,
       modsDR: annonce && surLeDR(s, pc.casterId, annonce, r, cat),
       composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);

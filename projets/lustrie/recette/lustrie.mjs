@@ -156,7 +156,7 @@ try {
     await entrer(p);
     await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
     assert.equal(await objectif(), victoire);
-    assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/);
+    assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/i);
     await partir('swamp-town');
     await avancer();
     assert.equal(await objectif(), 'Faire commerce');

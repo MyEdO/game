@@ -32,7 +32,7 @@ import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
 import { roll, d100, plageNaturelle, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
-import { findTableEntry, type DeDeTable } from '../engine/tables';
+import { deDivise, findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
   CascadeRollStep,
@@ -111,11 +111,12 @@ import {
   contexteDuJet,
   drCompte,
 } from '../engine/tests';
+import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert, MAIN_RENDUE } from './combatEffects';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
@@ -384,7 +385,7 @@ export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuPr
  * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés. Deux jets dont l'un se garde passent par la
  * porte de garde (`rollSeam.gardeDeDeuxJets`), jamais par ce geste.
  *
- * Le TOTAL est `totalDuDe(spec, naturel) + mod` : c'est lui que la conséquence consomme (dé nu) ou que le
+ * Le TOTAL est `totalDuDe(spec, naturel)`, divisé (`deDivise`), `+ mod` : c'est lui que la conséquence consomme (dé nu) ou que le
  * lookup lit (table, où il est le dé EFFECTIF). `modPerActor` a déjà été versé dans `mod` par le site
  * unique de composition (`declVivante`). PUR (RNG injecté), aucun concept de domaine.
  */
@@ -396,7 +397,7 @@ export function roulerDe(decl: CascadeDeTirage, spec: DiceSpec, rng: RNG): Casca
     throw new Error(`roulerDe : dés non tirables (${spec.n}d${spec.sides}) — aucun dé à jeter.`);
   }
   const natural = decl.forcedRoll ?? roll(spec.n, spec.sides, rng);
-  return { roll: natural, total: totalDuDe(spec, natural) + (decl.mod ?? 0) };
+  return { roll: natural, total: deDivise(totalDuDe(spec, natural), decl.diviseur) + (decl.mod ?? 0) };
 }
 
 /** PLAGE de ce qu'un siège pose à un dé NU : son naturel, ou le compte des dés d'un lot lu dé par dé. PURE. */
@@ -620,7 +621,7 @@ export function issueEntiere<P extends { second?: CascadeSecondRead; result?: Ca
  * `cascade`, rangée d'une étape BATCH) : `resolveOpposed` est le SEUL juge (LDB 12 l.160) et
  * `opposedBranchSuccess` la SEULE lecture de branche (statu quo à l'égalité parfaite). `bonusSL`
  * s'ajoute au DR du défenseur AVANT l'opposition (Piège-lame, LDB 62 l.280) sans entrer dans le `sl`
- * reporté ; `statuQuo` marque l'égalité parfaite — rien ne s'est passé, ce n'est pas un Test raté.
+ * reporté ; `selonLaTaille` impose l'issue d'un Test opposé de Force (LDB 85 l.378) ; `statuQuo` marque l'égalité parfaite — rien ne s'est passé, ce n'est pas un Test raté.
  *
  * `defBase` = le Niveau de Compétence NU du défenseur, quand l'émetteur l'a posé : il n'entre QUE
  * dans l'opposition. Absent ⇒ les deux camps retombent sur leurs cibles (tout-ou-rien d'`openValues`) :
@@ -629,7 +630,8 @@ export function issueEntiere<P extends { second?: CascadeSecondRead; result?: Ca
  */
 export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number) {
   const initiateur = opp.sansInitiateur ? null : opp.defenderMustWin ? 'defenseur' : 'attaquant';
-  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, initiateur);
+  const issue = resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, initiateur);
+  return opp.selonLaTaille ? trancherParLaTaille(issue, opp.selonLaTaille) : issue;
 }
 
 /** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;
@@ -814,6 +816,7 @@ export function stepOpposedFreeze(step: Pick<CascadeStep, 'meta'> | undefined): 
     ...(opp.bonusSL != null ? { bonusSL: opp.bonusSL } : {}),
     ...(opp.defenderMustWin ? { defenderMustWin: true } : {}),
     ...(opp.sansInitiateur ? { sansInitiateur: true } : {}),
+    ...(opp.selonLaTaille ? { selonLaTaille: opp.selonLaTaille } : {}),
   };
 }
 
@@ -1052,10 +1055,14 @@ export function tableStepNaturalRange(decl: CascadeTableDecl, cat: Catalogue = c
 export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow, cat: Catalogue = catalogueDuProcessus()): number | null {
   const mod = decl.mod ?? 0;
   const plage = tableStepNaturalRange(decl, cat);
-  const lo = Math.max(plage.min, row.min - mod);
-  const hi = Math.min(plage.max, row.max - mod);
+  const { min, max } = naturelsDuTotal(decl, row.min - mod, row.max - mod);
+  const lo = Math.max(plage.min, min);
+  const hi = Math.min(plage.max, max);
   return lo <= hi ? lo : null;
 }
+
+/** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 04 l.293 */
+const naturelsDuTotal = ({ diviseur = 1 }: CascadeDeTirage, min: number, max: number) => ({ min: (min - 1) * diviseur + 1, max: max * diviseur });
 
 /** Ramène une SAISIE libre aux naturels que CETTE table peut résoudre (faces du dé ∩ plage couverte,
  *  `mod` compris) — sans quoi une saisie extrême sous `mod` sortirait de la plage et ferait lever
@@ -1064,8 +1071,9 @@ function clampTableNatural(decl: CascadeTableDecl, roll: number, cat: Catalogue)
   const def = tableDuTirage(decl, cat);
   const mod = decl.mod ?? 0;
   const plage = plageNaturelle(def.die);
-  const lo = Math.max(plage.min, def.rows[0].min - mod);
-  const hi = Math.min(plage.max, def.rows[def.rows.length - 1].max - mod);
+  const { min, max } = naturelsDuTotal(decl, def.rows[0].min - mod, def.rows[def.rows.length - 1].max - mod);
+  const lo = Math.max(plage.min, min);
+  const hi = Math.min(plage.max, max);
   return Math.min(Math.max(Math.floor(roll), lo), hi);
 }
 
@@ -1572,6 +1580,8 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     bornes = fenetreInsertion?.bornes ?? null;
     fenetreInsertion = fenetreAvant;
   }
+  // LDB 17 l.32 : jouée, l'étape n'attend plus le sort de son coup.
+  if (get().critiquesSuspendus.some((c) => c.etapeId === step.id)) set((s) => ({ critiquesSuspendus: s.critiquesSuspendus.filter((c) => c.etapeId !== step.id) }));
   // L'étape VALIDÉE garde sa conséquence (`outcome`) pour rester LISIBLE dans la pile à l'écran. Une
   // étape d'AFFICHAGE porte son contenu d'avance (`outcome` pré-rempli) avec un applier muet → on le
   // PRÉSERVE (sinon le journal vide l'effacerait à la validation).
@@ -1876,6 +1886,18 @@ export function annulerLEtapeCourante(get: Get, set: Set): void {
   passerLEtapeCourante(get, set, garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable').remplacement);
 }
 
+/** Les étapes `ids`, à jouer, tombent sans jet : sorties de la séquence ouverte, leur suite confiée à ce qui attend encore
+ *  (`confierLaSuite`) ; l'étape courante se saute (`passerLEtapeCourante`). */
+export function laisserTomberLesEtapes(get: Get, set: Set, ids: readonly string[]): void {
+  const p = get().pendingCascade;
+  if (!p) return;
+  const courante = p.participants[p.cursor];
+  const tombees = p.participants.filter((st) => st !== courante && ids.includes(st.id));
+  if (tombees.length) set({ pendingCascade: { ...p, participants: p.participants.filter((st) => !tombees.includes(st)) } });
+  confierLaSuite(set, tombees.flatMap((st) => st.meta?.apresSuite ?? []));
+  if (courante && ids.includes(courante.id)) passerLEtapeCourante(get, set);
+}
+
 /**
  * LES SÉQUENCES D'UN COMBAT QU'ON QUITTE sans son issue (la retraite d'une rencontre en impasse) — couture du changement
  * de scène (`quitterLaScene`, noyau/entreeEnScene.ts), qui lève `battle` : les séquences de combat (`purpose: 'combat'`),
@@ -2067,9 +2089,11 @@ export function curseurPose(get: Get, casc: PendingCascade, i: number): PendingC
   return poserLeCurseur(get, { ...casc, cursor: i });
 }
 
-/** Le porteur du jet de groupe de l'étape `etape` : le Test ou le Test étendu qu'elle héberge, sinon elle. */
-const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest'>, etape: CascadeStep) =>
-  (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+/** Le porteur du jet de groupe de l'étape `etape` : le Test, le Test étendu ou l'incantation qu'elle héberge, sinon elle. */
+const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest' | 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
+  if (etape.jet === 'incantation' && s.pendingCast) return { actorId: s.pendingCast.casterId, support: s.pendingCast.soutien };
+  return (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+};
 
 /** L'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, et son rang. */
 function etapeDuReglage(get: Get, stepId: string | undefined): { pc: PendingCascade; i: number; etape: CascadeStep } | null {
@@ -2105,7 +2129,7 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
  *  composent (`composerLeJet`) parmi ses candidats remplace l'étape et la ligne du Test qu'elle héberge (`pendingTest`,
- *  `pendingExtendedTest`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
+ *  `pendingExtendedTest`) ou le Soutien de l'incantation (`pendingCast`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
@@ -2115,7 +2139,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     return;
   }
   const { id } = jet;
-  const { pendingTest: pt, pendingExtendedTest: pet } = get();
+  const { pendingTest: pt, pendingExtendedTest: pet, pendingCast } = get();
   const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
   const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, jet) : { ...etape, actorId: id };
   set({
@@ -2134,6 +2158,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
         rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
       },
     } : {}),
+    ...(etape.jet === 'incantation' && pendingCast ? { pendingCast: { ...pendingCast, soutien: jet.support } } : {}),
   });
 }
 

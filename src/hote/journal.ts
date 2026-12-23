@@ -3,6 +3,7 @@ import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
+  CHAR_KEYS,
   CHAR_LABELS,
   conditionLabel,
   exposureFirstFailChars,
@@ -283,6 +284,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
       : t('journal.geste.ranger', { name, objet: g.objet.nom });
+    case 'liberer': return t('journal.geste.liberer', { name, objet: g.objet.nom });
     case 'verser': return t('journal.geste.verser', { name, objet: g.objet.nom, dans: g.dans.nom });
     case 'inscrire': return t('journal.geste.inscrire', { name, sort: refLabel('spells', g.sort), objet: g.objet.nom });
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
@@ -872,6 +874,7 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
     case 'sousLeNi': return t('incantation.sousLeNi', { ...nom, dr: i.dr, ni: i.ni });
     case 'lance': return t(i.garanti ? 'incantation.garanti' : i.critique ? `incantation.critique.${i.critique}` : 'incantation.lance', { ...nom, dr: i.dr });
     case 'puissanceTotale': return t('incantation.puissanceTotale', nom);
+    case 'rituelEchoue': return t('incantation.rituelEchoue', nom);
     case 'nonMaitrisee': return t('incantation.nonMaitrisee', { ...nom, competence: testSkillLabel(i.competence) });
   }
 }
@@ -983,6 +986,9 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
   }
 }
 
+const caracteristiquesTirees = (tirees: Record<(typeof CHAR_KEYS)[number], number>): string =>
+  CHAR_KEYS.filter((k) => tirees[k] > 0).map((k) => `${CHAR_LABELS[k]} ${tirees[k]}`).join(', ');
+
 const OUVRAGE_AU_TRAVAIL = { commande: 'if.ouvrageCommande', recommence: 'if.ouvrageRecommence', enRetard: 'if.ouvrageEnRetard' } as const;
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
@@ -1008,12 +1014,17 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       return t('instructionDestinee.cause', { cause });
     }
     case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
+    case 'disciplinePerdue': return t('if.disciplinePerdue', { animal: detail.animal, discipline: libelle() });
+    case 'beteLiee': return t('if.beteLiee', { animal: detail.animal, maitre: detail.maitre, lien: libelle(), caracteristiques: caracteristiquesTirees(detail.caracteristiques) });
+    case 'familierCree': return t('if.familierCree', { animal: detail.animal, maitre: detail.maitre, caracteristiques: caracteristiquesTirees(detail.caracteristiques) });
+    case 'activiteOfferteAuFamilier': return t('if.activiteOfferteAuFamilier', { nom: detail.nom, activites: detail.activites.map((id) => refLabel('activities', { id })).join(', ') });
     case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
     case 'beteConvalescente': return t(detail.guerie ? 'bete.guerie' : 'bete.convalescente', { animal: detail.animal });
     case 'objetAmeliore': return t('if.objetAmeliore', { name: detail.nom, objet: detail.objet, qualite: libelle() });
     case 'accueilRefuse': return t(detail.exceptions ? 'if.accueilRestreint' : 'if.nonAccueilli', { name: detail.nom });
     case 'problemeDeVehicule': return t('tf.problemeDeVehicule', { vehicule: detail.vehicule, label: libelle() });
     case 'sequelleDeMonte': return t(detail.levee ? 'mt.incidentLeve' : 'mt.incident', { mount: detail.animal, label: libelle() });
+    case 'occupantEnMain': return t('op.occupantEnMain', { bruit: detail.bruit, objet: libelle() });
     case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
     case 'etablissementDetruit': return t('eff.destructions.detruit', { sorte: libelle(), lieu: detail.lieu });
@@ -1035,7 +1046,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'detention': {
       const sujet = { nom: detail.nom, lieu: detail.lieu };
       if (detail.jours !== undefined) return t(`justice.detention.${detail.geole}.jours`, { ...sujet, jours: detail.jours });
-      return detail.amende !== undefined ? t('justice.detention.amende', { ...sujet, montant: formatMoney(fromBrass(detail.amende)) }) : t('justice.detention.aVie', sujet);
+      return detail.amende !== undefined ? t(`justice.detention.${detail.geole}.amende`, { ...sujet, montant: formatMoney(fromBrass(detail.amende)) }) : t(`justice.detention.${detail.geole}.aVie`, sujet);
     }
     case 'liberation': return t('justice.liberation', { nom: detail.nom, lieu: detail.lieu });
     case 'horsLaLoi': return t('justice.horsLaLoi', { nom: detail.nom, lieu: detail.lieu });
@@ -1270,8 +1281,9 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
 /** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : un objet sauvé par son dé, que sa rangée dit. */
 const TEXTE_DE_L_OBJET_TENU = {
   usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue',
-  intacte: 'journal.objet.intacte', epargnee: 'journal.objet.epargnee', sauvee: null, imperdable: 'journal.objet.imperdable', reparee: 'mf.reparationFaite',
-} as const satisfies Record<IssueDObjet | 'reparee', MsgKey | null>;
+  intacte: 'journal.objet.intacte', epargnee: 'journal.objet.epargnee', sauvee: null, imperdable: 'journal.objet.imperdable',
+  bloquee: 'journal.objet.bloquee', debloquee: 'journal.objet.debloquee',
+} as const satisfies Record<IssueDObjet, MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
  *  sauvé par son dé. */
@@ -1283,11 +1295,20 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
     case 'evaluee': return f.estimation
       ? t('journal.objet.evaluee', { name, objet, estimation: texteDeLEstimation(f.estimation) })
       : t('journal.objet.evaluee.sansPrix', { name, objet });
+    case 'menacee': return t('journal.objet.menacee', { name, objet, lieu: locationLabel(f.lieu) });
     case 'magique': return t('journal.objet.magique', { name, objet });
     case 'sansAura': return t('journal.objet.sansAura', { name, objet });
     case 'meprise': return f.soupcons
       ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesSoupcons(f.soupcons) })
       : t('journal.objet.meprise', { name, objet });
+    case 'bien': return t('journal.objet.bien', { name, objet });
+    case 'mal': return t('journal.objet.mal', { name, objet });
+    case 'non': return t('journal.objet.non', { name, objet });
+    case 'reparee': return f.pa === undefined ? t('mf.reparationFaite', { name, objet }) : t('journal.objet.reparee', { name, objet, n: f.pa });
+    case 'ajustee':
+      if (f.pa === undefined) return t('mf.ajustementFait', { name, objet });
+      if (f.reste !== undefined) return t('journal.objet.ajustement', { name, objet, n: f.pa, reste: f.reste });
+      return f.pour === undefined ? t('journal.objet.ajustee', { name, objet }) : t('journal.objet.ajustee.pour', { name, objet, pour: f.pour });
     default: {
       const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
       return cle && t(cle, { name, objet });

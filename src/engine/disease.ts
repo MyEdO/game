@@ -58,6 +58,7 @@ import { causeDuDecesDe, fateSaveOrDie } from './fortune';
 import { loseWounds, poserLEtat } from './conditions';
 import { campOf } from './relations';
 import { suspendSource, effetsAgissants } from './suspension';
+import { traitCapability } from './traits/dispatch';
 import {
   activeSymptoms,
   diseasePassiveOps,
@@ -557,11 +558,13 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
  *  il ne répond pas à la Condition `neToucheQue` de la maladie ou répond à `epargne`, que le porteur sans fiche (équipage collectif) ne remplit
- *  jamais ; `null` s'il tombe. Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
+ *  jamais ; `null` s'il tombe. `magique` : la source l'est, ou elle est déjà jugée ; toute autre laisse indemne un porteur
+ *  d'`etatsDeSourceMagique` (VDM 13 l.518). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
  *  Lustria 79 l.101, l.111, l.134 */
-export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
+export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
   if ((c.diseases ?? []).some((d) => d.id === diseaseName && d.phase !== 'sequelle')) return sans('porteur');
+  if (!magique && 'traits' in c && traitCapability((c as Combatant).traits, 'etatsDeSourceMagique', cat)) return sans('immunise');
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
@@ -576,13 +579,15 @@ function repond(c: PorteurDeMaladies, condition: Condition, cat: Catalogue): boo
 }
 
 /** Un Test de Contraction de `diseaseName` tomberait-il pour `c` (`contractionSansObjet`) ? */
-export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean =>
-  contractionSansObjet(c, diseaseName, cat) === null;
+export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): boolean =>
+  contractionSansObjet(c, diseaseName, cat, magique) === null;
 
 /** Pourquoi une EXPOSITION à `diseaseName` le jour `jour` ne demanderait pas de Test à `c` : l'état du porteur
- *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). CRB 039 l.29, l.201 ; LDB 09 l.265 */
+ *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). Un porteur d'`etatsDeSourceMagique` ne
+ *  retient d'exposition que magique (op `exposeDisease`). CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 13 l.518 */
 export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
-  const etat = contractionSansObjet(c, diseaseName, cat);
+  const retenue = 'diseaseExposure' in c && !!(c as Combatant).diseaseExposure?.some((e) => e.disease === diseaseName);
+  const etat = contractionSansObjet(c, diseaseName, cat, retenue);
   if (etat) return etat;
   return (c.protectionsDeMaladie ?? []).some((p) => p.maladie === diseaseName && p.jour === jour)
     ? { op: 'contractDisease', maladie: diseaseName, cause: 'protege' }
@@ -616,7 +621,7 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
  *  (`contractionDue`), aux temps `temps`, sinon ceux de sa donnée. LDB 20 l.10-14, l.27, l.127-129 */
 function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, temps: TempsDeLaContraction, cat: Catalogue): Applique {
-  if (!contractionDue(p, id, cat)) return [];
+  if (!contractionDue(p, id, cat, true)) return [];
   const dz = maladieContractee(p, id, temps, cat);
   if (!dz) return [];
   p.diseases = [...(p.diseases ?? []), dz];
@@ -964,7 +969,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
   const enPhaseNeuve: Disease[] = [];
   const contractOnce: ContracterAuCycle = (name, temps) => {
     log.push(...declarerSurLeChamp(p, name, temps));
-    if (!contractionDue(p, name, cat) || contracted.some((d) => d.id === name)) return; // LDB 20 l.127-129
+    if (!contractionDue(p, name, cat, true) || contracted.some((d) => d.id === name)) return; // LDB 20 l.127-129
     const dz = maladieContractee(p, name, temps, cat);
     if (dz) {
       contracted.push(dz);

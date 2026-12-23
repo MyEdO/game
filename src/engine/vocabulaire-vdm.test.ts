@@ -17,7 +17,7 @@ import { spellEffectOps } from './flowCore';
 import { effectiveArmourAt } from './characteristics';
 import { attackDRAdjust, hasQuality, resolveQualities } from './qualities/dispatch';
 import { recomputeLoadout } from './items';
-import { easeExposure, corruptionEaseSteps, type ExposureLevel } from './corruption';
+import { easeExposure, corruptionEaseSteps } from './corruption';
 import { findSpellById } from '../data';
 import { makeRNG } from './dice';
 import type { Combatant, ItemInstance } from './types';
@@ -108,6 +108,10 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   });
 });
 
+/** Les niveaux des Tests d'Exposition que l'op, sans crochet, dit dus par `c`. */
+const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
+  applyOps(c, [{ op: 'corruptionExposure', level }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
+
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
   it('la donnée porte l’abri de 2 crans', () => {
     const e = opsOf('bouclier-en-acier-dore').find((o) => o.op === 'corruptionExposure');
@@ -118,23 +122,17 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
     const c = dummy();
     applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
     expect(corruptionEaseSteps(c)).toBe(2);
-    const seen: ExposureLevel[] = [];
-    applyOps(c, [{ op: 'corruptionExposure', level: 'majeure' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: (_c, l) => { seen.push(l); return []; } });
-    expect(seen).toEqual(['mineure']);
+    expect(niveauxDus(c, 'majeure')).toEqual(['mineure']);
   });
 
   it('sous le premier cran, aucune exposition n’est posée', () => {
     const c = dummy();
     applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
-    const seen: ExposureLevel[] = [];
-    applyOps(c, [{ op: 'corruptionExposure', level: 'moderee' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: (_c, l) => { seen.push(l); return []; } });
-    expect(seen).toEqual([]);
+    expect(niveauxDus(c, 'moderee')).toEqual([]);
   });
 
   it('sans abri, le niveau posé est intact (l’atténuation ne s’invente pas)', () => {
-    const seen: ExposureLevel[] = [];
-    applyOps(dummy(), [{ op: 'corruptionExposure', level: 'majeure' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: (_c, l) => { seen.push(l); return []; } });
-    expect(seen).toEqual(['majeure']);
+    expect(niveauxDus(dummy(), 'majeure')).toEqual(['majeure']);
     expect(easeExposure('majeure', 0)).toBe('majeure');
   });
 });

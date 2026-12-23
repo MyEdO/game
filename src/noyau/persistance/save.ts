@@ -53,7 +53,7 @@ import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
-import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
@@ -124,7 +124,8 @@ const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe):
   nomDeLaScene(etat) ?? lieuDuGroupe(etat)?.label ?? designeLaCompagnie(etat, etat.compagnieDuGroupe).nom;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
+ *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
+ *  (`Combatant.passifsProjetes`) se reprojettent à la reprise (`transitionDuJeu`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
@@ -135,12 +136,13 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
   const copie = JSON.parse(JSON.stringify(data)) as DonneesDeSave;
   purgeFoldMemo(copie.pendingCascade);
   purgeFoldMemo(copie.suspendedCascades);
+  const sansAuras = combattantsReecrits(copie, ({ passifsProjetes: _derives, ...c }) => c);
   return {
     version: FORMAT_SAVE,
     savedAt,
     sceneLabel: ouSeTientLaPartie(etat),
     gameTime: etat.gameTime,
-    data: copie,
+    data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
     tirage: battleRng().graine(),
@@ -224,7 +226,7 @@ const causeDuDecesSchema = z.discriminatedUnion('genre', [
   z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
   z.strictObject({ genre: z.literal('agonie') }),
   z.strictObject({ genre: z.literal('hemorragie') }),
-  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1) }),
+  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1).optional() }),
   z.strictObject({
     genre: z.literal('effet'),
     source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
@@ -382,21 +384,28 @@ const griefSchema = z.strictObject({
   levees: z.int().nonnegative().optional(), auteur: z.string().min(1).optional(),
 });
 
+/** Pour qui l'armure est faite (`ItemInstance.mesures`) à la frontière de la save. ADE3 22 l.11-33 */
+const mesuresSchema = z.strictObject({
+  pour: z.strictObject({ id: z.string().min(1), taille: sizeCategorySchema }).optional(), essais: z.record(z.string().min(1), essaiDArmureSchema),
+  ouvrage: z.int().positive().optional(),
+});
+
 /** Un jour de campagne (`dayIndex`) persisté : un entier positif ou nul. MyEdO/game#7023 */
 const jourSchema = z.int().nonnegative();
 
-/** Un objet d'un combattant ou d'une possession de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
+/** Un objet d'un combattant, d'une possession ou du sol de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
  *  puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de l'état ; le jour de
- *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ?
- *  Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
+ *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ; ses
+ *  mesures par la leur (`mesuresSchema`) ? Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
 function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const portes: Combatant[] = [];
   combattantsReecrits(data, (c) => {
     portes.push(c);
     return c;
   });
-  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items)];
-  return objets.some(({ grief, spec, jourDuSujet }) => {
+  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items), ...Object.values(data.objetsAuSol ?? {}).flat()];
+  return objets.some(({ grief, spec, jourDuSujet, mesures }) => {
+    if (mesures !== undefined && !mesuresSchema.safeParse(mesures).success) return true;
     if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;
     if (grief === undefined) return false;
     const lu = griefSchema.safeParse(grief);
@@ -845,8 +854,8 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 }
 
 /** La save prête à charger sous `cat` : ses surcharges de règles, et chaque combattant de son état
- *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…),
- *  élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
+ *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…)
+ *  et chaque corps de bête possédée, élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
  *  dataset dont la faction d'un PNJ), et les ids retirés, à nommer au joueur. #2333 ; MyEdO/game#5251 ; MyEdO/game#5350 ;
  *  MyEdO/game#5587 */
 function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits: RetraitsDElagage } {
@@ -855,10 +864,12 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
     portes.push(c);
     return c;
   });
-  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
+  const corps = (save.data.possessions ?? []).flatMap((p) => (p.nature === 'bete' && p.corps ? [p.corps] : []));
+  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...portes, ...corps] }, cat);
   let rang = 0;
-  const elagues = combattantsReecrits(save.data, () => porteurs[rang++]);
-  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
+  const elagues = combattantsReecrits(save.data, () => porteurs[rang++] as Combatant);
+  const possessions = save.data.possessions?.map((p) => (p.nature === 'bete' && p.corps ? { ...p, corps: porteurs[rang++] } : p));
+  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(possessions ? { possessions } : {}), ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre

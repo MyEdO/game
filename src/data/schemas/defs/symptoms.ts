@@ -10,9 +10,9 @@ import {
   flowDuSymptomeSchema,
   luSansStore,
   noeudTestFixe,
-  passifDuSymptome,
   perteLocaliseeSchema,
   triggeredEffectSchema,
+  passifQuiSuspend,
 } from '../grammaire/mecanique';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { incisionSchema } from '../grammaire/maladie';
@@ -92,19 +92,19 @@ const doc = document(
   'symptoms',
   famille,
   {
-    passive: passifDuSymptome().optional(),
+    passive: passifQuiSuspend().optional(),
     /** LDB 20 l.157 */
     passiveBySeverity: nommerChamps(z
       .strictObject({
-        moderee: passifDuSymptome().optional(),
-        grave: passifDuSymptome().optional(),
+        moderee: passifQuiSuspend().optional(),
+        grave: passifQuiSuspend().optional(),
       }), { moderee: { label: 'Modérée' }, grave: { label: 'Grave' } })
       .optional(),
     /** MSRC 16 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
     /** MSRC 16 l.140 */
-    visiblePassive: passifDuSymptome().optional(),
+    visiblePassive: passifQuiSuspend().optional(),
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
     capabilities: symptomCapabilitiesSchema.optional(),

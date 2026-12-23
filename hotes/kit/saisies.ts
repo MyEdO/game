@@ -1,6 +1,6 @@
 /**
- * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
- * à cocher (MyEdO/game#5805). Chaînes HTML que dessine `saisies.css`.
+ * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir, la case
+ * à cocher (MyEdO/game#5805), le tableau de saisie et le cadenas (MyEdO/game#7507). Chaînes HTML que dessine `saisies.css`.
  */
 import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
@@ -10,12 +10,30 @@ import { ligneDeListe, puce } from './listes';
 export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
+/** Un choix parmi des valeurs trop nombreuses pour des segments, sur une ligne : la valeur tenue (`lue`) entre les pas
+ *  vers celles d'`avant` et d'`apres`, chacun ses attributs, fermé sans eux ; `attrs`, ceux du choix. */
+export const pasAPas = (lue: string, { avant, apres, attrs = '' }: { avant?: string; apres?: string; attrs?: string }, d: { icone: (id: string) => DessinDIcone }): string => {
+  const pas = (joue: string | undefined, icone: string) => `<button type="button" class="pas" ${joue ?? 'disabled'}>${picto(d.icone(icone), 15, 'currentColor', 2)}</button>`;
+  return `<span class="pas-a-pas choix"${attrs && ` ${attrs}`} data-primitive="pasAPas">${pas(avant, 'interface/precedent')}<b class="rubrique">${lue}</b>${pas(apres, 'interface/suivant')}</span>`;
+};
+
+/** Un réglage de la page elle-même : son nom, le geste `a` que joue chaque valeur (`[clé, nom]`), sa clé en `data-k`, et
+ *  la valeur tenue. */
+export interface ReglageDePage { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string }
+/** Les valeurs d'un réglage, pas à pas. */
+export function valeursDuReglage({ a, valeurs, tenue }: ReglageDePage, d: { icone: (id: string) => DessinDIcone }): string {
+  const rang = valeurs.findIndex(([k]) => k === tenue);
+  const pas = (v: readonly [string, string] | undefined) => v && `data-a="${esc(a)}" data-k="${esc(v[0])}" aria-label="${esc(v[1])}"`;
+  return pasAPas(esc(valeurs[rang]?.[1] ?? ''), { avant: pas(valeurs[rang - 1]), apres: pas(valeurs[rang + 1]) }, d);
+}
+
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
  *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
- *  attente (le jeu a le curseur natif). */
-export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false } = {}) =>
-  `<label class="champ${enSaisie ? ' en-saisie' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
+ *  attente (le jeu a le curseur natif) ; `enTitre` : le nom de ce que l'écran montre, modifiable à la place de son
+ *  titre. */
+export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false, enTitre = false } = {}) =>
+  `<label class="champ${enSaisie ? ' en-saisie' : ''}${enTitre ? ' en-titre' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
     : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
     enSaisie ? `<span class="valeur-saisie${valeur ? '' : ' attente'}" aria-hidden="true">${esc(valeur || attente)}<i class="curseur-texte"></i></span>` : ''}</label>`;
@@ -325,3 +343,20 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
  *  (`interface/fait`). */
 export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span></label>`;
+
+/** Un tableau où l'on saisit : ses `tetes` (HTML, leur `titre` au survol), ses rangs, chacun de ses cellules (HTML : un
+ *  texte, un `champ`, une plaque), nommé par sa `tete` s'il en a une ; `centre` : des colonnes égales, leurs valeurs
+ *  centrées ; sans lui, chaque cellule porte le texte de sa tête (`data-tete`), qu'un écran étroit lui met devant. */
+export interface TableauDeSaisie {
+  tetes: readonly { texte: string; titre?: string }[]; rangs: readonly { cellules: readonly string[]; tete?: string; attrs?: string }[];
+  centre?: boolean; classe?: string; attrs?: string;
+}
+export const tableauDeSaisie = ({ tetes, rangs, centre = false, classe = '', attrs = '' }: TableauDeSaisie) =>
+  `<table class="tableau-de-saisie${centre ? ' centre' : ''}${classe ? ` ${classe}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="tableauDeSaisie"><tr>${
+    tetes.map(({ texte, titre }) => `<th${titre ? ` data-bulle="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
+    rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c, k) => `<td${centre || !tetes[k].texte ? '' : ` data-tete="${tetes[k].texte}"`}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/** Le cadenas d'une valeur que le hasard peut changer : `fige`, il la garde ; `nom`, ce qu'il garde ; `bulle`, son effet
+ *  au survol ; `dessin` : `interface/verrou`. */
+export const cadenas = ({ dessin, nom, fige, bulle, attrs }: { dessin: DessinDIcone; nom: string; fige: boolean; bulle: string; attrs: string }) =>
+  `<button type="button" class="cadenas${fige ? ' fige' : ''}" ${attrs} aria-pressed="${fige}" aria-label="Figer ${esc(nom)}" data-bulle="${esc(bulle)}" data-primitive="cadenas">${picto(dessin, 16)}</button>`;

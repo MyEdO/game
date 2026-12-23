@@ -34,6 +34,11 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
     expect(parserSousCatalogue(schema, avec({ ...ARMURE, teinte: { id: 'aethyrique' } }), catalogueDuProcessus()).success).toBe(true);
   });
 
+  it('un Groupe de rang de port souple parse sans `matiere` (ADE3 25 l.56)', () => {
+    const { matiere: _retire, ...sans } = ARMURE;
+    expect(parserSousCatalogue(schema, avec({ ...sans, rangDePort: 'souple' } as Entree), catalogueDuProcessus()).success).toBe(true);
+  });
+
   it('la teinte d’un Groupe d’armure est une teinte d’objet de `materials.json` (#3456)', () => {
     refus(avec({ ...ARMURE, teinte: { id: 'acier' } }));
     refus(avec({ ...ARMURE, teinte: { id: 'inconnue' } }));
@@ -59,8 +64,9 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
   });
 
   it('une `couche` ou un `seuil` déjà porté par un autre Groupe d’armure est refusé', () => {
-    expect(refus(avec({ ...ARMURE, couche: 2 }))).toMatch(/« armure-de-fixture » et « mailles » portent le même couche 2/);
-    expect(refus(avec({ ...ARMURE, seuil: 2 }))).toMatch(/« armure-de-fixture » et « mailles » portent le même seuil 2/);
+    const autre = { ...ARMURE, id: 'autre-armure-de-fixture', couche: 91 };
+    expect(refus(avec(ARMURE, { ...autre, couche: 90 }))).toMatch(/« autre-armure-de-fixture » et « armure-de-fixture » portent le même couche 90/);
+    expect(refus(avec({ ...ARMURE, seuil: 90 }, { ...autre, seuil: 90 }))).toMatch(/« autre-armure-de-fixture » et « armure-de-fixture » portent le même seuil 90/);
   });
 
   it('un palier de PA négatif est refusé', () => {

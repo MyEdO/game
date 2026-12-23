@@ -19,7 +19,8 @@ import {
   domainSeaWidensCritFumble,
   domainWindDR,
 } from './domainAttributes';
-import { resolveFocus, resolveCasting, castLandProbability } from './magic';
+import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -436,6 +437,13 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
     expect(hysh.sl).toBe(temoin.sl - 1);
     const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE);
     expect(assiste.sl).toBe(temoin.sl);
+  });
+
+  it('CÂBLAGE — le Test de Focalisation : même morsure du Vent, levée par la circonstance', () => {
+    const dr = (domaine: string, spell: typeof hyshSpell, wind = {}) => castTestDRModsInconditionnels(wizard(domaine), 'focalisation', { spell, wind, env: {} }, CATALOGUE);
+    expect(dr('metal', metalSpell)).toBe(0);
+    expect(dr('lumiere', hyshSpell)).toBe(-1);
+    expect(dr('lumiere', hyshSpell, { circumstances: ['assistance-chantee'] })).toBe(0);
   });
 
   it("CÂBLAGE — resolveFocus : même morsure sur le DR de Focalisation", () => {

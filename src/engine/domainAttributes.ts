@@ -87,7 +87,7 @@ const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satis
 
 /** Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. »
  *  Omission ASSUMÉE (#337) : l'exception « +1 DR si le sort cible un vaisseau EN FLAMMES » (même
- *  ligne) n'est pas modélisée — `resolveFocus` n'a pas de cible physique (pas de `target: Combatant`),
+ *  ligne) n'est pas modélisée — le Test de Focalisation n'a pas de cible physique,
  *  donc rien à tester pour l'État *En flammes* d'une COQUE. Nécessiterait de faire porter une cible
  *  au Test de Focalisation (chantier hors périmètre #337). */
 export function domainSeaFocalisationDR(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): number {
@@ -129,8 +129,8 @@ export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean,
  * `VDM 07 l.42-48` (Azyr, 91) · `VDM 08 l.36-40` (Ulgu, 103) · `VDM 09 l.38-42` (Shyish, 115)
  * `VDM 10 l.38-42` (Aqshy, 127) · `VDM 11 l.38-44` (Ghur, 139).
  *
- * POINT DE LECTURE UNIQUE de la donnée : `resolveCasting`/`resolveFocus`/`castLandProbability`
- * (`engine/magic`) n'appellent que cette fonction, et aucun Domaine n'y est nommé.
+ * POINT DE LECTURE UNIQUE de la donnée : `castTestDRModsInconditionnels` (`engine/magic`)
+ * n'appelle que cette fonction, et aucun Domaine n'y est nommé.
  */
 export type WindTest = 'incantation' | 'focalisation' | 'seconde-vue';
 

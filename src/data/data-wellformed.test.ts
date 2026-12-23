@@ -53,12 +53,12 @@ const FORMULA_FIELDS = [
 /** Templates d'instance substitués au runtime par `avecLArgument` (`engine/flowCore`), PAR FICHIER et sous le champ que
  *  son porteur paramètre — un template n'est légitime que là où le paramètre existe :
  *  - `traits.json` : `$arg` (arg d'instance, « Venin (Difficile) ») ET `$indice` sous `effects` — un Trait porte les deux.
- *  - `qualities.json` : `$arg` et `$indice` sous `effects` et `passive` (`effectSourcesOf`, `resolveQualities`).
+ *  - `qualities.json` : `$arg` et `$indice` sous `effects`, `passive` (`effectSourcesOf`, `resolveQualities`) et `magieSi` (`magieDesObjets`).
  *  - `trappings.json` : `$arg` SEUL sous `consumable` et `passive` — la spécialisation de l'objet (`consommableDe`, `passifsDeFicheDesObjets`).
  *  Ailleurs = bug. PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin du champ, pas le champ de l'op. */
 const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: readonly string[] }> = {
   'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects'] },
-  'qualities.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects', 'passive'] },
+  'qualities.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects', 'passive', 'magieSi'] },
   'trappings.json': { templates: [ARG_TEMPLATE], sous: ['consumable', 'passive'] },
 };
 const isTemplate = (v: unknown, file: string, path: string): boolean => {

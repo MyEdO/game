@@ -155,6 +155,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
+    case 'ventsSurLesSorts': return { op: 'ventsSurLesSorts', radiusMeters: 10 };
     case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
     case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };
     case 'charMod': return { op: 'charMod', characteristic: 'force', mod: -10 };
@@ -226,6 +227,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
     case 'indiceMod': return { op: 'indiceMod', trait: { id: '' }, amount: 1, durationRounds: 1 };
     case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
+    case 'lierLaBete': return { op: 'lierLaBete', trait: { id: '' } };
+    case 'naitreLeFamilier': return { op: 'naitreLeFamilier' };
+    case 'desapprendreLeTrait': return { op: 'desapprendreLeTrait', trait: { id: '' } };
     case 'grantPsychTrait': return opPsy.octroi('');
     case 'removePsychTrait': return opPsy.retrait();
     case 'grantTalent': return { op: 'grantTalent', talent: { id: '' } };
@@ -233,7 +237,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suppressTalents': return { op: 'suppressTalents', talents: [{ id: '' }], durationDays: 1 };
     case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
     case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, valeur: 50, tailleMin: 'petite' };
+    case 'sortDeLOccupant': return { op: 'sortDeLOccupant', valeur: 50, parmi: [{ sort: { id: '' }, cible: 'adversaire' }] };
     case 'immunitePsy': return { op: 'immunitePsy', psych: [''] };
+    case 'peurInspiree': return { op: 'peurInspiree', indice: 1, creatures: [''] };
+    case 'tailleEnForceOpposee': return { op: 'tailleEnForceOpposee', crans: 1 };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
     case 'deityBan': return { op: 'deityBan', durationDays: 1 };
     case 'prayerForAction': return { op: 'prayerForAction', durationRounds: 1 };
@@ -245,6 +252,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
+    case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
+    case 'sansVoix': return { op: 'sansVoix' };
+    case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
     case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
@@ -264,6 +274,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'noHunger': return { op: 'noHunger' };
     case 'subsisterAvecPeu': return { op: 'subsisterAvecPeu' };
     case 'nourriParLeFourrage': return { op: 'nourriParLeFourrage' };
+    case 'competenceALaPlace': return { op: 'competenceALaPlace', skill: { id: '' }, tests: [{ skill: { id: '' } }] };
+    case 'assistance': return { op: 'assistance', tests: [{ skill: { id: '' } }] };
     case 'nourrirLesSiens': return { op: 'nourrirLesSiens', autres: 1, milieux: [''], outils: [''] };
     case 'weatherWard': return { op: 'weatherWard' };
     case 'deathWard': return { op: 'deathWard' };
@@ -276,6 +288,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'martyr': return { op: 'martyr' };
     case 'giveTrapping': return { op: 'giveTrapping' };
     case 'perRound': return { op: 'perRound', ops: [] };
+    case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
     case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, allyOfCaster: true };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };

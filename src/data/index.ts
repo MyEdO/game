@@ -155,6 +155,7 @@ import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
+import type * as astresDef from './schemas/defs/astres';
 import type * as jaugesDef from './schemas/defs/jauges';
 import type * as contactsDef from './schemas/defs/contacts';
 import type * as motivationsDef from './schemas/defs/motivations';
@@ -279,6 +280,7 @@ import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
+import astresJson from './astres.json';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
 import motivationsJson from './motivations.json';
@@ -457,6 +459,7 @@ const STAKE_ENTRY_POOLS = {
   // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 05 l.431-443
   motivations: (id) => motivations.some((m) => m.id === id),
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
+  jauges: (id) => jauges.some((j) => j.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
@@ -1150,6 +1153,8 @@ export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
+/** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
+export const astres = datasetDe<typeof astresDef>(astresJson);
 /** Les jauges nommées (`jauges.json`). */
 export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
@@ -1205,7 +1210,7 @@ export const tableDeTalents = (table: TirageDeTalents['table']) => creationSousC
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
-export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
+export function tableDeCarrieres(colonne: string | undefined, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
 /** ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */

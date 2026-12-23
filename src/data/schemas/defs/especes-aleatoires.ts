@@ -37,7 +37,8 @@ function ouverturesDeLaRegle(regle: FormeDeControle): readonly boolean[] {
 function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.RefinementCtx): Iterable<string> {
   const racesSansCondition = new Set<string>();
   const racesParRegle = new Map<string, Set<string>>();
-  for (const { refChar, gatedByRule } of especes) {
+  for (const { refChar, gatedByRule, horsDeLaCreation } of especes) {
+    if (horsDeLaCreation) continue;
     if (gatedByRule === undefined) {
       racesSansCondition.add(refChar);
     } else {

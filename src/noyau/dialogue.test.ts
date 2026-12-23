@@ -52,7 +52,7 @@ const etat = (dlg: Dialogue, over: Partial<Jeu> = {}, cat: Catalogue = catalogue
     flags: {}, gameTime: 0, party: [hero(0)], catalogue: cat,
     compagnies: initial.compagnies, detenus: initial.detenus, compagnieDuGroupe: initial.compagnieDuGroupe,
     net: { mode: 'local', mySeat: 0, ownership: {} },
-    battle: null,
+    battle: null, possessions: [],
     ...over,
   }) as never;
 

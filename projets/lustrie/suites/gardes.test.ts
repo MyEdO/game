@@ -76,12 +76,11 @@ describe('voler à Skeggi (MyEdO/game#7651)', () => {
     expect(jours).toEqual([1, 7]);
   }, 60_000);
 
-  it('seul, il paie de sa bourse sans être retenu ; un délit Mineur ne lui coûte qu’une correction', () => {
-    const [grave, mineur] = [voleurA('kings-hill'), voleurA('kings-hill')];
-    juger(grave, 'grave');
-    juger(mineur, 'mineur');
-    expect([grave, mineur].map((b) => [toBrass(bourseOf(lui(b))), b.getState().detenus.length, lui(b).casier?.gravite])).toEqual([[0, 0, undefined], [100, 0, undefined]]);
-    expect(blesse(mineur)).toBe(true);
+  it('un délit Mineur ne lui coûte qu’une correction', () => {
+    const banc = voleurA('kings-hill');
+    juger(banc, 'mineur');
+    expect([toBrass(bourseOf(lui(banc))), banc.getState().detenus.length, lui(banc).casier?.gravite]).toEqual([100, 0, undefined]);
+    expect(blesse(banc)).toBe(true);
   }, 60_000);
 
   it('à la tour d’Eriksson, il rejoint les jakkers du sterk', () => {

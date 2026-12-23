@@ -43,7 +43,20 @@
             ]
           }
         },
-        "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Blessure spectaculaire",
+              "col": "Effets supplémentaires",
+              "sum": "9c4afb2b05a767f2"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -70,7 +83,20 @@
             "value": 1
           }
         ],
-        "desc": "Le coup vous entaille la joue et le sang dégouline partout. Gagnez 1 État Hémorragique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coupure mineure",
+              "col": "Effets supplémentaires",
+              "sum": "fa32ddb304ab6326"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -97,7 +123,20 @@
             "value": 1
           }
         ],
-        "desc": "Le coup vous touche à l'orbite de l'œil. Gagnez 1 État Aveuglé.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coup à l'œil",
+              "col": "Effets supplémentaires",
+              "sum": "f86b008fa6359866"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -124,7 +163,20 @@
             "value": 1
           }
         ],
-        "desc": "Un coup à l'oreille provoque un bruit ignoble qui bourdonne sans s'arrêter. Vous\ngagnez 1 État Assourdi.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Frappe à l'oreille",
+              "col": "Effets supplémentaires",
+              "sum": "c0850ae787994f2c"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -151,7 +203,20 @@
             "value": 1
           }
         ],
-        "desc": "Le sang obscurcit votre vision, et vous percevez des points blancs et des flashs de\nlumière. Vous obtenez 1 État Sonné.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coup percutant",
+              "col": "Effets supplémentaires",
+              "sum": "5e1e29af7abbc90a"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -178,7 +243,20 @@
             "value": 2
           }
         ],
-        "desc": "Un coup massif au niveau des yeux, très douloureux et qui fait pleurer. Gagnez 2\nÉtats Aveuglé.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Œil au beurre noir",
+              "col": "Effets supplémentaires",
+              "sum": "e1f0981ca127bebd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -212,7 +290,20 @@
             "value": 1
           }
         ],
-        "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Oreille tranchée",
+              "col": "Effets supplémentaires",
+              "sum": "ebda59fbcab935b0"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -255,7 +346,20 @@
             }
           }
         ],
-        "desc": "Un coup percutant vous atteint en plein front. Gagnez 2 États Hémorragique et 1\nÉtat Aveuglé qui ne peut pas être retiré tant que tous les États Hémorragique n'ont\npas été éliminés.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "En plein front",
+              "col": "Effets supplémentaires",
+              "sum": "62c4d8282b08eed1"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -285,7 +389,20 @@
         "traumas": [
           "fracture-tete-mineure"
         ],
-        "desc": "Le coup reçu vous fracture la mâchoire avec un bruit dégoûtant. Les vagues de douleur\ndéferlent instantanément. Gagnez 2 États Sonné. Subissez le traumatisme Fracture\n(Mineure).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Mâchoire fracturée",
+              "col": "Effets supplémentaires",
+              "sum": "92bd8f7eebb4f2c7"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -320,7 +437,20 @@
             "unlockBy": "medicalAid"
           }
         ],
-        "desc": "Le coup lézarde votre orbite. Gagnez 1'État Hémorragique. Gagnez également 1'État\nAveuglé qui ne pourra être soigné que lorsqu'on vous appliquera Aide Médicale.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Blessure majeure à l'œil",
+              "col": "Effets supplémentaires",
+              "sum": "e53592161c80f6bd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -350,7 +480,20 @@
             ]
           }
         },
-        "desc": "Le coup endommage votre oreille, causant une perte auditive permanente. Vous\nsubissez une pénalité de -20 à tout Test ayant un rapport avec l'audition. Si vous\ntombez une seconde fois sur cette blessure, vous perdez totalement l'audition, car votre\ndeuxième oreille devient elle aussi silencieuse. Ne peut être guéri que par la magie.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Blessure majeure à l'oreille",
+              "col": "Effets supplémentaires",
+              "sum": "1da6d5da465025ad"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -415,7 +558,20 @@
             ]
           }
         },
-        "desc": "Un coup violent porté au centre de votre visage déverse des flots de sang. Gagnez 2\nÉtats Hémorragique. Réussissez un Test de Résistance Intermédiaire (+0), ou gagnez 1'État\nSonné. Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction\ndu contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Nez cassé",
+              "col": "Effets supplémentaires",
+              "sum": "684cd407b44ea816"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -475,7 +631,20 @@
         "traumas": [
           "fracture-tete-majeure"
         ],
-        "desc": "Le coup qui vous brise la mâchoire est accompagné d'un bruit ignoble. Gagnez 3\nÉtats Sonné. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État\nInconscient. Subissez le Traumatisme Fracture (Majeure)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Mâchoire cassée",
+              "col": "Effets supplémentaires",
+              "sum": "cac4895822364a09"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -576,7 +745,20 @@
             }
           }
         },
-        "desc": "Votre cerveau va percuter votre boîte crânienne alors que le sang coule à flots de votre\nnez et de vos oreilles. Gagnez les États suivants : 1 Assourdi, 2 Hémorragique et 1d10\nSonné. Gagnez également 1'État Exténué qui va durer 1d10 jours. Si vous recevez une\nautre Blessure critique à la tête alors que vous êtes Exténué, réussissez un Test de\nRésistance Accessible (+20) ou gagnez l'État Inconscient",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Commotion cérébrale",
+              "col": "Effets supplémentaires",
+              "sum": "d28e1e4fb9e45ee8"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 174,
@@ -710,11 +892,24 @@
             ]
           }
         },
-        "desc": "Votre bouche se remplit de sang et de dents cassées avec un bruit répugnant. Gagnez\n2 États Hémorragique. Perdez 1d10 dents – Amputation (Facile)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Bouche explosée",
+              "col": "Effets supplémentaires",
+              "sum": "7e3ac79ca21e450d"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.77"
+          "note": "LDB 18 l.75"
         }
       },
       {
@@ -845,11 +1040,24 @@
             ]
           }
         },
-        "desc": "Il ne reste plus grand-chose de votre oreille alors que le coup la déchiquette. Gagnez\n3 États Assourdi et 2 États Hémorragique. Vous perdez votre oreille – Amputation\n(Accessible)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Oreille mutilée",
+              "col": "Effets supplémentaires",
+              "sum": "fb34fc6db1891586"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.79"
+          "note": "LDB 18 l.76"
         }
       },
       {
@@ -987,11 +1195,24 @@
             ]
           }
         },
-        "desc": "Le coup porté à votre œil le crève, ce qui provoque une douleur quasi insoutenable.\nGagnez les États suivants : 3 Aveuglé, 2 Hémorragique et 1 Sonné. Perdez votre\nœil – Amputation (Complexe)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Œil crevé",
+              "col": "Effets supplémentaires",
+              "sum": "2bc835cef7c92f8d"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.80"
+          "note": "LDB 18 l.77"
         }
       },
       {
@@ -1130,11 +1351,24 @@
             ]
           }
         },
-        "desc": "Le coup vous explose le visage, crevant un œil et vous brisant le nez. Gagnez les\nÉtats suivants : 3 Hémorragique, 3 Aveuglé et 2 Sonné. Perdez votre œil et votre\nnez – Amputation (Difficile)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coup défigurant",
+              "col": "Effets supplémentaires",
+              "sum": "ccc649cb9b1cc0ea"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.81"
+          "note": "LDB 18 l.78"
         }
       },
       {
@@ -1306,11 +1540,24 @@
         "traumas": [
           "fracture-tete-majeure"
         ],
-        "desc": "Le coup vous arrache presque complètement la mâchoire, détruit votre langue et envoie\nvos dents à plusieurs mètres dans une pluie de sang. Gagnez 4 États Hémorragique\net 3 États Sonné. Réussissez un Test de Résistance Très Difficile (-30) ou gagnez l'État\nInconscient. Subissez le traumatisme Fracture (Majeure), perdez votre langue et 1d10\ndents –Amputation (Difficile).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Mâchoire mutilée",
+              "col": "Effets supplémentaires",
+              "sum": "baf1b0d3a009aca2"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.82"
+          "note": "LDB 18 l.79"
         }
       },
       {
@@ -1319,11 +1566,24 @@
         "max": 100,
         "label": "Décapitation",
         "lethal": true,
-        "desc": "Votre tête est tranchée au niveau de votre cou et part dans les airs, atterrissant à\n1d3 mètres de votre corps dans une direction aléatoire (voir Dispersion). Votre corps\ns'effondre, mort sur le coup.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Décapitation",
+              "col": "Effets supplémentaires",
+              "sum": "4b604bd1aea50d22"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.83"
+          "note": "LDB 18 l.80"
         }
       }
     ]
@@ -1335,7 +1595,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 175,
-      "note": "LDB 18 l.105"
+      "note": "LDB 18 l.103"
     },
     "jeu": "ldb",
     "localisation": "bras",
@@ -1360,7 +1620,20 @@
             "op": "disarm"
           }
         ],
-        "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Choc au bras",
+              "col": "Effets supplémentaires",
+              "sum": "b8622fd7832fb3f8"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
@@ -1387,11 +1660,24 @@
             "value": 1
           }
         ],
-        "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Coupure mineure",
+              "col": "Effets supplémentaires",
+              "sum": "7f6d3d5304c37c84"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.85"
+          "note": "LDB 18 l.108"
         }
       },
       {
@@ -1410,11 +1696,24 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Torsion",
+              "col": "Effets supplémentaires",
+              "sum": "4e552ba7fd812bd2"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.87"
+          "note": "LDB 18 l.109"
         }
       },
       {
@@ -1458,11 +1757,24 @@
             }
           }
         ],
-        "desc": "Vous recevez un coup particulièrement violent au cours de l'attaque. Vous lâchez\nce que vous teniez en main, et cette dernière devient inutilisable pour 1d10 - (Bonus\nd'Endurance) Rounds (minimum de 1). Pendant ce temps, considérez votre main\ncomme perdue (voir Membres Amputés).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Choc violent au bras",
+              "col": "Effets supplémentaires",
+              "sum": "a70e8b5a6d653d77"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.88"
+          "note": "LDB 18 l.110"
         }
       },
       {
@@ -1488,11 +1800,24 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Déchirure musculaire",
+              "col": "Effets supplémentaires",
+              "sum": "c2607e3018eca593"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.89"
+          "note": "LDB 18 l.111"
         }
       },
       {
@@ -1518,11 +1843,24 @@
             "op": "handGate"
           }
         ],
-        "desc": "Votre main est méchamment coupée, ce qui rend votre prise glissante. Recevez 1\nÉtat Hémorragique. Tant que vous êtes sous l'effet de cet État, effectuez un Test de\nDextérité Accessible (+20) avant d'effectuer une action qui nécessite que vous teniez\nquoi que ce soit dans cette main ; sur un échec, l'objet vous glisse de la main.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Main ensanglantée",
+              "col": "Effets supplémentaires",
+              "sum": "60fe8defc1f6f4d0"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.90"
+          "note": "LDB 18 l.112"
         }
       },
       {
@@ -1551,11 +1889,24 @@
             }
           }
         ],
-        "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Clef de bras",
+              "col": "Effets supplémentaires",
+              "sum": "65df2352a9ee74c3"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.91"
+          "note": "LDB 18 l.113"
         }
       },
       {
@@ -1584,11 +1935,24 @@
             "label": "Blessure béante"
           }
         },
-        "desc": "Le coup ouvre une profonde blessure béante. Gagnez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, tout nouveau Dégât au Bras que vous subirez vous fera gagner 1 État Hémorragique à cause de la blessure qui se sera réouverte.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Blessure béante",
+              "col": "Effets supplémentaires",
+              "sum": "12d5d62a864b3669"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.111"
+          "note": "LDB 18 l.114"
         }
       },
       {
@@ -1639,11 +2003,24 @@
         "traumas": [
           "fracture-bras-mineure"
         ],
-        "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Cassure nette",
+              "col": "Effets supplémentaires",
+              "sum": "faa1f492e1d85a95"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.113"
+          "note": "LDB 18 l.115"
         }
       },
       {
@@ -1665,11 +2042,24 @@
         "traumas": [
           "dechirure-autre-majeure"
         ],
-        "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Ligament rompu",
+              "col": "Effets supplémentaires",
+              "sum": "f7157383a5e78fa4"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 175,
-          "note": "LDB 18 l.95"
+          "note": "LDB 18 l.116"
         }
       },
       {
@@ -1732,11 +2122,24 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Gagnez 2 États Hémorragique alors que votre bras subit une forte mutilation. Gagnez\n1 État Sonné et subissez un traumatisme Déchirure musculaire (Mineur). Réussissez un\nTest de Résistance Difficile (-20) ou gagnez l'État Inconscient",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Coupure profonde",
+              "col": "Effets supplémentaires",
+              "sum": "4d541e91186460c0"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.116"
+          "note": "LDB 18 l.117"
         }
       },
       {
@@ -1765,7 +2168,20 @@
             "label": "Artère endommagée"
           }
         },
-        "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Artère endommagée",
+              "col": "Effets supplémentaires",
+              "sum": "208bbb2ad9490e9b"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -1791,7 +2207,20 @@
         "traumas": [
           "fracture-bras-majeure"
         ],
-        "desc": "Le coup fracasse votre coude, faisant voler en éclat l'os et le cartilage. Vous lâchez\nimmédiatement ce que vous teniez dans la main correspondante et subissez un\nTraumatisme Fracture (Majeure)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Coude fracassé",
+              "col": "Effets supplémentaires",
+              "sum": "3af09033e46316ec"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -1877,7 +2306,20 @@
             ]
           }
         },
-        "desc": "Votre bras est démis de son logement. Réussissez un Test de Résistance Difficile (-20)\nou gagnez les États Sonné et À Terre. Lâchez ce que vous teniez dans la main : le\nbras est inutilisable et est considéré comme perdu (voir Membre Amputé). Gagnez\n1'État Sonné jusqu'à bénéficier d'Aide Médicale. Après application de cette Aide,\nun Test étendu de Guérison Accessible (+20) avec DR 6 est nécessaire pour pouvoir\nrécupérer l'usage du bras. Les Tests effectués avec ce bras subissent une pénalité de\n-10 pendant 1d10 jours.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Épaule luxée",
+              "col": "Effets supplémentaires",
+              "sum": "9869f2cc72f1c03f"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2005,7 +2447,20 @@
             ]
           }
         },
-        "desc": "L'horreur vous saisit alors que votre doigt s'envole – Amputation (Accessible). Gagnez\n1 État Hémorragique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Doigt sectionné",
+              "col": "Effets supplémentaires",
+              "sum": "bfdd97ae3b2b2707"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2145,7 +2600,20 @@
             "versTraumaId": "doigt-ampute"
           }
         },
-        "desc": "Votre main s'ouvre sous la puissance du coup. Perdez 1 doigt – Amputation (Complexe).\nGagnez 2 États Hémorragique et 1 État Sonné. Pour chaque Round au cours duquel\nvous ne recevez pas d'Aide Médicale, vous perdez un autre doigt. Si vous perdez tous\nvos doigts, vous perdez votre main – Amputation (Complexe)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Main ouverte",
+              "col": "Effets supplémentaires",
+              "sum": "465f007c8962bc89"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2185,7 +2653,20 @@
         "traumas": [
           "dechirure-autre-majeure"
         ],
-        "desc": "Le coup sépare presque entièrement le biceps et le tendon de l'os, laissant une blessure\neffrayante de laquelle le sang gicle, autant sur votre adversaire que sur vous. Vous\nlâchez automatiquement ce que vous teniez dans la main correspondante et subissez\nun traumatisme Déchirure musculaire (Majeur) en plus de gagner 2 États Hémorragique\net 1 État Sonné.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Biceps déchiqueté",
+              "col": "Effets supplémentaires",
+              "sum": "6629f830b7f8dbff"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2350,7 +2831,20 @@
             ]
           }
         },
-        "desc": "Votre main n'est plus qu'un tas de chair hémorragique. Vous perdez votre main –\nAmputation (Difficile). Gagnez 2 États Hémorragique. Réussissez un Test de Résistance\nDifficile (-20) ou gagnez les États Sonné et À Terre",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Main mutilée",
+              "col": "Effets supplémentaires",
+              "sum": "ab7549631ee59c82"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2523,7 +3017,20 @@
             ]
           }
         },
-        "desc": "Vos tendons sont tranchés par la force du coup, et votre bras est devenu inutilisable –\nAmputation (Très Difficile). Gagnez 3 États Hémorragique, 1 État À Terre et 1 État\nSonné. Réussissez un Test de Résistance Difficile (-20) ou gagnez l'État Inconscient",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Tendons coupés",
+              "col": "Effets supplémentaires",
+              "sum": "3cc60362ecca1c09"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2536,7 +3043,20 @@
         "max": 100,
         "label": "Démembrement brutal",
         "lethal": true,
-        "desc": "Votre bras est coupé, faisant gicler le sang artériel jusqu'à 1d3 mètres dans une\ndirection au hasard (voir Dispersion), avant que le coup termine sa course dans votre\npoitrine.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Démembrement brutal",
+              "col": "Effets supplémentaires",
+              "sum": "9c4863bd0a728418"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
@@ -2581,11 +3101,24 @@
             "value": 1
           }
         ],
-        "desc": "Gagnez 1 État Hémorragique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Rien qu'une égratignure !",
+              "col": "Effets supplémentaires",
+              "sum": "a6dcab9a7b085557"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.131"
+          "note": "LDB 18 l.134"
         }
       },
       {
@@ -2637,11 +3170,24 @@
             }
           }
         },
-        "desc": "Gagnez 1 État Sonné. Réussissez un Test de Résistance Facile (+40), ou vomissez et\ngagnez l'État À Terre",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Coup au ventre",
+              "col": "Effets supplémentaires",
+              "sum": "ffbba22fc6be2a2e"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.132"
+          "note": "LDB 18 l.135"
         }
       },
       {
@@ -2687,11 +3233,24 @@
             }
           }
         },
-        "desc": "Réussissez un Test de Résistance Difficile (-20) ou gagnez 3 États Sonné.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Coup bas",
+              "col": "Effets supplémentaires",
+              "sum": "1237edd9bd9c8290"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.133"
+          "note": "LDB 18 l.136"
         }
       },
       {
@@ -2710,11 +3269,24 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Subissez un Traumatisme Déchirure musculaire (Mineur)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Torsion du dos",
+              "col": "Effets supplémentaires",
+              "sum": "6fb1200f646b6818"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.134"
+          "note": "LDB 18 l.137"
         }
       },
       {
@@ -2777,11 +3349,24 @@
             }
           }
         },
-        "desc": "Gagnez l'État Sonné. Réussissez un Test de Résistance Accessible (+20) ou gagnez\nl'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds, le temps\nque vous récupériez votre souffle.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Souffle coupé",
+              "col": "Effets supplémentaires",
+              "sum": "59c3e57c0acd5a8f"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.135"
+          "note": "LDB 18 l.138"
         }
       },
       {
@@ -2813,11 +3398,24 @@
             }
           }
         ],
-        "desc": "Tous les Tests basés sur l'Agilité sont effectués avec une pénalité de -10 pendant 1d10\njours.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Bleus aux côtes",
+              "col": "Effets supplémentaires",
+              "sum": "b50b54479040b108"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 176,
-          "note": "LDB 18 l.136"
+          "note": "LDB 18 l.139"
         }
       },
       {
@@ -2846,11 +3444,24 @@
             }
           }
         ],
-        "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Clavicule tordue",
+              "col": "Effets supplémentaires",
+              "sum": "eb32aaa493790b1b"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.139"
+          "note": "LDB 18 l.140"
         }
       },
       {
@@ -2873,7 +3484,20 @@
             "value": 2
           }
         ],
-        "desc": "Gagnez 2 États Hémorragique.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Chairs déchirées",
+              "col": "Effets supplémentaires",
+              "sum": "0889bda009797847"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -2903,7 +3527,20 @@
         "traumas": [
           "fracture-torse-mineure"
         ],
-        "desc": "Le coup fracture une ou plusieurs côtes. Gagnez 1 État Sonné. Subissez un\nTraumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Côtes fracturées",
+              "col": "Effets supplémentaires",
+              "sum": "f0a86d4c437a12fd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -2936,7 +3573,20 @@
             "label": "Blessure béante"
           }
         },
-        "desc": "Gagnez 3 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie,\npour chaque Blessure supplémentaire que vous recevrez à cette Localisation, vous\ngagnerez 1 État Hémorragique, car la blessure se sera réouverte.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Blessure béante",
+              "col": "Effets supplémentaires",
+              "sum": "2174d4e7f1acc14c"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3000,7 +3650,20 @@
             }
           }
         },
-        "desc": "Gagnez 2 États Hémorragique et 1 État Sonné. Réussissez un Test de Résistance\nDifficile (-20) ou gagnez 1 État Inconscient, vous évanouissant sous la douleur. Et si\nvous n'obtenez pas au moins DR 4, vous hurlez de douleur.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Entaille douloureuse",
+              "col": "Effets supplémentaires",
+              "sum": "8a10187552c999b6"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3033,7 +3696,20 @@
             "label": "Dégâts artériels"
           }
         },
-        "desc": "Gagnez 4 États Hémorragique. Tant que vous n'aurez pas été soigné par Chirurgie,\nchaque nouvelle Blessure à cette Localisation vous fera gagner 2 États Hémorragique.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Dégâts artériels",
+              "col": "Effets supplémentaires",
+              "sum": "aea4ac4fe50f223e"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3056,7 +3732,20 @@
         "traumas": [
           "dechirure-autre-majeure"
         ],
-        "desc": "Une douleur irradiante vous assaille alors que vous faites jouer vos muscles. Subissez\nun Traumatisme Déchirure musculaire (Majeur).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Dos froissé",
+              "col": "Effets supplémentaires",
+              "sum": "344a1711905f82f6"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3115,7 +3804,20 @@
         "traumas": [
           "fracture-torse-mineure"
         ],
-        "desc": "Gagnez l'État Sonné. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez\négalement l'État À Terre. Subissez 1 Traumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Hanche fracturée",
+              "col": "Effets supplémentaires",
+              "sum": "845d521f2c78023a"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3148,7 +3850,20 @@
             "label": "Blessure majeure au torse"
           }
         },
-        "desc": "Vous recevez une blessure importante au torse qui arrache la peau de ses muscles et\nde ses tendons. Recevez 4 États Hémorragique. Tant que vous n'êtes pas soigné par\nChirurgie afin de recoudre la blessure, toute nouvelle Blessure que vous recevrez à\ncette Localisation vous fera gagner 2 États Hémorragique supplémentaires à cause de\nla réouverture de la blessure.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Blessure majeure au torse",
+              "col": "Effets supplémentaires",
+              "sum": "f623f4e836875aff"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3181,7 +3896,20 @@
             }
           }
         ],
-        "desc": "Vous contractez une Blessure Purulente (voir Maladie et Infection) et gagnez 2 États\nHémorragique.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Blessure au ventre",
+              "col": "Effets supplémentaires",
+              "sum": "e22123cec44b8199"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3212,7 +3940,20 @@
         "traumas": [
           "fracture-torse-majeure"
         ],
-        "desc": "Gagnez 1 État Sonné qui ne peut être retiré que par Aide Médicale, et subissez un\nTraumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Cage thoracique perforée",
+              "col": "Effets supplémentaires",
+              "sum": "26cd4de156a04130"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3243,7 +3984,20 @@
         "traumas": [
           "fracture-torse-majeure"
         ],
-        "desc": "Gagnez 1 État Inconscient jusqu'à ce que vous soyez soigné par Aide Médicale et\nsubissez un Traumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Clavicule cassée",
+              "col": "Effets supplémentaires",
+              "sum": "83d97d58f7a3e4fd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3277,7 +4031,20 @@
             }
           }
         ],
-        "desc": "Gagnez 1 État Hémorragique qui ne peut être retiré que par Chirurgie. Vous contractez\nInfection Sanguine (voir Maladie et Infection).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Hémorragie interne",
+              "col": "Effets supplémentaires",
+              "sum": "84f59c4de341d2d0"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3290,7 +4057,20 @@
         "max": 100,
         "label": "Éventré",
         "lethal": true,
-        "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de\nfaçon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est\nrecouvert de sang.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Éventré",
+              "col": "Effets supplémentaires",
+              "sum": "61358106dae92d63"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
@@ -3357,11 +4137,24 @@
           }
         },
         "maison": "« jusqu'à la fin du prochain tour » → durationRounds: 2 (le tour de jeu couvrant le Round courant et le suivant ; le mapping tour→Round n'est pas donné par le RAW).",
-        "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Orteil contusionné",
+              "col": "Effets supplémentaires",
+              "sum": "62f2785b277461e4"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.161"
+          "note": "LDB 18 l.164"
         }
       },
       {
@@ -3388,11 +4181,24 @@
             }
           }
         ],
-        "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Cheville tordue",
+              "col": "Effets supplémentaires",
+              "sum": "8c29799097a392dd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.162"
+          "note": "LDB 18 l.165"
         }
       },
       {
@@ -3419,7 +4225,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.163"
+          "note": "LDB 18 l.166"
         }
       },
       {
@@ -3464,11 +4270,24 @@
             }
           }
         },
-        "desc": "Dans le feu du combat, vous perdez l'équilibre. Réussissez un Test de Résistance\nIntermédiaire (+0) ou gagnez l'État À Terre.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Perte d'équilibre",
+              "col": "Effets supplémentaires",
+              "sum": "fd16eb30132472dd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.164"
+          "note": "LDB 18 l.167"
         }
       },
       {
@@ -3520,11 +4339,24 @@
             }
           }
         },
-        "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Coup à la cuisse",
+              "col": "Effets supplémentaires",
+              "sum": "0d2165a73c828d24"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.165"
+          "note": "LDB 18 l.168"
         }
       },
       {
@@ -3543,11 +4375,24 @@
         "traumas": [
           "dechirure-jambe-mineure"
         ],
-        "desc": "Vous vous foulez la cheville ; subissez un Traumatisme Déchirure musculaire (Mineur).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Cheville foulée",
+              "col": "Effets supplémentaires",
+              "sum": "b3bc94d8a0e01425"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 177,
-          "note": "LDB 18 l.166"
+          "note": "LDB 18 l.169"
         }
       },
       {
@@ -3574,11 +4419,24 @@
             }
           }
         ],
-        "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou tordu",
+              "col": "Effets supplémentaires",
+              "sum": "f3092c3dab979928"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
-          "note": "LDB 18 l.169"
+          "note": "LDB 18 l.170"
         }
       },
       {
@@ -3718,7 +4576,20 @@
           },
           "timing": "postEncounter"
         },
-        "desc": "Gagnez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test\nde Résistance Intermédiaire (+0). Sur un échec, vous perdez un orteil – Amputation\n(Accessible)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Coupure à l'orteil",
+              "col": "Effets supplémentaires",
+              "sum": "bdedc8554281cdca"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -3774,7 +4645,20 @@
             }
           }
         },
-        "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Mauvaise coupure",
+              "col": "Effets supplémentaires",
+              "sum": "d5a46aaf456be572"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -3797,7 +4681,20 @@
         "traumas": [
           "dechirure-jambe-majeure"
         ],
-        "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou méchamment tordu",
+              "col": "Effets supplémentaires",
+              "sum": "aaccd606a133c3eb"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -3863,7 +4760,20 @@
         "traumas": [
           "fracture-jambe-mineure"
         ],
-        "desc": "Blessure profonde au niveau de la hanche. Gagnez 2 États Hémorragique et 1 État À\nTerre, puis subissez un Traumatisme Fracture (Mineure). De plus, réussissez un Test de\nRésistance Difficile (-20) ou gagnez l'État Sonné à cause de la douleur.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Jambe charcutée",
+              "col": "Effets supplémentaires",
+              "sum": "245ec1b3cc00f7aa"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -3925,7 +4835,20 @@
             "label": "Cuisse lacérée"
           }
         },
-        "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Cuisse lacérée",
+              "col": "Effets supplémentaires",
+              "sum": "3d3b9c91697fda90"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -3993,7 +4916,20 @@
           "dechirure-jambe-majeure",
           "membre-inferieur-ampute"
         ],
-        "desc": "Gagnez les États À Terre et Sonné au moment où votre tendon cède. Réussissez un\nTest de Résistance Difficile (-20) ou gagnez 1 État Inconscient. Votre jambe devient\ninutilisable (voir Membres Amputés). Subissez un Traumatisme Déchirure musculaire\n(Majeur)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Tendon rompu",
+              "col": "Effets supplémentaires",
+              "sum": "9dc1b6248920905b"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4031,7 +4967,20 @@
           "dechirure-jambe-majeure",
           "fracture-jambe-majeure"
         ],
-        "desc": "L'arme passe à travers votre jambe au niveau du genou, touchant à la fois le tendon et\nl'os. Gagnez les États Sonné et À Terre. De plus, subissez les Traumatismes Déchirure\nmusculaire (Majeur) et Fracture (Majeure)",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Entaille au tibia",
+              "col": "Effets supplémentaires",
+              "sum": "001b125ab7f0006b"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4068,7 +5017,20 @@
         "traumas": [
           "fracture-jambe-majeure"
         ],
-        "desc": "Le coup atteint la rotule, la brisant en plusieurs morceaux. Vous gagnez 1 État Sonné\net 1 État À Terre, et subissez un Traumatisme Fracture (Majeure) alors que vous vous\neffondrez au sol, empoignant votre jambe abîmée.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou cassé",
+              "col": "Effets supplémentaires",
+              "sum": "166d8cad96c90fc0"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4151,7 +5113,20 @@
             ]
           }
         },
-        "desc": "Votre genou se déboîte de son emplacement. Gagnez l'État À Terre, réussissez un\nTest de Résistance Difficile (-20) ou gagnez l'État Sonné, qui ne pourra être retiré\nqu'avec Aide Médicale. Après cette Aide Médicale, il est nécessaire de réussir un Test\nétendu de Guérison Accessible (+20) avec DR 6 afin de remettre le genou à sa place\net récupérer l'usage de la jambe. Le Mouvement est réduit de moitié et les Tests\nimpliquant cette jambe subissent un malus de -10 pendant 1d10 jours.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou démis",
+              "col": "Effets supplémentaires",
+              "sum": "48d88ee091eb1843"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4317,7 +5292,20 @@
             "versTraumaId": "membre-inferieur-ampute"
           }
         },
-        "desc": "Le coup explose votre pied. Effectuez un Test de Résistance Accessible (+20) ; sur un\néchec, vous gagnez l'État À Terre et perdez un orteil, plus un orteil par DR en dessous\nde 0 – Amputation (Accessible). Gagnez 2 États Hémorragique. Si vous n'êtes pas\nsoigné par Chirurgie au cours des 1d10 jours suivants, vous perdez votre pied.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Pied écrasé",
+              "col": "Effets supplémentaires",
+              "sum": "9d0c795d31195082"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4459,7 +5447,20 @@
             ]
           }
         },
-        "desc": "Votre pied est sectionné au niveau de la cheville et atterrit 1d3 mètres plus loin dans\nune direction au hasard – Amputation (Difficile) (voir Dispersion). Vous gagnez les\nÉtats suivants : 3 Hémorragique, 2 États Sonné et 1 État À Terre",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Pied sectionné",
+              "col": "Effets supplémentaires",
+              "sum": "26f0b3dea7f5e9bb"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4601,7 +5602,20 @@
             ]
           }
         },
-        "desc": "Un des tendons principaux à l'arrière de votre jambe est coupé, vous faisant hurler de\ndouleur alors que votre jambe s'effondre sous le poids de votre corps. Vous gagnez\n2 États Hémorragique, 2 États Sonné et 1 État À Terre. Il ne vous reste plus qu'à\ncontempler, avec horreur, votre jambe dont vous venez de perdre l'usage – Amputation\n(Très Difficile).",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Tendon coupé",
+              "col": "Effets supplémentaires",
+              "sum": "ed9b70d6e0c0f0dd"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4614,7 +5628,20 @@
         "max": 100,
         "label": "Bassin fracassé",
         "lethal": true,
-        "desc": "Le coup fracasse votre bassin, coupant une jambe et atteignant la seconde. Vous\nmourez instantanément à cause du choc traumatique.",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Bassin fracassé",
+              "col": "Effets supplémentaires",
+              "sum": "e23dcd8c5766e1c3"
+            }
+          ]
+        },
         "source": {
           "book": "livre-de-base",
           "page": 178,
@@ -4653,7 +5680,20 @@
             "value": 1
           }
         ],
-        "desc": "Une entaille sur la joue. Vous recevez 1 État Hémorragique. Une fois la blessure guérie, la cicatrice fournit un bonus de +1 DR sur les Tests sociaux appropriés. Vous ne pouvez gagner ce bénéfice qu'une seule fois.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Blessure spectaculaire",
+              "col": "Effets supplémentaires",
+              "sum": "802dec53bf676a38"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4680,7 +5720,20 @@
             "value": 1
           }
         ],
-        "desc": "Le coup vous fait voir trente-six chandelles. Vous recevez 1 État Sonné.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coup percutant",
+              "col": "Effets supplémentaires",
+              "sum": "b5ee72e83f18062b"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4707,7 +5760,20 @@
             "value": 1
           }
         ],
-        "desc": "Le coup vous érafle l'orbite de l'œil. Gagnez 1 État Aveuglé.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coup à l'œil",
+              "col": "Effets supplémentaires",
+              "sum": "1380eeae6a464657"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4734,7 +5800,20 @@
             "value": 1
           }
         ],
-        "desc": "Votre oreille siffle. Vous recevez 1 État Assourdi.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Frappe à l'oreille",
+              "col": "Effets supplémentaires",
+              "sum": "bff4a2550516558c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4761,7 +5840,20 @@
             "value": 1
           }
         ],
-        "desc": "Le coup vous ouvre la joue. Vous recevez 1 État Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coupure mineure",
+              "col": "Effets supplémentaires",
+              "sum": "78b48a43b85c0076"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4788,7 +5880,20 @@
             "value": 2
           }
         ],
-        "desc": "Un coup s'abat sur votre œil. Vous recevez 2 États Aveuglé.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Œil au beurre noir",
+              "col": "Effets supplémentaires",
+              "sum": "861d381f4958109a"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4822,7 +5927,20 @@
             "value": 1
           }
         ],
-        "desc": "Un coup vous entaille l'oreille. Vous recevez 2 États Assourdi et 1 État Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Oreille tranchée",
+              "col": "Effets supplémentaires",
+              "sum": "11d03cc91825d382"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4856,7 +5974,20 @@
             "value": 1
           }
         ],
-        "desc": "Un coup percutant vous atteint en plein front. Gagnez 2 États Hémorragique et 1 État Aveuglé qui ne peut pas être retiré tant que tous les États Hémorragique n'ont pas été éliminés.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "En plein front",
+              "col": "Effets supplémentaires",
+              "sum": "62c4d8282b08eed1"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4886,7 +6017,20 @@
         "traumas": [
           "fracture-tete-mineure"
         ],
-        "desc": "Le coup vous brise la mâchoire. Vous recevez 2 États Sonné et vous subissez le Traumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Mâchoire fracturée",
+              "col": "Effets supplémentaires",
+              "sum": "29002cf04a5eafab"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4921,7 +6065,20 @@
             "unlockBy": "medicalAid"
           }
         ],
-        "desc": "Un coup touche votre orbite. Vous recevez 1 État Hémorragique. Vous recevez également 1 État Aveuglé qui ne pourra être soigné que lorsque vous recevrez de l'Aide Médicale.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Blessure majeure à l'œil",
+              "col": "Effets supplémentaires",
+              "sum": "d1c91e0c5ec99a97"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -4951,7 +6108,20 @@
             ]
           }
         },
-        "desc": "Le coup endommage votre oreille. Vous subissez une pénalité permanente de –20 à tout Test ayant un rapport avec l'audition. Si vous subissez de nouveau ce résultat, vous perdez totalement l'audition.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Blessure majeure à l'oreille",
+              "col": "Effets supplémentaires",
+              "sum": "3a4872519197b6a8"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5007,7 +6177,20 @@
             }
           }
         },
-        "desc": "Un coup très violent sur le nez. Vous recevez 2 États Hémorragique et vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de recevoir aussi 1 État Sonné.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Nez cassé",
+              "col": "Effets supplémentaires",
+              "sum": "3c7f7d41bdbf9676"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5067,7 +6250,20 @@
         "traumas": [
           "fracture-tete-majeure"
         ],
-        "desc": "Le coup vous brise la mâchoire. Vous recevez 3 États Sonné. Vous devez faire un Test de Résistance Intermédiaire (+0) ou subir un État Inconscient. Vous subissez le Traumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Mâchoire brisée",
+              "col": "Effets supplémentaires",
+              "sum": "76d54d4e75d10681"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5202,7 +6398,20 @@
             ]
           }
         },
-        "desc": "Un coup vous déchire l'oreille. Vous recevez 3 États Assourdi et 2 États Hémorragique. Vous perdez votre oreille – Amputation (Accessible).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Oreille mutilée",
+              "col": "Effets supplémentaires",
+              "sum": "67227e67b554fd26"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5336,7 +6545,20 @@
             ]
           }
         },
-        "desc": "Le coup vous déchausse plusieurs dents. Vous recevez 2 États Hémorragique. Vous perdez 1d10 dents – Amputation (Facile).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Bouche explosée",
+              "col": "Effets supplémentaires",
+              "sum": "39c14566167138f9"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5388,7 +6610,20 @@
             }
           }
         ],
-        "desc": "Un coup très puissant résonne contre votre crâne. Vous recevez 1 État Assourdi, 2 États Hémorragique et 1d10 États Sonné. Vous recevez également 1 État Exténué qui dure 1d10 jours.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Commotion cérébrale",
+              "col": "Effets supplémentaires",
+              "sum": "56a050627c80595d"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5530,7 +6765,20 @@
             ]
           }
         },
-        "desc": "Un coup porté à votre œil le crève. Vous recevez 3 États Aveuglé, 2 États Hémorragique et 1 État Sonné. Vous perdez votre œil – Amputation (Complexe).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Œil crevé",
+              "col": "Effets supplémentaires",
+              "sum": "042a970a905a0785"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5673,7 +6921,20 @@
             ]
           }
         },
-        "desc": "Le coup détruit votre œil et votre nez. Vous recevez 3 États Hémorragique, 3 États Aveuglé et 2 États Sonné. Vous perdez votre œil et votre nez – Amputation (Difficile).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Coup défigurant",
+              "col": "Effets supplémentaires",
+              "sum": "2204ef61dc5c1ef8"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5818,7 +7079,20 @@
             ]
           }
         },
-        "desc": "Le coup vous fracasse totalement la mâchoire : il vous détruit la langue et fait voler vos dents. Vous recevez 4 États Hémorragique et 3 États Sonné. Vous subissez le Traumatisme Fracture (Majeure) et vous perdez votre langue et 1d10 dents – Amputation (Difficile).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "Mâchoire mutilée",
+              "col": "Effets supplémentaires",
+              "sum": "afbb086c2b3da2d5"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5831,7 +7105,20 @@
         "max": null,
         "label": "Crâne fracassé",
         "lethal": true,
-        "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-tete",
+              "secOcc": 1,
+              "row": "00 ou plus",
+              "col": "Effets supplémentaires",
+              "sum": "f0345495b0ff52f4"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 83,
@@ -5866,7 +7153,20 @@
             "op": "disarm"
           }
         ],
-        "desc": "Vous lâchez ce que vous teniez dans cette main.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Choc au poignet",
+              "col": "Effets supplémentaires",
+              "sum": "879261400d785b01"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -5908,7 +7208,20 @@
             }
           }
         ],
-        "desc": "Vous lâchez ce que vous teniez dans cette main et cette dernière devient inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1). Pendant ce temps, considérez votre main comme perdue (voir Amputation en page 180 de WFJDR).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Choc au bras",
+              "col": "Effets supplémentaires",
+              "sum": "c8e1241033e79ef5"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -5935,7 +7248,20 @@
             "value": 1
           }
         ],
-        "desc": "Vous prenez une coupure sur le haut du bras. Vous recevez 1 État Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Coupure mineure",
+              "col": "Effets supplémentaires",
+              "sum": "3711b4a72e78f658"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -5958,7 +7284,20 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Vous subissez le Traumatisme Déchirure musculaire (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Torsion",
+              "col": "Effets supplémentaires",
+              "sum": "b5c180cfe60a0704"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -5988,7 +7327,20 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Le coup écrase votre avant-bras. Gagnez 1 État Hémorragique et un Traumatisme Déchirure musculaire (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Déchirure musculaire",
+              "col": "Effets supplémentaires",
+              "sum": "4f50467d59f88f5c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6018,7 +7370,20 @@
             "op": "handGate"
           }
         ],
-        "desc": "Recevez 1 État Hémorragique. Tant que vous êtes sous l'effet de cet État, effectuez un Test de Dextérité Accessible (+20) avant d'effectuer une Action impliquant quelque chose de tenu dans cette main ; sur un Échec, l'objet vous glisse de la main.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Main ensanglantée",
+              "col": "Effets supplémentaires",
+              "sum": "e80f1963841d8cda"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6051,7 +7416,20 @@
             }
           }
         ],
-        "desc": "Vous lâchez ce que vous teniez dans cette main. Le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Clef de bras",
+              "col": "Effets supplémentaires",
+              "sum": "2de2913b48ae1388"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6084,7 +7462,20 @@
             "label": "Blessure béante"
           }
         },
-        "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Blessure béante",
+              "col": "Effets supplémentaires",
+              "sum": "f531c5ffb74b1c28"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6139,7 +7530,20 @@
         "traumas": [
           "fracture-bras-mineure"
         ],
-        "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Cassure nette",
+              "col": "Effets supplémentaires",
+              "sum": "de411fcfc30d3b76"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6165,7 +7569,20 @@
         "traumas": [
           "dechirure-autre-majeure"
         ],
-        "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Déchirure musculaire (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Ligament rompu",
+              "col": "Effets supplémentaires",
+              "sum": "75e8235c8dbf26d7"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6232,7 +7649,20 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Gagnez 2 États Hémorragique. Gagnez 1 État Sonné et subissez un Traumatisme Déchirure musculaire (Mineure). Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Coupure profonde",
+              "col": "Effets supplémentaires",
+              "sum": "fa85dcacd004395f"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6258,7 +7688,20 @@
         "traumas": [
           "fracture-bras-majeure"
         ],
-        "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Coude fracassé",
+              "col": "Effets supplémentaires",
+              "sum": "e943d03b94042cc4"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6285,7 +7728,20 @@
             "value": 4
           }
         ],
-        "desc": "Vous subissez 4 États Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Artère endommagée",
+              "col": "Effets supplémentaires",
+              "sum": "543531e1f167457c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6332,7 +7788,20 @@
             ]
           }
         },
-        "desc": "Le bras est considéré comme perdu (voir Amputation en page 180 de WFJDR). Vous subissez 1 État Sonné jusqu'à ce que vous receviez de l'Aide Médicale. Après ce traitement initial, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de ce bras, après quoi les Tests effectués avec ce bras subissent une pénalité de –10 pendant 1d10 jours.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Épaule luxée",
+              "col": "Effets supplémentaires",
+              "sum": "e51ac005e1cc7bfe"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6460,7 +7929,20 @@
             ]
           }
         },
-        "desc": "Vous perdez un doigt – Amputation (Accessible). Vous subissez 1 État Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Doigt sectionné",
+              "col": "Effets supplémentaires",
+              "sum": "0ed13b2e77960ac1"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6600,7 +8082,20 @@
             "versTraumaId": "doigt-ampute"
           }
         },
-        "desc": "Votre main s'ouvre. Perdez 1 doigt – Amputation (Complexe). Gagnez 2 États Hémorragique et 1 État Sonné. Pour chaque Round au cours duquel vous ne recevez pas d'Aide Médicale, vous perdez un autre doigt. Si vous perdez tous vos doigts, vous perdez votre main – Amputation (Complexe).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Main ouverte",
+              "col": "Effets supplémentaires",
+              "sum": "9c30ab407628542d"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6640,7 +8135,20 @@
         "traumas": [
           "dechirure-autre-majeure"
         ],
-        "desc": "Le coup sépare le biceps de l'os. Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Déchirure musculaire (Majeure), 2 États Hémorragique et 1 État Sonné.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Biceps déchiqueté",
+              "col": "Effets supplémentaires",
+              "sum": "3e9db1c2c6bfca7d"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6805,7 +8313,20 @@
             ]
           }
         },
-        "desc": "Vous perdez votre main – Amputation (Difficile). Vous recevez 2 États Hémorragique et vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir 1 État Sonné et 1 État À Terre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Main mutilée",
+              "col": "Effets supplémentaires",
+              "sum": "a143e53432e76343"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6971,7 +8492,20 @@
             ]
           }
         },
-        "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "Tendons coupés",
+              "col": "Effets supplémentaires",
+              "sum": "fe29e4ce4bedd897"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -6984,7 +8518,20 @@
         "max": null,
         "label": "Démembrement brutal",
         "lethal": true,
-        "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-bras",
+              "secOcc": 1,
+              "row": "136 ou plus",
+              "col": "Effets supplémentaires",
+              "sum": "0aa11f455cc5df5a"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 84,
@@ -7052,7 +8599,20 @@
             }
           }
         },
-        "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds le temps de reprendre votre souffle.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Souffle coupé",
+              "col": "Effets supplémentaires",
+              "sum": "4d2c1288b798ebe3"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7079,7 +8639,20 @@
             "value": 1
           }
         ],
-        "desc": "Vous subissez 1 État Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Rien qu'une égratignure !",
+              "col": "Effets supplémentaires",
+              "sum": "1022a29388c97368"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7135,7 +8708,20 @@
             }
           }
         },
-        "desc": "Vous recevez 1 État Sonné et vous devez réussir un Test de Résistance Facile (+40) sous peine de vomir et de subir l'État À Terre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Coup au ventre",
+              "col": "Effets supplémentaires",
+              "sum": "2d535e824d520e09"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7185,7 +8771,20 @@
             }
           }
         },
-        "desc": "Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir 3 États Sonné.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Coup bas",
+              "col": "Effets supplémentaires",
+              "sum": "8f1d50ce0b58e473"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7208,7 +8807,20 @@
         "traumas": [
           "dechirure-autre-mineure"
         ],
-        "desc": "Vous subissez un Traumatisme Déchirure musculaire (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Torsion du dos",
+              "col": "Effets supplémentaires",
+              "sum": "78800d1fe40e29e8"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7244,7 +8856,20 @@
             }
           }
         ],
-        "desc": "Vous subissez une pénalité de –10 sur tous vos Tests basés sur l'Agilité pendant 1d10 jours.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Bleus aux côtes",
+              "col": "Effets supplémentaires",
+              "sum": "7d076ab3f7fb01e0"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7277,7 +8902,20 @@
             }
           }
         ],
-        "desc": "Choisissez au hasard l'un de vos deux bras. Vous lâchez ce que vous teniez dans cette main et le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Clavicule tordue",
+              "col": "Effets supplémentaires",
+              "sum": "55c90d2afc5a39c9"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7304,7 +8942,20 @@
             "value": 2
           }
         ],
-        "desc": "Vous recevez 2 États Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Chairs déchirées",
+              "col": "Effets supplémentaires",
+              "sum": "76f6f2b771408e48"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7334,7 +8985,20 @@
         "traumas": [
           "fracture-torse-mineure"
         ],
-        "desc": "Le coup fracture une ou plusieurs côtes. Vous recevez 1 État Sonné et vous subissez un Traumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Côtes fracturées",
+              "col": "Effets supplémentaires",
+              "sum": "e469bc31e7c3dc6a"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7367,7 +9031,20 @@
             "label": "Blessure béante"
           }
         },
-        "desc": "Vous recevez 3 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, toute Blessure que vous perdez au torse vous inflige un État Hémorragique supplémentaire car la plaie se rouvre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Blessure béante",
+              "col": "Effets supplémentaires",
+              "sum": "aa56187e7ce5eb73"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7431,7 +9108,20 @@
             }
           }
         },
-        "desc": "Vous recevez 2 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient car vous perdez connaissance à cause de la douleur. Et si vous n'obtenez pas au moins 4 DR, vous hurlez de douleur.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Entaille douloureuse",
+              "col": "Effets supplémentaires",
+              "sum": "f46552e66190c9a5"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7464,7 +9154,20 @@
             "label": "Dégâts artériels"
           }
         },
-        "desc": "Vous recevez 4 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, chaque nouvelle Blessure à cette Localisation vous fait subir 2 États Hémorragique supplémentaires.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Dégâts artériels",
+              "col": "Effets supplémentaires",
+              "sum": "12769802788a4795"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7487,7 +9190,20 @@
         "traumas": [
           "dechirure-autre-majeure"
         ],
-        "desc": "Une douleur irradiante vous assaille alors que vous faites usage de vos muscles. Subissez un Traumatisme Déchirure musculaire (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Dos froissé",
+              "col": "Effets supplémentaires",
+              "sum": "248f51711e4adfba"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7546,7 +9262,20 @@
         "traumas": [
           "fracture-torse-mineure"
         ],
-        "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de subir également l'État À Terre. Vous subissez le Traumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Hanche fracturée",
+              "col": "Effets supplémentaires",
+              "sum": "b77803a2133535db"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7579,7 +9308,20 @@
             "label": "Blessure majeure au torse"
           }
         },
-        "desc": "Vous recevez une blessure importante au torse qui arrache la peau de ses muscles et de ses tendons. Recevez 4 États Hémorragique. Tant que vous n'êtes pas soigné par Chirurgie afin de recoudre la blessure, toute nouvelle Blessure que vous recevrez à cette Localisation vous fera gagner 2 États Hémorragique supplémentaires à cause de la réouverture de la blessure.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Blessure majeure au torse",
+              "col": "Effets supplémentaires",
+              "sum": "f623f4e836875aff"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7606,7 +9348,20 @@
             "value": 2
           }
         ],
-        "desc": "Vous contractez une Blessure Purulente (voir Maladies et Infections en page 186 de WFJDR) et gagnez 2 États Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Blessure au ventre",
+              "col": "Effets supplémentaires",
+              "sum": "1246a5bda0df781c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7637,7 +9392,20 @@
         "traumas": [
           "fracture-torse-majeure"
         ],
-        "desc": "Gagnez 1 État Sonné qui ne peut être retiré que par Aide Médicale, et subissez un Traumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Cage thoracique perforée",
+              "col": "Effets supplémentaires",
+              "sum": "26cd4de156a04130"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7668,7 +9436,20 @@
         "traumas": [
           "fracture-torse-majeure"
         ],
-        "desc": "Gagnez 1 État Inconscient jusqu'à ce que vous soyez soigné par Aide Médicale et subissez un Traumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Clavicule cassée",
+              "col": "Effets supplémentaires",
+              "sum": "83d97d58f7a3e4fd"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7696,7 +9477,20 @@
             "unlockBy": "surgery"
           }
         ],
-        "desc": "Gagnez 1 État Hémorragique qui ne peut être retiré que par Chirurgie. Vous contractez une Infection du sang (voir Maladies et Infections en page 186 de WFJDR).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "Hémorragie interne",
+              "col": "Effets supplémentaires",
+              "sum": "89198006b65c4abb"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7709,7 +9503,20 @@
         "max": null,
         "label": "Éventré",
         "lethal": true,
-        "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-au-torse",
+              "secOcc": 1,
+              "row": "116 ou plus",
+              "col": "Effets supplémentaires",
+              "sum": "61358106dae92d63"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 85,
@@ -7767,7 +9574,20 @@
             }
           }
         },
-        "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Orteil contusionné",
+              "col": "Effets supplémentaires",
+              "sum": "5e4a5c735c20903c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -7808,7 +9628,20 @@
             }
           }
         },
-        "desc": "Vous devez réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de subir l'État À Terre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Perte d'équilibre",
+              "col": "Effets supplémentaires",
+              "sum": "388c3b8c3a73c6af"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -7839,7 +9672,20 @@
             }
           }
         ],
-        "desc": "Vous subissez une pénalité de -10 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Cheville tordue",
+              "col": "Effets supplémentaires",
+              "sum": "2eded657fd87068e"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -7866,7 +9712,20 @@
             "value": 1
           }
         ],
-        "desc": "Vous recevez 1 État Hémorragique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Coupure mineure",
+              "col": "Effets supplémentaires",
+              "sum": "eb2d8dc7e76a9fb2"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -7922,7 +9781,20 @@
             }
           }
         },
-        "desc": "Un coup violent sur le haut de la cuisse. Vous recevez 1 État Hémorragique et vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Coup à la cuisse",
+              "col": "Effets supplémentaires",
+              "sum": "77a568c79d55da4e"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -7945,7 +9817,20 @@
         "traumas": [
           "dechirure-jambe-mineure"
         ],
-        "desc": "Vous subissez un Traumatisme Déchirure musculaire (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Cheville foulée",
+              "col": "Effets supplémentaires",
+              "sum": "78800d1fe40e29e8"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -7976,7 +9861,20 @@
             }
           }
         ],
-        "desc": "Votre genou pivote un peu trop. Vous subissez une pénalité de -20 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou tordu",
+              "col": "Effets supplémentaires",
+              "sum": "759763c750ccf12e"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8120,7 +10018,20 @@
           },
           "timing": "postEncounter"
         },
-        "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Coupure à l'orteil",
+              "col": "Effets supplémentaires",
+              "sum": "958f933a01e53aad"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8176,7 +10087,20 @@
             }
           }
         },
-        "desc": "Vous recevez 2 États Hémorragique. Vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de subir l'État À Terre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Mauvaise coupure",
+              "col": "Effets supplémentaires",
+              "sum": "65f0e51a2e4ac745"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8199,7 +10123,20 @@
         "traumas": [
           "dechirure-jambe-majeure"
         ],
-        "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou méchamment tordu",
+              "col": "Effets supplémentaires",
+              "sum": "f32d4173efc47a8c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8236,7 +10173,20 @@
         "traumas": [
           "fracture-jambe-mineure"
         ],
-        "desc": "Vous recevez 1 État À Terre et 2 États Hémorragique et vous subissez un Traumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Jambe charcutée",
+              "col": "Effets supplémentaires",
+              "sum": "732abb1aba99e9af"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8269,7 +10219,20 @@
             "label": "Cuisse lacérée"
           }
         },
-        "desc": "Vous recevez 3 États Hémorragique. Tant que vous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que vous subirez des Blessures à cette Jambe, gagnez 1 État Hémorragique supplémentaire.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Cuisse lacérée",
+              "col": "Effets supplémentaires",
+              "sum": "4acf5394bf7ca86d"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8336,7 +10299,20 @@
         "traumas": [
           "dechirure-jambe-majeure"
         ],
-        "desc": "Gagnez les États À Terre et Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir 1 État Inconscient. Votre jambe devient inutilisable (voir Amputation en page 180 de WFJDR). Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Tendon rompu",
+              "col": "Effets supplémentaires",
+              "sum": "9fed0e4e994b8ca3"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8374,7 +10350,20 @@
           "dechirure-jambe-majeure",
           "fracture-jambe-mineure"
         ],
-        "desc": "Vous recevez 1 État Sonné et 1 État À Terre. De plus, vous subissez un Traumatisme Déchirure musculaire (Majeure) et un Traumatisme Fracture (Mineure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Tibia fêlé",
+              "col": "Effets supplémentaires",
+              "sum": "655853cbf0744f5a"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8418,7 +10407,20 @@
         "traumas": [
           "fracture-jambe-majeure"
         ],
-        "desc": "Vous subissez 1 État Hémorragique, 1 État À Terre et 1 État Sonné, et un Traumatisme Fracture (Majeure).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou cassé",
+              "col": "Effets supplémentaires",
+              "sum": "0fdf7a5f78f67944"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8501,7 +10503,20 @@
             ]
           }
         },
-        "desc": "Vous subissez 1 État À Terre. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir 1 État Sonné, qui n'est retiré qu'une fois que vous avez reçu de l'Aide Médicale. Après cette Aide Médicale, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de cette jambe, après quoi votre Mouvement est réduit de moitié et les Tests effectués avec cette jambe subissent une pénalité de -10 pendant 1d10 jours.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Genou démis",
+              "col": "Effets supplémentaires",
+              "sum": "6d3d5b42260b6c4f"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8667,7 +10682,20 @@
             "versTraumaId": "membre-inferieur-ampute"
           }
         },
-        "desc": "Effectuez un Test de Résistance Accessible (+20) ; sur un Échec, vous gagnez l'État À Terre et perdez un orteil, plus un orteil par DR en dessous de 0 – Amputation (Accessible). Gagnez 2 États Hémorragique. Si vous n'êtes pas soigné par Chirurgie au cours des 1d10 jours suivants, vous perdez votre pied.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Pied écrasé",
+              "col": "Effets supplémentaires",
+              "sum": "6dde4e0da9b7481a"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8809,7 +10837,20 @@
             ]
           }
         },
-        "desc": "Votre pied est sectionné – Amputation (Difficile). Vous gagnez les États suivants : 3 États Hémorragique, 2 États Sonné et 1 État À Terre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Pied sectionné",
+              "col": "Effets supplémentaires",
+              "sum": "fadd9fbf242319e4"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8951,7 +10992,20 @@
             ]
           }
         },
-        "desc": "Votre jambe cède sous le poids de votre corps. Vous gagnez 2 États Hémorragique, 2 États Sonné et 1 État À Terre et vous perdez l'usage de votre jambe – Amputation (Très Difficile).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "Tendon coupé",
+              "col": "Effets supplémentaires",
+              "sum": "2fce105691d18b03"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,
@@ -8964,7 +11018,20 @@
         "max": null,
         "label": "Bassin fracassé",
         "lethal": true,
-        "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-blessures-critiques-a-la-jambe",
+              "secOcc": 1,
+              "row": "126 ou plus",
+              "col": "Effets supplémentaires",
+              "sum": "f929b61c6a4c4375"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 86,

@@ -3,6 +3,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { attacherLaMutation } from '../engine/items';
 import { desEnSuite } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST } from './schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById } from './schemas/catalogue/mutations';
 import { obsessionsDie, tirerUneCible } from './schemas/catalogue/obsessions';
@@ -24,9 +25,11 @@ const cat = catalogueDeTest({
       passive: [{ op: 'grantTrait', trait: { id: 'effraye' }, cible: tirage }] },
   ],
   'traits.json': [
-    { id: 'haine', type: 'traits', label: 'Haine', specsSource: 'ciblesPsy', source },
+    { id: 'haine', type: 'traits', label: 'Haine', specsSource: 'ciblesPsy', source, capabilities: { psychType: 'haine' } },
+    { id: 'effraye', type: 'traits', label: 'Effrayé', specsSource: 'ciblesPsy', source, capabilities: { psychType: 'phobie', psychIndice: 0 } },
     { id: 'morsure', type: 'traits', label: 'Morsure', source },
   ],
+  'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'],
   'groups.json': [
     { id: 'nain', type: 'groups', label: 'Nain' },
     { id: 'humain', type: 'groups', label: 'Humain' },
