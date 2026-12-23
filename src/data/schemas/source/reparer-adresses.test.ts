@@ -24,7 +24,7 @@ import { instanceDeDepot } from '../../../../scripts/guards/lib/depotGabarit.mjs
 // @ts-expect-error - outil ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { optionsDe, reparerAdresses } from '../../../../scripts/source/reparer-adresses.mjs';
 import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
-import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
+import { violationsDuLecteur } from '../../../../scripts/source/porteDuSource.mjs';
 
 const LIVRE = 'livre-jouet';
 const CH = '21';
@@ -337,14 +337,10 @@ describe('réparation d’adresse — un document HORS des racines par défaut, 
 
 describe('réparation d’adresse — le dépôt RÉEL et le filtre de document (#1389)', () => {
   it('sur le dépôt RÉEL, toute adresse résout dans le livre qu’elle cite, lu par la porte', () => {
-    const adresses = adressesDuDepot().map((a) => ({ fichier: a.fichier, chemin: a.chemin, book: String((a.ref as DescRef | undefined)?.book) }));
+    const cites = adressesDuDepot().map((a) => ({ book: String((a.ref as DescRef | undefined)?.book) }));
     expect(
-      violationsDesLivres((_, duLivre, lecteur) => {
-        const siennes = new Set(duLivre.map((a) => `${a.fichier}|${a.chemin}`));
-        return (reparerAdresses({ lecteur: lecteur.lire, chemin: () => null }) as Bilan).cassees
-          .filter((c) => siennes.has(`${c.fichier}|${c.chemin}`))
-          .map((c) => `${c.fichier}:${c.id} → ${c.code} (${c.verdict})`);
-      }, { cites: adresses }),
+      violationsDuLecteur((lecteur) => (reparerAdresses({ lecteur: lecteur.lire, chemin: () => null }) as Bilan).cassees
+        .map((c) => `${c.fichier}:${c.id} → ${c.code} (${c.verdict})`), { cites }),
       'adresse(s) cassée(s) sur l’arbre — jouer `node scripts/source/reparer-adresses.mjs`',
     ).toEqual([]);
   });
