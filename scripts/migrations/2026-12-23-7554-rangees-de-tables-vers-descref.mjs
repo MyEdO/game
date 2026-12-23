@@ -22,7 +22,7 @@ export const ADRESSES = Object.freeze({
   'src/data/sea-events.json': {
     ...cases('sea-events.boardEvents.entries', '15', 'tableau-des-evenements-de-bord', 'Événement', {
       'puissant-vortex': '–46 à –49',
-      'calme-plat': '19 à 23',
+      'calme-plat': '10 à 18',
       bruine: '38 à 43',
       usure: '44 à 47',
       'navigation-ordinaire': '48 à 80',

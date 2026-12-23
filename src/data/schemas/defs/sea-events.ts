@@ -20,7 +20,7 @@ const consequenceDeRangee = mecaniqueDe(REGIMES_DE_SCENE).flow;
 
 /** `SeaEventDef` (`src/engine/seaVoyage.ts`) — `consequence` = sa suite MÉCANIQUE en grammaire (`Flow`),
  *  jouée par `runFlow` ; sans elle, la rangée est narrative. `relache` : la rangée ne se joue qu'avec la
- *  relâche à terre accordée (MDG 15 l.245, l.260) ; `taillePortMax` : qu'à l'escale d'un port de Taille au
+ *  relâche à terre accordée (MDG 15 l.245, l.259) ; `taillePortMax` : qu'à l'escale d'un port de Taille au
  *  plus celle-ci (MDG 15 l.249). `maison` : la raison des valeurs que la `consequence` pose là où le livre
  *  laisse la main au MJ (AGENTS.md règle 7). #1652 */
 const seaEventDef = nommerChamps(proseAdressable(z.strictObject({
@@ -98,7 +98,7 @@ const doc = document(
     },
   },
   {
-    // MDG 15 l.137, l.235 (boardEvents) ; l.33, l.37 (fastVoyage) ; l.129, l.243-263 (portEvents) ;
+    // MDG 15 l.136, l.175 (boardEvents) ; l.33, l.37 (fastVoyage) ; l.129, l.243-262 (portEvents) ;
     // patron `structure-criticals.ts`.
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
@@ -110,7 +110,7 @@ const doc = document(
           humeur?: { modDePort?: number };
         };
         const bord = d.boardEvents?.entries ?? [];
-        // MDG 15 l.200, l.245
+        // MDG 15 l.159, l.245
         bord.forEach((evenement, i) => {
           if (evenement.liaisonEquipage !== undefined) {
             ctx.addIssue({

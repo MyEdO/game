@@ -3,7 +3,7 @@
  * contexte, `conditionCtxDe`), que les cartes portées par son effectif ouvrent, lecture des sacs ; ses routes connues
  * (`routesConnues`) sont la seule porte de l'IA, du départ du groupe et de la vue ; les tirages d'un lieu (rumeur de
  * marché, autre port) ne tirent que dans le brouillard ; une carte née en route porte le jour de sa naissance, relu
- * après sauvegarde. EDOC 08 l.161, l.163 ; MSRC 13 l.180 ; MDG 15 l.259.
+ * après sauvegarde. EDOC 08 l.161, l.163 ; MSRC 13 l.180 ; MDG 15 l.258.
  *
  * Cartes CONSTRUITES ; la carte de fixture (`LIVRE_DE_LA_CARTE`) posée au catalogue du banc ; factions de fixture
  * (`factionsDeTest.testkit.ts`) posées par la bibliothèque de l'hôte pour l'IA.

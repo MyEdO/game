@@ -1,4 +1,4 @@
-/** #1595 — couverture des Événements de bord (MDG 15 l.137, l.235), du Voyage rapide (l.33, l.37) et des
+/** #1595 — couverture des Événements de bord (MDG 15 l.136, l.175), du Voyage rapide (l.33, l.37) et des
  *  Événements d’escale (l.129, l.243), patron `structureCriticals.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../validate';
@@ -43,5 +43,16 @@ describe('sea-events.json — les tables ouvertes couvrent leur jet d’un seul 
     const courte = clone();
     courte.portEvents.entries.pop();
     expect(validateDataset('sea-events.json', courte, catalogueDuProcessus())).toMatch(/portEvents\.entries : .*s'arrête à 20 au lieu de 21/);
+  });
+
+  it('les dés de chaque événement sont ceux de sa rangée au livre', () => {
+    const doc = clone();
+    const nombres = (rangee: string) => rangee.replace(/–/g, '-').match(/-?\d+/g)!.map(Number).sort((a, b) => a - b);
+    for (const { id, min, max, descRef } of [...doc.boardEvents.entries, ...doc.portEvents.entries]) {
+      const cellule = descRef!.parts[0];
+      expect.assert(cellule.kind === 'cellule', id);
+      const bornes = [min, max].filter((b) => b !== null && b !== undefined);
+      expect([...new Set(bornes)], id).toEqual([...new Set(nombres(cellule.row))]);
+    }
   });
 });

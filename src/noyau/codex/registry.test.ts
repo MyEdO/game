@@ -444,7 +444,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     expect(triton.desc).toMatch(/Manann ne supporte plus/);
   });
 
-  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.182) et dans la cascade', () => {
+  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.151) et dans la cascade', () => {
     const collision = categoryByKey('seaBoardEvents')!.items.find((i) => i.id === 'collision-soudaine')!;
     expect(collision, 'événement collision-soudaine').toBeTruthy();
     expect(collision.sub).toBe('00–05');

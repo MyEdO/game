@@ -548,7 +548,7 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
  * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
  * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
  * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
- * Appelé par `checkBattleOver`. MDG 15 l.150, l.171
+ * Appelé par `checkBattleOver`. MDG 15 l.142, l.148
  */
 export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
@@ -832,7 +832,7 @@ export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 export const roleParDefaut = (cat: Catalogue) => collectionDuCatalogue('crewRoles', cat).find((r) => r.parDefaut);
 
 /** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
- *  MDG 14 l.293-302 ; MDG 15 l.204 */
+ *  MDG 14 l.293-302 ; MDG 15 l.161 */
 export interface PosteDuBord extends Omit<CrewHireATerme, 'count'> { registre: RegistreDuBord }
 
 /** Le `poste` dans le `meta` d'une étape (`posteDeLEtape`). */
@@ -885,7 +885,7 @@ export function inscrireLesRecrues(
 /** L'équipage perd `delta` inscrits (gagne, négatif) : une perte se borne aux inscrits, tirés des registres par
  *  `selection` ; un gain aux `postesRecrutables`, inscrit au poste `selection`. La seule couture d'une variation
  *  d'effectif, qui la dit en UN fait `equipage` de `raison` sur la coque du navire de campagne (`navireVise`), sous la
- *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.202-218, l.245, l.258 */
+ *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.161-165, l.245, l.257 */
 export function applyVesselCrewLoss(
   get: Get,
   set: SetFn,
@@ -920,7 +920,7 @@ export function applyVesselCrewLoss(
 
 /** Les recueillis sans solde dont `echu` juge le terme (`jusqua`, absent jusqu'au prochain port) atteint rejoignent `crew`
  *  pour une paie normale, les autres restent : rend le fait `engage` sur la coque du navire de campagne.
- *  MDG 15 l.204, l.213-218 */
+ *  MDG 15 l.161, l.165 */
 export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number | undefined) => boolean): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   const recueillis = vessel?.recueillisSansSolde ?? [];

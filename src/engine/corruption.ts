@@ -151,13 +151,13 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
   return { ...fige, mod: malusAuPlancher(op.mod, min, base) };
 }
 
-/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.241 */
+/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.234 */
 export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] {
   return (m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : []));
 }
 
 /** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
- *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`), et
+ *  (`grantTrait.cible`, EDOC 12 l.217, l.234), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`), et
  *  `fourchette` rend celle d'un Trait octroyé.
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
  *  `grantTrait` (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau

@@ -1525,7 +1525,7 @@ export type RaisonDuRetrait =
   | 'naufrage'
   /** NADJ 06 l.175-177 ; #471 */
   | 'firstBlood'
-  /** MDG 15 l.143 ; #215 */
+  /** MDG 15 l.138 ; #215 */
   | 'repousse'
   /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
@@ -1533,7 +1533,7 @@ export type RaisonDuRetrait =
   | 'finDInvocation'
   /** LDB 19 l.87-89 */
   | 'damnation'
-  /** MDG 15 l.161-164 */
+  /** MDG 15 l.145 */
   | 'retourABord'
   /** LDB 15 l.94 */
   | 'poursuite';
@@ -1544,9 +1544,9 @@ export type RaisonDeLEntree =
   | 'invocation'
   /** Middenheim 04 p.115 */
   | 'reconstitution'
-  /** MDG 15 l.150, l.171 */
+  /** MDG 15 l.142, l.148 */
   | 'renfort'
-  /** MDG 15 l.161-164 */
+  /** MDG 15 l.145 */
   | 'assailli'
   /** LDB 15 l.94 */
   | 'rejoint';
@@ -1589,7 +1589,7 @@ export interface Combatant {
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */
   crewIds?: string[];
   /** Coque : les marins de la créature `ref` encore en RÉSERVE à bord, qui montent à l'abordage par vagues de
-   *  `vague` quand tout l'équipage exposé (`crewIds`) est hors de combat (`monterLesVagues`). MDG 15 l.150, l.171 */
+   *  `vague` quand tout l'équipage exposé (`crewIds`) est hors de combat (`monterLesVagues`). MDG 15 l.142, l.148 */
   reserveDAbordage?: { ref: string; restant: number; vague: number };
   /** Pièces d'artillerie MONTÉES sur ce Combattant-coque (source de vérité, MDG 12-13). Au spawn, chaque
    *  poste pose son arme sur le chef de pièce via `mannedPoste`. */

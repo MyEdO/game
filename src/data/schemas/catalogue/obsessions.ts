@@ -23,7 +23,7 @@ export const TABLES_DE_CIBLES: Readonly<Record<TableDeCibles, (cat: Catalogue) =
   } : undefined),
 };
 
-/** La Cible qu'un tirage de `rng` désigne sur la table `table`. EDOC 12 l.217, l.241 ; ADE II 04 l.118-133 */
+/** La Cible qu'un tirage de `rng` désigne sur la table `table`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
 export function tirerUneCible(table: TableDeCibles, rng: RNG, cat: Catalogue): string {
   const { rows, die } = garanti(TABLES_DE_CIBLES[table](cat), table, 'table de Cibles');
   return findTableEntry(rows, rollDice(die, rng)).id;
