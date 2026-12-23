@@ -33,10 +33,14 @@ export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>):
   return battle.loadoutSwapped ? { motif: 'loadoutSwapped' } : null;
 }
 
-/** Le porteur ne peut pas agir : hors de combat (`isOutOfAction`), ou privé de son Action (`canTakeAction`). La porte de tout
+/** Le porteur est hors de combat (`isOutOfAction`) : la porte d'un geste gratuit, qu'un État qui prive d'Action laisse ouvert. LDB 13 l.106 */
+export const refusHorsDAction = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null =>
+  (isOutOfAction(c, cat) ? { motif: 'unableToAct' } : null);
+
+/** Le porteur ne peut pas agir : hors de combat (`refusHorsDAction`), ou privé de son Action (`canTakeAction`). La porte de tout
  *  geste qu'un héros accomplit lui-même sans Test ; un Test a la sienne (`peutTenter`). LDB 16 l.113, l.125 */
 export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return !isOutOfAction(c, cat) && canTakeAction(c, cat) ? null : { motif: 'unableToAct' };
+  return refusHorsDAction(c, cat) ?? (canTakeAction(c, cat) ? null : { motif: 'unableToAct' });
 }
 
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,

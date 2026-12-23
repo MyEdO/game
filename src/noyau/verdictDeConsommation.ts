@@ -25,7 +25,7 @@ import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { refusHorsDEtatDAgir } from './refusDuTour';
+import { refusHorsDAction } from './refusDuTour';
 import { buildActorView } from '../engine/actorView';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
@@ -144,13 +144,13 @@ function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVi
 export const libelleDeLUsage = (vise: UsageVise, cat: Catalogue): string =>
   preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : dataLabel(entreeDe('trappings', vise, cat)?.label ?? vise);
 
-/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur hors d'état d'agir (`refusHorsDEtatDAgir`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
+/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur mort ou Inconscient (`refusHorsDAction`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
  *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), une préparation périmée (`refusDeLaForme`), ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, vise?: UsageVise): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
-  const horsDEtat = s.battle ? null : refusHorsDEtatDAgir(hero, catalogueDu(s));
+  const horsDEtat = s.battle ? null : refusHorsDAction(hero, catalogueDu(s));
   if (horsDEtat) return horsDEtat;
   if (s.battle && seDepece(item, resoudre)) return { motif: 'depecageEnCombat' };
   const brut = usageBrutDe(item, catalogueDu(s), vise);
