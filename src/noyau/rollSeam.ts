@@ -38,10 +38,11 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
+import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingAbsorption, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, PendingWardSave, PendingAbsorption, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -66,7 +67,7 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import type { VainqueurOppose } from '../engine/tests';
+import { contexteDuJet, type VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -119,6 +120,7 @@ import type { TestResult } from '../engine/tests';
 import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
+import { conditionsTenues } from './soldeDuJet';
 
 /** Agrégation d'un jet multi (porte/contresort/équipage) — SEULE variation de la famille multi.
  *  Canonique dans `pendings.ts` (`CascadeAggregate`, ré-exportée ici pour compat des call-sites du
@@ -632,17 +634,20 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
- *  modificateurs du Test et le monde où ils se jugent, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
+ *  modificateurs du Test et le monde où ils se jugent, son contexte, sa menace, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
+  contexte?: ContexteDeTest;
+  menace?: MenaceId;
   monde?: SujetContextualise['monde'];
   groupes?: SujetContextualise['groupes'];
   surLaCible?: ModLine[];
   pont?: string;
+  whenHolds?: RollLineSpec['whenHolds'];
   /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
   combat?: Extract<RollLineCombat, { kind: 'test' }>;
 }
@@ -691,7 +696,7 @@ export function candidatsDuTest(
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, groupes: ligne.groupes, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, groupes: ligne.groupes, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -710,6 +715,7 @@ export function candidatsDuTest(
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
+        whenHolds: ligne.whenHolds,
       }, cat);
       return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...(montee.modsDR ? { modsDR: montee.modsDR } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
     };
@@ -727,7 +733,7 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
-      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
+      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),
@@ -855,7 +861,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
   const actor = actorId ? porteurParId(get(), actorId) : undefined;
   const teste = designeDuSujet(req.test);
   if (!teste) return refusSansSujet(`mono « ${kind} »`);
-  const line = rollLine({ actor, test: req.test, difficulty: req.difficulty }, cat);
+  const line = rollLine({ actor, test: req.test, difficulty: req.difficulty, whenHolds: conditionsTenues(get()) }, cat);
   return {
     id: kind,
     kind,
@@ -943,7 +949,7 @@ export function openPartyTest(
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
-    groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense },
+    groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
 }
@@ -1055,14 +1061,15 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
   const id = p.monde ? WORLD_STEP_OWNER : p.actor.id;
   if (!teste) return refusSansSujet(`rangée « ${id} »`);
   const label = p.label ?? testSkillLabel(test ?? {}, cat);
+  const menace = p.menace ?? (test && 'menace' in test ? test.menace : undefined);
   return {
     id,
     result: null,
     interactive: true,
     difficulty: diff,
-    ...rollStep({ ...(p.ligne ?? {}), actor: p.actor, difficulty: diff }, cat),
+    ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
     ...(label ? { label } : {}),
-    ...(p.menace ? { menace: p.menace } : {}),
+    ...(menace ? { menace } : {}),
     teste,
     ...(p.essential ? { essential: true } : {}),
     ...(p.bonusSlOnSuccess ? { bonusSlOnSuccess: p.bonusSlOnSuccess } : {}),
@@ -1418,8 +1425,9 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   const sujet = spec.ligne && 'test' in spec.ligne ? spec.ligne.test : undefined;
   const teste = spec.teste ?? designeDuSujet(sujet);
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
+  const menace = spec.menace ?? (sujet && 'menace' in sujet ? sujet.menace : undefined);
   const parts = spec.montee
-    ?? rollStep({ ...(spec.ligne ?? {}), actor, difficulty: spec.difficulty } as RollLineSpec, cat);
+    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...contexteDuJet({ ...spec, menace }) }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
   if (!Number.isFinite(parts.target)) {
     refusePorte(`mono « ${spec.id} » (${spec.kind}) : cible non calculable pour « ${actor?.label ?? WORLD_STEP_OWNER} » `
       + '— l\'étape serait un pur affichage, validé sans qu\'aucun dé ne tombe. Aucun jet ouvert.');
@@ -1440,7 +1448,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     teste,
     ...parts,
     result: parts.result ?? null,
-    ...(spec.menace ? { menace: spec.menace } : {}),
+    ...(menace ? { menace } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.bonusSlOnSuccess ? { bonusSlOnSuccess: spec.bonusSlOnSuccess } : {}),
@@ -1464,7 +1472,7 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
   const { groupe, test, ligne, ...base } = spec;
-  const g = candidatsDuTest(groupe, test, { ...ligne, difficulty: spec.difficulty }, cat);
+  const g = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
   if (!g) return undefined;
   const teste = g.propose.teste;
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
@@ -1858,7 +1866,7 @@ export interface DieStepSpec {
   forcedRoll?: number;
   /** Unité du total, pour la rangée qui le montre (« m », « jours »). */
   unite?: string;
-  /** LECTURE EN SEUIL du tirage (#1508, `cascade.lireEnSeuil`) : l'Indice contre lequel le total se lit.
+  /** LECTURE EN SEUIL du tirage (#1508, `seuilAtteint`) : l'Indice contre lequel le total se lit.
    *  Déclaré à l'étape — c'est lui que la rangée MONTRE (« 1d10 : 8 ≥ Protection (6+) »). */
   seuil?: SeuilDeSauvegarde;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que

@@ -16,7 +16,7 @@ const talent = (id: string, over: Partial<NonNullable<LivreDeTest['talents.json'
   ({ id, type: 'talents', label: id, max: 1, test: null, specs: [], source, ...over });
 const cat = catalogueDeTest({
   'talents.json': [
-    talent('coup-de-fixture', { passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }] }),
+    talent('coup-de-fixture', { max: 2, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }] }),
     talent('savoir-de-fixture', { specs: [{ id: 'nains', label: 'Nains' }, { id: 'elfes', label: 'Elfes' }] }),
   ],
   'qualities.json': [

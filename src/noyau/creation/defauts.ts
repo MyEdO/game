@@ -96,8 +96,7 @@ function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
 
 /** Les Caractéristiques : les dix 2d10 tirés (LDB 05 l.337), les Augmentations de carrière réparties, le Destin. */
 function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
-  const sp = draftSpecies(d, cat);
-  if (!sp) return d;
+  if (!draftSpecies(d, cat)) return d;
   if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) {
     return { brouillon: d, tirage: garanti(tirageOffert(d, 'chars', 'tirerLesCaracteristiques', cat), d.seed, 'tirage des Caractéristiques offert') };
   }
@@ -114,8 +113,8 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
     });
     cur = { ...cur, charAdvancesAlloc: alloc };
   }
-  const split = cur.fateSplit.fate + cur.fateSplit.resilience;
-  if (split !== sp.fate.extra) cur = { ...cur, fateSplit: { fate: sp.fate.extra, resilience: 0 } };
+  const destin = repartition(cur, 'destin', cat);
+  if (destin.total !== destin.quota) cur = { ...cur, fateSplit: { fate: destin.quota, resilience: 0 } };
   return cur;
 }
 

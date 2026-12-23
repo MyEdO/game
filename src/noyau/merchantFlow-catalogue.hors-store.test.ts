@@ -1,10 +1,10 @@
 /**
- * L'entrée de catalogue d'un id (`catalogEntryOf`, `merchantFlow.ts`) sur la donnée réelle : un objet, un véhicule
+ * L'entrée de catalogue d'un id (`catalogEntryOf`, `articles.ts`) sur la donnée réelle : un objet, un véhicule
  * terrestre ou une bête à prix d'achat ; une marque du livre (`'ND'`, `LDB 62 l.28`, `l.31` ; `LDB 68 l.11`) n'est ni un
  * montant ni une classe de Disponibilité ; un id hors de ces trois catalogues n'a pas d'entrée.
  */
 import { describe, it, expect } from 'vitest';
-import { catalogEntryOf } from './merchantFlow';
+import { catalogEntryOf } from '../engine/articles';
 import { creatures, trappingsInstanciables, vehicles } from '../data';
 
 describe('catalogEntryOf — donnée réelle', () => {

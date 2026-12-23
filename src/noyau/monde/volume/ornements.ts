@@ -20,7 +20,7 @@ import { WALL_H_M } from '../iso';
 import { DIR8_DELTA, rotateDir8, type Dir4, type Dir8 } from '../../../geometry/dir8';
 import { decorEnVolume } from './propVolumes';
 import { propFootTiles } from '../footprint';
-import { fieldHeightAt, formeDeLaNappe, nappeKey, resolveNappes, sommetDuPignon, WALL_NB, type RoofField, type RoofShapeSpec } from './toits';
+import { fieldHeightAt, formeDeLaNappe, nappeDeCorps, nappeKey, resolveNappes, sommetDuPignon, WALL_NB, type RoofField, type RoofShapeSpec } from './toits';
 
 type Point = { x: number; y: number };
 
@@ -241,7 +241,7 @@ function ornementsDIdentite(scene: SceneDesToits, nappes: ReturnType<typeof reso
       const z = mass.z;
       const f = massFootBBox(mass.footprint);
       const cleDeNappe = nappeKey(body.id, mass.id);
-      const { cells, field } = nappes.get(cleDeNappe)!;
+      const { cells, field } = nappeDeCorps(nappes, cleDeNappe);
       const eaveM = field.shape.eaveHeightM;
       let apexM = eaveM;
       for (const key of cells) {

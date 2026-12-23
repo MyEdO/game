@@ -45,9 +45,9 @@ describe('persistence — classement RAW des États', () => {
     expect(isPersistentCondition('petrifie', cat)).toBe(false);
   });
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
-    // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49).
+    // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER p.151).
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
-    expect(declares).toEqual(['besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee']);
+    expect(declares).toEqual(['besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique']);
   });
 });
 

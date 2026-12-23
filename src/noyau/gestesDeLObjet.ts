@@ -10,9 +10,16 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
-import type { ItemInstance, Main } from '../engine/types';
-import { canStow, itemLabel, seMetEnUsage } from '../engine/items';
-import { attendUnPoison, consommableDe } from '../engine/consumables';
+import type { Combatant, ItemInstance, Main } from '../engine/types';
+import type { Flow } from '../engine/flowCore';
+import { garanti } from '../lib/garanti';
+import {
+  canStow,
+  itemLabel,
+  seMetEnUsage,
+  ficheDObjetPorte,
+} from '../engine/items';
+import { attendUnPoison, consommableDe, preparationsDe, usageDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
@@ -25,15 +32,17 @@ import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { refusDePrendreLaPanoplie } from './combatSlice';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
 
 /** Une main du set actif : si elle tient l'objet (son geste la vide alors). */
 export interface MainDuSet extends GesteFermable { tenue: boolean }
 
-/** Un geste à choix : pourquoi il ne se joue pas maintenant, et chacun de ses choix, son nom (`libelle`) et le verbe
- *  qui le joue. */
-export interface GesteAChoix<T> { refus: RaisonDuRefus | null; choix: { cible: T; libelle: SansMarqueNonAffichable; geste: GesteDuNoyau }[] }
+/** Un geste à choix : pourquoi il ne se joue pas maintenant, et chacun de ses choix, son nom (`libelle`), le verbe
+ *  qui le joue et son refus propre s'il en a un. */
+export interface GesteAChoix<T> { refus: RaisonDuRefus | null; choix: { cible: T; libelle: SansMarqueNonAffichable; geste: GesteDuNoyau; refus?: RaisonDuRefus | null }[] }
 
 /** Les gestes d'un objet, chacun `null` quand il n'a pas d'objet pour lui. */
 export interface GestesDeLObjet {
@@ -51,8 +60,8 @@ export interface GestesDeLObjet {
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
-  /** Un consommable d'un héros (`isConsumable`). */
-  utiliser: GesteFermable | null;
+  /** Un consommable d'un héros (`isConsumable`) : l'utiliser, ou chacune de ses préparations (`preparationsDe`). MSRC 04 l.77-93 */
+  utiliser: GesteFermable | GesteAChoix<PreparationId> | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
@@ -90,6 +99,15 @@ export function gestesDeLObjet(
     const vise = tenue ? null : uid;
     return { tenue, geste: { verbe: 'garnirLaPanoplie', args: [porteurId, set!.id, slot, vise] }, refus: refusEmplacementDeMain(s, hero!, set!.id, slot, vise) };
   };
+  const utiliser = (h: Combatant, defaut: Flow): NonNullable<GestesDeLObjet['utiliser']> => {
+    const fiche = ficheDObjetPorte(it, resoudre);
+    const preparations = preparationsDe(fiche);
+    if (!preparations.length) return sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut));
+    return { refus: verrou, choix: preparations.map((id) => {
+      const usage = usageDe(fiche, id)?.preparation;
+      return { cible: id, libelle: libelleDeValeur(preparationSchema, id), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, usage), id, 'usage de la préparation'), usage)) };
+    }) };
+  };
   const inconnu = hero && it.identified === false;
   return {
     porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDePorter(hero, uid, cat) : null), porte: it.equipped } : null,
@@ -99,7 +117,7 @@ export function gestesDeLObjet(
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
-    utiliser: hero && consommable ? sur('utiliserLObjet', [uid], refusDeConsommer(s, hero, it, consommable)) : null,
+    utiliser: hero && consommable ? utiliser(hero, consommable) : null,
     evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: inconnu ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
   };

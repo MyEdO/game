@@ -20,8 +20,10 @@ import { journaliser } from './combatLog';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
+import { estOpDIntermede } from '../engine/faitsDOp';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
+import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -120,7 +122,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *  - il vit dans le `flow` d'une op `atExpiry` (`sousUneFinDeDuree`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
- *    déclenché qu'il pose, `effects[…]`) →
+ *    déclenché qu'il pose, `effects[…]`, et hors branche d'un `choix`, que la réponse du buveur ouvre) →
  *    la porte du consommable (`utiliserLObjet`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
@@ -130,7 +132,7 @@ function porteDe(n: Noeud): Porte {
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
   if (sousUneFinDeDuree(n)) return 'expiration';
-  if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
+  if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[|\.(oui|non)\b/.test(n.chemin)) return 'consommable';
   return 'generale';
 }
 
@@ -142,6 +144,20 @@ function sousUneFinDeDuree(n: Noeud): boolean {
     o = (o as Record<string, unknown>)[cle ?? rang];
   }
   return false;
+}
+
+/** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+function noeudDeLaPrise(n: Noeud): Noeud {
+  let o: unknown = n.entree;
+  for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    if (cle === 'consumable') {
+      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
+    }
+    o = (o as Record<string, unknown>)[cle ?? rang];
+  }
+  return n;
 }
 
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
@@ -157,7 +173,8 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  `maladie` : le sujet contracte la maladie qui porte le nœud (`rendreMalade`).
  *
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
- *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent. */
+ *  exigent (Test ou op), les États que ses ops `removeCondition` retirent, et l'intermède que ses ops d'intermède exigent
+ *  (`estOpDIntermede`). */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
@@ -165,6 +182,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));
+  if (ops.some(estOpDIntermede)) set({ interlude: { weeks: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0 } } } });
   set({ party: get().party.map((c) => (c.id === 'h3' ? {
     ...c,
     ...(groupes.length ? { groups: [...new Set([...(c.groups ?? []), ...groupes])] } : {}),
@@ -320,7 +338,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }));
+          const n = noeudDeLaPrise(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

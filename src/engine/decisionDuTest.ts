@@ -9,9 +9,10 @@ import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { groupMatch, groupesDe } from './groups';
 import { actorHasSkill } from './skills';
 import { hasTalent } from './magic';
-import { easeDifficulty } from './tests';
+import { contexteDuJet, easeDifficulty } from './tests';
+import type { SujetDeLaLigneTests } from './talentsPossedes';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { JetDecidable, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { JetDecidable } from '../data/schemas/grammaire/mecanique';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { peutLancerLeTest } from './structures';
@@ -45,8 +46,8 @@ export interface DecisionDuTest {
   /** Difficulté DÉCLARÉE (LDB 12 l.166) : celle de l'attaquant figé d'un Test opposé. */
   declaree: Difficulty;
   allegePar?: CauseDAllegement;
-  /** Ce que le jet teste (LDB 12 l.7), et son contexte. */
-  sujet: SujetDuJet & Pick<FlowTest, 'contexte'>;
+  /** Ce que le jet teste (LDB 12 l.7), son contexte et sa menace. CRB 021 l.105, l.612 */
+  sujet: SujetDeLaLigneTests;
 }
 
 /** Ceux dont la possession allège : le sujet seul sur un Test subi (LDB 12 l.197), sinon le groupe vivant. */
@@ -95,6 +96,6 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...(ft.contexte ? { contexte: ft.contexte } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet(ft) }, // #2097
   };
 }

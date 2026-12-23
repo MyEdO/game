@@ -16,7 +16,7 @@ import type {
   IdDeHeros,
   IdDeSort,
   IdDeSorteDEtablissement,
-  IdDeVehicule,
+  IdDePossessionDuCatalogue,
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
@@ -42,7 +42,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
-  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; vehicule?: IdDeVehicule; montant?: number;
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
   apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; tuteur?: number;
 };
 
@@ -61,7 +61,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
-    ...(c.vehicule === undefined ? [] : [['interlude', 'vehicule', c.vehicule, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.possession === undefined ? [] : [['interlude', 'possession', c.possession, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.montant === undefined ? [] : [['interlude', 'montant', c.montant, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.apports ?? []).flatMap(([associe, apport]): ArgumentsDuChoix[] => [['interlude', 'associe', associe, heroId], ['interlude', 'apport', apport, heroId]]),
     ...(c.creancier === undefined ? [] : [['interlude', 'creancier', c.creancier, heroId]] satisfies ArgumentsDuChoix[]),

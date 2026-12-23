@@ -57,9 +57,9 @@
 // `node scripts/raw/reparer-titres-de-niveau.mjs <id>`. Le prédicat est celui de la réparation
 // (`lib/titres-de-niveau.mjs`), importé, jamais redit. Un livre qui porte des titres de niveau et dont le
 // `niveauDeSection` (`_lib.mjs#niveauDeSectionDe`) est 4 ou plus rougit aussi : un titre de niveau
-// n'ouvre jamais une section. Chaque titre porte le glyphe de son niveau (`h`/`H`, `②`, `③`, `④`) et
-// les niveaux d'un fichier suivent le cycle 1→2→3→4 (#5362, `rupturesDeCycle`) : une table de schéma de
-// progression ramène l'attendu au niveau 1, sinon l'attendu est le successeur — le geste est
+// n'ouvre jamais une section. Chaque titre porte le glyphe de son niveau (`h`/`H`, `②` à `⑤`) et
+// les niveaux d'un fichier suivent leur cycle (#5362, `rupturesDeCycle`) : une table de schéma de
+// progression ramène l'attendu à son premier niveau, sinon l'attendu est le successeur — le geste est
 // `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un cycle TRONQUÉ en fin de carrière (titre
 // perdu ou illisible avant le schéma suivant) échappe à cette garde : seul le témoin PDF le voit,
 // `node scripts/raw/reparer-schemas-de-progression.mjs <id> --check`, local (aucun PDF suivi, aucune gate).
@@ -392,13 +392,14 @@ export function ecartsAuGrain(dir, fichiers, liste) {
 }
 
 /** Chemin POSIX d'un dossier depuis la racine du dépôt. */
-const cheminDe = (dir) => String(dir).split('\\').join('/').replace(/\/$/, '')
+export const cheminDe = (dir) => String(dir).split('\\').join('/').replace(/\/$/, '')
 
-/** Les `.md` d'un dossier, lus (CRLF normalisé par `readText`). */
+/** Les `.md` du dossier d'un livre, lus (CRLF normalisé par `readText`). LÈVE si le dossier manque ou n'en porte aucun :
+ *  un livre non découpé rendrait « 0 site ». */
 export function lireDossier(dir) {
-  return listerDossier(dir, { absent: 'vide' })
-    .filter((n) => n.endsWith('.md'))
-    .map((nom) => ({ nom, texte: readText(join(dir, nom)) }))
+  const noms = listerDossier(dir, { absent: 'vide' }).filter((n) => n.endsWith('.md'))
+  if (!noms.length) throw new Error(`livre non découpé : aucun fichier .md dans ${dir} (scripts/raw/split-livre.mjs)`)
+  return noms.map((nom) => ({ nom, texte: readText(join(dir, nom)) }))
 }
 
 /**

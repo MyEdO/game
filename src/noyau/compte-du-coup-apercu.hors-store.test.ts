@@ -211,7 +211,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
 
   it('Projectile sauvé sur une cible déjà à 0 Blessure : le journal nomme la Localisation de touche (LDB 85 l.98, l.278 ; LDB 18 l.53)', () => {
     const { journal, touche } = projectile(0, true);
-    expect(journal).toMatch(new RegExp(`Fléchette sur [^(]+\\(${touche}\\)\\.`));
+    expect(journal).toMatch(new RegExp(`Fléchette sur [^(]+\\(${touche}\\), mais la sauvegarde ignore le coup\\.`));
   });
 });
 

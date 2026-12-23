@@ -111,7 +111,7 @@ describe('trappings.json — seule une munition majore une qualité de l’arme 
   });
 });
 
-describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets, les Groupes ou les lieux de la carte du monde (VDM 12 l.364 ; EDOC 08 l.161)', () => {
+describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets, les Métiers, les Groupes ou les lieux de la carte du monde (VDM 12 l.364 ; LDB 69 l.5-34 ; EDOC 08 l.161)', () => {
   const objet = (specsSource: string) => [{
     type: 'trappings', id: 'ingredients-de-fixture', label: 'Ingrédients de fixture', accord: 'masculinPluriel', categorie: 'trapping', subType: null,
     qualities: [], availability: null, price: null, source: { book: 'vents-de-la-magie', page: 160 }, specsSource,
@@ -142,6 +142,6 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
   });
 
   it('un registre hors des objets (Vents de magie) est refusé', () => {
-    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "potions"|"remedes"|"poisons"|"lieuxDeLaCarte"|"groupesDAppartenance" attendue']);
+    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "potions"|"remedes"|"poisons"|"metiers"|"lieuxDeLaCarte"|"groupesDAppartenance" attendue']);
   });
 });

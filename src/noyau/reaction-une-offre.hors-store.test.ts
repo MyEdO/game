@@ -21,7 +21,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../engine/flowCore';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../data/schemas/grammaire/mecanique';
-import { texteDe, jetDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -251,7 +252,7 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
       const attackType = eff.attackType ?? 'melee';
       const avant = { adv: vif(porteur.id).advantage, log: banc.getState().battle!.log.length, file: banc.getState().pendingLogQueue?.length ?? 0 };
       const sink: string[] = [];
-      emitCombatEvent(eff.trigger, { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, self: porteur, sink: (e) => sink.push(texteDe(e)), triggerCtx: { victim: tiers, weapon, attackType, rng: battleRng() } });
+      emitCombatEvent(eff.trigger, { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, self: porteur, sink: (e) => sink.push(texteRedige(e)), triggerCtx: { victim: tiers, weapon, attackType, rng: battleRng() } });
       expect(banc.getState().pendingCascade).toBeNull();
       expect(sink).toEqual([]);
       expect(banc.getState().battle!.log.length).toBe(avant.log);
