@@ -155,7 +155,9 @@ func _jouer_une_campagne(nombre: int, campagne: String) -> bool:
 		_fautes.append("groupe vide, « Lancer » de %s se joue" % campagne)
 	for rang in nombre:
 		_cliquer(_recrues()[0])
-		if not await _attendre(func() -> bool: return _renvois() == rang + 1, "le héros recruté n° %d en carte, avec son renvoi" % (rang + 1)) or not await _vider_les_fenetres():
+		if not await _attendre(func() -> bool: return _en_fenetre() or _renvois() == rang + 1, "le héros recruté n° %d, ou ses dés" % (rang + 1)) or not await _vider_les_fenetres():
+			return false
+		if not await _attendre(func() -> bool: return _renvois() == rang + 1, "le héros recruté n° %d en carte, avec son renvoi" % (rang + 1)):
 			return false
 	var groupe: Array = current_scene.get("_vue").zones["groupe.heros"].map(func(e: Dictionary) -> String: return e.nom)
 	print("[campagne] groupe composé : %s" % ", ".join(PackedStringArray(groupe)))
@@ -215,9 +217,14 @@ func _creer_un_heros() -> String:
 	return nom
 
 
+## Si une fenêtre tient la main au combat.
+func _en_fenetre() -> bool:
+	return current_scene.get("_vue").projection.get("fenetre") != null
+
+
 ## Chaque fenêtre qui tient la main au combat jouée au clic de son geste au focus, les dés d'une bourse de départ compris.
 func _vider_les_fenetres() -> bool:
-	while current_scene.get("_vue").projection.get("fenetre") != null:
+	while _en_fenetre():
 		var vue: Dictionary = current_scene.get("_vue")
 		var element: String = "bouton/" + PontEspion.geste_au_focus(vue).id
 		if not await _attendre(func() -> bool: return _publie(element) != null, "le geste au focus « %s » de la fenêtre" % element):

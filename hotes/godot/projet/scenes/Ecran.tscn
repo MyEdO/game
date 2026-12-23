@@ -346,61 +346,6 @@ script = ExtResource("1_zone")
 source = "journal.titre"
 formes = PackedStringArray("entite:pictogramme")
 
-[node name="Disposition" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene" node_paths=PackedStringArray("journal", "coin_du_pied", "actif", "ordre", "tour", "chronique", "lignes", "panneau", "bascule", "menu")]
-script = ExtResource("2_disposition")
-journal = NodePath("../../../../Droite")
-coin_du_pied = NodePath("../../../Pied/Rangee/Coin")
-actif = NodePath("../Actif")
-ordre = NodePath("../Hud/Corps/Ordre")
-tour = NodePath("../Tour")
-chronique = NodePath("../Chronique")
-lignes = NodePath("../../../../Droite/Pile/Defilement")
-panneau = NodePath("../Chronique/Panneau")
-bascule = NodePath("../Chronique/Pastille/Basculer")
-menu = NodePath("../../../../../MenuDeLaPartie")
-
-[node name="Dialogue" type="PanelContainer" parent="Interface/Ossature/Colonne/Milieu/Scene"]
-visible = false
-custom_minimum_size = Vector2(660, 0)
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -330.0
-offset_top = -16.0
-offset_right = 330.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_type_variation = &"Panneau"
-
-[node name="Pile" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue"]
-theme_type_variation = &"PileSerree"
-
-[node name="Orateur" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile"]
-theme = ExtResource("3_titre")
-
-[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile/Orateur" node_paths=PackedStringArray("masque")]
-script = ExtResource("1_zone")
-source = "dialogue.orateur"
-masque = NodePath("../../..")
-
-[node name="Replique" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile"]
-
-[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile/Replique" node_paths=PackedStringArray("masque")]
-script = ExtResource("1_zone")
-source = "dialogue.replique"
-masque = NodePath("../../..")
-
-[node name="Reponses" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile"]
-theme_type_variation = &"PileSerree"
-
-[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile/Reponses" node_paths=PackedStringArray("masque")]
-script = ExtResource("1_zone")
-source = "dialogue.reponses"
-masque = NodePath("../../..")
-
 [node name="Groupe" type="PanelContainer" parent="Interface/Ossature/Colonne/Milieu/Scene"]
 visible = false
 anchors_preset = 15
@@ -496,6 +441,61 @@ size_flags_horizontal = 3
 script = ExtResource("1_zone")
 source = "groupe.campagnes"
 masque = NodePath("../../../..")
+
+[node name="Disposition" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene" node_paths=PackedStringArray("journal", "coin_du_pied", "actif", "ordre", "tour", "chronique", "lignes", "panneau", "bascule", "menu")]
+script = ExtResource("2_disposition")
+journal = NodePath("../../../../Droite")
+coin_du_pied = NodePath("../../../Pied/Rangee/Coin")
+actif = NodePath("../Actif")
+ordre = NodePath("../Hud/Corps/Ordre")
+tour = NodePath("../Tour")
+chronique = NodePath("../Chronique")
+lignes = NodePath("../../../../Droite/Pile/Defilement")
+panneau = NodePath("../Chronique/Panneau")
+bascule = NodePath("../Chronique/Pastille/Basculer")
+menu = NodePath("../../../../../MenuDeLaPartie")
+
+[node name="Dialogue" type="PanelContainer" parent="Interface/Ossature/Colonne/Milieu/Scene"]
+visible = false
+custom_minimum_size = Vector2(660, 0)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -16.0
+offset_right = 330.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"Panneau"
+
+[node name="Pile" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue"]
+theme_type_variation = &"PileSerree"
+
+[node name="Orateur" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile"]
+theme = ExtResource("3_titre")
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile/Orateur" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "dialogue.orateur"
+masque = NodePath("../../..")
+
+[node name="Replique" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile"]
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile/Replique" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "dialogue.replique"
+masque = NodePath("../../..")
+
+[node name="Reponses" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile"]
+theme_type_variation = &"PileSerree"
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Dialogue/Pile/Reponses" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "dialogue.reponses"
+masque = NodePath("../../..")
 
 [node name="Pied" type="PanelContainer" parent="Interface/Ossature/Colonne"]
 visible = false

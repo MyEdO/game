@@ -139,7 +139,6 @@ export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
   makeRNG,
-  tirerUn,
   type RNG,
   rollDice,
   roll,

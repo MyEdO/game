@@ -55,9 +55,9 @@ func _lancer_la_campagne() -> bool:
 		return false
 	_cliquer(_recrue())
 	var lancer: String = "bouton/lancer/" + _pont.appeler("campagnes").campagnes[0]
-	if not await _attendre(func() -> bool: return _renvois() == 1, "le pré-tiré recruté") or not await _vider_les_fenetres():
+	if not await _attendre(func() -> bool: return _en_fenetre() or _renvois() == 1, "le pré-tiré recruté, ou ses dés") or not await _vider_les_fenetres():
 		return false
-	if not await _attendre(func() -> bool: return _publie(lancer) != null, "« Lancer » de la campagne"):
+	if not await _attendre(func() -> bool: return _renvois() == 1 and _publie(lancer) != null, "le pré-tiré en carte, « Lancer » de la campagne"):
 		return false
 	_cliquer(_publie(lancer))
 	if not await _attendre(func() -> bool: return _en_partie() and current_scene.get("_vue").projection.scene != null and _renvois() == 0, "la scène de la campagne, le menu de la partie offert"):
@@ -66,9 +66,14 @@ func _lancer_la_campagne() -> bool:
 	return true
 
 
+## Si une fenêtre tient la main au combat.
+func _en_fenetre() -> bool:
+	return current_scene.get("_vue").projection.get("fenetre") != null
+
+
 ## Chaque fenêtre qui tient la main au combat jouée au clic de son geste au focus, les dés d'une bourse de départ compris.
 func _vider_les_fenetres() -> bool:
-	while current_scene.get("_vue").projection.get("fenetre") != null:
+	while _en_fenetre():
 		var vue: Dictionary = current_scene.get("_vue")
 		var element: String = "bouton/" + PontEspion.geste_au_focus(vue).id
 		if not await _attendre(func() -> bool: return _publie(element) != null, "le geste au focus « %s » de la fenêtre" % element):

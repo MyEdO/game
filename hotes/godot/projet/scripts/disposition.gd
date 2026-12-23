@@ -1,9 +1,10 @@
 ## La disposition de la fenêtre (#3328) : la scène d'éditeur, sans script, qui range les zones de la fenêtre qui tient
 ## la main. Celle que la vue nomme (`vue.disposition`, `res://ecrans/<disposition>.tscn`) quand elle existe, sinon la
 ## générique (`GENERIQUE`) ; elle s'instancie juste après ce nœud, au-dessus du round, de l'ordre (`Hud`), du meuble de
-## l'actif (`Actif`) et de la fin du tour (`Tour`), sous le dialogue et le groupe, et remplace la précédente ; un bandeau
-## de jet (groupe `BANDEAU`) s'instancie dans le poste de l'actif (`Actif`), à la place du meuble. En combat, la
-## générique se pose en bas au centre, au-dessus du meuble de l'actif quand il se montre, à sa place sinon.
+## l'actif (`Actif`), de la fin du tour (`Tour`) et du groupe à composer (`Groupe`), sous le dialogue, et remplace la
+## précédente ; un bandeau de jet (groupe `BANDEAU`) s'instancie dans le poste de l'actif (`Actif`), à la place du
+## meuble. En combat, la générique se pose en bas au centre, au-dessus du meuble de l'actif quand il se montre, à sa
+## place sinon.
 class_name Disposition
 extends Node
 
