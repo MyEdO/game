@@ -421,7 +421,7 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
-        for (const c of battle.combatants) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
+        for (const c of battle.combatants.filter((x) => !x.outOfRencontre)) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
       },
     },
     {

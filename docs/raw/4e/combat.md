@@ -5058,6 +5058,8 @@ Le résultat du Test (DR) détermine la progression du Personnage ce Round :
 
 *— `AA 10 l.333-344` (Table de Progression d'un Personnage en Poursuite Complexe)*
 
+> ⚠️ L'extraction de ce tableau a perdu sa colonne de DR (`AA 10 l.333-344`) : elle se relit au PDF (folio 129).
+
 À ce stade, si un Poursuivant réduit la Distance avec un membre de la Cible à **0**, il décide de le **charger** (déclenche le combat) ou de le **dépasser** pour attraper un membre situé plus loin.
 
 **3. Déterminer l'issue** : recalculez les Distances selon les performances, puis revenez à l'étape 2.
@@ -5080,11 +5082,11 @@ Le MJ peut placer des **obstacles** sur le chemin (caisses de laine, flaques de 
 |---|---|---|---|
 | Gros rondin | Automatiquement | Test d'**Athlétisme Accessible (+20)** | Le participant ou sa monture subit l'État **_À Terre_**. |
 | Tas de foin | Automatiquement | Test d'**Escalade Difficile (–20)** | Le participant s'enfonce dans le foin et est considéré comme **_Empêtré_** contre un adversaire doté d'une Force de **2d10+20**. |
-| Flaque d'eau sale | Test de **Perception** | Test d'**Athlétisme Accessible (+20)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant est copieusement arrosé d'eau sale : **–2 DR sur tous ses Tests basés sur la Sociabilité** jusqu'à ce qu'il puisse se nettoyer. |
+| Flaque d'eau sale | Test de **Perception Accessible (+20)** | Test d'**Athlétisme Accessible (+20)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant est copieusement arrosé d'eau sale : **–2 DR sur tous ses Tests basés sur la Sociabilité** jusqu'à ce qu'il puisse se nettoyer. |
 | Caisses de marchandises | Automatiquement | Test d'**Athlétisme Intermédiaire (+0)** | Le participant ou sa monture subit l'État **_À Terre_**. **2d10** unités de marchandises sont cassées. |
 | Grille fermée | Automatiquement | Test d'**Escalade Difficile (–20)** | Le participant ne peut pas se déplacer ce Round, mais peut réessayer au Round suivant. Cependant, en cas d'**Échec Impressionnant**, il subit une **chute de 2 mètres**. |
-| Nid-de-poule | Test de **Perception** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant subit la **Blessure Critique _Cheville tordue_**. |
-| Sables mouvants | Test de **Perception** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant s'enlise : **_Empêtré_** contre un adversaire de Force **1d10+20**. S'il ne se libère pas en 1 Round, l'adversaire passe à Force **2d10+20** ; ce processus se poursuit **6 Rounds**, la Force de l'adversaire augmentant d'**1d10 à chaque Round**. Toujours _Empêtré_ après 6 Rounds → **Test de Calme Intermédiaire (+0)** pour ne pas empirer ; échec → Test pour savoir s'il commence à se noyer. |
+| Nid-de-poule | Test de **Perception Intermédiaire (+0)** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant subit la **Blessure Critique _Cheville tordue_**. |
+| Sables mouvants | Test de **Perception Intermédiaire (+0)** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant s'enlise : **_Empêtré_** contre un adversaire de Force **1d10+20**. S'il ne se libère pas en 1 Round, l'adversaire passe à Force **2d10+20** ; ce processus se poursuit **6 Rounds**, la Force de l'adversaire augmentant d'**1d10 à chaque Round**. Toujours _Empêtré_ après 6 Rounds → **Test de Calme Intermédiaire (+0)** pour ne pas empirer ; échec → Test pour savoir s'il commence à se noyer. |
 | Passage d'un troupeau de chèvres | Automatiquement | Test d'**Athlétisme Difficile (–20)** | Le participant prend un coup porté par **Arme (Cornes) +6** (des chèvres enragées lui rentrent dedans). |
 | Seau rempli d'entrailles de poisson | Automatiquement | Test d'**Athlétisme Facile (+40)** | Si le participant trébuche sur le seau, il subit l'État **_À Terre_** et laisse derrière lui une grosse flaque d'entrailles de poisson en fermentation. |
 | Flaque d'entrailles de poisson | Automatiquement | Test d'**Athlétisme Difficile (–20)** | Le participant perd l'équilibre : État **_À Terre_** et **–2 DR sur tous ses Tests basés sur la Sociabilité** jusqu'au nettoyage. S'il a des **blessures non traitées** peu avant/après le contact, il doit effectuer un Test pour savoir si elles deviennent des **Blessures Purulentes**. |

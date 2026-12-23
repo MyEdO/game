@@ -15,7 +15,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { pursuitOf, PURSUIT_POLICY_DEFAUT } from './pursuitFlow';
-import { fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
+import { REGLE_DE_LA_POURSUITE, REGLES_DE_LA_POURSUITE, fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
 import { closeSequenceRound } from './sequenceCore';
 import type { Combatant } from '../engine/types';
 import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
@@ -24,7 +24,8 @@ import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 const source = { book: 'livre-de-base', page: 166 } as const;
 const catalogue = catalogueDeTest({
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
-  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [REGLE_DE_LA_POURSUITE],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_DE_LA_POURSUITE],
   'skills.json': [{ type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source }],
   'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
 });

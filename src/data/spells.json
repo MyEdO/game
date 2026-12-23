@@ -37638,6 +37638,10 @@
               {
                 "op": "narrative",
                 "text": "Votre corps, vos cheveux et vos vêtements sont instantanément propres et présentables."
+              },
+              {
+                "op": "leverLEffetDurable",
+                "effet": "souille"
               }
             ]
           }

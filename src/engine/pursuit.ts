@@ -78,6 +78,19 @@ export interface PursuitRunner {
   total: number;
 }
 
+/** « le Personnage qui a obtenu le DR le plus haut » : le coureur au plus haut DR de la manche ; à égalité, le plus rapide.
+ *  LDB 15 l.117 */
+export const meneurDeLaManche = (runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
+  [...runners].sort((a, b) => b.total - a.total || b.movement - a.movement)[0];
+
+/** L'adversaire qu'un coureur sans siège gêne : celui dont le DR décide la manche de son camp, le plus haut des poursuivants
+ *  ou le plus bas des poursuivis (valeur maison, #451). LDB 15 l.93, l.117 */
+export const adversaireAGener = (camp: 'poursuivants' | 'poursuivis', runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
+  [...runners].sort((a, b) => (camp === 'poursuivants' ? b.total - a.total : a.total - b.total))[0];
+
+/** Ce que l'Obstacle d'un adversaire ôte au DR de la manche suivante. LDB 15 l.117 */
+export const DR_DE_LA_GENE = -1;
+
 /** Ce qu'une course laisse d'un adversaire qu'elle hébergeait : son id de coureur, et les champs qui en sortent. */
 export type CoureurSorti = Partial<Combatant> & Pick<Combatant, 'id' | 'movement' | 'wounds'>;
 

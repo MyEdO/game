@@ -1,4 +1,5 @@
 /** La séquence de poursuite EN COURS d'un test : le groupe d'un côté, ses adversaires `foes` (`foe-1`, …) de l'autre. */
+import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -44,3 +45,20 @@ export function mancheCourue(drs: Readonly<Record<string, number>>, skill = 'ath
 /** Les fiches que la course `p` héberge pour les coureurs `camp`. */
 export const fichesDe = (p: Pick<PursuitPayload, 'fiches'>, camp: readonly CoureurDePoursuite[]): Combatant[] =>
   camp.flatMap((c) => p.fiches?.find((f) => f.id === c.id) ?? []);
+
+/** Les règles optionnelles que lit la poursuite terrestre : un livre de test dont la suite la joue les déclare. */
+export const REGLES_DE_LA_POURSUITE: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
+  { type: 'reglesOptionnelles', id: 'poursuite-complexe', label: 'Poursuite complexe', ref: 'AA 10 l.306-421', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-esquive-moi-ca', label: 'Esquive-moi ça !', ref: 'LDB 15 l.117', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-epreuves-du-terrain', label: 'Prendre en compte l’environnement', ref: 'LDB 15 l.119', group: 'Voyage', kind: 'flag', default: false },
+];
+
+const source = { book: 'livre-de-base', page: 166 };
+
+/** Les Tests que nomme la règle de la poursuite, et sa fiche : un livre de test dont la suite la joue la déclare. */
+export const TESTS_DE_LA_POURSUITE = [
+  { id: 'a-pied', label: 'Courir', source, test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } },
+  { id: 'en-selle', label: 'Mener sa monture', source, test: { skill: { id: 'chevaucher' }, difficulty: 'intermediaire' } },
+  { id: 'a-l-attelage', label: 'Mener son attelage', source, test: { skill: { id: 'conduite-d-attelage' }, difficulty: 'intermediaire' } },
+] as const;
+export const REGLE_DE_LA_POURSUITE = { type: 'regles', id: 'poursuite', label: 'Poursuite', source, tests: TESTS_DE_LA_POURSUITE } as never;

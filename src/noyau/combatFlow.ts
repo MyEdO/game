@@ -456,7 +456,6 @@ import {
   type MiscastSeverity, type MiscastResult,
 } from '../engine/miscast';
 import {
-  auDRRequis,
   evaluateTest,
   isDoubleRoll,
   easeDifficulty,
@@ -621,6 +620,7 @@ import {
 } from '../engine/disease';
 import {
   resolveCritique,
+  findCritEntrySuffered,
   etatsDuModeDeTouche,
   jeuDeCritique,
   critiquesDuCoup,
@@ -922,7 +922,7 @@ import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeG
 import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
-import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
+import { issueDeLaRecuperation } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
   fireTurnStartTriggers,
@@ -2882,17 +2882,18 @@ function etapeDeSeverite(get: Get, etape: TableSpec, choisit: string, garde: Dev
  * (`resolveCritique`) résout la ligne sur CE dé naturel. Rend le Critique ET la déclaration résolue.
  *
  * `forcedNatural` = dé POSÉ (mode table) : aucun dé consommé, aucune garde (`gardeDeDeuxJets`). `garde` garde aussi
- * la bifurcation AA exacte (`critSeverityInSeam`). Le `modeDeTouche` de `ctx` désigne la rangée, sans dé.
- * LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 021 l.191
+ * la bifurcation AA exacte (`critSeverityInSeam`). Le `modeDeTouche` ou l'`entree` de `ctx` désigne la rangée, sans dé.
+ * LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 021 l.191 ; AA 10 l.397
  */
 export function resolveCritSeverity(
   target: Combatant, location: HitLocation, overkill: number, garde: DeviationCtx['critTwice'], forcedNatural: number | undefined,
-  ctx: TableStepCtx & { choisit?: string; modeDeTouche?: ModeDeTouche; severite?: number },
+  ctx: TableStepCtx & { choisit?: string; modeDeTouche?: ModeDeTouche; severite?: number; entree?: string },
 ): { crit: CriticalResolved; table?: CascadeTableDone } {
   const cat = catalogueDu(ctx.get());
-  const { modeDeTouche, severite } = ctx;
-  if (modeDeTouche || !critSeverityInSeam(!!garde, cat)) {
-    return { crit: resolveCritique(jeuDeCritique(!!garde, cat), target, location, battleRng(), { overkill, severite, modeDeTouche }, cat) };
+  const { modeDeTouche, severite, entree } = ctx;
+  if (modeDeTouche || entree || !critSeverityInSeam(!!garde, cat)) {
+    const jeu = entree ? garanti(findCritEntrySuffered(entree, cat), entree, 'Blessure critique nommée').jeu : jeuDeCritique(!!garde, cat);
+    return { crit: resolveCritique(jeu, target, location, battleRng(), { overkill, severite, modeDeTouche, entree }, cat) };
   }
   const decl: CascadeTableDecl = { ...critSeverityDecl(target, location, overkill, !!garde, cat, ctx.severite), forcedRoll: forcedNatural };
   const etape = garde && etapeDeSeverite(ctx.get, {
@@ -3117,7 +3118,7 @@ export function applyCriticalToTarget(
     return 'reportee';
   }
   if (porteur === 'inerte') throw new Error(`applyCriticalToTarget : « ${target.label} » est inerte, REGIMES_DE_PORTEUR ne lui compte aucune Blessure critique.`);
-  const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite });
+  const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite, entree: ctx?.entree });
   const crit = prerolled ?? severity!.crit;
   surLeCritique?.(crit);
   // AA 07 l.79
@@ -3908,7 +3909,7 @@ export function perdreDesBlessures(
  *  combat et qu'aucun siège ne tient se joue d'office (`conduireLaSequenceSansSiege`). CRB 037 l.45 ; DSLF 090 l.11,
  *  l.31 ; LDB 63 l.30 ; AA 12 l.57 */
 export function subirUneBlessureCritique(
-  get: Get, set: SetFn, porteur: Combatant, { lieu, severite }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[],
+  get: Get, set: SetFn, porteur: Combatant, { lieu, severite, entree }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[],
 ): void {
   if (porteur.dead) return;
   if (severite === 'prixDeLObjet') throw new Error(`Blessure critique de « ${porteur.label} » au prix d’un objet qu’aucune composition n’a figé (flowDeLActivite).`);
@@ -3917,7 +3918,7 @@ export function subirUneBlessureCritique(
     return;
   }
   const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
-  pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', severite === undefined ? undefined : { severite }, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu]);
+  pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', { ...(severite === undefined ? {} : { severite }), ...(entree === undefined ? {} : { entree }) }, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu]);
   if (ouvre) conduireLaSequenceSansSiege(get, set);
 }
 
@@ -12025,19 +12026,11 @@ export const TABLES = {
       return {};
     },
     [COURSE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaCourse(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
-    // L'État `meta.etat` retiré (`appliquerLaRecuperation`) au verdict du DR requis (`auDRRequis`) et aux DR nets de
-    // l'opposition (`oppositionDeLEtape`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
+    // L'État `meta.etat` retiré (`issueDeLaRecuperation`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
     liberation: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const cat = get().catalogue;
-      const battle = garanti(get().battle, step.id, 'combat de la récupération');
-      const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la récupération');
-      const etat = String(step.meta?.etat);
-      const fige = resolveRecoverTest(porteur, etat, battle, cat);
-      const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
-      const tentative = { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL };
-      const geste = step.meta?.source;
-      return { applique: [...appliquerLaRecuperation(get, porteur, etat, tentative, geste), ...payerLesActions(get, set, [porteur.id, ...participantsDuJet(step)], geste)] };
+      const porteur = garanti(inBattleId(get().battle, step.actorId ?? ''), step.id, 'porteur de la récupération');
+      return { applique: [...issueDeLaRecuperation(get, porteur, { ...step, result: step.result }), ...payerLesActions(get, set, [porteur.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
     // LDB 10 l.364 ; CRB 021 l.199
@@ -12347,7 +12340,7 @@ export const TABLES = {
       if (!porteur || porteur.dead) return {};
       const lieu = localisationTiree(step.table?.result?.id);
       const applique: Applique = [];
-      applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', applique, { severite: step.meta?.severite }, undefined, instantaneAvantLeCoup(porteur));
+      applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', applique, { severite: step.meta?.severite, entree: step.meta?.entree }, undefined, instantaneAvantLeCoup(porteur));
       return { applique };
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la

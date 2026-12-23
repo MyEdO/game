@@ -14,6 +14,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
+import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   difficultySchema,
   enumNomme,
@@ -124,7 +125,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'gains'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains'] as const;
 
 const doc = document(
   'regles',
@@ -174,6 +175,10 @@ const doc = document(
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
+    /** AA 10 l.306-421 */
+    courseComplexe: courseComplexeSchema.optional(),
+    /** LDB 15 l.119 */
+    epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
   },
@@ -201,6 +206,8 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },
+    courseComplexe: { label: 'Poursuite complexe', hint: 'Les tableaux de la poursuite où chaque coureur compte sa Distance ; absents : la poursuite court par manches de Distance' },
+    epreuvesDePoursuite: { label: 'Épreuves de la poursuite', hint: 'Ce que chaque manche fait tester selon le lieu ; absentes : chaque manche se court' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

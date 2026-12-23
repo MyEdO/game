@@ -926,6 +926,10 @@ export type CompteDeFlux =
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
+  /** L'écart de chaque poursuivi à son poursuivant le plus proche au bout du Round `round`. AA 10 l.310, l.346 */
+  | { flux: 'poursuite'; quoi: 'distances'; round: number; evasion: number; distances: readonly { qui: Designe; distance: number }[] }
+  /** AA 10 l.393 */
+  | { flux: 'poursuite'; quoi: 'casse'; unites: number }
   /** CRB 032 l.89-106 */
   | { flux: 'poursuite'; quoi: 'facteurs'; facteurs: readonly FacteurDePoursuite[]; requis: number; coureurs: number }
   | { flux: 'poursuite'; quoi: 'obstacles'; franchis: number; requis: number; coureurs: number }
@@ -1003,6 +1007,8 @@ export type GesteJoue =
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
+  /** LDB 15 l.117 */
+  | { verbe: 'gener'; cible: Designe; dr: number }
   /** CRB 032 l.124 */
   | { verbe: 'laisserLesSiens' }
   | { verbe: 'continuerSansLesSiens' }

@@ -351,6 +351,9 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       // Les six variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
       ...Array<string>(6).fill('src/data/schemas/grammaire/mecanique.ts:hasConditionSchema|ref'),
       'src/data/schemas/grammaire/mecanique.ts:sujetDuJetSchema|skill',
+      'src/data/schemas/grammaire/poursuite.ts:deployerSchema|skill',
+      'src/data/schemas/grammaire/poursuite.ts:obstacleSchema|skill',
+      'src/data/schemas/grammaire/poursuite.ts:voieSchema|skill',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
       'src/data/schemas/grammaire/valeurs.ts:voieDObstacleSchema|skill',
     ]);

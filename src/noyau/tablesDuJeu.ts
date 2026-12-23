@@ -31,6 +31,7 @@ import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
+import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -98,7 +99,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers', authorPerils.appliers, merchantFlow.appliers, massBattleFlow.appliers, travelPostes.appliers, rencontresDeVoyage.appliers, triggeredTest.appliers,
     riverVoyageFlow.appliers, travelFlow.appliers, journeeEnSelle.appliers, restFlow.appliers, seaVoyageFlow.appliers,
-    combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, poursuiteDuCombat.appliers, poursuiteParObstacles.appliers, pursuitFlow.appliers, combatEffects.appliers,
+    combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, poursuiteDuCombat.appliers, poursuiteComplexe.appliers, poursuiteParObstacles.appliers, pursuitFlow.appliers, combatEffects.appliers,
     corruptionFlow.appliers, shipManeuver.appliers, shipwreck.appliers, roundHooks.appliers, initiativeDeCombat.appliers, turnHooks.appliers, combatFlow.appliers, critiqueDeNavire.appliers, medicFlow.appliers,
     seaActivities.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers, lieuFlow.appliers,
     innFlow.appliers, trainDeVie.appliers, gages.appliers, travailDesCompagnies.appliers, deroute.appliers, sites.appliers, instructionDeDestinee.appliers, creationEnCours.appliers, rollSeam.appliers, gesteDArete.appliers, tourDeCampagne.appliers);
@@ -123,7 +124,7 @@ function assembler() {
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
-    sequences: disjointes('sequences', tavernFlow.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],
+    sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],
     scoresDeSequence: sequenceCore.scoresDeSequence,
     departages: sequenceCore.departages,
     effetsDePot: sequenceCore.effetsDePot,

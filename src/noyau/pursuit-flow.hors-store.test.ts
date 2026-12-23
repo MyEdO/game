@@ -16,7 +16,7 @@ import type { Jeu } from './etat';
 import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
 import { roleDansLaPoursuite } from './coureurs';
 import { startGroundPursuit, pursuitBands, pursuitOf, type PursuitSpec } from './pursuitFlow';
-import { adversaireDeCourse, fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
+import { REGLE_DE_LA_POURSUITE, REGLES_DE_LA_POURSUITE, adversaireDeCourse, fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
 import type { IssueDePoursuite } from '../engine/pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
@@ -43,7 +43,8 @@ const LENTEUR = 'lenteur-du-banc';
 const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   'trappings.json': LIVRE_DES_ASSISES['trappings.json'],
-  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [REGLE_DE_LA_POURSUITE],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_DE_LA_POURSUITE],
   'skills.json': [
     { type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source },
     { type: 'skills', id: PARCOURS, label: 'Parcours d’agilité', acces: 'base', characteristic: 'agilite', source },

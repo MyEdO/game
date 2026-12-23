@@ -13,7 +13,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR, draineEtapes } from './cascade.testkit';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
-import { adversaireDeCourse } from './pursuit.testkit';
+import { TESTS_DE_LA_POURSUITE, adversaireDeCourse } from './pursuit.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { CascadeStep } from './pendings';
@@ -40,7 +40,7 @@ const catalogue = catalogueDeTest({
   ] as never,
   'regles.json': [{
     type: 'regles', id: 'poursuite', label: 'Poursuite', source,
-    tests: [{ id: 'a-pied', label: 'Courir', source, test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } }, { id: 'en-selle', label: 'Mener sa monture', source, test: { skill: { id: 'chevaucher' }, difficulty: 'intermediaire' } }],
+    tests: TESTS_DE_LA_POURSUITE,
     obstaclesDePoursuite: { id: 'obstacles-du-banc' },
   }] as never,
   'tables.json': [{

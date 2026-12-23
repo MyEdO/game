@@ -2241,6 +2241,10 @@ export function woundsAtCritLocation(
 }
 
 
+/** Deux combattants au cœur 4e : Initiative décroissante, puis Agilité décroissante ; `0` pour une égalité exacte. LDB 13 l.31 */
+export const comparerEn4e = (a: Combatant, b: Combatant, cat: Catalogue): number =>
+  (b.initiative ?? caracDeProfil(b, 'initiative', cat)) - (a.initiative ?? caracDeProfil(a, 'initiative', cat)) || caracDeProfil(b, 'agilite', cat) - caracDeProfil(a, 'agilite', cat);
+
 /**
  * Ordre d'initiative (LDB 13 l.31) : Initiative décroissante, départage par Agilité décroissante.
  * « S'il y a encore égalité, demandez un Test opposé d'Agilité » : pour un GROUPE de combattants à
@@ -2261,10 +2265,8 @@ export function initiativeOrder(combatants: Combatant[], rng: RNG, cat: Catalogu
   const agilite: TestDesigne = { characteristic: 'agilite' };
   for (const c of combatants) if ((groupSize.get(groupKey(c)) ?? 0) > 1) tieTest.set(c, rollTest({ porteur: c.id, teste: agilite }, testValue(c, agilite, undefined, cat), 'intermediaire', rng));
   return [...combatants].sort((a, b) => {
-    const ia = initOf(a), ib = initOf(b);
-    if (ib !== ia) return ib - ia;
-    const aga = agOf(a), agb = agOf(b);
-    if (agb !== aga) return agb - aga;
+    const ordre = comparerEn4e(a, b, cat);
+    if (ordre) return ordre;
     const ta = tieTest.get(a), tb = tieTest.get(b);
     if (ta && tb) {
       if (tb.sl !== ta.sl) return tb.sl - ta.sl;         // DR décroissant

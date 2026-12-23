@@ -15,6 +15,9 @@ et #7389 ne joue pas. Consigne du même jour : « En terme général, il fil ne 
   ouverte (`VerdictDePoursuite`).
 - **Fini** : chaque ligne des trois tableaux d'Aux Armes est une donnée éditable et jouée ; suites et contrôles verts.
 
+Jugé par un sous-agent neuf avant l'exécution (une ronde), puis le code relu ligne à ligne contre les livres (une ronde) : l'ouvrier de l'échelle, les sables mouvants, les choux, le seau, les bêtes et
+les chutes de selle ou de véhicule se jouent, là où le premier jet les laissait au texte.
+
 ## Inventaire
 
 | Besoin du livre | Existant à étendre |
@@ -76,11 +79,24 @@ individuelles). `courseComplexe`, champ de `regles.poursuite` : aucune donnée d
 | Chute de selle ou de véhicule : 2 m ; à pied : 0 m | « Déterminez si une chute cause des Dégâts » |
 | Perception pour créer : seuil 3 +40, 5 +20, 7 +0, 10 −20, 13 impossible | désert impossible, marché bondé « l'embarras du choix » |
 | Déploiement raté : un point perdu ; Échec Impressionnant : Empêtré (Force 2d10+20) | « perdre du Mouvement ou même s'empêtrer » |
-| « Jusqu'à ce qu'il puisse se nettoyer » : un jour | aucune action de toilette au jeu |
+| « Jusqu'à ce qu'il puisse se nettoyer » : un jour, ou le sort Toilette | aucune autre action de toilette au jeu |
 | Coup de cornes +6 : 6 Dégâts, Localisation au hasard, réduits par BE et PA | l'attaque n'a pas de jet |
 | Un poursuivi que tous ont dépassé leur échappe | LDB 15 l.94, « ignoré » |
 | Conduite d'office : un poursuivant charge au plus près, sauf cible prioritaire plus loin ; une proie crée un obstacle quand un poursuivant est à 1 point | personne ne tient ce coureur |
-| Les marchandises cassées et l'ouvrier de l'échelle restent au texte de la rangée | ni l'un ni l'autre n'a de porteur |
+| Les marchandises cassées se comptent au journal ; l'ouvrier de l'échelle est une fiche de passage, qui teste et tombe | l'un et l'autre se jouent sans porteur au groupe |
+| Passé le 26e Round, le dernier Test du tableau d'épuisement se répète à chaque Round | le tableau s'arrête là |
+| La Fuite testée sans avancer (0 point) : le fuyard est rejoint d'emblée | l'avance initiale est ce résultat |
+| Charrette de choux renversée : la charrette et les choux ; seau renversé : sa flaque derrière le coureur | « L'obstacle devient deux obstacles », « laisse derrière lui une grosse flaque » |
+| Désarçonné sur un Échec Stupéfiant, le pied peut rester pris : la bête traîne son cavalier un Round, puis il l'en tire | EDOC 07 l.180, le délai est au MJ |
+| « Esquive-moi ça ! » : un meneur sans joueur gêne l'adversaire au plus bas DR des poursuivis, au plus haut des poursuivants | le livre laisse le choix au Personnage |
+| « Esquive-moi ça ! », à DR égal : le plus rapide au Mouvement | le livre ne départage pas |
+| Sables mouvants : chaque Round où le Calme est raté, Test de Résistance Intermédiaire ; raté, il suffoque | « commencer à se noyer » sans autre chiffre |
+| Flaque d'entrailles : le coureur à qui il manque des Blessures risque la blessure purulente | « blessures non traitées peu avant ou peu après » |
+| Sonné (4e) : le coureur perd son Round et retire un pion | LDB 16 l.125, aucune Action |
+| Porte gardée abordée en selle ou à l'attelage : le Test social de la rangée, pas celui de Mouvement | on parle aux gardes, on ne les saute pas |
+| Seule une proie que nul n'a rejointe crée un obstacle, avant le rattrapage du Round | un poursuivant à 0 point charge déjà |
+| Poursuivants à pied derrière un véhicule du groupe : ils courent et s'épuisent à pied | chacun court par son propre Mouvement |
+| Épreuves du lieu : Test Intermédiaire, tiré à égalité parmi celles du milieu, dès la deuxième manche | l'exemple du livre commence par la course |
 
 ## Lots
 

@@ -25,6 +25,7 @@ import { adversaireDeCourse } from './pursuit.testkit';
 import { distanceDeCombat } from './monde/footprint';
 import type { CascadeStep } from './pendings';
 import { offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
+import { courseEnPointsOf } from './poursuiteComplexe';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { pursuitOf } from './pursuitFlow';
 import { spawnEnemy } from './monde/spawn';
@@ -391,5 +392,39 @@ describe('la poursuite d’un combat par Obstacles : CRB 032 l.118-126', () => {
     const { banc } = poursuivre(['h1', 'h2', 'h3', 'h4'], ['h1']);
     expect(banc.getState().battle).toMatchObject({ over: 'victoire' });
     expect(banc.getState().battle!.semes).toHaveLength(ennemis(banc).length);
+  });
+});
+
+describe('sous la Poursuite complexe (AA 10 l.306-434 ; MyEdO/game#451)', () => {
+  const catalogue = catalogueDuBanc({ ...SANS_DEROUTE, 'poursuite-complexe': true });
+  const course = (banc: Banc) => courseEnPointsOf(banc.getState());
+
+  it.each([
+    [{ voie: 'avantage', depense: 3 }, 'courseObstacle', 2], [{ voie: 'esquive' }, 'courseObstacle', 1], [{ voie: 'fuite', sansCoup: false }, 'courseRupture', undefined],
+  ] as const)('la rupture %j ouvre la course sur %s', (rupture, genre, avance) => {
+    const banc = rencontre(['h1'], catalogue);
+    fuir(banc, ['h1'], rupture);
+    const { pendingCascade } = banc.getState();
+    expect([poursuite(banc), pendingCascade?.participants[pendingCascade.cursor].kind, avance && course(banc)?.positions.h1]).toEqual([null, genre, avance]);
+  });
+
+  it('chaque coureur part de sa distance au plateau', () => {
+    const banc = rencontre(['h1', 'h2'], catalogue);
+    fuir(banc, ['h1', 'h2']);
+    const p = course(banc)!;
+    expect(Object.keys(p.positions).sort()).toEqual(['h1', 'h2', ...p.poursuivants.map((c) => c.id)].sort());
+    expect(p.positions.h1).toBeGreaterThanOrEqual(1);
+  });
+
+  it.each([[0, 'rejoints'], [60, 'semés']] as const)('placés à %i points, les fuyards sont %s : le combat reprend ou finit', (position, sort) => {
+    const banc = rencontre(['h1', 'h2'], catalogue);
+    fuir(banc, ['h1', 'h2']);
+    const { chargeUtile, ...seq } = banc.getState().sequence as never as { chargeUtile: object };
+    banc.setState({ sequence: { ...seq, chargeUtile: { ...chargeUtile, positions: { ...course(banc)!.positions, h1: position, h2: position }, obstacles: [] } } } as never);
+    draineCascade(banc.getState, 400);
+    expect(course(banc)).toBeUndefined();
+    const { battle } = banc.getState();
+    if (sort === 'semés') expect(battle).toMatchObject({ over: 'fuite', semes: ['h1', 'h2'] });
+    else expect([battle!.over, combattant(banc, 'h1').outOfRencontre]).toEqual([null, false]);
   });
 });

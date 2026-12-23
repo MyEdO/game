@@ -9,6 +9,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { COND, hasCondition, isActionLocked, isOutOfAction, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
+import { DR_DU_COUP_RECU } from '../engine/courseComplexe';
 import { avanceDeRupture, DISTANCES_DE_DEPART, type CoureurSorti, type VerdictDePoursuite } from '../engine/pursuit';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -32,6 +33,7 @@ import { tileFromKey, tileKey } from './monde/path';
 import type { Scene } from './monde/scene';
 import { isMount, mountOf, mouvementDeMarche, movementRemaining } from './mount';
 import { tenuParUnSiege } from './coureurs';
+import { regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';
 import { tableDesObstacles } from './poursuiteParObstacles';
 import { ouvrirLaPoursuite } from './pursuitFlow';
 import { choiceStep, hostStep, idDansLaSequence, openSequence } from './rollSeam';
@@ -46,6 +48,13 @@ function ecartDuPlateau(scene: Scene, battle: BattleState, proies: Combatant[], 
   const metres = sceneMetresPerTile(scene);
   const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (2 * mouvementDeMarche(battle, p))));
   return Math.max(DISTANCES_DE_DEPART.min, Math.min(DISTANCES_DE_DEPART.max, Math.ceil(Math.min(...marches))));
+}
+
+/** Les mètres du plateau entre chaque coureur et son adversaire le plus proche. AA 10 l.310-329 */
+function metresDesCoureurs(scene: Scene, proies: Combatant[], poursuivants: Combatant[], cat: Catalogue): DepartDuPlateau['metres'] {
+  const metres = sceneMetresPerTile(scene);
+  const ecarts = (camp: Combatant[], face: Combatant[]) => camp.map((c) => [c.id, metres * Math.min(...face.map((x) => distanceDeCombat(scene, c, x, cat)))] as const);
+  return Object.fromEntries([...ecarts(proies, poursuivants), ...ecarts(poursuivants, proies)]);
 }
 
 /** Les coureurs de la poursuite du camp `camp` qui a fui le combat : ses fuyards, et les adversaires qui tiennent le
@@ -67,9 +76,13 @@ export function poursuivreLesFuyards(get: Get, set: Set, camp: 'groupe' | 'hosti
   const course = coureursDuCombat(get(), camp);
   if (!course) return false;
   const { battle, scene, proies, poursuivants } = course;
+  const cat = get().catalogue;
+  const enTour = battle.order[battle.turn];
+  const rompu = battle.rupture && proies.some((c) => c.id === enTour) ? { id: enTour, rupture: battle.rupture } : undefined;
   ouvrirLaPoursuite(get, set, {
     fuyards: proies.map(({ id }) => ({ id })), poursuivants: poursuivants.map(({ id }) => ({ id })),
-    distance: (proies.some((c) => c.id === battle.order[battle.turn]) && battle.rupture ? avanceDeRupture(battle.rupture) : undefined) ?? ecartDuPlateau(scene, battle, proies, poursuivants, get().catalogue),
+    distance: rompu ? avanceDeRupture(rompu.rupture) : ecartDuPlateau(scene, battle, proies, poursuivants, cat),
+    plateau: { metres: metresDesCoureurs(scene, proies, poursuivants, cat), ...(rompu ? { rompu } : {}) },
     suite: { verbe: 'reprendreLeCombat' },
   });
   return true;
@@ -113,13 +126,16 @@ export function offrirDeRenoncerAuCoup(get: Get, set: Set, mover: Combatant, foe
   const corps = mountOf(battle, mover) ?? mover;
   const reste = movementRemaining(battle, mover, sceneMetresPerTile(scene));
   if (![...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, { ...corps, pos: tileFromKey(k) }, cat))) return false;
+  const avance = (sansCoup: boolean) => (regleDeLaCourse(cat)
+    ? t(sansCoup ? 'opt.poursuite.avanceTestee' : 'opt.poursuite.avanceDuCoup', { dr: DR_DU_COUP_RECU })
+    : t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup }) }));
   sortirDeLHote(get, set, { pendingDisengage: null }, () => openSequence(get, set, {
     title: titreDeLaPoursuite(cat), icon: 'voyage/a-pied', purpose: 'combat',
     steps: [garanti(choiceStep({
       id: idDansLaSequence(get, 'frapper-le-fuyard', 'combat'), kind: 'frapperLesFuyards', icon: 'voyage/a-pied', label: t('step.poursuite.coup', { nom: nomDe(mover) }), actorId: foe.id,
       options: [
-        { key: 'frapper', label: t('opt.poursuite.frapper'), detail: t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup: false }) }) },
-        { key: 'poursuivre', label: t('opt.poursuite.renoncerAuCoup'), detail: t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup: true }) }) },
+        { key: 'frapper', label: t('opt.poursuite.frapper'), detail: avance(false) },
+        { key: 'poursuivre', label: t('opt.poursuite.renoncerAuCoup'), detail: avance(true) },
       ],
       defaultChoice: 'frapper', stakeRule: { category: 'regles', id: 'poursuite' }, meta: { choiceTargetId: mover.id },
     }), 'frapper-le-fuyard', 'choix du coup')],

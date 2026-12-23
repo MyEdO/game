@@ -93,7 +93,7 @@ export function ouvrirLaCourseDObstacles(get: Get, set: Set, camps: CampsDePours
 function etapeOpposee(get: Get, p: CourseDObstacles): BuiltCascadeStep | undefined {
   const s = get();
   const duel = duellistes(s, p);
-  const rangees = (['pursuing', 'fleeing'] as const).map((role) => rangeeDeCourse(s, duel[role].porteur, role, p.skill, duel[role].teste));
+  const rangees = (['pursuing', 'fleeing'] as const).map((role) => rangeeDeCourse(s, duel[role].porteur, role, p.skill, { propre: duel[role].teste }));
   return bandStep({
     id: idDansLaSequence(get, 'oppose'), kind: 'poursuiteOppose', icon: 'voyage/a-pied', label: testSkillLabel({ skill: { id: p.skill } }, catalogueDu(s)),
     stake: combatStakeRef('poursuite-oppose', undefined, catalogueDu(s)),
