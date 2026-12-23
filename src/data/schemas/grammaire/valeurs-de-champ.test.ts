@@ -534,13 +534,17 @@ const NOMMES = [
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
-  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes et le degré d'usure d'une maison marchande.
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes, le modèle
+  // des fenêtres et des auvents, l'ornement du faîtage et le degré d'usure d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues',
+  'abritee|breteche',
+  'bardeaux',
+  'piques',
   'legere|forte',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
@@ -550,10 +554,12 @@ const NOMMES = [
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
-  // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
+  // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone',
   'comedie|tragedie',
   'potence|applique',
+  'ronde|cage',
+  'moulure|fronton',
   'pointe|queueDAronde|effrangee',
   'complet|bas',
   'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
