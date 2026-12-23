@@ -63,6 +63,7 @@ function rendu() {
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
     ['Intermède : activités, événements et marchés', /^(?:rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|expertTrouve|expertConnu|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|adherer|quotaAcquitte)\b/i],
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister)\b/i],
+    ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard/i],
     ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^tirageDeDivinite\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],

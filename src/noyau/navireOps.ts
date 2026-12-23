@@ -8,19 +8,19 @@ import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, typ
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
-import { tirerSigne, type RNG } from '../engine/dice';
+import type { RNG } from '../engine/dice';
 import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { CrewHireATerme } from '../engine/crewMorale';
 import {
-  estOpDuNavire,
+  estOpABord,
   estTableDuNavire,
   entreeSansObjet,
   resolveFormula,
   tirerLaTable,
   type Formula,
   type GameOp,
-  type OpDuNavire,
+  type OpABord,
   type OpsCtx,
 } from '../engine/ops';
 import { entreeDeFait, faitDeChargement, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
@@ -41,7 +41,7 @@ import {
   rollRandomCargo,
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
-import { compterLeFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
+import { jouerLOpDeJauge } from '../engine/faitsDeJauge';
 import { currentSeason } from '../engine/travelStages';
 import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
@@ -55,7 +55,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { applyVesselCrewLoss, faitDuDeplacement, varierLaJaugeDuNavire, nombreDInscrits, roleParDefaut, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, nombreDInscrits, roleParDefaut, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
 import {
   applyVesselCritical,
@@ -121,7 +121,7 @@ const referentDeLaCoque = (lire: () => Pick<Jeu, 'vessel'>, coque: Combatant, ca
 });
 
 /** Résout UNE op de navire sur `coque` ; rend ses lignes. `ctx.label` = la source de l'état posé. */
-function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire, ctx: OpsCtx): EntreeDuJournal[] {
+function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx): EntreeDuJournal[] {
   const cat = catalogueDu(ctx);
   const ref = referentDeLaCoque(get, coque, cat);
   const quantite = (formule: Formula) => resolveFormula(formule, ref, ctx.rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
@@ -131,16 +131,10 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     [entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: campOf(coque), op, valeur: 1, ...detail }, source)];
   switch (o.op) {
     case 'jauge': {
-      const jauge = jaugeDuCatalogue(o.jauge.id, cat);
-      if (!('facteur' in o) || o.facteur === undefined) return varierLaJaugeDuNavire(get, set, coque, jauge, tirerSigne(o.delta, ctx.rng), source);
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const facteur = facteurDeLaJauge(jauge, o.facteur.id);
-      const avant = etatDeLaJauge(vessel.jauges, jauge);
-      const compte = compterLeFacteur(avant, jauge, facteur, ctx.rng);
-      set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: compte.etat } } });
-      if ('sansObjet' in compte) return [entreeSansObjet(coque, { op: 'jauge', jauge: jauge.id, facteur: facteur.id, cause: compte.sansObjet })];
-      if ('note' in compte) return poser(o);
-      return faitDuDeplacement(coque, jauge, compte.delta, avant.score, compte.etat.score, { facteur: { id: facteur.id, nom: facteur.label } }, source);
+      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, rng: ctx.rng, source, cat });
+      set({ vessel: { ...vessel, jauges: portees } });
+      return sansObjet ? [entreeSansObjet(coque, sansObjet)] : entrees;
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));
@@ -425,7 +419,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx)
     const o = file.shift()!;
     if (estTableDuNavire(o)) { file.unshift(...[...tirerLaTable(o, ctx, ctx.rng)].flatMap((r) => r.ops)); continue; }
     if (o.op === 'delayed') { scheduleDelayedOps(get, set, coque, o, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
-    if (!estOpDuNavire(o)) { pures.push(o); continue; }
+    if (!estOpABord(o)) { pures.push(o); continue; }
     viderLesPures();
     lignes.push(...appliquerOpDuNavire(get, set, coque, o, ctx));
   }

@@ -1164,9 +1164,6 @@ export const fr = {
   'ecran.editeur.scene.nord.haut': 'Nord : vers le haut du plan',
   'ecran.editeur.scene.nord.defaut': 'Vers le haut du plan',
   'ecran.editeur.scene.environnement': 'Environnement',
-  'ecran.editeur.scene.environnement.rural': 'Rural',
-  'ecran.editeur.scene.environnement.urbain': 'Urbain',
-  'ecran.editeur.scene.environnement.sauvage': 'Sauvage',
   'ecran.editeur.scene.meteo': 'Météo',
   'ecran.editeur.scene.visibilite': 'Visibilité',
   'ecran.editeur.scene.integrite': 'Intégrité',
@@ -5187,8 +5184,7 @@ export const fr = {
   'statut.echelon.or': 'Or',
 
   // ── #1318 V8c₅ — MODIFICATEUR DE STATUT en Charme social (`engine/social.ts`, LDB 08 l.57-63).
-  'social.statusMod': 'Statut ({beg}{side}) {mod}',
-  'social.fragBegging': 'mendicité ',
+  'social.ligneDeStatut': '{rangee} ({cote})',
 
   // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 10 l.112-127). La ligne
   // d'un Critique de Structure (entrée `critiqueDeStructure`, `redigerLEntree`, `hote/journal.ts`) dit sa rangée.
@@ -5541,6 +5537,10 @@ export const fr = {
   'codex.sujet.bonus': 'la {car} (Bonus) de {qui}',
   'codex.sujet.champ': '{champ} de {qui}',
   'codex.sujet.competence': 'la Compétence {competence} de {qui}',
+  'codex.sujet.ecart': '{ecart} de {qui} avec {autre}',
+  'codex.sujet.jauge': 'le score « {jauge} » de {qui}',
+  'codex.ecart.echelon': "l'écart d'Échelon",
+  'codex.ecart.statut': "l'écart de Statut (1 au-dessus, −1 au-dessous)",
   'codex.cmp.porte': '{qui} porte {etat}',
   'codex.cmp.nePortePas': '{qui} ne porte pas {etat}',
   'codex.heure.entre': 'entre {a} et {b}',
@@ -5686,6 +5686,9 @@ export const fr = {
   'codex.c.engaged.non': "la cible n'est pas engagée avec un ennemi",
   'codex.c.aBougeOuAgi': 'la cible a bougé ou agi ce tour',
   'codex.c.aBougeOuAgi.non': "la cible n'a ni bougé ni agi ce tour",
+  'codex.c.interlocuteur': "l'interlocuteur est de l'un de ces groupes : {groupes}",
+  'codex.c.interlocuteur.non': "l'interlocuteur n'est d'aucun de ces groupes : {groupes}",
+  'codex.c.ecartAvecLInterlocuteur': "{ecart} du testeur avec l'interlocuteur {op} {valeur}",
   'codex.c.elanEnJeu': "l'État met son Momentum en jeu",
   'codex.c.elanEnJeu.non': "l'État ne met aucun Momentum en jeu",
   'codex.c.horsDeSonTerrain': 'la cible est hors de son terrain',
@@ -5723,6 +5726,8 @@ export const fr = {
   'codex.c.casterChaosDomain.non': "le Domaine du Chaos du lanceur n'est pas {dieu}",
   'codex.c.visiblePassive': '{qui} porte une atteinte VISIBLE',
   'codex.c.visiblePassive.non': '{qui} ne porte aucune atteinte VISIBLE',
+  'codex.c.environnement': 'dans une scène d’environnement « {est} »',
+  'codex.c.environnement.non': 'hors d’une scène d’environnement « {est} »',
   'codex.c.navire': '{qui} est un navire',
   'codex.c.navire.non': "{qui} n'est pas un navire",
   'codex.c.immunitePsychologique': '{qui} ignore la Psychologie',

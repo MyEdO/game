@@ -754,6 +754,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "La table de Réaction au Statut détermine la réaction de l’interlocuteur. « Braver le Statut » annule le modificateur et « Réactions classiques » le conserve. « Opinions extrêmes » inverse le modificateur en Charme. En Commandement, Intimidation et Ragot, cette réaction donne +10 ou −10 selon l’avis de l’interlocuteur."
   },
   {
@@ -765,6 +766,7 @@
     "group": "Social",
     "kind": "mode",
     "default": "non-renseigne",
+    "coeur": "4e",
     "options": [
       "non-renseigne",
       "favorable",
@@ -789,7 +791,8 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
-    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage Bronze qui mendie auprès d’un Échelon Argent obtient +10 au lieu de −10 (Bronze → Argent uniquement)."
+    "coeur": "4e",
+    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage qui mendie auprès de l’Échelon juste supérieur au sien obtient +10 au lieu de −10."
   },
   {
     "id": "conserver-les-apparences",
@@ -814,6 +817,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Une différence de Standing compte aussi au Test de Charme entre deux personnes du même Échelon : +10 face à un Standing inférieur, −10 face à un Standing supérieur."
   },
   {

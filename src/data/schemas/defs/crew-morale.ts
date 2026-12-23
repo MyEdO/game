@@ -14,7 +14,7 @@ const doc = document(
   'crew-morale',
   famille,
   {
-    jauge: ref('jauge'),
+    jauge: ref('jauge', undefined, 'navire'),
     paies: listeSansCle(z.array(paieSchema)),
     circonstances: listeSansCle(z.array(circonstanceSchema)),
   },
@@ -33,7 +33,7 @@ const doc = document(
       return (v, ctx) => {
         const { jauge, paies, circonstances } = v as { jauge: { id: string }; paies: { facteur: { id: string } }[]; circonstances: { facteur: { id: string } }[] };
         const portee = entreeDe('jauges', jauge.id, cat());
-        if (portee && (portee.porteur !== 'navire' || !portee.cadence)) ctx.addIssue({ code: 'custom', path: ['jauge', 'id'], message: `« ${portee.label} » n’est pas une jauge de navire à recalcul périodique.` });
+        if (portee && !portee.cadence) ctx.addIssue({ code: 'custom', path: ['jauge', 'id'], message: `« ${portee.label} » n’a pas de recalcul périodique.` });
         paies.forEach((p, i) => refuserLeFacteurInconnu(jauge.id, p.facteur.id, cat(), ctx, ['paies', i, 'facteur', 'id']));
         circonstances.forEach((c, i) => refuserLeFacteurInconnu(jauge.id, c.facteur.id, cat(), ctx, ['circonstances', i, 'facteur', 'id']));
       };

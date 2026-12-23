@@ -26,6 +26,7 @@ import { runFlow } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { clore, confirmerLeTestDuFlow } from './interlude.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
@@ -719,9 +720,9 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   });
 
   it('le schéma refuse un Marchandage sur un montant non littéral : le prix d’un achat, un `money` d’une vente', () => {
-    const offre = (negoce: 'achat' | 'vente', brass: unknown) => offreDEtablissementSchema.safeParse({
+    const offre = (negoce: 'achat' | 'vente', brass: unknown) => parserSousCatalogue(offreDEtablissementSchema, {
       id: 'offre-de-fixture', label: 'Fixture', negoce, flow: auGroupe({ op: 'money', montant: { brass }, groupe: true }), prix: { montant: { brass }, payeur: 'groupe' },
-    }).success;
+    }, catalogueDuProcessus()).success;
     const formule = { sum: [60, 60] };
     expect([offre('achat', 120), offre('achat', formule), offre('vente', 120), offre('vente', formule)]).toEqual([true, false, true, false]);
   });

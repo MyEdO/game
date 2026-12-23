@@ -107,7 +107,7 @@ const NOMMES = [
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
   // `jauges.json › porteur` : qui tient la jauge.
-  'navire',
+  'navire|personnage',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
@@ -527,6 +527,10 @@ const NOMMES = [
   'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',
+  // `ecartDeStatutSchema` : ce que mesure un écart de Statut. LDB 08 l.9-11
+  'echelon|statut',
+  // `environnementDeSceneSchema` : la classification écologique d'une scène. LDB 48 l.690 ; CRB 028 l.80
+  'rural|urbain|sauvage',
 ].sort();
 
 /**
@@ -605,7 +609,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'reserve|choix',
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
-  'rural|urbain|sauvage',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',

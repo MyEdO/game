@@ -6,13 +6,10 @@ import type { RangeeDe } from '../data/schemas/rangees';
 import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
 import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { t } from '../i18n';
-import type { FlowTest } from './flowCore';
-import { RULE_REF } from './ruleRefs';
-import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
-import { avecSigne } from '../lib/avecSigne';
+import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
+import type { ActiveEffect, Combatant, EffectSource } from './types';
 import { effetsAgissants, type EffetSuspendable } from './suspension';
 
 /** Ce que lisent les Statuts d'un personnage : carrière, niveau, effets actifs (forme structurelle, que la
@@ -96,6 +93,11 @@ function ecartDeStatut(actor: Status, target: Status): number {
   return ecartDEchelon(actor, target) || actor.standing - target.standing;
 }
 
+/** L'écart de `de` avec `avec`, positif quand `de` est au-dessus : en Échelons (−2 à 2), ou son signe dans l'ordre des
+ *  Statuts (`statut`). LDB 08 l.9-11 */
+export const ecartDeStatuts = (mesure: EcartDeStatut, de: Status, avec: Status): number =>
+  (mesure === 'echelon' ? ecartDEchelon(de, avec) : Math.sign(ecartDeStatut(de, avec)));
+
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
@@ -122,70 +124,10 @@ export function tirerLaReactionAuStatut(rng: RNG, cat: Catalogue = catalogueDuPr
   return findTableEntry(collectionDuCatalogue('reactionAuStatut', cat), roll).issue;
 }
 
-type IdDeCompetence = NonNullable<FlowTest['skill']>['id'];
-type AvisSurLeStatut = FlowTest['avisSurLeStatut'];
-type ModDeBase = (actor: Status, target: Status, mendicite: boolean, cat: Catalogue) => number;
-
-const PAS_DU_STATUT = 10;
-
-const MOD_DE_BASE_DU_STATUT = {
-  /** LDB 08 l.57/63. */
-  charme: (actor, target, mendicite, cat) => {
-    if (mendicite) return PAS_DU_STATUT;
-    const ecart = regle('social-statut-meme-echelon', cat) ? ecartDeStatut(actor, target) : ecartDEchelon(actor, target);
-    return ecart === 0 ? 0 : Math.sign(ecart) * PAS_DU_STATUT;
-  },
-  /** LDB 08 l.73. */
-  intimidation: (actor, target) => ecartDeStatut(actor, target) > 0 ? PAS_DU_STATUT : 0,
-  /** LDB 08 l.77. */
-  ragot: (actor, target) => ecartDEchelon(actor, target) === 0 ? 0 : -PAS_DU_STATUT,
-  /** LDB 08 l.83. */
-  commandement: (actor, target) => Math.max(0, ecartDEchelon(actor, target)) * PAS_DU_STATUT,
-} satisfies Partial<Record<IdDeCompetence, ModDeBase>>;
-
-type CompetenceDeStatut = keyof typeof MOD_DE_BASE_DU_STATUT;
-
-export function estUneCompetenceDeStatut(id: IdDeCompetence | undefined): id is CompetenceDeStatut {
-  return id !== undefined && Object.prototype.hasOwnProperty.call(MOD_DE_BASE_DU_STATUT, id);
-}
-
-/** LDB 08 l.44-46/59. */
-const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: CompetenceDeStatut, avis: AvisSurLeStatut, cat: Catalogue) => number> = {
-  'braver-le-statut': () => 0,
-  'reactions-classiques': (base) => base,
-  'opinions-extremes': (base, competence, avis, cat) => {
-    if (competence === 'charme') return base === 0 ? 0 : -base;
-    const avisEffectif = avis ?? regle('social-opinions-extremes-avis-par-defaut', cat);
-    if (avisEffectif === 'favorable') return base + PAS_DU_STATUT;
-    if (avisEffectif === 'hostile') return base - PAS_DU_STATUT;
-    return base;
-  },
-};
-
-/** LDB 08 l.46/57/59/63/73/77/83. */
-export function ligneDeStatut(
-  competence: CompetenceDeStatut,
-  actor: Status,
-  target: Status,
-  { begging, reaction, avisSurLeStatut }: Pick<FlowTest, 'begging' | 'avisSurLeStatut'> & { reaction?: IssueDeReaction } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): ModLine | undefined {
-  const mendicite = competence === 'charme' && !!begging && regle('social-mendicite-statut', cat)
-    && actor.tier === 'bronze' && target.tier === 'argent';
-  const calculerLaBase: ModDeBase = MOD_DE_BASE_DU_STATUT[competence];
-  const base = calculerLaBase(actor, target, mendicite, cat);
-  const value = reaction ? MOD_SOUS_LA_REACTION[reaction](base, competence, avisSurLeStatut, cat) : base;
-  if (!value) return undefined;
-
-  const ecart = ecartDeStatut(actor, target);
-  const cmp = mendicite || ecart > 0 ? '>' : ecart < 0 ? '<' : '=';
-  const side = actor.tier === target.tier
-    ? `${libelleDuStatut(actor)}${cmp}${target.standing}`
-    : `${libelleDEchelon(actor.tier)}${cmp}${libelleDEchelon(target.tier)}`;
-  const label = t('social.statusMod', {
-    beg: mendicite ? t('social.fragBegging') : '',
-    side,
-    mod: avecSigne(value),
-  });
-  return { label, value, famille: 'jet', ref: RULE_REF.statut };
+/** Les deux Statuts face à face, par leurs Échelons, ou leurs Standings au sein d'un même Échelon. LDB 08 l.9-11 */
+export function coteDesStatuts(de: Status, avec: Status): string {
+  const cmp = { '1': '>', '0': '=', '-1': '<' }[String(ecartDeStatuts('statut', de, avec))]!;
+  return de.tier === avec.tier
+    ? `${libelleDuStatut(de)}${cmp}${avec.standing}`
+    : `${libelleDEchelon(de.tier)}${cmp}${libelleDEchelon(avec.tier)}`;
 }

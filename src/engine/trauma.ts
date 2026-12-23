@@ -61,6 +61,7 @@ import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très
 import { isHeld } from './weaponLoad';
 import type { EntreeDuJournal } from './journal';
 import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSequelle, type PoseDeSequelle } from './faits';
+import { passifsDesJaugesDuPersonnage } from './jauges';
 import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
 import { isPsychAfflictionActive } from './psychology';
@@ -1169,6 +1170,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // Talents POSSÉDÉS (LDB 10) : leur `passive: OpPassive[]` (Coup puissant, Dur à cuire… ou Frénésie →
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
   out.push(...talentPassiveMods(c, cat));
+  out.push(...passifsDesJaugesDuPersonnage(c, cat));
   for (const e of c.activeEffects ?? []) {
     // `src`/`label` = L'EFFET émetteur : un `skillMod` de SORT doit s'annoncer au nom de son sort, pas
     // au repli de famille de son seau (`kind:'magique'` tombe côté volatil, donc « Séquelle » —

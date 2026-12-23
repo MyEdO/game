@@ -31,7 +31,7 @@ export function refuserLeFacteurInconnu(jauge: string, facteur: string, cat: Cat
 
 /** MDG 15 l.28, l.89, l.129 */
 export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  jauge: ref('jauge'),
+  jauge: ref('jauge', undefined, 'navire'),
   modDePort: z.number(),
   source: sourceRefSchema,
 }), {

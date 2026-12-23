@@ -30,6 +30,7 @@ import type { z } from 'zod';
 import type {
   ArbreDeFlow,
   EffetDeclencheMoteur,
+  EcartDeStatut,
   JetDecidable,
   Opposition,
   Condition,
@@ -47,6 +48,7 @@ import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
+import type { Status } from './money';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -59,7 +61,7 @@ import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
 import type { StakeRef } from '../data';
-import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
+import { actorStatus, ecartDeStatuts, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
@@ -182,7 +184,7 @@ export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean 
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
  *  État nommé, une Caractéristique, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; jauge: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -231,6 +233,10 @@ export interface ActorView {
   armesAPoudre?: number;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
+  /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
+  jauges?: Readonly<Record<string, number>>;
+  /** Statut effectif (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans carrière. LDB 08 l.9-11 */
+  statut?: Status;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
@@ -290,6 +296,9 @@ export interface ConditionCtx {
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
   caster?: ActorView;
+  /** L'interlocuteur du Test, que ses champs `vsGroups` et `vsStatus` décrivent ; lu par les Conditions `interlocuteur` et
+   *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur. LDB 08 l.57-83 */
+  interlocuteur?: { groups: readonly string[]; statut?: Status };
   /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
   sl?: number;
   /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -407,6 +416,11 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
   if ('skill' in sel) return a.competences?.[sel.skill.id];
+  if ('jauge' in sel) return a.jauges?.[sel.jauge.id];
+  if ('ecart' in sel) {
+    const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
+    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut, autre.statut);
+  }
   return a[sel.field];
 }
 
@@ -553,6 +567,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
+    case 'interlocuteur': return cond.groupes.some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
+    case 'ecartAvecLInterlocuteur': {
+      const testeur = ctx.target?.statut;
+      const autre = ctx.interlocuteur?.statut;
+      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur, autre), cond.op, cond.value);
+    }
     case 'slThreshold': {
       const seuil = valeurComparee(cond.value, ctx);
       return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
@@ -572,6 +592,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'environnement': return ctx.monde?.environnement === cond.est;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'groupeAuxAguets': return ctx.enRoute?.etape?.auxAguets === true;
     case 'etapeEnSaisonFroide': {

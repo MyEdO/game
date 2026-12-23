@@ -5086,7 +5086,7 @@
   {
     "id": "statut",
     "type": "regles",
-    "label": "Statut et Charme",
+    "label": "Statut et Tests sociaux",
     "descRef": {
       "book": "livre-de-base",
       "ch": "08",
@@ -5096,16 +5096,351 @@
           "sec": "charme",
           "secOcc": 1,
           "b0": 0,
+          "finSec": "commandement",
+          "finSecOcc": 1,
           "b1": 1,
-          "sum": "6f4595e401eee261"
+          "sum": "3559ebf76fef21a4"
         }
       ]
     },
     "source": {
       "book": "livre-de-base",
       "page": 51,
-      "note": "LDB 08 « Charme » — modificateur de Statut aux Tests sociaux (la phrase est à cheval sur les folios 50-51)"
-    }
+      "note": "LDB 08 l.57 ; LDB 08 l.59 ; LDB 08 l.63 ; LDB 08 l.73 ; LDB 08 l.77 ; LDB 08 l.83"
+    },
+    "rangees": [
+      {
+        "id": "mendicite",
+        "label": "Mendicité auprès de l’Échelon supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "mendicite": true,
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "social-mendicite-statut"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": "==",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "charme-au-dessus",
+        "label": "Échelon supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": ">=",
+          "value": 1
+        }
+      },
+      {
+        "id": "charme-au-dessous",
+        "label": "Échelon inférieur",
+        "valeur": -10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": "<=",
+          "value": -1
+        }
+      },
+      {
+        "id": "standing-au-dessus",
+        "label": "Standing supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "social-statut-meme-echelon"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "statut",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "standing-au-dessous",
+        "label": "Standing inférieur",
+        "valeur": -10,
+        "famille": "jet",
+        "skills": [
+          "charme"
+        ],
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "social-statut-meme-echelon"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "statut",
+              "op": "<=",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "intimidation-au-dessus",
+        "label": "Statut supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "intimidation"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "statut",
+          "op": ">=",
+          "value": 1
+        }
+      },
+      {
+        "id": "ragot-autre-echelon",
+        "label": "Échelons différents",
+        "valeur": -10,
+        "famille": "jet",
+        "skills": [
+          "ragot"
+        ],
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": "<=",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "commandement-deux-echelons",
+        "label": "Deux Échelons au-dessus",
+        "valeur": 20,
+        "famille": "jet",
+        "skills": [
+          "commandement"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": ">=",
+          "value": 2
+        }
+      },
+      {
+        "id": "commandement-un-echelon",
+        "label": "Échelon supérieur",
+        "valeur": 10,
+        "famille": "jet",
+        "skills": [
+          "commandement"
+        ],
+        "when": {
+          "kind": "ecartAvecLInterlocuteur",
+          "ecart": "echelon",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    ],
+    "opinionsExtremes": {
+      "inverse": [
+        "charme"
+      ],
+      "avis": 10
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "028",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "status-and-social-tests",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "bf7e0b8c15faa8f7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 141,
+          "note": "CRB 028 l.74 ; CRB 028 l.78 ; CRB 028 l.80 ; CRB 028 l.82 ; CRB 028 l.84"
+        },
+        "rangees": [
+          {
+            "id": "commandement-au-dessus",
+            "label": "Échelon supérieur",
+            "sens": "avantage",
+            "famille": "jet",
+            "skills": [
+              "commandement"
+            ],
+            "when": {
+              "kind": "ecartAvecLInterlocuteur",
+              "ecart": "echelon",
+              "op": ">=",
+              "value": 1
+            }
+          },
+          {
+            "id": "intimidation-or",
+            "label": "Échelon Or, en pays civilisé",
+            "sens": "avantage",
+            "famille": "jet",
+            "skills": [
+              "intimidation"
+            ],
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "kind": "status",
+                  "atLeast": {
+                    "tier": "or",
+                    "standing": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "roundDeCombat"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "environnement",
+                    "est": "sauvage"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "deux-echelons",
+            "label": "Deux Échelons d’écart",
+            "dr": -2,
+            "famille": "jet",
+            "skills": [
+              "charme",
+              "ragot",
+              "marchandage",
+              "subornation"
+            ],
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": ">=",
+                  "value": 2
+                },
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": "<=",
+                  "value": -2
+                }
+              ]
+            }
+          },
+          {
+            "id": "un-echelon",
+            "label": "Un Échelon d’écart",
+            "dr": -1,
+            "famille": "jet",
+            "skills": [
+              "charme",
+              "ragot",
+              "marchandage",
+              "subornation"
+            ],
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": "==",
+                  "value": 1
+                },
+                {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "echelon",
+                  "op": "==",
+                  "value": -1
+                }
+              ]
+            }
+          }
+        ],
+        "opinionsExtremes": null
+      }
+    ]
   },
   {
     "id": "meteo-etape",

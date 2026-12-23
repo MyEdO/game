@@ -59,15 +59,14 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import {
   echeancesDeLaJauge,
   etatDeLaJauge,
-  palierAtteint,
   passifsDesJauges,
   passifsDesRoles,
   recalculer,
   reglerLesJauges,
   varier,
   type Jauge,
-  type Recalcul,
 } from '../engine/jauges';
+import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { applyOps } from '../engine/ops';
@@ -100,9 +99,7 @@ import {
   entreeDeFait,
   faitDEquipage,
   faitDeGages,
-  faitDeJauge,
   type Applique,
-  type FaitDeJauge,
   type RaisonDEquipage,
   entreeEnPresence,
 } from '../engine/faits';
@@ -592,14 +589,6 @@ export function varierLaJaugeDuNavire(get: Get, set: SetFn, ship: Combatant, jau
   return faitDuDeplacement(ship, jauge, apres.delta, avant.score, apres.etat.score, {}, source);
 }
 
-/** Le fait `jauge` d'une variation de `delta` qui mène `jauge` de `avant` à `score`, le palier atteint compris ; rien d'une
- *  variation nulle. */
-export function faitDuDeplacement(coque: Pick<Combatant, 'id' | 'kind' | 'label'>, jauge: Jauge, delta: number, avant: number, score: number, detail: Pick<FaitDeJauge, 'facteur'> = {}, source?: SourceDuFait): EntreeDuJournal[] {
-  if (!delta) return [];
-  const palier = palierAtteint(jauge, avant, score);
-  return [entreeDeFait(coque, faitDeJauge(coque, { id: jauge.id, nom: jauge.label }, delta, score, { ...detail, ...(palier ? { bande: { id: palier.id, nom: palier.label } } : {}) }), source)];
-}
-
 /** CONSEIL DE BORD hebdomadaire (#229) : phase `choix` de la paie (aucune mutation), puis `bilan` où le
  *  recalcul de Moral se joue (PV des facteurs + delta + nouvelle bande). Ancré au navire de campagne unique. */
 export interface PendingCouncil extends PendingBase {
@@ -683,11 +672,6 @@ export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant,
   };
   const after = recalcul.etat.score;
   return { vessel: newVessel, paie, costBrass, delta: after - before, before, after, lines: faitsDuRecalcul(coque, jauge, before, recalcul) };
-}
-
-/** Un fait `jauge` par facteur tiré au `recalcul` de `jauge` partie d'`avant`, le palier atteint sur le dernier. */
-function faitsDuRecalcul(coque: Pick<Combatant, 'id' | 'kind' | 'label'>, jauge: Jauge, avant: number, { jets }: Recalcul): EntreeDuJournal[] {
-  return jets.flatMap((jet, i) => faitDuDeplacement(coque, jauge, jet.delta, i === jets.length - 1 ? avant : jet.score, jet.score, { facteur: { id: jet.facteur.id, nom: jet.facteur.label } }));
 }
 
 /** Décision de paie PAR DÉFAUT de la cadence auto (#216) : paie RÉGULIÈRE dès qu'il y a un équipage

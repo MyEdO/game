@@ -18,34 +18,38 @@ import { degatsDeChute } from './movement';
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
  *  #5663 */
-const OPS_DU_NAVIRE = ['jauge', 'shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_NAVIRE = ['shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
 export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
 export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
-export const estOpDuNavire = (o: GameOp): o is OpDuNavire => estNomDOpDuNavire(o.op);
+/** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, et l'op `jauge` d'une jauge
+ *  que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
+const estNomDOpABord = (op: string): boolean => op === 'jauge' || estNomDOpDuNavire(op);
+export type OpABord = OpDuNavire | Extract<GameOp, { op: 'jauge' }>;
+export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op);
 
 /** Une op lue par `opsJoueesEnPlace` : celle du moteur comme celle de l'auteur. */
-type OpParcourue = { readonly op: string; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
+type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
 
 /** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
  *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`
  *  (`noyau/navireOps.ts`), qui déplie et programme, et par la feuille de scène de la grammaire
  *  (`data/schemas/grammaire/mecanique.ts`), qui refuse une op de navire hors de `on: 'navire'`. #5663 */
-export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (string | number)[] = []): { op: string; chemin: (string | number)[] }[] {
+export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (string | number)[] = []): { o: OpParcourue; chemin: (string | number)[] }[] {
   return ops.flatMap((o, i) => {
     const ici = [...chemin, i];
     const imbriquees = o.op === 'rollTable' ? (o.entries ?? []).flatMap((r, j) => opsJoueesEnPlace(r.ops, [...ici, 'entries', j, 'ops']))
       : o.op === 'delayed' ? opsJoueesEnPlace(o.ops ?? [], [...ici, 'ops'])
         : [];
-    return [{ op: o.op, chemin: ici }, ...imbriquees];
+    return [{ o, chemin: ici }, ...imbriquees];
   });
 }
 
-/** Une table à rangées en ligne qui joue en place une op de NAVIRE (`opsJoueesEnPlace`) : `appliquerAuNavire`
+/** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
  *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.213-218, l.258 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
-  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ op }) => estNomDOpDuNavire(op));
+  o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 
 /** Le chemin de chaque `delayed` d'une rangée en ligne qu'aucun exécuteur ne programme : seul `appliquerAuNavire` en
  *  programme un, dans une table du navire (`estTableDuNavire`) que déplie une feuille `on: 'navire'` (`auNavire`). #5676 */
