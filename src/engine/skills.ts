@@ -479,9 +479,22 @@ export function testValueSplit(
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }
 
+/** Les ids de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `auraMods`), chacun une fois.
+ *  ADE3 71 l.11 */
+export function assistantsDe(meneur: Combatant, { skill }: SujetDuJet): string[] {
+  if (!skill) return [];
+  return [...new Set((meneur.auraMods ?? []).flatMap(({ op, de }) =>
+    (de !== undefined && op.op === 'assistance' && op.tests.some((t) => refCouvre(t.skill, skill)) ? [de] : [])))];
+}
+
+/** L'aura d'`aidant` soutient-elle `meneur` sur `sujet` (`assistantsDe`) ? Il soutient alors sans Augmentation
+ *  (`aidantsEligibles`), sans être adjacent (`adjacentAuMeneur`), et quelle que soit sa valeur (`candidatsDuGroupe`).
+ *  ADE3 71 l.11 */
+export const assiste = (meneur: Combatant, aidant: Combatant, sujet: SujetDuJet): boolean => assistantsDe(meneur, sujet).includes(aidant.id);
+
 /** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
- *  qui peut tenter (`peutTenter`), qui a son Augmentation là où `soutien` l'exige (`augmentationExigee`), et qu'`eligible` admet (la géométrie,
- *  côté état). LDB 12 l.195-196 ; CRB 024 l.146 */
+ *  qui peut tenter (`peutTenter`), qui a son Augmentation là où `soutien` l'exige (`augmentationExigee`) ou qui l'assiste
+ *  (`assiste`), et qu'`eligible` admet (la géométrie, côté état). LDB 12 l.195-196 ; CRB 024 l.146 */
 export function aidantsEligibles(
   party: readonly Combatant[],
   leader: Combatant,
@@ -493,7 +506,7 @@ export function aidantsEligibles(
   const advanceRequis = !!ref && (garanti(entreeDe('regles', 'soutien', cat)?.augmentationExigee, 'soutien', 'Augmentation exigée du Soutien') === 'toujours'
     || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
-    && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
+    && (ref && advanceRequis ? hasSkillAdvance(c, ref) || assiste(leader, c, sujet) : true)
     && (eligible ? eligible(c) : true));
 }
 
@@ -512,14 +525,16 @@ export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonl
  *  qui est un Avantage. CRB 024 l.144 */
 export const cranDuSoutien = (support: SupportDetail): number => (support.avantage ? 1 : support.count);
 
-/** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du jeteur (défaut : les membres),
- *  `eligible` juge un aidant pour un jeteur (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la
- *  valeur de chaque membre. */
+/** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du jeteur sur sa voie (défaut : les
+ *  membres et, sans `eligible`, ceux dont l'aura l'assiste, `assistantsDe`), `eligible` juge un aidant pour un jeteur sur
+ *  sa voie (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la valeur de chaque membre. */
 export interface OptionsDuGroupe {
-  soutiens?: (jeteur: Combatant) => readonly Combatant[];
-  eligible?: (aidant: Combatant, jeteur: Combatant) => boolean;
+  soutiens?: (jeteur: Combatant, sujet: SujetDuJet) => readonly Combatant[];
+  eligible?: (aidant: Combatant, jeteur: Combatant, sujet: SujetDuJet) => boolean;
   sansSoutien?: boolean;
   extraMod?: (c: Combatant) => number;
+  /** La valeur seule de l'imposé, d'une autre formule que `testValue` (`focalisationValue`) ; `extraMod` n'y entre pas. */
+  valeurEtrangere?: number;
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
@@ -538,7 +553,8 @@ export interface VoieDuTest {
   surLaCible?: readonly ModLine[];
 }
 
-/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat. LDB 12 l.189, l.195-196 */
+/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat ; celle du candidat pour qui l'assiste
+ *  (`assiste`), que rien n'en écarte. LDB 12 l.189, l.195-196 ; ADE3 71 l.11 */
 export interface AidantPossible { id: string; valeur: number }
 
 /** Un membre qui peut jeter un Test de groupe : la voie qu'il prend, sa valeur seule (`valeur`), sa chance (`chance`,

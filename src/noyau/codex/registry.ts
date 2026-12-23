@@ -1671,6 +1671,7 @@ const CODEX_SPECS = {
       sections: sections(
         careerGrantSection(e.passive, undefined, cat),
         passiveSection(e.passive, undefined, cat),
+        passiveSection(e.aura && [{ op: 'aura', ...e.aura }], tr('codex.fiche.aura'), cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),
       ),

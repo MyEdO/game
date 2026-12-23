@@ -3061,11 +3061,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
       case 'visionNocturne':
+      case 'assistance':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
+        // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
         break;
       case 'spendAdvantage': {
         const avant = elanDe(target);

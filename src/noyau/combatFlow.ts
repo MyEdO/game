@@ -450,7 +450,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
-import { membreAuTest, testValue, type TestDesigne } from '../engine/skills';
+import { assiste, membreAuTest, testValue, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -884,6 +884,7 @@ import {
   rendreALEquipage,
   MAIN_RENDUE,
   adjacentAuMeneur,
+  soutiensPossibles,
   type SignalDeSuite,
 } from './combatEffects';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
@@ -10421,7 +10422,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
   return monoStep({
     id: idDansLaSequence(get, RECHARGE_KIND), kind: RECHARGE_KIND, label: dataLabel(w.label), difficulty: 'intermediaire',
     stake: stakeRef('flux', 'rechargement-test', { values: { indice } }, cat),
-    groupe: { membres: [porteur, ...equipage], aidantsMax: 1, sansAidantPropose: true, eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true },
+    groupe: { membres: [porteur, ...equipage], aidantsMax: 1, sansAidantPropose: true, eligible: (aidant, jeteur, sujet) => adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true },
     // LDB 09 l.44
     test: (c) => {
       const projectiles = attackTestOf(c, w, 'distance', { cat });
@@ -10515,7 +10516,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
     groupe: {
       membres: [lanceur, ...partenaires],
       sansAidantPropose: true,
-      eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0 && (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true),
+      eligible: (aidant, jeteur, sujet) => soutenuPartners(jeteur, [aidant], cat).length > 0 && (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true),
       tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
@@ -10552,10 +10553,11 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
 
 /** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
  *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), les Vents Tourbillonnants, et au DR les modificateurs de
- *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). `undefined` quand
+ *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). Le lanceur jette, que seul
+ *  soutient qui l'assiste (`assiste`) et a encore son Action. `undefined` quand
  *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
  *  de l'IA. Le Test d'un Rituel `rituel` vise son NI, ne s'annule pas, fait passer son Round (`TIME_COST.combatRound`) et
- *  rend la main à sa boucle. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; CRB 024 l.58-63 ; VDM 02 l.129-141, l.777 */
+ *  rend la main à sa boucle. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; ADE3 71 l.11 ; CRB 024 l.58-63 ; VDM 02 l.129-141, l.777 */
 export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellData, rituel?: RituelEnCours): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
@@ -10565,8 +10567,13 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
   const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, false)].filter((l): l is ModLine => l !== null);
   return monoStep({
-    id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), valeurEtrangere: true, dansLaValeur: nommees },
+    id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire',
+    test: { skill },
+    groupe: {
+      membres: [lanceur], impose: lanceur,
+      valeurEtrangere: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), dansLaValeur: () => nommees,
+      soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet, []).filter((c) => assiste(jeteur, c, sujet) && (!s.battle || aUneActionADonner(s.battle, c))),
+    },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),
     extendedDrTarget: ni,

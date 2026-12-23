@@ -1,5 +1,6 @@
 /** La portée d'une aura : le Bonus d'une Caractéristique, ou des mètres fixes. LDB 85 l.262 ; ADE3 71 l.15 */
 import { describe, it, expect } from 'vitest';
+import talentsJson from '../../talents.json';
 import traitsJson from '../../traits.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { validateDataset } from '../validate';
@@ -11,6 +12,7 @@ const avecAura = (aura: object) => traitsJson.filter((t) => t.id === 'perturbant
 
 describe.each([
   ['l’aura d’un Trait', (aura: object) => validateDataset('traits.json', avecAura(aura), catalogueDuProcessus())],
+  ['l’aura d’un Talent', (aura: object) => validateDataset('talents.json', talentsJson.filter((t) => t.id === 'robuste').map((t) => ({ ...t, aura })), catalogueDuProcessus())],
   ['l’op `aura`', (aura: object) => gameOpSchema.safeParse({ op: 'aura', ...aura }).error?.message ?? null],
 ])('%s porte exactement une portée', (_, faute) => {
   it.each([

@@ -5755,6 +5755,7 @@ export const fr = {
   'codex.op.sansFaim': "n'a plus besoin de manger ni de boire",
   'codex.op.moitieDesRations': 'subsiste avec la moitié de la nourriture nécessaire, et ne teste la faim que tous les 3 jours',
   'codex.op.nourriParLeFourrage': 'trouve sa nourriture à chaque Test de fourrage du groupe, même raté',
+  'codex.op.assistance': 'reçoit son Soutien aux Tests de {tests}, même sans la Compétence',
   'codex.op.ignorerLAnimosite': 'ignore ses Animosités et Préjugés',
   'codex.op.modificateurDeTest.bras': '{mod} DR aux Tests qui utilisent le bras touché',
   'codex.op.modificateurDeTest.gagne': 'gagne {mod} aux Tests{main}',

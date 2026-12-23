@@ -309,7 +309,7 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
 const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
-/** AURA de combat, une définition pour ses deux porteurs : `TraitData.aura` et l'op `aura`, dont `tete` et
+/** AURA de combat, une définition pour ses porteurs : `TraitData.aura`, `TalentData.aura` et l'op `aura`, dont `tete` et
  *  `metaDeTete` posent les champs propres. `maitre` : le propriétaire lié de la bête porteuse. LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 */
 export const champsDAura = <P extends z.ZodType, T extends z.ZodRawShape = Record<never, never>>(passive: P, tete: T = {} as T, metaDeTete: MetaDesChamps<T> = {} as MetaDesChamps<T>) => marquerProduit(nommerChamps(z.strictObject({
   ...tete,
@@ -1537,6 +1537,12 @@ const DECLARATIONS_D_OPS = {
   subsisterAvecPeu: nommerChamps(z.strictObject({ op: z.literal('subsisterAvecPeu') }), { op: { label: "opération"  } }),
   /** CRB 021 l.618-620 */
   nourriParLeFourrage: nommerChamps(z.strictObject({ op: z.literal('nourriParLeFourrage') }), { op: { label: "opération"  } }),
+  /** Passif d'une aura : l'émetteur soutient qui la reçoit sur chacun de ces Tests (`assiste`, `engine/skills.ts`) ; une
+   *  Compétence sans Spécialisation vaut pour toutes (`refCouvre`). ADE3 71 l.11 */
+  assistance: nommerChamps(z.strictObject({
+    op: z.literal('assistance'),
+    tests: listeSansCle(z.array(nommerChamps(sujetDuJetSchema.pick({ skill: true }).required(), { skill: { label: 'Compétence' } })).min(1)),
+  }), { op: { label: 'opération' }, tests: { label: 'Tests soutenus' } }),
   /** `grantTrait` — le Trait OCTROYÉ est un Trait posé (`traitInstanceSchema`), son Indice lu sur le lanceur
    *  (LDB 47 l.441). Sa Cible est
    *  posée (`trait.arg`) ou TIRÉE (`cible`, `pick` tirages sur une table de Cibles) : EDOC 12 l.217, l.241.
@@ -3583,6 +3589,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   noHunger: 'Plus besoin de manger',
   subsisterAvecPeu: 'Subsister avec la moitié des vivres',
   nourriParLeFourrage: 'Nourri par tout Test de fourrage du groupe',
+  assistance: 'Soutien de l’émetteur sur des Tests nommés',
   ignoreAnimosity: 'Ignore Préjugés/Animosités',
   weatherWard: 'Immunité aux intempéries',
   deathWard: 'Suspendre la mort',

@@ -77,6 +77,8 @@ import {
   modificateursSociauxPsy,
   testSocialInterdit,
   testValue,
+  assistantsDe,
+  assiste,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
   type TestDesigne,
@@ -256,6 +258,7 @@ import {
   groupeEnJeu,
   actorIn,
   apresLeReport,
+  betesSuivies,
   coqueParId,
   ecrireActeur,
   inBattleId,
@@ -1589,8 +1592,8 @@ function preparerLeTestDeScene(
     membres,
     ...(imposed ? { impose: imposed } : {}),
     // LDB 12 l.187-197
-    soutiens: (jeteur) => soutiensPossibles(s, jeteur, groupe),
-    eligible: (aidant, jeteur) => (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true) && !interdit(aidant),
+    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet, groupe),
+    eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !interdit(aidant),
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
   }, voies, {
@@ -2101,12 +2104,13 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
   };
 }
 
-/** Le filtre d'adjacence du Soutien autour de `meneur`, lu sur les positions de la file de combat, après le report
- *  compris (#4860) ; `undefined` hors combat. LDB 12 l.196 */
-export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
+/** Le filtre d'adjacence du Soutien autour de `meneur` sur `sujet`, lu sur les positions de la file de combat, après le
+ *  report compris (#4860), que passe qui l'assiste (`assiste`) ; `undefined` hors combat. LDB 12 l.196 ; ADE3 71 l.11 */
+export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, sujet: SujetDuJet, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
   const lui = inBattleId(s.battle, meneur.id);
   if (!lui?.pos) return undefined;
   return (c) => {
+    if (assiste(meneur, c, sujet)) return true;
     const lautre = inBattleId(s.battle, c.id);
     return !!lautre?.pos && distanceDeContact(s.scene, lui, lautre, cat) <= 1;
   };
@@ -2397,10 +2401,15 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
 const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): RaisonDuRefus | null =>
   (!s.battle && isMagicMissile(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
 
-/** Les soutiens possibles du meneur `a` : en bataille non terminée, son camp (`campOf`) ; après le report et hors
- *  combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`). LDB 12 l.187-196 ; PUR. */
-function soutiensPossibles(s: EtatDeJeu, a: Combatant, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
-  return s.battle && !s.battle.over ? acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead) : groupe;
+/** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
+ *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), et les bêtes qui l'assistent
+ *  (`assistantsDe`). LDB 12 l.187-196 ; ADE3 71 l.11 ; PUR. */
+export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
+  if (s.battle && !s.battle.over) return acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead);
+  const assistants = assistantsDe(a, sujet).filter((id) => !groupe.some((c) => c.id === id));
+  if (!assistants.length) return groupe;
+  const betes = betesSuivies(s);
+  return [...groupe, ...assistants.map((id) => garanti(betes.find((b) => b.id === id), id, 'bête qui assiste'))];
 }
 
 /** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
@@ -2411,8 +2420,8 @@ function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const groupe = candidatsDuTest({
     membres: groupeEnJeu(s),
-    soutiens: (jeteur) => soutiensPossibles(s, jeteur),
-    eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
+    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
+    eligible: (aidant, jeteur, sujet) => adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true,
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };

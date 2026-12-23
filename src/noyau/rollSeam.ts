@@ -702,6 +702,7 @@ export function candidatsDuTest(
         difficulty,
         ...(ligne.combat ? { combat: ligne.combat } : {
           valeur: value,
+          ...(options.valeurEtrangere !== undefined ? { valeurEtrangere: true } : {}),
           ...(soutien ? { soutien } : {}),
           ...(fondues.length ? { dansLaValeur: fondues } : {}),
         }),
@@ -724,7 +725,7 @@ export function candidatsDuTest(
     }
     // CRB 076 l.115
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
-      const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
+      const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
     }) : [];

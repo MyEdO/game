@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { combatFeatureSchema, sizeCategorySchema, specsSchema, specsSourceSchema, termeBonusDe, maxiSortsDuDomaine } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
+  champsDAura,
   chefDeGuerreSchema,
   conditionSchema,
   exigerLeRenduDuGeste,
@@ -90,6 +91,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** ADE3 71 l.11 */
+    aura: champsDAura(passifsDe()).optional(),
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
@@ -119,6 +122,7 @@ const doc = document(
       label: 'Effets passifs',
       inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
     },
+    aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
     combat: {
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',

@@ -1,7 +1,7 @@
 /**
- * AURAS de combat : les `passive` d'une aura (`TraitData.aura`, `ActiveEffect.aura`) projetés sur chaque autre
+ * AURAS de combat : les `passive` d'une aura (`TraitData.aura`, `TalentData.aura`, `ActiveEffect.aura`) projetés sur chaque autre
  * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Le porteur n'est jamais touché ;
- * l'émetteur, trait ou effet (`PassiveMod.src`, #2097) et combattant (`PassiveMod.de`), voyage avec chaque op projetée.
+ * l'émetteur, trait, Talent ou effet (`PassiveMod.src`, #2097) et combattant (`PassiveMod.de`), voyage avec chaque op projetée.
  * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15
  */
 import { campOf } from '../../engine/relations';
@@ -10,6 +10,8 @@ import { isOutOfAction } from '../../engine/conditions';
 import type { PassiveMod } from '../../engine/ops';
 import { partageLaVie, type Possession } from '../../engine/possession';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { effectiveTalents } from '../../engine/talentsPossedes';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { effectRef, type Combatant } from '../../engine/types';
 import type { CodexTarget } from '../../engine/ruleRefs';
@@ -19,10 +21,14 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 
 type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
 
-/** Les auras qu'émet `c` : celles de ses traits, puis celles de ses effets actifs. */
+/** Les auras qu'émet `c` : celles de ses traits, celles de ses Talents effectifs, puis celles de ses effets actifs. */
 function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undefined }[] {
   return [
     ...traitAuras(c.traits).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
+    ...effectiveTalents(c).flatMap(({ talentId }) => {
+      const aura = entreeDe('talents', talentId, catalogueDuProcessus())?.aura;
+      return aura ? [{ aura: aura as AuraPortee, src: { category: 'talents', id: talentId } as CodexTarget }] : [];
+    }),
     ...(c.activeEffects ?? []).flatMap((e) => (e.aura ? [{ aura: e.aura, src: effectRef(e) }] : [])),
   ];
 }

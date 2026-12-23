@@ -7302,7 +7302,33 @@
       "page": 81,
       "note": "ADE3 71 l.7"
     },
-    "codexOnly": true
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "assistance",
+          "tests": [
+            {
+              "skill": {
+                "id": "focalisation"
+              }
+            },
+            {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              }
+            },
+            {
+              "skill": {
+                "id": "survie-en-exterieur"
+              }
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "corruption-choisie",
