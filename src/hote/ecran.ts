@@ -71,7 +71,7 @@ import {
   catalogueDu,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
-  pursuitOf,
+  pursuitOf, roleDansLaPoursuite,
   taverneEnVue,
   fromBrass,
   libelleDuStatut,
@@ -636,7 +636,7 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (mer?.kind === 'poursuite') return [jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt])];
   const course = pursuitOf(etat);
   if (!course) return [];
-  const role = t(course.partyRole === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing');
+  const role = t(roleDansLaPoursuite(etat, course) === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing');
   return [jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: role }), [course.distance, course.escapeAt])];
 }
 

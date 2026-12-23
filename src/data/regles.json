@@ -4691,7 +4691,39 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.90-94"
-    }
+    },
+    "tests": [
+      {
+        "id": "a-pied",
+        "label": "Courir",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "en-selle",
+        "label": "Mener sa monture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "exposition-hydrique",

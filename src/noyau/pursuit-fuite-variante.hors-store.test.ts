@@ -12,9 +12,10 @@ import { brancherLeCatalogue } from '../engine/policy';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { pursuedMovement, pursuitOf, PURSUIT_POLICY_DEFAUT, TABLES } from './pursuitFlow';
+import { pursuedMovement, pursuitOf, TABLES } from './pursuitFlow';
+import { poursuiteEnCours } from './pursuit.testkit';
 import { closeSequenceRound } from './sequenceCore';
-import type { EtatDeFamille, MancheClose } from './sequenceContract';
+import type { MancheClose } from './sequenceContract';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { RoleDansLaPoursuite } from '../engine/pursuit';
@@ -69,17 +70,9 @@ function doneRound(h: Combatant, sl: number, skill = 'athletisme'): MancheClose 
 }
 
 /** Distance obtenue au bout d'une manche, groupe POURSUIVI, héros et adversaire à Mouvement 4. */
-function distanceAfterRound(h: Combatant, partyRole: RoleDansLaPoursuite): number {
+function distanceAfterRound(h: Combatant, role: RoleDansLaPoursuite): number {
   banc.getState().ensemencerLeTirage(7);
-  banc.setState({
-    sequence: {
-      definition: 'pursuit', manche: 1, cumuls: {}, parametres: { score: { fleeing: 'min', pursuers: 'max' } },
-      chargeUtile: {
-        partyRole, distance: 5, escapeAt: 10, skill: 'athletisme', policy: { ...PURSUIT_POLICY_DEFAUT },
-        foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }], manche: 1, phase: 'course', retires: [],
-      },
-    },
-  });
+  banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role, distance: 5, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 40 }] }) });
   closeSequenceRound(banc.getState, banc.setState, doneRound(h, 0));
   return pursuitOf(banc.getState())?.distance ?? 0;
 }
@@ -104,13 +97,7 @@ describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
 
   it('la clôture lit Fuite et les bandes du jet adverse dans la partie sous une même ambiance', () => {
     const h = hero(true);
-    const seq: EtatDeFamille<'pursuit'> = {
-      definition: 'pursuit', manche: 1, cumuls: {}, parametres: { score: { fleeing: 'min', pursuers: 'max' } },
-      chargeUtile: {
-        partyRole: 'fleeing', distance: 7, escapeAt: 10, skill: COURSE_DE_TEST, policy: { ...PURSUIT_POLICY_DEFAUT },
-        foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }], manche: 1, phase: 'course', retires: [],
-      },
-    };
+    const seq = poursuiteEnCours(banc.getState(), { distance: 7, skill: COURSE_DE_TEST, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 40 }] });
     const mancheClose = doneRound(h, 0, COURSE_DE_TEST);
     brancherLeCatalogue(() => a);
     try {

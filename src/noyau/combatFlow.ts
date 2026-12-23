@@ -835,6 +835,8 @@ import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
+import { poursuivreLesFuyards } from './poursuiteDuCombat';
+import { AVANCE_DE_RUPTURE } from '../engine/pursuit';
 import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
@@ -2277,7 +2279,7 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   const reach = geom.pos && foe.pos
     ? fleeReachable(scene, geom.pos, foe.pos, casesDansLaPortee(4 * (mouvementDeMarche(battle, mover) + fleeMovementBonus(mover, get().catalogue)), sceneMetresPerTile(scene)), moveEnv(battle, geom, get().catalogue), get().catalogue)
     : new Map<string, number>();
-  set({ battle: { ...battle, action: null, reachable: reach, log } });
+  set({ battle: { ...battle, action: null, avance: AVANCE_DE_RUPTURE.fuite, reachable: reach, log } });
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return brise;
@@ -9203,7 +9205,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
 /** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `finishCombatEnd`, `reachZone`) ? Un combattant
  *  de ce camp en action, ni objet inanimé (`isInanimate`), ni possession en jeu (`possessionEnJeu`, #4804).
  *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
-function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
+export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
   return campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
 }
 
@@ -9369,6 +9371,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     return true;
   }
   if (!heroesAlive) {
+    if (rompu && !get().pendingCascade && poursuivreLesFuyards(get, set, herosDuCamp(get(), battle).filter(aFui))) return true;
     if (!rompu || !get().pendingCascade) openCombatEndCascade(get, set);
     if (rompu && get().pendingCascade) return true; // l'écran de fuite suit la cascade, comme celui de la victoire
     cloreSansHeros(get, set);
@@ -9588,11 +9591,11 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
-  | 'reserveTenue' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
+  | 'reserveTenue' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot' | 'avance'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
     reserveTenue: undefined,
-    loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null,
+    loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null, avance: undefined,
   };
 }
 

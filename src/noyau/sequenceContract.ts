@@ -23,6 +23,7 @@
 import type { IconId } from '../data/schemas/icons';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
+import type { Jeu } from './etat';
 import type { PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { RNG } from '../engine/dice';
@@ -247,6 +248,7 @@ export interface SequenceDef<P = unknown> {
 }
 
 interface SequenceAbandonCtx {
+  readonly etat: Jeu;
   readonly participants: Readonly<PendingCascade['participants']>;
   readonly entamee: boolean;
 }

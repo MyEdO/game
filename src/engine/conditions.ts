@@ -1775,6 +1775,13 @@ export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteu
   a.push(entreeDeFait(c, { genre: 'presence', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
 }
 
+/** Le retour dans la rencontre de qui en était sorti vivant (`sortirDeLaRencontre`). MDG 13 l.674 ; LDB 15 l.94 */
+export function rentrerDansLaRencontre(c: Combatant): void {
+  c.outOfRencontre = false;
+  c.exitReason = undefined;
+  c.misHorsDeCombatPar = undefined;
+}
+
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
 export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return bonus(effectiveChar(c, 'endurance', cat));

@@ -1470,7 +1470,9 @@ export type RaisonDuRetrait =
   /** LDB 19 l.87-89 */
   | 'damnation'
   /** MDG 15 l.161-164 */
-  | 'retourABord';
+  | 'retourABord'
+  /** LDB 15 l.94 */
+  | 'poursuite';
 
 /** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
 export type RaisonDeLEntree =
@@ -1481,7 +1483,9 @@ export type RaisonDeLEntree =
   /** MDG 15 l.150, l.171 */
   | 'renfort'
   /** MDG 15 l.161-164 */
-  | 'assailli';
+  | 'assailli'
+  /** LDB 15 l.94 */
+  | 'rejoint';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
  *  payé sur sa richesse de départ, en sous de cuivre, et le créancier qui prête le reste du coût. ADE3 06 l.20, l.24 */

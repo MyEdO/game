@@ -451,9 +451,9 @@ export interface DetailDeMort {
  * Le détail d'une conséquence de genre `presence`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237
  */
 export interface DetailDePresence {
-  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort` ou `assailli` ; de la
+  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort`, `assailli` ou `rejoint` ; de la
    *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
-   *  `finDInvocation`, `damnation` ou `retourABord`. */
+   *  `finDInvocation`, `damnation`, `retourABord` ou `poursuite`. */
   raison: RaisonDeLEntree | RaisonDuRetrait;
 }
 

@@ -268,6 +268,10 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     menacer: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },
     'tenir-bon': { skill: 'calme', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },
   },
+  poursuite: {
+    'a-pied': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
+    'en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
+  },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
 };
 

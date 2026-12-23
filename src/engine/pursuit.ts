@@ -31,6 +31,12 @@ export type RoleDansLaPoursuite = (typeof ROLES_DANS_LA_POURSUITE)[number];
 /** LDB 15 l.94 ; MDG 13 l.362, l.420 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
 
+/** La Distance d'avance d'un combattant qui a rompu le combat par une Esquive ou par une Fuite ; celle qui sacrifie son
+ *  Avantage vaut les points dépensés. AA 10 l.422-434 */
+export const AVANCE_DE_RUPTURE = { esquive: 1, fuite: 3 } as const;
+/** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */
+export const DISTANCES_DE_DEPART = { min: 1, max: 8 } as const;
+
 /** Issue d'un Round de poursuite selon la Distance courante — SOURCE UNIQUE partagée terrestre/navale. */
 export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCAPE_DISTANCE): Exclude<IssueDePoursuite, 'abandon'> | 'ongoing' {
   if (distance <= 0) return 'caught';
@@ -52,15 +58,22 @@ export interface PursuitRunner {
   total: number;
 }
 
-/** Un adversaire de la poursuite (côté opposé au groupe) — Mouvement (bonus de DR de vitesse, l.105-108)
- *  et valeur de Test de Mouvement. `label` = affichage (aucune logique keyée dessus) ; `id` est posé à
- *  l'ouverture (`resolvePursuitFoe`, `noyau/pursuitFlow.ts`), jamais par l'auteur. */
+/** La fiche projetée d'un FIGURANT de la poursuite, sans porteur dans l'état : son Mouvement (bonus de DR de vitesse, l.105-108)
+ *  et sa valeur de Test de Mouvement. */
 export interface PursuitFoe {
-  id?: string;
   /** Nommé par `nomDe` sur sa fiche (#4017). */
   label: PlayerText;
   movement: number;
   skill: number;
+}
+
+/** Le verdict d'une poursuite, pour qui l'a ouverte : les poursuivis encore en course (`fuyards`) sont-ils rejoints par les
+ *  `poursuivants`, et les poursuivis abandonnés, chacun face au poursuivant qui s'est arrêté pour lui. LDB 15 l.94 */
+export interface VerdictDePoursuite {
+  rejoints: boolean;
+  fuyards: string[];
+  poursuivants: string[];
+  abandonnes: { id: string; face?: string }[];
 }
 
 /** « le plus lent d'entre eux » (l.94) : le coureur au plus petit Mouvement du camp ; à Mouvement égal,
