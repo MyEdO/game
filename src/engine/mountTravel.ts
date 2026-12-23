@@ -1,42 +1,18 @@
 /**
- * Montures en VOYAGE (EDOC 7 « Montures et véhicules ») — moteur PUR, données `src/data/montures.json`
- * (table « Mouvement pour les montures » + Endurance des profils, verbatim EDOC 07 l.13-93 et l.121-130).
- *
- * RAW modélisé :
- *  - Vitesse de voyage (EDOC 07 l.140) : « Chaque point de Mouvement équivaut à un 1,5 km par heure au
- *    pas, 2,5 km par heure au trot, et 3 km par heure au galop. » Certaines bêtes ne trottent pas
- *    (colonne « - » de la table des allures, l.121-130).
- *  - Endurance des allures (EDOC 07 l.142-144) : au pas jusqu'à 12 heures sans repos ; au trot pendant
- *    Bonus d'Endurance heures ; au petit galop pendant la MOITIÉ du Bonus d'Endurance en heures.
- *  - Au-delà (EDOC 07 l.146) : par heure supplémentaire, +1 Exténué + Test de Résistance Intermédiaire
- *    (+0) ; échec → +1 Exténué de plus ET jet sur le Tableau des Incidents de monte (l.148-155,
- *    `rollMountIncident` — la donnée `incidents-monture.json`). Exténué > Bonus d'Endurance → la bête
- *    s'effondre (Sonné + À Terre) puis dernier Test de Résistance (+0) « sans aucun modificateur » ;
- *    échec = morte.
- *  - Incidents (EDOC 07 l.157-174) : Sangle cassée / Perte d'un fer → Test de Chevaucher Complexe (-10)
- *    du cavalier ou chute de 2 mètres (Dégâts de Chute appliqués par l'appelant) ; Sangle → -20 aux
- *    futurs Tests de Chevaucher jusqu'à réparation ; Fer → l'animal au pas jusqu'au maréchal-ferrant ;
- *    Boiteux → ½ vitesse de marche, ni monté ni attelé ; Patte brisée → Fracture (Majeure), immobile.
- *
- * Une monture du groupe = une Possession `nature: 'bete'` d'un héros (SOCLE POSSESSIONS #617/#618)
- * dont le `creatureId` figure dans `montures.json`. L'état d'incident persiste sur la Possession (`mountInjury`).
- * L'Exténué des bêtes est journalier (la halte de nuit vaut repos — LDB 16, l'Exténué part au repos).
+ * Montures en VOYAGE (EDOC 07) : profils, allures, endurance et séquelles, sur `src/data/montures.json` et
+ * `incidents-monture.json`. Une monture du groupe est une Possession `nature: 'bete'` d'un héros dont le `creatureId`
+ * figure dans `montures.json` ; la journée en selle se joue dans `src/noyau/journeeEnSelle.ts`. #617 ; #618 ; #6408
  */
-import { DIFFICULTE_PAR_DEFAUT, type Combatant } from './types';
+import type { Combatant, LigneDeModificateur } from './types';
 import type { Possession } from './possession';
-import { possessionLabel, possessionRideable, profilDeLaBete } from './possession';
+import { possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
-import { rollDice, type RNG } from './dice';
-import { rollTest, testDetail, type JetDeTest } from './tests';
-import { testValue } from './skills';
-import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type IncidentDeMonte } from './travelTables';
+import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
+import { mountIncidentEffects } from './travelTables';
 import { t, type MsgKey } from '../i18n';
-import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { nomDe } from './nom';
 import type { Id } from '../data/schemas/grammaire/ref';
 
 export type Allure = 'pas' | 'trot' | 'galop';
@@ -165,7 +141,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
   let cap: number | null = null;
   const heroIds = new Set(party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id));
   for (const p of possessions) {
-    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || p.mountInjury !== 'boiteux') continue;
+    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || !mountIncidentEffects(p.mountInjury, cat)?.halfWalkPace) continue;
     if (!('id' in p.ref)) continue;
     const profile = mountProfileForCreature(p.ref.id, cat);
     if (!profile) continue;
@@ -175,129 +151,20 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
   return cap;
 }
 
-/** Ligne de jet (forme partagée `testDetail`). */
-export type MountTestLine = ReturnType<typeof testDetail>;
-
-export interface MountIncidentResolved {
-  entry: IncidentDeMonte;
-  /** État persistant posé sur la Possession (`mountInjury`). */
-  injury?: MountInjury;
-  /** Test de Chevaucher du cavalier (Sangle cassée / Perte d'un fer, l.165-174). */
-  riderTest?: MountTestLine;
-  /** Chute de selle ratée : hauteur en mètres (2 m, l.166/l.171) — Dégâts de Chute côté appelant. */
-  riderFallM?: number;
-  lines: string[];
+/** Les heures en selle ENTAMÉES au-delà de l'endurance de `allure` pour `heures` chevauchées après `dejaFaites` le même jour.
+ *  EDOC 07 l.142-146 ; #340 */
+export function heuresDeSurEndurance(mount: PartyMount, heures: number, allure: Allure, dejaFaites: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount, allure, cat));
+  const enTrop = (duJour: number) => Math.max(0, Math.ceil(duJour - endurance - 1e-9));
+  return enTrop(dejaFaites + heures) - enTrop(dejaFaites);
 }
 
-/**
- * Résout UN Incident de monte (EDOC 07 l.157-174) pour une monture et son cavalier. PUR (ne mute pas
- * la Possession : l'appelant pose `injury` et applique la chute). Le -20 d'une Sangle cassée antérieure
- * s'applique aux Tests de Chevaucher suivants (l.174) — lu sur `possession.mountInjury`.
- */
-export function resolveMountIncident(entry: IncidentDeMonte, mount: PartyMount, rng: RNG, cat: Catalogue = catalogueDuProcessus()): MountIncidentResolved {
-  const mountLabel = possessionLabel(mount.possession, cat);
-  const out: MountIncidentResolved = { entry, lines: [t('mt.incident', { mount: mountLabel, label: entry.label })] };
-  const eff = entry.mount;
-  if (!eff) return out; // incident sans suite déclarée : la ligne d'incident, rien de plus
-  if (eff.riderTest) {
-    // Test du cavalier, sous peine de chute (l.166 / l.171). Une séquelle DÉJÀ portée grève ce Test (l.174).
-    const carried = mountIncidentEffects(mount.possession.mountInjury, cat)?.ridingPenalty ?? 0;
-    const { skill, characteristic, difficulty = DIFFICULTE_PAR_DEFAUT } = eff.riderTest.test;
-    const base = Math.max(0, testValue(mount.hero, { skill, characteristic }, undefined, cat) + carried);
-    const tst = rollTest({ porteur: mount.hero.id, teste: { skill } }, base, difficulty, rng);
-    out.riderTest = testDetail(testSkillLabel({ skill, characteristic }, cat) ?? 'Test', base, tst, difficulty);
-    if (!tst.success) {
-      out.riderFallM = eff.riderTest.fallM;
-      out.lines.push(t('mt.riderFalls', { name: nomDe(mount.hero), metres: `${eff.riderTest.fallM}` }));
-    } else {
-      out.lines.push(t('mt.riderHolds', { name: nomDe(mount.hero) }));
-    }
-  }
-  out.injury = entry.id as MountInjury; // la séquelle persistée EST l'id de son incident
-  // CONDITION DE FIN et ISSUE : fragments AUTHORÉS de l'entrée (dérivés de son verbatim), passés par
-  // `dataLabel` — le gabarit du catalogue les accueille, aucun texte de règle n'est composé ici.
-  const fin = eff.endCondition ? dataLabel(eff.endCondition) : undefined;
-  if (eff.ridingPenalty) {
-    out.lines.push(fin
-      ? t('mt.injuryRidingPenaltyUntil', { mount: mountLabel, penalty: `${eff.ridingPenalty}`, fin })
-      : t('mt.injuryRidingPenalty', { mount: mountLabel, penalty: `${eff.ridingPenalty}` }));
-  }
-  if (eff.forcedAllure) {
-    const allure = allureLabel(eff.forcedAllure).toLowerCase();
-    out.lines.push(fin
-      ? t('mt.injuryForcedAllureUntil', { mount: mountLabel, allure, fin })
-      : t('mt.injuryForcedAllure', { mount: mountLabel, allure }));
-  }
-  if (eff.preventsMount) out.lines.push(t('mt.injuryPreventsMount', { mount: mountLabel }));
-  if (eff.outcome) out.lines.push(t('mt.injuryOutcome', { mount: mountLabel, issue: dataLabel(eff.outcome) }));
-  if (eff.notHealedByCare) out.lines.push(t('mt.injuryNotHealedByCare', { mount: mountLabel }));
-  return out;
-}
-
-export interface MountDayOutcome {
-  mount: PartyMount;
-  /** Heures chevauchées AU-DELÀ de l'endurance de l'allure (EDOC 07 l.146). */
-  overHours: number;
-  /** États Exténué accumulés par la bête ce jour (repartent à la halte de nuit). */
-  extenue: number;
-  tests: MountTestLine[];
-  incidents: MountIncidentResolved[];
-  /** Exténué > BE : la bête s'effondre — Sonné + À Terre (l.146). */
-  collapsed: boolean;
-  /** Dernier Test de Résistance (+0), « sans aucun modificateur », raté : la bête est morte (l.146). */
-  dead: boolean;
-  lines: string[];
-}
-
-const RESISTANCE = { id: 'resistance' } as const;
-/** Le jet de Résistance d'une monture : une bête de la Possession, sans fiche de combattant. EDOC 07 l.146 */
-const RESISTANCE_DE_LA_BETE: JetDeTest = { porteur: null, teste: { skill: RESISTANCE } };
-
-/**
- * Résout la fatigue d'UNE journée en selle (EDOC 07 l.142-146) pour chaque monture : par heure au-delà
- * de l'endurance de l'allure, +1 Exténué + Test de Résistance Intermédiaire (+0), avec le malus d'États
- * Exténué de la bête (-10 par État, LDB 16) ; échec → +1 Exténué ET Incident de monte. Exténué > BE →
- * effondrement (Sonné + À Terre) puis Test de Résistance SANS modificateur ; échec = morte.
- * PUR : rend l'issue structurée, l'appelant applique (injuries, chute du cavalier, retrait de la bête).
- */
-export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: Allure, rng: RNG, priorHours = 0, cat: Catalogue = catalogueDuProcessus()): MountDayOutcome[] {
-  const out: MountDayOutcome[] = [];
-  for (const mount of mounts) {
-    const p = mount.profile;
-    const be = mountBE(p);
-    const endurance = allureEnduranceHours(p, effectiveAllure(mount, allure, cat));
-    // Endurance comptée sur le JOUR calendaire (#340) : `priorHours` = heures DÉJÀ chevauchées aujourd'hui
-    // (trajets enchaînés). Seules les heures NEUVES au-delà de l'endurance sont testées — les heures déjà
-    // parcourues avant ce trajet ne re-fatiguent pas la bête (elles l'ont fait à leur propre trajet).
-    const priorOver = Math.max(0, priorHours - endurance);
-    const overHours = Math.max(0, priorHours + hours - endurance) - priorOver;
-    const o: MountDayOutcome = { mount, overHours, extenue: 0, tests: [], incidents: [], collapsed: false, dead: false, lines: [] };
-    for (let h = 0; h < Math.ceil(overHours - 1e-9); h++) {
-      o.extenue += 1; // « il gagne un État Exténué » (l.146)
-      const base = Math.max(0, p.e - 10 * o.extenue); // -10 par État Exténué (LDB 16)
-      const tst = rollTest(RESISTANCE_DE_LA_BETE, base, 'intermediaire', rng);
-      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', RESISTANCE, undefined, cat), mount: possessionLabel(mount.possession, cat) }), base, tst, 'intermediaire'));
-      if (!tst.success) {
-        o.extenue += 1; // « l'animal prend un nouvel État Exténué » (l.146)
-        const inc = resolveMountIncident(rollMountIncident(rollDice(mountIncidentDie(cat), rng), cat), mount, rng, cat);
-        o.incidents.push(inc);
-        o.lines.push(...inc.lines);
-        // Bête qui ne peut plus être montée : la journée de selle s'arrête là pour elle.
-        if (inc.injury === 'boiteux' || inc.injury === 'patte-brisee') break;
-      }
-      if (o.extenue > be) {
-        o.collapsed = true; // Sonné + À Terre (l.146)
-        const t2 = rollTest(RESISTANCE_DE_LA_BETE, p.e, 'intermediaire', rng); // « sans aucun modificateur »
-        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', RESISTANCE, undefined, cat), mount: possessionLabel(mount.possession, cat) }), p.e, t2, 'intermediaire'));
-        o.dead = !t2.success;
-        o.lines.push(o.dead
-          ? t('mt.collapseDead', { mount: possessionLabel(mount.possession, cat) })
-          : t('mt.collapse', { mount: possessionLabel(mount.possession, cat) }));
-        break;
-      }
-    }
-    if (o.extenue > 0 && !o.collapsed) o.lines.push(t('mt.wearyDay', { mount: possessionLabel(mount.possession, cat), n: o.extenue }));
-    out.push(o);
-  }
-  return out;
+/** Le malus que la séquelle `sequelle` donne aux Tests de Chevaucher, à l'échelle du cœur ; `null` sans malus.
+ *  EDOC 07 l.174 ; CRB 116 l.17-19 */
+export function ligneDeLaSequelle(sequelle: MountInjury | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
+  const incident = sequelle && entreeDe('incidentsMonture', sequelle, cat);
+  const malus = incident?.mount?.ridingPenalty;
+  if (!incident || !malus) return null;
+  const nom = { label: incident.label, famille: 'circonstance', ref: { category: 'incidentsMonture', id: incident.id } } as const;
+  return POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr' ? { ...nom, dr: drDuPourcentage(malus) } : { ...nom, value: malus };
 }

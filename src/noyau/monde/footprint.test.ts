@@ -122,11 +122,11 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
   const MPT = sceneMetresPerTile(emptyScene('scene-test', 4, 4, catDecors));
 
   it('cases couvertes : le rectangle du corps ancré au coin NO ; la seule case pour une ref hors catalogue', () => {
-    expect(propFootTiles('abreuvoir', { x: 3, y: 2 }, 'S', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
-    expect(propFootTiles('tente', { x: 0, y: 0 }, 'S', MPT, catDecors)).toHaveLength(4);
-    expect(propFootTiles('tonneau', { x: 7, y: 1 }, 'S', MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
-    expect(propFootTiles('decor-hors-catalogue', { x: 7, y: 1 }, 'S', MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
-    expect(propFootTiles(undefined, { x: 7, y: 1 }, 'S', MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
+    expect(propFootTiles('abreuvoir', { x: 3, y: 2 }, { facing: 'S' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
+    expect(propFootTiles('tente', { x: 0, y: 0 }, { facing: 'S' }, MPT, catDecors)).toHaveLength(4);
+    expect(propFootTiles('tonneau', { x: 7, y: 1 }, { facing: 'S' }, MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
+    expect(propFootTiles('decor-hors-catalogue', { x: 7, y: 1 }, { facing: 'S' }, MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
+    expect(propFootTiles(undefined, { x: 7, y: 1 }, { facing: 'S' }, MPT, catDecors)).toEqual([{ x: 7, y: 1 }]);
   });
 
   /**
@@ -135,10 +135,10 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
    * 1×2 aux caps E/O.
    */
   it('un décor à RECETTE couvre les cases de son corps tourné (table-2x1 : 2×1 en N/S, 1×2 en E/O)', () => {
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'S', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'N', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'E', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
-    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, 'O', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'S' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'N' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'E' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
+    expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'O' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
   });
 
   /**

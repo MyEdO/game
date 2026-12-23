@@ -195,7 +195,8 @@ function cheminDeLElement(donnee: unknown, id: string): Segment[] | undefined {
  *  porteur singulier du document ouvert (`identifier`), ou d'un élément de ce porteur désigné par ses saisies fixes,
  *  son parent puis lui (`identifier/<famille>/[<parent>/]<élément>`), est joué sous l'identifiant `vers`, ses saisies
  *  fixes dans leur ordre ; l'écriture, avec son chemin depuis le document du porteur, descendu de saisie fixe en saisie
- *  fixe jusqu'à l'élément (`cheminDeLElement`), s'ajoute à `out`. */
+ *  fixe jusqu'à l'élément (`cheminDeLElement`, ou la liste que nomme le parent d'un quai ou d'un ponton), s'ajoute à
+ *  `out`. */
 function identifier(s: SessionDEdition, id: string, vers: string, out: EcritureJouee[]): SessionDEdition {
   const zones = inspecteur(s);
   const formulaire = zones['editeur.inspecteur'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === id);
@@ -206,7 +207,7 @@ function identifier(s: SessionDEdition, id: string, vers: string, out: EcritureJ
   const suite = jouer(s, geste);
   const { donnee, chemin } = porteurDu(s, porteur)!;
   const element = fixes.reduce<{ donnee: unknown; chemin: Segment[] }>((acc, fixe) => {
-    const sous = cheminDeLElement(acc.donnee, fixe)!;
+    const sous = estObjet(acc.donnee) && Array.isArray(acc.donnee[fixe]) ? [fixe] : cheminDeLElement(acc.donnee, fixe)!;
     return { donnee: auChemin(acc.donnee, sous), chemin: [...acc.chemin, ...sous] };
   }, { donnee, chemin: [] }).chemin;
   out.push({
@@ -390,7 +391,8 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
   out.push({ avant: documentDu(s, 'scene'), apres: documentDu(tracee, 'scene'), chemin: ['zoneJouable'], valeur: sceneEditee(tracee).zoneJouable, saisie: 'bouton' });
 }
 
-/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
+/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, l'emprise, puis le quai et le ponton, puis le bâtiment qu'il y
+ *  ajoute renommés (`identifierChaque`), puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
  *  scène neuve du projet de test, le manifeste du `Source/` servi, chacun posé à son outil (Zone,
  *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
  *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
@@ -412,7 +414,14 @@ export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
-  jouerLInspecteur(s, out);
+  identifierChaque(jouerLInspecteur(s, out), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
+  const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
+  jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
+  const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
+  jouerLesVariantes(meuble, 'valeur/batiments/0/passages/0/type', out);
+  identifierChaque(meuble, out);
+  identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
@@ -566,8 +575,8 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
 function ecrituresDeLaCloture(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const narratif = presser(presser(narratifMisEnPlace(), 'document/scene'), 'document/narratif');
-  const cloture = jouerLInspecteur(narratif, out, ['valeur/cloture/ajouter']);
-  const when = 'valeur/cloture/when/';
+  const cloture = ajouter(narratif, 'clotures', out);
+  const when = 'valeur/when/';
   const condition = gesteDuChoix(cloture, `${when}kind`, (v) => estObjet(v) && v.kind === 'etat');
   jouerLInspecteur(jouer(cloture, condition), out, [`${when}etat`, `${when}value`]);
   return out;
@@ -776,7 +785,7 @@ function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], ou
 /** Les écritures du décor de la carte du monde de la session `s`, au-dessous des lieux et des routes du projet de test :
  *  une pose posée à l'outil Motif, au second motif de ses options, qui crée le décor ; une zone semée fermée sur son
  *  premier sommet à l'outil Étendue, à un motif semé de ses options, sa densité jouée avant que son motif change ; un tracé fini sur son dernier point à l'outil Tracé ; chacun joué à son inspecteur ; puis à
- *  la sélection, la pose, un sommet de la zone et un point du tracé glissés. #5630 */
+ *  la sélection, la pose, un sommet de la zone et un point du tracé glissés ; puis le terrain nu du décor, à l'inspecteur de la carte. #5630 */
 function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   const aMotif = presser(s, 'outil/motif');
   const motifs = boutonsDe(aMotif, 'motif/');
@@ -791,7 +800,8 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   d = presser(d, 'outil/select');
   d = glisse(d, glisserDe(d, 50, 80, 55, 85), ['pos'], out);
   d = glisse(d, glisserDe(d, 40, 65, 45, 60), ['contour'], out);
-  glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  d = glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
 /** Un décalage de météo admis, au nord. EDOC 08 l.62-66 */
@@ -827,7 +837,7 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */
-const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions'] as const;
+const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions', 'clotures'] as const;
 
 /** Les choix d'union d'un PNJ et d'un objet du narratif, chacun joué variante par variante (`jouerLesVariantes`) après
  *  les boutons qui l'offrent : l'option d'un profil (« swap »), la forme d'une dotation de lot, la portée d'une arme et

@@ -13,6 +13,8 @@ import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
 import { geoleSchema } from '../grammaire/justice';
+import { conditionCondCtxSchema } from '../grammaire/campagne';
+import { refusDAccesSchema, refuserLAccesMuet } from '../grammaire/acces';
 import { rangeeDuMonde } from './tables';
 
 export const file = 'lieux-services.json';
@@ -74,6 +76,10 @@ const doc = document(
     /** Un établissement de cette sorte affiche les primes des mandats de son lieu (`offresDesMandats`, `noyau/mandats.ts`).
      *  DSLF 102 l.9 */
     affiche: z.literal(true).optional(),
+    /** L'accès réservé des avis placardés (`Mandat.placarde`) de la ville où un établissement de cette sorte est bâti
+     *  (`offresDesMandats`). DSLF 104 l.39 */
+    avisSous: conditionCondCtxSchema.optional(),
+    refusDesAvis: refusDAccesSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -93,11 +99,20 @@ const doc = document(
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
+    avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },
+    refusDesAvis: { label: 'Refus des avis', hint: 'Ce que lit le joueur quand les avis placardés lui sont fermés' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {
     codex: { keys: ['lieuxServices'] },
     edit: { dataset: 'lieuxServices' },
+  },
+  {
+    affinerEntree: (entree) =>
+      entree.superRefine((v, ctx) => {
+        const { avisSous: when, refusDesAvis: refus } = v as { avisSous?: unknown; refusDesAvis?: { texte: string } };
+        refuserLAccesMuet({ when, ...(refus ? { refus } : {}) }, ctx, 'un avis', { when: 'avisSous', refus: 'refusDesAvis' });
+      }),
   },
 );
 

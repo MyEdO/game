@@ -34,10 +34,9 @@ import {
   type CauseDuDeces,
   type EffectSource,
 } from './types';
-import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -51,7 +50,7 @@ import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
-import { memeSource } from './suspension';
+import { effetsAgissants, memeSource } from './suspension';
 import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
@@ -60,7 +59,7 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
-import type { TestDesigne } from './skills';
+import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
@@ -127,8 +126,7 @@ export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcess
 
 /** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
  *  (LDB 85), sans entrée catalogue — REGISTRE UNIQUE de l'exception (libellé, sévérité, icone) : le
- *  résolveur `etatConnu`, le nom scanné dans le journal (`conditionIdInText`) et la référence d'État d'une
- *  op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
+ *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
 export const NARRATIVE_MARKERS: readonly { id: string; label: string; severity: number; icon: IconId }[] = [
   { id: 'petrifie', label: 'Pétrifié', severity: 95, icon: 'etat/petrifie' },
 ];
@@ -158,18 +156,6 @@ export function etatsPortesInconnus(porteurs: unknown, cat: Catalogue): string[]
 /** Ids que `etatConnu` résout, catalogue vivant puis marqueurs — la liste rendue par un refus. */
 export function etatIdsConnus(cat: Catalogue): string[] {
   return [...collectionDuCatalogue('etats', cat).map((etat) => etat.id), ...NARRATIVE_MARKERS.map((marqueur) => marqueur.id)];
-}
-
-/** id de l'État NOMMÉ dans un texte de journal (jeu de noms FERMÉ : catalogue VIVANT + marqueurs
- *  narratifs), `undefined` sinon — la logique reste keyée par ID, le libellé n'est que le motif
- *  cherché dans un texte FRANÇAIS. SOURCE UNIQUE du scan, partagée par l'importance d'un évènement
- *  (`noyau/combatLog`) et son icone (`gameIso/combatNarration`) ; meurt avec le journal STRUCTURÉ (#1330). */
-export function conditionIdInText(text: string, cat: Catalogue): string | undefined {
-  for (const etat of collectionDuCatalogue('etats', cat)) {
-    if (text.includes(dataLabel(etat.label, etat.id))) return etat.id;
-  }
-  for (const marqueur of NARRATIVE_MARKERS) if (text.includes(marqueur.label)) return marqueur.id;
-  return undefined;
 }
 
 /** Sévérité d'un État par son id (`etats.json` : `severity`, sinon marqueur narratif) ; défaut 10 pour un État
@@ -239,10 +225,18 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
   if (existing.derivedFrom) existing.derivedFrom = { ...existing.derivedFrom, stacks: 0 };
 }
 
+/** Tous les Points de Blessure de `c` perdus d'un coup, par `auteur`, et le fait de cette perte dans `log`. LDB 16 l.113 ;
+ *  LDB 18 l.44, l.46 */
+export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue): void {
+  const perdues = c.wounds.current;
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current = 0; }, cat);
+  if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
+}
+
 /** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (CRB 038 l.96-98). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   if (target.dead || target.outOfRencontre) return;
-  basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
+  viderLesBlessures(target, auteur, log, cat);
   if (regimeDesBlessures(cat).regime === 'crb' && regle('combat-mort-subite-deces', cat) && !hasActiveFlag(target, 'mortSuspendue')) {
     constaterDeces(target, auteur === null ? { genre: 'effet' } : { genre: 'coup', assaillantId: auteur }, auteur, log, cat);
     return;
@@ -318,9 +312,9 @@ function poserEtatSansBascule(
 ): FaitDAvantage | null {
   etatExige(id, cat);
   if (entreeDe('etats', id, cat) && !entreeOfferteDe('etats', id, cat)) return null;
-  const premiers = pionsDuPremierGain(c, id, value, pose, cat);
-  if (premiers <= 0) return null;
-  const pions = premiers + pionsDeLaSurcharge(c, id, pose, cat);
+  const gagnes = pionsDuGain(c, id, value, pose, cat);
+  if (gagnes <= 0) return null;
+  const pions = gagnes + pionsDeLaSurcharge(c, id, pose, cat);
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
   const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat) : null; // LDB 16 l.7
@@ -329,15 +323,19 @@ function poserEtatSansBascule(
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
   };
   const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
+  // EDOC 08 l.176
+  if (gagne && id === COND.extenue && c.etapeDeRepos && c.etapeDeRepos.au === undefined) delete c.etapeDeRepos;
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
   return perteALaPose ?? perteAuGain;
 }
 
-/** Les `value` pions de l'État `id` que gagne `c`, un de moins au premier gain de la rencontre d'un État que l'une de ses
- *  capacités réduit (`premierGainReduit`), compté dans `premiersGainsDeRencontre`. CRB 021 l.624 */
-function pionsDuPremierGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
-  if (value <= 0 || pose.derivedFrom || c.premiersGainsDeRencontre?.includes(id)) return value;
-  if (!featuresOf(c, cat).some(({ def }) => def.premierGainReduit?.some((r) => r === id))) return value;
+/** Les `value` pions de l'État `id` que gagne `c`, un de moins quand l'une de ses capacités réduit ce gain (`gainReduit`) :
+ *  à chaque gain, ou au premier de la rencontre, compté dans `premiersGainsDeRencontre`. CRB 021 l.332, l.624 */
+function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
+  if (value <= 0 || pose.derivedFrom) return value;
+  const reduits = featuresOf(c, cat).flatMap(({ def }) => (def.gainReduit?.etats.some((r) => r === id) ? [def.gainReduit] : []));
+  if (reduits.some((g) => !g.premier)) return value - 1;
+  if (!reduits.length || c.premiersGainsDeRencontre?.includes(id)) return value;
   c.premiersGainsDeRencontre = [...(c.premiersGainsDeRencontre ?? []), id];
   return value - 1;
 }
@@ -579,15 +577,21 @@ const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stac
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
 const aSaSuite = ({ rang: _rang, source: _source, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
-/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, `undefined` si l'un d'eux a une autre cause.
- *  CRB 042 l.119+135 */
+/** Deux provenances d'objet sont-elles la même, préparation comprise ? MSRC 04 l.77-93 */
+const memeProvenance = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
+  !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation;
+
+/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, sous une même préparation, `undefined` si l'un d'eux a une
+ *  autre cause. CRB 042 l.119+135 */
 function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
   const inst = c.conditions.find((x) => x.id === id);
   if (!inst) return undefined;
   const causes = Array.from({ length: natifs(inst) }, (_, k) => inst.pionsLies?.find((p) => p.rang === k + 1 && p.source));
   const refs = [...causes.map((p) => (p ? effectRef(p) : undefined)), ...(inst.derivedFrom?.stacks ? [inst.derivedFrom.src] : [])];
   const [premiere] = refs;
-  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) ? { kind: 'objet', id: premiere.id } : undefined;
+  const preparation = causes[0]?.source?.preparation;
+  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) && causes.every((p) => p?.source?.preparation === preparation)
+    ? { kind: 'objet', id: premiere.id, ...(preparation ? { preparation } : {}) } : undefined;
 }
 
 /** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
@@ -595,7 +599,7 @@ function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
 function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
   if (!partage && source) { if (lien) lien.source = source; else (inst.pionsLies ??= []).push({ rang: 1, source }); return; }
-  if (!lien?.source || (source && memeSource(effectRef({ source }), effectRef(lien)))) return;
+  if (!lien?.source || memeProvenance(source, lien.source)) return;
   delete lien.source;
   if (!aSaSuite(lien)) delete inst.pionsLies;
 }
@@ -649,7 +653,7 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   retirerPionsLies(c, inst, n, cat, cible);
   inst.value -= n;
   if (!inst.value) purgerEtats(c, (x) => x === inst, journal, cat);
-  else solderLesCritiques(c, cat);
+  else journal.push(...solderLesCritiques(c, cat));
 }
 
 /** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait.
@@ -695,8 +699,7 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
-  settleHealedCriticals(c, cat);
-  solderLesCritiques(c, cat);
+  a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
 /** Les États que la sortie de `id` pose à un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
@@ -732,8 +735,7 @@ function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: A
   const avant = new Set(c.conditions.map((x) => x.id));
   inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));
   sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
-  settleHealedCriticals(c, cat);
-  solderLesCritiques(c, cat);
+  a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
 /** La purge des États de `c` que `pred` désigne (`purgerEtats`) : le fait de chaque État sorti tout entier, puis les
@@ -996,7 +998,7 @@ const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolea
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
 export function drDesEffets(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): LigneDeDR[] {
-  return (c.activeEffects ?? []).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
+  return effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
     ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
@@ -1011,7 +1013,7 @@ function effectGlobalTestMod(e: ActiveEffect): number {
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
 function effectGlobalTestLines(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => effetDuTest(e, ctx, cat))
+  const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -1028,7 +1030,7 @@ function etatTestMods(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op:
 /** Nombre d'États dont les pénalités de Test sont IGNORÉES (op `ignoreStatePenalties{count}` — « Les dames
  *  de L'Anguille », MDG 09 l.244 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
 function ignoredStatesCount(c: Combatant): number {
-  return (c.activeEffects ?? []).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
+  return effetsAgissants(c).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
 }
 
 /** Un candidat du POOL non-cumul (LDB 16 l.13), avec l'identité de ce qui l'octroie. `nature` = la
@@ -1054,7 +1056,7 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 }
 
 /** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
- *  pas en pool, se lit à `avantagesPassifs`. */
+ *  pas en pool, se lit à `sourcesDAvantage`. */
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
@@ -1084,16 +1086,26 @@ export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalog
   return g?.src ? [{ label: srcLabel(g.src, g.nature, cat), famille: 'jet', ref: g.src, sens: 'desavantage', cause: `${g.src.category}/${g.src.id}` }] : [];
 }
 
-/** Les sources d'Avantage que les modificateurs passifs de `c` (`testMod { unite: 'avantage' }`) donnent au Test `ctx`, une
- *  par modificateur, ceux de tous ses Traits compris : un Avantage ne se cuit pas au profil, à la différence des
- *  modificateurs de Caractéristique que `passiveMods` ne lit qu'aux Traits appliqués en direct. CRB 024 l.50-54 ;
- *  CRB 115 l.62 */
-export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+/** Le Test que jugent les sources d'Avantage du porteur : ce qu'il teste, et son contexte. */
+export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | 'characteristic'>;
+
+/** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`),
+ *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
+ *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
+ *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
+export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
+  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
-  return mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat)
-    ? [{ label: srcLabel(m.src, '', cat), famille: 'jet' as const, ref: m.src, sens: 'avantage' as const, cause: `${m.src.category}/${m.src.id}` }]
-    : []));
+  const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
+    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
+    ...effectiveTalents(c, cat)
+      .flatMap((t) => {
+        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, t.spec, sujet, whenHolds))?.donne;
+        return donne && donne !== 'dispense' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
+      }),
+  ];
+  return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
@@ -1123,6 +1135,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
+import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
@@ -1210,7 +1223,7 @@ export function activeCharTestModParts(c: Combatant, ck: import('./types').CharK
 
 /** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
 function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
-  return (c.activeEffects ?? []).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
+  return effetsAgissants(c).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
     && (e.testModHand == null || e.testModHand === ctx.weaponHand || (ctx.deuxMains && e.testModChar == null))
     && (!e.testModMovementOnly || !!ctx.movement));
 }
@@ -1220,7 +1233,7 @@ function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: {
  * s'appliquent aux Tests qui le mobilisent. CRB 038 l.142
  */
 export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains?: boolean }): number {
-  return (c.activeEffects ?? []).reduce((s, e) => s + (e.testModChar == null && e.testModHand != null
+  return effetsAgissants(c).reduce((s, e) => s + (e.testModChar == null && e.testModHand != null
     && (ctx.deuxMains || ctx.weaponHand === e.testModHand) ? e.testModDR ?? 0 : 0), 0);
 }
 
@@ -1228,7 +1241,7 @@ export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains
 export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
   if (q.skill || !q.characteristic) return 0;
   let dr = 0;
-  for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) {
+  for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) {
     if ('characteristic' in b && b.testBrut && b.characteristic === q.characteristic) dr += b.bonus;
   }
   return dr;
@@ -1386,7 +1399,7 @@ export function endOfRound(
   // dure (AVANT le décrément : il agit aussi son dernier Round). 1 État X/Round, 1 Ration de
   // « Récolte de Rhya »/Round… Le nombre de répétitions suit roundsLeft (Surincantation de Durée
   // comprise). Snapshot de la liste : les ops récurrentes n'ajoutent pas d'effet actif (cas littéraux).
-  for (const e of [...(c.activeEffects ?? [])]) {
+  for (const e of [...effetsAgissants(c)]) {
     if (!e.opsPerRound || (e.duration.scale === 'rounds' && e.duration.left <= 0)) continue;
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
@@ -1435,7 +1448,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   recueil.push(...rendus, ...portes);
   for (const e of removed) if (e.etatMisDeCote) recueil.push(...reposerLEtatMisDeCote(c, e.etatMisDeCote, cat));
   reconcilierLesBlessures(c, recueil, cat);
-  solderLesCritiques(c, cat);
+  recueil.push(...solderLesCritiques(c, cat));
   return removed;
 }
 
@@ -1544,9 +1557,12 @@ export interface RetraitDEffets {
   echus: ActiveEffect[];
 }
 
-/** La fin de l'effet `e` porté par `c` : un effet actif ou un contrecoup d'incantation. */
-export const finDEffet = (c: Combatant, e: Pick<ActiveEffect, 'label' | 'source'>): EntreeDuJournal =>
-  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1 });
+/** La fin de l'effet `e` que `c` ne porte plus : un effet actif ou un contrecoup d'incantation, et si la source de `e`
+ *  tient encore `c` par un autre effet. MSRC 04 l.211 */
+export function finDEffet(c: Combatant, e: Pick<ActiveEffect, 'label' | 'source' | 'sourceSpellId'>): EntreeDuJournal {
+  const demeure = c.activeEffects?.some((x) => x !== e && memeSource(effectRef(x), effectRef(e)));
+  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1, ...(demeure ? { demeure } : {}) });
+}
 
 /** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test de
  *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
@@ -1756,7 +1772,7 @@ export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, ca
 /** La sortie vivante de la rencontre, pour `raison`, par `auteur`, émise dans `a` : LDB 17 l.31 ; #215 ; #237. */
 export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; }, cat);
-  a.push(entreeDeFait(c, { genre: 'retrait', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
+  a.push(entreeDeFait(c, { genre: 'presence', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */

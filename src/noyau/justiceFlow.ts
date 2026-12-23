@@ -15,7 +15,7 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
 import type { ContexteDuMonde } from './opsDuMonde';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { avecLeDelit, avecLeMandat, horsLaLoiAu, sansLeDelit, type Casier } from '../engine/justice';
+import { avecLeDelit, avecLeMandat, horsLaLoiAu, sansLeDelit, sansMandatDuTribunal, type Casier } from '../engine/justice';
 import { entreeDeDonnee, type Designe, type EntreeDuJournal } from '../engine/journal';
 import { resolveFormula, valeurSansTirage } from '../engine/formule';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -109,13 +109,13 @@ const entreeDeLaDetention = (s: Jeu, heros: Combatant, lieu: RefDeLieu, { geole,
 });
 
 /** Le héros de la place `place`, au lieu `ici`, mis à la geôle la plus proche (`geoleLaPlusProche`) pour la peine `peine`,
- *  puis pour les peines `ensuite` ; ses `jours` programment ses ops `puis` (`ScheduledEffect.detenu`). */
+ *  puis pour les peines `ensuite`, sans plus de mandat du tribunal contre lui ; ses `jours` programment ses ops `puis` (`ScheduledEffect.detenu`). */
 function detenir(get: Get, set: SetFn, place: PlaceDuHeros, ici: RefDeLieu, peine: Peine, ensuite: readonly Peine[] | undefined): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const terme = peine.jours === undefined ? undefined : s.gameTime + peine.jours * MINUTES_PER_DAY;
   const detenu: Detenu = {
-    heros, compagnie: compagnieDeLaPlace(s, place), ...geoleLaPlusProche(s, ici, peine.geole), depuis: s.gameTime,
+    heros: heros.casier ? { ...heros, casier: sansMandatDuTribunal(heros.casier) } : heros, compagnie: compagnieDeLaPlace(s, place), ...geoleLaPlusProche(s, ici, peine.geole), depuis: s.gameTime,
     gravite: heros.casier?.gravite ?? s.detenus.find((d) => d.heros.id === heros.id)?.gravite ?? 'mineur',
     ...(terme === undefined ? {} : { terme }), ...(peine.amende === undefined ? {} : { amende: peine.amende }), ...(ensuite?.length ? { ensuite } : {}),
   };
@@ -191,7 +191,7 @@ function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'manda
   const prime = (f: typeof o.vivant) => valeurSansTirage(f.brass, heros, catalogueDu(s));
   const vivant = prime(o.vivant);
   ecrireLeCasier(get, set, heros, (c) => avecLeMandat(c, {
-    lieu: tableau.lieu, vivant, ...(o.mort ? { mort: prime(o.mort) } : {}), ...(gravite ? { gravite } : {}), ...(o.poseur ? { poseur: o.poseur.id } : {}),
+    lieu: tableau.lieu, vivant, ...(o.mort ? { mort: prime(o.mort) } : {}), ...(gravite ? { gravite } : {}), ...(o.poseur ? { poseur: o.poseur.id } : {}), ...(o.placarde ? { placarde: true } : {}),
   }));
   return [entree({ nature: 'mandat', nom: nomDe(heros), lieu: designeLeLieu(s.worldMap, tableau.lieu).nom, montant: vivant })];
 }
@@ -207,11 +207,15 @@ function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: Context
   return activite === undefined ? undefined : { id: activite, nom: dataLabel(refLabel('activities', { id: activite }, undefined, cat)) };
 }
 
-/** Le délit de l'op `o`, dont répond le héros de la place `place` : au tour de campagne, un fait du tour, qui ne nomme sa
+/** Le délit de l'op `o`, dont répond le héros de la place `place` ; sans gravité, celui qui le tient en geôle
+ *  (`Detenu.gravite`), déjà commis. Au tour de campagne, un fait du tour, qui ne nomme sa
  *  compagnie que commis au grand jour ; aucun pour une compagnie cachée (`Compagnie.cachee`). DSLF 084 l.37-41 */
 function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
-  ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, o.gravite, o.flagrant));
+  const gravite = o.gravite ?? s.detenus.find((d) => d.heros.id === place.heros.id)?.gravite;
+  if (!gravite) return [];
+  ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, gravite, o.flagrant));
+  if (!o.gravite) return [];
   const lieu = lieuDeLaPlace(s, place);
   const compagnie = compagnieDeLaPlace(s, place);
   const acte = acteDuDelit(s, ctx);

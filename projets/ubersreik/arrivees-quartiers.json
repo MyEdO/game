@@ -1,0 +1,9 @@
+{
+  "document": "ubersreik",
+  "scenario": "rue-du-48",
+  "ville": "ville",
+  "accueil": "marchands",
+  "vues": {
+    "marchands": "face-48"
+  }
+}

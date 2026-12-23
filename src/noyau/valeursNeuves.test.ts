@@ -35,6 +35,14 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_SERVICES_DE_CARTE,
+  'activities.json': [{
+    id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
+    poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, nombre: 1 }], source,
+  }, {
+    id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
+  }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],

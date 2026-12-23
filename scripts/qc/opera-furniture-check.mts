@@ -24,7 +24,7 @@ const entites = scenarioEntities();
 for (const e of entites) {
   if (e.kind !== 'prop' || !e.decor || FLOATING.has(e.decor.id)) continue;
   const z = e.z ?? 0;
-  for (const { x, y } of propFootTiles(e.decor.id, e.pos, e.facing, sceneMetresPerTile(scene))) {
+  for (const { x, y } of propFootTiles(e.decor.id, e.pos, e, sceneMetresPerTile(scene))) {
     if (x < 0 || y < 0 || x >= W || y >= H) { bad.push(`${e.id} HORS-GRILLE (${x},${y})`); continue; }
     const t = tileAt(scene, x, y, z);
     if (!terrainWalkable(t)) bad.push(`${e.id} DANS UN MUR/vide (${x},${y}) tile=${t} z=${z}`);

@@ -29,10 +29,6 @@
 
 /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde (`tableDApercu`) */
 .apercu .defile.table{height:125px}
-/* la page d'une liste paginée de cartes : son rang et ses flèches, au pied à droite */
-.cartes.liste>.page-de-liste{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4a3420}
-.cartes.liste>.page-de-liste b{font-weight:400;white-space:nowrap}
-
 /* la plaque des maquettes est un bloc ; seule dans sa place (`places`), elle en prend la largeur */
 button.plaque{display:block}
 .place>.plaque{width:100%}

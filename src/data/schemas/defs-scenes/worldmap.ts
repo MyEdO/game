@@ -11,7 +11,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
-import { effectSchema, refuserLesParticipantsHorsDuTest, waterExposureModeSchema } from './effets';
+import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
@@ -258,7 +258,13 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun délit ne s'y
    *  commet. DSLF 082 l.9 ; DSLF 084 l.13-22 */
   presenceDuGuet: z.number().int().min(-5).max(3).optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+  /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
+   *  `noyau/tourDeCampagne.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
+  rapporte: ouvrirPortees(affinerAvecCatalogues(sceneFlowSchema, (lire) => {
+    const cat = lire.catalogueLu('trait', 'groupe');
+    return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
+  }), PORTEES_DE_LA_SCENE, 'vide').optional(),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)

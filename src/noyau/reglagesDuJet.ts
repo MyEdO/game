@@ -8,7 +8,6 @@
  * contrôlent la valeur contre sa forme (`REGLAGES`, `src/hote/verbes.generated.ts`). Le corps de chaque réglage vit
  * chez son flux (`CorpsDesReglages`, `fabriquesDuNoyau.ts`).
  */
-import { unitesOffertes } from './drDuSoin';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
@@ -38,6 +37,7 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
+import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
 
@@ -127,18 +127,12 @@ export interface ReglagesDuJet {
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
   };
-  chirurgie: {
-    /** CRB 021 l.680 */
-    unites: boolean;
-  };
   soins: {
-    /** CRB 021 l.680 */
-    unites: boolean;
     mode: IdDActeDeSoin;
     /** LDB 74 l.41 */
     test: TestDeSoin;
-    /** LDB 74 l.41 ; `null` : sans Bandages. */
-    bandages: IdDeHeros | null;
+    /** LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
+    fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHeros;
   };
@@ -198,7 +192,7 @@ export interface DeclarationDuReglage {
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   qui?: 'monde';
-  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal'>, valeur: unknown) => string | undefined;
+  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
 
@@ -266,14 +260,10 @@ export const REGLAGES_DU_JET = {
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
-  chirurgie: {
-    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingSurgery) == null ? 'nonOffert' : null },
-  },
   soins: {
-    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingHeal) == null ? 'nonOffert' : null },
     mode: avant, test: avant,
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
-    bandages: { ...avant, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.pendingHeal?.bandagesDe ?? undefined) },
+    fourniture: { ...avant, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : s.pendingHeal?.fourniture ?? '') },
     soigneur: avant,
   },
   corruption: { nature: avant },

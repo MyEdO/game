@@ -14,7 +14,7 @@ import { DEFI_DU_MAITRE, pillage } from '../pillage';
 describe('la côte de Lustrie', () => {
   it('le maître d’un site reste inconnu à l’exploration et se montre au défi, sur le plan du lieu', () => {
     const paquet = paquetDuJeu(COTE);
-    const lieux = paquet.worldMap!.places.filter((p) => p.site && paquet.scenes.find((s) => s.id === p.scene.id)?.encounters.length);
+    const lieux = paquet.worldMap!.places.filter((p) => p.site && paquet.scenes.find((s) => s.id === p.scene.id)?.encounters.some((r) => r.members?.length));
     expect(lieux.length).toBeGreaterThan(0);
     for (const lieu of lieux) {
       const o = { ...ouvrirAuGroupe(entreesDuJeu(7, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
@@ -26,7 +26,7 @@ describe('la côte de Lustrie', () => {
         expect(('issue' in entrer ? jouerLeResultat(o, entrer, null) : jouerLeJeu(o, entrer, null)).resultats.filter((r) => r.refus)).toEqual([]);
         const exploration = o.partie.etat();
         const plan = exploration.scene!;
-        const [rencontre] = plan.encounters;
+        const rencontre = plan.encounters.find((r) => r.members?.length)!;
         const maitres = plan.entities.filter((e) => rencontre.members?.some((m) => m.entityId.id === e.id));
         expect(maitres.length, lieu.id).toBeGreaterThan(0);
         const vus = projeter(exploration, 0, o.lignes, PROJECTION_SANS_BORNE).exploration!.entites.liste.map((e) => e.id);

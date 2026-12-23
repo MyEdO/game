@@ -18,7 +18,7 @@ import { ciblePsy, identiteDeCiblage, libelleDeCible } from '../engine/psych/cib
 import { groups, psychologies, traits } from '../data';
 import { traitInstanceSchema, traitPoseDeSceneSchema } from '../data/schemas/grammaire/reference';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
-import { routePerilSchema } from '../data/schemas/defs-scenes/worldmap';
+import { mapPlaceSchema, routePerilSchema } from '../data/schemas/defs-scenes/worldmap';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { adversairesDe, chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { aiApproachPlan } from './combatFlow';
@@ -227,6 +227,11 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     expect(parserSousCatalogue(routePerilSchema, peril(op({ personnage: 'p' })), catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(routePerilSchema, peril(possession(groupe.id)), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(routePerilSchema, peril(possession('@p')), catalogueDuProcessus()).success).toBe(false);
+  });
+
+  it('ce que rapporte un lieu refuse la Cible d’individu (MyEdO/game#7431)', () => {
+    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
+    expect([juger(groupe.id), juger('@p')]).toEqual([true, false]);
   });
 });
 

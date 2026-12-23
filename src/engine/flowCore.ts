@@ -41,6 +41,11 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { Offre } from '../data/schemas/grammaire/offre';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
+import { catalogueDu } from './catalogueDu';
+import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
@@ -60,7 +65,9 @@ import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import {
   attitudeEnvers,
+  enTeteDesLieux,
   factionsPresentes,
+  lieuxTenusParFaction,
   memeTenant,
   entrepriseGeree,
   etablissementDe,
@@ -90,6 +97,7 @@ import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/g
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetAgit } from './suspension';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -187,6 +195,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
+  objetsAgissants?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
@@ -268,7 +278,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -524,6 +534,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
+    case 'lieuxTenus':
+      if (!ctx.monde) return false;
+      return cond.min === undefined ? enTeteDesLieux(ctx.monde, cond.faction.id) : (lieuxTenusParFaction(ctx.monde).get(cond.faction.id) ?? 0) >= cond.min;
+    case 'membresVivants': return !!ctx.monde && ctx.monde.membresVivants(cond.faction.id) >= cond.min;
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
@@ -586,6 +600,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
@@ -619,7 +634,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       }));
     }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
-    case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
+    case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));
@@ -627,6 +642,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);
   }
+}
+
+/** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
+ *  accès réservé (`Acces`), route, établissement, offre et Activité de voyage ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx, cat: Catalogue = catalogueDu({ catalogue: ctx.monde?.cat })): Extract<RaisonDuRefus, { motif: 'accesReserve' }> | null {
+  return acces.when !== undefined && !evalCondition(acces.when, ctx, cat)
+    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
+    : null;
 }
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source

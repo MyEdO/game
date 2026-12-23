@@ -13,7 +13,7 @@ import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
 const DATE = '2026-01-01T00:00:00.000Z';
 const TABLEAU = 'tableau-de-la-marktplatz';
 const TRIBUNAL = 'hotel-de-ville';
-const PRIME_D_UN_DELIT_GRAVE = 1920;
+const PRIME_D_UN_EVADE_POUR_DELIT_GRAVE = 2400;
 const LA_SOMMATION_REUSSIT = { intimidation: 1, calme: 99 };
 
 const compagnieDe = (o: PartieAuGroupe, faction: string) => o.partie.etat().compagnies.find((c) => c.faction === faction)!;
@@ -25,7 +25,7 @@ const issues = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour.flatMap(({ fai
 const tenueParLeJoueur = ({ pilotage: _ia, ...c }: Compagnie): Compagnie => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, lieu: null })) });
 
 /** La partie où un voyou du Baron, au poste pour un délit Grave, s'en échappe au premier jour : hors la loi, il est affiché
- *  à la Marktplatz (`avis-de-recherche`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`. */
+ *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`. */
 function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; chasseurs: string } {
   const neuve = ouvrir(1);
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
@@ -38,9 +38,9 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
     const sienne = c.id === bande.id ? { ...c, reserve } : c;
     return parLeJoueur && (c.id === chasseurs || c.id === bande.id) ? tenueParLeJoueur(sienne) : sienne;
   });
-  save.data.detenus = [{ heros: { ...heros, casier: { gravite: 'grave' } }, compagnie: bande.id, lieu: { lieu: 'bastion', etablissement: 'caserne-du-guet' } as never, geole: 'poste', gravite: 'grave', depuis: gameTime, terme: gameTime + 1 }];
+  save.data.detenus = [{ heros, compagnie: bande.id, lieu: { lieu: 'bastion', etablissement: 'caserne-du-guet' } as never, geole: 'poste', gravite: 'grave', depuis: gameTime, terme: gameTime + 1 }];
   save.data.scheduledEffects = [...scheduledEffects ?? [], { executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: [
-    { op: 'rangeeDeTable', table: { id: 'avis-de-recherche' }, valeur: 1 }, { op: 'delitSolde', issue: 'ignore' }, { op: 'horsLaLoi' }, { op: 'liberer' },
+    { op: 'rangeeDeTable', table: { id: 'evasion' }, valeur: 1 },
   ] } } }];
   const lue = lireSave(JSON.stringify(save), null);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
@@ -73,11 +73,25 @@ function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
   save.data.compagnies = save.data.compagnies!.map((c) => (c.id === chasseurs ? tenueParLeJoueur(c) : c));
   return { o: recharger(save), chasseurs };
 }
+/** La partie de graine 1 réduite à la ville, ses quartiers, ses rues et leurs compagnies : un recherché ne s'y cache pas au
+ *  fond du duché. */
+function enVille(): PartieAuGroupe {
+  const neuve = ouvrir(1);
+  const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
+  neuve.partie.fermer();
+  const carte = save.data.worldMap!;
+  const ville = carte.regions!.find((r) => r.plan)!.id;
+  const places = carte.places.filter((p) => p.region?.id === ville);
+  const quartiers = new Set<string>(places.map((p) => p.id));
+  save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: carte.regions!.filter((r) => r.plan || !r.parent) };
+  save.data.compagnies = save.data.compagnies!.filter((c) => !c.position || quartiers.has(c.position.lieu));
+  return recharger(save);
+}
 const LA_TRAQUE_REUSSIT = { ...LA_SOMMATION_REUSSIT, ragot: 1, perception: 1, pistage: 1 };
 const recherchesDe = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.faction === 'recherches');
 
 describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
-  it('le joueur prend l’avis au tableau de la Marktplatz, somme sa cible, qui répond de son délit, et touche huit couronnes', () => {
+  it('le joueur prend l’avis au tableau de la Marktplatz, somme sa cible, qui répond de son délit, et touche dix couronnes', () => {
     const { o, cible, chasseurs } = unRecherche(true);
     try {
       jouerLeTour(o);
@@ -97,7 +111,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       const avant = bourse(o, chasseurs);
       marcher(o, chasseurs, 'marktplatz');
       jouerLeTour(o);
-      expect(bourse(o, chasseurs) - avant).toBe(PRIME_D_UN_DELIT_GRAVE);
+      expect(bourse(o, chasseurs) - avant).toBe(PRIME_D_UN_EVADE_POUR_DELIT_GRAVE);
     } finally {
       o.partie.fermer();
     }
@@ -152,8 +166,8 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
     }
   }, 180_000);
 
-  it('les chasseurs de primes de l’IA se renseignent, débusquent un recherché du tribunal et touchent la prime sans le joueur', () => {
-    const o = ouvrir(1);
+  it('les chasseurs de primes de l’IA se renseignent, débusquent un recherché du tribunal en ville et touchent la prime sans le joueur', () => {
+    const o = enVille();
     try {
       poserLesDes(LA_TRAQUE_REUSSIT);
       const chasseurs = compagnieDe(o, 'chasseurs-de-primes').id;

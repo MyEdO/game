@@ -347,12 +347,15 @@ jobs:
 
   # `roguelite:construire` puis `roguelite:recette` (#4929) : le roguelite construit sous `dist/roguelite/`, et son lot de
   # recettes (`projets/roguelite/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page
-  # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `chroniques:construire` (#5584) :
+  # servie par interception, sans serveur, sans Godot. `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
   # `malepierre:construire` (#5205) puis `malepierre:recette` : la page du projet malepierre sous `dist/malepierre/`, de
   # même, et ses parties jouées à la souris (`scripts/recette/malepierre.mjs`) ;
   # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même ;
-  # `ubersreik:construire` (#5994) : la page du projet ubersreik sous `dist/ubersreik/`, de même.
+  # `atelier-des-villes:construire` (#7142) : la page de l'Atelier des villes sous `dist/atelier-des-villes/`, de même,
+  # avec ses villes, leurs textures et les GLB épinglés qu'elles posent : `caches-3d` puis `recuperer-modeles.mjs` les
+  # déposent dans l'arbre du runner avant elle ; `ubersreik:construire` (#5994) : la page du projet ubersreik sous
+  # `dist/ubersreik/`, de même, après elle, qui joue chaque fois qu'elle joue (son `lit` contient le sien, ECRIT_LU).
   roguelite-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -375,6 +378,13 @@ jobs:
       - name: Atelier des PNJ — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-pnj:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run atelier-pnj:construire
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-des-villes:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/caches-3d
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-des-villes:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: node hotes/godot/asset/recuperer-modeles.mjs
+      - name: Atelier des villes — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-des-villes:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run atelier-des-villes:construire
       - name: Ubersreik — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' ubersreik:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run ubersreik:construire

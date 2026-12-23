@@ -5,6 +5,7 @@ import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { difficulteDuSoin } from './healing';
 import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery, traumaAvecConvalescence, treatTrauma } from './trauma';
+import { faitsDe } from './faits';
 import type { HitLocation } from './types';
 
 const source = { book: 'livre-de-base', page: 1 };
@@ -16,7 +17,8 @@ const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['severity']): F
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'calendarWeekdays.json': Array.from({ length: 8 }, (_, j) => ({ id: 'jour-' + j, type: 'calendarWeekdays', label: String(j), source })),
-  'traumas.json': [lesion('os', 'fracture', 'mineur'), lesion('os-grave', 'fracture', 'majeur'), lesion('muscle', 'dechirure', 'mineur')],
+  'traumas.json': [lesion('os', 'fracture', 'mineur'), lesion('os-grave', 'fracture', 'majeur'), lesion('muscle', 'dechirure', 'mineur'),
+    { id: 'fracture-mal-ressoudee-membre', type: 'traumas', label: 'Os tordu', desc: 'Ancien régime', source }],
 };
 const cat = composer(livre, { coeur: '5e', regles: {} });
 const patient = (id: string, loc: HitLocation, catalogue = cat) => combattantDeTest({
@@ -26,6 +28,15 @@ const patient = (id: string, loc: HitLocation, catalogue = cat) => combattantDeT
 const sansTest = () => { throw new Error('Résistance inattendue'); };
 
 describe('Convalescence du CRB', () => {
+  it('un traitement qui achève la convalescence dit les jours ôtés, puis la guérison', () => {
+    const c = patient('muscle', 'brasD');
+    tickTraumaRecovery(c, 24, sansTest, cat);
+    const muscle = { genre: 'sequelle', fiches: [{ fiche: 'muscle', unites: 1 }], localisation: 'brasD' };
+    expect(faitsDe(treatTrauma(c, 5, true, cat))).toMatchObject([
+      { ...muscle, valeur: 0, convalescence: { etape: 'raccourcie', jours: 2, reste: 0 } }, { ...muscle, valeur: -1 }]);
+    expect(c.traumas).toEqual([]);
+  });
+
   it('une fracture mineure bandée le dernier jour de la semaine se ressoude sans Résistance', () => {
     const c = patient('os', 'corps');
     expect(c.traumas?.[0].ops).toEqual([{ op: 'moveScale', num: 1, den: 2 }]);
@@ -46,7 +57,8 @@ describe('Convalescence du CRB', () => {
     const tests: unknown[] = [];
     tickTraumaRecovery(c, 1, (test) => { tests.push(test); }, cat);
     expect(tests).toHaveLength(1);
-    applyFractureEnd(c, false, 'majeur', 'jambeG', 'Os', cat);
+    expect(faitsDe(applyFractureEnd(c, false, 'majeur', 'jambeG', cat)))
+      .toMatchObject([{ genre: 'sequelle', fiches: [{ fiche: 'fracture-mal-ressoudee-membre', unites: 1 }], localisation: 'jambeG', valeur: 1 }]);
     expect(c.traumas?.[0].ops).toEqual([{ op: 'moveMod', mod: -2 }]);
     expect(c.characteristics.agilite).toBe(23);
     expect(patient('os-grave', 'jambeG', composer(livre, { coeur: '4e', regles: {} })).traumas?.[0].needsSurgery).toBe(true);
@@ -57,7 +69,7 @@ describe('Convalescence du CRB', () => {
     treatTrauma(c, -2, false, cat);
     expect(hasTreatableTrauma(c, cat)).toBe(true);
     treatTrauma(c, dr, true, cat);
-    treatTrauma(c, 5, true, cat);
+    expect(hasTreatableTrauma(c, cat)).toBe(false);
     expect(c.traumas?.[0].recoveryDays).toBe(jours);
   });
 });

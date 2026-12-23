@@ -65,7 +65,7 @@ describe('la carte du duché', () => {
     const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
-      page.querySelector<HTMLElement>('[data-id="jouer"]')!.click();
+      page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
       expect([lieux(), sortie()?.textContent], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
       sortie()!.click();

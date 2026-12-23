@@ -46,7 +46,7 @@ import {
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
-import type { ArmeDerivee, ConsequenceDeManiement, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
+import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { t, type MsgKey } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -88,7 +88,7 @@ import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices'
 import { toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { itemCapability } from './capabilities';
+import { itemCapability, type CapaciteDObjet } from './capabilities';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
@@ -1919,7 +1919,7 @@ export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = ca
 }
 
 /** Enc des objets portant la capacité `cap` dans les inventaires de `porteurs`, à l'Enc du catalogue de chaque objet. */
-export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], cap: keyof ItemCapabilities): number {
+export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], cap: CapaciteDObjet): number {
   return porteurs.reduce((s, c) => s + (c.items ?? []).filter((i) => itemCapability(i, cap)).reduce((e, i) => e + i.enc, 0), 0);
 }
 
@@ -1927,7 +1927,7 @@ export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], c
  *  au moins (`retirerLesUnites`), dits dans `a` sous `source`. Mute les porteurs. */
 export function consommerLaCapacite(
   porteurs: readonly Combatant[],
-  cap: keyof ItemCapabilities,
+  cap: CapaciteDObjet,
   enc: number,
   a: Applique,
   source: SourceDuFait,
@@ -2021,21 +2021,22 @@ export function wornArmourPoints<I extends GabaritDObjet>(
 
 /**
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce. Différence entre les PA
- * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19
+ * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ;
+ * CRB 021 l.676
  */
 export function ignoredArmourAP(
   c: Combatant,
   loc: HitLocation,
-  hit: { roll: number; critical: boolean; empaleuse: boolean },
+  hit: { roll: number; critical: boolean; empaleuse: boolean; defautsIgnores?: readonly string[] },
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const items = c.items ?? [];
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
   const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
-  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ caps }) => !!caps && (
+  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (
     (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
-    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse)));
+    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse))));
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && ignored(it))) return 0;
   return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l)), cat)[loc]);
 }

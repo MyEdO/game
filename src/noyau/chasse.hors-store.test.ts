@@ -27,13 +27,14 @@ import { chasserLeTour, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
-import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
+import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
+import { rangDuMois } from '../engine/clock';
 import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts, offresDesMandats } from './mandats';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { ordreDeLIA, partieDeLaRencontre, premierTour } from './tourDeCampagne';
+import { ordreDeLIA, partieDeLaRencontre, premierTour, rapportDeLaRencontre } from './tourDeCampagne';
 import {
   A,
   B,
@@ -51,6 +52,7 @@ import {
   sceneDu,
 } from './tourDeCampagne.testkit';
 import type { FaitDuTour } from '../engine/journal';
+import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import type { Gravite } from '../data/schemas/grammaire/justice';
 import type { IdDeCompagnie } from './designations';
@@ -58,10 +60,15 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { WorldMap } from './worldMap';
 
 const TABLEAU = 'panneau-de-fixture';
+const GUILDE = 'guilde-de-fixture';
+const REFUS_DE_LA_GUILDE = 'Avis réservés à la guilde.';
 const [LARRONS, LIMIERS, PAYEURS] = ['larrons-de-fixture', 'limiers-de-fixture', 'payeurs-de-fixture'].map(factionDeTest);
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const LIVRE = {
-  'lieux-services.json': [{ id: TABLEAU, type: 'lieux-services', label: 'Panneau', affiche: true }],
+  'lieux-services.json': [{ id: TABLEAU, type: 'lieux-services', label: 'Panneau', affiche: true }, {
+    id: GUILDE, type: 'lieux-services', label: 'Guilde', quotaParNiveau: 1, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, maison: 'fixture' }],
+    avisSous: { kind: 'etablissements', sortes: [GUILDE], min: 1, adhesion: 'membre' }, refusDesAvis: { texte: REFUS_DE_LA_GUILDE, maison: 'fixture' },
+  }],
   'factions.json': [LARRONS, LIMIERS, PAYEURS].map((id) => ({ type: 'factions', id, label: id, source: SOURCE })),
 };
 const CATALOGUE = catalogueAvec(LIVRE as never);
@@ -141,12 +148,58 @@ describe('le mandat et son affiche', () => {
     expect(mandatsOuverts(banc.getState())).toEqual([]);
   });
 
+  it('mis en geôle, le tribunal ne le recherche plus ; évadé après son jugement, il l’est de nouveau, pour le délit qui l’y tenait', () => {
+    const { banc, ids: [larrons] } = ouvrir(carteAPanneaux(B, C), [LARRONS, A, 'r1'], [PAYEURS, B, 'p1']);
+    const casier = () => placeDuHeros(banc.getState(), 'r1')?.heros.casier;
+    jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+    placer(banc, larrons, C);
+    jouer(banc, 'r1', { op: 'mandat', vivant: { brass: 60 }, poseur: { id: PAYEURS } });
+    jouer(banc, 'r1', { op: 'emprisonner', geole: 'prison', terme: { jours: 9, puis: [] } });
+    expect(casier()?.mandats).toEqual([{ lieu: C, vivant: 60, poseur: PAYEURS }]);
+    jouer(banc, 'r1', { op: 'delitSolde', issue: 'coupable' });
+    expect(casier()?.gravite).toBeUndefined();
+    jouer(banc, 'r1', { op: 'delit' }, { op: 'mandat', vivant: { brass: 240 }, mort: { brass: 240 } }, { op: 'liberer' });
+    expect(casier()?.mandats).toEqual([{ lieu: C, vivant: 240, mort: 240, gravite: 'grave' }]);
+  });
+
   it('est un contrat de son lieu pour tous, hors la compagnie du recherché et la faction qui paie', () => {
     const { banc, ids: [larrons, limiers, payeurs] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1'], [LIMIERS, A, 'l1'], [PAYEURS, B, 'p1']);
     expect(lieuxDesContrats(banc.getState())).toEqual([]);
     jouer(banc, 'r1', { op: 'mandat', vivant: { brass: PRIME }, poseur: { id: PAYEURS } });
     expect(lieuxDesContrats(banc.getState())).toEqual([B]);
     expect([larrons, limiers, payeurs].map((c) => contratsOuverts(banc.getState(), B, c).length)).toEqual([0, 1, 0]);
+  });
+
+  it('placardé dans une ville à guilde, ne se prend que par ses membres à jour de quota et par la faction qui la tient ; remis au chasseur, par tous', () => {
+    const { banc, ids: [, limiers, payeurs] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1', 'r2'], [LIMIERS, B, 'l1'], [PAYEURS, B, 'p1']);
+    jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME }, placarde: true });
+    jouer(banc, 'r2', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+    const ouverts = (c: IdDeCompagnie) => contratsOuverts(banc.getState(), B, c).map((o) => o.offre.id);
+    const [placarde, remis] = ['r1', 'r2'].map((r) => `mandat-${B}-${r}`);
+    expect(ouverts(payeurs), 'sans guilde').toEqual([placarde, remis]);
+    const guilde = (membres: { id: string; quota: number }[]) => banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id !== B ? p : {
+      ...p, services: [...p.services!.filter((x) => x.id === PANNEAU), {
+        id: etablissementDeTest('guilde'), kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', GUILDE, undefined, CATALOGUE) }, niveau: 1, tenant: { faction: { id: LIMIERS } }, membres,
+      }],
+    })) } }));
+    const mois = rangDuMois(banc.getState().gameTime, CATALOGUE);
+    guilde([]);
+    expect([ouverts(limiers), ouverts(payeurs)]).toEqual([[placarde, remis], [remis]]);
+    expect(refusDeLOffreDuService(banc.getState(), PANNEAU, placarde, payeurs)).toEqual({ motif: 'accesReserve', texte: REFUS_DE_LA_GUILDE });
+    guilde([{ id: 'p1', quota: mois }]);
+    expect(ouverts(payeurs), 'membre').toEqual([placarde, remis]);
+    guilde([{ id: 'p1', quota: mois - 1 }]);
+    expect(ouverts(payeurs), 'son quota dû').toEqual([remis]);
+  });
+
+  it('dont la prime est sous le contrat minimal du profil, n’attire pas l’IA', () => {
+    const but = (contratMin: number) => {
+      const { banc, ids: [, limiers] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1'], [LIMIERS, A, 'l1']);
+      jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+      banc.setState({ profilsDeCompagnie: { troupe: { ...CONQUERANTS, ordres: { buts: { servir: 1 }, portee: 10, contratMin } } } });
+      return ordreDeLIA(banc.getState() as never, limiers).motif?.but;
+    };
+    expect([but(PRIME), but(PRIME + 1)]).toEqual(['servir', undefined]);
   });
 
   it('pris, pose la chasse chez son preneur ; ses rivaux la prennent aussi ; close quand le mandat tombe', () => {
@@ -375,17 +428,22 @@ describe('au tour de campagne', () => {
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
   /** Joue `corps` sur la partie lancée, un panneau en B, ses lieux tous en ville : les larrons, `r1` recherché en B pour le
-   *  délit `gravite`, au lieu `cible`, et les limiers au lieu `depart`. */
-  function surLaPartie(rencontres: 'jouees' | 'resumees', { gravite, cible, depart }: { gravite: Gravite; cible: IdDeLieu; depart: IdDeLieu }, corps: (o: PartieAuGroupe, larrons: string, limiers: string) => void): void {
+   *  délit `gravite`, au lieu `cible`, les limiers au lieu `depart`, et, au lieu `mourant`, des errants sans pilote dont `b1` debout, sans Blessure ni Destin, perd son sang. */
+  function surLaPartie(rencontres: 'jouees' | 'resumees', { gravite, cible, depart, mourant }: { gravite: Gravite; cible: IdDeLieu; depart: IdDeLieu; mourant?: IdDeLieu }, corps: (o: PartieAuGroupe, larrons: string, limiers: string) => void): void {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const profils = { servants: { ...CONQUERANTS, ordres: { buts: { servir: 1 }, portee: 10 } }, tapis: { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } } };
     const jeuDuBanc = { ...jeu({ ...REGLAGE, rencontres }), profilsDeCompagnie: profils };
     const o = ouvrirLeLancement(ENTREES, jeuDuBanc, () => lancementDuProjet({ scenes, worldMap: enVilleSur(carteAPanneaux(B)), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     const larrons = poser(o, 'tapis', LARRONS, cible, 'r1');
     const limiers = poser(o, 'servants', LIMIERS, depart, 'l1');
+    if (mourant) poserSous(o, 'Errants', ['b1'], mourant, null, undefined, o.partie.etat().catalogue);
     const save = snapshotSave(o.partie.etat(), DATE);
     o.partie.fermer();
-    const compagnies = save.data.compagnies!.map((c) => (c.id === larrons ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, casier: { mandats: [{ lieu: B, vivant: PRIME, gravite }] } } })) } : c));
+    const etats: Record<string, (h: Combatant) => Combatant> = {
+      r1: (h) => ({ ...h, casier: { mandats: [{ lieu: B, vivant: PRIME, gravite }] } }),
+      b1: (h) => ({ ...h, fate: 0, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'hemorragique', value: 5 }] as never }),
+    };
+    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: etats[m.heros.id]?.(m.heros) ?? m.heros })) }));
     const p = rouvrirLaSauvegarde({ ...save, data: { ...save.data, compagnies } }, jeuDuBanc, () => {});
     try { corps(p, larrons, limiers); } finally { p.partie.fermer(); }
   }
@@ -416,6 +474,34 @@ describe('au tour de campagne', () => {
       expect(rencontres.map((x) => ('camps' in x ? x.camps.flat() : []).sort())).toEqual([[larrons, limiers].sort()]);
       const derivee = partieDeLaRencontre(snapshotSave(o.partie.etat(), DATE));
       expect(derivee.data.objectives, 'la chasse suit dans la partie de la rencontre').toMatchObject([{ mandat: { cible: 'r1', refus: true } }]);
+    });
+  });
+
+  it('battu, il est pris ; qui fuit le combat debout ne l’est pas : il est sommé de nouveau', () => {
+    for (const [issue, attendu] of [['defaite', ['refus', 'pris']], ['fuite', ['refus', 'refus']]] as const) {
+      surLaPartie('jouees', { gravite: 'odieux', cible: B, depart: B }, (o, larrons, limiers) => {
+        poserLesDes({ intimidation: [99], calme: [1] });
+        for (let n = 0; n < 4 && !issues(o).length; n++) tour(o);
+        tour(o);
+        const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
+        expect('camps' in rencontre && rencontre.camps).toEqual([[larrons], [limiers]]);
+        poserLesDes({ intimidation: [99], calme: [1] });
+        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), journal: [] }).issue).toBe('appliquee');
+        expect(issues(o)).toEqual(attendu);
+        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(issue === 'fuite');
+      });
+    }
+  });
+
+  it('le temps que prend un avis peut coucher le blessé d’une compagnie en ordre de marche : elle tient son lieu', () => {
+    surLaPartie('resumees', { gravite: 'modere', cible: C, depart: B, mourant: C }, (o) => {
+      const errants = garanti(o.partie.etat().compagnies.find((c) => c.label === 'Errants'), C, 'compagnie du mourant').id;
+      const route = garanti(o.partie.etat().worldMap!.routes.find((r) => r.a.id === C || r.b.id === C), C, 'route du lieu');
+      auSiege(o, 'ordonner', [errants, { verbe: 'deplacer', route: route.id, vers: { lieu: route.a.id === C ? route.b.id : route.a.id }, mode: 'pied' }]);
+      expect(Object.keys(o.partie.etat().tourDeCampagne!.ordres)).toEqual([errants]);
+      tour(o);
+      expect(faitsDuTour(o).flatMap((f) => (f.genre === 'ordre' && f.compagnie.id === errants ? [f.vers] : []))).toEqual([null]);
+      expect(faitsDuTour(o).filter((f) => f.genre === 'depart' && f.compagnie.id === errants)).toEqual([]);
     });
   });
 });

@@ -43,6 +43,7 @@ import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDe
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
+import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { StakeRef, SpellData } from '../data';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
@@ -252,9 +253,11 @@ export interface PendingTest extends CibleMesuree {
   psychMod?: number;
   /** Libellé lisible du malus psy social (« Animosité −20 envers Elfe ») pour la modale de Test. */
   psychDetail?: string;
-  /** CONTEXTE du Test que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre,
-   *  ACE 12 l.60-62) — lu par l'inversion (LDB 12 l.42). */
+  /** CONTEXTE du Test : celui que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre,
+   *  ACE 12 l.60-62), sinon celui de la donnée (`FlowTest.contexte`) — lu par l'inversion (LDB 12 l.42) et l'Avantage. */
   contexte?: ContexteDeTest;
+  /** Menace à laquelle le Test résiste (`FlowTest.menace`). CRB 021 l.105 */
+  menace?: MenaceId;
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
@@ -646,6 +649,8 @@ export interface DeviationCtx {
   /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
    *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
   critTwice?: 'auChoix' | 'auPlusBas';
+  /** Ce que la règle qui impose la Blessure ajoute au jet du Tableau des Critiques. AA 12 l.57 */
+  severite?: number;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
 }
@@ -1575,6 +1580,8 @@ export type Cloture =
   /** Les gestes de la justice du tour (`noyau/justiceDuTour.ts`), `gestes` absent : à relever, puis la clôture du tour.
    *  MyEdO/game#7420 */
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
+  /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
+  | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
@@ -1689,9 +1696,13 @@ export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeChasse | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
+  severite?: number;
+  /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
+  mises?: Readonly<Record<string, number>>;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1704,6 +1715,16 @@ export interface CascadeStepMeta {
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;
+  /** Le volet de l'échec d'Exposition que joue le dé de l'étape `expositionDe` (`appliquerLeDeDExposition`), et les
+   *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
+  volet?: import('../engine/exposure').ExposureKind;
+  minutesEcoulees?: number;
+  /** La privation que joue le dé de l'étape `privationDe` (`appliquerLeDeDePrivation`) : le besoin, les jours imposés
+   *  restants, celui-ci compris (0 pour un Test raté), et l'Endurance que l'affamé tombé à zéro perd. LDB 18 l.340, l.342 ;
+   *  CRB 037 l.65-67 */
+  besoin?: import('../engine/provisions').Besoin;
+  joursImposes?: number;
+  enduranceEnJeu?: true;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
@@ -1735,15 +1756,17 @@ export interface CascadeStepMeta {
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
-  /** L'acte de la chasse que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
-  chasse?: import('./chasse').ActeDeChasse;
+  /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
+  traque?: import('./chasse').ActeDeTraque;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
-  /** CRB 038 l.13. Les données de la journée restent propres au porteur. */
-  journeeDeRepos?: boolean;
+  /** La journée dont l'étape joue la récupération (`journeeDeRepos`). CRB 038 l.13 */
+  journee?: import('../engine/rest').JourneeVecue;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** La dépense en cours d'une récolte. MSRC 04 l.63 */
   recolte?: import('./recolte').EtatDeRecolte;
+  /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
+  chasse?: import('./recolte').Chasse;
   /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
    *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
   visite?: Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
@@ -1766,6 +1789,8 @@ export interface CascadeStepMeta {
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLaSuite`), NON liée, jouée liée
    *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
   valeursALier?: [ClotureALier];
+  /** Le don dont l'étape `possessionDe` tire la chance, l'espèce ou l'âge (`EFFECT_HANDLERS.givePossession`). ADE3 69 l.5-11 */
+  possessionATirer?: Flow;
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
@@ -2039,17 +2064,6 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   seuil?: SeuilDeSauvegarde;
 }
 
-/** LE SEUIL d'une sauvegarde « 1d10 ≥ Indice » (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`, le
- *  Trait qu'un Dôme octroie `LDB 47 l.410`, la QUALITÉ Solide d'un objet `LDB 60 l.30`) : l'Indice à
- *  atteindre, CE QUI l'offre (`SourceDeSauvegarde` — id stable + son dataset, la graphie étant rendue
- *  par `formatWardSave`) et sa PROVENANCE (le porteur, ou la zone qui le lui octroie).
- *  JSON-sérialisable : il voyage sur l'étape. */
-export interface SeuilDeSauvegarde {
-  indice: number;
-  source: import('../engine/traits/dispatch').SourceDeSauvegarde;
-  dome: boolean;
-}
-
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la
  *  rangée montre) et le TOTAL qui fait la conséquence (`totalDuDe(spec, naturel) + mod`). */
 export interface CascadeDeResult {
@@ -2249,7 +2263,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  poser ; l'applier construit le Critique sur le dé posé et rejoue `applyAttackResult`. */
   critSeverity?: PendingCritSeverity;
   /** Étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) : les seuils restants + la suite du coup suspendu.
-   *  L'applier lit le dé (`cascade.lireEnSeuil`) puis RÉ-ENTRE dans le site d'origine — patron de
+   *  L'applier lit le dé (`seuilAtteint`) puis RÉ-ENTRE dans le site d'origine — patron de
    *  `critSeverity`, dont la charge rejoue `applyAttackResult` avec le Critique construit. */
   wardSave?: PendingWardSave;
   /** Étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide (étape à DÉ lu en
@@ -2486,8 +2500,6 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
  *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
 export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
-  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
-  unitesDuJet?: number;
   healerId: string;
   healerName: PlayerText;
   targetId: string;
@@ -2497,8 +2509,8 @@ export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
   intBonus: number; // Bonus d'Intelligence du soigneur
   /** Test déclaré (`refusDuTestDeSoin`, réglage `soins.test`). */
   test: TestDeSoin;
-  /** Héros dont les Bandages sont engagés (réglage `soins.bandages`, `refusDesBandages`) ; `null` : aucun. */
-  bandagesDe: string | null;
+  /** L'uid de l'objet engagé, Bandages ou remède (réglage `soins.fourniture`, `refusDeLaFourniture`) ; `null` : aucun. */
+  fourniture: string | null;
   skillValue: number; // valeur du Test déclaré — Soutien FONDU (Guérison)
   /** SOUTIEN (LDB 12) des assistants de soin, déjà fondu dans `skillValue` — porté pour l'affichage. */
   support?: SupportDetail;
@@ -2518,8 +2530,6 @@ export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
 
 /** CRB 038 l.27+88 ; LDB 10 l.184. Le Test simple n’a pas de cumul. */
 export interface PendingSurgery extends PendingBase, Pick<CibleMesuree, 'sources'> {
-  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
-  unitesDuJet?: number;
   test?: TestDeSoin;
   healerId: string; // chirurgien (héros → influence ; PNJ → no-op)
   targetId: string; // patient opéré

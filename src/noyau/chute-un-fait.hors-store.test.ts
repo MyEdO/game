@@ -11,8 +11,7 @@ import { CHUTE_DE_TEST } from '../engine/chute.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { COND } from '../engine/conditions';
-import { ligneDeTexte } from '../engine/journal';
-import { t } from '../i18n';
+import { dePoseDe } from '../engine/journal.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 const source = { book: 'livre-de-base', page: 166 };
@@ -41,7 +40,7 @@ describe('l’Effet `fall` dit la chute par son fait (LDB 15 l.80, l.84)', () =>
     const H = { cible: 'h1', camp: 'groupe' } as const;
     const E = (fait: object) => ({ sorte: 'fait', fait, nom: nomDe(h) });
     expect(entrees).toEqual([
-      ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 5 })),
+      dePoseDe(nomDe(h), 5, { n: 1, sides: 10 }),
       E({ genre: 'chute', ...H, valeur: 4 }),
       E({ genre: 'blessures', ...H, valeur: perte, mitigation: { pa: 'ignores', be: 'deduit' } }),
       E({ genre: 'etat', ...H, id: COND.aTerre, valeur: 1 }),

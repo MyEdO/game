@@ -15,11 +15,13 @@ import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatc
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
-import { formatWardSave, type SourceDeSauvegarde } from './traits/dispatch';
+import type { SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
 import { objetSourceDeLArme } from './weaponLoad';
 
 export interface OupsResolved {
+  /** Sa rangée, dans la catégorie Codex `oups`. */
+  id: string;
   roll: number;
   kind: OupsKind | 'misfire';
   label: string;
@@ -56,7 +58,8 @@ export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalo
   const { jets } = incidentDeTirDuCoeur(cat);
   if (!(jets === 'pairs' ? jetDeMaladresse % 2 === 0 : jets.includes(jetDeMaladresse))) return null;
   if (tableDIncidentDeTir(cat)) return 'aTirer';
-  return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label, explosion: { dr: jetDeMaladresse % 10 } };
+  const { id, label } = oupsMisfire(cat);
+  return { id, roll: jetDeMaladresse, kind: 'misfire', label, explosion: { dr: jetDeMaladresse % 10 } };
 }
 
 /** Tire sur le Tableau des Oups !, ou sur la table de l'Incident de Tir. LDB 14 l.21-30 ; CRB 036 l.102-113 */
@@ -64,12 +67,12 @@ export function rollOups(rng: RNG, cat: Catalogue = catalogueDuProcessus(), tabl
   if (tableau === 'incidentDeTir') {
     const table = garanti(tableDIncidentDeTir(cat), 'oups.json', 'table de l’Incident de Tir');
     const jet = rollDice(deDeLaTableTiree(table), rng);
-    const { label, explosion } = findTableEntry(table.entries, jet);
-    return { roll: jet, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
+    const { id, label, explosion } = findTableEntry(table.entries, jet);
+    return { id, roll: jet, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
   }
   const roll = rollDice(oupsDie(cat), rng);
   const entry = findTableEntry(oupsTable(cat), roll);
-  return { roll, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
+  return { id: entry.id, roll, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
 }
 
 /** LA LECTURE que la porte fera du dé demandé par la grappe (#1508 T3b-4) : un SEUIL « 1d10 ≥ Indice »
@@ -105,12 +108,6 @@ function seuilSolide(c: Combatant, weapon: Weapon, cat: Catalogue): number | nul
  *  reste l'identité de la demande. */
 const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
   ({ cle, spec: D10_SOLIDE, libelle: t('step.sauvegardeSolide', { weapon: arme }), lecture: { kind: 'seuil', indice, source: SOURCE_SOLIDE } });
-
-/** LDB 60 l.30 */
-export function ligneDeSolide(arme: string, seuil: { indice: number; source: SourceDeSauvegarde }, de: number, cat: Catalogue = catalogueDuProcessus()): string {
-  const trait = formatWardSave(seuil.source, seuil.indice, cat);
-  return t(de >= seuil.indice ? 'cf.solideResiste' : 'cf.solideSeBrise', { weapon: arme, roll: de, trait });
-}
 
 /**
  * LES DÉS QUE CETTE MALADRESSE DEMANDE À LA PORTE (#1508 T3b-4) — PURE et ORDONNÉE ; toutes ses

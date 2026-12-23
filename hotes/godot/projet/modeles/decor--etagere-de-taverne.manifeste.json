@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etagere-de-taverne"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "gres",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "engobe",
+      "palette": "accent",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "vert",
+      "palette": "accent",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "ambre",
+      "palette": "accent",
+      "matiere": "prop--verre-bouteille-ambre"
+    }
+  ],
+  "glb": {
+    "sha256": "6144d2c74197eb8064f4a40c2584c40e1ae40758ad2841c78b3a26a5c05ec4a1",
+    "octets": 389632
+  }
+}

@@ -97,7 +97,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
   it.each([
     ['chansonDeMarin', 'chanson', 'IdDeChanson'],
     ['incantation', 'formeConjuree', 'IdDeFormeConjuree'],
-    ['soins', 'bandages', 'IdDeHeros'],
+    ['soins', 'fourniture', 'IdDObjet'],
     ['enfoncerLaPorte', 'arme', 'IdDObjet'],
   ])('réglage %s.%s désigne %s', (flux, reglage, cle) => {
     const f = REGLAGES[flux][reglage];

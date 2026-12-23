@@ -47,7 +47,7 @@ chacun avec son modèle.
 
 ## Valeurs d'adaptation
 
-- **Échelle** : 1 mille = 1,6 km. La barre imprimée de la carte contredit les distances du texte, qui font foi. AU1 10 l.340
+- **Échelle** : 1 mille = 1,6 km. La barre imprimée de la carte contredit les distances du texte, qui font foi. AU1 10 l.339
   donne « 4 km » en VF et « 4 miles » en VO : l'emplacement suit la carte.
 - **Positions, tracés, contours** : relevés et simplifiés ; longueurs mesurées sur le tracé.
 - **Taille, richesse et produits** des lieux que MSRC 13 ne cote pas : déduits de leur texte (mine, foire, village).

@@ -72,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 314, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 5, chefTombe: true, pxDuSolde: [65, 0, 0, 32, 32], destinDepense: true, sequelle: true },
-  { graine: 44, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 135, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: false, sequelle: false },
+  { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: true, sequelle: true },
+  { graine: 23, chefTombe: false, pxDuSolde: [50, 0, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -250,7 +250,7 @@ describe('recette du projet malepierre', () => {
       const { adversaire } = leverLaBandeAdverse(o, effectif);
       expect(adversaire.membres, 'la bande adverse levée à l’effectif du groupe').toHaveLength(effectif);
       const { issue, chefAdverse } = livrerBataille(o, adversaire);
-      expect(['victoire', 'defaite'], `la bataille finit en ${issue}`).toContain(issue);
+      expect(issue, `la bataille finit en ${issue}`).not.toBe('impasse');
       const survivants = o.partie.etat().party.filter((h) => !h.dead);
       expect(survivants.length, 'aucun survivant au groupe : la graine ne prouve rien').toBeGreaterThan(0);
       exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
@@ -307,7 +307,7 @@ describe('recette du projet malepierre', () => {
       try {
         const groupe = o.partie.etat().party.map((h) => h.id);
         const issue = livrerBataille(o, adversaire);
-        expect(['victoire', 'defaite'], `la bataille finit en ${issue.issue}`).toContain(issue.issue);
+        expect(issue.issue, `la bataille finit en ${issue.issue}`).not.toBe('impasse');
         const vus = new Set(issue.pas.flatMap((p) => p.plateau.map((c) => `${c.camp}:${c.id}`)));
         expect([groupe.every((id) => vus.has(`heros:${id}`)), adversaire.membres.every((id) => vus.has(`ennemi:${id}`))], 'un combattant d’une bande n’est jamais vu dans son camp').toEqual([true, true]);
         const s = o.partie.etat();

@@ -16,6 +16,7 @@ export interface Mandat {
   mort?: number;
   gravite?: Gravite;
   poseur?: Id<'faction'>;
+  placarde?: true;
 }
 
 /** Ce que la justice retient d'un héros. `gravite` : le délit dont il répond, absent s'il ne répond de rien ; `flagrant` :
@@ -41,10 +42,9 @@ export const avecLeDelit = (c: Casier | undefined, gravite: Gravite, flagrant?: 
  *  ne le tient plus hors la loi ; jugé, coupable ou non, aucun mandat du tribunal ne court plus contre lui. DSLF 085 l.11 ;
  *  DSLF 088 l.19 ; DSLF 097 l.9 */
 export function sansLeDelit(c: Casier | undefined, issue: IssueDuDelit): Casier {
-  const { gravite: _gravite, flagrant: _flagrant, horsLaLoi, mandats, ...reste } = c ?? {};
-  const courent = issue === 'ignore' ? mandats : mandats?.filter((m) => m.poseur !== undefined);
+  const { gravite: _gravite, flagrant: _flagrant, horsLaLoi, ...reste } = (issue === 'ignore' ? c : c && sansMandatDuTribunal(c)) ?? {};
   return {
-    ...reste, ...(courent?.length ? { mandats: courent } : {}), ...(horsLaLoi && issue !== 'acquitte' ? { horsLaLoi } : {}),
+    ...reste, ...(horsLaLoi && issue !== 'acquitte' ? { horsLaLoi } : {}),
     ...(issue === 'coupable' ? { condamnations: (reste.condamnations ?? 0) + 1 } : {}),
   };
 }
@@ -63,6 +63,13 @@ export function avecLeMandat(c: Casier | undefined, mandat: Mandat): Casier {
 export function sansMandat(c: Casier | undefined): Casier {
   const { mandats: _mandats, ...reste } = c ?? {};
   return reste;
+}
+
+/** Le casier `c` sans les mandats du tribunal, ceux des poseurs gardés. DSLF 085 l.11 */
+export function sansMandatDuTribunal(c: Casier): Casier {
+  const { mandats, ...reste } = c;
+  const courent = mandats?.filter((m) => m.poseur !== undefined);
+  return { ...reste, ...(courent?.length ? { mandats: courent } : {}) };
 }
 
 /** Le casier `c` porte-t-il tout ce que nomme `lu` : un délit au moins de cette gravité, commis au grand jour, une

@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "sechoir-a-poisson"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "vieux",
+      "palette": "bois",
+      "matiere": "prop--bois-mort"
+    },
+    {
+      "nom": "poisson",
+      "palette": "corps",
+      "matiere": "prop--peau-morte"
+    }
+  ],
+  "glb": {
+    "sha256": "d3002c8221cf9cce06ffe12e0056840115519a85e605a9f594c37abcd5e8b22a",
+    "octets": 131800
+  }
+}
