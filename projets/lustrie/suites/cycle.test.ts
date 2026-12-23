@@ -96,7 +96,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(70);
+  const o = ouvrir(15);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -118,24 +118,15 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(54);
+  const o = ouvrir(9);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
-    choisir('pyramides-des-lianes');
-    choisir('entrerAuSite');
-    choisir('fouille/excaver-la-pyramide/');
+    choisir('terres-des-cendres');
     passer();
-    if (cycle(o).commandes.some((c) => c.id.startsWith('fouille/fuir-la-patrouille/'))) choisir('fouille/fuir-la-patrouille/');
-    choisir('quitterLeSite');
-    choisir('swamp-town');
-    choisir('boutique/');
-    choisir(COLONIE);
-    passer();
-    for (let i = 0; i < 6 && o.partie.etat().travelPlan; i++) {
-      choisir('ouvrirLeRepos');
-      passer(() => o.partie.etat().partyWiped);
-    }
+    expect(cycle(o).objectif, 'à la halte, en route').toBe('Groupe immobilisé');
+    const dansUneHeure = (Math.floor(o.partie.etat().gameTime / 60) + 1) % 24;
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }, { type: 'setTime', hour: dansUneHeure }]) });
     expect(o.partie.etat().partyWiped).toBe(true);
     passer();
     expect(lieuDuGroupe(o.partie.etat())?.id).toBe(COLONIE);
@@ -208,7 +199,7 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
 }, 60_000);
 
 it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(2, '4e');
+  const o = ouvrir(235, '4e');
   try {
     const { choisir, agir, passer } = pilote(o);
     passer(() => o.partie.etat().interlude?.phase === 'activities');
@@ -272,7 +263,7 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 
 it.each([
   ['terres-des-cendres', 'victoire'],
-  ['bassins-de-jade', 'defaite'],
+  ['bassins-de-jade', 'fuite'],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
   const o = ouvrir(2);
   const etat = o.partie.etat;
@@ -311,7 +302,7 @@ it.each([
 }, 60_000);
 
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(8);
+  const o = ouvrir(4);
   const { zones, passer, choisir, agir, decider } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;

@@ -88,7 +88,6 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   reputation: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'complexe' },
   'semer-dissension-reperage': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
   punchausen: { test: 'Divertissement (Narration)', valeur: 36, difficulte: 'intermediaire' },
-  'remaniement-contremaitre': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
 };
 
 /** ORACLES FIGÉS du Vétéran INSTRUIT, sur les Activités dont le Vétéran ne peut tenter aucune voie. */

@@ -19,7 +19,7 @@ import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { pagesDeCreation } from '../noyau/creation/vueDeLaCreation';
-import { snapshotSave } from '../noyau/index';
+import { humanizeRefus, snapshotSave } from '../noyau/index';
 import { engagerSurLeJeu } from './roster.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
 import { newDraft } from '../noyau/creation/brouillon';
@@ -28,6 +28,7 @@ import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } 
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import type { Stockage } from '../lib/stockage';
+import { t } from '../i18n';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
@@ -146,6 +147,30 @@ describe('ré-importer un export (#2907)', () => {
   });
 });
 
+describe('importer un fichier malformé (#7426)', () => {
+  const fichier = (champs: object) => JSON.stringify({ ...JSON.parse(rosterExport(entry('h1'))), ...champs });
+  const invalide = humanizeRefus({ motif: 'personnageIllisible' }, CAT);
+  it.each<[string, object, string]>([
+    ['un brouillon sans ses champs', { draft: { procedure: '4e' } }, invalide],
+    ['un brouillon en tableau', { draft: [] }, invalide],
+    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences d’espèce à +5 et 3 à +3.'],
+    ['un Talent disparu', { draft: { ...brouillonComplet(), careerTalent: { id: 'inconnu' } } }, '« inconnu » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre.'],
+    ['une réassignation à trou', { draft: { ...brouillonComplet(), assignment: {} } }, invalide],
+    ['un ascendant inconnu', { draft: { ...brouillonComplet(), ascendant: 'inconnu' } }, invalide],
+    ['une clé en trop', { draft: { ...brouillonComplet(), inconnue: 1 } }, invalide],
+  ])('%s : un refus en mots de jeu, sans lever ni rien écrire', (_, champs, refus) => {
+    const s = stockageEnMemoire();
+    expect(importerAuRoster(r(s), CAT, fichier(champs))).toEqual({ refus });
+    expect(chargerLeRoster(r(s), CAT)).toEqual([]);
+  });
+
+  it('d’un autre format, son brouillon malformé ne masque pas la raison ; bien formé, il entre', () => {
+    const s = stockageEnMemoire();
+    expect(importerAuRoster(r(s), CAT, fichier({ version: 'ancien', draft: {} }))).toEqual({ refus: humanizeRefus({ motif: 'personnageDAutreFormat' }, CAT) });
+    expect([importerAuRoster(r(s), CAT, fichier({})), chargerLeRoster(r(s), CAT).map((e) => e.hero.id)]).toEqual([{ avis: null }, ['h1']]);
+  });
+});
+
 describe('engager un brouillon de création (#3059)', () => {
   const membre = (i: number) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `Membre ${i}`, seed: i });
 
@@ -200,7 +225,7 @@ describe('engager un brouillon de création (#3059)', () => {
       party: [a, b],
       possessions: [{ uid: 'pos-a', nature: 'bete', ownerId: a.id, location: { kind: 'avec-son-proprietaire' }, items: [], beastId: 'cheval-de-selle', label: 'Cheval' } as never],
       etats: { sosie: a.id },
-      pendingOrders: [{ genre: 'commande', heroId: a.id, trappingId: 'corde' }],
+      pendingOrders: [{ genre: 'commande', heroId: a.id, articleId: 'corde' }],
     } });
     for (const label of ['Édité', 'Rééditée']) expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(label), rosterDeTest(label), a.id)).toBeNull();
     const etat = banc.getState();
@@ -259,9 +284,8 @@ describe('le roster d’un jeu, jugé sous le catalogue de ce jeu (MyEdO/game#52
       const rosterB = { stockage, jeu: JEU_B };
       expect(especesOffertes(b.partie.tirerUnBrouillon(), catB).map((e) => e.id), 'B n’offre pas l’espèce du livre de A').not.toContain(ESPECE_DU_LIVRE);
       expect(chargerLeRoster(rosterB, catB), 'B ne voit pas le roster de A').toEqual([]);
-      const refus = refusDuBrouillon(d, catB);
-      expect(refus, 'témoin : B refuse le brouillon de A').not.toBeNull();
-      expect(importerAuRoster(rosterB, catB, fichierDuHeros(rosterA, catA, entree.hero.id)!.texte)).toEqual({ refus });
+      expect(refusDuBrouillon(d, catB), 'témoin : B refuse le brouillon de A').toEqual({ motif: 'creationInachevee', reste: 'race' });
+      expect(importerAuRoster(rosterB, catB, fichierDuHeros(rosterA, catA, entree.hero.id)!.texte)).toEqual({ refus: t('refus.creationInachevee.race') });
       expect([chargerLeRoster(rosterB, catB), chargerLeRoster(rosterA, catA)]).toEqual([[], [entree]]);
     } finally {
       b.partie.fermer();

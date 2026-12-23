@@ -1039,6 +1039,16 @@
     }
   },
   {
+    "id": "animal-doue",
+    "type": "groups",
+    "label": "Animal doué",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.5"
+    }
+  },
+  {
     "id": "kastor-et-ses-amis",
     "type": "groups",
     "label": "Kastor et ses amis",

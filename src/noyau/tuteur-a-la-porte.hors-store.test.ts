@@ -18,7 +18,6 @@ import { chargerLaSave, snapshotSave } from './persistance/save';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -116,7 +115,7 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
     const avant = banc.getState().pendingCascade;
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
     expect([banc.getState().pendingCascade, banc.getState().refus?.raison])
-      .toEqual([avant, t('if.deEnAttente', { name: HEROS })]);
+      .toEqual([avant, { motif: 'deEnAttente', qui: HEROS }]);
   });
 });
 

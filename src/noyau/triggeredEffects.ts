@@ -67,7 +67,11 @@ import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
-import { difficulteDeLArg, rollTest } from '../engine/tests';
+import {
+  difficulteDeLArg,
+  rollTest,
+  contexteDuJet,
+} from '../engine/tests';
 import { rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
@@ -413,7 +417,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
+  const res = rollTest({ porteur: c.id, teste, ...contexteDuJet(ft) }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
   // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;

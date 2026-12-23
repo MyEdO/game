@@ -78,20 +78,20 @@ describe('dominationTransfer — perte d’Avantage (AA 11 l.44)', () => {
     const pools = { allies: 2, adversaires: 3 };
     // 2 alliés vs 1 adversaire → alliés dominent.
     const r = dominationTransfer(pools, [mk({ kind: 'heros' }), mk({ kind: 'heros' }), mk({ kind: 'ennemi' })], always, one);
-    expect(r.dominant).toBe('allies');
+    expect(r).toEqual({ dominant: 'allies', pris: true });
     expect(pools).toEqual({ allies: 3, adversaires: 2 });
   });
 
   it('réserve du défavorisé vide → le dominant gagne 1 (sans transfert)', () => {
     const pools = { allies: 0, adversaires: 0 };
-    dominationTransfer(pools, [mk({ kind: 'ennemi' }), mk({ kind: 'ennemi' }), mk({ kind: 'heros' })], always, one);
+    expect(dominationTransfer(pools, [mk({ kind: 'ennemi' }), mk({ kind: 'ennemi' }), mk({ kind: 'heros' })], always, one)).toEqual({ dominant: 'adversaires', pris: false });
     expect(pools).toEqual({ allies: 0, adversaires: 1 }); // adversaires dominent (2 vs 1), alliés vides
   });
 
   it('égalité de combattants → pas de transfert (arbitrage MJ non modélisé)', () => {
     const pools = { allies: 2, adversaires: 2 };
     const r = dominationTransfer(pools, [mk({ kind: 'heros' }), mk({ kind: 'ennemi' })], always, one);
-    expect(r.dominant).toBeNull();
+    expect(r).toBeNull();
     expect(pools).toEqual({ allies: 2, adversaires: 2 });
   });
 
@@ -99,7 +99,7 @@ describe('dominationTransfer — perte d’Avantage (AA 11 l.44)', () => {
     const pools = { allies: 1, adversaires: 1 };
     const weightOf = (c: Combatant) => (c.kind === 'heros' ? 2 : 1);
     const r = dominationTransfer(pools, [mk({ kind: 'heros' }), mk({ kind: 'ennemi' }), mk({ kind: 'ennemi' })], always, weightOf);
-    expect(r.dominant).toBeNull(); // 2 (allié Coude-à-coude) == 2 (deux adversaires)
+    expect(r).toBeNull(); // 2 (allié Coude-à-coude) == 2 (deux adversaires)
     expect(pools).toEqual({ allies: 1, adversaires: 1 });
   });
 });

@@ -5,6 +5,7 @@ import { bonus, bonusDe, effectiveChar } from './characteristics';
 import { paDuBouclier, paPortes } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { sizeGap, type SizeCategory } from './size';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
@@ -18,11 +19,13 @@ export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
- *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
+  cransSousLaTaille?: (taille: SizeCategory) => number;
   cible?: Referent;
 }
 
@@ -42,6 +45,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   corruption: () => ref.corruption ?? 0,
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
+  cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
 });
 
 /** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
@@ -81,6 +85,7 @@ export function evaluer<J>(
   if ('corruption' in f) return ref.corruption?.() ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
+  if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('tailleDuLieu' in f) return 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }

@@ -11,7 +11,7 @@ import { nommerChamps } from '../grammaire/meta';
  * § 7.4-7.5
  */
 import { z } from 'zod';
-import { poursuiteDuPillageSchema } from '../grammaire/sites';
+import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../grammaire/sites';
 import { CLES_ENVELOPPE, document } from '../grammaire/document';
 import {
   blocageDeLivraison,
@@ -29,6 +29,7 @@ import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
 
 type TestFixe = z.output<typeof testFixeSchema>;
@@ -64,6 +65,7 @@ const activityContextSchema = enumNomme({
   auberge: 'Auberge (hub de ville)',
 });
 
+const preparationDeBatailleSchema = enumNomme({ planned: 'Planification réussie', scouted: 'Repérage réussi' });
 export const battleOutcomeTargetSchema = enumNomme({
   might: 'Puissance courante',
   startMight: 'Puissance de départ',
@@ -102,7 +104,7 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'contremaitre', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Voyage (EDOC 8) · Mer (MDG)
@@ -158,6 +160,8 @@ const doc = document(
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
+    /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
+    voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     onSuccess: executeesDe().optional(),
     outcomes: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
@@ -185,7 +189,7 @@ const doc = document(
     unavailableIfExtenue: z.boolean().optional(),
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
-    requires: z.array(z.string()).optional(),
+    requires: z.array(preparationDeBatailleSchema).optional(),
     grantsFlag: z.string().optional(),
     /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
      *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 8 l.75/100). */
@@ -201,6 +205,7 @@ const doc = document(
     /** Lustria 84 l.44 */
     defense: z.number().int().positive().optional(),
     poursuite: poursuiteDuPillageSchema.optional(),
+    adversaires: adversairesDuSiteSchema.optional(),
     jours: z.number().int().min(1).optional(),
     hold: nommerChamps(z.strictObject({
       breakpoint: z.number(),
@@ -251,6 +256,7 @@ const doc = document(
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
+    voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     onSuccess: { label: 'Effets de réussite' },
     outcomes: {
       label: 'Table d’issues',
@@ -293,6 +299,7 @@ const doc = document(
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
     defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
     poursuite: { label: 'Poursuite après un pillage' },
+    adversaires: { label: 'Adversaires', hint: 'La garde ou les poursuivants que le groupe peut combattre au lieu de tenter le Test' },
     jours: { label: 'Durée en jours', hint: 'Les jours que l’Activité fait passer' },
     hold: {
       label: 'Tenue de position',
@@ -355,6 +362,10 @@ const doc = document(
         }
         if (a.failExtenue && a.contexts.includes('mer')) {
           ctx.addIssue({ code: 'custom', path: ['failExtenue'], message: `${a.id} : une Activité de contexte mer ne déclare pas « Échec inflige Exténué » — l’Exténué d’échec est celui des Activités de voyage (EDOC 8 l.133), absent des Activités en mer (MDG 15 l.266-300)` });
+        }
+        const garde = v as { defense?: number; poursuite?: unknown; adversaires?: unknown };
+        if (garde.adversaires && !garde.defense && !garde.poursuite) {
+          ctx.addIssue({ code: 'custom', path: ['adversaires'], message: `${a.id} : des adversaires tiennent une défense ou une poursuite de site (« defense » ou « poursuite »).` });
         }
         if (a.stake && !a.stakeForm) {
           ctx.addIssue({ code: 'custom', message: `${a.id} : enjeu sans forme déclarée (stakeForm)` });

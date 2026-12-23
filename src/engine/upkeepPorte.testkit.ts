@@ -4,7 +4,7 @@
  * (1) collecter la spec — c'est ce que la porte reçoit — puis (2) INJECTER l'issue qu'il veut juger.
  *
  * `applique` est le miroir STRICT des appliers de nuit (`bandeDeNuit`, appliers `'maladie-test-quotidien' |
- * 'maladie-perte-localisee' | 'maladie-persistance' | 'maladie-fin-de-duree')`, `src/noyau/restFlow.ts`) : mêmes trois routes, même lecture du
+ * 'maladie-perte-localisee' | 'maladie-persistance' | 'maladie-fin-de-duree' | 'maladie-epreuve-tiree')`, `src/noyau/restFlow.ts`) : mêmes trois routes, même lecture du
  * `meta`, et surtout LES MÊMES FONCTIONS — chaque route appelle l'unique foyer de sa conséquence
  * (`applyOps` ancré à la maladie, `compterLaPerteLocalisee`, `applyDiseaseEnd` qui porte la guérison ET la
  * réconciliation des États portés par un passif). Le kit ne peut donc pas dériver de l'applier réel : il n'y a
@@ -42,7 +42,7 @@ export function applique(
   const sl = res.sl ?? 0;
   const meta = spec.meta ?? {};
   const issue = issueDeTest({ roll: res.success ? 1 : 98, target: 50, ...issueFixee(sl, res.success) }, { requis: 0 }, catalogue);
-  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
+  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
   const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
   if (spec.kind === 'maladie-perte-localisee') {
     const { applique: journal, perte } = compterLaPerteLocalisee(c, source.id, issue, Number(meta.be ?? 0), catalogue);

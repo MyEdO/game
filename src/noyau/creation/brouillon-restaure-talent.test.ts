@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { brouillonAuxJets } from './remplir.testkit';
-import { newDraft, validateStep, stepIds, talentsDone, skillsSubMessage, buildHero, type CreatorDraft } from './brouillon';
+import { newDraft, validateStep, stepIds, refusDuSousEcran, buildHero, type CreatorDraft } from './brouillon';
 
 /** Brouillon complet d'un Prêtre (Niveau 1 : « Béni (Au choix) »), valide à toutes les étapes. */
 function pretreComplet(): CreatorDraft {
@@ -21,17 +21,14 @@ describe('brouillon restauré : Talent de carrière joker sans spécialisation',
     expect(() => buildHero(d, idsDeTest, undefined, cat)).not.toThrow();
   });
 
-  it('« Béni » nu : refusé à l’étape des Talents, avant toute construction, message affiché', () => {
+  it('« Béni » nu : refusé à l’étape des Talents, avant toute construction, refus rendu', () => {
     const d: CreatorDraft = { ...pretreComplet(), careerTalent: { id: 'beni' } };
-    expect(premierRefus(d)).toEqual({ s: 'skills', err: 'Choisissez la spécialisation de votre Talent de carrière « Béni ».' });
-    expect(talentsDone(d, cat)).toBe(false);
-    expect(skillsSubMessage(d, 'talents', cat)).toBe('Choisissez la spécialisation de votre Talent de carrière « Béni ».');
-    expect(validateStep(d, 'skills', cat)).not.toMatch(/LDB|l\.\d/);
+    expect(premierRefus(d)).toEqual({ s: 'skills', err: { motif: 'talentCarriereSansSpec', talent: { id: 'beni' } } });
+    expect(refusDuSousEcran(d, 'talents', cat)).toEqual({ motif: 'talentCarriereSansSpec', talent: { id: 'beni' } });
   });
 
   it('Talent absent du Niveau 1 : refusé de même', () => {
     const d: CreatorDraft = { ...pretreComplet(), careerTalent: { id: 'tres-fort' } };
-    expect(premierRefus(d)?.s).toBe('skills');
-    expect(talentsDone(d, cat)).toBe(false);
+    expect(premierRefus(d)).toEqual({ s: 'skills', err: { motif: 'talentCarriereAbsent', talent: { id: 'tres-fort' } } });
   });
 });

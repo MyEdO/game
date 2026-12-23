@@ -23,7 +23,7 @@ import { marquesEnVue } from '../hote/projection';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
-import { draineEtLit } from './cascade.testkit';
+import { draineCascade } from './cascade.testkit';
 import { applyCast, applyFocusInterruption } from './combatFlow';
 import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
 import type { Jeu } from './etat';
@@ -74,7 +74,7 @@ function duel(...domaines: string[]) {
 function projeter({ mage, cible }: ReturnType<typeof duel>, id: string) {
   const touche = evaluateMissile(mage, cible, sort(id), lance);
   applyCast(banc.getState, banc.setState, mage, [cible], sort(id), touche, true);
-  draineEtLit(banc.getState);
+  draineCascade(banc.getState);
   return { degats: touche.damage!, cible: banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
 }
 

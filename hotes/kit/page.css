@@ -42,8 +42,10 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 .boite-objet em { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 18px; color: var(--ivoire); background: #5a1a10; box-shadow: 0 0 0 1px var(--contour); }
 .nom-objet { max-width: 100%; font: 11px "Fell SC", serif; letter-spacing: .5px; color: var(--encre-2); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .case-objet.grande .nom-objet { font-size: 12px; white-space: normal; line-height: 14px; }
-.bulle-du-jeu { position: fixed; z-index: 50; transform: none; bottom: auto; pointer-events: none; }
+.bulle-du-jeu { position: fixed; z-index: 50; transform: none; bottom: auto; pointer-events: none; white-space: pre-line; }
 .bulle-du-jeu[hidden] { display: none; }
+/* au doigt, l'appui long montre la bulle ou l'aperçu, il ne sélectionne pas le texte (`installerLesSurvols`) */
+@media (pointer: coarse) { [data-bulle], [data-apercu] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } }
 .apercu-du-jeu { position: fixed; z-index: 50; pointer-events: none; }
 .apercu-du-jeu[hidden] { display: none; }
 /* l'aperçu de bois : posé hors de la scène, il se lit à son échelle (`--echelle`, `ajusterLaScene`) ; ses mesures en em */
@@ -63,14 +65,6 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 .apercu-du-jeu .corps-apercu ul { margin: 0 0 4px; padding-left: 16px; font-size: 13.5px; line-height: 18px; }
 abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-underline-offset: 2px; cursor: help; }
 .traits { display: flex; flex-wrap: wrap; gap: 4px; }
-/* la case à cocher (`caseACocher`) : la case native cachée, le trou du kit, plein de sa coche quand elle est cochée */
-.case-a-cocher { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: "Fell", serif; font-size: 15px; }
-.case-a-cocher > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.case-a-cocher > .trou { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; border: 1.5px solid var(--trait-encre); background: rgba(60,40,20,.08); color: var(--encre); }
-.case-a-cocher > .trou > svg { visibility: hidden; }
-.case-a-cocher > input:checked + .trou { border-color: var(--laiton); background: linear-gradient(180deg, var(--or-eclat), var(--or-moyen)); }
-.case-a-cocher > input:checked + .trou > svg { visibility: visible; }
-.case-a-cocher > input:focus-visible + .trou { box-shadow: 0 0 0 1px var(--laiton), 0 0 6px var(--halo); }
 /* le dialogue (`dialogues.ts`, MyEdO/game#5817) : la page voilée, la fenêtre sur parchemin, sa tête, son corps qui défile, son pied */
 .voile-du-dialogue { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(13, 8, 6, .62); }
 .dialogue { display: flex; flex-direction: column; width: min(560px, 100%); max-height: calc(100vh - 32px); border-radius: 3px; background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply;

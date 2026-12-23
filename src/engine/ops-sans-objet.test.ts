@@ -24,7 +24,6 @@ import { ciblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { Combatant, EffectSource } from './types';
-import { texteDe } from './journal.testkit';
 import { issueDeMarge } from './issueDeTest';
 
 const SOURCE: EffectSource = { kind: 'activite', id: 'convalescence' };
@@ -192,7 +191,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
     const lignes = applyOps(c, [o], ctx());
     const change = JSON.stringify(c) !== avant;
     expect(raison == null, `sans objet = ${raison != null}, la fiche change = ${change}`).toBe(change);
-    if (raison) expect(lignes.map((e) => texteDe(e)), 'une op sans objet ne produit aucune ligne').toEqual([]);
+    if (raison) expect(lignes, 'une op sans objet ne produit aucune ligne').toEqual([]);
   });
 
   it('chaque op de retrait ou de pose nue de la matrice est sans objet sur une fiche ET agit sur une autre', () => {

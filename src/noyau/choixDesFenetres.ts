@@ -12,7 +12,7 @@ import type { FateSaveOption } from '../engine/fortune';
 import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
-  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
+  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDePossessionDuCatalogue, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   CleDEtablissement, IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
@@ -169,8 +169,8 @@ export interface ChoixDesFenetres {
     benediction: IdDeSort;
     /** Lustria 88 l.27 ; DSLF 061 l.11 : l'établissement que vise l'Activité. */
     etablissement: CleDEtablissement;
-    /** Lustria 88 l.33 : le bateau que construit l'Activité. */
-    vehicule: IdDeVehicule;
+    /** Lustria 88 l.33 ; ADE3 69 l.7-11 : le bateau que construit l'Activité, ou l'animal qu'elle cherche. */
+    possession: IdDePossessionDuCatalogue;
     /** Lustria 88 l.33, l.76 : le Timber pris au lieu, ou la mise de l'expédition en couronnes d'or ; ADE3 07 l.15 : la
      *  dette remboursée, en sous de cuivre. */
     montant: number;
@@ -210,6 +210,10 @@ export interface ChoixDesFenetres {
     entrer: IdDePointDInteret;
     /** La compagnie à jouer : elle devient la compagnie du groupe (`jouerLaCompagnie`). */
     jouer: IdDeCompagnie;
+    /** La compagnie avec laquelle le groupe part (`rejoindreLaCompagnie`). */
+    rejoindre: IdDeCompagnie;
+    /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
+    quitter: IdDeCompagnie;
   };
   creation: {
     /** Un geste offert du brouillon en cours (`gestesOfferts`). #6048 */
@@ -315,14 +319,14 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
+    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, apport: duHeros, creancier: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };

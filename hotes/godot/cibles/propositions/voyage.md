@@ -125,7 +125,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   jet. Le billet porte à son pied la Chance qui reste à Mira. Aucune pastille « Faire halte ».
 - Règle montrée : vent modéré de côté, +5 % de vitesse seulement en louvoyant, Test de Navigation Accessible (+20)
   (MSRC 7 l.23-39) ; Navigation = Voile sur un bateau à voile, par le personnage à la barre (MSRC 7 l.11-13) ;
-  `src/noyau/riverVoyageFlow.ts`, `fleuve.louvoyageReussi`.
+  `src/noyau/riverVoyageFlow.ts`, étape `fleuveVirementDeBord`.
 - À valider : le vent du jour écrit dans l'objet du temps à la place de la météo ; billet du jet ouvert (« Vent de
   côté capté · +5 % de vitesse ») ; aucun état de la coque à l'écran tant qu'elle est intacte ; le fleuve prend
   aujourd'hui d'office le meilleur pilote (`riverVoyageFlow.ts:254`) : lire le poste épinglé est une dette du noyau
@@ -208,7 +208,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Même écran que `postes-de-bord` : même navire, les postes sont les Activités de la semaine ; chaque héros se
   presse au bandeau puis son Activité. « Aucune Activité » tient Bjorn et Greta, Mira est au « Commerce
   d'opportunité », Aldric à la « Cartographie ». « Entraînement d'équipage » est fermé, sa raison au survol
-  (`sact.crewIsPlayers`, verbatim).
+  (`refus.aucunMarinAEntrainer`, verbatim).
 - Panneau « La semaine » : la mise de Mira (−, +, « Plafond de la mise », « Enc libre du navire »), la planque
   d'Aldric, puis « Valider la semaine », seule plaque pleine. Billet du Commerce d'opportunité : Test étendu et ses
   quatre issues.

@@ -6,7 +6,7 @@
  *    différée (pendingCorruption kind 'seuil' — Lancer/Chance/Pacte ; repli auto-résolu +
  *    révélation pour les PNJ seuls) ; échec → MUTATION (−BFM Points, d100
  *    corps/esprit par espèce, tirage sur le Tableau physique/mentale) ; puis LIMITES (l.87)
- *    → damné (hors-jeu définitif). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
+ *    → damné, il quitte le groupe (`emporterLesDamnes`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
  *    de combat qui fait déborder deux héros) prennent rang dans `corruptionQueue`, vidée un à un
  *    par `releaseCorruptionSlot` — jamais un Test roulé en silence faute de fenêtre libre.
  *  - « Je te renie ! » (LDB 17 l.67) : un HÉROS avec de la Résilience peut REFUSER la mutation
@@ -25,7 +25,7 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { zoneCovers } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items';
-import { basculerHorsDeCombat } from '../engine/conditions';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
   corruptionGain,
@@ -53,7 +53,8 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { placeDuHeros } from './compagnies';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import type { OpsCtx } from '../engine/ops';
@@ -63,6 +64,7 @@ import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
+import { membreParId } from './compagnies';
 import { tenuParUnHumain } from './sieges';
 import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
@@ -75,7 +77,7 @@ import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -434,15 +436,13 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   const lines: Applique = [];
   attacherLaMutation(hero, m, rng, lines, cat, cibles);
 
-  // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
-  // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).
-  if (mutationLimitExceeded(hero, cat)) {
+  // LDB 19 l.87-89
+  if (mutationLimitExceeded(hero, cat) && placeDuHeros(get(), hero.id)) {
     hero.damned = true;
-    basculerHorsDeCombat(hero, null, () => { hero.dead = true; });
-    lines.push(ligneDeTexte(t('cor.damned', { name: nomDe(hero) })));
+    sortirDeLaRencontre(hero, 'damnation', null, lines, cat);
   }
   if (tenuParUnHumain(get(), hero.id))
-    pushReveal(set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
+    pushReveal(get, set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
   checkPartyWiped(get, set); // damnation du dernier héros hors combat → défaite (no-op en combat)
   return lines;
 }
@@ -459,7 +459,7 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
     if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
+    pushReveal(get, set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
     lines.push(...applyMutation(get, set, hero, pr.align));
   }
@@ -479,7 +479,7 @@ export function releaseCorruptionSlot(get: Get, set: Set): void {
   const s = get();
   if (!s.corruptionQueue.length || s.pendingCorruption || s.pendingRenounce) return;
   const prochain = s.corruptionQueue.findIndex(({ heroId }) => {
-    const acteur = actorIn(s, heroId);
+    const acteur = porteurParId(s, heroId);
     return acteur !== undefined && recoitLaCorruption(acteur, s.catalogue);
   });
   if (prochain === -1) {
@@ -497,7 +497,7 @@ export function releaseCorruptionSlot(get: Get, set: Set): void {
  * est la suite — le store ne fait que déléguer et rendre le slot au suivant.
  */
 export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorruption): void {
-  const hero = actorIn(get(), pc.heroId);
+  const hero = porteurParId(get(), pc.heroId);
   if (!hero || !recoitLaCorruption(hero, get().catalogue) || pc.roll == null) return;
   if (pc.kind === 'seuil') {
     const renier = !!depenseOfferteDe('resilience', 'je-te-renie', get().catalogue);
@@ -513,11 +513,11 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   set({ ...touchActors(get()) });
 }
 
-/** Cible désignée et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
+/** Cible désignée (`membreParId`) et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
  *  `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
-    const actor = actorIn(s, heroId);
+    const actor = membreParId(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
   return groupeEnJeu(s).find((c) => !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));

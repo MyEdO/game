@@ -19,7 +19,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -65,7 +65,7 @@ function capterLeRecit(): void {
   banc.setState({
     ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => {
       entrees.push(...[msg].flat());
-      recit.push(...[msg].flat().map((e) => texteDe(e)));
+      recit.push(...[msg].flat().map((e) => texteRedige(e)));
       PUITS(msg);
     },
   } as never);

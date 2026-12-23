@@ -129,7 +129,7 @@ describe('Incantation Critique : l’effet offert par la fenêtre est celui que 
       it(`contrat ${id} / ${c} : refus annoncé ⇔ verbe qui refuse`, () => {
         const { banc } = horsCombat(id);
         const refus = effet(banc.getState(), c)?.refus ?? null;
-        expect(refus, 'la fenêtre et le refus pur disent la même chose').toBe(refusDuChoixCritique(banc.getState(), c));
+        expect(refus, 'la fenêtre et le refus pur disent la même chose').toEqual(refusDuChoixCritique(banc.getState(), c));
         banc.getState().jetRegler('incantation', 'effetCritique', c);
         expect(choisi(banc.getState()) === c).toBe(refus === null);
       });
@@ -228,7 +228,7 @@ describe('pose de la Zone d’Effet : refusée sur un Sort qui ne part pas, la p
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 99);
     expect(banc.getState().pendingCast!.result!.cast).toBe(false);
-    expect(fenetreDIncantation(banc.getState())!.pose!.refus).toBe(refusDeLaPose(banc.getState(), true));
+    expect(fenetreDIncantation(banc.getState())!.pose!.refus).toEqual(refusDeLaPose(banc.getState(), true));
     expect(refusDeLaPose(banc.getState(), true)).toBeTruthy();
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     expect(banc.getState().pendingCast!.zone!.placing, 'la fenêtre ne s’efface pas').toBeFalsy();

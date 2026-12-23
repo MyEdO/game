@@ -24,7 +24,7 @@ import { ditParLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -41,7 +41,7 @@ function avecPartie(etat: EtatDeJeu, jouer: (partie: Partie) => void, entrees: E
 
 /** Le refus NEUF qu'a prononcé `envoyer` (`nonce` changé), ou `undefined` : un refus resté d'un geste
  *  précédent ne passe pas pour celui du geste courant. */
-function refusNeuf(partie: Partie, envoyer: () => unknown): RefusDuCanal | undefined {
+function refusNeuf(partie: Partie, envoyer: () => unknown): RaisonDuRefus | undefined {
   const avant = partie.etat().refus?.nonce;
   envoyer();
   const apres = partie.etat().refus;
@@ -280,7 +280,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       const sk = v.skills.find((x) => x.known && x.inCareer)!;
       const ta = v.talents.find((x): x is TalentDesigne => !!x.talentId && !x.maxReached)!;
       const tg = v.targets.find((x) => x.ok) ?? v.targets[0];
-      const lignes: [string, RefusDuCanal | null, () => ResultatDeLAppel][] = [
+      const lignes: [string, RaisonDuRefus | null, () => ResultatDeLAppel][] = [
         ['Caractéristique', c.refus, () => partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, c.key] })],
         ['Compétence', sk.refus, () => partie.envoyer({ type: 'acheterLaCompetence', args: [heros.id, sk.skill] })],
         ['Talent', ta.refus, () => partie.envoyer({ type: 'acheterLeTalent', args: [heros.id, { id: ta.talentId!, spec: ta.spec }] })],

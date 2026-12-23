@@ -8,11 +8,10 @@ import {
   entreeDeGeste,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
+  entreeDeCompte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
-  type RefusDuCanal,
 } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -80,11 +79,12 @@ import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
+import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { entreeDeFait, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
+import { entreeDeFait, entreeEnPresence, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
@@ -239,9 +239,9 @@ export interface PorteurABord {
   porteur: PorteurDeMaladies;
   /** Sa rangée de Test de Résistance. */
   rangee: BandPorteur;
-  /** Sa rangée de Test de Contraction contre `diseaseId`, taguée de la menace `maladie` : celle du PJ porte en lignes
+  /** Sa rangée de Test de Contraction contre `diseaseId` (au `sujet` tiré, sinon celui qu'elle déclare), taguée de la menace `maladie` : celle du PJ porte en lignes
    *  nommées sur la cible les bonus d'effet scopés à cette maladie (`diseaseTestModLines`). LDB 10 l.1016-1020 ; LDB 20 l.25 */
-  contraction: (diseaseId: string) => BandPorteur;
+  contraction: (diseaseId: string, sujet?: SujetContextualise) => BandPorteur;
   /** Écrit l'état muté de `porteur` dans le jeu. */
   ecrire: () => void;
 }
@@ -272,7 +272,7 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat, sujet) }),
   ecrire,
 });
 
@@ -514,7 +514,11 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     for (const c of montes) inscrireEnBataille(battle, c, hull.id);
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
-    lines.push(ligneDeTexte(t('crew.vagueDAbordage', { ship: nomDe(hull), n: montes.length, restant: r.restant - montes.length })));
+    const navire = nomDe(hull);
+    lines.push(
+      ...montes.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire })),
+      entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
+    );
   }
   return lines;
 }
@@ -750,8 +754,8 @@ export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 
 /** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie
  *  (`OUVERTS_DU_CHOIX`), que `refusDuChoix` refuse d'abord à un invité. #229 */
-export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): RefusDuCanal | null {
-  return choixDePaieOuverts(s).includes(decision) ? null : t('crew.paieHorsBourse');
+export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): RaisonDuRefus | null {
+  return choixDePaieOuverts(s).includes(decision) ? null : { motif: 'paieHorsBourse' };
 }
 
 /** Les chansons que réglage `chansonDeMarin.chanson` accepte : celles que le chanteur de `pendingShanty` connaît (`knownShanties`) et que

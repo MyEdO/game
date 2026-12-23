@@ -14,12 +14,12 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { elanDe, libelleDElan } from '../engine/elan';
+import { elanDe } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
@@ -30,7 +30,7 @@ import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuN
 import type { AttackKind } from '../engine/creatureAttacks';
 import type {
   IdDAttaque, IdDeCombattant, IdDeCompetence, IdDeCondition, IdDeManoeuvre, IdDEntiteDeScene, IdDeSort, IdDePanoplie, IdDObjet,
-  IdDObjetRamassable, IdDePoste,
+  IdDObjetRamassable, IdDePoste, IdDePreparation,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
 import { entityPickables } from './combatEffects';
@@ -42,12 +42,16 @@ import { sizeGap } from '../engine/size';
 import { armeDeMainPrincipale } from '../engine/combat';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { adversairesEngages } from './combat/surnombre';
+import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
-import { compatibleAmmo, activeLoadout, bouclierUtilisable, itemLabel, loadoutLabel } from '../engine/items';
+import { compatibleAmmo, activeLoadout, bouclierUtilisable, ficheDObjetPorte, itemLabel, loadoutLabel } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
-import { isConsumable } from '../engine/consumables';
+import { consommableDe, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
+import { refusDeConsommer } from './consumableFlow';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import {
   adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
@@ -112,7 +116,7 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 /** Verdict d'un gate : l'indisponibilité PORTE SA RAISON (patron `GatedAction`, charte UI). */
 export interface ActionGate {
   ok: boolean;
-  reason?: RefusDuCanal;
+  reason?: RaisonDuRefus;
 }
 
 /** Contexte d'évaluation — PUR : l'acteur et son combat suffisent aux prédicats de règle. Les rares
@@ -133,6 +137,8 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
   /** L'heure de jeu (`Jeu.gameTime`) : le quart de veille (`chanteur-disponible`) s'y lit. Chaque surface la
    *  prend à SON état. */
   gameTime: number;
+  /** L'état lu par un gate dont le verdict porte sur le groupe (`consommable-prenable`) ; `offresDeLActif` le pose toujours. */
+  state?: Jeu & Partial<CatalogueDeLaPartie>;
 }
 
 /** Le gate qui désigne une entrée comme REMÈDE de l'État qu'elle déclare : deux lecteurs le nomment,
@@ -140,9 +146,9 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
 export const GATE_ETAT_PORTE = 'etat-porte' satisfies GateDAction;
 
 const ok: ActionGate = { ok: true };
-const no = (reason: RefusDuCanal): ActionGate => ({ ok: false, reason });
+const no = (reason: RaisonDuRefus): ActionGate => ({ ok: false, reason });
 /** Un refus élémentaire (`refusDuTour.ts`) en verdict de gate. */
-const verdict = (refus: RefusDuCanal | null): ActionGate => (refus ? no(refus) : ok);
+const verdict = (refus: RaisonDuRefus | null): ActionGate => (refus ? no(refus) : ok);
 
 /** L'ÉTAT qu'une entrée de remède déclare (`rule`, de type `etat`). FAIL-FAST : une entrée
  *  portée au gate `etat-porte` sans État déclaré est un bug de donnée, que la garde de registre
@@ -266,6 +272,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return verdict(refusDeLaMontureEmportee(ctx.battle, ctx.active, catalogueDu(ctx)) ?? (mouvement && { motif: mouvement, qui: nomDe(ctx.active) }));
   },
   desengagement: desengagementGate,
+  /** Quitter la rencontre par une issue du plateau (`refusDeQuitterLeCombat`). LDB 13 l.19 ; CRB 033 l.19 */
+  'sortie-possible': (ctx) => verdict(refusDeQuitterLeCombat(ctx, catalogueDu(ctx))),
+  'plateau-a-quitter': ({ scene }) => (plateauAQuitter(scene) ? ok : no({ motif: 'horsDIssue' })),
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
   /** La dépense que l'entrée joue (`run`) est-elle offerte par la réserve qu'elle déclare (`rule`, de type
@@ -312,7 +321,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
       const { active, args } = contexte;
       const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
       return methode && elanDe(active) >= methode.cap
-        ? no(libelleDElan('auPlafond', { n: methode.cap }, catalogueDu(contexte)))
+        ? no({ motif: 'plafondDElan', n: methode.cap })
         : ok;
     })(ctx),
   /** Postures de tir (spec §1a G5) — PRÉDICATS UNIQUES de `combatFlow`, partagés avec le store
@@ -340,6 +349,15 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
     const refus = spell ? refusDeFocalisation(ctx.active, spell, catalogueDu(ctx)) : { motif: 'spellNotFocusable' as const };
     return refus ? no(refus) : ok;
+  },
+  /** Le consommable et sa préparation viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 04 l.77-93 */
+  'consommable-prenable': ({ active, state, args }) => {
+    const objet = active.items?.find((i) => i.uid === args?.itemUid);
+    if (!state || !objet) return ok;
+    const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
+    const usage = usageDe(ficheDObjetPorte(objet, resoudre), args?.preparation);
+    const flow = usage && consommableDe(objet, resoudre, catalogueDu(state), usage.preparation);
+    return flow ? verdict(refusDeConsommer(state, active, objet, flow, usage.preparation)) : ok;
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no({ motif: 'localGame' })),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil
@@ -427,7 +445,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no({ motif: 'movementStarted' }) : ok),
   /** L'actif a de l'élan à transférer. LDB 09 l.128 ; CRB 037 l.29 */
-  'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no(libelleDElan('manque', { n: 1, dispo: 0 }, catalogueDu(ctx)))),
+  'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no({ motif: 'elanInsuffisant', qui: nomDe(ctx.active), cout: 1, avantage: 0 })),
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
   'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noRank' })),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
@@ -443,7 +461,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'plateau-a-quitter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -554,7 +572,10 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping));
+    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((objet): UsageOffert[] => {
+      const preparations = preparationsDe(ficheDObjetPorte(objet, resolveTrapping));
+      return preparations.length ? preparations.map((preparation) => ({ objet, preparation })) : [{ objet }];
+    });
   },
   /** Les objets que l'actif porte : chacun se pose au sol (`poserLObjet`). */
   'objets-portes': ({ active }) => active.items ?? [],
@@ -595,6 +616,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
   },
 };
+
+/** Un consommable offert, et sa préparation quand il en a plusieurs. MSRC 04 l.77-93 */
+interface UsageOffert { objet: ItemInstance; preparation?: PreparationId }
 
 /** L'IDENTITÉ DÉCLARÉE d'un candidat : QUI le PORTE (`porteurId` — une entité du champ pour une
  *  pastille, l'objet paramètre d'une alvéole pour un geste secondaire), les PARAMÈTRES que son
@@ -701,10 +725,13 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const d = c as DispellableSpell;
     return { porteurId: `${d.spellId}@${d.casterId}`, args: { spellId: d.spellId, casterId: d.casterId }, label: d.label };
   }),
-  /** Un consommable du porteur (`utiliserLObjet`). */
-  consommables: declarerPorteur(['itemUid'], (c) => {
-    const objet = c as ItemInstance;
-    return { porteurId: objet.uid, args: { itemUid: objet.uid }, label: objet.label };
+  /** Un consommable du porteur, sous l'une de ses préparations s'il en a plusieurs (`utiliserLObjet`). */
+  consommables: declarerPorteur(['itemUid', 'preparation'], (c) => {
+    const { objet, preparation } = c as UsageOffert;
+    return {
+      porteurId: objet.uid, args: { itemUid: objet.uid, ...(preparation ? { preparation } : {}) },
+      label: preparation ? t('offre.preparation', { objet: objet.label, preparation: libelleDeValeur(preparationSchema, preparation) }) : objet.label,
+    };
   }),
   /** Un objet du porteur à poser au sol (`poserLObjet`). */
   'objets-portes': declarerPorteur(['itemUid'], (c, cat) => {
@@ -753,6 +780,7 @@ export interface ContexteDOffre {
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
   itemUid?: IdDObjet;
+  preparation?: IdDePreparation;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
   maneuverId?: IdDeManoeuvre;
@@ -840,6 +868,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
   rompreLEngagement: {},
+  quitterLeCombat: {},
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
   // L'État traité est celui que l'ENTRÉE déclare : aucun paramètre de case ne le porte.
   seRemettreDeLEtat: { args: [{ entree: etatDeclare }] },
@@ -937,7 +966,7 @@ const avec = <T>(valeur: T | undefined, jouer: (v: T) => GesteDuNoyau): GesteDuN
 /** Les entrées des offres qui déclarent un verbe hors de `VerbesDeLaBarre`, par leur `run` : un verbe que d'autres gestes
  *  jouent aussi, son porteur l'actif, ou la sortie d'une phase. */
 const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, keyof VerbesDeLaBarre>, EntreeDOffre>> = {
-  utiliserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('utiliserLObjet', uid))),
+  utiliserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('utiliserLObjet', uid, o.args.preparation))),
   poserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('poserLObjet', uid))),
   ramasserLObjet: duTour((o) => (o.args.entityId && o.args.pickKey ? geste('ramasserLObjet', o.args.entityId, o.args.pickKey) : null)),
   /** L'alvéole d'un sort ARME le mode d'incantation sur CE sort (`armed`, son `mode`) : le re-clic le désarme (`desarmerLeMode`),
@@ -1014,7 +1043,7 @@ function gesteSurLActif(etat: Jeu & Partial<CatalogueDeLaPartie>, active: Combat
  * celui de ses gates, sur le combat en cours ; le verbe qu'elle déclare juge ensuite, avec sa route. Une offre de la barre
  * se juge par le geste qui la joue (`refusDuGeste`).
  */
-export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): RefusDuCanal | null {
+export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): RaisonDuRefus | null {
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
   if (!b || !active) return { motif: 'personneNAgit' };
@@ -1101,7 +1130,7 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
  * La première entrée qui passe admet le geste ; sinon la raison est celle de la première entrée pertinente que ses gates
  * refusent, à défaut celle de sa désignation.
  */
-export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: RefusDuCanal } {
+export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: RaisonDuRefus } {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return { refus: barre.raison };
   if (!estVerbeDeLaBarre(g.verbe)) return { refus: { motif: 'sansEntree' } };
@@ -1112,8 +1141,8 @@ export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNo
   const pertinentes = defs.filter((def) => pertinente(def, base));
   if (!pertinentes.length) return { refus: garanti(actionGate(defs[0].id, base).reason, defs[0].id, 'raison de la pertinence') };
   const args = contexteDesArguments(lecture, g.args, base);
-  let refusDeRegle: RefusDuCanal | undefined;
-  let refusDeCandidat: RefusDuCanal | undefined;
+  let refusDeRegle: RaisonDuRefus | undefined;
+  let refusDeCandidat: RaisonDuRefus | undefined;
   for (const def of pertinentes) {
     const gate = actionGate(def.id, { ...base, args });
     const designation = refusDeDesignation(def, lecture, base, args);
@@ -1253,7 +1282,7 @@ export function offresParPorteur(offres: readonly Offre[], surface: ActionDef['s
  *  • `ouverte` — l'actif joue ses offres (`offresDeLActif`). */
 export type EtatDeLaBarre =
   | { forme: 'ouverte'; active: Combatant; battle: BattleState }
-  | { forme: 'spectatrice' | 'tenue'; raison: RefusDuCanal };
+  | { forme: 'spectatrice' | 'tenue'; raison: RaisonDuRefus };
 
 export function etatDeLaBarre(s: Jeu): EtatDeLaBarre {
   const battle = s.battle;

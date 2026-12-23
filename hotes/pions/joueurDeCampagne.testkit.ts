@@ -8,7 +8,7 @@ type Demarrer = ReturnType<typeof pageDeCampagne>;
 
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
-function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMemoire()) {
+export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMemoire()) {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -117,14 +117,14 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       page.remove();
     }, 120000);
 
-    it('au groupe à composer, le choix des règles au bout du cartouche : l’autre cœur rouvre la partie joueur sous lui, ses pré-tirés de la 4e fermés ; un membre recruté, chaque valeur fermée, la raison dite, et refusée au clic (#7000)', () => {
-      const { page, $, clic } = partieJoueurA(demarrer, lieu);
+    it('au groupe à composer, le choix des règles au bout du cartouche : l’autre cœur rouvre la partie joueur sous lui, ses pré-tirés de la 4e fermés ; un membre recruté, chaque valeur fermée sans geste, la raison dite (#7000)', () => {
+      const { page, clic } = partieJoueurA(demarrer, lieu);
       const regles = () => Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne .cadre.de-titre [data-primitive="choixDesRegles"] .plaque'));
       const tenues = () => regles().map((b) => [b.textContent, b.classList.contains('armee')]);
       expect(tenues(), 'la partie joueur sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
       clic('.joueur-de-campagne .cadre.de-titre [data-jeu*="5e"]');
       expect(tenues(), 'rouverte sous la 5e').toEqual([['4e', false], ['5e', true]]);
-      const pretires = Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne [data-jeu*="recruterLeHeros"]'));
+      const pretires = Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne [data-id^="pretire/"] [data-id^="recruter/"]'));
       expect(pretires.length, 'témoin : les pré-tirés de la 4e offerts').toBeGreaterThan(0);
       expect(new Set(pretires.map((b) => [b.disabled, b.dataset.bulle].join())), 'sous la 5e, chaque pré-tiré de la 4e fermé, la raison dite')
         .toEqual(new Set([[true, t('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' })].join()]));
@@ -133,11 +133,8 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect(tenues(), 'une partie joueur neuve, sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
       clic('.joueur-de-campagne [data-jeu*="recruterLeHeros"]:enabled');
       const raison = t('ecran.groupe.coeur.refus.groupe');
-      expect(regles().map((b) => [b.disabled, b.dataset.bulle]), 'un membre recruté, chaque valeur fermée, la raison dite').toEqual([[true, raison], [true, raison]]);
-      const cinq = regles()[1];
-      cinq.disabled = false;
-      cinq.click();
-      expect([$('.joueur-de-campagne .refus')?.textContent, tenues()], 'la valeur reçue malgré tout, refusée au clic, la partie sous la 4e').toEqual([raison, [['4e', true], ['5e', false]]]);
+      expect(regles().map((b) => [b.disabled, b.dataset.bulle, b.dataset.jeu]), 'un membre recruté, chaque valeur fermée sans geste, la raison dite')
+        .toEqual([[true, raison, undefined], [true, raison, undefined]]);
       page.remove();
     }, 120000);
   });

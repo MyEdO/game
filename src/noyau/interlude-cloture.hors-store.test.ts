@@ -20,11 +20,11 @@ import { hasCondition } from '../engine/conditions';
 import { devisDeCloture } from './verdictsDInterlude';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import { isRation } from '../engine/provisions';
+import { isRation } from '../engine/items';
 import { itemFromTrappingById } from '../engine/items';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -72,7 +72,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect(banc.getState().bank, 'témoin : le Mécénat est déposé').toEqual([{ uid: expect.any(String), heroId: a, kind: 'mecenat', brass: 1200, rate: 0 }]);
     banc.setState((s) => ({
       gameTime: 120,
-      pendingOrders: [{ genre: 'commande', heroId: c, trappingId: 'dague' }],
+      pendingOrders: [{ genre: 'commande', heroId: c, articleId: 'dague' }],
       party: s.party.map((h) => (h.id === b ? { ...h, dead: true } : h)),
       interlude: { ...s.interlude!, perHero: {
         ...s.interlude!.perHero,
@@ -151,7 +151,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], refusAuSiegeDuMonde(banc.getState())]);
+    expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], refusAuSiegeDuMonde(banc.getState())]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
@@ -163,7 +163,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'jetFerme', fermeture: 'evenementsATirer' }]);
+    expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'jetFerme', fermeture: 'evenementsATirer' }]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
@@ -200,7 +200,7 @@ describe('Clôture sous la règle `argent-a-gaspiller` — devis = geste = oracl
       return {
         gameTime,
         bank: ri(0, 4) < 3 ? [{ uid: 'depot-sonde', heroId: ids[0], kind: 'planque' as const, brass: ri(1, 900), rate: 0 }] : [],
-        pendingOrders: ri(0, 4) < 2 ? [{ genre: 'commande', heroId: ids[0], trappingId: 'dague' }] : [],
+        pendingOrders: ri(0, 4) < 2 ? [{ genre: 'commande', heroId: ids[0], articleId: 'dague' }] : [],
         party: [...s.party.map((h) => (morts.has(h.id) ? { ...h, dead: true } : h)), ...(intrus ? [intrus] : [])],
         interlude: { ...s.interlude!, perHero },
       };

@@ -65,9 +65,9 @@
   {
     "id": "raisonDuRefus",
     "type": "primitives.manifest",
-    "label": "RaisonDuRefus/RefusDuCanal/RefusNonTentable/entreeDeRefus/humanizeRefus/refusDit",
+    "label": "RaisonDuRefus/FauteDeDonnee/RefusNonTentable/entreeDeRefus/humanizeRefus/texteDeLaFaute",
     "fichier": "src/engine/journal.ts",
-    "concept": "pourquoi un geste, un Test ou une étape de flux n'a pas lieu, en raison typée produite à sa source (`motif`, noms figés par `nomDe`) ; l'entrée `refus` du journal la porte, et le rédacteur unique `humanizeRefus` (`src/noyau/codex/refus.ts`) la rédige au texte `refus.<motif>` pour le journal de l'hôte et `refusDit` rédige au bord de l’hôte un refus du canal (`RefusDuCanal`), une phrase rendue telle quelle",
+    "concept": "pourquoi un geste, un Test ou une étape de flux n'a pas lieu, en raison typée produite à sa source (`motif`, noms figés par `nomDe`) ; l'entrée `refus` du journal la porte, et le rédacteur unique `humanizeRefus` (`src/noyau/codex/refus.ts`) la rédige au texte `refus.<motif>`, au bord de l’hôte ; une faute de donnée (`FauteDeDonnee`), qui ne cite que des ids écrits, se dit aussi sans catalogue (`texteDeLaFaute`)",
     "perimetre": "refus de tentative (`refusNePeutTenter`, `refusPersonneNePeutTenter`), refus de pose d'un navire, traces de la cascade (`traceDeLaRangee`), refus de dépense (`refusDuMontant`, `refusDesPorteurs`), de quai (`refusAQuai`, `refusDeGesteAQuai`), de réparation fluviale et d'entretien du navire, verdict d'ouverture d'un Effet (`refusDOuverture`)",
     "verrou": "raison-du-refus.hors-store.test.ts"
   },
@@ -1591,5 +1591,50 @@
     "concept": "table Markdown rendue d'un en-tête et de lignes de cellules (sans échappement ni alignement), et libellé `nom (id)` d'une entrée de catalogue",
     "perimetre": "générateurs de docs (`scripts/docs/build-*.mjs`) et catalogues de projet (`projets/roguelite/catalogue.ts`, `projets/lustrie/catalogue.ts`)",
     "verrou": "npm run docs:check (sorties des générateurs) ; projets/roguelite/src/jeu/catalogue.test.ts, projets/lustrie/suites/catalogue.test.ts"
+  },
+  {
+    "id": "distanceAuSegment",
+    "type": "primitives.manifest",
+    "label": "carreDeLaDistanceAuSegment/abscisseSurLeSegment",
+    "fichier": "src/geometry/contour.ts",
+    "concept": "carré de la distance d'un point du plan à un segment fermé, au premier bout pour un segment nul, et abscisse de sa projection sur ce segment",
+    "perimetre": "raster de l'œil (`partsDesCases`), mitoyenneté des emprises (`aveugles`), pointeur de l'éditeur de carte (traits des routes et des tracés), aimant et glisser de l'Atelier des emprises",
+    "verrou": "src/noyau/monde/volume/partsDesCases.test.ts, src/noyau/monde/volume/emprises.test.ts, src/noyau/edition/pointeur.test.ts"
+  },
+  {
+    "id": "hauteurDeLApparence",
+    "type": "primitives.manifest",
+    "label": "hauteurDeLApparence",
+    "fichier": "src/noyau/monde/volume/structures.ts",
+    "concept": "hauteur d'un mur d'une apparence de structure : son `wallHeightM`, sinon un étage",
+    "perimetre": "sommet d'un mur d'arête (`sommetDuMur`), hauteur d'une arête dessinée (`etendueDeLArete`), hauteur d'étage d'une emprise (`empriseResolue`)",
+    "verrou": "src/noyau/monde/volume/emprises.test.ts, src/noyau/monde/aretes.test.ts"
+  },
+  {
+    "id": "partsDesCases",
+    "type": "primitives.manifest",
+    "label": "partsDesCases",
+    "fichier": "src/noyau/monde/volume/partsDesCases.ts",
+    "concept": "raster de l'œil d'une scène à emprises : points au pas de 0,25 m libres hors des emprises dilatées du rayon de l'œil, et part principale (plus grande composante 4-connexe) de chaque case",
+    "perimetre": "cases couvertes des emprises (`casesCouvertes`)",
+    "verrou": "src/noyau/monde/volume/partsDesCases.test.ts"
+  },
+  {
+    "id": "generateurDesEmprises",
+    "type": "primitives.manifest",
+    "label": "casesCouvertes/caseMaitresse/aveugles/travees/empriseResolue/facesDeMasse/aretesDesEmprises",
+    "fichier": "src/noyau/monde/volume/emprises.ts",
+    "concept": "générateur des emprises d'une scène : seul producteur de leurs cases couvertes (pas local et case maîtresse), mitoyenneté de leurs côtés, travées, recette tirée par la graine (étages, apparences, pente, faîte), faces de leur masse et arêtes de leurs pans libres",
+    "perimetre": "toute lecture d'une emprise de scène : nappes de toit, volume du monde, arêtes de la scène",
+    "verrou": "src/noyau/monde/volume/emprises.test.ts"
+  },
+  {
+    "id": "cleDInstance",
+    "type": "primitives.manifest",
+    "label": "cleDInstance",
+    "fichier": "src/noyau/monde/aretes.ts",
+    "concept": "clé du groupe d'instances d'une pièce de kit posée : catalogue, famille, pièce, position, étirements horizontal et vertical quantifiés au seizième, écart et palette, sans place, sens ni bloc",
+    "perimetre": "tout hôte qui instancie les pièces des arêtes : la zone three.js (`aretesPosees`), Godot (`_poser`)",
+    "verrou": "src/noyau/monde/aretes.test.ts"
   }
 ]

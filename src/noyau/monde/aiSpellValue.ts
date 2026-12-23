@@ -11,6 +11,7 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import { blessuresDExposition } from '../../engine/passifsDePrivation';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -18,14 +19,15 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { Combatant, Weapon, sommeDesModificateursDR, type EffectSource } from '../../engine/types';
 import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
-import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
+import { attackTestOf, combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
-import { probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
+import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
+import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -62,7 +64,8 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return NaN;
   const policy = getTestPolicy(cat);
-  return probabiliteDeReussite(cibleDuJetDeCombat(targetVal, 'intermediaire', 0, policy, sommeDesModificateursDR(m.modsDR)), policy, cat);
+  const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, policy, sommeDesModificateursDR(m.modsDR)));
+  return probabiliteDeReussite(cible, policy, cat, { solde: soldeDuTest(attacker, attackTestOf(attacker, weapon, opts.kind, { cat }), cible, cat).net, dr: 0 });
 }
 
 /**
@@ -239,7 +242,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return damageOpOutput(op, caster, subject, cat);
     // SOIN — sur un allié/soi (plafonné aux PB manquants) ; `perSL` estimé à `MED_DR`, comme les dégâts.
     case 'heal':
-      return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0) + slBonus(DRS_MEDIANS, op.perSL), missingWounds(subject));
+      return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0) + slBonus(DRS_MEDIANS, op.perSL), op.perdues ? blessuresDExposition(subject, op.perdues) : missingWounds(subject));
     case 'healCaster':
       return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0), missingWounds(subject));
     case 'cureCriticalWound':

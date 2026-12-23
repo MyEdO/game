@@ -60,6 +60,7 @@ import { file as fichierReglesOptionnelles } from '../../data/schemas/defs/regle
 import { file as fichierCargaisons } from '../../data/schemas/defs/cargoes';
 import { file as fichierConstructionNavale } from '../../data/schemas/defs/ship-construction';
 import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schemas/defs/buildings';
+import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } from '../../data/schemas/defs/modeles-de-batiment';
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
@@ -135,7 +136,8 @@ import { damageString } from '../../engine/items';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
-import { AVAILABILITIES, montantAffiche } from '../../engine/types';
+import { AVAILABILITIES, montantAffiche, type Difficulty } from '../../engine/types';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
@@ -166,7 +168,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup, humanizeDonneDuTest } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -846,6 +848,10 @@ function consequencesDeCritique(flow: Flow | undefined, title: string, afficherS
   return rows.length ? { title, layout: 'list', rows } : null;
 }
 
+/** Un Test en clair : ce qu'il teste, puis sa Difficulté. */
+const epreuveDite = (sujet: SujetDuJet, difficulty: Difficulty, cat: Catalogue): string =>
+  [testSkillLabelAuCatalogue(sujet, cat), libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))].join(' ');
+
 function libelleDeJet({ test }: FlowTestNode, cat: Catalogue): string {
   const sujet = testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet');
   // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
@@ -904,12 +910,11 @@ function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): Code
   return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
 }
 
-/** Item Codex d'un Problème de véhicule : la rangée de voyage, ses Dégâts du véhicule et son effet sur les occupants. */
+/** Item Codex d'un Problème de véhicule : la rangée de voyage, son effet sur le véhicule et sur les occupants. */
 function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
   return {
     ...travelEntryItem(e, de, cat),
-    meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
-    sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
+    sections: sections(passiveSection(e.vehicleOps, tr('codex.fiche.effetSurLeVehicule'), cat), passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
   };
 }
 
@@ -1665,7 +1670,7 @@ const CODEX_SPECS = {
   talents: {
     label: 'codex.fiche.talents', genre: 'codex.genre.talents', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('talents', cat).map((e) => depuisEnveloppe(e, {
-      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), fact(tr('codex.fiche.test'), e.test?.raw ?? null), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
+      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), fact(tr('codex.fiche.test'), e.test?.raw ?? humanizeDonneDuTest(e.test, ETATS_DU_CODEX, cat)), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
       sections: sections(
         careerGrantSection(e.passive, undefined, cat),
         passiveSection(e.passive, undefined, cat),
@@ -1773,11 +1778,15 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('maladies', cat).map((m) => depuisEnveloppe(m, {
       sub: m.symptoms.map((s) => refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)).join(', '),
       meta: facts(
-        fact(tr('codex.fiche.contraction'), [testSkillLabelAuCatalogue(sujetDeContraction(m.id, cat), cat), libelleDeDifficulte(m.contractDifficulty, coeurDeLaPartie(cat))].join(' ')),
+        fact(tr('codex.fiche.contraction'), m.contractDifficulty ? epreuveDite(sujetDeContraction(m.id, cat), m.contractDifficulty, cat) : null),
+        fact(tr('codex.fiche.epreuveTiree'), m.epreuveTiree?.entries.map((r) => tr('codex.fiche.rangeeDEpreuve', {
+          tirage: fourchette(r.min, r.max), epreuve: epreuveDite(r.test, r.test.difficulty, cat),
+        })).join(' ; ') ?? null),
         fact(tr('codex.fiche.incubation'), formatDiseaseTime(m.incubation)),
         fact(tr('codex.fiche.duree'), formatDiseaseTime(m.duration)),
         fact(tr('codex.fiche.traitement'), m.traitement ? [refLabelAuCatalogue('skills', { id: HEAL_SKILL }, undefined, cat), libelleDeDifficulte(m.traitement, coeurDeLaPartie(cat))].join(' ') : null),
         fact(tr('codex.fiche.neToucheQue'), m.neToucheQue ? humanizeCondition(m.neToucheQue, [], false, cat) : null),
+        fact(tr('codex.fiche.epargne'), m.epargne ? humanizeCondition(m.epargne, [], false, cat) : null),
         fact(tr('codex.fiche.phasesSuivantes'), m.suite?.map((p) => tr('codex.fiche.phase', {
           symptomes: p.symptoms.map((id) => refLabelAuCatalogue('symptoms', { id }, undefined, cat)).join(', '),
           duree: formatDiseaseTime(p.duree),
@@ -2328,6 +2337,8 @@ const CODEX_SPECS = {
             { t: 'kv', k: tr('codex.fiche.cheminDeRonde'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.cheminDeRonde, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.masseDUnMurPlein'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.masse, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.pontDeNavire'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.pont, undefined, cat) },
+            { t: 'kv', k: tr('codex.fiche.plancherDEmprise'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.plancherDEmprise, undefined, cat) },
+            { t: 'kv', k: tr('codex.fiche.enversDEmprise'), v: refLabelAuCatalogue('materials', defautsDeCompilation.enversDEmprise, undefined, cat) },
           ],
         }),
       }];
@@ -2438,6 +2449,20 @@ const CODEX_SPECS = {
               ? b.features.map((f) => `${propLabel(f.id, cat)} (${libelleDeValeur(buildingAnchorSchema, f.anchor)})`).join(' · ')
               : null,
           ),
+        ),
+      }, cat));
+    },
+  },
+  modelesDeBatiment: {
+    label: 'codex.fiche.modelesDeBatiment', genre: 'codex.genre.modelesDeBatiment', group: 'monde',
+    build: (_bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierModelesDeBatiment);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      return collectionDuCatalogue('modelesDeBatiment', cat).map((m) => depuisEnveloppe(m, {
+        meta: facts(
+          fact(nom('palier'), libelleDeValeur(palierSchema, m.palier)),
+          fact(nom('architecture'), m.architecture && libelleDeValeur(architectureSchema, m.architecture)),
+          fact(nom('fonction'), refLabelAuCatalogue('buildings', m.fonction, undefined, cat)),
         ),
       }, cat));
     },

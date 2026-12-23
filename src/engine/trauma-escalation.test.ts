@@ -3,10 +3,11 @@ import { describe, it, expect } from 'vitest';
 import type { CritDoc, CritEntry, CritEscalation } from '../data/schemas/catalogue/criticals';
 import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriticalEscalation,
   recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
-  traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, plaieDAmputation } from './trauma';
+  traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, surgeryTraumas, plaieDAmputation } from './trauma';
 import { resolveCritique } from './critical';
 import { hasCondition, releaseConditionLocks, tickDurations, poserLEtat, retirerLEtat } from './conditions';
 import { faitsDe } from './faits';
+import { nomDe } from './nom';
 import { applyOps } from './ops';
 import type { Combatant, Trauma, HitLocation } from './types';
 import type { RNG } from './dice';
@@ -188,7 +189,7 @@ describe('#167 — « Pied écrasé » : perte du pied si pas de Chirurgie sous 
   });
   it('Chirurgie AVANT l’échéance (plaie retirée) → pas d’amputation du pied', () => {
     const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: retardee })] });
-    removeSurgicalTrauma(c);
+    removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid);
     const log = tickTraumaRecovery(c, 5, () => {}, cat);
     expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'sequelle'), 'aucune séquelle posée').toEqual([]);
     expect(c.traumas!.some((t) => t.traumaId === retardee)).toBe(false);
@@ -266,7 +267,7 @@ describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé 
     const { penalty, log } = recoverDisabledLimb(c, 't5');
     expect(c.traumas).toHaveLength(0); // le membre désactivé est retiré (usage récupéré)
     expect(penalty).toEqual([{ op: 'testMod', characteristic: 'agilite', amount: -10, movementOnly: true }, { op: 'moveScale', num: 1, den: 2 }]);
-    expect(log.join(' ')).toMatch(/usage du membre récupéré/);
+    expect(log, 'le critique sans fiche se nomme par sa marque').toEqual([{ sorte: 'fait', nom: nomDe(c), fait: { genre: 'sequelle', cible: c.id, camp: 'groupe', fiches: [{ marque: 'Genou démis (jambe perdue)' }], localisation: 'jambeD', valeur: -1 } }]);
   });
 
   // #193 — « Tests effectués avec ce bras » (LDB/AA) : `recoverDisabledLimb` scope le `testMod{characteristic:'capacite-de-combat'}`
@@ -326,7 +327,7 @@ describe('#190 — réouverture (bleedOnReinjury) : chaque Dégât à la Localis
   it('la Chirurgie (removeSurgicalTrauma) retire la plaie → plus de réouverture', () => {
     const c = C({ criticalWounds: 1, traumas: [{ uid: 't12', label: 'Cuisse lacérée', location: 'jambeD', bleedOnReinjury: 1, needsSurgery: true }] });
     expect(reinjuryBleed(c, 'jambeD')).toBe(1);
-    removeSurgicalTrauma(c);
+    removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid);
     expect(reinjuryBleed(c, 'jambeD')).toBe(0);
     expect(c.criticalWounds).toBe(0);
   });

@@ -10,7 +10,7 @@ import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
-import { defile, type LecteurDeTable } from './pages';
+import { defile, tournerLaPage, type LecteurDeTable } from './pages';
 import { champ, ecrireLeCode, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
@@ -82,8 +82,11 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
 /** Les attributs d'un geste : son jeu en JSON. */
 export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
-/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`) et son aperçu. */
-export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}${apercuDe(b.apercu)}`;
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
+ *  son aperçu. MyEdO/game#7525 */
+export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;
+/** Les attributs du bouton `b` (`gesteDuBouton`) et son refus en bulle. */
+export const gesteOuRefus = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
  *  le rend au gabarit, qui ouvre son détail. */
 export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)} data-a="presse" aria-pressed="${pressee}"`;
@@ -181,6 +184,11 @@ export const facesDuD100 = (resultat: string | null): string[] => {
   return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
 };
 
+/** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
+export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
+  ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
+  : esc(j.cible ?? ''));
+
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
 export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
@@ -196,8 +204,8 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
-      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
+      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
+    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 
@@ -547,6 +555,7 @@ export function cliquerAuClavier(racine: HTMLElement): void {
  *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
+    if (tournerLaPage(ev.target)) return;
     const jeu = jeuDuClic(ev.target);
     if (jeu) {
       ev.preventDefault();

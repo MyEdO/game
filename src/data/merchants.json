@@ -38,6 +38,67 @@
     ]
   },
   {
+    "id": "commerce-de-vivres",
+    "type": "merchants",
+    "label": "Commerce de vivres",
+    "category": {
+      "subTypes": [
+        "nourriture-boisson-et-hebergement"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "nourriture-courses-journee",
+      "ration"
+    ]
+  },
+  {
+    "id": "costumier",
+    "type": "merchants",
+    "label": "Costumier",
+    "category": {
+      "subTypes": [
+        "vetements-et-accessoires",
+        "outils-et-necessaires"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "masque",
+      "costume",
+      "costume-de-cour",
+      "necessaire-de-deguisement",
+      "chapeau",
+      "poudre-pour-le-visage"
+    ]
+  },
+  {
+    "id": "fournitures-d-expedition",
+    "type": "merchants",
+    "label": "Fournitures d’expédition",
+    "category": {
+      "subTypes": [
+        "possessions-diverses",
+        "outils-et-necessaires",
+        "nourriture-boisson-et-hebergement"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "corde",
+      "marteau",
+      "crampons",
+      "pioche",
+      "ciseau",
+      "ration",
+      "tente",
+      "sac-de-couchage"
+    ]
+  },
+  {
     "id": "herboriste",
     "type": "merchants",
     "label": "Herboriste",
@@ -49,6 +110,35 @@
     },
     "resaleRate": 0.5,
     "bargainSkill": 40
+  },
+  {
+    "id": "magasin-de-luxe",
+    "type": "merchants",
+    "label": "Magasin de luxe",
+    "category": {
+      "subTypes": [
+        "vetements-et-accessoires",
+        "escrime",
+        "plate",
+        "outils-et-necessaires",
+        "livres-et-documents",
+        "sacs-et-contenants"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "costume-de-cour",
+      "chevaliere",
+      "parfum",
+      "gants",
+      "epee-de-cour",
+      "rapiere",
+      "plastron",
+      "plume-d-oie",
+      "parchemin",
+      "etui-a-parchemin"
+    ]
   },
   {
     "id": "maquignon",
@@ -64,6 +154,32 @@
     "unitKinds": [
       "bete",
       "vehicule-terrestre"
+    ]
+  },
+  {
+    "id": "marche-couvert",
+    "type": "merchants",
+    "label": "Marché couvert",
+    "category": {
+      "subTypes": [
+        "nourriture-boisson-et-hebergement",
+        "vetements-et-accessoires",
+        "possessions-diverses"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "nourriture-courses-journee",
+      "ration",
+      "chapeau",
+      "gants",
+      "bol",
+      "bougie",
+      "couverture",
+      "tasse",
+      "assiette",
+      "couvert"
     ]
   },
   {
@@ -110,6 +226,25 @@
       "biere-pinte",
       "vin-bouteille",
       "nourriture-courses-journee"
+    ]
+  },
+  {
+    "id": "uniformes",
+    "type": "merchants",
+    "label": "Uniformes",
+    "category": {
+      "subTypes": [
+        "vetements-et-accessoires"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 40,
+    "rayon": [
+      "uniforme",
+      "livree",
+      "bottes",
+      "gants",
+      "manteau"
     ]
   }
 ]

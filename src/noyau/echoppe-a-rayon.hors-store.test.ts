@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { t } from '../i18n';
 import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MAJORATION_DU_COLPORTEUR, RAYON_DU_COLPORTEUR, groupeDuColporteur, sceneDuColporteur } from './marchand.testkit';
@@ -73,7 +72,7 @@ describe('l’échoppe à rayon (#5219)', () => {
     banc.getState().fenetreChoisir('marchand', 'payeur', 'c');
     expect(banc.getState().merchant, 'l’échoppe inchangée').toEqual(avant.merchant);
     expect(banc.getState().party).toEqual(avant.party);
-    expect(banc.getState().refus?.raison).toBe(t('mf.bourseDuPayeurInsuffisante', { name: 'C', cost: '1 CO 4/–' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'bourseDuPayeurInsuffisante', qui: 'C', cout: { gold: 1, silver: 4, brass: 0 } });
   });
 
   it('le panier se juge contre la bourse du payeur : a ne couvre pas la lanterne, le groupe si', () => {
@@ -81,7 +80,7 @@ describe('l’échoppe à rayon (#5219)', () => {
     const ajouter = () => marchandEnVue(banc.getState())!.etal.flatMap((f) => f.articles).find((a) => a.id === 'lanterne')!.ajouter.refus;
     expect(ajouter(), 'la cotisation').toBeNull();
     banc.getState().fenetreChoisir('marchand', 'payeur', 'a');
-    expect(ajouter(), 'la bourse de a').toBe(t('mf.bourseDuPayeurInsuffisante', { name: 'A', cost: '1 CO 4/–' }));
+    expect(ajouter(), 'la bourse de a').toEqual({ motif: 'bourseDuPayeurInsuffisante', qui: 'A', cout: { gold: 1, silver: 4, brass: 0 } });
   });
 
   it('sans payeur, le groupe se cotise dans son ordre', () => {

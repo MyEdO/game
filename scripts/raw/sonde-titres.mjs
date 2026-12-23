@@ -66,10 +66,11 @@
 // de titre (`livresATitres`) ; un livre non sondable la refuse.
 //
 // Usage :
-//   node scripts/raw/sonde-titres.mjs <id> [--boites <boites.json>] [--json <sortie.json>]
+//   node scripts/raw/sonde-titres.mjs <id> [--formes <F[,F…]>] [--boites <boites.json>] [--json <sortie.json>]
 //   npx tsx scripts/guards/lib/regenStock.mts scripts/raw/sonde-titres.mjs [--lot <#N …>]
 //   `--boites` : le JSON de `scripts/raw/lib/pdf-lignes.py` déjà produit (sinon la sonde le produit
-//   dans un dossier temporaire) ; `--json` : les sites, pour la réparation, HORS du dépôt.
+//   dans un dossier temporaire) ; `--json` : les sites, pour la réparation, HORS du dépôt ; `--formes` : ces
+//   seules formes. Un livre sans `gabaritTitre` ne se sonde qu'aux formes de `SANS_GABARIT`, à demander.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -78,7 +79,7 @@ import { fileURLToPath } from 'node:url'
 import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe, normalize, pdfRequisDe } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { lignes } from './lib/colonnes.mjs'
-import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estLigneDeTable, estSeparateur, graphieDuFichier, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { FOLIO_ATTR, foliosRoulants } from '../../src/data/schemas/source/ancre-vide.ts'
 import { grasOuvert, prosePrecedenteCoupee, recoller } from './lib/titres-soudes.mjs'
 import { canoniser, relatifSousRacine } from '../docs/lib/chemin-mesure.mjs'
@@ -305,7 +306,7 @@ export function classer(pages, fichiers, gabarit) {
   }
   const pris = new Set()
   let curseur = { f: -1, l: -1 }
-  const adresse = (f, l) => `${fichiers[f].nom.slice(0, 3)}:${l + 1}`
+  const adresse = (f, l) => `${graphieDuFichier(fichiers[f].nom)}:${l + 1}`
   /** L'en-tête du bloc de tableau contigu qui porte la ligne `l` (la ligne elle-même hors tableau). */
   const enteteDeTable = (f, l) => {
     const x = fichiers[f].lignes
@@ -630,7 +631,7 @@ export function classer(pages, fichiers, gabarit) {
     const de = t.titreMd?.f
     if (vers == null || de == null || de === vers.f) return {}
     const ok = fichiers[vers.f].page <= t.page && t.page <= fichiers[vers.f].pageFin
-    return { interFichiers: `${fichiers[de].nom.slice(0, 3)} → ${fichiers[vers.f].nom.slice(0, 3)}, p.${t.page} ${ok ? 'dans' : 'HORS de'} ${fichiers[vers.f].page}-${fichiers[vers.f].pageFin}`, horsDecoupe: !ok }
+    return { interFichiers: `${graphieDuFichier(fichiers[de].nom)} → ${graphieDuFichier(fichiers[vers.f].nom)}, p.${t.page} ${ok ? 'dans' : 'HORS de'} ${fichiers[vers.f].page}-${fichiers[vers.f].pageFin}`, horsDecoupe: !ok }
   }
   titres.forEach((t, i) => {
     const base = { famille: t.famille, page: t.page, colonne: t.colonne, x0: t.x0, y0: t.y0, titre: t.texte }
@@ -976,13 +977,22 @@ function livre(id, lecteur) {
   return { dir, fichiers, gabarit: gabaritTitreDe(id) }
 }
 
-/** Les sites d'un livre lu au lecteur `lecteur` : `boites` = le JSON de `pdf-lignes.py` (sinon lu au PDF).
- *  @param {string} id @param {object[] | null} [boites] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
-export function sondeDuLivre(id, boites = null, lecteur = LECTEUR_DU_DISQUE) {
+/** Les formes dont la preuve ne lit aucune typographie de titre. */
+const SANS_GABARIT = new Set(['T'])
+/** Le gabarit d'un livre qui n'en déclare pas : aucune ligne du PDF n'y est un titre. */
+const GABARIT_VIDE = { titre: { police: '' }, accompagnement: [], encadre: { police: '' }, capitales: { police: '' }, intertitre: { police: '' }, exclusions: [], glyphes: [] }
+
+/** Les sites d'un livre lu au lecteur `lecteur` : `boites` = le JSON de `pdf-lignes.py` (sinon lu au PDF), `formes` =
+ *  les seules formes à rendre (toutes par défaut). `null` pour un livre sans `gabaritTitre`, sauf si toutes ses
+ *  `formes` sont de `SANS_GABARIT`.
+ *  @param {string} id @param {object[] | null} [boites] @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur]
+ *  @param {string[] | null} [formes] */
+export function sondeDuLivre(id, boites = null, lecteur = LECTEUR_DU_DISQUE, formes = null) {
   const { dir, fichiers, gabarit } = livre(id, lecteur)
-  if (!gabarit) return null
+  if (!gabarit && !formes?.every((f) => SANS_GABARIT.has(f))) return null
   const brut = boites ?? boitesDuPdf(id)
-  return { dir, fichiers, ...classer(brut.map((p) => ({ page: p.page, lignes: lignes(p.boites), cercles: p.cercles ?? [] })), fichiers, gabarit) }
+  const { sites, titres } = classer(brut.map((p) => ({ page: p.page, lignes: lignes(p.boites), cercles: p.cercles ?? [] })), fichiers, gabarit || GABARIT_VIDE)
+  return { dir, fichiers, titres, sites: formes ? sites.filter((s) => formes.includes(s.forme)) : sites }
 }
 
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'sonde-titres-stock.json')
@@ -1058,9 +1068,16 @@ function main() {
     const i = args.indexOf(nom)
     return i >= 0 ? args[i + 1] : null
   }
-  const id = args.find((a, i) => !a.startsWith('--') && !['--boites', '--json'].includes(args[i - 1]))
+  const id = args.find((a, i) => !a.startsWith('--') && !['--boites', '--json', '--formes'].includes(args[i - 1]))
   if (!id) {
-    console.error('usage : node scripts/raw/sonde-titres.mjs <id> [--boites <boites.json>] [--json <sortie.json>]')
+    console.error('usage : node scripts/raw/sonde-titres.mjs <id> [--formes <F[,F…]>] [--boites <boites.json>] [--json <sortie.json>]')
+    process.exitCode = 2
+    return
+  }
+  const formes = args.includes('--formes') ? String(opt('--formes') ?? '').split(',') : null
+  const inconnues = formes?.filter((f) => !FORMES.includes(f)) ?? []
+  if (inconnues.length) {
+    console.error(`sonde-titres : --formes, forme(s) inconnue(s) « ${inconnues.join(', ')} » — connues : ${FORMES.join(', ')}`)
     process.exitCode = 2
     return
   }
@@ -1070,22 +1087,27 @@ function main() {
     process.exitCode = 2
     return
   }
-  const sonde = sondeDuLivre(id, opt('--boites') ? JSON.parse(readFileSync(opt('--boites'), 'utf8')) : null)
+  const sonde = sondeDuLivre(id, opt('--boites') ? JSON.parse(readFileSync(opt('--boites'), 'utf8')) : null, LECTEUR_DU_DISQUE, formes)
+  if (!sonde && formes) {
+    console.error(`sonde-titres : ${id} n'a pas de \`gabaritTitre\` — seule(s) forme(s) sondable(s) : ${[...SANS_GABARIT].join(', ')}`)
+    process.exitCode = 2
+    return
+  }
   if (!sonde) {
     console.error(`sonde-titres : ${id} déclare \`gabaritTitre: null\` — aucun titre à sonder`)
     return
   }
   const { sites, titres } = sonde
-  for (const fam of FAMILLES) {
+  for (const fam of formes ? [] : FAMILLES) {
     const de = titres.filter((t) => t.famille === fam)
     console.log(`${id} [${fam}] : ${de.length} titres au PDF, ${de.filter((t) => t.forme === 'ok').length} à leur place`)
   }
-  for (const f of FORMES) {
+  for (const f of formes ?? FORMES) {
     const de = sites.filter((s) => s.forme === f)
     const parFamille = Object.entries(comptesParFamille(de, FAMILLES)).map(([fam, n]) => `${fam} ${n}`).join(' · ')
     const parFichier = {}
     for (const s of de) {
-      const k = (s.site ?? s.cible ?? '---').slice(0, 3)
+      const k = (s.site ?? s.cible ?? '---').split(':')[0]
       parFichier[k] = (parFichier[k] ?? 0) + 1
     }
     console.log(`== ${f} : ${de.length} (${parFamille})  ${Object.entries(parFichier).map(([k, v]) => `${k}×${v}`).join(' ')}`)

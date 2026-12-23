@@ -51,7 +51,7 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
       ] }] }],
     }],
     worldMap: { places: [{ id: 'l', when: flag('lieu,!produit,!par-action') }], routes: [{ id: 'r', when: flag(' route ') }] },
-    narratif: { cloture: { when: flag('clos') } },
+    narratif: { clotures: [{ id: 'fin', when: flag('clos') }] },
   });
 
   it('lieu, route, clôture, déclencheur (`when` et `flow`), action, rencontre, choix, `if` de dialogue, `gate` de test, `cancelFlag` sont NOMMÉS ; un drapeau posé dans `usable.actions[].flow` ou `triggers[].flow` ne l’est pas', () => {
@@ -66,7 +66,7 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
       's › rencontre r : état sosie',
       'carte › lieu l : drapeau lieu',
       'carte › route r : drapeau route',
-      'narratif › clôture : drapeau clos',
+      'narratif › fin « fin » : drapeau clos',
       's › déclencheur u : drapeau annule',
     ]);
   });

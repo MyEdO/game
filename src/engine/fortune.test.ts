@@ -116,7 +116,7 @@ describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutatio
   const extenue = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 1 };
   const blessureRendue = { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: 1 };
   const inconscient = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.inconscient, valeur: 1 };
-  const retrait = { genre: 'retrait', cible: 'h', camp: 'groupe', raison: 'destin', valeur: -1 };
+  const retrait = { genre: 'presence', cible: 'h', camp: 'groupe', raison: 'destin', valeur: -1 };
 
   it('0 PB, 1 Hémorragique, en rencontre : Destin, Hémorragique et sa sortie (LDB 16 l.109), Blessure, Inconscient, retrait, dans cet ordre', () => {
     const c = heros(0, [{ id: COND.hemorragique, value: 1 }]);

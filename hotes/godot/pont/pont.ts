@@ -140,7 +140,7 @@ import {
   entreesDesFiches,
   paquetDisqueDuJeu,
   type Livre,
-  humanizeRefus, refusDit,
+  humanizeRefus,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -533,7 +533,7 @@ export interface VueDuPont {
    * la projection commune aux hôtes (`projeter`, `src/hote/projection.ts`), sans borne : Godot reçoit chaque liste
    * entière. Ses champs sont des données, jamais du texte mis en forme. Elle porte notamment `fenetre`
    * (`fenetreDuJeu` : la clé de la fenêtre qui tient la main, son propriétaire, ses gestes, `fermes` (chaque geste que
-   * son flux de jet ferme maintenant, par sa clé, avec sa raison en mots du joueur, `fermeturesDeLaFenetre`), l'id de
+   * son flux de jet ferme maintenant, par sa clé, avec sa raison typée, `fermeturesDeLaFenetre`), l'id de
    * la rangée que ses gestes désignent), `jets` (`jetsEnVue`), et `combat`, avec `barre` (`etatDeLaBarre` :
    * `{ forme, raison }`), `offres` (`offresDeLActif`), `cibles` (`validTargets`), `apercu` (`battle.preview` :
    * `{ genre, cible, case, cout }`) et `voisins` (les combattants en vue, chacun avec ses États `{ id, valeur }`) ; hors
@@ -841,7 +841,8 @@ export interface MondeDuPont {
  * Les ornements servis sur une nappe de toit reposent sur leur modèle. Les planches et échantillons obtenus par
  * `creerPontFige` gardent l'intégralité des recettes pour le repli local de Godot.
  * Par `appeler`, ses tableaux en nombres.
- * Par `appelerEnOctets`, l'en-tête d'`enOctets` (`EnteteDesMorceaux`, `pont/octets.ts`) : ses tableaux en bornes.
+ * Par `appelerEnOctets`, l'en-tête d'`enOctets` (`EnteteDesMorceaux`, `pont/octets.ts`) : ses tableaux en bornes, sans
+ * ses UV (`uv`), que Godot ne lit pas.
  */
 export interface MorceauxDuPont {
   /** les morceaux du volume demandés (`MorceauDuMonde`). */
@@ -1679,6 +1680,15 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * dans celle du mur qui la porte (`paletteDeLApparence`, `src/noyau/monde/aretes.ts`), `{}` hors du catalogue ; la
      * hauteur de son mur en mètres, `wallHeightM` sinon un étage, le dénivelé des cases qu'elle sépare pour une échelle ;
      * son bloc `<z>/<bx>/<by>`, celui de sa case à sa couche (`blocDeLaCase`, `src/noyau/monde/volume/volume.ts`).
+     * Suivent celles des pans libres des emprises de la scène (`aretesDesEmprises`, `src/noyau/monde/volume/emprises.ts`),
+     * une par travée non masquée et par étage (une travée masquée ne porte pas d'arête) : sa clé
+     * `emprise|<id>|<côté>|<travée>|<étage>`, les cases de la carte à un demi-mètre de part et d'autre de son milieu (au
+     * plus deux, la case de son dehors d'abord), son milieu et son sens en cases continues, son dehors à
+     * `(-sens.y, sens.x)`, le pied et la hauteur de son étage, sa pièce (au rez, la porte fermée reportée à la travée la
+     * plus proche du milieu qui ne recouvre aucune voisine ; sinon une fenêtre ou un mur), `seule`, la famille du kit
+     * et la palette de l'apparence de son étage, le bloc de la case de son dehors, et `surLaMasse` : `{ emplacements,
+     * aLaHauteurDuModele }`, les emplacements de palette de la pièce que pose un hôte sur la face de masse, reculée pour
+     * que le parement de son kit tombe au plan de son milieu, à la hauteur de son modèle pour une porte.
      * `{ cotesDeMarches }` : les côtés des cases de marches de la scène (`cotesDeMarchesDeLaScene`,
      * `src/noyau/monde/cotesDeMarches.ts`), vides sans scène, sous la même clé de relecture. Chacun : `{ cle, case,
      * cote, classe, pieces, entree, sortie, famille, position, cases, milieu, sens, pied, bloc }`, sa clé
@@ -2071,7 +2081,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'heberger' };
         poserLOuverture(enCours);
         void leSalon.heberger(
-          o.partie.etat, (action, args, siege) => refusDit(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
+          o.partie.etat, (action, args, siege) => humanizeRefus(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
           aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });

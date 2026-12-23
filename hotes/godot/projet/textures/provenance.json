@@ -923,6 +923,42 @@
     "licence": "CC0-1.0",
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
+  "prop--verre-bouteille-vert.jpg": {
+    "sha256": "db24ac7062def8ff5c3e60ec228aaad84a0bf946b84cc1bbd7debe1c56fc4d5f",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--verre-bouteille-vert.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#31583c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--verre-bouteille-vert.neutre.jpg": {
+    "sha256": "9d644326369fabb62dddd0d8ecd6a1195c00de7bc5ca8738bf158c1732eee7d6",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4313 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile ( +clone -blur 0x40 -auto-level ) -compose SoftLight -composite -compose Over -auto-level +level 45%,100% -blur 0x14 -auto-level +level 90%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--verre-bouteille-vert.normale.jpg": {
+    "sha256": "03f08107cc57e1962004fda5a102d3595b399417a7172bdfb619680dedeb7226",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--verre-bouteille-vert.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--verre-bouteille-ambre.jpg": {
+    "sha256": "6c4b3b302019c9e787bb767c0a1a34cd8a55b207c3bb752b99d0323ce17a50fb",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--verre-bouteille-ambre.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#91531d ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--verre-bouteille-ambre.neutre.jpg": {
+    "sha256": "9d644326369fabb62dddd0d8ecd6a1195c00de7bc5ca8738bf158c1732eee7d6",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4313 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile ( +clone -blur 0x40 -auto-level ) -compose SoftLight -composite -compose Over -auto-level +level 45%,100% -blur 0x14 -auto-level +level 90%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--verre-bouteille-ambre.normale.jpg": {
+    "sha256": "03f08107cc57e1962004fda5a102d3595b399417a7172bdfb619680dedeb7226",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--verre-bouteille-ambre.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
   "prop--emaille.jpg": {
     "sha256": "ce4c974133857a322897a839793e8d2b1095169f6ad26cb011cbf65d991f7417",
     "source": "fabriquée par ImageMagick ; dérivée de prop--emaille.neutre.jpg",
@@ -1102,6 +1138,42 @@
     "source": "https://ambientcg.com/view?id=Leather007 (Leather007_1K-JPG.zip : Leather007_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "prop--brique.jpg": {
+    "sha256": "8450ece5487a06cd1172079e1446db344bd6a7a66e49a5ad185704eaae9ae01c",
+    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg) ; dérivée de prop--brique.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#5a3a2c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--brique.neutre.jpg": {
+    "sha256": "0da1327ae156ee52f1f2c8e95763525775d7edd802ca9607be2d35c83e78bfe2",
+    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--brique.normale.jpg": {
+    "sha256": "e374ed5bca7d465080844491f17e3a4f9dfe55eb181152d9787efac7fa82c6b2",
+    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "prop--croute.jpg": {
+    "sha256": "692f94783bdbba31b99cf22363626c3e87c0585034b29709dd4d1aee587c82ee",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--croute.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#8a5628 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--croute.neutre.jpg": {
+    "sha256": "8ef15e27d41aa3167f11c43a60cc67822f4bc787ae69949034abd5496c572923",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 7142 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile ( +clone -blur 0x40 -auto-level ) -compose SoftLight -composite -compose Over -auto-level +level 45%,100% -blur 0x6 -auto-level +level 55%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--croute.normale.jpg": {
+    "sha256": "c65b1fb8fef7d25ab628cdc3b4d9444f9b5468fccbf59e65a4d969122fa8d4c5",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--croute.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
   "prop--terre-cuite.jpg": {
     "sha256": "db2f37634b7d6fa99509c73fdf5cc5794f20e8d32af7e68f8b900afc35c6694f",
@@ -1390,5 +1462,347 @@
     "source": "fabriquée par ImageMagick ; dérivée de prop--rune-chaos.neutre.jpg",
     "licence": "CC0-1.0",
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "terrain--pave-de-ville.jpg": {
+    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_diff_2k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1536x1536! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "e9bb2db2c932070a219875b61deba9393a2933dbd7652d3948f557dec33e16ea"
+  },
+  "terrain--pave-de-ville.normale.jpg": {
+    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_nor_gl_2k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1536x1536! -strip -quality 90",
+    "sha256": "a3a7f633e0be8fc221fe5a8ee827a35ed7ddb87eb49f849d0b0f8c31bd61d819"
+  },
+  "terrain--pave-de-ville.arm.jpg": {
+    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_arm_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
+    "sha256": "030fe19caa3830959ab4f0d6b1a47f252bfab25b89c793bbfd30c6aad6604356"
+  },
+  "roof--toit-ardoise-de-ville.jpg": {
+    "source": "https://polyhaven.com/a/roof_slates_02 (roof_slates_02_diff_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "b021bb19469195618cf182174f3b0b09ccf7e64bfa2f2044a9260ef82ea68ab8"
+  },
+  "roof--toit-ardoise-de-ville.normale.jpg": {
+    "source": "https://polyhaven.com/a/roof_slates_02 (roof_slates_02_nor_gl_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "45e5b58726fc179fe31bc22e096e726c8a77639febf6d04862d2d81b30ef25e3"
+  },
+  "roof--toit-ardoise-de-ville.arm.jpg": {
+    "source": "https://polyhaven.com/a/roof_slates_02 (roof_slates_02_arm_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
+    "sha256": "e7aa8214d943dc1e2c61323cf0052544c0627684171d3a61156fc7a5b9287760"
+  },
+  "structure--mur-en-pierre-de-ville.jpg": {
+    "source": "https://polyhaven.com/a/rustic_stone_wall_02 (rustic_stone_wall_02_diff_1k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "114ee0a628a07101367fd4e864511c5cf5225905575921564dfd0669c6983b4d"
+  },
+  "structure--mur-en-pierre-de-ville.normale.jpg": {
+    "source": "https://polyhaven.com/a/rustic_stone_wall_02 (rustic_stone_wall_02_nor_gl_1k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "e252740e3256ad44815f40cbdbf2afdf3fd78eeab1a9cf699ee358836b959357"
+  },
+  "structure--mur-en-pierre-de-ville.arm.jpg": {
+    "source": "https://polyhaven.com/a/rustic_stone_wall_02 (rustic_stone_wall_02_arm_1k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
+    "sha256": "5f1d12045a30cd88fb4484a3af70655c0efbed41fe797b072f2d8497579f0d27"
+  },
+  "structure--mur-a-ossature-en-bois-de-ville.jpg": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_diff_1k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "c94df4ee426da3e8a00d35757519cbacfe1cdbc3e93c8e862b0bb31b6e4f7c60"
+  },
+  "structure--mur-a-ossature-en-bois-de-ville.normale.jpg": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_nor_gl_1k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "7ede8db83f0f0d4314b5762c611f3799e2295303630bc0ec135195d14fe48f26"
+  },
+  "structure--mur-a-ossature-en-bois-de-ville.arm.jpg": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_arm_1k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
+    "sha256": "f6b6562c3042f335e1d7cf3c98fa20132131e02b539c905b413a7876a296b9cb"
+  },
+  "structure--mur-enduit-de-ville.jpg": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_diff_1k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "c94df4ee426da3e8a00d35757519cbacfe1cdbc3e93c8e862b0bb31b6e4f7c60"
+  },
+  "structure--mur-enduit-de-ville.normale.jpg": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_nor_gl_1k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "7ede8db83f0f0d4314b5762c611f3799e2295303630bc0ec135195d14fe48f26"
+  },
+  "structure--mur-enduit-de-ville.arm.jpg": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_arm_1k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
+    "sha256": "f6b6562c3042f335e1d7cf3c98fa20132131e02b539c905b413a7876a296b9cb"
+  },
+  "structure--mur-enduit-a-la-chaux-de-ville.jpg": {
+    "source": "https://polyhaven.com/a/rough_plaster_03 (rough_plaster_03_diff_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "19d3af932d9c5c9c9e7853054bfb864f23a54fc6ea2762de8706d2e0c09a9300"
+  },
+  "structure--mur-enduit-a-la-chaux-de-ville.normale.jpg": {
+    "source": "https://polyhaven.com/a/rough_plaster_03 (rough_plaster_03_nor_gl_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "d42bd58dd9c2afaec049247887d11a74a552f4c5b7ce59ed8f66bcd39df26cf5"
+  },
+  "structure--mur-enduit-a-la-chaux-de-ville.arm.jpg": {
+    "source": "https://polyhaven.com/a/rough_plaster_03 (rough_plaster_03_arm_1k.jpg, Rob Tuytel)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
+    "sha256": "cbc9d5be37e9c8fa58eeccd2a90798343862d7ed904b5852a0bed70d0cddbc20"
+  },
+  "stone.webp": {
+    "source": "https://polyhaven.com/a/old_stone_wall_02 (old_stone_wall_02_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/stone.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "5c991cb0a7658a89dc27d85ce3c6cac5fa6734abe200b7afe228e243812f9e8e"
+  },
+  "stoneN.webp": {
+    "source": "https://polyhaven.com/a/old_stone_wall_02 (old_stone_wall_02_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/stoneN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "39352477f7f4cb0897ac26f4ee84ab1529485240fa160506b803b16cf8aba80e"
+  },
+  "stoneA.webp": {
+    "source": "https://polyhaven.com/a/old_stone_wall_02 (old_stone_wall_02_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/stoneA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "85acdc973114e01523d20ce097d14d78f04db5f7ca7e9124322e079a85ec94d0"
+  },
+  "brick.webp": {
+    "source": "https://polyhaven.com/a/castle_brick_01 (castle_brick_01_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/brick.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "a0315c4f05de9658d1459a3f992a2b51f5930a1d0169bb29a3d8b680ff25a538"
+  },
+  "brickN.webp": {
+    "source": "https://polyhaven.com/a/castle_brick_01 (castle_brick_01_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/brickN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "79adbb36f73cf50e2ee9f7934c6d4ec7872bf127d144ee57df86413e56bb665d"
+  },
+  "brickA.webp": {
+    "source": "https://polyhaven.com/a/castle_brick_01 (castle_brick_01_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/brickA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "3a03957fc2bbb80ecbc4372c7de8813ec338e2c215e4e4357714a586b64cacd6"
+  },
+  "oak.webp": {
+    "source": "https://polyhaven.com/a/medieval_wood (medieval_wood_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/oak.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "1a7c2cd4473bf726109dd83f5b0f420dac6b7ec603d137098b63172826102aa6"
+  },
+  "oakN.webp": {
+    "source": "https://polyhaven.com/a/medieval_wood (medieval_wood_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/oakN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "af5f097779d8439b39b43c2b37431b14962be3f1287dbc5a4081b40a82fe1554"
+  },
+  "oakA.webp": {
+    "source": "https://polyhaven.com/a/medieval_wood (medieval_wood_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/oakA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "90ed41c7f3cc0dc3a3ef1540c6e98b093ee4fb83c80b3666f89da28e05e35cea"
+  },
+  "lime.webp": {
+    "source": "https://polyhaven.com/a/rough_plaster_03 (rough_plaster_03_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/lime.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "ddfcfae6876f2db610def8c66698cbe818a80df7cf0f67bd40d53f09b88039b6"
+  },
+  "limeN.webp": {
+    "source": "https://polyhaven.com/a/rough_plaster_03 (rough_plaster_03_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/limeN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "8c6798273d831b9392bc05441bfe7c5596877415f47c2e9ada56532bf32fc9f5"
+  },
+  "limeA.webp": {
+    "source": "https://polyhaven.com/a/rough_plaster_03 (rough_plaster_03_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/limeA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "b2fd81fd41675b0ce6dedf82567cc15a2fbc51a5c26364fdc98dfa82abfcaea6"
+  },
+  "roof.webp": {
+    "source": "https://polyhaven.com/a/roof_slates_02 (roof_slates_02_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/roof.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "38126f6c1d91f9daef5463eeb2fcb21984c077356eda3ef42b4af1db8a9e520d"
+  },
+  "roofN.webp": {
+    "source": "https://polyhaven.com/a/roof_slates_02 (roof_slates_02_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/roofN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "9bdfeca4026c24721f3f1f23b5c804eff79955113f5c984e46f8a362cec0e7fc"
+  },
+  "roofA.webp": {
+    "source": "https://polyhaven.com/a/roof_slates_02 (roof_slates_02_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/roofA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "2d5bcbea9b4569bc4b21107d16d6565a601002a38891665015da666b83563eed"
+  },
+  "door.webp": {
+    "source": "https://polyhaven.com/a/wooden_gate (wooden_gate_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/door.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "46224a2c2f54ee1b38ed9417d15ac6ec95c36a2b09acda99ae23e492bd1b51de"
+  },
+  "doorN.webp": {
+    "source": "https://polyhaven.com/a/wooden_gate (wooden_gate_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/doorN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "78b1eb295bb715a846fa770e575897f00d65a14854c0a2e9f993dfb05e800cd1"
+  },
+  "doorA.webp": {
+    "source": "https://polyhaven.com/a/wooden_gate (wooden_gate_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/doorA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "af77476493d14aa2560435d38efb2f1a810e0fa2ab44997db426e38dde1d0fed"
+  },
+  "ash.webp": {
+    "source": "https://polyhaven.com/a/rough_wood (rough_wood_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/ash.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "3a5a15ee85a5ea6724d479b8a7a12e905ffe9f2f1de1421ba3d5e7de0d7b78e8"
+  },
+  "ashN.webp": {
+    "source": "https://polyhaven.com/a/rough_wood (rough_wood_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/ashN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "921f305b513370d852a0bc605d57552da514a91e6ce53e63f49d9da8efd1f028"
+  },
+  "ashA.webp": {
+    "source": "https://polyhaven.com/a/rough_wood (rough_wood_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/ashA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "dcf7df335d61a082858a117c2254c115a0625ac0ac083cfbe77a1acd770658be"
+  },
+  "worn.webp": {
+    "source": "https://polyhaven.com/a/weathered_brown_planks (weathered_brown_planks_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/worn.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "79f66e5728b7f4e1488a208d774aa74276eca81497f581ded6e2a748f1b96bea"
+  },
+  "wornN.webp": {
+    "source": "https://polyhaven.com/a/weathered_brown_planks (weathered_brown_planks_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/wornN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "8eba0a4603d4cea5eecae414a0600d635d4d881d3fd7db5a1a3727d3af1e1048"
+  },
+  "wornA.webp": {
+    "source": "https://polyhaven.com/a/weathered_brown_planks (weathered_brown_planks_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/wornA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "fb69455b2c097b577e717a76d702e97fed60d612fe7dc57f3b812adbf71a6789"
+  },
+  "fieldstone.webp": {
+    "source": "https://polyhaven.com/a/rustic_stone_wall_02 (rustic_stone_wall_02_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/fieldstone.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "e57a55e2fed657de5ff36b6c781c0f2467846834d7e0e008046296b46c00c0f5"
+  },
+  "fieldstoneN.webp": {
+    "source": "https://polyhaven.com/a/rustic_stone_wall_02 (rustic_stone_wall_02_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/fieldstoneN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "6f40bc054c2670f4cb0790208ee27e2083d2eec5d8856f051692faf3cc5dd7c9"
+  },
+  "fieldstoneA.webp": {
+    "source": "https://polyhaven.com/a/rustic_stone_wall_02 (rustic_stone_wall_02_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/fieldstoneA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "8bd910b22c6e4fe1eca0748d2fb08c2a3e502bfb0e85ca929c1e075b52894ec5"
+  },
+  "clay.webp": {
+    "source": "https://polyhaven.com/a/medieval_red_brick (medieval_red_brick_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/clay.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "4a5a98cceacdcde69f4bdc36811181c7855687eaf051a0ce711da46c46edcb14"
+  },
+  "clayN.webp": {
+    "source": "https://polyhaven.com/a/medieval_red_brick (medieval_red_brick_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/clayN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "9e49eb9243bff669ffc243de735b8c194091ad804cf3a69bf412365b007f9706"
+  },
+  "clayA.webp": {
+    "source": "https://polyhaven.com/a/medieval_red_brick (medieval_red_brick_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/clayA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "82747a2328f17bb6c4b066f0e3f76933301fbb336963933a0517906a2628ba92"
+  },
+  "mortar.webp": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/mortar.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "09b9257eddc69219fe585cda70bd7b77ebed715e56998623f75028982354d9c9"
+  },
+  "mortarN.webp": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_nor_gl_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/mortarN.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "8fe965351fc058195812c7774c37f46da2b0229f765ab15a3461fd77a139f64f"
+  },
+  "mortarA.webp": {
+    "source": "https://polyhaven.com/a/plaster_stone_wall_01 (plaster_stone_wall_01_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/mortarA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "c9e7c4d212771188f7e2d81d8b79c44cc5185f735269a23274307b93f7e743ce"
+  },
+  "street.webp": {
+    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/street.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "d3345fa213bce13135d461520d6933e37b19ca791b44cc3031103692a8332e43"
+  },
+  "rough.webp": {
+    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/rough.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 87 method 5",
+    "sha256": "2483fe792c6ea2d4377d6b49559d4021fad9a5971cacda9a0f345c93e3a0f962"
+  },
+  "streetA.webp": {
+    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/streetA.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 87 method 5, canal bleu remplacé par la hauteur (streetD.jpg, déplacement de cobblestone_floor_05)",
+    "sha256": "34136871636f2ff024878f39cf14700e6e50139ec3e8be66a23851991a19332e"
+  },
+  "mud.webp": {
+    "source": "https://polyhaven.com/a/brown_mud_leaves_01 (brown_mud_leaves_01_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/mud.webp",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
+    "sha256": "375f1e5125ef5673cf380093fe877708311d1158e5661df67fa022643ce164ab"
+  },
+  "facades.png": {
+    "source": "image générée par Codex pour l'utilisateur (verbatim du 2026-12-17 : « Tu sais c'est codex qui a fait ces images ») ; octets du prototype d'Ubersreik, dist/assets/facades.png",
+    "licence": "image générée pour l'utilisateur, reprise à sa demande (#7142) (LICENSE-images-generees.txt)",
+    "traitement": "aucun : octets du prototype",
+    "sha256": "a267c11eaba852a0c11379fda247770dc8d6d736e59058c8068b266cb5f70e66"
+  },
+  "sky.png": {
+    "source": "image générée par Codex pour l'utilisateur (verbatim du 2026-12-17 : « Tu sais c'est codex qui a fait ces images ») ; octets du prototype d'Ubersreik, dist/assets/sky.png",
+    "licence": "image générée pour l'utilisateur, reprise à sa demande (#7142) (LICENSE-images-generees.txt)",
+    "traitement": "aucun : octets du prototype",
+    "sha256": "e632b2e39da1fbbe8363c4713ed55319c0450b34ec9dfb3c704b30fda28ca7f2"
   }
 }

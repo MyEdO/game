@@ -16,7 +16,7 @@ import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalo
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_EMPREINTES } from '../noyau/monde/sceneRulesCatalogue.testkit';
 import { LIVRE_DU_PERSONNAGE, terrainDeTest } from '../noyau/monde/sceneCatalogue.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from '../engine/issueDeTest';
 
@@ -105,7 +105,7 @@ describe('applySummon', () => {
   it('Réanimation : invoque BFM + DR créatures alliées, placées et insérées dans l’ordre', () => {
     const c = caster(); // BFM = 4
     const h = harness(battle([c]));
-    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, allyOfCaster: true, despawnIfCasterDown: true }, { rng: desDuTest, issue: issueDeMarge(2), rounds: null, label: 'Réanimation' });
+    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, allyOfCaster: true, despawnIfCasterDown: true }, { rng: desDuTest, issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
     const summons = h.state().battle.combatants.filter((x) => x.summon);
     expect(summons.length).toBe(4 + 2); // BFM(4) + DR(2)
     expect(summons.every((s) => s.kind === 'heros')).toBe(true); // camp du lanceur héros
@@ -114,7 +114,17 @@ describe('applySummon', () => {
     const order = h.state().battle.order;
     expect(new Set(order).size).toBe(order.length); // AUCUN doublon (order ≠ baseOrder dédoublés)
     expect(h.state().battle.baseOrder).not.toBe(h.state().battle.order); // dédoublés à l'insertion
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/invoque 6/);
+    const source = { entite: { kind: 'sort', id: idSort }, libelle: 'Réanimation' };
+    expect(lines).toEqual(summons.map((s) => ({ sorte: 'fait', fait: { genre: 'presence', cible: s.id, camp: 'groupe', raison: 'invocation', valeur: 1 }, nom: nomDe(s), source })));
+  });
+
+  it('hors rencontre, rien n’est posé et l’entrée le dit (#6387)', () => {
+    const c = caster();
+    const h = harness(battle([c]));
+    const horsRencontre: Get = () => ({ ...h.get(), battle: null });
+    expect(applySummon(horsRencontre, h.set, c, { creature: { id: zombie }, count: 2 }, { rng: desDuTest }))
+      .toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'invocationHorsRencontre' } }]);
+    expect(h.state().battle.combatants).toEqual([c]);
   });
 
   it('un nombre tombé à zéro n’amène personne, et le dit', () => {
@@ -171,8 +181,7 @@ describe('purgeExpiredSummons', () => {
     expect(purgeExpiredSummons(h.get, h.set, b, 2)).toHaveLength(0); // pas encore
     const invoque = garanti(b.combatants.find((x) => x.summon), loup, 'loup invoqué');
     const gone = purgeExpiredSummons(h.get, h.set, b, 3); // round 3 ≥ 3 → dissipe
-    expect(faitsDe(gone), 'LDB 46 l.93 : EXACTEMENT sa sortie de la rencontre, sans ligne').toEqual([{ genre: 'retrait', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
-    expect(gone.filter((e) => e.sorte === 'ligne')).toEqual([]);
+    expect(faitsDe(gone), 'LDB 46 l.93 : EXACTEMENT sa sortie de la rencontre').toEqual([{ genre: 'presence', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
     expect(b.combatants.some((x) => x.summon)).toBe(false);
     expect(b.order).toEqual([c.id]);
     expect(b.baseOrder).toEqual([c.id]);
@@ -188,8 +197,7 @@ describe('purgeExpiredSummons', () => {
     const squelettes = b.combatants.filter((x) => x.summon);
     expect(squelettes).toHaveLength(2);
     const gone = purgeExpiredSummons(h.get, h.set, b, 5); // les 2 squelettes s'effondrent
-    expect(faitsDe(gone)).toEqual(squelettes.map((x) => ({ genre: 'retrait', cible: x.id, camp: campOf(x), raison: 'finDInvocation', valeur: -1 })));
-    expect(gone.filter((e) => e.sorte === 'ligne')).toEqual([]);
+    expect(faitsDe(gone)).toEqual(squelettes.map((x) => ({ genre: 'presence', cible: x.id, camp: campOf(x), raison: 'finDInvocation', valeur: -1 })));
     expect(b.combatants.filter((x) => x.summon)).toHaveLength(0);
     expect(b.order).toEqual([c.id]);
     expect(b.baseOrder).toEqual([c.id]);

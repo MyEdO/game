@@ -261,14 +261,12 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
+  it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
     const agg = aggregateActivityOutcomes([
       mkRes({ actorId: 'a', success: true, stageOutcome: 'suppressExposure' }),
       mkRes({ actorId: 'b', success: false, stageOutcome: 'suppressExposure' }), // échec : pas de porte
-      mkRes({ actorId: 'c', success: true, stageOutcome: 'countsAsRest' }),
-      mkRes({ actorId: 'd', success: true, stageOutcome: 'countsAsRest' }),
       mkRes({ actorId: 'e', success: true, sl: 3, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'f', success: true, sl: 2, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'j', success: true, sl: 0, stageOutcome: 'campCare' }),
@@ -279,7 +277,6 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
     expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
-    expect(agg.selfByHero).toEqual({ c: ['countsAsRest'], d: ['countsAsRest'] }); // individuel par héros
   });
 });
 

@@ -10,7 +10,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import { applyOps, type OpsCtx, type GameOp } from './ops';
 import { syncDerivedConditions, COND, poserLEtat } from './conditions';
-import { type Applique, type FaitApplique, estUnGain, faitsDe } from './faits';
+import { type Applique, type FaitApplique, estUnGain, faitsDe, gainsSommes } from './faits';
 import { nomDe, poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -152,18 +152,38 @@ describe('applyOps rend ses faits en entrées', () => {
     expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -12 }]);
   });
 
+  it('`plusLourds` : les objets les plus lourds partent, l’équipé en dernier, jusqu’à l’Encombrement gardé (Lustria 83 l.120)', () => {
+    const c = heros();
+    const objet = (uid: string, enc: number, equipped = false) => ({ uid, label: uid, kind: 'misc' as const, qualities: [], enc, equipped });
+    c.items = [objet('leger', 1), objet('lourd', 5), objet('moyen', 3), objet('porte', 3, true)];
+    appliquer([{ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 4 }], c);
+    expect(c.items.map((i) => i.uid)).toEqual(['leger', 'porte']);
+    appliquer([{ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 4 }], c);
+    expect(c.items.map((i) => i.uid), 'déjà sous l’Encombrement gardé : rien ne part').toEqual(['leger', 'porte']);
+    c.items = [{ ...objet('bourse', 0), money: { gold: 1000, silver: 0, brass: 0 } }, objet('leger', 1), { ...objet('jambe', 2, true), subType: 'protheses' }];
+    appliquer([{ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 4 }], c);
+    expect(c.items.map((i) => i.uid), 'la bourse part pour le poids de ses pièces, la prothèse portée ne pèse rien').toEqual(['leger', 'jambe']);
+  });
+
   it('un bien sorti n’est pas un gain, un bien entré en est un', () => {
     const bien = { genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') } } as const;
     expect([estUnGain({ ...bien, valeur: -1 }), estUnGain({ ...bien, valeur: 2 })]).toEqual([false, true]);
   });
 
-  it('l’objet perdu se dit par EXACTEMENT un fait de possession négatif, sans ligne', () => {
+  it('les gains se somment par cible et par objet, les pertes et les autres faits laissés', () => {
+    const bien = { genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') } } as const;
+    const autre = { ...bien, cible: 'autre' };
+    const argent = { genre: 'argent', ...sur } as const;
+    expect(gainsSommes([{ ...bien, valeur: 1 }, { ...argent, valeur: 12 }, { ...bien, valeur: -1 }, { ...autre, valeur: 3 }, { ...bien, valeur: 2 }]))
+      .toEqual([{ ...bien, valeur: 3 }, { ...argent, valeur: 12 }, { ...autre, valeur: 3 }]);
+  });
+
+  it('l’objet perdu se dit par EXACTEMENT un fait de possession négatif', () => {
     const catalogue = catalogueDeLaBabiole();
     const c = heros();
     appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
     const a = appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], c, { catalogue });
     expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1 }]);
-    expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(c.items).toEqual([]);
   });
 

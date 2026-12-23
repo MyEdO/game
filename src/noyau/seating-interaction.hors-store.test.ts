@@ -12,7 +12,7 @@ import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
@@ -54,8 +54,8 @@ function poser(pos: { x: number; y: number }, seatAssignments?: Scene['seatAssig
 }
 
 const poseDuMeneur = () => seatPoseOf(banc.getState().scene!, MENEUR, CAT);
-const dernierJournal = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]) ?? ''; };
-const journalEntier = () => banc.getState().journal.map((e) => texteDe(e)).join(' | ');
+const dernierJournal = () => { const j = banc.getState().journal; return texteRedige(j[j.length - 1]) ?? ''; };
+const journalEntier = () => banc.getState().journal.map((e) => texteRedige(e)).join(' | ');
 const derniereEntree = () => banc.getState().journal.slice(-1)[0];
 /** Le geste du meneur `h` qui prend place ou se lève. */
 const DU_MENEUR = (verbe: 'sAsseoir' | 'seLever') => ({ sorte: 'geste', acteur: { id: 'h', nom: 'H' }, geste: { verbe } });
@@ -120,7 +120,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
     poser({ x: ABORD_NORD.x + 1, y: ABORD_NORD.y });
     banc.getState().interagirAvecLEntite(PROP);
     expect(poseDuMeneur()).toBeNull();
-    expect(banc.getState().refus?.raison).toContain('Vous devez rejoindre la place');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'placeHorsDeLAbord' });
   });
 
   it('toutes les places prises → refus explicite, aucune écriture', () => {
@@ -129,7 +129,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
     const avant = banc.getState().scene!;
     banc.getState().interagirAvecLEntite(PROP);
     expect(poseDuMeneur()).toBeNull();
-    expect(banc.getState().refus?.raison).toContain('Toutes les places sont occupées');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'sansPlaceLibre' });
     expect(banc.getState().scene).toBe(avant); // aucune écriture de scène
   });
 
@@ -201,7 +201,7 @@ describe('meuble à places ET fouillable — les deux affordances restent atteig
     expect(banc.getState().journal, 'le journal NOMME le geste joué').toContainEqual(FOUILLE_PRISE);
     // …et une fois épuisée, le meuble dit la seule chose qui reste vraie.
     banc.getState().interagirAvecLEntite(PROP);
-    expect(banc.getState().refus?.raison).toContain('Toutes les places sont occupées');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'sansPlaceLibre' });
   });
 
   it('un meuble à places SANS fouille ne journalise jamais la fouille', () => {

@@ -8,6 +8,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { checkPartyWiped } from './partyWipe';
+import { refusDEntree } from './partyFlow';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -52,6 +53,40 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     banc.setState({ party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno' })] });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(false);
     expect(banc.getState().partyWiped).toBe(false);
+  });
+
+  it('un damné quitte le groupe, son bien au doyen ; il ne se réengage plus (LDB 19 l.89)', () => {
+    const damne = hero({ id: 'h2', label: 'Bruno', damned: true, outOfRencontre: true });
+    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2' }] as never });
+    expect(checkPartyWiped(banc.getState, banc.setState)).toBe(false);
+    const s = banc.getState();
+    expect(s.party.map((h) => h.id)).toEqual(['h1']);
+    expect(s.possessions.map((p) => p.ownerId)).toEqual(['h1']);
+    expect(s.successionDeDestinee.retires).toEqual({ h2: { damne: true } });
+    expect(refusDEntree(s, 'h2')).toEqual({ motif: 'herosDamne' });
+  });
+
+  it('une séquence ouverte retient le départ du damné jusqu’à sa clôture', () => {
+    banc.setState({ party: [hero(), hero({ id: 'h2', label: 'Bruno', damned: true, outOfRencontre: true })], pendingCascade: { participants: [] } as never });
+    checkPartyWiped(banc.getState, banc.setState);
+    expect(banc.getState().party).toHaveLength(2);
+  });
+
+  it('le dernier héros debout damné : défaite, et le damné reste à l’écran de fin', () => {
+    banc.setState({ party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', damned: true })] });
+    expect(checkPartyWiped(banc.getState, banc.setState)).toBe(true);
+    expect(banc.getState()).toMatchObject({ partyWiped: true, party: [{ id: 'h1' }, { id: 'h2' }] });
+  });
+
+  it('le groupe aux gages d’une autre compagnie : il tient tant qu’un des siens y vit, mort avec le dernier (MyEdO/game#7024)', () => {
+    const groupe = banc.getState().compagnieDuGroupe;
+    const juger = (mort: boolean, party: Combatant[]) => {
+      banc.setState({ partyWiped: false, party, compagnies: [{ id: 'employeur', reserve: [{ heros: hero({ id: 'h2', dead: mort, gages: { detacheDe: groupe } } as never) }] }] as never });
+      return checkPartyWiped(banc.getState, banc.setState);
+    };
+    expect([juger(false, []), juger(false, [hero({ dead: true })]), juger(true, [])]).toEqual([false, false, true]);
+    banc.setState({ partyWiped: false, party: [], compagnies: [] });
+    expect(checkPartyWiped(banc.getState, banc.setState), 'une partie sans héros').toBe(false);
   });
 
   it('EN COMBAT : no-op (la défaite reste gérée par checkBattleOver via `battle`)', () => {

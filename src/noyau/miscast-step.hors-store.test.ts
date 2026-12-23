@@ -383,14 +383,13 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
         hero,
         journal: peche(faitsDe(banc.getState().journal)),
         revelation: peche(revelees),
-        lignes: banc.getState().journal.filter((e) => e.sorte === 'ligne' && /Péché/.test(e.texte)),
       };
     };
     const un = colere(1);
     const attendu = [{ genre: 'peche', cible: un.hero.id, camp: 'groupe', valeur: -1, total: 0 }];
-    expect([un.journal, un.revelation, un.lignes]).toEqual([attendu, attendu, []]);
+    expect([un.journal, un.revelation]).toEqual([attendu, attendu]);
     const zero = colere(0);
-    expect([zero.journal, zero.revelation, zero.lignes]).toEqual([[], [], []]);
+    expect([zero.journal, zero.revelation]).toEqual([[], []]);
   });
 
   it('SONDE B — un Péché GAGNÉ pendant la fenêtre de pose n’est pas écrasé : l’expiation DÉCRÉMENTE le vivant', () => {

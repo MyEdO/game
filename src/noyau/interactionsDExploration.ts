@@ -2,8 +2,9 @@
  *  l'assise et la fouille de pièce (#1687). */
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, type RefusDuCanal } from '../engine/journal';
+import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { ActionGate } from './actionRegistry';
 import {
   actionsAuthorees,
   actionsDe,
@@ -11,6 +12,7 @@ import {
   cleActionJouee,
   estCapacite,
   estUtilisable,
+  libelleDAction,
   objetDuSol,
   type ActionOfferte,
   type CapaciteId,
@@ -30,7 +32,8 @@ import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { refusDAcces } from './worldMap';
 import { membreParId, placeDuHeros } from './compagnies';
-import type { OffreDEtablissement, TempsDActivite } from '../data/schemas/grammaire/offre';
+import { actionNommeeAuCatalogue, type Offre, type OffreDEtablissement, type TempsDActivite } from '../data/schemas/grammaire/offre';
+import type { NomDeDonnee } from '../i18n/playerText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow, Suite } from './pendings';
 import { EMPTY_FLOW, reecrireFlow, walkFlow, type FlowTest } from '../engine/flowCore';
@@ -56,10 +59,8 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
-import type { ActionGate } from './actionRegistry';
 import type { Jeu, PendingInteract } from './etat';
 import type { Combatant } from '../engine/types';
-import type { RefusGeste } from './gesteDArete';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
 
@@ -97,7 +98,7 @@ function placesLibres(scene: Scene, entityId: string, cat: Catalogue) {
  *  2026-08-24 : la raison au survol). */
 export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine'], cat: Catalogue = catalogueDuProcessus()): ActionGate {
   if (origine !== 'assise' || placesLibres(scene, ent.id, cat).length) return { ok: true };
-  return { ok: false, reason: t('seating.occupied') };
+  return { ok: false, reason: { motif: 'sansPlaceLibre' } };
 }
 
 /** Une offre d'`actionsDe`, et le prix résolu de l'action authorée payante qu'elle joue (`prixHorsChoix`). */
@@ -113,25 +114,32 @@ const offresDe = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPri
 const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
   offre?.origine === 'capacite' && estCapacite(offre.id) && CAPACITES[offre.id].pendantLesAchatsDInterlude === true;
 
+/** Le nom de l'offre `id` visée parmi les offres `offres` de son porteur, sinon celui du catalogue des actions ; `null` :
+ *  rien ne la nomme. */
+export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[], id: string): NomDeDonnee | null {
+  const visee = offres.find((o) => o.id === id) ?? (actionNommeeAuCatalogue(id) ? { id } : undefined);
+  return visee ? dataLabel(libelleDAction(visee)) : null;
+}
+
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
  *  la main, le combat, l'offre absente (hors des offres d'`actionsDe`, d'une entité en embuscade, ou pendant un dialogue),
  *  hors de portée (`aPorteeDe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
-function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RefusDuCanal | null {
+function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
     && fenetreDuJeu(s)?.cle === 'interlude' && estLoffreDeCommerce(offre) && ent && entiteConnue(s, ent);
-  if (surfaceTientLaMain(s) && !achatDInterlude) return t('jouerAction.refus.mainTenue');
-  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
+  if (surfaceTientLaMain(s) && !achatDInterlude) return { motif: 'mainTenue' };
+  if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
   if (achatDInterlude) {
     const refus = refusDeDecisionDeGroupe(s);
     if (refus) return refus;
   }
-  if (!ent || !offre) return t('refus.offreAbsente', { action: actionId });
-  if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
+  if (!ent || !offre) return { motif: 'offreAbsente', action: nomDeLOffreVisee(ent?.usable?.actions ?? [], actionId) };
+  if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
   return action ? refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags)) : null;
 }
@@ -166,7 +174,7 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
-export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RefusDuCanal | null {
+export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
@@ -175,13 +183,13 @@ export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow,
 
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
  *  sous le contexte de sa compagnie (`ccDuHeros`). PUR. MyEdO/game#7105 */
-export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): RefusDuCanal | null {
+export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): RaisonDuRefus | null {
   return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
  *  sans Test ou quand il le peut. PUR. LDB 09 l.30 */
-function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): RefusDuCanal | null {
+function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): RaisonDuRefus | null {
   let skill: FlowTest['skill'];
   walkFlow(flow, (n) => (n.kind === 'test' ? ((skill = n.test.skill), 'stop') : undefined));
   return skill && !peutTenter(preneur, { skill }, cat) ? refusNePeutTenter(preneur, { skill }) : null;
@@ -227,8 +235,8 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
-  const refus = prise.debits
-    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
+  const refus: RaisonDuRefus | null = prise.debits
+    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
@@ -306,8 +314,11 @@ export type IntentionDExploration =
   | { kind: 'jouer'; id: string; actionId: string }
   | { kind: 'rejoindre'; plan: ExploreMovePlan; pending: PendingInteract }
   | { kind: 'marcher'; plan: ExploreMovePlan }
-  | { kind: 'refus'; message: string }
+  | { kind: 'refus'; raison: RaisonDuRefus }
   | { kind: 'annuler' };
+
+/** Le nom de l'entité que dit un refus ; `null` : elle n'en a pas. */
+const nomAuJoueur = (nom: string | undefined): NomDeDonnee | null => (nom === undefined ? null : dataLabel(nom));
 
 export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entiteId: string | null): IntentionDExploration | null {
   const sc = s.scene;
@@ -321,7 +332,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
-    : { kind: 'refus', message: sc.layers.length > 1 ? t('marche.aucunCheminALEtage', { x: tuile.x, y: tuile.y, z: tuile.z ?? 0 }) : t('marche.aucunChemin', { x: tuile.x, y: tuile.y }) };
+    : { kind: 'refus', raison: { motif: 'aucunChemin', x: tuile.x, y: tuile.y, etage: sc.layers.length > 1 ? tuile.z ?? 0 : null } };
   const presetDe = presetDuNarratif(s.campaignNarratif);
   // MEUBLE À PLACES : il AJOUTE l'assise sans retirer d'affordance ; sans place servable, la chaîne des offres reprend
   // (son offre d'assise, `actionsDe`, le garde utilisable).
@@ -340,13 +351,13 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.partyPos, ent)) return { kind: 'refus', message: t('exploration.figurantMuet', { who: nomDe(ficheExigeeDuPnjDeScene(s, ent)) }) };
+    if (aPorteeDe(s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
     return marcherOu(sansChemin);
   }
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
   if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
-    return marcherOu({ kind: 'refus', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
+    return marcherOu({ kind: 'refus', raison: { motif: 'propInerte', objet: nomAuJoueur(nomDEntite(ent, presetDe, cat)) } });
   }
   return marcherOu(sansChemin);
 }
@@ -406,18 +417,18 @@ function sasseoirA(get: Get, set: Set, entityId: string): void {
   // UN SEUL message par situation : la place visée est partie (course perdue) ou toutes sont
   // prises → « occupé » ; il en reste une, mais pas sous les pieds → « rejoindre la place ».
   const { scene: apres, catalogue: catApres } = get();
-  refuserGeste(get, set, t(apres && placesLibres(apres, entityId, catApres).length ? 'seating.mustReachApproach' : 'seating.occupied'));
+  refuserGeste(get, set, { motif: apres && placesLibres(apres, entityId, catApres).length ? 'placeHorsDeLAbord' : 'sansPlaceLibre' });
 }
 
 /** La fouille de la pièce : la scène et la pièce où le groupe se tient, ou le refus nommé. Le verbe `fouillerLaPiece`,
  *  sa touche et son bouton la lisent. */
-export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomFocus } | RefusGeste {
-  if (!s.scene) return { refus: 'geste.refus.aucuneScene', vars: {} };
-  if (s.mode !== 'exploration') return { refus: 'fouille.refus.horsExploration', vars: {} };
+export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomFocus } | { refus: RaisonDuRefus } {
+  if (!s.scene) return { refus: { motif: 'sansScene' } };
+  if (s.mode !== 'exploration') return { refus: { motif: 'fouilleHorsExploration' } };
   const porteur = porteurDExploration(s);
   if ('refus' in porteur) return porteur;
   const piece = roomFocusAt(s.scene, s.partyPos);
-  return piece ? { scene: s.scene, piece } : { refus: 'fouille.refus.horsPiece', vars: {} };
+  return piece ? { scene: s.scene, piece } : { refus: { motif: 'horsPiece' } };
 }
 
 export function creerActionsDInteraction(get: Get, set: Set) {
@@ -433,7 +444,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
         case 'jouer': get().poserLInteraction(null); get().jouerAction(intention.id, intention.actionId); return;
         case 'rejoindre': get().poserLInteraction(intention.pending); marcherLeChemin(get, intention.plan.path); return;
         case 'marcher': get().poserLInteraction(null); marcherLeChemin(get, intention.plan.path); return;
-        case 'refus': get().poserLInteraction(null); refuserGeste(get, set, intention.message); return;
+        case 'refus': get().poserLInteraction(null); refuserGeste(get, set, intention.raison); return;
         case 'annuler': get().poserLInteraction(null); return;
         default: return intention satisfies never;
       }
@@ -474,7 +485,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // Actions authorées toutes ÉPUISÉES et rien d'autre à offrir : on le dit (le halo, lui, s'est
       // déjà éteint). Le décor en PORTE (l'auteur en a posé), aucune n'est plus jouable.
       if (!horsPortee && ent.usable?.actions?.length && !actionsAuthorees(ent, get().flags).length)
-        refuserGeste(get, set, t('store.searchedAlready', { what: nomDEntite(ent, presetDuNarratif(get().campaignNarratif), catalogue) ?? t('store.searchedFallback') }));
+        refuserGeste(get, set, { motif: 'toutTrouve', objet: nomAuJoueur(nomDEntite(ent, presetDuNarratif(get().campaignNarratif), catalogue)) });
     },
     /**
      * EXÉCUTEUR UNIQUE d'une offre d'exploration (#1687) : `actionsDe` DIT ce qui est offert, `jouerAction`
@@ -519,10 +530,10 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     },
     tenterLeTest: (skill, difficulty, heroId) => {
       const etat = get();
-      if (etat.mode !== 'exploration' || etat.dialogue) return void refuserGeste(get, set, t('tenterLeTest.refus.horsExploration'));
-      if (surfaceTientLaMain(etat)) return void refuserGeste(get, set, t('tenterLeTest.refus.mainTenue'));
+      if (etat.mode !== 'exploration' || etat.dialogue) return void refuserGeste(get, set, { motif: 'testHorsExploration' });
+      if (surfaceTientLaMain(etat)) return void refuserGeste(get, set, { motif: 'mainTenue' });
       const heros = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
-      if (heroId !== undefined && !heros) return void refuserGeste(get, set, t('tenterLeTest.refus.horsDuGroupe', { id: heroId }));
+      if (heroId !== undefined && !heros) return void refuserGeste(get, set, { motif: 'herosAbsentDuGroupe' });
       if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }));
       if (!openSkillTest(get, set, { skill, difficulty }, condCtx(get), EMPTY_FLOW, EMPTY_FLOW, heros ? { actorId: heros.id } : undefined)) {
         refuserGeste(get, set, refusPersonneNePeutTenter({ skill }));
@@ -531,7 +542,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     fouillerLaPiece: () => {
       const jeu = get();
       const fouille = fouilleOuverte(jeu);
-      if ('refus' in fouille) return void refuserGeste(get, set, t(fouille.refus, fouille.vars));
+      if ('refus' in fouille) return void refuserGeste(get, set, fouille.refus);
       // La MÊME entrée qu'il y ait des portes ou non, qu'un Test échoue ou non : seule une réussite parle.
       get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'fouiller' }));
       cloturer(get, set, runFlow(get, set, fouilleDeLaPiece(fouille.scene, fouille.piece, jeu.catalogue), t('eff.titreDeDecouverte')), [

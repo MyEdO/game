@@ -1464,6 +1464,7 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
+  "clotures": [],
   "documents": [
    {
     "id": "document-de-test",

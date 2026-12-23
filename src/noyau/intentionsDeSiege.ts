@@ -16,7 +16,7 @@ import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, 
 import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 type Table = typeof FLOW_VERBS;
 
@@ -96,7 +96,7 @@ const OUVERTURE_DES_FLUX = {
   // deux armes, que joue le clic du combattant.
   mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },
   // Combat : ciblage (targetingModes). Infirmerie : le brouillon de l'ouverture et du patient choisi (`brouillonTenu`).
-  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir'], parMonde: ['ouvrirLeMedecin'] },
+  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir', 'ouvrirLeMedecin'] },
   chirurgie: { interne: 'medicFlow.lancerLActeDeSoin (jetLancer d’un acte d’opération ou de sa reprise)' },
   corruption: { interne: 'exposition/seuil : combatEffects (Effect) et corruptionFlow.gainCorruption' },
   test: { parMonde: ['tenterLeTest'], interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },
@@ -124,7 +124,7 @@ export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';
  *     le premier refus dit pendant cet appel est rendu au siège distant.
  */
 export function appliquerLIntentionDUnSiege(
-  get: Get, siege: number, action: string, args: readonly unknown[], rendreLeRefus?: (raison: RefusDuCanal) => void,
+  get: Get, siege: number, action: string, args: readonly unknown[], rendreLeRefus?: (raison: RaisonDuRefus) => void,
 ): IssueDIntention {
   if (!GUEST_INTENTS.has(action)) return 'hors-allowlist';
   const etat = get();
@@ -134,7 +134,7 @@ export function appliquerLIntentionDUnSiege(
   }
   const fn = (etat as unknown as Record<string, unknown>)[action];
   if (typeof fn === 'function') {
-    let refus: RefusDuCanal | undefined;
+    let refus: RaisonDuRefus | undefined;
     withActingSeat(siege, () => (fn as (...a: readonly unknown[]) => void)(...args), {
       get,
       refuser: (raison) => { refus ??= raison; },

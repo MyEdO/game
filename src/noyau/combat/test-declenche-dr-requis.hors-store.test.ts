@@ -27,6 +27,8 @@ const CAT = (() => {
   });
 })();
 
+const SANS_CONDITION = () => false;
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
@@ -69,7 +71,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
 
   it('Test de chacun : réussi SOUS le DR exigé, il prend la branche échec', () => {
     const H = heros();
-    runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...TEST, chacun: true }, reussite: EMPTY_FLOW, echec: ECHEC }, 'DR exigé');
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...TEST, chacun: 'tous' }, reussite: EMPTY_FLOW, echec: ECHEC }, 'DR exigé');
     const etape = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeChacun');
     expect(etape?.requireSL, 'la bande porte le DR exigé de la donnée').toBe(3);
     expect(jouer()).toBe('testDeChacun');
@@ -99,7 +101,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
 
   it('Test de chacun : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {
     const H = heros();
-    runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...BONUS, chacun: true }, reussite: REUSSITE, echec: EMPTY_FLOW }, 'Bonus de DR');
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...BONUS, chacun: 'tous' }, reussite: REUSSITE, echec: EMPTY_FLOW }, 'Bonus de DR');
     expect(jouer()).toBe('testDeChacun');
     expect(marque(H), 'branche réussite jouée').toBe(true);
   });
@@ -128,8 +130,8 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
     const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];
     imposerLesD100(autre, sien);
     if (voie === 'bande') {
-      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', undefined, CAT);
-      const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, CAT)!;
+      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, 0, CAT);
+      const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, SANS_CONDITION, CAT)!;
       startCascade(banc.getState, banc.setState, { title: 'Opposé', purpose: 'test', steps: [step] });
     } else {
       resolveFlowTest({ get: banc.getState, set: banc.setState, target: porteur, caster: adverse, label: 'Opposé' }, { kind: 'test', test: OPPOSE, ...branches }, EMPTY_FLOW);

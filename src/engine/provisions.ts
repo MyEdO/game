@@ -31,7 +31,7 @@ import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import { campDuJet, type ContexteDuJet, type EntreeDuJournal, type SourceDuFait, type SujetDuCamp } from './journal';
 import { passiveMods } from './trauma';
-import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from './items';
+import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from './items';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 
@@ -79,12 +79,6 @@ export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueD
   return (c.traits ?? []).reduce((f, t) => Math.max(f, entreeDe('traits', t.id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
 }
 
-/** L'objet est-il une ration de voyage (LDB 66 l.20) ? Capacité par-OBJET `isRations`,
- *  NON gatée sur le port (on mange depuis le sac) — lue PAR ID dans le catalogue (≠ nom — multilangue-safe). */
-export function isRation(it: ItemInstance): boolean {
-  return itemCapability(it, 'isRations');
-}
-
 /** Nombre de rations portées par un héros. */
 export function rationCount(c: Combatant): number {
   return (c.items ?? []).filter(isRation).length;
@@ -127,6 +121,14 @@ export function feedFromMeal(c: Combatant): Applique {
   return affame ? [entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))] : [];
 }
 
+/** `c` se nourrit-il du fourrage que son groupe cherche (`nourriParLeFourrage`) ? CRB 021 l.618-620 */
+export const estNourriParLeFourrage = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'nourriParLeFourrage');
+
+/** Nourrit pour la journée (`feedFromMeal`) ceux de `membres` que le fourrage nourrit (`estNourriParLeFourrage`). */
+export function nourrirParLeFourrage(membres: readonly Combatant[], cat: Catalogue): Applique {
+  return membres.filter((h) => estNourriParLeFourrage(h, cat)).flatMap((h) => feedFromMeal(h));
+}
+
 /** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
  *  LDB 18 l.338 ; valeur maison `animal-neglige` (`stakes.json`) */
 export function jourSansSoins(c: Combatant): void {
@@ -140,8 +142,10 @@ export interface FoodUpkeepResult {
   rationConsumed: boolean;
   /** Dégâts nets déjà appliqués par `loseWounds`. */
   damage: number;
-  /** Journal (Tests de faim, malus — la consommation silencieuse est agrégée par l'appelant). */
+  /** Journal (Tests de faim, malus). */
   log: EntreeDuJournal[];
+  /** Ce que le repas a pris aux biens du héros (`GardeManger`). */
+  vivres: Applique;
 }
 
 type Besoin = 'faim' | 'soif';
@@ -179,7 +183,7 @@ function appliquerLaPrivation(
       continue;
     }
     etat.failures++;
-    const degats = etat.failures > 1 ? degatsDePrivation(be, rng) : 0;
+    const degats = etat.failures > 1 ? degatsDePrivation(be, d10(rng)) : 0;
     damage += degats;
     const consequences: Applique = [];
     reconcilierLesBlessures(c, consequences, cat);
@@ -215,27 +219,41 @@ export function applySoifTest(
   return appliquerLaPrivation(c, 'soif', issue, be, rng, cat);
 }
 
-/** LDB 18 l.338 et CRB 037 l.63. Le malus au DR entre dans la cible avant le verdict du Test. */
+/** Le malus du Test de privation suivant d'`etat`, compté ; le malus au DR entre dans la cible avant le verdict du Test.
+ *  LDB 18 l.338 ; CRB 037 l.63 */
+function malusDePrivation(etat: HungerState | ThirstState, cat: Catalogue) {
+  const rang = etat.tests;
+  if (momentDeLaRecuperation(cat) === 'finDuJour') etat.tests++;
+  const suivant = garanti(ligneDeRegle('faim-et-soif', 'test-suivant', { ajuste: (m) => m * rang }, cat), 'faim-et-soif', 'rangée test-suivant');
+  return { suivant, value: 'value' in suivant ? suivant.value || 0 : 0, dr: estLigneDeDR(suivant) ? suivant.dr || 0 : 0 };
+}
+
+/** Le Test de privation au malus `m`, tel que le remet l'entretien. LDB 18 l.338 ; CRB 037 l.63 */
+const testDePrivation = (besoin: Besoin, base: number, { suivant, value, dr }: ReturnType<typeof malusDePrivation>): Parameters<UpkeepDeferTest>[0] => ({
+  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty: TEST_D_ENTRETIEN.difficulte,
+  ...('value' in suivant ? { mods: [{ ...suivant, value }] } : { modsDR: estLigneDeDR(suivant) && dr ? [suivant] : [] }),
+});
+
+/** LDB 18 l.338 et CRB 037 l.63 */
 function eprouverLaPrivation(
   c: Combatant, besoin: Besoin, etat: HungerState | ThirstState, base: number, be: number, rng: RNG,
   defer: UpkeepDeferTest | undefined, cat: Catalogue,
 ): IssueDuTest {
-  const rang = etat.tests;
-  if (momentDeLaRecuperation(cat) === 'finDuJour') etat.tests++;
-  const suivant = garanti(ligneDeRegle('faim-et-soif', 'test-suivant', { ajuste: (m) => m * rang }, cat), 'faim-et-soif', 'rangée test-suivant');
-  const value = 'value' in suivant ? suivant.value || 0 : 0;
-  const dr = estLigneDeDR(suivant) ? suivant.dr || 0 : 0;
-  const difficulty = TEST_D_ENTRETIEN.difficulte;
+  const malus = malusDePrivation(etat, cat);
   if (defer) {
-    defer({ kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty,
-      ...('value' in suivant ? { mods: [{ ...suivant, value }] } : { modsDR: estLigneDeDR(suivant) && dr ? [suivant] : [] }) });
+    defer(testDePrivation(besoin, base, malus));
     return { log: [], damage: 0 };
   }
-  const jet = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, base, difficulty, rng, value, undefined, cat, [], dr);
+  const { value, dr } = malus;
+  const jet = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, base, TEST_D_ENTRETIEN.difficulte, rng, value, undefined, cat, [], dr);
   const ligne = jetDEntretien(c, jet, { id: besoin, malus: Math.abs(value || dr), ...(dr ? { enDR: true } : {}) });
   const issue = appliquerLaPrivation(c, besoin, jet.success, be, rng, cat);
   return { log: [ligne, ...issue.log], damage: issue.damage };
 }
+
+/** Le Test de Faim de `c` hors de ses jours sans manger. Mute `c`. LDB 18 l.338 ; Lustria 83 l.119 */
+export const testDeFaimHorsDesJours = (c: Combatant, base: number, cat: Catalogue): Parameters<UpkeepDeferTest>[0] =>
+  testDePrivation('faim', base, malusDePrivation(c.hunger ??= { days: 0, tests: 0, failures: 0 }, cat));
 
 /** Source des vivres d'un repas : prend `besoin` rations, dit dans `a` ce qu'elle prend aux biens d'un héros, et rend le
  *  vivre qui a nourri (`RepasDuJour`), ou `null` sans rien prendre s'il n'y en a pas assez. */
@@ -256,7 +274,21 @@ export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus
   };
 }
 
-/** LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.751 */
+/** Les vivres sont-ils assurés à tous ceux de `membres` par l'un d'eux, vivant (`vivresAssures`) ? Lustria 88 l.68 */
+export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+
+/** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
+ *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
+export function joursDeVivres(c: Combatant, cat: Catalogue): number {
+  if (hasActiveFlag(c, 'noHunger')) return Infinity;
+  return Math.floor(rationCount(c) / traitConsumptionFactor(c, cat)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
+}
+
+/** LDB 10 l.139 */
+const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
+
+/** `joursEntreLesTests` : les jours sans manger entre deux Tests de Faim. LDB 10 l.139 ; LDB 18 l.338, l.342 ;
+ *  LDB 48 l.762 ; ADE II 02 l.751 ; Lustria 83 l.119 */
 export function dailyFoodUpkeep(
   c: Combatant,
   gardeManger: GardeManger,
@@ -265,8 +297,9 @@ export function dailyFoodUpkeep(
   rng: RNG,
   deferTest: UpkeepDeferTest | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  joursEntreLesTests: number = subsisteAvecPeu(c, cat) ? 3 : 2,
 ): FoodUpkeepResult {
-  const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [] };
+  const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [], vivres: [] };
   if (c.dead) return res;
   // LDB 48 l.762
   if (hasActiveFlag(c, 'noHunger')) {
@@ -275,7 +308,7 @@ export function dailyFoodUpkeep(
     noterLeRepas(c, undefined, cat);
     return res;
   }
-  const avecPeu = passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu'); // LDB 10 l.139
+  const avecPeu = subsisteAvecPeu(c, cat);
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
   // LDB 10 l.139 ; ADE II 02 l.751
@@ -284,7 +317,7 @@ export function dailyFoodUpkeep(
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
   } else {
-    const pris = gardeManger(traitConsumptionFactor(c, cat), res.log);
+    const pris = gardeManger(traitConsumptionFactor(c, cat), res.vivres);
     if (pris !== null) {
       repas = pris;
       res.ate = true;
@@ -300,12 +333,11 @@ export function dailyFoodUpkeep(
     return res;
   }
 
-  // 2. Pas de nourriture : la faim s'installe (LDB 18 l.342 — Test tous les 2 jours ; Brouet : 3).
+  // LDB 18 l.342 ; LDB 10 l.139 ; Lustria 83 l.119
   h.coveredDay = undefined;
   h.days += 1;
-  const interval = avecPeu ? 3 : 2;
   c.hunger = h;
-  if (h.days % interval === 0) return { ...res, ...eprouverLaPrivation(c, 'faim', h, resVal, be, rng, deferTest, cat) };
+  if (h.days % joursEntreLesTests === 0) return { ...res, ...eprouverLaPrivation(c, 'faim', h, resVal, be, rng, deferTest, cat) };
   return res;
 }
 

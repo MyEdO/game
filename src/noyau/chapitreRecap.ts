@@ -10,8 +10,10 @@ import type { Combatant } from '../engine/types';
 import { evalCondition } from '../engine/flowCore';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Get, Set as SetFn } from './flowTypes';
-import { objectifsDeLaPartie, type Objective } from './etat';
-import { condCtx } from './bourseFlow';
+import { objectifsDeLaPartie, relireLaTenue, type Jeu, type Objective } from './etat';
+import { condCtx, conditionCtxDe } from './bourseFlow';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { visiblePlaces } from './worldMap';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -68,10 +70,31 @@ export function deriveChapterRecap(args: {
   return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs: objectifsSoldes.map((o) => dataLabel(o.text)), tombes, lieux };
 }
 
+/** La relecture de la fin `fin` au monde `s` : sa Condition au contexte de la compagnie du groupe, tenue `pendantJours`
+ *  depuis sa minute de `finsTenues` (`relireLaTenue`). */
+const finRelue = (s: Jeu & Partial<CatalogueDeLaPartie>, fin: ClotureBlock) =>
+  relireLaTenue(evalCondition(fin.when, conditionCtxDe(s), s.catalogue), { minutes: (fin.pendantJours ?? 0) * MINUTES_PER_DAY, depuis: s.finsTenues[fin.id] }, s.gameTime);
+
+/** La fin de campagne due au monde `s` : celle dont le récap s'est armé (`Jeu.finAtteinte`), sinon la première atteinte
+ *  dans l'ordre de `narratif.clotures`, consommée ou non ; `undefined` sans elle. PUR. MyEdO/game#7432 */
+export const clotureDue = (s: Jeu & Partial<CatalogueDeLaPartie>): ClotureBlock | undefined =>
+  s.campaignNarratif?.clotures.find((fin) => (s.finAtteinte === null ? finRelue(s, fin).atteinte : fin.id === s.finAtteinte));
+
+/** Relit la tenue de chaque fin de campagne (`Jeu.finsTenues`), l'état écrit seulement quand une minute change. */
+function tenirLesFins(get: Get, set: SetFn): void {
+  const s = get();
+  const fins = s.campaignNarratif?.clotures ?? [];
+  const finsTenues = Object.fromEntries(fins.flatMap((fin) => {
+    const { depuis } = finRelue(s, fin);
+    return depuis === undefined ? [] : [[fin.id, depuis]];
+  }));
+  if (fins.some(({ id }) => finsTenues[id] !== s.finsTenues[id])) set({ finsTenues });
+}
+
 /**
- * Arme le récap si la CLÔTURE authorée est vraie — couture UNIQUE, appelée à la fin de chaque verbe
+ * Relit les fins de la campagne (`tenirLesFins`) et arme le récap de celle qui est due (`clotureDue`) — couture UNIQUE, appelée à la fin de chaque verbe
  * (`relireLesConditionsDEtat`). Idempotente (un récap déjà armé ne se re-dérive pas) et
- * neutre hors campagne à `cloture`. Une CASCADE active (jour de voyage, psychologie…) tient l'écran :
+ * neutre sans fin due ou récap ajourné (`recapAjourne`). Une CASCADE active (jour de voyage, psychologie…) tient l'écran :
  * le récap attend le verbe suivant plutôt que de s'ouvrir par-dessus elle.
  *
  * Une clôture CONSOMMÉE (`clotureConsommee`, posé par la validation du récap, `fenetreValider('finDeChapitre')`) n'arme plus rien : la Condition
@@ -79,14 +102,16 @@ export function deriveChapterRecap(args: {
  * ceux d'après — rouvrirait un récap VIDE (archive vidée, borne re-posée : 0 PX, aucun objectif).
  */
 export function armChapterRecapIfDue(get: Get, set: SetFn): void {
+  if (get().clotureConsommee) return;
+  tenirLesFins(get, set);
   const s = get();
-  const cloture = s.campaignNarratif?.cloture;
-  if (!cloture || s.pendingChapterRecap || s.pendingOuverture || s.pendingCascade) return;
-  if (s.clotureConsommee) return;
-  if (!evalCondition(cloture.when, condCtx(get))) return;
+  if (s.pendingChapterRecap || s.recapAjourne || s.pendingOuverture || s.pendingCascade) return;
+  const cloture = clotureDue(s);
+  if (!cloture) return;
   const lieux = s.worldMap ? visiblePlaces(s.worldMap, condCtx(get)).map((p) => p.label) : [];
   if (seanceEnFenetre(s)) ouvrirLaFinDeSeance(set);
   set({
+    finAtteinte: cloture.id,
     pendingChapterRecap: deriveChapterRecap({
       cloture,
       depuis: s.chapitreDepuis,
@@ -115,7 +140,7 @@ export function validationsDuChapitre(get: Get, set: SetFn) {
 }
 
 /** AJOURNE le récap (Échap / « Plus tard ») et sa fin de séance : le chapitre reste clos en donnée, donc le récap se
- *  re-pose au prochain verbe — rien n'est appliqué, rien n'est forcé. Sortie de l'hôte (`HORS_MODAL.finDeChapitre`). */
+ *  re-pose à la prochaine intention (`recapAjourne`) — rien n'est appliqué, rien n'est forcé. Sortie de l'hôte (`HORS_MODAL.finDeChapitre`). */
 export function sortiesDuChapitre(_get: Get, set: SetFn) {
-  return { finDeChapitre: () => set({ pendingChapterRecap: null, finDeSeance: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { finDeChapitre: () => set({ pendingChapterRecap: null, finDeSeance: null, recapAjourne: true }) } satisfies Partial<SortiesDeFenetre>;
 }

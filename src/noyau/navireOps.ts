@@ -4,8 +4,7 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-125, l.132-263
  */
-import { t } from '../i18n';
-import { entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -27,15 +26,14 @@ import {
 import { entreeDeFait, faitDeChargement, faitDeJauge, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { faitsDeCargaison, nomDuNavire } from './carriers';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId } from './compagnies';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
-import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
-import { humanizeFormula } from './codex/humanize';
 import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
 import {
   addManann,
@@ -47,7 +45,7 @@ import {
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
 import { currentSeason } from '../engine/travelStages';
-import { embarquerDesVivres, isRation, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
+import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -235,7 +233,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       set({ vessel: { ...vessel, constructeurDEscale: { competence: o.competence, duree: o.duree } } });
-      return [ligneDeTexte(t('eff.constructeurDEscale', { label: nomDeSource(ctx), competence: o.competence, duree: humanizeFormula(o.duree, cat) }))];
+      return poser(o);
     }
     case 'rationsDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
@@ -405,7 +403,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const { crewTestType, stake } = node.test;
   const type = garanti(crewTestType, label, 'type de Test d’équipage');
   const { difficulty } = resoudreFlowTest(node.test, { cc: condCtx(get) });
-  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, extraDR: sommeDesModificateursDR(surLeDRDuJeteur(node.test).surLeDR) });
+  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, ...surLeDRDuJeteur(node.test) });
   if (!st) return false;
   // MDG 13 l.651
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;

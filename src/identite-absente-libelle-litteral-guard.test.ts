@@ -38,7 +38,6 @@ const EXEMPTES = new Map<string, string>([
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
-  ["src/hote/creation.ts|d.label || t('ecran.creation.creer')", CHOIX_OUVERT],
   ['src/noyau/cascade.ts|ctx?.title ?? choix.label ?? \'Choix\'', AUTHORE],
 ]);
 

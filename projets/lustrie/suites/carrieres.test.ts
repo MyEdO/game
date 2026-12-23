@@ -16,12 +16,12 @@ import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
-import { t } from '../../../src/i18n';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 
-/** La graine de la partie, et celle des brouillons de ses héros. */
+/** La graine de la partie, où chaque héros aux gages arrive vivant au site de son employeur, et celle des brouillons de
+ *  ses héros. */
 const GRAINE = 2;
 const GRAINE_DES_HEROS = 7;
 /** Le paquet de la partie. */
@@ -81,7 +81,7 @@ function leverLeHeros(x: Partie, carriere: string): string {
 }
 
 /** Un tour de `x` (`partie.jouerLeTour`) ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, drainée,
- *  chaque dé de table d'effets posé sur sa rangée sans effet (`poseSansEffet`), les Tests tirés. MyEdO/game#7221 */
+ *  chaque dé de table d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
 function jouerUnTour(x: Partie): void {
   try {
     partie.jouerLeTour(x);
@@ -240,7 +240,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       jouer(d, 'entrerAuSite');
       const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === h)!.refus }));
       expect(fouilles.some((f) => f.defense), 'le site a ses défenses').toBe(true);
-      expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : t('site.refus.defense') })));
+      expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
     } finally {
       d.partie.fermer();
     }
@@ -276,7 +276,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const s = x.partie.etat();
     expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
     expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);
-    const route = s.worldMap!.routes.find((r) => r.a.id === positionDuGroupe(s)!.lieu && r.etapes)!;
+    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);

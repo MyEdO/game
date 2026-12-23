@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { humanizeOp } from './codex/humanize';
 import { parserSousCatalogue, jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } as const;
 const attaques = { op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } } as const;
@@ -29,7 +29,7 @@ describe('op `attaquesSubies`', () => {
 
   it('est inerte dans `applyOps`', () => {
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques));
-    expect(applyOps(combattantDeTest(), [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteDe(e))).toEqual([]);
+    expect(applyOps(combattantDeTest(), [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteRedige(e))).toEqual([]);
   });
 
   it('la fiche Codex dit le nombre d’attaques et l’assaillant', () => {

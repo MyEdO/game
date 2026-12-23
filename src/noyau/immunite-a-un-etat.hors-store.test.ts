@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { draineEtLit } from './cascade.testkit';
+import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combatFlow';
 import { opValue } from './monde/aiSpellValue';
 import { humanizeOp } from './codex/humanize';
@@ -79,7 +79,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
     const sort = entreeDe('spells', TRAIT_DE_FEU.id, CAT)!;
     applyCast(banc.getState, banc.setState, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   }
 
@@ -183,7 +183,7 @@ describe('une potion immunise pour sa durée (ZI 13 l.572, l.686 ; VDM 12 l.624)
     banc.getState().utiliserLObjet(`${TONIQUE.id}-1`);
     expect(opSansObjet(heros(), { op: 'condition', id: { id: 'extenue' } }, { catalogue: CAT })).toEqual({ op: 'condition', etat: 'extenue' });
     banc.getState().laisserPasserLeTemps(61);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(stacks(heros(), 'extenue', CAT)).toBe(3);
   });
 });

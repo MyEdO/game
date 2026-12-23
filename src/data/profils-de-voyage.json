@@ -147,6 +147,61 @@
         }
       }
     ],
+    "orientation": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "orientation"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "lustrie"
+            }
+          }
+        ],
+        "difficulty": "complexe",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            },
+            "mod": 20,
+            "label": "Carte récente et précise"
+          }
+        ],
+        "stake": {
+          "key": {
+            "dataset": "voyage",
+            "kind": "etape-orientation",
+            "entryId": "lustrie",
+            "entryCategory": "profilsDeVoyage"
+          }
+        }
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "groupe",
+          "ops": [
+            {
+              "op": "etapes",
+              "n": -1
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
     "saisons": [
       "printemps",
       "ete",

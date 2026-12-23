@@ -66,7 +66,7 @@ describe('la branche lit l’issue de SON Test, la suite celle du parent', () =>
     return drapeaux(banc);
   }
   const SUITE = ['suite-dr', 'suite-maladresse'];
-  const CHACUN: FlowTest = { characteristic: 'dexterite', difficulty: 'intermediaire', chacun: true };
+  const CHACUN: FlowTest = { characteristic: 'dexterite', difficulty: 'intermediaire', chacun: 'tous' };
   const OPPOSE: FlowTest = { characteristic: 'dexterite', difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } }, opposed: { attacker: 'force', adversaire: { id: 'humain' } } } as FlowTest;
 
   it.each<[string, Record<string, number>, string[]]>([

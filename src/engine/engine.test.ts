@@ -1,3 +1,4 @@
+import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -12,7 +13,6 @@ import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { effectiveWeaponDamage } from './weaponDamage';
 import {
   hitLocation,
-  hitLocationByShape,
   shipHitLocation,
   locationLabel,
   resolveMelee,

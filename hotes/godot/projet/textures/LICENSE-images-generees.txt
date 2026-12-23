@@ -1,0 +1,4 @@
+Images générées pour ce projet
+
+facades.png et sky.png ont été générées par Codex à la demande de l'auteur du projet, qui a demandé leur reprise dans le
+jeu (17 décembre 2026, ticket #7142). Leur provenance ne cite aucune œuvre ni licence de tiers.

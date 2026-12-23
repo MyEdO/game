@@ -106,8 +106,6 @@ const LIBELLES_DE_L_ELAN = {
   cout: { avantage: 'elan.cout.avantage', momentum: 'elan.cout.momentum' },
   coutEnToutesLettres: { avantage: 'elan.coutEnToutesLettres.avantage', momentum: 'elan.cout.momentum' },
   enTeteDeCout: { avantage: 'codex.fiche.coutAv', momentum: 'codex.fiche.coutMomentum' },
-  manque: { avantage: 'opt.avantageInsuffisant', momentum: 'opt.momentumInsuffisant' },
-  auPlafond: { avantage: 'agate.advantageCapped', momentum: 'agate.momentumCapped' },
   depense: { avantage: 'codex.op.depenseDAvantage', momentum: 'codex.op.depenseDeMomentum' },
   depenseTotale: { avantage: 'codex.op.depenseDAvantage.tout', momentum: 'codex.op.depenseDeMomentum.tout' },
   gain: { avantage: 'codex.op.gainDAvantage', momentum: 'codex.op.gainDeMomentum' },
@@ -124,8 +122,6 @@ const LIBELLES_DE_L_ELAN = {
   faitToutPerdu: { avantage: 'op.avantageDepense', momentum: 'op.momentumDepense' },
   reglageDeSacrifice: { avantage: 'reglage.desengagement.sacrifier', momentum: 'elan.reglage.sacrifier.momentum' },
   reglageDeDepense: { avantage: 'reglage.cascade.avantage', momentum: 'elan.reglage.depense.momentum' },
-  reserveAdverseAlimentee: { avantage: 'turn.redoutableOpposingFeed', momentum: 'turn.redoutableOpposingFeedMomentum' },
-  reglesVerrouilleesEnCombat: { avantage: 'houseRules.lockedInBattle', momentum: 'houseRules.lockedInBattleMomentum' },
 } as const satisfies Record<string, Record<UniteDElan, MsgKey>>;
 
 /** Une sorte de libellé de l'élan (`LIBELLES_DE_L_ELAN`). */

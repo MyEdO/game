@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apercuDe } from './kit';
 import { mention } from './listes';
 import { gloserAvec, installerLesSurvols } from './survols';
@@ -57,6 +57,62 @@ describe('les survols du kit', () => {
     expect(apercu.hidden, 'la mention choisie ne pose pas le sien').toBe(true);
     survoler(mention({ genre: 'talent', nom: 'Seconde vue', refus: 'Maxi atteint', apercu: { nom: 'Seconde vue' } }));
     expect([apercu.hidden, apercu.querySelector('.pied')?.textContent], 'la mention refusée pose le sien, son refus au pied').toEqual([false, 'Maxi atteint']);
+  });
+
+  describe('au doigt', () => {
+    /** Le fragment `html` posé dans la page : son premier élément, le nombre de ses clics joués. */
+    const poser = (html: string) => {
+      const hote = document.createElement('div');
+      hote.innerHTML = html;
+      document.body.append(hote);
+      const cible = hote.firstElementChild as HTMLElement;
+      const clics = vi.fn();
+      cible.addEventListener('click', clics);
+      return { cible, clics };
+    };
+    const pointeur = (cible: Element, type: string, x = 0) => cible.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX: x }));
+    /** Le toucher de `cible` pendant `duree` ms, puis ce que le navigateur en tire : le survol et le clic, sauf refusée. */
+    const toucher = (cible: HTMLElement, duree = 50) => {
+      pointeur(cible, 'pointerdown');
+      vi.advanceTimersByTime(duree);
+      pointeur(cible, 'pointerup');
+      if (cible.matches(':disabled')) return;
+      cible.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      cible.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    };
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('un toucher bref montre un mot et le motif d’un geste refusé ; le toucher suivant cache', () => {
+      toucher(poser('<span data-bulle="Bonus de Force">BF</span>').cible);
+      expect([bulle.hidden, bulle.textContent]).toEqual([false, 'Bonus de Force']);
+      toucher(poser('<p>rien</p>').cible);
+      expect(bulle.hidden).toBe(true);
+      toucher(poser('<button disabled data-jeu="{}" data-bulle="Hors de portée">Charger</button>').cible);
+      expect([bulle.hidden, bulle.textContent]).toEqual([false, 'Hors de portée']);
+    });
+
+    it('un toucher bref joue le geste sans rien laisser à l’écran ; un appui long montre son aperçu sans le jouer', () => {
+      const { cible, clics } = poser(`<button${apercuDe({ nom: 'Épée' })}>Épée</button>`);
+      toucher(cible);
+      expect([clics.mock.calls.length, apercu.hidden]).toEqual([1, true]);
+      toucher(cible, 500);
+      expect([clics.mock.calls.length, apercu.hidden]).toEqual([1, false]);
+      toucher(cible);
+      expect([clics.mock.calls.length, apercu.hidden]).toEqual([2, true]);
+    });
+
+    it('un appui long sur un geste qui n’a rien à montrer le joue ; un doigt qui glisse ne montre rien', () => {
+      const { cible, clics } = poser('<button>Continuer</button>');
+      toucher(cible, 500);
+      expect(clics).toHaveBeenCalledOnce();
+      const mot = poser('<span data-bulle="Bonus de Force">BF</span>').cible;
+      pointeur(mot, 'pointerdown');
+      pointeur(mot, 'pointermove', 30);
+      vi.advanceTimersByTime(500);
+      pointeur(mot, 'pointerup', 30);
+      expect(bulle.hidden).toBe(true);
+    });
   });
 
   it('près d’un bord, la bulle reste dans l’écran et sa pointe montre le porteur sans quitter la bulle', () => {

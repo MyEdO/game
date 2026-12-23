@@ -41,7 +41,6 @@ import { refusDeDepart } from './travelFlow';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
-import { t } from '../i18n';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { MapPlace, PlaceService, WorldMap } from './worldMap';
@@ -304,8 +303,8 @@ describe('le blocus (Lustria 87 l.75)', () => {
     jouer(banc, auGroupe({ op: 'bloquerLePort' }));
     const pendant = [refusDeDepart(banc.getState(), 'mer', 'mer'), refusDeLOffreDuService(banc.getState(), portDe(banc).id, 'exporter')];
     draineCascade(ouvrir(banc).getState, 50, poser());
-    expect([avant[1], pendant, banc.getState().blocus]).toEqual([null, [t('tf.refusBlocus'), REFUS_DU_BLOCUS], {}]);
-    expect(avant[0]).not.toBe(t('tf.refusBlocus'));
+    expect([avant[1], pendant, banc.getState().blocus]).toEqual([null, [{ motif: 'portBloque' }, { motif: 'accesReserve', texte: REFUS_DU_BLOCUS }], {}]);
+    expect(avant[0]).not.toEqual({ motif: 'portBloque' });
   });
 
   it('l’Effet de scène `leverLeBlocus` le lève', () => {
@@ -331,7 +330,8 @@ describe('la jungle qui avance (Lustria 87 l.91)', () => {
       jouer(banc, auGroupe({ op: 'defricher' }));
       suite.push(refus());
     }
-    expect([avant, suite, banc.getState().jungle]).toEqual([null, [REFUS_DE_LA_JUNGLE, REFUS_DE_LA_JUNGLE, REFUS_DE_LA_JUNGLE, null], {}]);
+    const ferme = { motif: 'accesReserve', texte: REFUS_DE_LA_JUNGLE };
+    expect([avant, suite, banc.getState().jungle]).toEqual([null, [ferme, ferme, ferme, null], {}]);
   });
 });
 

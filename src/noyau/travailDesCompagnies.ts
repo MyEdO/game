@@ -83,16 +83,16 @@ export function quitterLeTravail(get: Get, set: Set, id: IdDeCompagnie): void {
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ travail: _travail, ...c }) => c) }));
 }
 
-/** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat, est
- *  payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
+/** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat et
+ *  le groupe debout (`partyWiped`), est payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
  *  (`Combatant.gages`, `reglerLesGages`), fait son Test de gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut
  *  (`sourceDeGain`) s'il en a une, au modificateur de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
  *  résolue à l'applier `revenusDuTravail`), toutes dans une séquence (`openSequence`) ; puis la paie se poursuit
- *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle ouvre sa fenêtre (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
+ *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle tient la main (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
  *  CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; MyEdO/game#7060 ; MyEdO/game#7129 */
 function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
   const travail = compagnieParId(get(), id)?.travail;
-  if (get().battle || !travail || travail.semaine >= semaineCourante(get())) return;
+  if (get().battle || get().partyWiped || !travail || travail.semaine >= semaineCourante(get())) return;
   const w = travail.semaine;
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine: w + 1 } })) }));
   const cat = get().catalogue;
@@ -110,7 +110,7 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     return step ? [{ step, titre: gain.revenus.label }] : [];
   });
   const resolues = openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
-  cloturer(get, set, etapes.length > 0 && !resolues ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
+  cloturer(get, set, etapes.length > 0 && !resolues && !get().partyWiped ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
 }
 
 /** La paie de la compagnie au travail `id` après les Tests d'une semaine : sa semaine due suivante

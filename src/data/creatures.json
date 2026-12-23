@@ -93084,6 +93084,688 @@
     }
   },
   {
+    "id": "blaireau-doue",
+    "type": "creatures",
+    "label": "Blaireau doué",
+    "title": null,
+    "folder": "Familiers animaux",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 15,
+      "endurance": 20,
+      "initiative": 35,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 10,
+      "sociabilite": null,
+      "B": 5
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "peau"
+      },
+      {
+        "id": "belliqueux"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "arme",
+        "value": 4,
+        "natural": true
+      }
+    ],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "messager-ade3"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "specialisationDeDressage": "blaireau",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 76,
+      "note": "ADE3 67 l.13 ; ADE3 68 l.14-31 : 2D10 compté 10 et D10 compté 5, comme les profils d’ADE3 67 (maison)"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "badger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a4281f8ace8b9f7b"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "blaireau"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal doué : trouvé par une recherche, une méditation ou un marchand, jamais rencontré au hasard."
+    },
+    "purchase": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique",
+      "jeune": {
+        "price": {
+          "gold": 200,
+          "silver": 0,
+          "brass": 0
+        }
+      },
+      "dresse": [
+        "dresse-dompte"
+      ]
+    }
+  },
+  {
+    "id": "chat-doue",
+    "type": "creatures",
+    "label": "Chat doué",
+    "title": null,
+    "folder": "Familiers animaux",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 40,
+      "agilite": 45,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 15,
+      "sociabilite": null,
+      "B": 2
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "arme",
+        "value": 3,
+        "natural": true
+      }
+    ],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "messager-ade3"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "specialisationDeDressage": "chat",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 77,
+      "note": "ADE3 67 l.26 ; ADE3 68 l.14-31 : 2D10 compté 10 et D10 compté 5, comme les profils d’ADE3 67 (maison)"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1b3cd4f9f53f6cf4"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "chat-sauvage"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal doué : trouvé par une recherche, une méditation ou un marchand, jamais rencontré au hasard."
+    },
+    "purchase": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique",
+      "jeune": {
+        "price": {
+          "gold": 200,
+          "silver": 0,
+          "brass": 0
+        }
+      },
+      "dresse": [
+        "dresse-dompte"
+      ]
+    }
+  },
+  {
+    "id": "corbeau-doue",
+    "type": "creatures",
+    "label": "Corbeau doué",
+    "title": null,
+    "folder": "Familiers animaux",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": null,
+      "force": 10,
+      "endurance": 10,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 20,
+      "sociabilite": null,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vol",
+        "value": 80
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "arme",
+        "value": 2,
+        "natural": true
+      }
+    ],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "messager-ade3"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "specialisationDeDressage": "corbeau",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 77,
+      "note": "ADE3 67 l.39 ; ADE3 68 l.14-31 : 2D10 compté 10 et D10 compté 5, comme les profils d’ADE3 67 (maison)"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crow",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "119da9ff42379d9a"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "corbeau"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal doué : trouvé par une recherche, une méditation ou un marchand, jamais rencontré au hasard."
+    },
+    "purchase": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique",
+      "jeune": {
+        "price": {
+          "gold": 200,
+          "silver": 0,
+          "brass": 0
+        }
+      },
+      "dresse": [
+        "dresse-dompte"
+      ]
+    }
+  },
+  {
+    "id": "renard-doue",
+    "type": "creatures",
+    "label": "Renard doué",
+    "title": null,
+    "folder": "Familiers animaux",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 40,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 15,
+      "sociabilite": null,
+      "B": 2
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "arme",
+        "value": 3,
+        "natural": true
+      }
+    ],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "messager-ade3"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "specialisationDeDressage": "renard",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 77,
+      "note": "ADE3 67 l.54 ; ADE3 68 l.14-31 : 2D10 compté 10 et D10 compté 5, comme les profils d’ADE3 67 (maison)"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fox",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "222981df901add16"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "renard"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal doué : trouvé par une recherche, une méditation ou un marchand, jamais rencontré au hasard."
+    },
+    "purchase": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique",
+      "jeune": {
+        "price": {
+          "gold": 200,
+          "silver": 0,
+          "brass": 0
+        }
+      },
+      "dresse": [
+        "dresse-dompte"
+      ]
+    }
+  },
+  {
+    "id": "hibou-doue",
+    "type": "creatures",
+    "label": "Hibou doué",
+    "title": null,
+    "folder": "Familiers animaux",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 10,
+      "endurance": 15,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": null,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "vol",
+        "value": 60
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "arme",
+        "value": 3,
+        "natural": true
+      }
+    ],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "messager-ade3"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "specialisationDeDressage": "hibou",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 77,
+      "note": "ADE3 67 l.71 ; ADE3 68 l.14-31 : 2D10 compté 10 et D10 compté 5, comme les profils d’ADE3 67 (maison)"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "owl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b7e66c10a83624bf"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "heomreth-hibou-geant"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal doué : trouvé par une recherche, une méditation ou un marchand, jamais rencontré au hasard."
+    },
+    "purchase": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique",
+      "jeune": {
+        "price": {
+          "gold": 200,
+          "silver": 0,
+          "brass": 0
+        }
+      },
+      "dresse": [
+        "dresse-dompte"
+      ]
+    }
+  },
+  {
+    "id": "hermine-douee",
+    "type": "creatures",
+    "label": "Hermine douée",
+    "title": null,
+    "folder": "Familiers animaux",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": null,
+      "force": 10,
+      "endurance": 10,
+      "initiative": 45,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 10,
+      "sociabilite": null,
+      "B": 2
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "morsure",
+        "value": 2
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "arme",
+        "value": 2,
+        "natural": true
+      }
+    ],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "messager-ade3"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "specialisationDeDressage": "hermine",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 67 l.88 ; ADE3 68 l.14-31 : 2D10 compté 10 et D10 compté 5, comme les profils d’ADE3 67 (maison)"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stoat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e6085e5c3342e26f"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "hermine"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal doué : trouvé par une recherche, une méditation ou un marchand, jamais rencontré au hasard."
+    },
+    "purchase": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique",
+      "jeune": {
+        "price": {
+          "gold": 200,
+          "silver": 0,
+          "brass": 0
+        }
+      },
+      "dresse": [
+        "dresse-dompte"
+      ]
+    }
+  },
+  {
     "id": "adalbert-knopp-inzel",
     "type": "creatures",
     "label": "Lord Adalbert Knopp-Inzel",

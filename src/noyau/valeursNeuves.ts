@@ -26,11 +26,12 @@ import { EFFECT_HANDLERS } from './combatEffects';
 import {
   admetUneListe,
   ariteDuNoeud,
-  bornesDuNoeud,
   champsDeclares,
   choixDuNoeud,
   elementDuNoeud,
   kindDuNoeud,
+  neuveDuChamp,
+  nombreNeufDuNoeud,
   recordDuNoeud,
   unionDuNoeud,
   varianteCourante,
@@ -51,14 +52,14 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
-  | 'corruption' | 'paPortes' | 'paDuBouclier' | 'tailleDuLieu' | 'surLaCible';
+  | 'corruption' | 'paPortes' | 'paDuBouclier' | 'cransDeTaille' | 'tailleDuLieu' | 'surLaCible';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
-  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', tailleDuLieu: 'tailleDuLieu', surLaCible: 'surLaCible',
+  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
@@ -99,6 +100,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'times': return { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } }; // « 1d10 × 10 » (LDB 71)
     case 'regle': return { rule: paramsDeRegle(cat)[0]?.id ?? '' };
     case 'bareme': return { bareme: 'survie' };
+    case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
     case 'tire': return { tire: 'valeur', de: enveloppe };
     // Le minimum ENVELOPPE la formule courante (« 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »,
@@ -330,15 +332,16 @@ export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProc
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
- *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à sa valeur neuve ; d'une union, celle
+ *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à la valeur de départ que sa méta déclare
+ *  (`neuveDuChamp`), sinon à sa valeur neuve ; d'une union, celle
  *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
- *  (`ariteDuNoeud`) ; d'un nombre, 0, ou sa borne basse si elle est au-dessus ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
+ *  (`ariteDuNoeud`) ; d'un nombre, `nombreNeufDuNoeud` ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
 export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix[0]?.valeur;
   const champs = champsDeclares(noeud);
   if (champs) return Object.fromEntries(champs.flatMap(([cle, n]) => {
-    const neuve = videDuNoeud(n) === undefined ? undefined : valeurNeuveDe(n, cat);
+    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(n, cat);
     return neuve === undefined ? [] : [[cle, neuve]];
   }));
   const u = unionDuNoeud(noeud, cat);
@@ -346,8 +349,8 @@ export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProces
   if (recordDuNoeud(noeud)) return {};
   const arite = ariteDuNoeud(noeud);
   if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang), cat));
-  const bornes = bornesDuNoeud(noeud);
-  if (bornes) return bornes.min !== null && bornes.min > 0 ? bornes.min : 0;
+  const nombre = nombreNeufDuNoeud(noeud);
+  if (nombre !== undefined) return nombre;
   const kind = kindDuNoeud('', noeud);
   if (kind === 'text' || kind === 'textarea') return '';
   return admetUneListe(noeud) ? [] : undefined;

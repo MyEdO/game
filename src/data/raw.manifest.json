@@ -250,22 +250,22 @@
     "id": "4e/lustrie#expedition-dans-la-jungle-etapes",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Étapes",
-    "ticket": "#6612",
-    "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15), les barques à rames sans voile (l.16) et le Test de Navigation ou de Savoir (Lustrie) avant le départ (l.17)."
+    "ticket": "#6516",
+    "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15) et les barques à rames sans voile (l.16)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Rencontres",
-    "ticket": "#6612",
-    "bloque": "Rangées tirées à chaque Étape de jungle, sans effet joué hormis le renvoi aux Poxes of the Cauldron (l.118) : Lustria 83 l.114-117, l.119-127."
+    "ticket": "#7441",
+    "bloque": "Non joués : l’allié PNJ qui disparaît (Lustria 83 l.116) et, pour Thought Fog, le Test au premier regard sur le continent (Lustria 79 l.111), le Test au retour d’une absence et la semaine comptée en Lustrie seule (l.126)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : voyage fluvial et bateaux",
-    "ticket": "#6612",
-    "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière."
+    "ticket": "#6516",
+    "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière (#6598)."
   },
   {
     "id": "4e/entreprises#evenements-d-entreprise-table-d100",
@@ -280,5 +280,23 @@
     "label": "Format d'une fiche d'Entreprise",
     "ticket": "#5481",
     "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
+  },
+  {
+    "id": "4e/familiers#naissance-d-un-familier-cree",
+    "type": "raw.manifest",
+    "label": "Naissance d'un familier créé",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#comportement-et-communication",
+    "type": "raw.manifest",
+    "label": "Comportement et communication",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#corruption-et-mort-d-un-familier",
+    "type": "raw.manifest",
+    "label": "Corruption et mort d'un familier",
+    "ticket": "#7465"
   }
 ]

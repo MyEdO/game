@@ -148,10 +148,10 @@ const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'p
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
-/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes,
+/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes, les vivres gâtés,
  *  l'Activité de voyage supplémentaire, l'embuscade de la route, le jour de retard et la monture en fuite, retrouvée ou
- *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+ *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 ; Lustria 83 l.119 */
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
@@ -259,6 +259,10 @@ interface ChampsDOp {
   rollTable: `tirage${number}`;
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
+  heal: 'soin';
+  reduceDiseaseDays: 'jours';
+  augmentWeapon: 'duree';
+  wounds: 'localisation';
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -317,6 +321,9 @@ export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): numb
 /** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
 export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
 
+/** La formule `f` est-elle un lancer de dés ? */
+const enDes = (f: Formula | undefined): f is { dice: DiceSpec } => typeof f === 'object' && 'dice' in f;
+
 /**
  * DÉCLARATION UNIQUE « quels dés cette op demande à la porte » (#1508) — le registre par `op`, LU aux
  * DEUX bouts du canal : `demandesDeDes` l'énumère pour ouvrir les étapes, et le helper `de(…)`
@@ -332,22 +339,36 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { de } = degatsDeChute(catalogueDu(ctx));
     return [
       // MDG 13 l.684
-      ...(typeof hauteur === 'object' && 'dice' in hauteur
+      ...(enDes(hauteur)
         ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table: findFallTable(table.id, catalogueDu(ctx))?.label ?? table.id }), unite: 'm' }]
         : []),
       ...(de ? [{ champ: 'degats' as const, spec: de, libelle: t('op.chute.deDegats') }] : []),
     ];
   },
   // #4202
-  zone: (o): DeDeclare<ChampsDOp['zone']>[] => (typeof o.durationRounds === 'object' && 'dice' in o.durationRounds
+  zone: (o): DeDeclare<ChampsDOp['zone']>[] => (enDes(o.durationRounds)
     ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true as const }]
+    : []),
+  // MSRC 04 l.213
+  heal: (o): DeDeclare<ChampsDOp['heal']>[] => (enDes(o.amount)
+    ? [{ champ: 'soin' as const, spec: o.amount.dice, libelle: t('op.soin.de'), unite: 'Blessures' }]
+    : []),
+  // MSRC 04 l.241
+  reduceDiseaseDays: (o): DeDeclare<ChampsDOp['reduceDiseaseDays']>[] => (o.dice
+    ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: 'jours' }]
+    : []),
+  // ZI 13 l.476
+  augmentWeapon: (o): DeDeclare<ChampsDOp['augmentWeapon']>[] => (enDes(o.durationRounds)
+    ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true as const }]
     : []),
   // Middenheim 04 p.115
   scheduleRespawn: (o): DeDeclare<ChampsDOp['scheduleRespawn']>[] => [
-    ...(typeof o.delayDays === 'object' && 'dice' in o.delayDays ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true as const }] : []),
-    ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
+    ...(enDes(o.delayDays) ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true as const }] : []),
+    ...(enDes(o.count) ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
   ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
+  // LDB 13 l.137-145
+  wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),
   // LDB 09 l.475 ; CRB 028 l.212
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
     const cat = catalogueDu(ctx);
@@ -400,7 +421,14 @@ export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
  * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
  */
 export function opDemandeUnDe(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return op.op === 'rollTable' ? tableAvecIssue(op, cat) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
+  switch (op.op) {
+    case 'rollTable': return tableAvecIssue(op, cat) !== undefined;
+    case 'wounds': return op.localisationAuHasard !== undefined;
+    case 'heal': return enDes(op.amount);
+    case 'reduceDiseaseDays': return op.dice !== undefined;
+    case 'augmentWeapon': return enDes(op.durationRounds);
+    default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
+  }
 }
 
 /** Les dés déclarés, typés par les champs de l’op consommée, jugée sur `target` après les ops `avant` de la même liste

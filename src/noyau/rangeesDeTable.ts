@@ -11,7 +11,7 @@ import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
-import { MAIN_RENDUE, applyEffects, applyLeafOps, entreesDesOpsDuMonde, jouerFlowEntier, nePeutPasDifferer, runFlow } from './combatEffects';
+import { MAIN_RENDUE, applyEffects, applyLeafOps, jouerFlowEntier, nePeutPasDifferer, runFlow } from './combatEffects';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -21,8 +21,9 @@ import { consequenceDeLaRangee } from './verdictsDInterlude';
 type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; ops: readonly GameOp[] };
 
 /** Qui porte la conséquence d'une rangée : `chaqueHeros`, chaque héros visé la joue pour lui (un événement de la période,
- *  LDB 22 l.5) ; `groupe`, elle se joue une fois pour le groupe, sans porteur (une scène du voyage, EDOC 08 l.182-233). */
-export type PorteurDeLaRangee = 'chaqueHeros' | 'groupe';
+ *  LDB 22 l.5) ; `referent`, elle se joue une fois pour tous, portée par lui pour sa compagnie
+ *  (`PorteurDuFlow.pourSaCompagnie` ; une scène du voyage, EDOC 08 l.182-233 ; Lustria 83 l.108). */
+export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
 
 /** Joue la rangée `ev` pour les héros `heros` : ses ops du MONDE une fois sous la rangée source et la bête liée `bete`
  *  (`ContexteDuMonde.bete`), le reste sur la bête liée (`applyLeafOps`) ou, sans elle, par la feuille de scène `ops` sur
@@ -34,7 +35,7 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
     label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });
-  const sortie: Applique = [...entreesDesOpsDuMonde(lignes)];
+  const sortie: Applique = [...lignes];
   if (bete !== undefined && reste.length) {
     const laBete = garanti(porteurParId(get(), bete), bete, 'bête liée de la rangée');
     const issue = applyLeafOps(get, set, laBete, { type: 'ops', ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null });
@@ -47,6 +48,6 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
     if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source }));
   }
-  if (consequence && porteur === 'groupe') jouerFlowEntier(runFlow(get, set, consequence, ev.label));
+  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
   return sortie;
 }

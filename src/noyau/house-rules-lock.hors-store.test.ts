@@ -22,7 +22,6 @@ import { itemFromTrappingById, itemFromTrappingRef, loadedAmmo, loadWeapon, reco
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
-import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => {
@@ -60,7 +59,7 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
 
   it('en combat, le verrou DIT sa raison', () => {
     startFixtureCombat();
-    expect(verrou()).toEqual({ mutable: false, reason: t('houseRules.lockedInBattle') });
+    expect(verrou()).toEqual({ mutable: false, reason: { motif: 'reglesVerrouilleesEnCombat' } });
   });
 
   it('combat ouvert le combat fini : la porte se rouvre', () => {
@@ -105,6 +104,18 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
     reglerLaPartie('combat-aa-avantage-groupe', true); // contourne la porte de l’hôte
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)!.advantage).toBe(0);
+  });
+
+  it('la domination de fin de Round se dit au journal de combat (AA 11 l.44 ; #6839)', () => {
+    const battle = startFixtureCombat();
+    reglerLaPartie('combat-aa-avantage-groupe', true);
+    battle.combatants.filter((c) => c.kind === 'heros').slice(1).forEach((c) => { c.outOfRencontre = true; });
+    battle.combatants.push({ ...structuredClone(battle.combatants.find((c) => c.kind === 'ennemi')!), id: 'renfort' });
+    battle.advantagePools = { allies: 2, adversaires: 1 };
+    resolveRoundBoundary(banc.getState, banc.setState);
+    expect(banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'compte')).toEqual([
+      { sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: true, reserves: { allies: 1, adversaires: 2 } } },
+    ]);
   });
 });
 

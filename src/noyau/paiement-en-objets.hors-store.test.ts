@@ -3,7 +3,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { applyEffects } from './combatEffects';
@@ -15,7 +15,6 @@ import { makeRNG } from '../engine/dice';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 
@@ -54,7 +53,6 @@ beforeEach(() => {
 describe('payer en objets : un coût en trapping prélevé sur les inventaires du groupe, tout ou rien (#5305)', () => {
   it('prélève 5 Trophées répartis sur trois héros, dans l’ordre du groupe, puis refuse ce qui dépasse le stock', () => {
     expect(stocks(), 'prémisse : 2 + 1 + un paquet de 3').toEqual([2, 1, 3]);
-    const journal = capterLeJournal(banc);
 
     applyEffects(get, set, [payer(5)]);
     expect(stocks()).toEqual([0, 0, 1]);
@@ -63,7 +61,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
 
     applyEffects(get, set, [payer(2)]);
     expect(stocks()).toEqual([0, 0, 1]);
-    expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 2, item: 'Trophée', stock: 1 }));
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'paiementEnObjetsRefuse', n: 2, objet: 'Trophée', stock: 1 } });
   });
 
   // LDB 62 l.28
@@ -98,9 +96,8 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
 
   it('un objet de campagne se nomme par la campagne dans la ligne du journal', () => {
     set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' }, CAT)] } });
-    const journal = capterLeJournal(banc);
     applyEffects(get, set, [payer(1, 'cle-du-hameau')]);
-    expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 1, item: 'Clé du hameau', stock: 0 }));
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'paiementEnObjetsRefuse', n: 1, objet: 'Clé du hameau', stock: 0 } });
   });
 
   it('la Condition `hasItem` compte les unités qu’un paiement prélève, paquet compris', () => {

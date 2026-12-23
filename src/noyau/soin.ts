@@ -3,9 +3,7 @@
  * LDB 74 l.41 ; LDB 12), lus à l'identique par l'ouverture, les réglages `soins.soigneur`/`soins.test`/`soins.bandages`, le résolveur
  * (`FLOWS.soins`, `jetValider('soins')`) et la fenêtre (`fenetreDuSoin`). PUR.
  */
-import type { RefusDuCanal } from '../engine/journal';
-import { unitesOffertes } from './drDuSoin';
-import { avecSigne } from '../lib/avecSigne';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
@@ -21,11 +19,12 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { PendingHeal } from './pendings';
 import type { IdDeHeros } from './designations';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
-import { rollLine, type RollLineParts } from './ligneDeJet';
+import { rollLine, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { libelleDuSoin } from './jetsEnVue';
 import { libelleDuReglage } from './libelles';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { patientDuSoin, poseurDeBandage, refusDeLActeALInfirmerie, TESTS_DE_L_INFIRMERIE, type EtatDesPatients } from './acteDeSoin';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 
@@ -34,46 +33,46 @@ const parametresDuSoin = (ph: Pick<PendingHeal, 'test' | 'bandagesDe'>): Paramet
 
 /** Valeur, Difficulté et ligne du Test de soin `test` d'un soigneur combattant ; Guérison : Soutien `support` fondu
  *  (LDB 12). Lu par l'ouverture en combat et par les réglages `soins.test`/`soins.mode`. */
-export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealMode, patient: Combatant, cat: CatalogueDeLaPartie['catalogue'], support?: SupportDetail): { skillValue: number; difficulty: PendingHeal['difficulty']; ligne: RollLineParts } {
+export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealMode, patient: Combatant, whenHolds: RollLineSpec['whenHolds'], cat: CatalogueDeLaPartie['catalogue'], support?: SupportDetail): { skillValue: number; difficulty: PendingHeal['difficulty']; ligne: RollLineParts } {
   const ids = IDS_DU_TEST_DE_SOIN[test];
   const soutien = test === 'guerison' ? support : undefined;
   const skillValue = testValue(soigneur, ids, undefined, cat) + (soutien?.bonus ?? 0);
   const difficulty = difficulteDuSoin(test, mode, cat, patient);
-  return { skillValue, difficulty, ligne: rollLine({ actor: soigneur, test: ids, difficulty, valeur: skillValue, soutien }, cat) };
+  return { skillValue, difficulty, ligne: rollLine({ actor: soigneur, test: ids, difficulty, valeur: skillValue, soutien, whenHolds }, cat) };
 }
 
 /** Pourquoi le héros `porteurId` ne peut engager ses Bandages dans le soin en cours (`porteurId` `null` : les retirer),
  *  `null` s'il le peut. La propriété (seul le siège du porteur déclare) est jugée par la route du réglage `soins.bandages`
  *  (`netOwnership`). VERDICT UNIQUE du geste et de la fenêtre. */
-export function refusDesBandages(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>, porteurId: string | null): RefusDuCanal | null {
+export function refusDesBandages(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>, porteurId: string | null): RaisonDuRefus | null {
   const ph = garanti(s.pendingHeal, porteurId ?? undefined, 'soin des Bandages');
-  if (ph.roll != null) return t('heal.bandagesApresJet');
+  if (ph.roll != null) return { motif: 'jetFerme', fermeture: 'jetLance' };
   if (porteurId == null && bandageSeul(ph.test, catalogueDu(s), ph.roll, ph.mode)) return { motif: 'bandageAEngager' };
-  if (porteurId == null) return ph.test === 'dexterite' ? t('heal.bandagesConditionDeLaDexterite') : null;
-  if (!actePanse(ph.mode, catalogueDu(s))) return t('heal.bandagesSansEffet');
-  if (s.battle && (ph.mode === 'bandage' || regimeDesBlessures(catalogueDu(s)).regime === 'crb') && porteurId !== ph.healerId && porteurId !== ph.targetId) return t('heal.bandagesHorsContact');
+  if (porteurId == null) return ph.test === 'dexterite' ? { motif: 'bandagesConditionDeLaDexterite' } : null;
+  if (!actePanse(ph.mode, catalogueDu(s))) return { motif: 'bandagesSansEffet' };
+  if (s.battle && (ph.mode === 'bandage' || regimeDesBlessures(catalogueDu(s)).regime === 'crb') && porteurId !== ph.healerId && porteurId !== ph.targetId) return { motif: 'bandagesHorsContact' };
   const porteur = actorIn(s as Jeu, porteurId);
-  return porteur && porteDesBandages(porteur) ? null : t('heal.bandagesAbsents', { name: nomOuAbsence(porteur, 'combattant', porteurId) });
+  return porteur && porteDesBandages(porteur) ? null : { motif: 'bandagesAbsents', qui: nomOuAbsence(porteur, 'combattant', porteurId) };
 }
 
 /** Le patient du soin en cours (`patientDuSoin`). */
 const patientDuSoinEnCours = (s: EtatDesPatients, ph: PendingHeal): Combatant => garanti(patientDuSoin(s as Jeu, ph.targetId), ph.targetId, 'patient du soin');
 
 /** Pourquoi le Test `test` est refusé au soin en cours, `null` s'il s'offre. VERDICT UNIQUE du réglage `soins.test` et de la fenêtre. */
-export function refusDuTestDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal'>, test: TestDeSoin): RefusDuCanal | null {
+export function refusDuTestDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal'>, test: TestDeSoin): RaisonDuRefus | null {
   const ph = garanti(s.pendingHeal, test, 'soin du Test');
-  if (ph.roll != null) return t('heal.testJetFait');
+  if (ph.roll != null) return { motif: 'jetFerme', fermeture: 'jetLance' };
   return refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, ph.mode, { test, bandages: ph.bandagesDe != null }, patientDuSoinEnCours(s, ph), catalogueDu(s), s.battle ? undefined : s.party);
 }
 
 /** Pourquoi le héros `soigneurId` ne peut pas prendre le soin en cours, `null` s'il le peut : seuls les héros soignent
  *  à l'infirmerie, avant le jet, hors d'une opération armée (son chirurgien est figé) ; et il doit pouvoir tenter l'acte
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.soigneur` et de la fenêtre. */
-export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, soigneurId: IdDeHeros): RefusDuCanal | null {
+export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, soigneurId: IdDeHeros): RaisonDuRefus | null {
   const ph = garanti(s.pendingHeal, soigneurId, 'soin du soigneur');
-  if (ph.roll != null) return t('heal.testJetFait');
-  if (s.battle || !s.medic) return t('heal.soigneurEnCombat');
-  if (s.medic.npc) return t('medic.soigneurPnj', { pnj: s.medic.npc.label });
+  if (ph.roll != null) return { motif: 'jetFerme', fermeture: 'jetLance' };
+  if (s.battle || !s.medic) return { motif: 'soigneurEnCombat' };
+  if (s.medic.npc) return { motif: 'soigneurPnj', qui: dataLabel(s.medic.npc.label) };
   if (s.medic.surgery) return { motif: 'operationEnCours' };
   return refusDeLActeALInfirmerie({ ...s, medic: { ...s.medic, soigneurId } }, ph.mode);
 }
@@ -81,9 +80,9 @@ export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | '
 /** Pourquoi l'acte `mode` est refusé au soin en cours, `null` s'il s'offre : en combat, le patient
  *  (`raisonDeModeDeSoinEnCombat`) puis le Test déclaré (`refusDuTestDeSoin`) ; hors combat, l'infirmerie
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.mode`, de son lancer et de la fenêtre. */
-export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, mode: HealMode): RefusDuCanal | null {
+export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, mode: HealMode): RaisonDuRefus | null {
   const ph = garanti(s.pendingHeal, mode, 'soin de l’acte');
-  if (ph.roll != null) return t('heal.testJetFait');
+  if (ph.roll != null) return { motif: 'jetFerme', fermeture: 'jetLance' };
   if (!s.battle) return refusDeLActeALInfirmerie(s, mode);
   const patient = patientDuSoinEnCours(s, ph);
   const cat = catalogueDu(s);
@@ -126,20 +125,4 @@ export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientI
       ],
     } : null,
   };
-}
-
-/** CRB 021 l.680. Le même choix sur le soin et sur une passe de Guérison. */
-export function fenetreDuDRDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { unites: ChoixNomme<boolean> } | null {
-  const p = s.pendingSurgery ?? s.pendingHeal;
-  const unites = unitesOffertes(s, p);
-  if (!p || unites == null) return null;
-  const flux = s.pendingSurgery ? 'chirurgie' : 'soins';
-  return { unites: {
-    geste: gesteDuReglage(flux, 'unites'), libelle: libelleDuReglage(flux, 'unites', catalogueDu(s)),
-    choisie: p.unitesDuJet === p.roll,
-    options: [
-      { valeur: false, libelle: t('heal.drDuJet', { dr: avecSigne(p.sl) }) },
-      { valeur: true, libelle: t('heal.drDesUnites', { dr: avecSigne(unites) }) },
-    ],
-  } };
 }

@@ -35,14 +35,13 @@ import {
 } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { effectiveSkillCharKey, possesses, skillBaseValue, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
-import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
+import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import { testStatePenalty } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
@@ -69,6 +68,7 @@ import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
 import { paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
+import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
@@ -87,8 +87,9 @@ import {
 } from './types';
 import { RULE_REF } from './ruleRefs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
+import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import {
   auDomaineDuLancement,
   casterTalents,
@@ -101,8 +102,6 @@ import {
 import { spellOps, type Flow } from './flowCore';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
-
-type TestMatch = NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number];
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -515,47 +514,25 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
   return isMagicMissile(spell) && spell.breathAttack === undefined;
 }
 
-/** Un `TestMatch` (donnée `talent.test.matches`) s'applique-t-il au Test interrogé ? PUR : le matching
- *  id/spec/characteristic vit dans le moteur ; l'évaluation du contexte `when` (Condition, couche state) est
- *  INJECTÉE par `whenHolds` (le moteur reste pur — règle 3). `manual` (contexte narratif) = jamais auto.
- *  Spec : `specFromInstance` → la spec CHOISIE du talent (Métier (Au choix)) ; sinon `spec` fixe ; aucune
- *  → toute spec. */
-function matchApplies(
-  m: TestMatch, inst: { spec?: string },
-  q: SujetDuJet,
-  whenHolds: (cond: import('./flowCore').Condition) => boolean,
-): boolean {
-  if (m.manual) return false;
-  if (m.skill != null) {
-    if (m.skill.id !== q.skill?.id) return false;
-    const wantSpec = m.specFromInstance ? inst.spec : m.skill.spec;
-    const memeSpec = wantSpec === q.skill.spec;
-    if (m.sauf ? memeSpec : wantSpec != null && !memeSpec) return false;
-  } else if (m.characteristic != null) {
-    if (m.characteristic !== q.characteristic) return false;
-  } else return false;
-  return m.when ? whenHolds(m.when) : true;
-}
-
 /**
  * LDB 10 l.19 (Schéma des Talents, « Tests ») : « pour chaque acquisition de ce Talent, vous gagnez +1 DR
  * pour toute utilisation RÉUSSIE de la Compétence liée au Talent. » SOURCE UNIQUE du bonus de DR de Talent
- * (incantation ET Tests de compétence) : Σ des acquisitions des Talents dont un `TestMatch` structuré
- * (`talent.test.matches`, lu sur l'entrée EFFECTIVE — la variante réglée active peut republier la ligne
- * « Tests » du Talent, #563/#564) correspond au Test (`SujetDuJet`) ; aucun match par libellé.
+ * (incantation ET Tests de compétence) : Σ des Niveaux des Talents dont un match structuré
+ * sans `donne` (`talent.test.matches`, lu sur l'entrée EFFECTIVE — la variante réglée active peut republier la ligne
+ * « Tests » du Talent, #563/#564) correspond au Test (`matchApplies`) ; aucun match par libellé.
  * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
  * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat).
  */
 export function talentTestSLBonus(
   c: Combatant,
-  q: SujetDuJet,
+  q: SujetDeLaLigneTests,
   whenHolds: (cond: import('./flowCore').Condition) => boolean = () => false,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   let n = 0;
   for (const inst of effectiveTalents(c, cat)) {
     const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
-    if (matches?.some((m) => matchApplies(m, inst, q, whenHolds))) n += inst.times;
+    if (matches?.some((m) => !m.donne && matchApplies(m, inst.spec, q, whenHolds))) n += inst.times;
   }
   return n;
 }
@@ -567,7 +544,7 @@ export function talentTestSLBonus(
 export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
   const talents = effectiveTalents(c, cat).flatMap((inst) => {
     const talent = entreeDe('talents', inst.talentId, cat);
-    return talent?.test?.matches?.some((m) => matchApplies(m, inst, { skill }, () => false))
+    return talent?.test?.matches?.some((m) => !m.donne && matchApplies(m, inst.spec, { skill }, () => false))
       ? [{ label: talent.label, dr: inst.times, famille: 'jet' as const, ref: { category: 'talents', id: talent.id } }] : [];
   });
   return [...talents, ...skillDRBonusLines(c, skill, domaine, cat), ...offTerrainTestDRLines(c, cat)];

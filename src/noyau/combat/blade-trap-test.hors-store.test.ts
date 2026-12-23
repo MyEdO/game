@@ -146,25 +146,24 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
   });
 
   // `force` des deux camps ; `sien` et `autre` : les dés du piégeur et de l'attaquant. LDB 12 l.164 ; LDB 62 l.280
-  it.each<[string, number, number, number, number, string[]]>([
-    ['net 5 : arrachée', 60, 30, 50, 3, ['lachee']],
-    ['net 6 : brisée', 60, 30, 50, 4, ['brisee', 'lachee']],
-    ['propre −6, parade +1, attaquant −6 : net 1, arrachée', 35, 95, 95, 1, ['lachee']],
-  ])('la brisure se lit au DR net seul, %s', (_, force, sien, autre, parade, attendues) => {
-    for (const manuel of [true, false]) {
-      banc = ouvrirLeBanc({ catalogue: CAT });
+  describe.each([['à la fenêtre', 'manuel'], ['sans fenêtre', 'auto']] as const)('la brisure se lit au DR net seul, %s', (_voie, cadence) => {
+    it.each<[string, number, number, number, number, string[]]>([
+      ['net 5 : arrachée', 60, 30, 50, 3, ['lachee']],
+      ['net 6 : brisée', 60, 30, 50, 4, ['brisee', 'lachee']],
+      ['propre −6, parade +1, attaquant −6 : net 1, arrachée', 35, 95, 95, 1, ['lachee']],
+    ])('%s', (_, force, sien, autre, parade, attendues) => {
       const { H, A } = setup();
-      setCadence(manuel ? 'manuel' : 'auto');
+      setCadence(cadence);
       for (const c of [H, A]) c.characteristics.force = force;
       const weapon = bladedWeapon('atk-blade');
       A.weapons = [weapon];
       imposerLesD100(autre, sien);
       openTrapChoice(H, A, weapon, parade);
-      if (manuel) avanceEtapeCascade(banc.getState, () => sien);
+      if (cadence === 'manuel') avanceEtapeCascade(banc.getState, () => sien);
       vi.restoreAllMocks();
       const issue = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'issueDuPiegeALame');
-      expect(issues(issue?.outcome ?? []), manuel ? 'à la fenêtre' : 'sans fenêtre').toEqual(attendues);
-    }
+      expect(issues(issue?.outcome ?? [])).toEqual(attendues);
+    });
   });
 
   it('Succès Stupéfiant sur une lame INCASSABLE : NON brisée (arrachée seulement)', () => {

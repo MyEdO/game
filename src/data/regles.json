@@ -4039,7 +4039,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "course"
         }
       }
     ]
@@ -4211,7 +4212,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "saut"
         }
       },
       {
@@ -4226,7 +4228,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "contexte": "saut"
         }
       }
     ]
@@ -4998,6 +5001,30 @@
       "book": "livre-de-base",
       "page": 162,
       "note": "LDB 14 « Combiner les Difficultés »"
+    }
+  },
+  {
+    "id": "difficulte-et-modificateurs-du-personnage",
+    "type": "regles",
+    "label": "Difficulty and Character Modifiers",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "difficulty-and-character-modifiers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "b1cc90528b615bf5"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 131,
+      "note": "CRB 024 l.56-77"
     }
   },
   {

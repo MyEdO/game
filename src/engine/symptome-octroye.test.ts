@@ -107,9 +107,9 @@ describe('porte des symptômes actifs : l’octroi sans maladie', () => {
     expect(juck.activeEffects?.[0].duration).toEqual({ scale: 'clock', until: 70 });
   });
 
-  it('sans durée, ni propre ni du contexte, l’octroi est refusé au journal et rien n’est posé', () => {
+  it('sans durée, ni propre ni du contexte : erreur nommée, rien n’est posé (#6723)', () => {
     const c = combattantDeTest();
-    applyOps(c, [octroi(OCTROYE.id, {})], ctx());
+    expect(() => applyOps(c, [octroi(OCTROYE.id, {})], ctx())).toThrow(/durée de l’op.*grantSymptom/);
     expect(c.activeEffects).toEqual([]);
   });
 });

@@ -3,7 +3,16 @@
  * décomposée en base NUE et composantes NOMMÉES, la cible écrêtée — avec ses types et ses aides. Module FEUILLE : il ne
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
-import { sommeDesModificateursDR, type Combatant, type Difficulty, type LigneDeDR, type LigneDeSource, type Weapon } from '../engine/types';
+import {
+  DIFFICULTY_NAMES,
+  modificateurDeDifficulte,
+  sommeDesModificateursDR,
+  type Combatant,
+  type Difficulty,
+  type LigneDeDR,
+  type LigneDeSource,
+  type Weapon,
+} from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
@@ -18,19 +27,28 @@ import {
   skillBaseValue,
   supportSplit,
   cibleSoutenue,
+  effectiveSkillCharKey,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
 } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
-import { drDesEffets, testStatePenaltyParts } from '../engine/conditions';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
+import {
+  drDesEffets,
+  sourcesDAvantage,
+  testStatePenaltyParts,
+  drDesEtats,
+  drPassifs,
+} from '../engine/conditions';
+import type { Condition } from '../engine/flowCore';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { RULE_REF } from '../engine/ruleRefs';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -48,6 +66,21 @@ export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet)
     ? courant?.skill?.id === teste.skill.id && memeSpecialisation(courant.skill.spec, teste.skill.spec)
     : courant?.characteristic === teste.characteristic;
   return meme ? sujet : structuredClone(teste); // #2097
+}
+
+/** La part de la Difficulté `difficulty` dans la colonne de DR du cœur, nommée ; aucune quand elle ne pèse rien.
+ *  CRB 024 l.58-63 */
+export function drDeLaDifficulte(difficulty: Difficulty | undefined, cat: Catalogue): LigneDeDR[] {
+  const dr = difficulty && getTestPolicy(cat).echelle === 'dr' ? modificateurDeDifficulte(difficulty, coeurDeLaPartie(cat)) : 0;
+  return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance', ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }] : [];
+}
+
+/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
+ *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`) et ce que sa ligne en dit
+ *  (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 */
+export function drDuPorteur(c: Combatant, { teste, contexte, psych }: Pick<JetDeTest, 'contexte' | 'psych'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
+  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych };
+  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
@@ -81,6 +114,9 @@ interface RollLineBase {
    *  l'aide d'un `soutien` : celles d'une attaque (`attackModifiers`), le Momentum d'un camp sans fiche. CRB 024 l.50-54 ;
    *  CRB 037 l.13 */
   sources?: readonly LigneDeSource[];
+  /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
+   *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
+  whenHolds?: (cond: Condition) => boolean;
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
@@ -317,11 +353,12 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, t, cat) : [])];
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
+  const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
   return {
     base: split.base - fusedSum,
     ...(surLeDR.length ? { modsDR: surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
+    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

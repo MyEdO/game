@@ -110,7 +110,7 @@ describe('l’Auberge relais', () => {
   });
 
   it('sous la 4e, nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
-    const e = nouvellePartie(7, '4e');
+    const e = nouvellePartie(5, '4e');
     try {
       const candidats = e.candidats.slice(0, 2).map(({ c }) => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
@@ -447,7 +447,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
       expect(trophees).toBeGreaterThan(0);
       poserLesTrophees(e, trophees - 1);
       poserLaBourse(e, cout);
-      expect(ameliorer(e, 'relais')).toBe(t('eff.paiementEnObjetsRefuse', { item: articleDuCatalogue(TROPHEE).label, n: trophees, stock: trophees - 1 }));
+      expect(ameliorer(e, 'relais')).toBe(t('refus.paiementEnObjetsRefuse', { objet: articleDuCatalogue(TROPHEE).label, n: trophees, stock: trophees - 1 }));
       expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([cout, trophees - 1, 1, 'normale']);
       poserLesTrophees(e, trophees);
       expect(ameliorer(e, 'relais')).toBeNull();

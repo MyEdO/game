@@ -12,7 +12,6 @@ import {
   fenetreDuJeu,
   fermeturesDeLaFenetre,
   cleDuGeste,
-  libelleDeLaFermeture,
   marchandEnVue,
   VERBE_DE_CHOIX,
   VERBE_DE_SORTIE,
@@ -33,7 +32,7 @@ import {
   type RefDeLieu,
   type ReposDAuberge,
   type WorldMap,
-  type PrixSansTirage, refusDit,
+  type PrixSansTirage, humanizeRefus,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -43,8 +42,11 @@ import { ETABLISSEMENTS_DU_HAMEAU, SORTES_DU_HAMEAU, type IdEtablissement } from
  *  a pas. */
 export type Geste = (s: Jeu) => GesteFermable | null | undefined;
 /** Le geste `quoi` de l'objet `uid` du porteur `porteurId`, lu de la vue du noyau (`gestesDeLObjet`) au moment de le
- *  jouer. */
-export const gesteDeLObjet = (porteurId: string, uid: string, quoi: 'porter' | 'utiliser'): Geste => (s) => gestesDeLObjet(s, porteurId, uid)?.[quoi];
+ *  jouer ; d'un objet à plusieurs préparations, celle par défaut. */
+export const gesteDeLObjet = (porteurId: string, uid: string, quoi: 'porter' | 'utiliser'): Geste => (s) => {
+  const geste = gestesDeLObjet(s, porteurId, uid)?.[quoi];
+  return geste && 'choix' in geste ? { geste: geste.choix[0].geste, refus: geste.refus ?? geste.choix[0].refus ?? null } : geste;
+};
 /** Le geste qui met l'objet `uid` dans la main `main` du set `setId` du porteur `porteurId`, lu de la vue du noyau
  *  (`gestesDeLObjet`) au moment de le jouer. */
 export const gesteDeLaMain = (porteurId: string, setId: string, main: Main, uid: string): Geste => (s) => gestesDeLObjet(s, porteurId, uid, setId)?.mains?.[main];
@@ -98,7 +100,7 @@ const gesteDeLEchoppe = (choisi: (v: NonNullable<ReturnType<typeof marchandEnVue
 const gesteDeSortie = (fenetre: GesteDuJeu['fenetre']): Geste => (s) => {
   const g = fenetreDuJeu(s as never)?.gestes.find((x) => x.verbe === VERBE_DE_SORTIE && x.fenetre === fenetre);
   const ferme = g && fermeturesDeLaFenetre(s, fenetreDuJeu(s as never)).get(cleDuGeste(g));
-  return g && { geste: { verbe: VERBE_DE_SORTIE, args: [fenetre] }, refus: ferme ? libelleDeLaFermeture(ferme) : null };
+  return g && { geste: { verbe: VERBE_DE_SORTIE, args: [fenetre] }, refus: ferme ? { motif: 'jetFerme', fermeture: ferme } : null };
 };
 /** L'achat de l'objet `id` à l'échoppe `echoppe` posée dans le lieu, sans marchandage ni disponibilité : l'ouvrir
  *  (`commercer`), mettre l'objet au panier, le payer par la cotisation du groupe, puis la quitter, ce qui range l'achat
@@ -247,7 +249,7 @@ export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: str
   pomper();
   const resultat = partie.jouerLeFlowDeScene({ flow, label, prix });
   recevoir(resultat);
-  const refus = refusDit(resultat.refus ?? null, partie.etat().catalogue);
+  const refus = humanizeRefus(resultat.refus ?? null, partie.etat().catalogue);
   if (refus) journal.push(refus);
   else {
     pomper();
@@ -262,7 +264,7 @@ export function jouerAuHameau({ partie, envoyer, pomper, jouerDansLaFenetre }: P
   pomper();
   for (const g of gestes) {
     const offre = g(partie.etat());
-    if (offre?.refus) journal.push(refusDit(offre.refus, partie.etat().catalogue));
+    if (offre?.refus) journal.push(humanizeRefus(offre.refus, partie.etat().catalogue));
     else if (offre) envoyer(offre.geste.verbe, offre.geste.args);
     pomper();
     fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);

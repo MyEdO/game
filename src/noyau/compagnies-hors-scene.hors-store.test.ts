@@ -347,7 +347,7 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     const potion = (id: string) => ({ ...garanti(itemFromTrappingById('potion-de-guerison', idsDeTest), 'potion-de-guerison', 'objet'), uid: `potion-${id}` });
     banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => ({ ...h, wounds: { ...h.wounds, current: 1 }, items: [...(h.items ?? []), potion(h.id)] })));
     expect(gestesDeLObjet(banc.getState(), 'g', 'potion-g')?.utiliser?.refus, 'l’engagé blessé boit sa potion').toBeNull();
-    expect(gestesDeLObjet(banc.getState(), 'r', 'potion-r')?.utiliser?.refus).toBe(t('pf.objetHorsDesHeros'));
+    expect(gestesDeLObjet(banc.getState(), 'r', 'potion-r')?.utiliser?.refus).toEqual({ motif: 'objetHorsDesHeros' });
     banc.getState().utiliserLObjet('potion-r');
     expect(enReserve().items!.some((i) => i.uid === 'potion-r')).toBe(true);
   });

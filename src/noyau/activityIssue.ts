@@ -8,15 +8,13 @@ import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult,
 import { applyOps, type GameOp } from '../engine/ops';
 import { dayIndex } from '../engine/clock';
 import { type Applique } from '../engine/faits';
-import { entreeDeRefus, ligneDeTexte } from '../engine/journal';
+import { entreeDeRefus } from '../engine/journal';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { t } from '../i18n';
 import { battleRng } from './battleRng';
 import type { Get } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
-import { nomDe } from '../engine/nom';
 
 /** Applique à `hero` l'issue de l'Activité `def` dont la spec et le jet (déjà résolu, sans jet, ou `null`
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation
@@ -25,8 +23,7 @@ import { nomDe } from '../engine/nom';
  *   - `onSuccess` et ops des bandes `outcomes` du jet → appliqués par `applyOps` ;
  *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 8 l.133) ;
  *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 8 l.172 ; décision de règle
- *     2026-11-03, #3059) ;
- *   - issues individuelles (`countsAsRest`/`gatherInfo`) → notes narratives. */
+ *     2026-11-03, #3059). */
 export function appliquerIssueActivite(
   get: Get,
   hero: Combatant,
@@ -42,8 +39,6 @@ export function appliquerIssueActivite(
     : [];
   const extenue: GameOp[] = r.extenue ? [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] : [];
   applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [...r.ops, ...jetonDePratique, ...extenue], roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined));
-  if (r.success && r.stageOutcome === 'countsAsRest') applique.push(ligneDeTexte(t('tp.countsAsRest', { name: nomDe(hero) })));
-  else if (r.success && r.stageOutcome === 'gatherInfo') applique.push(ligneDeTexte(t('tp.gatherInfo', { name: nomDe(hero) })));
   return { result: r, applique };
 }
 
