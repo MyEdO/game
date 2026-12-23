@@ -28,7 +28,7 @@ export type CastingNumberKind = 'sort' | 'rituel';
 
 /**
  * À QUOI s'applique le modificateur. Les clauses de DOMAINE (`domains`, `domainsExcept`,
- * `chaosMagic`, `spellIds`) se combinent en OU — comme `PhenomenonScope`. `kinds` est une
+ * `chaosMagic`, `spellIds`, `domaineAssocie`) se combinent en OU — comme `PhenomenonScope`. `kinds` est une
  * RESTRICTION préalable (ET) : « le NI des Rituels qui utilisent *Ghyran* » (`VDM 14 l.489`) ne
  * touche pas les Sorts de Vie. Portée absente = tout NI.
  */
@@ -43,6 +43,8 @@ export interface CastingNumberScope {
   spellIds?: string[];
   /** Restreint le modificateur aux Sorts, ou aux Rituels. Absent = les deux. */
   kinds?: CastingNumberKind[];
+  /** Le Domaine associé à l'objet porteur (`CastingNumberSubject.domaineAssocie`). VDM 12 l.48 ; CRB 099 l.7, l.20 */
+  domaineAssocie?: true;
 }
 
 /**
@@ -79,6 +81,8 @@ export interface CastingNumberSubject {
   kind: CastingNumberKind;
   /** Le lanceur manipule la Magie du Chaos (`chaosDomainOf`), posé par l'appelant. */
   chaosMagic?: boolean;
+  /** Le Domaine où le lanceur lance le Sort est-il associé à l'objet qui porte le modificateur : posé par l'appelant. */
+  domaineAssocie?: boolean;
 }
 
 /**
@@ -94,12 +98,13 @@ export const CASTING_NUMBER_FLOOR = 0;
 export function castingNumberScopeMatches(scope: CastingNumberScope | undefined, subject: CastingNumberSubject): boolean {
   if (!scope) return true;
   if (scope.kinds && !scope.kinds.includes(subject.kind)) return false;
-  const clauses = scope.domains || scope.domainsExcept || scope.chaosMagic || scope.spellIds;
+  const clauses = scope.domains || scope.domainsExcept || scope.chaosMagic || scope.spellIds || scope.domaineAssocie;
   if (!clauses) return true;
   const domain = subject.domainId ?? null;
   if (scope.domains && domain != null && scope.domains.includes(domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.includes(domain)) return true;
   if (scope.chaosMagic && subject.chaosMagic) return true;
+  if (scope.domaineAssocie && subject.domaineAssocie) return true;
   if (scope.spellIds && subject.id != null && scope.spellIds.includes(subject.id)) return true;
   return false;
 }

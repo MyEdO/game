@@ -25,7 +25,7 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'trajet'] as const;
 
 const doc = document(
   'maneuvers',
@@ -44,6 +44,10 @@ const doc = document(
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
     /** LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
+    /** LDB 85 l.318, l.331 ; CRB 115 l.41, l.50 */
+    touteCreature: z.literal(true).optional(),
+    /** LDB 85 l.318 */
+    trajet: z.literal(true).optional(),
     magic: z.boolean().optional(),
     /** LDB 85 l.329 */
     fumee: z.boolean().optional(),
@@ -70,6 +74,8 @@ const doc = document(
     blast: { label: 'Zone d’effet' },
     entraine: { label: 'Entraîne', hint: 'La touche qui pose l’État Empêtré entraîne vers l’attaquant une proie de Taille inférieure, Engagée avec lui ou non' },
     cibleVivante: { label: 'Cibles vivantes', hint: 'Ne vise que des créatures vivantes : ni Mort-vivant, ni objet inanimé' },
+    touteCreature: { label: 'Toute créature', hint: 'La zone touche toute créature sauf l’attaquant, son propre camp compris' },
+    trajet: { label: 'Entre l’attaquant et la cible', hint: 'La zone touche aussi les créatures entre l’attaquant et la cible visée' },
     magic: { label: 'Magique' },
     fumee: { label: 'Fumée', hint: 'La zone se remplit de fumée qui bloque les Lignes de vue pendant Bonus d’Endurance Rounds' },
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },
@@ -87,6 +93,7 @@ const doc = document(
   {
     exiges: ['source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['trajet'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const e = v as { id: string; desc?: string };

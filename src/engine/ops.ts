@@ -168,7 +168,7 @@ import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, type Duration } from './duration';
 import { memeSource, suspendSource } from './suspension';
 import { eligibleTalent } from './grimoire';
-import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
+import { crediterLaReserve, deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
@@ -897,6 +897,9 @@ export interface OpsCtx {
   /** Le porteur, actif, a-t-il bougé ou agi pendant son tour — précalculé par le dispatcher de combat sur la `battle`.
    *  Résout la Condition `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
+  /** L'attaque résolue du porteur est-elle une Maladresse (`onAttackResolved`) : résout la Condition `maladresse`.
+   *  LDB 48 l.274 ; CRB 071 l.195 */
+  maladresse?: true;
   /** L'événement met-il en jeu l'élan du porteur (`onGainCondition` : `FaitsDeLaPose` ; `onToucheMalgreLaDefense`).
    *  Résout la Condition `elanEnJeu`. CRB 021 l.518 ; CRB 021 l.522 */
   elanEnJeu?: boolean;
@@ -1148,7 +1151,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'drDeSurincantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
@@ -1636,6 +1639,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         else gagnerLElan(target, n, 'contenu', cat);
         const gagne = elanDe(target) - avant;
         if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat));
+        break;
+      }
+      case 'gainFocus': {
+        const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
+        if (!crediterLaReserve(target, n, ctx.sourceSpellId, cat)) break;
+        appliquer({ ...o, amount: n });
         break;
       }
       case 'topUpAdvantage': {
@@ -2149,6 +2158,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(sansDuree(o), duree);
         break;
       }
+      case 'frappeEnDernier': {
+        if (!hasCondition(target, o.tantQue.id, cat)) break;
+        target.activeEffects = [
+          ...(target.activeEffects ?? []).filter((e) => e.frappeEnDernier?.tantQue !== o.tantQue.id),
+          { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, frappeEnDernier: { tantQue: o.tantQue.id, drAdverse: o.drAdverse } },
+        ];
+        appliquer(o);
+        break;
+      }
       case 'forbidFlee': {
         const duration = durationFromCtx(ctx);
         if (duration.scale === 'rounds' && duration.left <= 0) break;
@@ -2300,6 +2318,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!n) break;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         const pertes: Applique = [];
+        // Une baisse du maximum n'emporte que les Points courants qui le dépassent. CRB 007 l.121 ; CRB 071 l.87
+        if (o.attr === 'wounds' && n < 0) target.wounds = { ...target.wounds, current: Math.min(target.wounds.max, target.wounds.current - n) };
         applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, attrMods: { [o.attr]: n } }, pertes, cat);
         appliquer({ ...o, mod: n }, duree);
         absorber(pertes);
@@ -3143,7 +3163,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     for (const e of target.activeEffects) {
       if (preEffects!.has(e)) continue;
       if (ctx.critiqueId && !e.critiqueId) e.critiqueId = ctx.critiqueId;
-      if (ctx.sourceSpell && !e.spell) e.spell = ctx.sourceSpell;
+      // CRB 071 l.87
+      if (ctx.sourceSpell && !e.spell && !(e.attrMods && e.duration.scale === 'permanent')) e.spell = ctx.sourceSpell;
       if (ctx.sourceSpellId && !e.sourceSpellId) e.sourceSpellId = ctx.sourceSpellId;
       if (ctx.effectId && !e.effectId) e.effectId = ctx.effectId;
       if (source && !e.source) e.source = source;

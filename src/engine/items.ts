@@ -75,6 +75,7 @@ import {
   secondaireAvecSangle,
   hasQuality,
   isUnbreakable,
+  isMagicWeapon,
   qualityIndice,
   resolveQualities,
   magazineSize,
@@ -2164,6 +2165,37 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
   }
   const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
   return loc ? { loc } : undefined;
+}
+
+/** Un objet qu'un sort peut viser sur `c` : l'arme tenue ou la pièce d'armure portée. CRB 071 l.444 */
+export interface ObjetVise {
+  uid: string;
+  label: NomDeDonnee;
+  porte: boolean;
+}
+
+/** Les objets de métal non magiques de `c`, tenus puis portés. CRB 071 l.444 */
+export function objetsDeMetal(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ObjetVise[] {
+  const tenus = c.weapons
+    .filter((w) => estUneVraieArme(w) && w.uid !== undefined && w.derivedFromItem == null && w.matiere === 'metal' && !isMagicWeapon(w, cat))
+    .map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), porte: false }));
+  const portes = [...new Set(LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc)))]
+    .filter((it) => matiereDuGroupe(it.subType, cat) === 'metal' && !isMagicWeapon(it, cat))
+    .map((it): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), porte: true }));
+  return [...tenus, ...portes];
+}
+
+/** Détruit l'objet `vise` de `c` : une arme tenue tombe, une pièce d'armure ne protège plus. L'objet reste à l'inventaire,
+ *  détruit. CRB 071 l.444 */
+export function detruireLObjetVise(c: Combatant, vise: ObjetVise, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+  const arme = vise.porte ? undefined : c.weapons.find((w) => w.uid === vise.uid);
+  const it = arme ? objetSourceDeLArme(c, arme) : (c.items ?? []).find((i) => i.uid === vise.uid);
+  if (!arme && !it) return null;
+  const objet = objetTenu(garanti(arme ?? it, vise.uid, 'objet visé'));
+  if (it) it.destroyed = true;
+  if (arme) lacherLArme(c, arme, cat);
+  else recomputeLoadout(c, cat);
+  return faitDObjet(c, objet, 'brisee');
 }
 
 /** LDB 47 l.238 */

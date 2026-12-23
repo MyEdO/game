@@ -20,7 +20,7 @@ const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as cons
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const sort = (id: string, champs: Pick<Sort, 'effects' | 'opposed'>): Sort => ({
   id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
-  cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
+  cn: 0, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, ...champs,
 });
 const effetSurLaCible = (ops: NonNullable<Extract<Sort['effects'], { kind: 'effet' }>>['effet']['ops']) =>

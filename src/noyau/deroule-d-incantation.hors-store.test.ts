@@ -62,7 +62,7 @@ const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'targe
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
 const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
   id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
-  range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
+  range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
@@ -107,11 +107,11 @@ const CAT = catalogueDeTest({
     sort(SO, { opposed: { kind: 'resist', characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
-      effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },
+      effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },
     }),
     projectile(SP, { cn: 4, damage: 8 }),
     sort(SF, { domainId: { id: FEU } as never }),
-    projectile(SB, { breathAttack: true }),
+    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } } }),
     sort(P, { family: 'invocation', ecole: 'Invocation' }),
   ],
 });

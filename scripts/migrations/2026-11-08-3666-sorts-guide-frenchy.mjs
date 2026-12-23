@@ -105,7 +105,7 @@ const SORTS = [
     effects: seq(doOps('target', { op: 'wounds', amount: 6, ignoreTB: false, ignoreAP: false }), test(resistance, doOps('target', { op: 'condition', id: 'sonne' }))),
   }],
   ['depecage', 'Dépeçage', 362, 'Flensing Ruin', RAT_CORNU, {
-    ...arcane('Ruine (skaven)'), cn: 6, range: distance(2), target: un, duration: { kind: 'instant' }, missile: true, damage: 6, ignorePA: true,
+    ...arcane('Ruine (skaven)'), cn: 6, range: distance(2), target: un, duration: { kind: 'instant' }, missile: true, damage: 6, bypass: 'all',
     desc: 'Projectile magique qui inflige 6 Points de Dégâts (pas d’armure).',
     effects: seq(),
   }],

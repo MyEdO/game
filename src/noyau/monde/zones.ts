@@ -10,11 +10,12 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Pt } from './path';
-import type { FormeDeZdE } from '../../engine/magic';
+import type { CastResult, FormeDeZdE } from '../../engine/magic';
+import type { SpellData } from '../../data';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type RaisonSansObjet } from '../../engine/ops';
+import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
 import type { FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
@@ -30,7 +31,7 @@ import { sourceDuLot } from '../../engine/faits';
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
-   *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
+   *  de la zone la ou `label` est de l'AFFICHAGE (#598). Une zone d'impact differe porte le sien. Absent = zone creee au RUNTIME (op `zone`
    *  d'un sort) : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
@@ -67,6 +68,22 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
+  impact?: ImpactEnAttente;
+}
+
+/** Un Projectile magique à impact différé, en donnée : le point visé, le sort et son lancer figé, la forme de sa Zone et
+ *  ce que la Surincantation lui a versé. CRB 071 l.237-239 */
+export interface ImpactEnAttente {
+  centre: Pt;
+  forme: FormeDeZdE;
+  spell: SpellData;
+  res: CastResult;
+  critWound: boolean;
+  overcastDamageSteps: number;
+  overcastDurationSteps: number;
+  drDeSurincantation: number;
+  sourceSpell?: OpsCtx['sourceSpell'];
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
@@ -234,8 +251,8 @@ export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): Entree
  *  (pièges authorés) sont conservées telles quelles — pas de décompte, pas de dissipation. */
 export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map((z) => (z.permanent ? z : { ...z, rounds: z.rounds - 1 }));
-  const journal = next.filter((z) => !z.permanent && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
-  return { zones: next.filter((z) => z.permanent || z.rounds > 0), journal };
+  const journal = next.filter((z) => !z.permanent && !z.impact && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
+  return { zones: next.filter((z) => z.permanent || z.impact || z.rounds > 0), journal };
 }
 
 /** Traversée : applique l'`onCross` de chaque zone dont une case du CHEMIN fait partie —

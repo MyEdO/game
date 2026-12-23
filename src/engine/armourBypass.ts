@@ -3,7 +3,8 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, Weapon } from 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { paParMatiereA, piecesPorteesA } from './items';
 import { bouclierQuiCompte } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -100,6 +101,10 @@ export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque
 /** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
+
+/** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
+export const libelleDesPAIgnores = (bypass: ArmourBypass): string =>
+  (typeof bypass === 'number' ? String(bypass) : libelleDeValeur(armourBypassCategorieSchema, bypass));
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif). */
 export function bypassedAP(

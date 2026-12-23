@@ -46,20 +46,19 @@ import { effectiveChar } from '../../engine/characteristics';
 import {
   finite,
   expectedDamage,
+  FRIENDLY_FIRE_AVERSION,
   hitProbability,
   HORIZON_DE_BENEFICE,
   isNeutralized,
   spellActionValue,
   spellTargetHarm,
+  type SuitesDeLaTouche,
   opValue,
 } from './aiSpellValue';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import { spellEffectOps } from '../../engine/flowCore';
 
-/** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
- *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
-const FRIENDLY_FIRE_AVERSION = 2;
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -109,7 +108,16 @@ export interface CastableSpell {
   focusState: 'none' | 'ready' | PlanDeFocalisation;
   /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
   active: boolean;
+  /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.252 ; CRB 071 l.207 */
+  voisins?: (cible: Combatant) => readonly Combatant[];
+  /** La cible du prochain rebond (op `chain`). CRB 070 l.467 */
+  rebond?: SuitesDeLaTouche['rebond'];
+  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible. LDB 47 l.509 ; CRB 070 l.443 */
+  souffle?: (cible: Combatant) => number;
 }
+
+/** Les suites de la touche de `sp` sur `cible`, lues par `spellActionValue`. */
+const suitesDe = (sp: CastableSpell, cible: Combatant): SuitesDeLaTouche => ({ voisins: sp.voisins?.(cible), rebond: sp.rebond, souffle: sp.souffle?.(cible) });
 
 /** Focalisation espérée d'un sort (`buildAiInput`) : Rounds restants avant le NI 0 et fiabilité à NI 0. */
 export interface PlanDeFocalisation {
@@ -1114,7 +1122,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const contactFallback = adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot);
         if (!contactFallback && refEnemy) {
           const { rounds, landProbNI0 } = sp.focusState;
-          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy }, { landProb: landProbNI0, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy, ...suitesDe(sp, refEnemy) }, { landProb: landProbNI0, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
           const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
           const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
           candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });
@@ -1148,7 +1156,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
             // via `spellTargetHarm` — l'ancien calcul ne comptait QUE les dégâts → une ZdE de contrôle KO les
             // alliés sans pénalité). AVERSION ×2 : blesser/incapaciter un allié coûte deux fois un gain ennemi
             // équivalent — un lanceur ne nuke pas son propre camp pour un gain marginal (retour playtest 2026-06-27).
-            const allyHarm = allies.reduce((s, a) => dansLaZone(a.pos!) ? s + sp.landProb * finite(spellTargetHarm(enemy, a, sp.data), 0) : s, 0);
+            const allyHarm = allies.reduce((s, a) => dansLaZone(a.pos!) ? s + sp.landProb * finite(spellTargetHarm(enemy, a, sp.data, input.catalogue), 0) : s, 0);
             net = spellActionValue(enemy, sp.data, { kind: 'area', covered: foesIn }, ctx) - FRIENDLY_FIRE_AVERSION * allyHarm;
           } else {
             net = spellActionValue(enemy, sp.data, { kind: 'area', covered: allies.filter((a) => dansLaZone(a.pos!)) }, ctx);
@@ -1158,9 +1166,10 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
       } else if (spellIsOffensive(sp.data, input.catalogue)) {
         // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
-        // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée).
+        // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée) ; gardé par valeur > 0.
         for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && !priereFeraitPecher(enemy, sp.id, h.id))) {
-          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t }, ctx);
+          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, ctx);
+          if (v <= 0) continue;
           candidates.push({ action: { kind: 'incantation', targetId: t.id, spell: sp.id }, kind: 'incantation', utility: attackUtility(t, { kind: 'spell', value: v }), targetId: t.id, coord: t.pos ?? null });
         }
       } else {

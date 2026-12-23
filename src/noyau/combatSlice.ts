@@ -103,6 +103,8 @@ import {
   resoudreLeSortDeZone,
   contreSortAttendu,
   hoteDIncantation,
+  resteAvantLeSort,
+  pousserAvantLeSort,
   pousserLeContreSort,
   openCastOppositionStep,
   castExtraTargets,
@@ -3313,6 +3315,15 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // Surincantation : cibles supplémentaires + multiplicateur de durée (LDB 47 l.28-31).
       // ZdE : TOUTES les cibles de la zone sont visées (pas de budget de Surincantation).
       const extras = castExtraTargets(get, pc);
+      // CRB 070 l.35 ; CRB 071 l.65, l.444 ; contrat-hote.md
+      const reste = resteAvantLeSort(get, pc);
+      if (reste) {
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pousserAvantLeSort(get, set, reste);
+          pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
@@ -3331,6 +3342,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,
+          contacts: pc.contacts,
+          localisations: pc.localisations,
+          objetsVises: pc.objetsVises,
         });
       });
     },

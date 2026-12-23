@@ -49,5 +49,5 @@ export const departageEn5e: Departage = (all) => [...all].sort(comparerEn5e);
  */
 export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue, departage: Departage = departageEn4e(rng)): string[] {
   const ordered = departage(all).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
-  return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
+  return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

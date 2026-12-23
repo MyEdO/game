@@ -1355,10 +1355,9 @@ export function groupesLabel(ids: readonly string[]): PlayerText {
  *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 13 l.237 */
 export type BreathTypeData = EntreeDe<typeof breathTypesDef>;
 export const breathTypes = datasetDe<typeof breathTypesDef>(breathTypesJson);
-const typeSouffleParId = indexParId('breathTypes', breathTypes);
-/** Résout un Type de Souffle par son `id` STABLE. */
+/** Le Type de Souffle `id` (id STABLE) du catalogue du processus, sous sa forme effective (`composer`). */
 export function findBreathTypeById(id: string | null | undefined): BreathTypeData | undefined {
-  return typeSouffleParId(id);
+  return entreeDe('breathTypes', id, catalogueDuProcessus());
 }
 /** Type de Dégâts ignoré par le Trait Immunité (LDB 85 : « poison, magiques ou électriques ») — argument du
  *  Trait Immunité (multi-valeurs) ET valeur de la Condition `has … what:'immunity'` (Venin (Poison)…). Registre SSOT

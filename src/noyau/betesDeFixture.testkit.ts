@@ -49,8 +49,8 @@ export const LIVRE_DU_SOUFFLE: Pick<LivreDeTest, 'maneuvers.json' | 'traits.json
     grantsManeuvers: [{ id: SOUFFLE_DE_FIXTURE }], attaque: true,
   }],
   'breath-types.json': [
-    { id: TYPES_DE_SOUFFLE.feu, type: 'breath-types', label: 'Feu', source: SOURCE, ignoreAP: true, etat: 'en-flammes', typeDeDegats: { id: 'feu' }, rendu: { id: 'souffle-de-feu' } },
+    { id: TYPES_DE_SOUFFLE.feu, type: 'breath-types', label: 'Feu', source: SOURCE, bypass: 'all', etat: 'en-flammes', typeDeDegats: { id: 'feu' }, rendu: { id: 'souffle-de-feu' } },
     { id: TYPES_DE_SOUFFLE.froid, type: 'breath-types', label: 'Froid', source: SOURCE, etat: 'sonne', trancheDeBlessures: 5, rendu: { id: 'souffle-de-froid' } },
-    { id: TYPES_DE_SOUFFLE.poison, type: 'breath-types', label: 'Poison', source: SOURCE, ignoreAP: true, etat: 'empoisonne', typeDeDegats: { id: 'poison' }, rendu: { id: 'souffle-empoisonne' } },
+    { id: TYPES_DE_SOUFFLE.poison, type: 'breath-types', label: 'Poison', source: SOURCE, bypass: 'all', etat: 'empoisonne', typeDeDegats: { id: 'poison' }, rendu: { id: 'souffle-empoisonne' } },
   ],
 };

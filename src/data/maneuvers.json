@@ -580,6 +580,8 @@
     "blast": {
       "bonusOf": "force"
     },
+    "touteCreature": true,
+    "trajet": true,
     "magic": true,
     "source": {
       "book": "livre-de-base",
@@ -623,7 +625,8 @@
           "page": 357,
           "note": "CRB 115 l.41"
         },
-        "coutEnAvantage": 0
+        "coutEnAvantage": 0,
+        "trajet": null
       }
     ]
   },
@@ -744,6 +747,8 @@
     "blast": {
       "bonusOf": "force"
     },
+    "touteCreature": true,
+    "trajet": true,
     "magic": true,
     "source": {
       "book": "tribes-and-tribulations",
