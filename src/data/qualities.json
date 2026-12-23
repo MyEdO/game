@@ -4712,32 +4712,37 @@
         "quote": "Rune of Fire"
       }
     ],
-    "effects": [
-      {
-        "trigger": "onHit",
-        "on": "victime",
-        "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "en-flammes"
-                },
-                "value": 1
-              }
-            ]
-          }
-        }
-      }
-    ],
     "capabilities": {
       "objetMagique": true,
       "repetable": true
     },
+    "selonLObjet": [
+      {
+        "exemplaires": 1,
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -7470,7 +7475,8 @@
         "trait": {
           "id": "peur",
           "value": 1
-        }
+        },
+        "sAjoute": true
       }
     ],
     "artefacts": [
@@ -7514,7 +7520,8 @@
         "op": "grantTalent",
         "talent": {
           "id": "maniement-de-deux-armes"
-        }
+        },
+        "sAjoute": true
       }
     ],
     "artefacts": [
@@ -7553,6 +7560,24 @@
       "objetMagique": true,
       "repetable": true
     },
+    "specsSource": "ciblesPsy",
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 10,
+        "envers": {
+          "id": "$arg"
+        }
+      },
+      {
+        "op": "weaponDamageMod",
+        "flat": 1,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -7589,6 +7614,13 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "flat": 3,
+        "envers": "plusGrand"
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],

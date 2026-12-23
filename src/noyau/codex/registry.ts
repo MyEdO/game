@@ -1843,11 +1843,12 @@ const CODEX_SPECS = {
       ),
       sections: sections(chips(tr('codex.fiche.qualitesConferees'), rangeesDeQualites(q.confere, cat)), passiveSection(q.passive, undefined, cat),
         ...(q.selonLObjet ?? []).flatMap((c) => {
-          const objet = [...(c.type ? [libelleDeValeur(genreDArmeSchema, c.type)] : []), ...(c.groupes ?? []).map((g) => weaponGroupLabel(g, cat))].join(', ');
+          const objet = [...(c.type ? [libelleDeValeur(genreDArmeSchema, c.type)] : []), ...(c.groupes ?? []).map((g) => weaponGroupLabel(g, cat)), ...(c.exemplaires ? [tr('codex.fiche.selonLObjet.exemplaires', { n: c.exemplaires })] : [])].join(', ');
           return [
             chips(tr('codex.fiche.qualitesConfereesSelonLObjet', { objet }), rangeesDeQualites(c.confere, cat)),
             chips(tr('codex.fiche.qualitesRetireesSelonLObjet', { objet }), rangeesDeQualites(c.retire?.map((id) => ({ id })), cat)),
             passiveSection(c.passive, tr('codex.fiche.modificateurs2', { v: objet }), cat),
+            effectsSection(c.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenchesSelonLObjet', { objet }), cat),
           ];
         }),
         effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),

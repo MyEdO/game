@@ -1183,7 +1183,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
     return arg === undefined ? null : { ...op, disease: { id: arg } };
   }
-  if (op.op === 'multiplieLesBlessures' && designeLArgument(op.envers)) {
+  if ((op.op === 'multiplieLesBlessures' || op.op === 'weaponDamageMod' || op.op === 'weaponRollMod') && typeof op.envers === 'object' && designeLArgument(op.envers)) {
     return arg === undefined ? null : { ...op, envers: { id: arg } };
   }
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {

@@ -670,6 +670,15 @@ const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
 const ciblePsyIndividuelle = nommerChamps(z.strictObject({ personnage: z.string() }), {
   personnage: { label: 'personnage', texte: { regime: 'technique', usage: 'identifiant du personnage ciblé à l’exécution' } },
 });
+/** Ce qu'un passif d'arme exige de la cible du coup, sans la nommer. DPG 34 l.59, l.401 */
+export const cibleSelonLePorteurSchema = enumNomme({ plusGrand: 'une cible plus grande que le porteur', enVol: 'une cible qui vole' });
+/** Ce qu'un passif d'arme exige de la cible du coup : une Cible (un Groupe, ou celle que nomme l'argument), ou ce qu'elle est
+ *  devant le porteur. SEULE lecture : `viseParLePassif` (`engine/enversDuPassif.ts`). ADE II 04 l.245 ; DPG 34 l.53, l.59, l.401 */
+const enversDuPassifDArmeSchema = z.union([
+  variante('Selon le porteur', cibleSelonLePorteurSchema),
+  ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE), ARG_TEMPLATE)),
+]);
+export type EnversDuPassifDArme = z.output<typeof enversDuPassifDArmeSchema>;
 const ciblePsyExecutee = z.union([ciblePsyDeGroupe, ciblePsyIndividuelle]);
 
 const champsDePosePsy = {
@@ -1007,12 +1016,12 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('teamCommander'),
     commanderId: z.string(),
   }), { op: { label: "opération" }, commanderId: { label: "identifiant du commandant", texte: { regime: "technique" } } }),
-  /** Les Blessures que l'arme inflige à une cible du Groupe `envers` se comptent `facteur` fois. ADE II 04 l.245 */
+  /** Les Blessures que l'arme inflige à une cible `envers` se comptent `facteur` fois. ADE II 04 l.245 */
   multiplieLesBlessures: nommerChamps(z.strictObject({
     op: z.literal('multiplieLesBlessures'),
     facteur: z.number().int().min(2),
-    envers: ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE), ARG_TEMPLATE)),
-  }), { op: { label: "opération" }, facteur: { label: "facteur" }, envers: { label: "Groupe visé" } }),
+    envers: enversDuPassifDArmeSchema,
+  }), { op: { label: "opération" }, facteur: { label: "facteur" }, envers: { label: "cible visée" } }),
   weaponDamageMod: nommerChamps(z.strictObject({
     op: z.literal('weaponDamageMod'),
     mode: enumNomme({ maxUnits: 'maximum avec le dé des unités' }).optional(),
@@ -1027,6 +1036,8 @@ const DECLARATIONS_D_OPS = {
     sansDR: z.boolean().optional(),
     /** ADE II 04 l.284 */
     flat: z.number().optional(),
+    /** DPG 34 l.53, l.59 */
+    envers: enversDuPassifDArmeSchema.optional(),
   }), {
     op: { label: "opération" },
     mode: { label: "mode" },
@@ -1037,6 +1048,7 @@ const DECLARATIONS_D_OPS = {
     sansMinimumDeBlessure: { label: "sans minimum de 1 Blessure" },
     sansDR: { label: "DR hors des Dégâts" },
     flat: { label: "Dégâts fixes" },
+    envers: { label: "cible visée", hint: "Vide : toute cible" },
   }),
   weaponRollMod: nommerChamps(z.strictObject({
     op: z.literal('weaponRollMod'),
@@ -1063,9 +1075,12 @@ const DECLARATIONS_D_OPS = {
       seul: { label: 'seul', hint: 'Décoché, en présence d’autres personnes' },
       hors: { label: 'sans compter', texte: { regime: 'technique' } },
     }).optional(),
+    /** DPG 34 l.53, l.401 */
+    envers: enversDuPassifDArmeSchema.optional(),
   }).refine((o) => !o.presence || o.phase === 'toutTest', { message: '`presence` borne la seule phase `toutTest`', path: ['presence'] })
-    .refine((o) => o.phase !== 'toutTest' || o.flatMod === undefined, { message: 'la phase `toutTest` se compte en DR', path: ['flatMod'] }),
-  { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" }, presence: { label: "personnes présentes", hint: "Lues quand le porteur fait le Test" } }),
+    .refine((o) => o.phase !== 'toutTest' || o.flatMod === undefined, { message: 'la phase `toutTest` se compte en DR', path: ['flatMod'] })
+    .refine((o) => o.envers === undefined || (o.phase === 'attaque' && o.drMod === undefined), { message: '`envers` borne le seul modificateur au jet de la phase `attaque`', path: ['envers'] }),
+  { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" }, presence: { label: "personnes présentes", hint: "Lues quand le porteur fait le Test" }, envers: { label: "cible visée", hint: "Vide : toute cible" } }),
 
   narrative: proseNommee(nommerChamps(z.strictObject({ op: z.literal('narrative'), nombre: formulaSchema.optional() }), { op: { label: 'opération'  }, nombre: { label: 'nombre tiré', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), 'narrative.text'),
   banish: nommerChamps(z.strictObject({ op: z.literal('banish'), narration: banishNarrationSchema.optional(), onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { op: { label: "opération"  }, narration: { label: "narration"  }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} } }),
@@ -1840,19 +1855,24 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('grantTrait'),
     trait: traitInstanceSchema,
     choix: reserve(z.literal(true).optional()),
+    /** DPG 34 l.33 */
+    sAjoute: reserve(z.literal(true).optional()),
     cible: tirageDeCibleSchema.optional(),
     indicePerSL: perSLSchema.optional(),
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
     durationRounds: formulaSchema.optional(),
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
-  }, { op: { label: "opération" }, trait: { label: "Trait" }, choix: { label: "Choisir la spécialisation" }, cible: { label: "Cible tirée" }, indicePerSL: { label: "Indice par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }, raffinementDeCatalogue((lire) => {
+  }, { op: { label: "opération" }, trait: { label: "Trait" }, choix: { label: "Choisir la spécialisation" }, sAjoute: { label: "s’ajoute", hint: "L’Indice s’ajoute à la Peur que le porteur inspire déjà" }, cible: { label: "Cible tirée" }, indicePerSL: { label: "Indice par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }, raffinementDeCatalogue((lire) => {
     const { specAuCatalogue } = lire.specialisations('trait');
     const cat = lire.catalogueLu('trait', 'obsessions.json', 'tables.json');
     const lireLeTrait = (id: string) => entreeDe('traits', id, cat());
     return (o, ctx) => {
       const { id, arg } = o.trait as Pick<TraitPose, 'id' | 'arg'>;
       const cible = o.cible as TirageDeCible | undefined;
+      if (o.sAjoute && lireLeTrait(id)?.capabilities?.psychType !== 'peur') {
+        ctx.addIssue({ code: 'custom', path: ['sAjoute'], message: `Trait « ${id} » : seul l’Indice de la Peur s’ajoute à celui que le porteur a déjà.` });
+      }
       if (o.choix && (!lireLeTrait(id)?.capabilities?.spellcaster || arg !== undefined || cible)) {
         ctx.addIssue({ code: 'custom', path: ['choix'], message: `Trait « ${id} » : le choix exige un Trait de lanceur de sorts, sans argument déjà posé ni Cible tirée.` });
       }
@@ -2072,7 +2092,7 @@ const DECLARATIONS_D_OPS = {
   }).refine((o) => o.days === undefined || o.weeks === undefined, { path: ['weeks'], message: 'Une durée de contrecoup s’exprime en jours ou en semaines.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, blocked: { label: "bloqué" }, maxZeroDR: { label: "plafond de zéro DR" }, sort: { label: "sorts visés" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, rounds: { label: "Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, minutes: { label: "minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hours: { label: "heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, days: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, weeks: { label: "semaines", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   grantCareerSkill: declarerPayload({ op: z.literal('grantCareerSkill'), skill: aChoix('skill') }, { op: { label: "opération" }, skill: { label: "Compétence" } }),
   grantCareerTalent: declarerPayload({ op: z.literal('grantCareerTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
-  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), jusquALaFinDuTourDuPorteur: z.literal(true).optional() }, { op: { label: "opération" }, talent: { label: 'Talent' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' } }),
+  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), sAjoute: reserve(z.literal(true).optional()), jusquALaFinDuTourDuPorteur: z.literal(true).optional() }, { op: { label: "opération" }, talent: { label: 'Talent' }, sAjoute: { label: 's’ajoute', hint: 'Un Niveau de plus que ceux que le porteur a déjà, au-delà du Maxi' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' } }),
   suppressTalents: suspensionDeTalentsExecuteeSchema,
   deityBan: nommerChamps(z.strictObject({ op: z.literal('deityBan'), durationDays: formulaSchema }), { op: { label: "opération" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),

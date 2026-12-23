@@ -73,6 +73,8 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
   rayonMeters: z.number().positive().optional(),
   rayonParSupport: recordDIds('trapping', z.number().positive()).optional(),
+  /** DPG 34 l.119 */
+  etendueA: refs('trapping', { min: 1 }).optional(),
 }).refine((r) => (r.voisins === undefined) === (r.malusDesVoisins === undefined), { path: ['malusDesVoisins'], message: 'Des supports voisins et leur malus se déclarent ensemble.' })
   .refine((r) => r.rayonParSupport === undefined || r.rayonMeters !== undefined, { path: ['rayonMeters'], message: 'Un rayon par support s’écarte du rayon de la forme : il est absent.' }), {
   supports: { label: 'Supports', hint: 'Les objets sur lesquels la rune se grave' },
@@ -80,6 +82,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   malusDesVoisins: { label: 'Malus des voisins', hint: 'Le modificateur du Test de gravure sur un support voisin' },
   rayonMeters: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
   rayonParSupport: { label: 'Rayon par support (mètres)', hint: 'Le rayon d’un support qui s’écarte de celui de la forme' },
+  etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
 }), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
 
 export const fabricationSchema = nommerChamps(z.strictObject({

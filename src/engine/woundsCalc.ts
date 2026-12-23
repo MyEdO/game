@@ -8,8 +8,7 @@ import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
-import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
-import { groupMatch, groupesDe } from './groups';
+import { reductionDArmure, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
 import type { GameOp } from './ops';
 import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import { degatsAttenues, typesDeLArme } from './typesDeDegats';
@@ -46,7 +45,7 @@ export function woundsFromHit(
     minWounds = 0;
   }
   // LDB 62 l.327 ; CRB 086 l.304
-  const passifs = weaponPassiveOps(weapon, cat);
+  const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
   if (location && weapon) totalDamage = degatsAttenues(target, location, typesDeLArme(weapon, cat), totalDamage, cat);
@@ -64,9 +63,9 @@ export function woundsFromHit(
   if (location && weapon) {
     for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
   }
-  if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
+  if (weapon) ap = Math.max(0, ap - reductionDArmure(weapon, cat));
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
-  const facteur = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && groupMatch(op.envers.id, groupesDe(target, cat), cat) ? n * op.facteur : n), 1); // ADE II 04 l.245
+  const facteur = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' ? n * op.facteur : n), 1); // ADE II 04 l.245
   return blessuresInfligeesPar(attaquant, target, facteur * Math.max(minWounds, totalDamage - (tb + effAP)), cat);
 }
 

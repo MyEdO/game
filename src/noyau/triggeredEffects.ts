@@ -56,7 +56,8 @@ import {
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { tenuEnPleineLumiere } from './visionState';
-import { armureUtilisable, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
+import { cleDuDonDeQualite } from '../engine/passifsDObjet';
+import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
 import { ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
@@ -156,28 +157,28 @@ export function effectSourcesOf(
 ): TriggerSource[] {
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
-  const qualitesDeLArme = resolveQualities(weapon, cat).filter((q) => q.data?.effects?.length);
-  // #4202 ; #2967 ; ADE II 04 l.216
-  const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
-  for (const it of actor.items ?? []) {
+  // #4202 ; #2967 ; ADE II 04 l.216 ; DPG 33 l.19
+  const items = actor.items ?? [];
+  const donsDe = (qualites: ResolvedQuality[], retenus: (e: TriggeredEffect) => boolean): { q: ResolvedQuality; e: TriggeredEffect }[] =>
+    qualites.flatMap((q) => q.effects.filter(retenus).map((e) => ({ q, e })));
+  const [donsDeLArme, ...donsDesObjets] = donsRetenus([
+    donsDe(resolveQualities(weapon, cat), () => true),
+    ...items.map((it) => (it.kind === 'armor' && !armureUtilisable(pieceEtendue(items, it, cat), cat) ? []
+      : donsDe(qualitesQuiServent(actor, it, cat), (e) => (it.kind !== 'melee' && it.kind !== 'distance') || !DECLENCHEURS_D_UNE_ARME.has(e.trigger)))),
+  ], ({ q, e }) => cleDuDonDeQualite(q, e));
+  const sourcesDesDons = (dons: typeof donsDeLArme): TriggerSource[] =>
+    [...new Set(dons.map(({ q }) => q))].map((q) => sourceDeQualite(q, dons.filter((d) => d.q === q).map(({ e }) => e), cat));
+  for (const [i, it] of items.entries()) {
     const fiche = isHeld(actor, it) && !magieDeFicheEndormie(it) ? sourceDeFiche(actor, it, resolveTrapping, cat) : undefined;
     if (fiche) out.push(fiche);
-    if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
-    const estUneArme = it.kind === 'melee' || it.kind === 'distance';
-    for (const q of qualitesQuiServent(actor, it, cat)) {
-      const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_D_UNE_ARME.has(e.trigger));
-      const cle = refKey(q.id, q.instance.arg);
-      if (!effects.length || qualitesLues.has(cle)) continue;
-      qualitesLues.add(cle);
-      out.push(sourceDeQualite(q, effects, cat));
-    }
+    out.push(...sourcesDesDons(donsDesObjets[i]));
   }
   // Traits du porteur, puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
   out.push(...effetsDesTraits([...(actor.traits ?? []), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
-  for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? [], cat));
+  out.push(...sourcesDesDons(donsDeLArme));
   for (const t of effectiveTalents(actor, cat)) { const d = entreeDe('talents', t.talentId, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id: t.talentId }), cap: t.times ?? 1, key: t.talentId, label: d.label ?? t.talentId }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 16) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans
@@ -225,7 +226,7 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
   const etat = get();
   const cat = catalogueDu(etat);
   const fiche = sourceDeFiche(porteur, it, objetDuNarratif(etat.campaignNarratif, cat), cat);
-  const qualites = qualitesEnVigueur(porteur, it, cat).map((q) => sourceDeQualite(q, q.data?.effects ?? [], cat));
+  const qualites = qualitesEnVigueur(porteur, it, cat).map((q) => sourceDeQualite(q, q.effects, cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
   const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, rng: battleRng() });
   return [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)];

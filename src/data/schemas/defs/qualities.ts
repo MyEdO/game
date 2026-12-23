@@ -6,8 +6,6 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
   conditionDeMagieSchema,
-  mecaniqueDe,
-  REGIMES_DES_EFFETS_DECLENCHES,
 } from '../grammaire/mecanique';
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import {
@@ -208,7 +206,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 
 type Conferees = readonly { id: string }[];
-type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees }[] };
+type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees; exemplaires?: number }[] };
 
 const doc = document(
   'qualities',
@@ -218,12 +216,10 @@ const doc = document(
     polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
-    /** ADE II 04 l.266-270 */
-    effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
-    /** ADE II 04 l.216, l.239 */
+    /** ADE II 04 l.216, l.239, l.266-270 */
     ...donsDeLaQualite(),
-    /** Ce que la Qualité ajoute à un objet de ce type ou de ces Groupes, déplié par `resolveQualities`. ADE II 04 l.224,
-     *  l.228, l.233, l.343, l.365 */
+    /** Ce que la Qualité ajoute à un objet de ce type, de ces Groupes ou de ce nombre d'exemplaires, déplié par
+     *  `resolveQualities`. ADE II 04 l.224, l.228, l.233, l.343, l.365 ; DPG 33 l.19 */
     selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
@@ -253,9 +249,8 @@ const doc = document(
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact' },
-    effects: { label: 'Effets déclenchés' },
     ...LIBELLES_DES_DONS,
-    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     indice: {
       label: 'Qualité indicée',
@@ -287,10 +282,14 @@ const doc = document(
         const genres = lire.catalogueLu('artefact');
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
-          if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
+          if (!v.indice && litLIndiceDeLInstance([v.effects, selonLObjet, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
-          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, v.magieSi, variants]))
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, selonLObjet, v.magieSi, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
+          (selonLObjet ?? []).forEach((c, i) => {
+            if ((c.exemplaires ?? 1) > 1 && !capabilities?.repetable)
+              ctx.addIssue({ code: 'custom', path: ['selonLObjet', i, 'exemplaires'], message: `Qualité « ${v.id} » : seule une Qualité répétable a plusieurs exemplaires.` });
+          });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
           const rune = v.rune as z.output<typeof runeSchema> | undefined;

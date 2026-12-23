@@ -68,11 +68,14 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
   const avec = catalogueDeTest({
     'books.json': [SUPPLEMENT],
     'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } })] as never,
+    'talents.json': [{ id: 'talent-7464', type: 'talents', label: 'Talent', max: 1, desc: '', source }] as never,
+    'traits.json': [{ id: 'peur-7464', type: 'traits', label: 'Peur', desc: '', source, capabilities: { psychType: 'peur' } }, { id: 'vol-7464', type: 'traits', label: 'Vol', desc: '', source }] as never,
   });
   const refus = (champs: object): string[] => {
     const r = parserSousCatalogue(schema, [{ ...qualite(SUPPLEMENT.id), id: 'rune-7464', ...champs }], avec);
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
   };
+  const PASSIF = { op: 'weaponRollMod', phase: 'attaque', flatMod: 10 };
   const runique = { artefacts: ['genre-runique'], capabilities: { objetMagique: true } };
   it.each<[string, object, string[]]>([
     ['une rune d’un genre runique', { ...runique, rune: { dr: 10 } }, []],
@@ -85,6 +88,15 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
     ['une rune dont un genre n’est pas runique', { ...runique, artefacts: ['genre-runique', 'genre-ordinaire'], rune: { dr: 10 } }, ['0.artefacts.1']],
     ['une capacité ordinaire sur un genre runique', runique, ['0.artefacts.0']],
     ['une rune à DR nul', { ...runique, rune: { dr: 0 } }, ['0.rune.dr']],
+    ['une clause au premier exemplaire', { selonLObjet: [{ exemplaires: 1, passive: [PASSIF] }] }, []],
+    ['une clause au troisième exemplaire d’une Qualité répétable', { selonLObjet: [{ exemplaires: 3, passive: [PASSIF] }], capabilities: { repetable: true } }, []],
+    ['une clause au troisième exemplaire d’une Qualité qui ne se répète pas', { selonLObjet: [{ exemplaires: 3, passive: [PASSIF] }] }, ['0.selonLObjet.0.exemplaires']],
+    ['une clause sans objet ni exemplaires', { selonLObjet: [{ passive: [PASSIF] }] }, ['0.selonLObjet.0']],
+    ['un Talent qui s’ajoute en passif', { passive: [{ op: 'grantTalent', talent: { id: 'talent-7464' }, sAjoute: true }] }, []],
+    ['une Peur qui s’ajoute', { passive: [{ op: 'grantTrait', trait: { id: 'peur-7464', value: 1 }, sAjoute: true }] }, []],
+    ['un autre Trait qui s’ajoute', { passive: [{ op: 'grantTrait', trait: { id: 'vol-7464' }, sAjoute: true }] }, ['0.passive.0.sAjoute']],
+    ['un modificateur d’attaque contre plus grand que soi', { passive: [{ ...PASSIF, envers: 'plusGrand' }] }, []],
+    ['un modificateur d’attaque réussie contre une cible', { passive: [{ op: 'weaponRollMod', phase: 'attaqueReussie', drMod: 1, envers: 'enVol' }] }, ['0.passive.0.envers']],
   ])('%s', (_, champs, attendu) => expect(refus(champs)).toEqual(attendu));
 });
 
