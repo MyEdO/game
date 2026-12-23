@@ -1059,8 +1059,8 @@ export interface PendingMutationStep {
 }
 /** Contexte SÉRIALISABLE d'un tirage d'Incantation Imparfaite / Colère des dieux resté À POSER
  *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). AUCUN compteur n'y est
- *  recopié — le +10 par Point de Péché est déclaré en modificateur VIVANT sur la table
- *  (`CascadeTableDecl.modPerActor`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
+ *  recopié — le +10 par Point de Péché est le modificateur VIVANT de la table
+ *  (`TableStepDef.modVivant`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
  *  VIVANTE au dénouement. `rerollHigh` marque les étapes NÉES d'une relance bornée (« Multiplication
  *  d'infortune : […] en relançant tous les résultats entre 91-00 », LDB 46 l.54) : chez elles, un
  *  91-00 se relance sur la même table. */
@@ -2033,14 +2033,9 @@ export interface BatchParticipant extends RollParticipant {
   second?: CascadeSecondRead;
 }
 
-/** COMPTEUR de l'acteur lisible comme modificateur vivant d'un tirage — d'un dé NU comme d'un lancer
- *  sur TABLEAU (`modPerActor`) — union FERMÉE de champs numériques de `Combatant` : ajouter un
- *  compteur = une entrée ici, jamais un branchement. Aujourd'hui : les Points de Péché (LDB 40 l.46). */
-export type CascadeActorCounter = 'sinPoints';
-
 /**
  * LE DÉ D'UNE ÉTAPE DE CASCADE — la DÉCLARATION, sérialisable (coop) : quel
- * modificateur appliqué au naturel (`mod`, `modPerActor`), quel dé IMPOSÉ (`forcedRoll` — dé posé par
+ * modificateur appliqué au naturel (`mod`), quel dé IMPOSÉ (`forcedRoll` — dé posé par
  * un siège, ou injection d'un résolveur moteur). `result` absent = dé non jeté (interaction `'de'`).
  *
  * FORME UNIQUE des deux LECTURES du dé : nue (le total EST la conséquence — hauteur de chute, unités
@@ -2050,14 +2045,6 @@ export type CascadeActorCounter = 'sinPoints';
 export interface CascadeDeTirage {
   mod?: number;
   forcedRoll?: number;
-  /** Modificateur VIVANT : `factor` × le COMPTEUR `counter` de l'ACTEUR de l'étape, lu à l'instant du
-   *  TIRAGE et versé dans `mod` par `liveTableDecl` (le seul site qui compose une déclaration).
-   *  Déclaré par les tables dont le RAW date le modificateur du LANCER — Colère des dieux,
-   *  LDB 40 l.46 : « Lorsque vous effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10
-   *  pour chaque Point de Péché que vous avez déjà accumulé. » Figer cette valeur à l'OUVERTURE de
-   *  l'étape ferait tirer une rafale de Colères au compteur périmé (la 1ʳᵉ expie, la 2ᵉ garderait
-   *  l'ancien total). Le `mod` posé à la construction reste ADDITIF (les deux se cumulent). */
-  modPerActor?: { counter: CascadeActorCounter; factor: number };
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
    *  aucune logique ne la lit. Absente = le total se lit nu. */
   unite?: string;

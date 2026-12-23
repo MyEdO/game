@@ -3833,6 +3833,23 @@
     }
   },
   {
+    "id": "combat-integrite",
+    "type": "stakes",
+    "label": "Ébranler le lieu",
+    "cascade": "combat",
+    "template": "L’instabilité du lieu s’ajoute au dé. Plus le total est haut, plus le lieu souffre : fissures, éboulement, effondrement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "souterrain",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 59,
+      "note": "LSS 38 l.86-118"
+    }
+  },
+  {
     "id": "combat-degagement",
     "type": "stakes",
     "label": "Se dégager des décombres",

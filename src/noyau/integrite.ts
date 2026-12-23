@@ -1,33 +1,36 @@
 /**
  * L'INTÉGRITÉ d'un lieu en jeu : la scène où l'on se bat, ou l'Étape que l'on traverse, qui désigne sa règle et porte son
- * score (`integriteDuLieuSchema`). Un geste risqué (crochets de combat, Course, op `perilDuLieu`) y lance le d100 du
- * monde ; la règle seule dit ce qui suit : l'Intégrité dégradée, l'éboulement autour de l'auteur, ou l'effondrement, que
+ * score (`integriteDuLieuSchema`). Un geste risqué (crochets de combat, Course, op `perilDuLieu`) y ouvre le tirage
+ * de sa ligne ; la règle seule dit ce qui suit : l'Intégrité dégradée, l'éboulement autour de l'auteur, ou l'effondrement, que
  * chacun peut fuir au prix d'un Point de Destin avant la chute, puis le Test commun de dégagement, dont l'échec étouffe
  * les ensevelis. LSS 38 l.80-118 ; LSS 35 l.65
  */
 import { COND, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
-import { deMonde } from '../engine/dice';
 import { constaterDeces } from '../engine/fortune';
 import { entreeDeFait, type Applique } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { degradation, issueDuJet, palierDuLieu, risqueDe, type GesteRisque } from '../engine/integrite';
+import { entreeDeDonnee } from '../engine/journal';
+import { degradation, palierDuLieu, plagesDuRisque, risqueDe, type GesteRisque } from '../engine/integrite';
 import { hasQuality } from '../engine/qualities/dispatch';
 import type { OpsCtx } from '../engine/ops';
 import { effectiveSize } from '../engine/size';
+import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
-import type { Integrite, IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
+import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { battleRng } from './battleRng';
-import { pushStep } from './cascade';
+import { pushStep, type TableStepDef } from './cascade';
 import { attackerFumbled, checkBattleOver } from './combatFlow';
 import type { CombatHook } from './combatHooks';
 import { drainPendingLog, voieDuHeros } from './combatEffects';
@@ -39,7 +42,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { buildBand, choiceStep, displayStep, idDansLaSequence, ouiOuNon, surfaceOf } from './rollSeam';
+import { buildBand, choiceStep, displayStep, idDansLaSequence, ouiOuNon, surfaceOf, tableStep } from './rollSeam';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
@@ -74,25 +77,46 @@ function ecrireLeScore(set: Set, { lieu, etape }: LieuFragile, score: number): v
   else set((s) => ({ scene: s.scene && { ...s.scene, integrite } }));
 }
 
-/** Joue le geste risqué de `auteur` au lieu fragile où il se tient : le score relevé de `plus`, puis le d100 de la ligne
- *  dont il relève, ses suites au journal différé ; rend les entrées du jet. LSS 38 l.98-118 ; LSS 35 l.65 */
-export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: GesteRisque, plus = 0): EntreeDuJournal[] {
+/** L'id de la table du risque `risque` de la règle `regle`. */
+const tableDuRisque = (regle: string, risque: string) => `integrite-${regle}-${risque}`;
+
+/** Une table par ligne des actes risqués de chaque règle, son total relevé du score du lieu où se tient l'auteur.
+ *  LSS 38 l.86, l.108-118 */
+const tablesDesRisques = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('regles', cat).flatMap(({ id, integrite }) => (integrite?.risques ?? []).map((risque): [string, TableStepDef] => {
+  const rows = plagesDuRisque(garanti(integrite, id, 'Intégrité de la règle'), risque).map((plage) => ({ ...plage, label: libelleDeValeur(issueDuRisqueSchema, plage.id) }));
+  return [tableDuRisque(id, risque.id), {
+    label: dataLabel(risque.label), die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }), rows,
+    modVivant: (s, auteur) => lieuFragile(s, auteur.id)?.lieu.score ?? 0,
+    lines: (total) => [findTableEntry(rows, total).label],
+  }];
+}))));
+
+/** Joue le geste risqué de `auteur` au lieu fragile où il se tient : le score relevé de `plus`, puis le tirage de la ligne
+ *  dont il relève. LSS 38 l.98-118 ; LSS 35 l.65 */
+export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: GesteRisque, plus = 0): void {
   const fragile = lieuFragile(get(), auteur.id);
-  if (!fragile) return [];
+  if (!fragile) return;
   const { integrite, lieu: { regle } } = fragile;
-  const score = fragile.lieu.score + plus;
-  if (plus) ecrireLeScore(set, fragile, score);
+  if (plus) ecrireLeScore(set, fragile, fragile.lieu.score + plus);
   const risque = risqueDe(integrite, geste);
-  if (!risque) return [];
-  const de = deMonde(battleRng());
-  const issue = issueDuJet(integrite, risque, de + score);
+  if (!risque) return;
+  pushStep(set, (index) => tableStep({
+    id: `${RISQUE}-${index}`, kind: RISQUE, icon: 'journal/chute', actorId: auteur.id, label: dataLabel(risque.label), table: { tableId: tableDuRisque(regle.id, risque.id) },
+    stake: combatStakeRef('combat-integrite', { entryId: regle.id, entryCategory: 'regles' }), meta: { regleDuLieu: regle.id },
+  }), ancreDuDeclencheur);
+}
+
+/** Ce que l'issue `issue`, tirée par `auteur` au dé `jet` sous le score `score`, fait du lieu. LSS 38 l.96-106 */
+function subirLIssue(get: Get, set: Set, auteur: Combatant, regle: string, { label, issue, jet, score }: { label: PlayerText; issue: IssueDuRisque; jet: number; score: number }): Applique {
+  const integrite = integriteDe(regle, get().catalogue);
+  const fragile = lieuFragile(get(), auteur.id);
   const suite = issue === 'degradation' ? degradation(integrite, score) : issue;
   const apres = typeof suite === 'object' ? suite.score : score;
-  if (apres !== score) ecrireLeScore(set, fragile, apres);
-  if (suite === 'eboulement') ebouler(get, set, auteur, regle.id, integrite);
-  if (suite === 'effondrement') offrirLaFuite(get, set, regle.id, presents(get(), auteur).map((c) => c.id), []);
-  return [entreeDeDonnee({ category: 'regles', id: regle.id }, {
-    nature: 'integrite', risque: dataLabel(risque.label), jet: de, score, issue: typeof suite === 'object' ? 'degradation' : suite, palier: dataLabel(palierDuLieu(integrite, apres).label),
+  if (fragile && apres !== score) ecrireLeScore(set, fragile, apres);
+  if (suite === 'eboulement') ebouler(get, set, auteur, regle, integrite);
+  if (suite === 'effondrement') offrirLaFuite(get, set, regle, presents(get(), auteur).map((c) => c.id), []);
+  return [entreeDeDonnee({ category: 'regles', id: regle }, {
+    nature: 'integrite', risque: label, jet, score, issue: typeof suite === 'object' ? 'degradation' : suite, palier: dataLabel(palierDuLieu(integrite, apres).label),
   })];
 }
 
@@ -100,8 +124,8 @@ export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: Gest
 const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
   (s.battle?.combatants ?? (auteur && !s.party.includes(auteur) ? [auteur] : s.party)).filter((c) => !c.dead && !c.outOfRencontre && !c.inert);
 
-/** Joue `flow` sur chacun de `cibles`, un Test en une seule fenêtre. */
-function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, regle: string): void {
+/** Joue `flow`, que la règle `regle` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
+export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, regle: string): void {
   const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: regle }, catalogue: get().catalogue };
   if (flow.kind === 'test') {
     const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
@@ -158,7 +182,7 @@ function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]
   pushStep(set, (index) => {
     const bande = buildBand(get, {
       id: `${DEGAGEMENT}-${index}`, kind: DEGAGEMENT, icon: 'journal/chute', label: t('integrite.degager'), aggregate: 'summed-dr', difficulty: difficulte, porteurs,
-      stake: combatStakeRef('combat-degagement', { values: { drCible } }), meta: { regleDuLieu: regle, ensevelis: [...ensevelis] },
+      stake: combatStakeRef('combat-degagement', { entryId: regle, entryCategory: 'regles', values: { drCible } }), meta: { regleDuLieu: regle, ensevelis: [...ensevelis] },
     });
     return bande && { ...bande, extendedDrTarget: drCible };
   }, ancreDuDeclencheur);
@@ -176,6 +200,7 @@ function etouffer(get: Get, set: Set, ensevelis: readonly string[]): Applique {
   return morts;
 }
 
+const RISQUE = 'perilDuLieu';
 const FUITE = 'perilFuite';
 const CHUTE = 'perilChute';
 const DEGAGEMENT = 'perilDegagement';
@@ -184,11 +209,11 @@ const DEGAGEMENT = 'perilDegagement';
 const attaqueRisquee: CombatHook = {
   id: 'integrite-attaque',
   phase: 'onAttackResolved',
-  run: ({ get, set, self, weapon, res, sink }) => {
+  run: ({ get, set, self, weapon, res }) => {
     if (!self || !res) return;
     const cat = get().catalogue;
     const actes = [...(weapon ? ['attaque' as const] : []), ...(attackerFumbled(res, weapon, self, cat) ? ['maladresse' as const] : [])];
-    for (const e of risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes, porteLaQualite: (id) => hasQuality(weapon, id, cat) })) sink(e, self);
+    risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes, porteLaQualite: (id) => hasQuality(weapon, id, cat) });
   },
 };
 
@@ -199,8 +224,8 @@ const degatsDeZone = (sort: SpellData): boolean => sort.target?.kind === 'area' 
 const sortRisque: CombatHook = {
   id: 'integrite-sort',
   phase: 'onCastResolved',
-  run: ({ get, set, self, sort, sink }) => {
-    if (self && sort && degatsDeZone(sort)) for (const e of risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['sortDeZone'] })) sink(e, self);
+  run: ({ get, set, self, sort }) => {
+    if (self && sort && degatsDeZone(sort)) risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['sortDeZone'] });
   },
 };
 
@@ -208,18 +233,26 @@ const sortRisque: CombatHook = {
 const renversementRisque: CombatHook = {
   id: 'integrite-renversement',
   phase: 'onGainCondition',
-  run: ({ get, set, self, etat, sink }) => {
+  run: ({ get, set, self, etat }) => {
     if (!self || etat !== COND.aTerre || self.conditions?.find((x) => x.id === etat)?.pionsLies?.[0]?.source?.kind === 'regle') return;
-    for (const e of risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['renversement'] })) sink(e, self);
+    risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['renversement'] });
   },
 };
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [FUITE, CHUTE, DEGAGEMENT] as const;
+export const GENRES_D_ETAPE = [RISQUE, FUITE, CHUTE, DEGAGEMENT] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** LSS 38 l.96-118 */
+    [RISQUE]: (get, set, step, auteur) => {
+      const tirage = step.table;
+      if (!tirage?.result || !auteur) return;
+      return { applique: subirLIssue(get, set, auteur, garanti(step.meta?.regleDuLieu, step.id, 'règle du lieu'), {
+        label: garanti(step.label, step.id, 'acte risqué'), issue: issueDuRisqueSchema.parse(tirage.result.id), jet: tirage.result.roll, score: tirage.mod ?? 0,
+      }) };
+    },
     /** LSS 38 l.106 */
     [FUITE]: (get, set, step, hero) => {
       const { regleDuLieu, restants, epargnes } = garanti(step.meta, step.id, 'effondrement en cours');
@@ -246,5 +279,6 @@ export const TABLES = {
       return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [tablesDesRisques],
   crochetsDeCombat: [attaqueRisquee, sortRisque, renversementRisque],
 } satisfies FragmentDeTables;

@@ -79,6 +79,7 @@ function ouvrir(score: number | null, ...combattants: Combatant[]): Combat {
     risquer: (acte, face, auteur = ids[0]) => {
       des(face);
       risquerLeLieu(banc.getState, banc.setState, de(auteur), { actes: [acte], taille: 'moyenne' });
+      avanceEtapeCascade(banc.getState);
     },
   };
 }
@@ -96,16 +97,29 @@ describe('ce qu’un geste fait du lieu (LSS 38 l.96-98)', () => {
     expect([score(), perdues(de('h'))], '40 + 10 : au dernier palier, l’éboulement attend l’Esquive').toEqual([10, 0]);
   });
 
+  it('deux gestes en file lisent chacun le score du lieu au moment du dé', () => {
+    const { banc, de, score } = ouvrir(0, mk('h', 1), mk('v', 9));
+    des(50, 41);
+    for (const id of ['h', 'v']) risquerLeLieu(banc.getState, banc.setState, de(id), { actes: ['secousse'], taille: 'moyenne' });
+    avanceEtapeCascade(banc.getState);
+    expect(score()).toBe(10);
+    avanceEtapeCascade(banc.getState);
+    expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'perilDuLieu' && e.actorId === 'v')?.table).toMatchObject({ mod: 10, result: { roll: 41, die: 51, id: 'eboulement' } });
+  });
+
   it('sans Intégrité, rien ne se risque ni ne se tire', () => {
     const { banc, de } = ouvrir(null, mk('h', 1));
-    expect(risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['secousse'] })).toEqual([]);
+    risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['secousse'] });
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('le geste d’une Taille que la table ne nomme pas ne risque rien', () => {
     const { banc, de, score } = ouvrir(0, mk('h', 1));
     des(90);
-    expect(risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['course'], taille: 'petite' })).toEqual([]);
-    expect(risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['course'], taille: 'moyenne' })).toHaveLength(1);
+    risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['course'], taille: 'petite' });
+    expect(banc.getState().pendingCascade).toBeNull();
+    risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['course'], taille: 'moyenne' });
+    expect(avanceEtapeCascade(banc.getState)).toBe('perilDuLieu');
     expect(score()).toBe(10);
   });
 
@@ -127,7 +141,8 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
     return c;
   };
   it('l’attaque ordinaire ne risque rien ; sa Maladresse, si', () => {
-    expect([frapper(EPEE, 31).score(), frapper(EPEE, 99).score()]).toEqual([0, 10]);
+    const genres = (d100: number) => frapper(EPEE, d100).banc.getState().pendingCascade?.participants.map((e) => e.kind) ?? [];
+    expect([genres(31).includes('perilDuLieu'), genres(99).includes('perilDuLieu')]).toEqual([false, true]);
   });
 
   it('l’arme que la table nomme par sa qualité effondre la voûte', () => {
@@ -139,7 +154,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
     const { banc, score } = ouvrir(0, mk('h', 1));
     des(90, 90, 90);
     banc.getState().ouvrirLaCourse({ x: 8, y: 0 });
-    avanceEtapeCascade(banc.getState, () => 1);
+    draineCascade(banc.getState, 20, (etape) => (etape.table ? 90 : 1));
     expect(score()).toBe(10);
   });
 
@@ -149,6 +164,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
       des(90, 90);
       const opsCtx = regle === undefined ? undefined : { source: { kind: 'regle' as const, id: regle } };
       runCombatFlow({ get: banc.getState, set: banc.setState, target: de('h'), caster: de('h'), label: dataLabel('Banc'), opsCtx }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: A_TERRE }, value: 1 }] } });
+      avanceEtapeCascade(banc.getState);
       return [hasCondition(de('h'), A_TERRE, CAT), score()];
     };
     expect([coucher(), coucher(VOUTE.id)]).toEqual([[true, 10], [true, 0]]);
@@ -200,6 +216,7 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
     banc.setState({ scene: egout(10), mode: 'exploration', party: [mk('h', 1), mk('v', 2)], pendingCascade: null, battle: null });
     des(100);
     risquerLeLieu(banc.getState, banc.setState, banc.getState().party[0], { actes: ['secousse'] });
+    avanceEtapeCascade(banc.getState);
     avanceJusquAuGenre(banc.getState, 'perilDegagement');
     expect(banc.getState().party.map(perdues)).toEqual([7, 7]);
     draineCascade(banc.getState, 20, creusent());

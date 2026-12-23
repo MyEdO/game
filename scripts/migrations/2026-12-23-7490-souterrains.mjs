@@ -8,7 +8,7 @@
  * - `trappings.json` : la lumière de la lampe tempête est dirigée.
  * - `weather.json` : les cinq temps de tunnel portent leur Intégrité ; l'échec au Tunnel délabré laisse le choix entre
  *   l'État Exténué et l'instabilité du lieu.
- * - `stakes.json` : l'enjeu `etape-tunnel-delabre` dit ce choix ; `combat-degagement` entre.
+ * - `stakes.json` : l'enjeu `etape-tunnel-delabre` dit ce choix ; `combat-integrite` et `combat-degagement` entrent.
  *
  * ENTRÉES : lues et écrites — les quatre fichiers ci-dessus ; lu — `Source/` (LSS 38).
  * FORME D'AVANT SEULE : le geste ne s'ouvre que si aucune règle `souterrain` n'existe. FAIL-FAST — avant toute écriture,
@@ -135,6 +135,10 @@ if (!enjeu) erreurs.push('stakes.json › etape-tunnel-delabre : introuvable');
 else enjeu.template = 'Réussi : le Personnage passe sans rien ébranler. Échec : il reçoit un État Exténué, ou il ébranle le tunnel, qui risque de s’effondrer.';
 const dernierDuCombat = donnees.stakes.findLastIndex((s) => s.cascade === 'combat');
 donnees.stakes.splice(dernierDuCombat + 1, 0, {
+  id: 'combat-integrite', type: 'stakes', label: 'Ébranler le lieu', cascade: 'combat',
+  template: 'L’instabilité du lieu s’ajoute au dé. Plus le total est haut, plus le lieu souffre : fissures, éboulement, effondrement.',
+  form: 'descripteur', rule: { id: 'souterrain', type: 'regle' }, source: lss(59, '38 l.86-118'),
+}, {
   id: 'combat-degagement', type: 'stakes', label: 'Se dégager des décombres', cascade: 'combat',
   template: 'Les DR de tous s’ajoutent. À {drCible} DR, les ensevelis creusent une sortie. En dessous, l’air manque et ils suffoquent, sauf Point de Destin.',
   form: 'descripteur', rule: { id: 'souterrain', type: 'regle' }, source: lss(59, '38 l.104-106'),

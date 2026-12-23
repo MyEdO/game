@@ -860,7 +860,7 @@ import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
-import { risquerLeLieu } from './integrite';
+import { jouerSurChacun, risquerLeLieu } from './integrite';
 import { courirDansLeNoir } from './tenebres';
 import { effectiveSize } from '../engine/size';
 import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
@@ -4559,8 +4559,7 @@ function maladresseAuPassage(get: Get, set: SetFn, porteur: Combatant): boolean 
   const { scene, catalogue } = get();
   const subie = scene && maladresseDuPassage(scene, porteur, catalogue);
   if (!subie) return false;
-  const source: EffectSource = { kind: 'regle', id: subie.regle };
-  journaliser(get, set, applyOps(porteur, subie.ops, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source, catalogue, ...crochetsDeBlessure(get, set) }), 'degats', { actorId: porteur.id });
+  jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: subie.ops } }, subie.regle);
   set(touchActors(get()));
   checkBattleOver(get, set);
   return true;
@@ -6448,22 +6447,6 @@ function faimALIncantation(get: Get, caster: Combatant, spell: SpellData, compon
 // LDB 40 l.52-89 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
 // ---------------------------------------------------------------------------
 
-/** DÉCLARATION du tirage d'une Imparfaite/Colère : la table de la sévérité EN VIGUEUR (LDB ou VDM),
- *  d100, et — pour la COLÈRE SEULE — le +10 par Point de Péché, déclaré en modificateur VIVANT
- *  (`modPerActor`, résolu au moment du jet par `liveTableDecl`) : LDB 40 l.46, « Lorsque vous
- *  effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10 pour chaque Point de
- *  Péché que vous avez déjà accumulé ». Hors Colère AUCUN modificateur n'est déclaré — c'est
- *  exactement ce que le moteur fait (`rollMiscast` n'ajoute les Péchés qu'à la Colère) ; en déclarer
- *  un afficherait une ligne que le contrecoup n'appliquerait pas. Le dé de la déclaration est le dé
- *  NATUREL, ce que `rollMiscast` attend en `forcedRoll`. La table de la Colère monte jusqu'à « 151+ »
- *  (LDB 40 l.89) : aucun plafond à borner, et son plancher est 01 (`clamp` inutile, `mod` positif). */
-export function miscastTableDecl(ctx: PendingMiscastStep, cat: Catalogue): CascadeTableDecl {
-  return {
-    tableId: miscastTableId(ctx.severity, cat),
-    ...(ctx.severity === 'colere' ? { modPerActor: { counter: 'sinPoints' as const, factor: 10 } } : {}),
-  };
-}
-
 /** DÉCLARATION de l'étape à TABLE d'une Imparfaite/Colère (dé à poser), sous l'`id` que l'appelant
  *  lui donne : une relance pousse une étape de plus dans la MÊME séquence, chacune avec son id. La
  *  déclaration se rend NUE (jamais mintée ici) — l'append la passe à `pushTable`, la relance de
@@ -6475,7 +6458,7 @@ function miscastTableSpec(caster: Combatant, ctx: PendingMiscastStep, id: string
     kind: 'tableDIncantationImparfaite', actorId: caster.id,
     icon: colere ? 'magie/puissance' : 'feu/explosif',
     label: tr(LIBELLE_DE_GRAVITE[ctx.severity]),
-    table: miscastTableDecl(ctx, cat),
+    table: { tableId: miscastTableId(ctx.severity, cat) },
     // Deux tirages de nature DIFFÉRENTE partagent ce `kind` d'étape : le contrecoup magique (LDB 46)
     // et la sanction divine (LDB 40, +10 par Point de Péché) ne mettent pas la même chose en jeu.
     stake: combatStakeRef(colere ? 'colere-des-dieux' : 'incantation-imparfaite-table', undefined, cat),
@@ -6484,7 +6467,7 @@ function miscastTableSpec(caster: Combatant, ctx: PendingMiscastStep, id: string
 }
 
 /** Points de Péché VIVANTS pesant sur CE tirage : ceux de la Colère du lanceur, 0 partout ailleurs
- *  (le moteur ne les ajoute qu'à la Colère). SOURCE UNIQUE lue par la déclaration (via `modPerActor`,
+ *  (le moteur ne les ajoute qu'à la Colère). SOURCE UNIQUE lue par la table (`modVivant`,
  *  au moment du jet) ET par le moteur (à l'application) — jamais un instantané pris à l'ouverture. */
 function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
   return severity === 'colere' ? caster.sinPoints ?? 0 : 0;
@@ -6520,7 +6503,7 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
   // Ce qu'il advient de l'étape appartient au socle (`cascade.poserLeCurseur`) : fenêtre pour le
   // siège qui tient le LANCEUR (c'est SON Imparfaite), résolution d'office si nul siège ne le tient —
   // l'option « Dés fixés » n'y ajoute que la POSE. Le +10 par Point de Péché de la Colère
-  // (LDB 40 l.46) est lu par la déclaration au MOMENT du jet (`miscastTableDecl`, `modPerActor`).
+  // (LDB 40 l.46) est lu par la table au MOMENT du jet (`TableStepDef.modVivant`).
   //
   // La porte est celle de la séquence de COMBAT (`pushTable`), comme la révélation qui la dénoue et
   // le Test imbriqué qui la suit (`testDeclenche` → `pushCombatStep`) : le sous-arbre d'un contrecoup
@@ -10874,7 +10857,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   if (cost) courirDansLeNoir(get, set, c);
-  if (cost) journaliser(get, set, risquerLeLieu(get, set, c, { actes: ['course'], taille: effectiveSize(c.size) }), 'information', { actorId: c.id });
+  if (cost) risquerLeLieu(get, set, c, { actes: ['course'], taille: effectiveSize(c.size) });
   return lignes;
 }
 
@@ -12422,6 +12405,7 @@ export const TABLES = {
           die: miscastDie(table.id, cat),
           rows,
           lines: (die) => [findTableEntry(rows, die).label],
+          ...(table.id === miscastTableId('colere', cat) ? { modVivant: (_s: Jeu, lanceur: Combatant) => liveSinPoints(lanceur, 'colere') * 10 } : {}),
           ...(entryCategory ? { entryCategory } : {}),
         }];
       }),
