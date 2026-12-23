@@ -3,7 +3,7 @@
  * passé, et le PNJ de scène ou l'établissement de la carte qu'elles composent. PUR, à RNG injecté, comme
  * `rollTableStep`. MyEdO/game#7489
  */
-import { lireLaTable, roulerDe, type TableStepDef } from './cascade';
+import { lireLaTable, plageNaturelle, roulerDe, type TableStepDef } from './cascade';
 import type { CascadeTableDecl } from './pendings';
 import type { SceneEntity } from './monde/scene';
 import type { PlaceService, ReposDAuberge } from './worldMap';
@@ -75,8 +75,30 @@ export function relancer(gen: Generateur, des: Des, etape: string, rng: RNG, cat
   return tirer(gen, rng, cat, gardes);
 }
 
+/** Les fautes des dés `des` qu'un auteur impose à `gen` : une étape que `gen` n'a pas, un dé que la table de son étape ne
+ *  jette pas ; les tables d'une étape ont le même dé (`generateurs.ts`, `src/data/schemas/defs`). */
+export function fautesDesDesImposes(gen: Generateur, des: Des, cat: Catalogue): FauteDEntite[] {
+  const { rangees } = tirer(gen, makeRNG(0), cat);
+  return Object.entries(des).flatMap(([id, de]) => {
+    const chemin = ['tirage', 'des', id];
+    const etape = gen.etapes.find((e) => e.id === id);
+    if (!etape) return [{ chemin, message: `« ${gen.label} » n’a pas d’étape « ${id} »` }];
+    const { min, max } = plageNaturelle(tableDuCatalogue(tirageDeLEtape(etape, rangees, cat).tableId, cat).die);
+    return de < min || de > max ? [{ chemin, message: `étape « ${etape.label} » : dé ${de} hors de sa table (${min} à ${max})` }] : [];
+  });
+}
+
+/** Les rangées qu'un auteur peut imposer à l'étape `etape`, chacune sous le plus petit dé naturel qui la tire : aucune
+ *  quand une étape antérieure en choisit la table ou en modifie le dé. */
+export function rangeesImposables(etape: Etape, cat: Catalogue): { id: string; de: number }[] {
+  if (etape.tirage.sur !== 'table' || etape.mod) return [];
+  const { die, rows } = tableDuCatalogue(etape.tirage.table.id, cat);
+  const { min, max } = plageNaturelle(die);
+  return rows.map((r) => ({ id: r.id, de: Math.max(r.min, min) })).filter(({ de }, i) => de <= Math.min(rows[i].max, max));
+}
+
 /** Le tirage durable `tirage` de `gen` relu à ses dés seuls, ou ses fautes : chaque étape tirée qui n'y a pas son dé. */
-function relire(gen: Generateur, tirage: TirageDuGenerateur, cat: Catalogue): ReturnType<typeof tirer> | { fautes: FauteDEntite[] } {
+export function relire(gen: Generateur, tirage: TirageDuGenerateur, cat: Catalogue): ReturnType<typeof tirer> | { fautes: FauteDEntite[] } {
   const lu = tirer(gen, makeRNG(0), cat, tirage.des);
   const sansDe = gen.etapes.filter((e) => lu.des[e.id] !== undefined && tirage.des[e.id] === undefined);
   return sansDe.length ? { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) } : lu;
