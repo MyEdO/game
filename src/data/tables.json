@@ -21507,9 +21507,9 @@
                         {
                           "op": "rangeeDeTable",
                           "table": {
-                            "id": "sanction-du-guet"
+                            "id": "justice-du-lieu"
                           },
-                          "valeur": 2
+                          "valeur": 1
                         }
                       ]
                     }
