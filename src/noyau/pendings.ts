@@ -1781,6 +1781,14 @@ export interface CascadeStepMeta {
   demeure?: string;
   /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 03 l.63 */
   jetDuSigne?: number;
+  /** Le tirage de Talent d'espèce dont l'étape tombe le jet. LDB 05 l.484 */
+  tirageDeTalent?: import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** Le Talent du brouillon dont l'étape tire la spécialisation. LDB 10 l.17 */
+  specialisationDe?: 'talentDeCarriere' | import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** La dotation du brouillon dont l'étape tire les dés. LDB 05 l.552 */
+  jetDeDotation?: import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** Le trait du physique du brouillon dont l'étape tire les dés. LDB 05 l.701-768 */
+  traitDuPhysique?: keyof import('../engine/creation').JetsDuPhysique;
   /** L'op dont l'étape choisit l'objet. LSS 41 l.113 */
   reparerUnObjet?: [Extract<GameOp, { op: 'reparerUnObjet' }>];
   /** La table et le jet d'intermède tombés dont l'étape offre l'inversion. Lustria 86 l.100 */

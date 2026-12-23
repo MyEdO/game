@@ -151,7 +151,14 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { battleRng } from './battleRng';
-import { carriereDeLEngagement, herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
+import {
+  carriereDeLEngagement,
+  herosDeLEngagement,
+  refusDeLEntreeDeLEngagement,
+  richesseDeLEngagement,
+  verdictDEngagement,
+  type HerosEngage,
+} from './creation/engagement';
 import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, type PorteurDObjectif } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
@@ -186,8 +193,8 @@ import {
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
+import { idDeRosterDuMembre } from './persistance/roster';
 import {
-  aRecuLeDestinDeLaSuccession,
   etatDuHerosRetire,
   premierJeuDuGroupePourLaDestinee,
   premierJeuPourLaDestinee,
@@ -1245,15 +1252,16 @@ export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net' | 't
     ?? (seatSlotsRemaining(s, seat) <= 0 ? { motif: 'seatSlotsSpent' } : null);
 }
 
-/** Raison du refus de placer le héros `heroId` (un héros encore à bâtir s'il manque) qui a déjà une place
- *  (`placeDuHeros`) ; `null` sinon. Verdict UNIQUE du doublon, au recrutement (`entreeDuRecrute`) et au remplacement
- *  (`remplacerLeHeros`). MyEdO/game#5251 */
+/** Raison du refus de placer le héros `heroId` (un héros encore à bâtir s'il manque) décédé (`etatDuHerosRetire`), ou
+ *  déjà placé (`herosPlaces`) sous cet id ou sous celui de son entrée de roster (`idDeRosterDuMembre`) ; `null` sinon.
+ *  Verdict UNIQUE du doublon, au recrutement (`entreeDuRecrute`) et au remplacement (`remplacerLeHeros`).
+ *  MyEdO/game#5251 ; #6079 */
 function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'successionDeDestinee'>, heroId: string | undefined): RaisonDuRefus | null {
   if (heroId === undefined) return null;
   const retire = etatDuHerosRetire(s.successionDeDestinee, heroId);
   if (retire?.decede) return { motif: 'herosDecede' };
   if (retire?.damne) return { motif: 'herosDamne' };
-  const present = placeDuHeros(s, heroId)?.heros;
+  const present = herosPlaces(s).find((h) => h.id === heroId || idDeRosterDuMembre(h) === heroId);
   return present ? { motif: 'partyDuplicate', qui: nomDe(present) } : null;
 }
 
@@ -1730,11 +1738,11 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
 /** Remplace ATOMIQUEMENT le héros `heroId` par celui que le noyau bâtit de `heros` (`herosDeLEngagement`) à SA position dans `party` (substitution en
  *  place → préserve l'index/ordre) et à SON rang (`net.rangs`) ; refusé par `refusDeComposerLeHeros`, la possession
  *  passe du siège qui décide (`decidingSeat`, qui possède `heroId`) au remplaçant (l'ancien id est libéré).
- *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
- *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
- *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle, et son
- *  Entreprise de départ, que la Richesse de départ a payée (ADE3 06 l.20). Un id
- *  déjà placé est refusé et dit (`refusDejaPlace`). Les biens du remplaçant tiennent les établissements que la carte leur
+ *  Un autre héros porte la Bourse du remplacé et l'argent de sa propre dotation ; un id déjà placé est refusé et dit
+ *  (`refusDejaPlace`). Le même héros, édité en place par la création, se refuse en partie
+ *  (`refusDeLEntreeDeLEngagement`) ; il porte la Richesse de départ (`richesseDeLEngagement`) et l'Entreprise de départ de
+ *  son brouillon, et garde son id, son rang, son siège et son patron. LDB 05 l.574 ; ADE3 06 l.20 ; #6079
+ *  Les biens du remplaçant tiennent les établissements que la carte leur
  *  réserve (`poserLesBiensDuHeros`, MyEdO/game#5484), son Entreprise de départ posée (`poserLEntrepriseDeDepart`,
  *  MyEdO/game#5481). Rend `true` s'il est remplacé. */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): boolean {
@@ -1750,18 +1758,14 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   if (idx < 0) return false;                                              // l'ancien n'est plus là
   const sortant = s.party[idx];
   const memeHeros = verdict.id === heroId;
-  const refus: RaisonDuRefus | null = memeHeros ? (sortant.deces ? { motif: 'herosDecede' } : null) : refusDejaPlace(s, verdict.id);
+  const refus = memeHeros ? refusDeLEntreeDeLEngagement(s, { heroId }) : refusDejaPlace(s, verdict.id);
   if (compositionRefusee(get, set, refus)) return false;
   const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue);
-  const bati = withBourseMoney(engage, memeHeros ? bourseOf(sortant) : add(bourseOf(sortant), bourseOf(engage)), s.forgerUnId, s.catalogue);
+  const bati = withBourseMoney(engage, add(bourseOf(engage), memeHeros ? richesseDeLEngagement(heros, battleRng(), s.catalogue) : bourseOf(sortant)), s.forgerUnId, s.catalogue);
   const patron = memeHeros ? sortant.patron : undefined;
-  const { heros: remplace, successionDeDestinee } = memeHeros ? {
-    heros: {
-      ...bati, patron, destinee: sortant.destinee, entrepriseDeDepart: sortant.entrepriseDeDepart,
-      ...(aRecuLeDestinDeLaSuccession(s.successionDeDestinee, heroId) ? { fate: sortant.fate } : {}),
-    },
-    successionDeDestinee: s.successionDeDestinee,
-  } : reprendrePourLaDestinee(retirerPourLaDestinee(s.successionDeDestinee, sortant), bati);
+  const { heros: remplace, successionDeDestinee } = memeHeros
+    ? { heros: { ...bati, patron }, successionDeDestinee: s.successionDeDestinee }
+    : reprendrePourLaDestinee(retirerPourLaDestinee(s.successionDeDestinee, sortant), bati);
   const seat = decidingSeat(s);
   const ownership = { ...s.net.ownership };
   delete ownership[heroId];

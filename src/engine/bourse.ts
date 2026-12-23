@@ -2,20 +2,17 @@
 import type { FabriqueDId } from './fabriqueDId';
 import type { Combatant, ItemInstance, MentionDuPorteur } from './types';
 import {
-  buildInventory,
   contexteDeNaissanceDObjet,
+  inventaireDesDotations,
   itemFromTrappingById,
   objetDuTrapping,
   type ContexteDeNaissanceDObjet,
+  type resoudreLesDotations,
   type TrappingResolver,
 } from './items';
 import { add, fromBrass, toBrass, type Money } from './money';
-import { compteDeLaDotation, sommeTiree } from './possessionGrants';
-import { rollDice, type RNG } from './dice';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { estDotationDArgent, estMention } from '../data/schemas/catalogue/objets';
-import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { garanti } from '../lib/garanti';
 
 /** Id de trapping de la Bourse (`trappings.json`) — la seule graphie de cette référence. */
@@ -54,23 +51,20 @@ function garantirLaBourse(
   return inst;
 }
 
-/** Les possessions des dotations RÉSOLUES `refs` (`resolveTrappingChoices`), tirées sur `rng` dans cet ordre : les objets
- *  (`buildInventory`), la somme des dotations d'argent créditée à la Bourse, chaque mention avec sa sorte d'établissement
- *  et son nombre (`mentions`, absent si aucune). Le geste de `createHero` et de `porterAuParcours`. LDB 05 l.572 ; EDO 11 l.19 ; EDO 11 l.44 */
+/** Les possessions des dotations résolues (`resoudreLesDotations`), sans tirage : les objets (`inventaireDesDotations`), les
+ *  `sommes` créditées à la Bourse, les `mentions` (absentes si aucune). Le geste du bâtisseur du héros et de
+ *  `porterAuParcours`. LDB 05 l.572 ; EDO 11 l.19 ; EDO 11 l.44 */
 export function doterLePorteur(
-  refs: TrappingRef[],
-  rng: RNG,
+  { objets, sommes, mentions }: ReturnType<typeof resoudreLesDotations>,
   idNeuf: FabriqueDId,
   contexte: ContexteDeNaissanceDObjet | undefined,
   resolveTrapping: TrappingResolver | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { items: ItemInstance[]; mentions?: MentionDuPorteur[] } {
-  const porteur = { items: buildInventory(refs, rng, idNeuf, contexte, resolveTrapping, cat) };
-  const argent = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, rng));
-  const mentions: MentionDuPorteur[] = refs.filter(estMention).map((m) => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), nombre: compteDeLaDotation(m, (de) => rollDice(de, rng)) }));
-  if (argent.length) {
+  const porteur = { items: inventaireDesDotations(objets, idNeuf, contexte, resolveTrapping, cat) };
+  if (sommes.length) {
     const bourse = garanti(garantirLaBourse(porteur, idNeuf, contexte, cat), BOURSE_TRAPPING_ID, 'Bourse du catalogue');
-    bourse.money = argent.reduce(add, bourse.money ?? ZERO_MONEY);
+    bourse.money = sommes.reduce(add, bourse.money ?? ZERO_MONEY);
   }
   return { items: porteur.items, ...(mentions.length ? { mentions } : {}) };
 }

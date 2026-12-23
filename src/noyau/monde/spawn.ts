@@ -19,6 +19,7 @@ import { skillCharacteristicById } from '../../engine/character';
 import {
   isOptionalNote,
   resoudreTrait,
+  tirerLaFourchette,
   traitsDuPorteur,
   type PorteurDeTraits,
   type TraitInstance,
@@ -65,6 +66,7 @@ import {
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
+  resoudreLesDotations,
   attacherLaMutation,
   customTrapping,
   type TrappingResolver,
@@ -83,7 +85,7 @@ import { parsePsychTraits } from '../../engine/psychology';
 import { reposerLesEffetsActifs } from '../../engine/conditions';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { makeRNG, rollDice, type RNG } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import type { Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
@@ -358,7 +360,7 @@ export const traitsDeLIndividu = (
   poses: readonly TraitPose[],
   porteur: PorteurDeTraits,
   { gagnes = [], dejaPortes }: { gagnes?: readonly Pick<TraitInstance, 'id' | 'value'>[]; dejaPortes?: TraitsDesignes } = {},
-): TraitInstance[] => [...traitsDuPorteur(poses, porteur, dejaPortes), ...gagnes.map((t) => resoudreTrait(t))];
+): TraitInstance[] => [...traitsDuPorteur(poses, porteur, (plage, graine) => tirerLaFourchette(plage, graine), dejaPortes), ...gagnes.map((t) => resoudreTrait(t))];
 
 /** Les Traits que l'individu ajoute à ses `poses` (`idsDesTraitsGagnes`), sans ce que confère un Trait `retires` par une
  *  variante. LDB 23 l.130 ; LDB 85 l.108 ; ZI 02 l.138-140 */
@@ -700,7 +702,8 @@ function equiperDeLInventaire(
   const armureDecriteParLeTrait = new Set<string>(objetsDeLaFiche.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
   const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
   let n = 0;
-  const fiche = doterLePorteur(refs, makeRNG(hashSeed(`dotations-de-fiche:${c.id}`)), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
+  const rng = makeRNG(hashSeed(`dotations-de-fiche:${c.id}`));
+  const fiche = doterLePorteur(resoudreLesDotations(refs, (de) => rollDice(de, rng)), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const carriere = c.items ?? [];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
