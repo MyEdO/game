@@ -236,5 +236,259 @@
         ]
       }
     }
+  },
+  {
+    "id": "rancune",
+    "type": "sortesDAmbition",
+    "label": "Rancune",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recording-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "dcd2520319709e30"
+        },
+        {
+          "kind": "blocs",
+          "sec": "new-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "763b00e645592efb"
+        },
+        {
+          "kind": "blocs",
+          "sec": "resolving-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a2922ee1dcf1d3d2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 84,
+      "note": "DPG 22 l.7, l.11-23, l.33, l.39-49, l.53-55, l.67, l.73"
+    },
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "when": {
+          "kind": "race",
+          "id": "nain"
+        },
+        "exclusiveDe": [
+          "ambition-courte",
+          "ambition-longue"
+        ],
+        "places": {
+          "auDepart": 3,
+          "parSeance": 1,
+          "auDela": 1
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "animosite"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 25
+          }
+        ],
+        "retenueAuDeces": 25,
+        "commune": true,
+        "repriseParUnParent": true
+      }
+    }
+  },
+  {
+    "id": "rancune-de-sang",
+    "type": "sortesDAmbition",
+    "label": "Rancune de sang",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blood-grudge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a70750bea78fbc7b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "interacting-with-perpetrators",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "092d7652fc762351"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 84,
+      "note": "DPG 22 l.31, l.33, l.49, l.53-55, l.67, l.73 ; DPG 21 l.39-49"
+    },
+    "maison": "Le Talent Rancune ancestrale compte pour une Rancune de sang sans dire ce qu’il devient à la mort de son porteur : chaque achat retient 50 PX, mais aucun parent ne le reprend, faute d’offense inscrite à venger ; la lignée humaine à 100 PX attend qu’un livre en nomme une parmi les Groupes",
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "aLaPlaceDe": {
+          "id": "rancune"
+        },
+        "places": {
+          "auDepart": 1
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "haine"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 50
+          }
+        ],
+        "retenueAuDeces": 50,
+        "commune": true,
+        "repriseParUnParent": true,
+        "talents": [
+          {
+            "talent": {
+              "id": "rancune-ancestrale"
+            },
+            "victoire": {
+              "px": 50,
+              "pxSurUneTribu": 75
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "rancune-de-groupe",
+    "type": "sortesDAmbition",
+    "label": "Rancune de groupe",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "party-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "27af3156d222f23b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 86,
+      "note": "DPG 22 l.7, l.59-69, l.73"
+    },
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "when": {
+          "kind": "race",
+          "id": "nain",
+          "who": "majorite"
+        },
+        "exclusiveDe": [
+          "ambition-de-groupe-courte",
+          "ambition-de-groupe-longue"
+        ],
+        "places": {
+          "auDepart": 3
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "animosite"
+          },
+          "when": {
+            "kind": "race",
+            "id": "nain"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 25
+          }
+        ],
+        "retenueAuDeces": 25
+      }
+    }
+  },
+  {
+    "id": "rancune-de-groupe-de-sang",
+    "type": "sortesDAmbition",
+    "label": "Rancune de sang de groupe",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blood-grudge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a70750bea78fbc7b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "party-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a4ee06c16dc42ade"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 86,
+      "note": "DPG 22 l.31, l.49, l.61-67, l.73"
+    },
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "aLaPlaceDe": {
+          "id": "rancune-de-groupe"
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "haine"
+          },
+          "when": {
+            "kind": "race",
+            "id": "nain"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 50
+          }
+        ],
+        "retenueAuDeces": 50
+      }
+    }
   }
 ]

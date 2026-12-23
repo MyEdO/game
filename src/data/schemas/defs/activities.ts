@@ -47,7 +47,7 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
 const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
@@ -193,6 +193,9 @@ const doc = document(
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
     /** L'expert connu (`Combatant.expertConnu`) se consulte sans dépenser d'Activité. LDB 23 l.126 */
     consultationLibre: z.literal(true).optional(),
+    /** L'Activité à `flow` ne le joue qu'avec le dernier des héros du groupe à qui elle est ouverte à la prendre cet interlude.
+     *  LSS 42 l.116 */
+    enCommun: z.literal(true).optional(),
     /** Les inventions que l'Activité planifie, par Trapping produite : ses composants. CRB 048 l.161-165 */
     recettes: recordDIds('trapping', refs('trapping', { min: 2 })).optional(),
     /** Difficulté imposée de l'Artisanat qui construit une invention planifiée. CRB 048 l.169 */
@@ -291,6 +294,7 @@ const doc = document(
     statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien ou s’impose' },
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
+    enCommun: { label: 'Prise en commun', hint: 'Elle n’a d’effet qu’une fois prise par tous les héros du groupe à qui elle est ouverte, pendant le même interlude' },
     recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
     difficulteDeConstruction: { label: 'Difficulté de la Construction', hint: 'Difficulté imposée de l’Artisanat qui construit une invention planifiée' },
     materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },

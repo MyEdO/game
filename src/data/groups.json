@@ -79,6 +79,7 @@
     "id": "clan-eshin",
     "type": "groups",
     "label": "Clan Eshin",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 17,
@@ -95,6 +96,7 @@
     "id": "clan-treecherik",
     "type": "groups",
     "label": "Clan Treecherik",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 17,
@@ -105,6 +107,7 @@
     "id": "clan-mors",
     "type": "groups",
     "label": "Clan Mors",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 20,
@@ -115,6 +118,7 @@
     "id": "clan-rictus",
     "type": "groups",
     "label": "Clan Rictus",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 22,
@@ -125,6 +129,7 @@
     "id": "clan-pestilens",
     "type": "groups",
     "label": "Clan Pestilens",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -135,6 +140,7 @@
     "id": "clan-skrat",
     "type": "groups",
     "label": "Clan Skrat",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -145,6 +151,7 @@
     "id": "clan-morbidus",
     "type": "groups",
     "label": "Clan Morbidus",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -155,6 +162,7 @@
     "id": "clan-gratzz",
     "type": "groups",
     "label": "Clan Gratzz",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 24,
@@ -165,6 +173,7 @@
     "id": "clan-septik",
     "type": "groups",
     "label": "Clan Septik",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 25,
@@ -175,6 +184,7 @@
     "id": "clan-moulder",
     "type": "groups",
     "label": "Clan Moulder",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 27,
@@ -185,6 +195,7 @@
     "id": "clan-gritus",
     "type": "groups",
     "label": "Clan Gritus",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 28,
@@ -195,6 +206,7 @@
     "id": "clan-skryre",
     "type": "groups",
     "label": "Clan Skryre",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 30,
@@ -211,6 +223,7 @@
     "id": "clan-vrrtkin",
     "type": "groups",
     "label": "Clan Vrrtkin",
+    "tribu": true,
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 30,
@@ -221,6 +234,7 @@
     "id": "clan-galeux",
     "type": "groups",
     "label": "Clan Galeux",
+    "tribu": true,
     "source": {
       "book": "rat-cornu",
       "page": 17
@@ -230,6 +244,7 @@
     "id": "clan-scruten",
     "type": "groups",
     "label": "Clan Scruten",
+    "tribu": true,
     "source": {
       "book": "rat-cornu",
       "page": 17
@@ -299,6 +314,7 @@
     "id": "teutogen",
     "type": "groups",
     "label": "Teutogen",
+    "tribu": true,
     "source": {
       "book": "middenheim",
       "page": 159,

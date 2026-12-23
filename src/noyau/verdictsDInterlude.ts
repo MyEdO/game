@@ -457,12 +457,29 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
   return permise && s.interlude?.inversion === undefined && inverse !== roll ? inverse : undefined;
 }
 
+/** Les tables que tire le groupe après les Événements de l'état `s` (`tirageDuGroupe`) et qu'il n'a pas tirées cet interlude, et
+ *  ce que chacune ajoute à son dé : les Ambitions de ses sortes accomplies moins celles que nul n'a accomplies et qui sont
+ *  perdues depuis le dernier interlude (`Jeu.ambitionsSoldees`), chacune comptée une fois, dans sa borne. LSS 48 l.39 */
+export function tablesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; mod: number }[] {
+  const cat = catalogueDu(s);
+  const sorteDe = new Map((s.campaignNarratif?.ambitions ?? []).map((a) => [a.id, a.sorte.id]));
+  return collectionDuCatalogue('effectTables', cat).flatMap(({ id, tirageDuGroupe }) => {
+    if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.quand, conditionCtxDe(s), cat)) return [];
+    const { modDesAmbitions } = tirageDuGroupe;
+    if (!modDesAmbitions) return [{ tableId: id, mod: 0 }];
+    const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === sorteDe.get(x.ambition)));
+    const accomplies = new Set(siennes.filter((x) => !x.perdue).map((x) => x.ambition));
+    const perdues = new Set(siennes.filter((x) => x.perdue && !accomplies.has(x.ambition)).map((x) => x.ambition));
+    return [{ tableId: id, mod: Math.max(-modDesAmbitions.borne, Math.min(modDesAmbitions.borne, accomplies.size - perdues.size)) }];
+  });
+}
+
 /** Les ids des tables d'intermède du catalogue `cat`, sans doublon : celles de tous les modèles de progression, et celles
- *  qui en remplacent une (`remplace`) ou s'offrent au choix contre elle (`auChoix`), et celles des établissements
- *  (`evenementDInterlude`). LDB 22 l.5 ; CRB 046 l.5 ; Lustria 87 l.7 ; ADE3 09 l.5 ; DSLF 060 l.5 */
+ *  qui en remplacent une (`remplace`) ou s'offrent au choix contre elle (`auChoix`), celles du groupe (`tirageDuGroupe`) et celles des établissements
+ *  (`evenementDInterlude`). LDB 22 l.5 ; CRB 046 l.5 ; Lustria 87 l.7 ; ADE3 09 l.5 ; DSLF 060 l.5 ; LSS 48 l.39 */
 export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new Set([
   ...Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]),
-  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix).map((table) => table.id),
+  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix || table.tirageDuGroupe).map((table) => table.id),
   ...collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => (sorte.evenementDInterlude ? [sorte.evenementDInterlude.table.id] : [])),
   ...collectionDuCatalogue('contacts', cat).map((sorte) => sorte.evenementDInterlude.table.id),
 ])];
@@ -1535,6 +1552,16 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
   if (def.resolver === 'amende') return refusDeLAmende(s, h);
   if (def.resolver === 'dissensionEmeute' && !s.interlude?.perHero[heroId]?.dissensionReady) return { motif: 'dissensionNotReady', qui: nomDe(h) };
   return null;
+}
+
+/** Ceux que l'Activité `def`, prise par `heroId`, attend encore pour jouer son Flow : aucun, ou, prise en commun (`enCommun`), les
+ *  autres héros vivants du groupe à qui elle est ouverte et qui l'ont prise moins de fois que lui cet interlude, cette prise
+ *  comptée. PUR. LSS 42 l.116 */
+export function attendusEnCommun(s: EtatDeComposition, heroId: string, def: ActivityDef): Combatant[] {
+  if (!def.enCommun) return [];
+  const prises = (id: string) => (s.interlude?.perHero[id]?.activitesPrises ?? []).filter((x) => x === def.id).length;
+  return s.party.filter((h) => h.id !== heroId && !h.dead && s.interlude?.perHero[h.id] && prises(h.id) <= prises(heroId)
+    && offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s)) && !refusDAccesDuPreneur(s, def, h));
 }
 
 /** La voie des Revenus `def` de `heroId` que juge le verdict avant le choix de leur Source : la carrière, sinon la première

@@ -16,8 +16,7 @@ export function talentMaxById(
   if (max == null) return null;
   if (typeof max === 'number') return max;
   if (max === 'sortsDuDomaine') return spec ? (entreeDe('gods', spec, cat)?.chaosSpells?.length ?? 0) : null;
-  if ('parSpecialisation' in max) return max.parSpecialisation;
-  return bonus(baseWithTalents(hero, max.bonusOf, cat));
+  return 'bonusOf' in max ? bonus(baseWithTalents(hero, max.bonusOf, cat)) : max.parSpecialisation;
 }
 
 /** LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.177 ; CRB 021 l.13 */
@@ -28,13 +27,14 @@ export function talentAcquisitions(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const entree = entreeDe('talents', talentId, cat);
-  const parSpec = entree?.grantsArcaneDomain === true || (entree?.max != null && typeof entree.max === 'object' && 'parSpecialisation' in entree.max);
+  const parSpec = entree?.grantsArcaneDomain === true || (entree?.max != null && typeof entree.max === 'object' && !('bonusOf' in entree.max));
   return (hero.talents ?? [])
     .filter((t) => t.talentId === talentId && (!parSpec || memeSpecialisation(t.spec, spec)))
     .reduce((n, t) => n + t.times, 0);
 }
 
-/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`). */
+/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), ou pris cette spécialisation autant qu'il l'admet
+ *  (`parSpecialisation`). DPG 21 l.49 */
 export function talentMaxReached(
   hero: PorteurDeTalents,
   talentId: string,
@@ -42,7 +42,10 @@ export function talentMaxReached(
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const max = talentMaxById(hero, talentId, spec, cat);
-  return max != null && talentAcquisitions(hero, talentId, spec, cat) >= max;
+  const borne = entreeDe('talents', talentId, cat)?.max;
+  const parSpec = borne && typeof borne === 'object' && 'parSpecialisation' in borne ? borne.parSpecialisation : Infinity;
+  const deLaSpec = hero.talents?.find(estLInstanceDe({ id: talentId, spec }))?.times ?? 0;
+  return deLaSpec >= parSpec || (max != null && talentAcquisitions(hero, talentId, spec, cat) >= max);
 }
 
 /** Ce que l'acquisition d'un Talent lit et écrit sur son porteur. */

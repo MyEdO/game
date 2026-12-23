@@ -23191,8 +23191,15 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "A Grudge to Bear : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+        "ops": [
+          {
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "rancune"
+            ]
+          }
+        ],
+        "maison": "A Grudge to Bear : la Rancune gagnée est une place de plus au carnet du héros, que le joueur remplit d’une Rancune de la campagne"
       },
       {
         "id": "karak-jours-sombres",
@@ -23557,8 +23564,15 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Personal Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+        "ops": [
+          {
+            "op": "accomplirUneAmbition",
+            "sortes": [
+              "rancune"
+            ]
+          }
+        ],
+        "maison": "Personal Satisfaction : la Rancune réglée est la plus ancienne en cours du héros, jamais une Rancune de sang"
       },
       {
         "id": "karak-une-bonne-cuvee",
@@ -23745,8 +23759,185 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Ancestral Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+        "ops": [
+          {
+            "op": "accomplirUneAmbition",
+            "sortes": [
+              "rancune",
+              "rancune-de-sang"
+            ],
+            "partout": true
+          }
+        ],
+        "maison": "Ancestral Satisfaction : la Rancune réglée est la plus ancienne en cours du héros, de sang ou non, chez tous ceux qui la portent"
+      }
+    ]
+  },
+  {
+    "id": "humeur-des-nains",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Humeur des Nains",
+    "maison": "Tirée quand les Royaumes nains tiennent le lieu. Le dé bouge d’un point par Rancune du groupe ou de l’un de ses héros réglée depuis le dernier intermède, et d’un point en moins par Rancune perdue, de deux points au plus.",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.39-48"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-humeur-des-nains"
+      }
+    },
+    "tirageDuGroupe": {
+      "quand": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "regle",
+            "regle": {
+              "id": "humeur-des-nains"
+            },
+            "valeur": true
+          },
+          {
+            "kind": "tenant",
+            "tenant": {
+              "faction": {
+                "id": "royaumes-nains"
+              }
+            }
+          }
+        ]
+      },
+      "modDesAmbitions": {
+        "sortes": [
+          "rancune",
+          "rancune-de-sang",
+          "rancune-de-groupe",
+          "rancune-de-groupe-de-sang"
+        ],
+        "borne": 2
+      }
+    },
+    "entries": [
+      {
+        "id": "humeur-la-rancune-de-trop",
+        "min": -1,
+        "max": -1,
+        "label": "La Rancune de trop",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": -10,
+            "characteristic": "sociabilite",
+            "groupes": [
+              "nain"
+            ],
+            "pourLaProchaineAventure": "pendant"
+          }
+        ],
+        "maison": "A Grudge Too Far : le PNJ connu du groupe qui se fait Tueur reste au récit, dit par le texte de la rangée"
+      },
+      {
+        "id": "humeur-coleriques",
+        "min": 0,
+        "max": 2,
+        "label": "Colériques",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": -5,
+            "characteristic": "sociabilite",
+            "groupes": [
+              "nain"
+            ],
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      },
+      {
+        "id": "humeur-bougons",
+        "min": 3,
+        "max": 9,
+        "label": "Bougons",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "humeur-satisfaits",
+        "min": 10,
+        "max": 12,
+        "label": "Satisfaits",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": 1,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ],
+        "maison": "Satisfied : les +5 de Sociabilité des Nains du lieu restent au récit, dits par le texte de la rangée"
       }
     ]
   },

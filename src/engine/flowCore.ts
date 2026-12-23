@@ -53,7 +53,9 @@ import { rangDuMois, toDate } from './clock';
 import type { Status } from './money';
 import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
+import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
+import { cibleDeRef } from './psych/ciblage';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
@@ -289,6 +291,9 @@ export interface ConditionCtx {
   /** L'interlocuteur du Test, que ses champs `vsGroups` et `vsStatus` décrivent ; lu par les Conditions `interlocuteur` et
    *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur. LDB 08 l.57-83 */
   interlocuteur?: { groups: readonly string[]; statut?: Status };
+  /** Les abattus du combat en cours (`abattusParLeGroupe`), et chaque personnage que le groupe a abattu depuis le début de la
+   *  partie (`Jeu.abattus`), sans Groupe — lus par la Condition `abattu`. Absents → elle est fausse. DPG 22 l.11, l.53 */
+  abattus?: readonly (readonly Abattu[])[];
   /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
   sl?: number;
   /** Le Test dont ce Flow est la branche est une Maladresse (`isFumble`) — lu par la Condition `maladresse`. LDB 12 l.127 */
@@ -522,6 +527,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
+    case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.cible), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;

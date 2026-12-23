@@ -30,6 +30,7 @@ import {
   estOpDesLieux,
   estOpDeTirageCommun,
   estOpDeLaJustice,
+  estOpDesAmbitions,
   estOpDesContacts,
   estOpDeRangeeDeTable,
   resolveFormula,
@@ -59,7 +60,7 @@ import { acquitterLeQuota, adherer } from './adhesions';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
+import { applyEffects, jouerFlowEntier, jouerLOpDesAmbitions, ouvrirLeDeDuMonde, refusDeLOpDesAmbitions, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { valeurSansTirage, type Referent } from '../engine/formule';
@@ -235,7 +236,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
         : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
-          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
+          : estOpDesAmbitions(o) ? refusDeLOpDesAmbitions(o, s, porteurId)
+            : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
@@ -292,6 +294,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
+  if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
     return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');

@@ -1,5 +1,6 @@
 import { estUnHeros } from '../engine/relations';
 import type { Combatant, Destinee } from '../engine/types';
+import type { PlayerText } from '../i18n/playerText';
 import { siegeDuHeros } from './sieges';
 import type { Jeu } from './etat';
 import {
@@ -8,11 +9,15 @@ import {
   type IdParticipantDeCampagne,
 } from './participantsDeCampagne';
 
-/** Ce qu'un joueur tient d'un héros sorti pour son prochain, reçu au premier jeu du successeur (`premierJeuDuHeros`) : un
- *  Point de Destin (CRB 021 l.203), ou des PX (LDB 05 l.800, l.842 ; DPG 22 l.73). */
+/** Ce qu'un joueur tient d'un héros sorti pour son prochain : un Point de Destin (CRB 021 l.203), des PX (LDB 05 l.800,
+ *  l.842 ; DPG 22 l.73), ou les Ambitions que reprend un parent (`ambitions`), offertes au successeur une fois (`offerte`,
+ *  `proposerLesReprises`, DPG 22 l.73). */
+type DonDeSuccession = { don: 'destin' } | { don: 'px'; px: number } | { don: 'ambitions'; nom: PlayerText; ambitions: string[]; offerte?: true };
+
+/** Un don, reçu au premier jeu du successeur (`premierJeuDuHeros`). */
 export type DroitDeSuccession = {
   sortantId: string; participantId: IdParticipantDeCampagne; successeurId?: string;
-} & ({ don: 'destin' } | { don: 'px'; px: number });
+} & DonDeSuccession;
 
 /** CRB 021 l.203 ; MyEdO/game#7318 */
 export interface EtatDeSuccession {
@@ -23,7 +28,7 @@ export interface EtatDeSuccession {
 
 /** Ajoute à `s` le droit que `droit` ouvre au joueur de son sortant, une fois par sortant et par don ; `s` inchangé sans
  *  joueur connu (`titulaireParHeros`). */
-export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: { don: 'destin' } | { don: 'px'; px: number }): EtatDeSuccession {
+export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: DonDeSuccession): EtatDeSuccession {
   const participantId = joueurDe(s, sortantId);
   if (participantId === undefined || s.droits.some((d) => d.sortantId === sortantId && d.don === don.don)) return s;
   return { ...s, droits: [...s.droits, { sortantId, participantId, ...don }] };
@@ -99,7 +104,7 @@ export function premierJeuDuHeros(
   const droitsApres = droits.map((droit) => {
     if (droit.participantId !== participant || droit.successeurId !== undefined) return droit;
     if (droit.don === 'destin') destin++;
-    else px += droit.px;
+    else if (droit.don === 'px') px += droit.px;
     return { ...droit, successeurId: heros.id };
   });
   return {

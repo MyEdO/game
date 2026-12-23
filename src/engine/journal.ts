@@ -65,6 +65,8 @@ type DetailDeDonnee =
   | { nature: 'objetAmeliore'; nom: PlayerText; objet: PlayerText }
   /** La faction (`cible`) qui n'accueille pas `nom` au lieu qu'elle tient, ses `exceptions` ouvertes ou non. LSS 40 l.7-9 */
   | { nature: 'accueilRefuse'; nom: PlayerText; exceptions?: true }
+  /** L'Activité prise en commun (`cible`) que prend `nom`, et qui attend encore `autres`. LSS 42 l.116 */
+  | { nature: 'activiteEnAttente'; nom: PlayerText; autres: readonly PlayerText[] }
   /** L'Incident de monte que subit `animal`, ou sa remise en état (`levee`). EDOC 07 l.148-174 */
   | { nature: 'sequelleDeMonte'; animal: PlayerText; levee?: true }
   /** Le Problème que subit le véhicule `vehicule`. EDOC 07 l.259-264 */
@@ -560,6 +562,7 @@ export type RaisonDuRefus =
   | { motif: 'sansNiveau'; sorte: { id: string } }
   | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
+  | { motif: 'sorteDAmbitionFermee'; sorte: { id: string } }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }

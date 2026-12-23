@@ -41,6 +41,9 @@ const doc = document(
     /** Groupe-CIBLE COMPOSITE : il vise tout membre de l'un des Groupes qu'il inclut (`groupMatch`) ;
      *  personne ne le déclare. Q13 A, #3045 */
     inclut: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
+    /** Ce Groupe est une tribu ou un clan d'un peuple, et non le peuple entier : la victoire sur lui rapporte plus
+     *  (`talentDAmbitionSchema`, `victoire`). DPG 21 l.49 */
+    tribu: z.literal(true).optional(),
     /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`ouvertAuxGroupes`, `engine/grimoire.ts`).
      *  LRCC 23 l.15, l.37 ; MyEdO/game#5888 */
     pettySpells: refs('spell', { min: 1 }).optional(),
@@ -51,6 +54,7 @@ const doc = document(
     relatif: { label: 'Groupe relatif', hint: 'Ses membres se lisent par rapport au porteur du Trait psy qui le vise' },
     race: { label: 'Race', hint: 'Ce Groupe est une Race' },
     inclut: { label: 'Groupes inclus', hint: 'Le Groupe vise tout membre de l’un de ces Groupes' },
+    tribu: { label: 'Tribu ou clan', hint: 'Une partie d’un peuple, et non le peuple entier' },
     pettySpells: { label: 'Magie mineure propre', hint: 'Sorts de Magie mineure que seuls les membres du Groupe apprennent', inverseCodex: { detail: 'Magie mineure propre' } },
   },
   {

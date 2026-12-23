@@ -2547,5 +2547,29 @@
     "default": false,
     "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
+  },
+  {
+    "id": "victoire-notable",
+    "type": "reglesOptionnelles",
+    "label": "Rancune ancestrale : victoire notable",
+    "ref": "DPG 21 l.47",
+    "group": "Avancement",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 5,
+    "hint": "Combien d’adversaires de la Cible le groupe doit abattre dans le combat, par héros engagé, pour que la victoire paie la Rancune ancestrale. 0 : un seul suffit.",
+    "maison": "DPG 21 l.47 ne chiffre pas ce qu’est une victoire notable. Un adversaire abattu par héros engagé est une adaptation."
+  },
+  {
+    "id": "humeur-des-nains",
+    "type": "reglesOptionnelles",
+    "label": "Humeur des Nains",
+    "ref": "LSS 48 l.39",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": true,
+    "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
+    "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
   }
 ]

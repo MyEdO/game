@@ -28,6 +28,7 @@ import {
   supportSplit,
   cibleSoutenue,
   effectiveSkillCharKey,
+  contexteDesEtats,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
@@ -216,7 +217,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, contexte: t.contexte, psych: t.psych, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, contexteDesEtats(actor, t, t.sense, cat), cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 

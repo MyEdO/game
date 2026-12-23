@@ -257,6 +257,7 @@ export {
   estOpDesLieux,
   estOpDeTirageCommun,
   estOpDeLaJustice,
+  estOpDesAmbitions,
   estOpDesContacts,
   estOpDeRangeeDeTable,
   estOpDuTrajet,
@@ -2728,6 +2729,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'liberer':
       case 'etablirUnContact':
       case 'contactEvolue':
+      case 'accorderUneAmbition':
+      case 'accomplirUneAmbition':
       case 'attaquesSubies':
       case 'reparerUnObjet':
       case 'perteDeBourse':

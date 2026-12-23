@@ -7933,6 +7933,30 @@
     }
   },
   {
+    "id": "humeur-des-nains",
+    "type": "regles",
+    "label": "Humeur des Nains",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "community",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c3da46b12b813286"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.33-48"
+    }
+  },
+  {
     "id": "etoffer-un-contact",
     "type": "regles",
     "label": "Étoffer un Contact",

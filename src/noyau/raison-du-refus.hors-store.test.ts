@@ -375,6 +375,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentCarriereNonCouvert: [{ talent: { id: 'lire-ecrire' } }],
   talentNonApprenable: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   etablissementSansCredit: [{ sorte: { id: 'auberge' } }],
+  sorteDAmbitionFermee: [{ sorte: { id: 'rancune' } }],
 };
 const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
 const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);

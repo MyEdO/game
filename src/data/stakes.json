@@ -3141,6 +3141,23 @@
     }
   },
   {
+    "id": "interlude-humeur-des-nains",
+    "type": "stakes",
+    "label": "Humeur des Nains",
+    "cascade": "combat",
+    "template": "L’humeur des Nains du lieu : elle pèse sur vos Tests envers eux jusqu’à la fin de la prochaine aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "humeur-des-nains",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.39-48"
+    }
+  },
+  {
     "id": "interlude-rangee-test",
     "type": "stakes",
     "label": "Test d'un événement de la période",

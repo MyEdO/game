@@ -13,6 +13,8 @@ export const premierOffert = <E extends { readonly id: string }>(catalogue: read
 export const objetSeme = (cat: Catalogue): string => trappingsInstanciables(cat)[0]?.id ?? '';
 export const actionSemee = (cat: Catalogue) => collectionDuCatalogue('actions', cat)[0]?.id;
 export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions', cat)[0]?.id;
+/** Le Groupe visé d'une Condition `abattu` neuve. */
+export const groupeSeme = (cat: Catalogue) => collectionDuCatalogue('groups', cat)[0]?.id;
 /** La sorte d'établissement d'une Condition `etablissements` neuve. */
 export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat)[0]?.id;
 /** La marque d'une op `marquer` ou `demarquer` neuve, et la sorte qui la déclare. */
@@ -24,6 +26,8 @@ export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieux
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
 /** La sorte de Contact d'une Condition `contact` ou d'une op `etablirUnContact` neuve. */
 export const contactSeme = (cat: Catalogue) => collectionDuCatalogue('contacts', cat)[0]?.id;
+/** La sorte d'une op d'Ambition neuve. */
+export const sorteDAmbitionSemee = (cat: Catalogue) => collectionDuCatalogue('sortesDAmbition', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */

@@ -9,6 +9,7 @@ import {
   termeBonusDe,
   difficultySchema,
   enumNomme,
+  maxiDuBonusParSpecialisation,
   maxiParSpecialisation,
   maxiSortsDuDomaine,
 } from '../grammaire/valeurs';
@@ -99,7 +100,7 @@ const doc = document(
   'talents',
   famille,
   {
-    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine]).nullable(),
+    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiDuBonusParSpecialisation, maxiSortsDuDomaine]).nullable(),
     test: talentTestSchema.nullable(),
     editionExclusive: z.literal(true).optional(),
     specs: specsSchema.optional(),
