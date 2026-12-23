@@ -230,6 +230,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bitte-d-amarrage', 'grue-de-quai', 'statue-d-ancetre-nain', 'colonne', 'portail-de-tombeau', 'calvaire',
       'borne-milliaire', 'cairn', 'epouvantail', 'haie-vive', 'tronc-couche', 'tas-de-bois', 'bruyere',
       'oie', 'poule', 'meule-de-foin', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
+      // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
+      'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte'], () => ({ ns: [2, 1], eo: [1, 2] })),

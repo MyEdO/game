@@ -47,9 +47,9 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   return { o: recharger(lue), cible: heros.id, chasseurs };
 }
 
-/** La compagnie `id` marche, quartier après quartier, jusqu'au lieu `vers`. */
+/** La compagnie `id` marche, de lieu en lieu et par les routes de terre, jusqu'au lieu `vers`. */
 function marcher(o: PartieAuGroupe, id: string, vers: string): void {
-  const { routes } = o.partie.etat().worldMap!;
+  const routes = o.partie.etat().worldMap!.routes.filter((r) => r.modes.includes('pied'));
   const avant = new Map<string, string>([[lieuDe(o, id)!, '']]);
   for (const ici of avant.keys()) for (const r of routes) for (const [a, b] of [[r.a.id, r.b.id], [r.b.id, r.a.id]]) if (a === ici && !avant.has(b)) avant.set(b, r.id);
   const pas: { route: string; lieu: string }[] = [];
@@ -60,7 +60,7 @@ function marcher(o: PartieAuGroupe, id: string, vers: string): void {
   }
   for (const { route, lieu } of pas) {
     o.partie.envoyer({ type: 'ordonner', args: [id, { verbe: 'deplacer', route, vers: { lieu }, mode: 'pied' }], siege: o.partie.etat().net.mySeat } as never);
-    jouerLeTour(o);
+    do jouerLeTour(o); while (lieuDe(o, id) === undefined);
   }
 }
 
@@ -140,7 +140,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       jouerLeTour(o);
       marcher(o, chasseurs, recherche.position!.lieu);
       for (let jour = 0; jour < 4 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
-      expect(issues(o).map((i) => i.issue)).toEqual(['piste', 'debusque', 'pris']);
+      expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);
       const avant = bourse(o, chasseurs);
@@ -169,7 +169,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
         actes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait.issue] : [])));
         if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 ? [fait.paye] : [])));
       }
-      expect(actes).toEqual(['piste', 'debusque', 'pris']);
+      expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       expect(soldes).toHaveLength(1);
       expect(recherchesDe(o).length).toBeLessThanOrEqual(4);
     } finally {

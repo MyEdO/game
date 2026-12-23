@@ -229,6 +229,30 @@
     ]
   },
   {
+    "id": "marche-aux-bestiaux",
+    "type": "lieux-services",
+    "label": "Marché aux bestiaux",
+    "icon": "voyage/fer-a-cheval",
+    "merchantArchetype": {
+      "id": "maquignon"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
     "id": "apothicairerie",
     "type": "lieux-services",
     "label": "Apothicairerie",

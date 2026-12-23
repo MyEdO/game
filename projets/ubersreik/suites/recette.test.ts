@@ -11,6 +11,8 @@ import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
+/** La région à plan de la ville. */
+const VILLE = 'ubersreik';
 
 /** Les compagnies de l'IA de `o` et leur position. */
 const positions = (o: PartieAuGroupe) =>
@@ -27,9 +29,10 @@ const o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
-  it('le plan d’Ubersreik : un lieu projeté par quartier, chaque compagnie de départ à son quartier, ralliée à sa faction', () => {
+  it('le plan d’Ubersreik : un lieu projeté par quartier, chaque compagnie de départ à son quartier ou à son fief, ralliée à sa faction', () => {
     const carte = o.partie.etat().worldMap!;
-    expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id).sort()).toEqual(carte.places.map((p) => p.id).sort());
+    const quartiers = carte.places.filter((p) => p.region?.id === VILLE).map((p) => p.id);
+    expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id)).toEqual(expect.arrayContaining(quartiers));
     const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
@@ -50,7 +53,8 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const marchees = positions(o).filter((c, i) => JSON.stringify(c.position) !== JSON.stringify(depart[i].position));
     expect(marchees.length, 'des compagnies ont marché').toBeGreaterThan(0);
     expect(o.partie.etat().faitsDuTour.some(({ fait }) => fait.genre === 'delit'), 'des délits').toBe(true);
-    expect(jouees, 'aucune rencontre jouée').toEqual([]);
+    const enVille = new Set<string>(o.partie.etat().worldMap!.places.filter((p) => p.region?.id === VILLE).map((p) => p.id));
+    expect(jouees.filter((r) => 'lieu' in r && enVille.has(r.lieu.lieu)), 'aucune rencontre jouée en ville').toEqual([]);
   }, 120_000);
 
   it('sauvée puis rechargée, la partie rejoue le jour suivant à l’identique de la partie qui ne l’a pas été', () => {

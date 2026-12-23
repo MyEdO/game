@@ -534,14 +534,14 @@ def appareil(m, c, cotes, lit, tete, P, K, a, baies):
     return dessus, queue
 
 
-def charbons(m, dessus, du, dv, L, a):
-    """Des charbons en pointe semés sur le lit de braises de milieu `dessus`, dans ses demi-côtés `du` (x) et `dv`
+def charbons(m, dessus, du, dv, L, a, mat=BRAISES):
+    """Des charbons en pointe, de braises par défaut, semés sur le lit de milieu `dessus`, dans ses demi-côtés `du` (x) et `dv`
     (y), d'après `L` : leur nombre `charbons` ; chacun de demi-côté tiré dans `grosseur` (fractions de `du`), enfoncé
     de la part `enfonce`, taillé d'après `charbon` (`clou`)."""
     for _ in range(L["charbons"]):
         demi = du * a.uniform(*L["grosseur"])
         pose = dessus + X * (du * a.uniform(-1, 1)) + Y * (dv * a.uniform(-1, 1)) - HAUT * (demi * L["enfonce"])
-        clou(m, pose, HAUT, L["charbon"], demi, BRAISES)
+        clou(m, pose, HAUT, L["charbon"], demi, mat)
 
 
 def ardoises(m, crete, fil, travers, n, pente, large, mesure, A, a):
