@@ -44,6 +44,7 @@ import {
   environnementDeSceneSchema,
   periodeDuPremierEviteSchema,
   familleDuSortTireSchema,
+  tablesDeCiblesSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
@@ -52,7 +53,6 @@ import {
   type EcartDeStatut,
   loseTurnWhatSchema,
   reserveVarieeSchema,
-  tablesDeCiblesSchema,
   type TirageDeCible,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';

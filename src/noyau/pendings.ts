@@ -21,7 +21,7 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
-import type { ActiviteDuTest } from '../engine/flowCore';
+import type { ActiviteDuTest, EffectOp } from '../engine/flowCore';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -35,6 +35,7 @@ import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
 import type { EscaladeEnAttente } from './monde/climbMove';
 import type { ModeDeMarche } from './merchantFlow';
+import type { FormuleLiee } from '../engine/ops';
 import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
@@ -809,8 +810,8 @@ export interface RebondDeChaine {
 }
 
 /** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin
- *  qui le porte, et l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé. LDB 47 l.17 ; VDM 12 l.79 */
-export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string };
+ *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et le dé tombé de sa durée. LDB 47 l.17 ; VDM 12 l.79 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; deDeDuree?: number };
 
 /** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
  *  (ADE II 04 l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
@@ -1373,6 +1374,8 @@ export interface PendingCast {
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
+  /** Le dé tombé de la durée du Sort (`dureeDuSort`), un pour toutes les cibles du lancer. VDM 05 l.302 */
+  deDeDuree?: number;
 }
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
@@ -1630,8 +1633,6 @@ export interface SouffleDeSort {
   degatsDOption: number;
   type?: string;
 }
-/** Une séquelle infligée par une scène, à la `location` du coup. LDB 18 l.194-286 */
-export type TraumaInflige = Pick<Extract<Effect, { type: 'inflictTrauma' }>, 'trauma' | 'location'>;
 /** Le coup qu'un Test joué avant lui retient (étapes `protection` et `mainEnsanglantee`), par site de reprise : l'attaque
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ.
@@ -1777,6 +1778,18 @@ export type Cloture =
   /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
    *  (`interludeFlow.prendreApresLeTirage`). Salzenmund 71 l.69 */
   | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
+  /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`).
+   *  LDB 71 l.20-35 ; LDB 72 l.22-30 */
+  | { verbe: 'jouerLUsage'; heroId: string; flow: import('../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }
+  /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
+   *  LDB 18 l.120, l.179 */
+  | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; duree: FormuleLiee; label: string }
+  /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
+   *  EDOC 07 l.266-286 */
+  | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
+  /** Ce que le véhicule du cocher `cocher` et ses passagers deviennent dans la poursuite, après les dés de son Problème
+   *  (`poursuiteComplexe.ts`). EDOC 07 l.266-286 */
+  | { verbe: 'suivreLAttelage'; cocher: string }
   /** L'événement de port dont l'heure est venue (`seaVoyageFlow.jouerLEvenementDePort`). MDG 15 l.129 */
   | ({ verbe: 'evenementDePort' } & EvenementDePort)
   /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.jouerLEvenementDePort`), jouée après le retrait des
@@ -1798,8 +1811,12 @@ export type Cloture =
   /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`seaVoyageFlow.ts`). MDG 15 l.200 */
   | { verbe: 'compterLUsure'; avant: number };
 
+/** Les `nombre` Particularités qu'une étude ratée fait soupçonner à tort à l'objet `objet`, dont `soupcons` déjà désignées.
+ *  ADE II 04 l.51-52 */
+export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
+
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' }> & { label: string };
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`
@@ -1863,6 +1880,9 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
+export type SortGaranti = { casterId: string; targetId: string; spellId: string };
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1885,6 +1905,7 @@ export interface CascadeStepMeta {
     | readonly DeclarationDeContreSort[]
     | DesarmementEnSuspens
     | DispersionDifferee
+    | [EffectOp]
     | EffectSource
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
@@ -1916,12 +1937,15 @@ export interface CascadeStepMeta {
     | import('../data/schemas/grammaire/lieu').RefDeLieu
     | import('./restFlow').RepriseDuRepos
     | RituelEnCours
+    | SortGaranti
     | SouffleDeSort
+    | (SoupconDObjet & { parmi: string[] })
     | string
     | string[]
-    | TraumaInflige
     | [import('../engine/flowCore').TriggeredEffect]
     | undefined;
+  /** Le lancer garanti qui attend le dé de la durée de son Sort. */
+  sortGaranti?: SortGaranti;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../engine/disease').TempsDu['sur'];
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
@@ -1986,8 +2010,8 @@ export interface CascadeStepMeta {
   /** L'arme (`Weapon.uid`) qui prolonge ce contact ; absente : la main. VDM 02 l.103 */
   armeDuContact?: string;
   mainGatee?: Main;
-  /** La séquelle dont l'étape tire la convalescence. LDB 18 l.202 */
-  traumaInflige?: TraumaInflige;
+  /** L'uid de la séquelle dont l'étape tire l'échéance (`Trauma.joursDus`). LDB 18 l.180, l.202 */
+  sequelleUid?: string;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
   jetDeCarriere?: number;
   /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */
@@ -2058,8 +2082,11 @@ export interface CascadeStepMeta {
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
-  /** CRB 038 l.19. Test validé dont la conséquence attend le d10 de Maladresse. */
-  soinEnMaladresse?: PendingHeal | PendingSurgery;
+  /** Le soin ou la passe dont le Test est validé, et dont la conséquence attend son d10. CRB 038 l.19 ; LDB 10 l.184 */
+  soinEnAttente?: PendingHeal | PendingSurgery;
+  /** L'étude d'un objet dont l'étape `qualiteDObjet` désigne `parmi` la prochaine Particularité soupçonnée à tort.
+   *  ADE II 04 l.51-52 */
+  etude?: SoupconDObjet & { parmi: string[] };
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLaSuite`), NON liée, jouée liée
    *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
   valeursALier?: [ClotureALier];
@@ -2069,6 +2096,12 @@ export interface CascadeStepMeta {
   candidats?: string[];
   /** Le don dont l'étape `possessionDe` tire la chance, l'espèce ou l'âge (`EFFECT_HANDLERS.givePossession`). ADE3 69 l.5-11 */
   possessionATirer?: Flow;
+  /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
+   *  MyEdO/game#5251 */
+  mondeCompagnie?: IdDeCompagnie;
+  /** La feuille de scène dont l'étape `effetDe` tire le membre du bord, la table ou la durée (`combatEffects.jouerLaFeuille`).
+   *  MDG 15 l.161, l.211-212 */
+  effetATirer?: [EffectOp];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];

@@ -75,6 +75,7 @@ import { TABLES as issueDeCombat } from './issueDeCombat';
 import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
+import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
@@ -170,6 +171,7 @@ function assembler() {
     combatFlow.clotures,
     combatManeuvers.clotures,
     combatSlice.clotures,
+    consumableFlow.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
     horloge.clotures,
@@ -178,6 +180,7 @@ function assembler() {
     issueDeCombat.clotures,
     landMarketFlow.clotures,
     medicFlow.clotures,
+    poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
     pursuitFlow.clotures,
     restFlow.clotures,
@@ -186,6 +189,7 @@ function assembler() {
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,
+    travelFlow.clotures,
   ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {

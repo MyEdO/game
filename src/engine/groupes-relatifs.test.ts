@@ -12,7 +12,6 @@ import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/c
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import type { Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const mk = (id: string, kind: Combatant['kind'], o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -138,7 +137,7 @@ describe('Pulsions de haine (LDB 19 l.152 ; EDOC 12 l.219)', () => {
 
   it('la mutation pose un Trait qui se déclenche devant une autre Race, pas devant la sienne', () => {
     const mutant = mk('m', 'heros', { groups: [raceA], pos: { x: 0, y: 0 } });
-    attacherLaMutation(mutant, pulsions, desDuTest, [], cat);
+    attacherLaMutation(mutant, pulsions, [], [], cat);
     expect(mutant.psychTraits?.some((t) => t.cible === cible())).toBe(true);
     expect(targetedTrigger(mutant, [sourceCombattant(mk('a', 'ennemi', { groups: [raceA] }))], cat)).toBeNull();
     expect(targetedTrigger(mutant, [sourceCombattant(mk('b', 'ennemi', { groups: [raceB] }))], cat)?.cible).toBe(cible());
@@ -146,7 +145,7 @@ describe('Pulsions de haine (LDB 19 l.152 ; EDOC 12 l.219)', () => {
 
   it('un mutant ne vise pas un allié de sa Race et vise une créature d’une autre Race', () => {
     const mutant = mk('m', 'ennemi', { groups: [raceA], pos: { x: 0, y: 0 } });
-    attacherLaMutation(mutant, pulsions, desDuTest, [], cat);
+    attacherLaMutation(mutant, pulsions, [], [], cat);
     expect(targetedTrigger(mutant, [sourceCombattant(mk('allie', 'ennemi', { groups: [raceA] }))], cat)).toBeNull();
     expect(targetedTrigger(mutant, [sourceCombattant(mk('h', 'heros', { groups: [raceB] }))], cat)?.cible).toBe(cible());
   });

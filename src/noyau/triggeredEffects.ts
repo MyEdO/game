@@ -561,7 +561,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;
   // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès qu'un store est là. #5676
-  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch, cat)
+  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, issue }, get && (() => conditionCtxDe(get()).monde)))];
   // `get` absent (appelant sans store) ⇒ inerte. MSRC 16 l.152 ; LDB 17 l.81
@@ -834,7 +834,6 @@ export function applyTriggeredEffects(
 export function exercerSurLaCible(
   get: Get, set: SetFn | undefined, t: Combatant, actor: Combatant, eff: TriggeredEffect, flowCtx: OpsCtx, deferInteractiveTest?: boolean,
 ): EntreeDuJournal[] {
-  const cat = catalogueDu(flowCtx);
   const designee = typeof eff.on === 'object' && 'near' in eff.on && eff.on.auHasard
     ? [ligneDeDesignation(actor, { id: t.id, label: nomDe(t) }, flowCtx)] : [];
   // Flow PORTANT un nœud `test` (à n'importe quelle profondeur — top-level Mâchoires, ou enfoui sous
@@ -861,7 +860,7 @@ export function exercerSurLaCible(
   // Témoin figé (`figerLEvenement`), op IMPURE (`zone`…), à DÉ (`rollThreshold`…) ou à CHOIX : le walker de COMBAT relit le
   // témoin par son id, résout l'op par son crochet ou ouvre son dé à la porte, le chemin pur l'avalerait. Son journal
   // part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-  if (set && brancheDuWalkerDeCombat(eff.flow, cat)) {
+  if (set && brancheDuWalkerDeCombat(eff.flow)) {
     runCombatFlow({ get, set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
     return designee;
   }
@@ -926,7 +925,8 @@ export function jouerLIssueDuTest(
 }
 
 /** ÉMETTEUR UNIQUE du gain de Corruption de `c`, en combat comme hors combat (`gainCorruption`). HEPG 16 l.23 */
-export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant, rng: RNG): EntreeDuJournal[] => fireTriggers(get, c, 'onGainDeCorruption', { rng, set });
+export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant, rng: RNG): EntreeDuJournal[] =>
+  [...fireTriggers(get, c, 'onGainDeCorruption', { rng, set }), ...drainPendingLog(get, set).map((e) => e.entree)];
 
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`

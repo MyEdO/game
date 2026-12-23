@@ -530,6 +530,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eau'
   | 'ecart'
   | 'echap'
+  | 'echeance'
   | 'echec'
   | 'echelle'
   | 'echelon'
