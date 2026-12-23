@@ -619,6 +619,36 @@ La Damage d'un tir se calcule avec « the SL of your successful Ranged Test » (
 
 ## DAMAGING WEAPONS AND ARMOUR — armes et armures endommagées
 
+### Règle
+
+#### S'abîmer › Arme abîmée
+
+**Chaque dégât à l'arme**, par une Maladresse ou un sort, retire 1 à ses Dégâts. (CRB 036 l.58)
+
+**À +0, ou BF + 0**, elle ne vaut plus qu'une Arme improvisée, qu'on ne peut plus réparer. Abîmée encore, elle ne sert plus à rien au corps à corps. (CRB 036 l.58, CRB 031 l.17)
+
+**Incassable** : elle ne casse, ne rouille et ne s'émousse presque jamais. (CRB 086 l.276)
+
+#### S'abîmer › Armure abîmée
+
+**Chaque dégât à l'armure** retire 1 PA à l'endroit touché. À 0, elle n'y sert plus à rien. (CRB 036 l.62, CRB 036 l.64)
+
+**Ce qui l'abîme** : par exemple une arme de *Taille*, 1 point par coup qui touche, au bouclier aussi, avant de compter les Dégâts. (CRB 086 l.228)
+
+#### Réparer › Réparer une arme
+
+**Par un artisan** : 10 % du prix de l'arme par point de Dégâts perdu. (CRB 031 l.17)
+
+**Toi-même** : Test étendu de Métier (Forgeron) (+2 DR), un par heure, 5 DR par point. Il faut les outils, plus un atelier au-delà d'un point. (CRB 031 l.15)
+
+#### Réparer › Réparer une armure
+
+**Par un artisan** : 10 % du prix de base par PA perdu. Un endroit complètement brisé : 30 %, et sans doute une longue attente. (CRB 031 l.23)
+
+**Toi-même** : Test étendu de Métier (Forgeron) (+2 DR), un par heure, 5 DR par point. Il faut les outils, plus un atelier pour la plate. (CRB 031 l.21)
+
+### Preuves
+
 ### Damaged Weapons
 
 Certains résultats de Fumble (OOPS! TABLE, entrée 3–4) ou certains Spells peuvent endommager une arme. **Chaque point de dégât reçu réduit sa Damage de 1**. Si la Damage tombe à **+0 (ou +SB + 0)**, l'arme est méconnaissable et compte désormais comme une **Improvised Weapon** ; une Improvised Weapon endommagée est **inutilisable en mêlée** (`CRB 036 l.58`).

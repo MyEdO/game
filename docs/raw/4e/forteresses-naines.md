@@ -12,6 +12,8 @@
 - [Les forteresses et leur relevé](#les-forteresses-et-leur-relevé)
 - [Hospitalité naine : un non-Nain en forteresse](#hospitalité-naine--un-non-nain-en-forteresse)
 - [Événements de karak (table 1d100)](#événements-de-karak-table-1d100)
+- [Activité : personnaliser un objet](#activité--personnaliser-un-objet)
+- [Activité : brasser une fournée](#activité--brasser-une-fournée)
 - [Activité : concocter du feu-dragon](#activité--concocter-du-feu-dragon)
 - [Activité : prononcer le Serment de Tueur](#activité--prononcer-le-serment-de-tueur)
 - [Tueurs : devoirs du rang et Gardes de Grimnir](#tueurs--devoirs-du-rang-et-gardes-de-grimnir)
@@ -204,9 +206,108 @@ La table remplace celle du livre de base quand le groupe passe son intermède da
 
 ---
 
+## Activité : personnaliser un objet
+
+### Règle
+
+#### Si tu es un Nain › Retoucher un objet
+
+**Ajoute des Atouts à un objet que tu as déjà.** Il faut les outils du métier, mais ni atelier ni matières premières. Le MJ dit quels Atouts conviennent. (LSS 42 l.93)
+
+**Test étendu de Métier**, un jet par Activité, 5 DR à réunir : (LSS 42 l.95)
+
+| Disponibilité de l'objet | Difficulté |
+|---|---|
+| Commune | Accessible (+20) |
+| Limitée | Intermédiaire (+0) |
+| Rare | Complexe (−10) |
+| Exotique | Très difficile (−30) |
+
+(LSS 42 l.99-104)
+
+**La même Activité répare** 1 point de Dégâts par DR, ou change l'apparence de l'objet pour 1 DR ou plus. (LSS 42 l.106)
+
+### Preuves
+
+> « You can use this Endeavour to add new Qualities to an existing trapping. Which Qualities are and are not applicable for specific trappings are left to the GM's discretion. To customise a trapping, you require access to the appropriate Trade Tools, but do not have to pay for raw materials or access a Workshop. » — `LSS 42 l.93`
+
+> « Customising a trapping is an Extended Test of the relevant Trade Skill, Testing once per Endeavour, with 5 SL required to succeed. The Difficulty of the Test is set by the Availability of the trapping: » — `LSS 42 l.95`
+
+> « This Endeavour can also be used to repair a damaged trapping (removing 1 Damage point per SL), or make cosmetic changes to a trapping (requiring 1 or more SL, at the GM's discretion). » — `LSS 42 l.106`
+
+Difficulté selon la Disponibilité : `LSS 42 l.99-104`.
+
+---
+
+## Activité : brasser une fournée
+
+### Règle
+
+#### Si tu es un Nain › Brasser une bière
+
+1. **Paie 6 sous d'ingrédients.** Il faut une brasserie et les outils du métier. (LSS 42 l.50)
+2. **Choisis sa force** : la Difficulté du Test de Résistance à l'alcool de qui la boira. Un Nain qui se respecte ne descend pas sous Intermédiaire (+0). (LSS 42 l.50)
+3. **Ajoute jusqu'à trois particularités**, si tu veux. Chacune change le total de DR, jamais sous 1. (LSS 42 l.52, LSS 42 l.56)
+4. **Test étendu de Métier (Brasseur) (+20)**, un jet par Activité, 5 DR à réunir. (LSS 42 l.50)
+
+| Test de Résistance à l'alcool réussi | DR |
+|---|---|
+| **Inspirante** : pendant 1 + DR heures, inverse les dés de tes Tests de Calme | +2 |
+| **Reconstituante** : regagne deux fois ton Bonus d'Endurance en Blessures | +4 |
+| **Fortifiante** : ton Bonus d'Endurance compte double contre la première attaque reçue dans les 1 + DR heures ; un verre de plus, une attaque de plus | +6 |
+
+(LSS 42 l.63-65)
+
+| Test raté, mais moins grave | DR |
+|---|---|
+| **Vivifiante** : aucun malus en CC ni en Ag. Ivre, « la pièce tourne » ne te fait rien | +2 |
+| **Stabilisante** : aucun malus en CT ni en Dex. Ivre, « je vais tous vous prendre » ne te fait rien | +2 |
+| **Clémente** : +20 aux Tests qui disent combien de temps durent l'ivresse et la gueule de bois | +4 |
+
+(LSS 42 l.67-69)
+
+| Test raté, et plus grave | DR |
+|---|---|
+| **Sévère** : les malus de Caractéristiques doublent, sans passer le maximum habituel. Ton Bonus d'Endurance compte pour moitié avant d'être ivre | −4 |
+| **Indigeste** : perds 4 Blessures, sans armure ni Bonus d'Endurance | −4 |
+| **Ruineuse** : la gueule de bois dure 5 − DR jours, et non des heures | −4 |
+
+(LSS 42 l.71-73)
+
+### Preuves
+
+> « Dwarfs are masters of brewing ale, traditionally uncasking their new creations at the festival of Brodag each year. This Endeavour prepares a batch of ale for personal use. Dwarf Brewers (**Dwarf Player's Guide**, page 60) use the *Income* Endeavour if brewing batches for sale. » — `LSS 42 l.48`
+
+> « Brewing a batch of ale costs 6d to acquire ingredients, and requires access to a Brewery and appropriate Trade Tools. It is an Extended Test, requiring 5 SL to succeed. You can make one **Average (+20) Trade (Brewer)** Test per Endeavour. When you brew the batch, decide on its strength, which determines what modifiers apply on Consume Alcohol Tests to drink it. No self-respecting Dwarf would brew a batch of lesser strength than **Challenging (+0)**, and ales of **Hard (−20)** strength are not uncommon. » — `LSS 42 l.50`
+
+> « You may also choose to apply additional Quirks during the brewing process. » — `LSS 42 l.52`
+
+> « **Enrichments** provide additional advantages if you succeed on the Consume Alcohol Test made after drinking them. » — `LSS 42 l.54`
+
+> « **Balms** reduce the penalties for failing Consume Alcohol Tests after drinking them. » — `LSS 42 l.55`
+
+> « **Side Effects** are additional ways the drink can make your life difficult. A batch of ale can have no more than three Quirks applied to it. Each modifies the number of SL required to brew the batch successfully, to a minimum of 1. » — `LSS 42 l.56`
+
+Table des particularités : `LSS 42 l.60-73`.
+
+---
+
 ## Activité : concocter du feu-dragon
 
 **Source :** LSS 42 l.75-79
+
+### Règle
+
+#### Si tu es un Nain › Préparer du feu-dragon
+
+1. **Paie 2 pistoles d'ingrédients**, de Disponibilité Commune. Il faut un laboratoire, ou le Talent *Concocter*. (LSS 42 l.79)
+2. **Test de Métier (Alchimiste) ou (Ingénieur) (+0).** (LSS 42 l.79)
+3. **Réussi** : 12 + DR tirs. (LSS 42 l.79)
+4. **Maladresse** : tout explose. 1d10 + 4 Dégâts à un endroit au hasard, et un laboratoire à réparer. (LSS 42 l.79)
+
+**Tout prêt** : 1 CO les 12 tirs, de Disponibilité Rare. (DPG 25 l.41)
+
+### Preuves
 
 > « Drakefire is an alchemical liquid, created by the Engineers Guild as a weapon for the irondrake corps. When discharged from a firearm, it lances forward as a bolt of energy ignited by the air and punches clean through enemy armour. Suffice to say, such a volatile substance can be dangerous to mix safely. » — LSS 42 l.77
 

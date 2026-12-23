@@ -92,7 +92,7 @@ export function chapitreDe(md, ou) {
     if (Boolean(table) !== !texte) throw new Error(`${lieu} : ${table ? 'une table est suivie de ses réfs seules' : 'des réfs sans texte'}`)
     if (motsAnglais(texte) > 1) throw new Error(`${lieu} : le passage est en anglais, « ${texte.slice(0, 80)} »`)
     const [, puce, etape, corps] = /^(?:(-) |(\d+)\. )?(.*)$/s.exec(texte)
-    la.passages.push({ ...(table ? { rangees: table } : { texte: corps, genre: puce ? 'puce' : etape ? 'etape' : 'texte' }), refs, ...balisesDe(balises, lieu) })
+    la.passages.push({ ...(table ? { rangees: table } : { texte: corps, genre: puce ? 'puce' : etape ? 'etape' : 'texte', suite: etape > 1 }), refs, ...balisesDe(balises, lieu) })
     table = null
   }
   if (table) throw new Error(`${ou} : une table finit sans ses réfs`)
@@ -100,7 +100,7 @@ export function chapitreDe(md, ou) {
 }
 
 const GENRES = { texte: 0, puce: 1, etape: 2 }
-/** Un passage pour la page : `h` par édition, `g` son genre, `l` son supplément, `x` ce qu'il remplace, `p` ses pages. */
+/** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `x` ce qu'il remplace, `p` ses pages. */
 function passageDePage(passage, ou, phrase) {
   if (passage.fiche || passage.liste) {
     const seule = passage.seulement && { e: Number.parseInt(passage.seulement, 10) }
@@ -114,7 +114,7 @@ function passageDePage(passage, ou, phrase) {
   }
   return {
     ...(passage.id && { id: passage.id }), ...(livre && { l: livre }), ...(passage.remplace && { x: passage.remplace }), ...(passage.jets && { j: passage.jets }),
-    g: passage.rangees ? 3 : GENRES[passage.genre],
+    g: passage.rangees ? 3 : GENRES[passage.genre], ...(passage.suite && { s: 1 }),
     h: Object.fromEntries(editions.map((e) => [Number.parseInt(e, 10), html(e)])),
     p: pages,
   }

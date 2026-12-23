@@ -146,17 +146,18 @@ function renvoi(passages, edition) {
 /** Une table à tirer dont un passage réécrit des rangées. */
 const tableReecrite = (html, passages, edition) => passages.reduce((h, x) => x.j.reduce((t, [de, a]) =>
   t.replace(new RegExp(`(<tr data-de="${de}" data-a="${a}"><td>.*?</td>)<td>.*?</td>`), (_, rangee) => `${rangee}<td>${x.h[edition].replace(/^(<b>.*?)\.<\/b> /, '$1</b><br>')}</td>`), h), html)
-const TEXTE = 0, TABLE = 3, LIEN = 4
-const BALISE = { 1: 'ul', 2: 'ol' }
+const TEXTE = 0, ETAPE = 2, TABLE = 3, LIEN = 4
+const BALISE = { 1: 'ul', [ETAPE]: 'ol' }
 /** Des passages dans une édition : leurs paragraphes, leurs listes et leurs tables. */
 function passagesHtml(r, edition) {
   const reecrits = r.filter((x) => x.j)
   const tables = r.some((x) => x.g === TABLE)
-  let html = '', liste = null
+  let html = '', liste = null, etape = 0
   const ferme = () => { if (liste) html += `</${liste}>`; liste = null }
   for (const x of r) {
     if (x.j && tables) continue
-    if (BALISE[x.g] !== (liste ?? undefined)) { ferme(); if (BALISE[x.g]) html += `<${liste = BALISE[x.g]}>` }
+    if (BALISE[x.g] !== (liste ?? undefined)) { ferme(); if (BALISE[x.g]) html += `<${liste = BALISE[x.g]}${x.s && etape ? ` start="${etape + 1}"` : ''}>` }
+    if (x.g === ETAPE) etape = x.s ? etape + 1 : 1
     const corps = x.h[edition]
     html += x.g === TABLE ? tableReecrite(corps, reecrits, edition) : x.g === TEXTE || x.g === LIEN ? `<p>${corps}</p>` : `<li>${corps}</li>`
   }

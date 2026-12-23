@@ -227,6 +227,41 @@ Les lots sont définis en comparant les prix listés des deux objets pour consti
 
 **Source : LDB 60 l.3-62**
 
+### Règle
+
+#### La qualité d'un objet › Prix et Disponibilité
+
+| Chaque | Prix | Disponibilité |
+|---|---|---|
+| Atout | × 2 | un cran plus rare |
+| Défaut | ÷ 2 | un cran plus commun |
+
+(LDB 60 l.11, LDB 60 l.42)
+
+**Un objet Exotique le reste**, même avec des Défauts. (LDB 60 l.44)
+
+- **De Qualité** : plus d'Atouts que de Défauts. (LDB 60 l.11)
+- **De Haute Qualité** : aucun Défaut, et plus d'Atouts que d'Encombrement. (LDB 60 l.7)
+- **Défectueux** : plus de Défauts que d'Atouts. (LDB 60 l.42)
+
+**Un vendeur peut taire un Défaut.** Un Test d'une Compétence qui s'y prête le révèle : Évaluation, Corps à corps pour une arme, Métier pour un outil. (LDB 60 l.42)
+
+#### La qualité d'un objet › Les Atouts
+
+- **Léger** : 1 Encombrement de moins. (LDB 60 l.18)
+- **Pratique** : +1 DR à un Test raté avec lui. Pour une armure, les malus de port baissent d'un cran, de −30 à −20 par exemple. (LDB 60 l.22)
+- **Raffiné** : beau, donc signe de rang. Se prend plusieurs fois. (LDB 60 l.26)
+- **Solide** : encaisse autant de points de Dégâts que son Indice avant de s'abîmer. Contre une casse nette, lance 1d10 : il tient sur 9 ou plus. Se prend plusieurs fois, et le jet s'améliore de 1 à chaque prise : 7 ou plus pour Solide 3. (LDB 60 l.30, LDB 60 l.32)
+
+#### La qualité d'un objet › Les Défauts
+
+- **Bâclé** : casse sur un Test raté avec un double. Une armure casse sur un Coup Critique à l'endroit qu'elle couvre. (LDB 60 l.50)
+- **Laid** : attire de mauvais regards. Les Tests de Sociabilité liés peuvent subir −10. (LDB 60 l.54)
+- **Peu fiable** : −1 DR à un Test raté avec lui. Pour une armure, les malus de port doublent. (LDB 60 l.58)
+- **Volumineux** : 1 Encombrement de plus. Un vêtement ou une armure pèse 1 même porté, et les malus de Fatigue doublent. Pas pour une babiole. (LDB 60 l.62)
+
+### Preuves
+
 ### Principes
 
 Les objets disponibles varient en qualité. Un objet peut avoir des **Atouts** (meilleur, plus cher, plus rare) et des **Défauts** (moins bon, moins cher, plus commun).
@@ -277,6 +312,18 @@ Les objets disponibles varient en qualité. Un objet peut avoir des **Atouts** (
 ## Option Guildes d'artisans
 
 **Source : LDB 60 l.34-38**
+
+### Règle
+
+#### La qualité d'un objet › Dans une ville de guilde
+
+Option, si la ville a une guilde du métier concerné. (LDB 60 l.38)
+
+- **Un Défaut** rend l'objet plus rare, et non plus commun. (LDB 60 l.38)
+- **Le premier Atout** ne le rend pas plus rare. (LDB 60 l.38)
+- **Les prix** changent comme d'habitude. (LDB 60 l.38)
+
+### Preuves
 
 Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 - Les **Défauts ne réduisent plus la Disponibilité** (ils la réduisent au lieu de l'augmenter — l'inverse du régime normal).

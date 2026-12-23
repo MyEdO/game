@@ -28,16 +28,16 @@
   - [Amélioration Elfique / Prestige Elfique](#amélioration-elfique--prestige-elfique)
 - [Activités Répandues (LDB 23)](#activités-répandues-ldb-23)
   - [Apprentissage Particulier](#apprentissage-particulier)
-  - [Artisanat](#artisanat)
   - [Changement de Carrière](#changement-de-carrière)
-  - [Consulter Un Expert](#consulter-un-expert)
   - [Dressage](#dressage)
   - [Entraînement](#entraînement)
   - [Faites-moi une Faveur !](#faites-moi-une-faveur-)
-  - [Invention !](#invention-)
   - [Opérations Bancaires](#opérations-bancaires)
-  - [Passer Commande](#passer-commande)
   - [Revenus](#revenus)
+- [Artisanat](#artisanat)
+- [Consulter Un Expert](#consulter-un-expert)
+- [Invention !](#invention-)
+- [Passer Commande](#passer-commande)
 - [Activités de Classe (LDB 23)](#activités-de-classe-ldb-23)
   - [Dernières Nouvelles (Itinérants, Riverains)](#dernières-nouvelles-itinérants-riverains)
   - [Entraînement au Combat (Guerriers, Itinérants)](#entraînement-au-combat-guerriers-itinérants)
@@ -286,41 +286,6 @@ Apprendre un Talent **en dehors de sa Carrière**, avec un tuteur. Nécessite un
 
 ---
 
-### Artisanat
-
-**Source :** LDB 23 l.75-103.
-
-Créer de l'équipement du Guide de l'équipement (LDB 11) si le Personnage possède la Compétence Métier appropriée, avec outils et atelier adéquats.
-
-**Matériaux :** coûtent **un quart du prix** de l'équipement (à acheter avant l'Activité — LDB 23 l.76).
-
-**Test étendu de Métier** — Difficulté selon Disponibilité :
-
-| Disponibilité | Difficulté |
-|---------------|------------|
-| Commune | Accessible (+20) |
-| Limitée | Intermédiaire (+0) |
-| Rare | Complexe (−10) |
-| Exotique | Très difficile (−30) |
-
-**DR requis** selon prix courant :
-
-| Prix courant | DR |
-|--------------|----|
-| Bronze | 5 |
-| Argent | 10 |
-| Or | 15+ |
-
-**Modificateurs de DR :**
-- Chaque **Défaut** diminue de moitié le nombre de DR requis.
-- Chaque **Atout** ajoute +5 (ajouté **après** avoir appliqué les Défauts).
-
-Chaque Activité *Artisanat* = un lancer de Test étendu. Le travail inachevé se conserve.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesartisanat)
-
----
-
 ### Changement de Carrière
 
 **Source :** LDB 23 l.105-108.
@@ -332,23 +297,6 @@ Avec accord du MJ :
 Le temps illustre présentations, pots-de-vin, licences, etc.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactiviteschangement-de-carriere)
-
----
-
-### Consulter Un Expert
-
-**Source :** LDB 23 l.111-126.
-
-En deux étapes :
-
-1. **Localiser l'expert :** Test **Ragot Intermédiaire (+0)** (Difficulté selon taille de la ville). Succès = expert qualifié trouvé. Échec = charlatan local.
-2. **Consulter :** le convvaincre peut demander un Test **Charme**, un don au Temple de Verena, ou une Faveur (Mineure à Importante selon la difficulté du sujet).
-
-Sur succès d'une consultation de savoir : gagne une **Relance Experte** (utilisable uniquement pour un Test lié à ce savoir, avant la fin de la prochaine aventure).
-
-Une relation établie avec un expert = consultable gratuitement (sans Activité) lors des futurs interludes.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesconsulter-un-expert)
 
 ---
 
@@ -394,22 +342,6 @@ Système transversal aux Activités : une **Faveur** est un engagement futur acc
 
 ---
 
-### Invention !
-
-**Source :** LDB 23 l.154-162.
-
-En deux étapes :
-
-**1. Planifier :** décider quels équipements combiner. Test **Métier (Ingénieur)** — Difficulté selon l'extravagance (MJ). Succès → DR obtenus = bonus DR à la phase Construction.
-
-**2. Construire :** via *Artisanat* ou *Passer commande*.
-- *Artisanat* : Test Très difficile (−30) ; matériaux = 2× le prix courant des équipements à combiner ; Disponibilité = celle de l'équipement le plus limité.
-- *Passer commande* : trouver d'abord un expert (*Consulter un expert*) ; coût = 6× le prix courant des équipements à combiner.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesinvention)
-
----
-
 ### Opérations Bancaires
 
 **Source :** LDB 23 l.165-176.
@@ -429,22 +361,6 @@ Permettent de **sauver des fonds** pour la prochaine aventure (sinon perdus selo
 > *Exemple verbatim* — « Gerhard décide de placer son argent dans la prestigieuse banque privée Bent, Crooke & Scarper. Le MJ lance 1d10 avec un résultat de 6. Gerhard gagnera 6 % d'intérêts sur son placement (12 pistoles d'argent), et la banque fera faillite s'il fait 6 ou moins en lançant le d100 quand il tentera d'effectuer un retrait. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesoperations-bancaires)
-
----
-
-### Passer Commande
-
-**Source :** LDB 23 l.179-184.
-
-Acquérir des objets de rareté **Exotique** (ou très spécialisés, jamais en stock). Nécessite connaître un fournisseur — sinon, faire d'abord *Consulter un expert*.
-
-**Coût :** prix de l'objet à la commande.
-
-**Délai :** l'objet est livré **après la prochaine aventure** (= au début de l'interlude suivant, LDB 23 l.182).
-
-Un seul objet Exotique par Activité *Passer commande*.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitespasser-commande)
 
 ---
 
@@ -472,6 +388,189 @@ Test de Compétence de Carrière :
 Les Personnages aux Niveaux 3-4 qui entreprennent *Revenus* **maintiennent automatiquement leur Statut** (voir *Avec le pouvoir*).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrevenus)
+
+---
+
+## Artisanat
+
+**Source :** LDB 23 l.75-103.
+
+### Règle
+
+#### Fabriquer soi-même › Ce qu'il faut
+
+- **La Compétence Métier** qui convient à l'objet. (LDB 23 l.76)
+- **Les outils du métier** : 3 CO. (LDB 23 l.76, LDB 69 l.10)
+- **Un atelier** où travailler. Le tien coûte 80 CO. (LDB 23 l.76, LDB 69 l.9)
+- **Les matières premières**, achetées avant de commencer : en général un quart du prix de l'objet. Selon ce que tu fabriques, le MJ peut changer ce prix. (LDB 23 l.76)
+
+#### Fabriquer soi-même › Le Test
+
+1. **Prends l'Activité *Artisanat*.** Chacune donne un jet. (LDB 23 l.102)
+2. **Fais un Test étendu de Métier.** Le MJ fixe sa Difficulté, le plus souvent d'après la Disponibilité de l'objet : (LDB 23 l.78)
+
+| Disponibilité | Difficulté |
+|---|---|
+| Commune | Accessible (+20) |
+| Limitée | Intermédiaire (+0) |
+| Rare | Complexe (−10) |
+| Exotique | Très difficile (−30) |
+
+(LDB 23 l.80-85)
+
+3. **Cumule les DR** jusqu'au total, que le MJ fixe d'après le prix de l'objet : (LDB 23 l.87)
+
+| Prix en | DR à réunir |
+|---|---|
+| Bronze | 5 |
+| Argent | 10 |
+| Or | 15 ou plus |
+
+(LDB 23 l.89-93)
+
+**Avec des Défauts et des Atouts** : chaque Défaut divise ce total par deux, puis chaque Atout ajoute 5. (LDB 23 l.95)
+
+**Pas fini ?** Garde l'ouvrage chez toi, ou emporte-le en aventure si c'est possible. (LDB 23 l.102)
+
+#### Fabriquer soi-même › En pleine aventure
+
+**Avec du temps, de quoi travailler et la Compétence**, pas de Test : tu fais ton métier. (LDB 09 l.354)
+
+**Test de Métier** si tu te presses, si les conditions sont mauvaises, ou si tu veux inventer ou soigner l'ouvrage. (LDB 09 l.354)
+
+C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l'ouvrage. (LDB 09 l.356)
+
+#### Fabriquer soi-même › Sans atelier, sans matières premières
+
+**Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.241) <!-- id: concocter -->
+
+**Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 12 l.421) <!-- 4e --> <!-- remplace: concocter -->
+
+**Un atelier d'artisan en entreprise** : les matières premières ne coûtent rien pour le Métier choisi, sauf pour une invention. (ADE3 11 l.19)
+
+### Preuves
+
+Créer de l'équipement du Guide de l'équipement (LDB 11) si le Personnage possède la Compétence Métier appropriée, avec outils et atelier adéquats.
+
+**Matériaux :** coûtent **un quart du prix** de l'équipement (à acheter avant l'Activité — LDB 23 l.76).
+
+**Test étendu de Métier** — Difficulté selon Disponibilité :
+
+| Disponibilité | Difficulté |
+|---------------|------------|
+| Commune | Accessible (+20) |
+| Limitée | Intermédiaire (+0) |
+| Rare | Complexe (−10) |
+| Exotique | Très difficile (−30) |
+
+**DR requis** selon prix courant :
+
+| Prix courant | DR |
+|--------------|----|
+| Bronze | 5 |
+| Argent | 10 |
+| Or | 15+ |
+
+**Modificateurs de DR :**
+- Chaque **Défaut** diminue de moitié le nombre de DR requis.
+- Chaque **Atout** ajoute +5 (ajouté **après** avoir appliqué les Défauts).
+
+Chaque Activité *Artisanat* = un lancer de Test étendu. Le travail inachevé se conserve.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesartisanat)
+
+---
+
+## Consulter Un Expert
+
+**Source :** LDB 23 l.111-126.
+
+### Règle
+
+#### Faire faire › Trouver qui sait le faire
+
+**Tu connais déjà quelqu'un** : pas besoin de le chercher, si le MJ est d'accord. (LDB 23 l.118)
+
+1. **Prends l'Activité *Consulter un expert*.** Test de Ragot (+0), selon la taille du lieu. (LDB 23 l.118)
+2. **Raté** : tu tombes sur un prétendu spécialiste, et le MJ décide de ce que valent ses conseils. (LDB 23 l.118)
+3. **Réussi : décide-le à te recevoir**, par un Test de Charme, un don, ou une Faveur plus ou moins grande à rendre un jour. (LDB 23 l.120)
+
+### Preuves
+
+En deux étapes :
+
+1. **Localiser l'expert :** Test **Ragot Intermédiaire (+0)** (Difficulté selon taille de la ville). Succès = expert qualifié trouvé. Échec = charlatan local.
+2. **Consulter :** le convvaincre peut demander un Test **Charme**, un don au Temple de Verena, ou une Faveur (Mineure à Importante selon la difficulté du sujet).
+
+Sur succès d'une consultation de savoir : gagne une **Relance Experte** (utilisable uniquement pour un Test lié à ce savoir, avant la fin de la prochaine aventure).
+
+Une relation établie avec un expert = consultable gratuitement (sans Activité) lors des futurs interludes.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesconsulter-un-expert)
+
+---
+
+## Invention !
+
+**Source :** LDB 23 l.154-162.
+
+### Règle
+
+#### Inventer › Le plan
+
+1. **Choisis les objets à combiner** : deux pistolets pour un pistolet à répétition, des pigeons et des bombes pour des pigeons-bombardiers. (LDB 23 l.157)
+2. **Dépense 1 Activité** et fais un Test de Métier (Ingénieur). Le MJ fixe la Difficulté selon l'extravagance. (LDB 23 l.157)
+3. **Réussi** : le plan est prêt. Chaque DR donne +1 DR à la construction. (LDB 23 l.157)
+
+#### Inventer › La construction
+
+**De tes mains**, par *Artisanat* : Test Très difficile (−30), et le total de DR habituel. Il faut la Compétence de chaque objet combiné. Les matières premières coûtent deux fois le prix de tous ces objets, avec la Disponibilité du plus rare. (LDB 23 l.159)
+
+**Par un autre**, par *Passer commande* : six fois le prix de tous ces objets. Il faut sans doute chercher un expert avant. (LDB 23 l.159, LDB 23 l.162)
+
+**Ce que fait l'invention** : le MJ en fixe les règles. (LDB 23 l.162)
+
+### Preuves
+
+En deux étapes :
+
+**1. Planifier :** décider quels équipements combiner. Test **Métier (Ingénieur)** — Difficulté selon l'extravagance (MJ). Succès → DR obtenus = bonus DR à la phase Construction.
+
+**2. Construire :** via *Artisanat* ou *Passer commande*.
+- *Artisanat* : Test Très difficile (−30) ; matériaux = 2× le prix courant des équipements à combiner ; Disponibilité = celle de l'équipement le plus limité.
+- *Passer commande* : trouver d'abord un expert (*Consulter un expert*) ; coût = 6× le prix courant des équipements à combiner.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesinvention)
+
+---
+
+## Passer Commande
+
+**Source :** LDB 23 l.179-184.
+
+### Règle
+
+#### Faire faire › Commander
+
+**Pour un objet Exotique ou très spécial**, qui n'est jamais en stock. (LDB 23 l.180, LDB 23 l.182)
+
+1. **Trouve un fournisseur** capable de l'avoir ou de le fabriquer. (LDB 23 l.182, LDB 23 l.184)
+2. **Prends l'Activité *Passer commande*** et paie. Un seul objet Exotique par Activité. (LDB 23 l.182)
+3. **L'objet t'attend** après ta prochaine aventure. (LDB 23 l.182)
+
+**Plus rare encore** (commande spéciale à la Guilde des Ingénieurs, poison virulent, objet ensorcelé) : au moins deux Activités *Passer commande* de suite, avec l'accord du MJ. Le prix va de très élevé à faramineux. Il peut y falloir une Faveur, ou une aventure entière. (LDB 23 l.100)
+
+### Preuves
+
+Acquérir des objets de rareté **Exotique** (ou très spécialisés, jamais en stock). Nécessite connaître un fournisseur — sinon, faire d'abord *Consulter un expert*.
+
+**Coût :** prix de l'objet à la commande.
+
+**Délai :** l'objet est livré **après la prochaine aventure** (= au début de l'interlude suivant, LDB 23 l.182).
+
+Un seul objet Exotique par Activité *Passer commande*.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitespasser-commande)
 
 ---
 

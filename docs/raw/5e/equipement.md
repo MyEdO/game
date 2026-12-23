@@ -187,6 +187,40 @@ Le chapitre des Conditions fait cesser les *Fatigued* « caused by being Overbur
 
 ## CRAFTSMANSHIP — Item Qualities et Item Flaws
 
+### Règle
+
+#### La qualité d'un objet › Prix et Disponibilité
+
+| Chaque | Prix | Disponibilité |
+|---|---|---|
+| Atout | × 2 | un cran plus rare |
+| Défaut | ÷ 2 | un cran plus commun |
+
+(CRB 084 l.9, CRB 084 l.31)
+
+**Un objet Exotique le reste**, même avec des Défauts. (CRB 084 l.33)
+
+- **De Qualité** : plus d'Atouts que de Défauts. (CRB 084 l.9)
+- **Défectueux** : plus de Défauts que d'Atouts. (CRB 084 l.31)
+
+**Un vendeur peut taire un Défaut.** Un Test d'une Compétence qui s'y prête le révèle : Évaluation, Corps à corps pour une arme, Métier pour un outil. (CRB 084 l.31)
+
+#### La qualité d'un objet › Les Atouts
+
+- **Léger** : 1 Encombrement de moins. (CRB 084 l.23)
+- **Pratique** : +1 DR à un Test raté avec lui. Pour une armure, les malus de port baissent d'un cran, de −3 DR à −2 DR par exemple. (CRB 084 l.27)
+- **Raffiné** : beau, donc signe de rang. Se prend plusieurs fois. (CRB 084 l.19)
+- **Solide** : encaisse autant de points de Dégâts que son Indice avant de s'abîmer. Contre une casse nette, lance 1d10 : il tient sur 9 ou plus. Se prend plusieurs fois, et le jet s'améliore de 1 à chaque prise : 7 ou plus pour Solide 3. (CRB 084 l.13, CRB 084 l.15)
+
+#### La qualité d'un objet › Les Défauts
+
+- **Bâclé** : casse sur un Test raté avec un double. Une armure casse sur un Coup Critique à l'endroit qu'elle couvre. (CRB 084 l.43)
+- **Laid** : attire de mauvais regards. Les Tests de Sociabilité liés peuvent subir −1 DR. (CRB 084 l.47)
+- **Peu fiable** : −1 DR à un Test raté avec lui. Pour une armure, les malus de port doublent. (CRB 084 l.51)
+- **Volumineux** : 1 Encombrement de plus. Un vêtement ou une armure pèse 1 même porté. Pas pour une babiole. (CRB 084 l.39)
+
+### Preuves
+
 Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran (`CRB 084 l.9`) ; chaque Item Flaw divise le prix par deux et l'améliore d'un cran, sauf pour un objet Exotic (`CRB 084 l.31-33`).
 
 | Qualité ou Défaut | Effet | Réf |
@@ -216,6 +250,42 @@ Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran 
 
 ## ARMOUR — pénalités de port
 
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Cuir** | | | | |
+| Calotte | Tête | 1 | 0 | 2 CO |
+| Veste | Bras, corps | 1 | 1 | 3 CO |
+| Justaucorps | Corps | 1 | 1 | 2 CO 10 pistoles |
+| Jambières | Jambes | 1 | 1 | 3 CO |
+| **Mailles** | | | | |
+| Chausses | Jambes | 2 | 3 | 10 CO |
+| Cotte | Bras, corps | 2 | 3 | 20 CO |
+| Coiffe | Tête | 2 | 1 | 6 CO |
+| Chemise | Corps | 2 | 2 | 16 CO |
+| **Plate** | | | | |
+| Brassards | Bras | 2 | 2 | 12 CO |
+| Plastron | Corps | 2 | 3 | 15 CO |
+| Heaume | Tête | 2 | 2 | 5 CO |
+| Heaume ouvert | Tête | 2 | 1 | 3 CO |
+| Jambières | Jambes | 2 | 3 | 12 CO |
+
+(CRB 087 l.66-81)
+
+**Les PA** se retranchent des Dégâts reçus à cet endroit. (CRB 087 l.17)
+
+**Portée, une pièce pèse 1 de moins.** (CRB 085 l.30)
+
+- **Des mailles** : −1 DR aux Tests de Discrétion. **De la plate** : −1 DR aussi. (CRB 087 l.85)
+- **Heaume** : −2 DR aux Tests de Perception. (CRB 087 l.79)
+
+**Pour une autre Taille que Moyenne** : par cran au-dessus, 1 Encombrement de plus et un prix doublé ; par cran au-dessous, 1 de moins et moitié prix. (CRB 087 l.56)
+
+### Preuves
+
 La colonne **Penalty** dit la pénalité propre à une pièce portée, en plus de celles de l'Encumbrance ; une pénalité peut aussi naître du seul port d'un type d'armure (`CRB 087 l.15`). Au tableau, seul le Helm en porte une, −2 SL en Perception (`CRB 087 l.79`) ; le port de Chainmail ou de Plate donne −1 SL aux Tests de Stealth par type porté (`CRB 087 l.85`) ; le cuir se porte sans pénalité sous toute autre armure (`CRB 087 l.83`).
 
 > « **Penalty:** Any penalty for wearing that specific piece of Armour in addition to those opposed by Encumbrance (page 299). **Note:** Some armour brings a penalty if you wear any of it, such as wearing any chain brings a penalty of –1 SL to Stealth Tests. » — `CRB 087 l.15`
@@ -229,6 +299,41 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 ---
 
 ## Armour Qualities et Armour Flaws
+
+### Règle
+
+#### Porter une armure › L'une sur l'autre
+
+- **Cuir** : sans malus sous n'importe quelle autre armure. (CRB 087 l.83)
+- **Mailles** (*Flexible*) : sous une armure qui n'est pas Flexible. Les PA des deux comptent. (CRB 087 l.26)
+
+#### Porter une armure › Atouts et Défauts
+
+- **Impénétrable** (plate, sauf heaume ouvert) : ignore un Coup Critique causé par un jet impair, comme 11 ou 33. (CRB 087 l.30, CRB 087 l.77, CRB 087 l.78, CRB 087 l.79, CRB 087 l.81)
+- **Partielle** (calotte de cuir, coiffe de mailles, heaume ouvert) : ses PA ne comptent pas quand le numéro de l'endroit touché est pair. (CRB 087 l.48, CRB 087 l.67, CRB 087 l.74, CRB 087 l.80)
+- **Points faibles** (plate, sauf heaume ouvert) : ses PA ne comptent pas contre le Coup Critique d'une arme *Empaleuse*. (CRB 087 l.52, CRB 087 l.77, CRB 087 l.78, CRB 087 l.79, CRB 087 l.81)
+
+#### Porter une armure › Avec un bouclier
+
+| Bouclier | PA | Enc | Prix |
+|---|---|---|---|
+| Targe | 1 | 1 | 1 CO |
+| Bouclier | 2 | 2 | 2 CO |
+| Grand bouclier | 3 | 3 | 3 CO |
+
+(CRB 087 l.62-65)
+
+**En te défendant** par Esquive ou Corps à corps : +1 DR, et ses PA comptent si le coup passe. Ce +1 DR ne s'ajoute pas à celui de *Défensive*. (CRB 087 l.34)
+
+**Avec 2 PA ou plus** : tu peux aussi esquiver un tir, à toute distance. (CRB 087 l.36)
+
+**Un seul bouclier compte à la fois.** (CRB 087 l.36)
+
+**Attaché au bras ou en bandoulière** : ses PA ne couvrent que la tête, le corps et ce bras, mais tu peux tenir une arme d'hast à deux mains, lance ou hallebarde. Avec une targe, l'autre main peut tenir une arme d'Encombrement 0. (CRB 087 l.38)
+
+**Frapper avec** : Arme improvisée, Allonge Personnelle. Il ne te protège plus jusqu'à ton prochain tour. (CRB 087 l.40)
+
+### Preuves
 
 | Qualité ou Défaut | Effet | Réf |
 |---|---|---|
@@ -246,6 +351,25 @@ La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 ---
 
 ## QUICK ARMOUR — trois bandes cumulées
+
+### Règle
+
+#### Porter une armure › En version rapide
+
+Option : trois armures complètes, qui couvrent tout le corps. (CRB 087 l.89)
+
+| Armure | PA | Enc portée | Prix | Malus |
+|---|---|---|---|---|
+| Légère | 1 | 0 | 8 CO | – |
+| Moyenne | 3 | 4 | 44 CO | −1 DR en Discrétion |
+| Lourde | 5 | 10 | 88 CO | −2 DR en Perception et en Discrétion |
+
+(CRB 087 l.91-95)
+
+- **Moyenne** : *Flexible*. (CRB 087 l.94)
+- **Lourde** : *Impénétrable*, *Points faibles*. (CRB 087 l.95)
+
+### Preuves
 
 Option du livre : trois bandes d'armure, Light, Medium et Heavy, chacune portée à toutes les Localisations, AP 1, 3 et 5 (`CRB 087 l.89-95`). La phrase de tête dit chaque bande comme la précédente augmentée : Medium ajoute la maille au cuir, Heavy la plate à la maille.
 

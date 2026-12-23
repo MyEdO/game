@@ -34,6 +34,7 @@
 - [Armes de corps à corps (LDB) : groupes et tables](#armes-de-corps-à-corps-ldb--groupes-et-tables)
 - [Armes à distance et munitions (LDB) : groupes et tables](#armes-à-distance-et-munitions-ldb--groupes-et-tables)
 - [Portée, Allonge et dégradation des armes](#portée-allonge-et-dégradation-des-armes)
+- [Dégâts d'arme (détérioration et réparation)](#dégâts-darme-détérioration-et-réparation)
 - [Atouts et Défauts d'arme](#atouts-et-défauts-darme)
 - [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation)
 - [Localisation des créatures non humaines](#localisation-des-créatures-non-humaines)
@@ -47,6 +48,7 @@
 - [Trait Nuée](#trait-nuée)
 - [AA : système alternatif de Blessures et Critiques](#aa--système-alternatif-de-blessures-et-critiques)
 - [AA : État Hémorragique et nouveaux Atouts/Défauts](#aa--état-hémorragique-et-nouveaux-atoutsdéfauts)
+- [Armures et boucliers des suppléments (ADE3, AA)](#armures-et-boucliers-des-suppléments-ade3-aa)
 - [AA : armes de mêlée — tables et règles spéciales](#aa--armes-de-mêlée--tables-et-règles-spéciales)
 - [AA : armes à poudre à canon et munitions — tables](#aa--armes-à-poudre-à-canon-et-munitions--tables)
 - [AA : Combat Monté étendu et dressage](#aa--combat-monté-étendu-et-dressage)
@@ -2436,18 +2438,6 @@ La Portée listée d'une arme à distance est sa **portée moyenne en mètres** 
 - Certaines armes sont **Immobilisantes** (Fouet, Lasso, Bolas) : « Les armes immobilisantes ne possèdent pas de fourchette de portée, juste la portée listée. » (LDB 62 l.101)
 - Certaines portées sont exprimées en fonction du **Bonus de Force** (BF) plutôt qu'en mètres fixes : Lasso = `BF ×2`, Bolas / Javelot / Rocher = `BF ×3`, Couteau de lancer / Fléchette = `BF ×2`, etc. (LDB 62 l.78-92).
 
-### Dégâts d'arme (détérioration et réparation)
-
-Certaines Maladresses (voir LDB 14, p. 160) ou Sorts peuvent endommager une arme (LDB 62 l.133-136) :
-
-- **Détérioration** : « Pour chaque point de Dégâts que votre arme reçoit, **réduisez ses Dégâts de 1**. »
-- **Réduction à l'état improvisé** : « Si les Dégâts sont réduits à **+0 (ou BF +0)**, l'arme est tellement abîmée qu'elle n'est plus identifiable, et elle est à présent **considérée comme une Arme improvisée**. » (L'Arme improvisée a les Dégâts **+BF+1** et l'Atout **Inoffensive** — LDB 62 l.31 ; elle perd donc tout Atout préexistant.)
-- **Arme improvisée endommagée** : « Si une Arme improvisée est endommagée, elle est considérée comme **inutile pour le Combat au Corps à corps**. »
-- **Réparation** : « Les armes peuvent être réparées par des artisans appropriés pour **10 % du coût de l'arme par point de Dégâts subi**. Les armes réduites à l'état d'Armes improvisées **ne peuvent pas être réparées**. »
-- **Auto-réparation** : « Vous pouvez aussi rafistoler vos propres armes si vous possédez la **Compétence Métier**, les **Outils de Profession** et un **Atelier approprié** (pour plus qu'un simple point de Dégât). »
-
-> *L'Atout **Incassable** (LDB 62 l.260-262) exempte une arme de tout dégât/corrosion/destruction. L'Atout **Solide(N)** (LDB 60) absorbe les N premiers Points de Dégâts sans pénalité.*
-
 ### Annexe — règles connexes de groupes d'armes (au contexte d'Allonge/Portée)
 
 Les groupes d'armes à distance et leurs spécialisations conditionnent l'usage des armes par portée (LDB 62 l.179-192) :
@@ -2474,6 +2464,52 @@ Les groupes d'armes à distance et leurs spécialisations conditionnent l'usage 
 **Voir aussi** : Bandes de portée et modificateurs de tir (Bout portant +60 / Courte +40 / Moyenne +0 / Longue -10 / Extrême -30) ; Engagement et déplacement (1 case = 2 m) ; Atouts et Défauts d'arme ; Groupes d'armes et spécialisations ; Maladresses au combat.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatannexe-regles-connexes-de-groupes-d-armes-au-contexte-d-allonge-portee)
+
+---
+
+## Dégâts d'arme (détérioration et réparation)
+
+### Règle
+
+#### Porter une armure › Avec un bouclier
+
+| Bouclier | Protectrice | Enc | Prix |
+|---|---|---|---|
+| Targe | 1 | 0 | 18 pistoles 2 sous |
+| Bouclier | 2 | 1 | 2 CO |
+| Grand bouclier | 3 | 3 | 3 CO |
+
+(LDB 62 l.33-35)
+
+**Protectrice** : quand tu te défends avec ton bouclier, son Indice s'ajoute à tes PA, partout sur le corps. (LDB 62 l.296) <!-- id: protectrice -->
+
+**Contre un tir** : il faut Protectrice 2 ou plus, et voir le tireur. (LDB 62 l.296) <!-- id: protectrice-tir -->
+
+#### S'abîmer › Arme abîmée
+
+**Chaque dégât à l'arme**, par une Maladresse ou un sort, retire 1 à ses Dégâts. (LDB 62 l.135)
+
+**À +0, ou BF + 0**, elle ne vaut plus qu'une Arme improvisée, qu'on ne peut plus réparer. Abîmée encore, elle ne sert plus à rien au corps à corps. (LDB 62 l.135)
+
+**Incassable** : elle ne casse, ne rouille et ne s'émousse presque jamais. (LDB 62 l.262)
+
+#### Réparer › Réparer une arme
+
+**Par un artisan** : 10 % du prix de l'arme par point de Dégâts perdu. (LDB 62 l.135)
+
+**Toi-même** : il faut la Compétence Métier et les outils, plus un atelier au-delà d'un point. (LDB 62 l.135)
+
+### Preuves
+
+Certaines Maladresses (voir LDB 14, p. 160) ou Sorts peuvent endommager une arme (LDB 62 l.133-136) :
+
+- **Détérioration** : « Pour chaque point de Dégâts que votre arme reçoit, **réduisez ses Dégâts de 1**. »
+- **Réduction à l'état improvisé** : « Si les Dégâts sont réduits à **+0 (ou BF +0)**, l'arme est tellement abîmée qu'elle n'est plus identifiable, et elle est à présent **considérée comme une Arme improvisée**. » (L'Arme improvisée a les Dégâts **+BF+1** et l'Atout **Inoffensive** — LDB 62 l.31 ; elle perd donc tout Atout préexistant.)
+- **Arme improvisée endommagée** : « Si une Arme improvisée est endommagée, elle est considérée comme **inutile pour le Combat au Corps à corps**. »
+- **Réparation** : « Les armes peuvent être réparées par des artisans appropriés pour **10 % du coût de l'arme par point de Dégâts subi**. Les armes réduites à l'état d'Armes improvisées **ne peuvent pas être réparées**. »
+- **Auto-réparation** : « Vous pouvez aussi rafistoler vos propres armes si vous possédez la **Compétence Métier**, les **Outils de Profession** et un **Atelier approprié** (pour plus qu'un simple point de Dégât). »
+
+> *L'Atout **Incassable** (LDB 62 l.260-262) exempte une arme de tout dégât/corrosion/destruction. L'Atout **Solide(N)** (LDB 60) absorbe les N premiers Points de Dégâts sans pénalité.*
 
 ---
 
@@ -2662,6 +2698,88 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 ---
 
 ## Armures : table, PA, dégâts et réparation
+
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Cuir souple** | | | | |
+| Calotte | Tête | 1 | 0 | 8 pistoles |
+| Jambières | Jambes | 1 | 1 | 14 pistoles |
+| Justaucorps | Corps | 1 | 1 | 10 pistoles |
+| Veste | Bras, corps | 1 | 1 | 12 pistoles |
+| **Cuir bouilli** | | | | |
+| Plastron | Corps | 2 | 2 | 18 pistoles |
+| **Mailles** | | | | |
+| Chausses | Jambes | 2 | 3 | 2 CO |
+| Chemise | Corps | 2 | 2 | 2 CO |
+| Coiffe | Tête | 2 | 2 | 1 CO |
+| Cotte | Bras, corps | 2 | 3 | 3 CO |
+| **Plate** | | | | |
+| Brassards | Bras | 2 | 3 | 8 CO |
+| Heaume | Tête | 2 | 2 | 3 CO |
+| Heaume ouvert | Tête | 2 | 1 | 2 CO |
+| Jambières | Jambes | 2 | 3 | 10 CO |
+| Plastron | Corps | 2 | 3 | 10 CO |
+
+(LDB 63 l.41-58) <!-- id: pieces -->
+
+**Les PA** se retranchent des Dégâts reçus à cet endroit. (LDB 63 l.14)
+
+**Portée, une pièce pèse 1 de moins.** (LDB 61 l.21)
+
+- **Mailles ou plate** : −10 aux Tests de Discrétion, chaque fois. (LDB 63 l.92)
+- **Jambières de plate** : −10 de plus aux Tests de Discrétion. (LDB 63 l.57)
+- **Coiffe de mailles ou heaume ouvert** : −10 aux Tests de Perception. (LDB 63 l.51, LDB 63 l.56)
+- **Heaume** : −20 aux Tests de Perception. (LDB 63 l.55)
+
+#### Porter une armure › L'une sur l'autre
+
+- **Cuir souple** : sans malus sous n'importe quelle autre armure. (LDB 63 l.60) <!-- id: cuir-dessous -->
+- **Mailles** (*Flexible*) : sous une armure qui n'est pas Flexible. Les PA des deux comptent. (LDB 63 l.74) <!-- id: flexible -->
+
+#### Porter une armure › Atouts et Défauts
+
+- **Impénétrable** (plate, sauf heaume ouvert) : ignore une Blessure Critique causée par un jet impair, comme 11 ou 33. (LDB 63 l.78, LDB 63 l.54, LDB 63 l.55, LDB 63 l.57, LDB 63 l.58)
+- **Partielle** (calotte de cuir, coiffe de mailles, heaume ouvert) : ses PA ne comptent pas contre un jet pair pour toucher, ni contre un Coup Critique. (LDB 63 l.86, LDB 63 l.42, LDB 63 l.51, LDB 63 l.56)
+- **Points faibles** (plastron de cuir, plate sauf heaume ouvert) : ses PA ne comptent pas contre le Critique d'une arme *Empaleuse*. (LDB 63 l.90, LDB 63 l.47, LDB 63 l.54, LDB 63 l.55, LDB 63 l.57, LDB 63 l.58)
+
+#### Porter une armure › En version rapide
+
+Option : trois armures complètes, qui couvrent tout le corps. (LDB 63 l.97)
+
+| Armure | PA | Enc | Prix | Malus |
+|---|---|---|---|---|
+| Légère | 1 | 1 | 2 CO | – |
+| Moyenne | 2 | 5 | 5 CO | −10 en Perception et en Discrétion |
+| Lourde | 3 | 6 | 30 CO | −20 en Perception et en Discrétion |
+
+(LDB 63 l.99-103)
+
+- **Légère et moyenne** sont *Flexibles*. (LDB 63 l.101, LDB 63 l.102)
+- **Lourde** : *Impénétrable*, *Points faibles*. (LDB 63 l.103)
+
+#### S'abîmer › Armure abîmée
+
+**Chaque dégât à l'armure** retire 1 PA à l'endroit touché. Une fois ces PA perdus, elle n'y sert plus à rien. (LDB 63 l.19, LDB 63 l.21)
+
+**Ce qui l'abîme** : un sort, un Talent, une arme de *Taille* (1 point par coup qui touche, au bouclier aussi), ou une Blessure Critique déviée. (LDB 63 l.25, LDB 63 l.26, LDB 62 l.307)
+
+#### S'abîmer › Dévier une Blessure Critique
+
+**Tu subis une Blessure Critique à un endroit protégé ?** Tu peux perdre 1 PA à cet endroit pour l'ignorer. (LDB 63 l.30)
+
+Tu perds quand même les Blessures normales, comptées avec ce PA en moins. (LDB 63 l.32)
+
+#### Réparer › Réparer une armure
+
+**Par un artisan** : 10 % du prix de base par PA perdu. Une partie complètement brisée : 30 %, et sans doute une longue attente. (LDB 63 l.64)
+
+**Toi-même** : il faut la Compétence Métier qui convient et les outils, plus un atelier pour la plate. (LDB 63 l.66) <!-- id: reparer-soi -->
+
+### Preuves
 
 Les **Armures** réduisent les dégâts subis en ajoutant des **Points d'Armure (PA)** à la Localisation touchée. Une armure couvre un ou plusieurs **emplacements** (Tête, Bras, Corps, Jambes), chacun protégé par les PA de la (ou des) pièce(s) qui le recouvrent. *« D'abord, évitez tout contact. C'est votre principe de base. Et si vous ne pouvez pas, portez toujours une protection… D'accord ? »* — Caporal « Nobbs » Nobbilar, Instructeur de combat de base.
 
@@ -4429,6 +4547,178 @@ Le **Tableau des Armes de Base** d'*Aux Armes* utilise ces nouveaux Atouts. Extr
 **Voir aussi** : LDB — États (Hémorragique, Inconscient, Exténué, À Terre, Empoisonné) ; LDB 13 — Combat & Critiques ; LDB 62 — Atouts/Défauts d'arme (Protectrice/Défensive/Taille version Livre de Base) ; AA — Atouts à distance (Salve, etc.) ; LDB 18 — Traumatisme (Blessures Critiques).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatnote-armes-de-base-portant-ces-atouts-reference)
+
+---
+
+## Armures et boucliers des suppléments (ADE3, AA)
+
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Tenue matelassée** | Bras, corps, jambes | – | 1 | 18 pistoles |
+| La même, *Renforcée* | Bras, corps, jambes | 1 | 1 | 2 CO |
+| **Coiffe matelassée** | Tête | – | 0 | 2 pistoles |
+| Camail, *Renforcé* | Tête | 1 | 1 | 12 pistoles |
+| **Veste de brigandine** | Bras, corps | 2 | 3 | 3 CO |
+| Justaucorps de brigandine | Corps | 2 | 2 | 2 CO |
+| **Bassinet** ou armet | Tête | 3 | 2 | 3 CO |
+| Salade | Tête | 3 | 2 | 4 CO |
+
+(ADE3 26 l.8-33)
+
+**Ces trois casques** ont une *Visière*, sont *Impénétrables* avec des *Points faibles*, et donnent −20 aux Tests de Perception. (ADE3 26 l.31, ADE3 26 l.32, ADE3 26 l.33)
+
+**Les pièces du livre de base changent** : (ADE3 26 l.13) <!-- 4e -->
+
+| Pièce | Ce qui change |
+|---|---|
+| Toute la plate | 3 PA |
+| Heaume | 2 CO |
+| Cotte de mailles | Enc 4 |
+| Chemise de mailles | Enc 3 |
+| Calotte de cuir | plus *Partielle* |
+| Coiffe de mailles | plus *Partielle*, et −10 aux Tests de Discrétion |
+| Mailles | plus *Flexibles* |
+
+(ADE3 26 l.13-33) <!-- 4e -->
+
+#### Porter une armure › L'une sur l'autre
+
+- **La tenue et la coiffe matelassées** vont sous toute armure. (ADE3 25 l.56)
+- **La brigandine et le plastron de plate** vont sur le cuir ou les mailles. (ADE3 25 l.26, ADE3 25 l.58, ADE3 25 l.60)
+- **Rien ne va sur la brigandine.** (ADE3 25 l.62)
+- **Le cuir** ne va pas sous les mailles. (ADE3 25 l.58) <!-- 4e -->
+- **Le reste de la plate** ne va que sur du matelassé. Brassards et jambières l'exigent. (ADE3 25 l.64, ADE3 25 l.46, ADE3 26 l.26, ADE3 26 l.29) <!-- 4e --> <!-- remplace: cuir-dessous flexible -->
+
+#### Porter une armure › Atouts et Défauts
+
+- **Renforcée** : portée sous de la plate, elle lui retire *Points faibles*. (ADE3 25 l.30)
+- **Visière** : relevée, le casque perd ses qualités et devient *Partiel*, et le malus de Perception n'est plus que de −10. La lever ou la baisser prend une Action. (ADE3 25 l.34)
+
+#### Porter une armure › Une armure ramassée
+
+Le MJ dit si elle te va. S'il hésite, lance 1d10 : (ADE3 22 l.11)
+
+| 1d10 | Cuir, matelassé | Brigandine, mailles | Plate |
+|---|---|---|---|
+| 1–2 | Va bien | Va bien | Va bien |
+| 3–4 | Va bien | Va bien | Va mal |
+| 5–6 | Va bien | Va mal | Va mal |
+| 7–8 | Va mal | Va mal | Ne va pas |
+| 9–10 | Ne va pas | Ne va pas | Ne va pas |
+
+(ADE3 22 l.13-19)
+
+- **Elle va mal** : elle pèse son Encombrement entier même portée. La mettre à ta taille coûte autant que réparer une armure tombée à 0 PA partout. (ADE3 22 l.27)
+- **Elle ne va pas** : tu ne peux pas la porter. Un compagnon peut tenter sa chance. (ADE3 22 l.31, ADE3 22 l.33)
+
+#### Porter une armure › Avec un bouclier
+
+**Protectrice** : ses PA comptent dès que tu te défends avec Corps à corps, même en parant avec l'arme de ton autre main. (AA 08 l.102, AA 08 l.104) <!-- 4e --> <!-- remplace: protectrice -->
+
+**Contre un tir** : il faut Protectrice 2 ou plus, et voir le tireur. (AA 08 l.102) <!-- 4e --> <!-- remplace: protectrice-tir -->
+
+**Un pavois** se plante devant soi en 2 Actions, dans la direction de ton choix. Reste à 1 mètre derrière : (AA 08 l.166, AA 08 l.168)
+
+- **Contre les tirs** venus de là : *Protectrice 5* et *Défensive*. (AA 08 l.168)
+- **Au corps à corps**, venu de là : pareil, au premier Round seulement. (AA 08 l.168)
+- **En main**, c'est un grand bouclier, mais *Épuisant* et *Lent*. (AA 08 l.164)
+
+#### S'abîmer › Dévier une Blessure Critique
+
+**Tes Blessures sont tombées sous 0 ?** Le PA sacrifié n'évite le Critique que s'il te ramène à 0 ou plus. (ADE3 23 l.24) <!-- 4e -->
+
+#### Réparer › Réparer une armure
+
+**Toi-même**, avec les outils : un Test étendu de Métier (+0), un jet par heure. Pour chaque PA à un endroit : (ADE3 24 l.17, ADE3 24 l.9) <!-- 4e --> <!-- remplace: reparer-soi -->
+
+| Armure | Métier | DR par PA |
+|---|---|---|
+| Cuir | Tailleur | 5 |
+| Brigandine | Tailleur | 7 |
+| Mailles, matelassé renforcé | Forgeron | 10 |
+| Plate, avec une forge ou un atelier | Forgeron | 15 |
+
+(ADE3 24 l.11-24) <!-- 4e -->
+
+**Entre deux aventures**, une Activité : un seul Test de Métier (+20), et 1 PA réparé par DR. Il faut les outils, et une forge ou un atelier pour la plate. (ADE3 24 l.28, ADE3 24 l.30)
+
+### Preuves
+
+> « During the course of their adventures Characters are more likely to come across armour on the bodies of fallen foes and companions rather than commissioning a fitted suit for themselves. This is a great way to save money, but it does mean that many Characters will be wearing armour that was not made for them, and that will therefore be rather poorly fitted. » — `ADE3 22 l.9`
+
+> « The armour is a good fit for the looting Character and may be worn as if it were made for them. » — `ADE3 22 l.23`
+
+> « The armour is outsized and uncomfortable. It counts as imposing its full ENC even when worn. The armour could be adjusted as per the rules for repairing armour. In order to do this it would need to be comprehensively refitted — this can be done using the rules for repairing armour, just as if their piece in question had been reduced to 0 AP in all locations. » — `ADE3 22 l.27`
+
+> « The armour is much too large or too small to be worn by the Character at all. » — `ADE3 22 l.31`
+
+> « If any particular Character does not find a set of armour suitable, the GM may decide that other Characters could roll on the chart to see how well the armour might fit them. » — `ADE3 22 l.33`
+
+Table de la taille d’une armure ramassée : `ADE3 22 l.13-19`.
+
+> « Wearing any Chainmail or Plate imposes a penalty of –10 to any Stealth Tests. » — `ADE3 23 l.16`
+
+> « If a Character suffers a Critical Wound from an incoming attack on a location protected by armour, they can choose to let their armour be damaged by 1 AP to ignore the Critical Wound. » — `ADE3 23 l.20`
+
+> « They still suffer all normal Wounds (and given their APs are now 1 point lower, they probably suffer an additional Wound), but they avoid the Critical Wound effects as the blow is absorbed by their now destroyed armour. » — `ADE3 23 l.22`
+
+> « When it comes to Critical Wounds caused by reducing your Wounds to below zero, sacrificing armour in this way only has an effect if it prevents Wounds being reduced to below zero. » — `ADE3 23 l.24`
+
+> « When it comes to damaged armour, there are two ways to approach repairing it. A Character may use the Trade Skill to repair their own armour, or that of their companions, if they have the appropriate Trade Skill, Trade Tools and, for plate armour, a Workshop. Alternatively, damaged armour may be left with an NPC artisan who possesses the Skill to repair it. » — `ADE3 24 l.5`
+
+> « A Character may attempt to repair a piece of armour if they have the appropriate Skill and meet other criteria depending on the piece of armour. » — `ADE3 24 l.9`
+
+> « They must then carry out an **Extended Challenging (+0) Trade**  Test in order to repair the armour. The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. This represents the amount of time it takes to restore 1 AP to one location. » — `ADE3 24 l.17`
+
+> « A Character who does not have time or expertise to repair their armour during the course of an adventure could try to do so as an Endeavour during downtime. In order to do so they must have access to suitable tools (and a forge or workshop if working with plate). » — `ADE3 24 l.28`
+
+> « The Character may then take a single **Average (+20) Trade** Test — repairing 1 AP of armour for every SL they score on the Test. » — `ADE3 24 l.30`
+
+> « If a suitable NPC smith is asked to repair armour it costs 10% of the armour's base price per AP lost to repair it. So, if you had a Sleeved Chainmail Coat with 1 AP of damage on the Body, and 1 AP of damage on the Arms, it will cost 20% of the armour's base cost to fix it, in this case 12/–. If a section of your armour is completely broken, it will cost you 30% of the armour's base cost to fix, and you'll likely be waiting some time before it is completed. » — `ADE3 24 l.34`
+
+Compétence et outils par type d’armure : `ADE3 24 l.11-15`. DR pour 1 PA : `ADE3 24 l.19-24`.
+
+> « The armour is especially resilient, most attacks simply cannot penetrate it. All Critical Wounds caused by attacks scoring an odd number to hit you, such as an 11 or 33, are ignored. » — `ADE3 25 l.22`
+
+> « Certain types of armour can be worn on top of other types. Brigandine pieces and Plate Breastplates can be worn on top of either Leather or Mail armour. » — `ADE3 25 l.26`
+
+> « Some Soft Kits are designed with sections of mail placed to compensate for chinks in a full suit of plate armour. If a kit like this is worn under plate armour, that plate armour loses the *Weakpoints* Flaw. » — `ADE3 25 l.30`
+
+> « Some helmets come with a visor that can be raised to provide a wider field of vision. If the visor is closed the helmet performs as described. If the visor is opened the helmet loses any special abilities associated with its design and gains the *Partial* Flaw. Perception Tests are made with a –10% penalty when visors are open. It takes an Action to open or close a visor. » — `ADE3 25 l.34`
+
+> « The armour does not cover the entire Hit Location. An opponent who rolls an even number to determine hit location, or a Critical Hit, ignores the partial armour's APs. » — `ADE3 25 l.42`
+
+> « Armour with this flaw can only be worn if a Soft Kit is worn underneath it. » — `ADE3 25 l.46`
+
+> « The armour has small weakpoints where a blade can slip through. If your opponent has a weapon with the *Impale* Quality and scores a Critical, any APs of your armour are ignored. » — `ADE3 25 l.50`
+
+> « Different grades of armour may be worn on different parts of the body, but the notion that different grades of armour may be layered on top of one another is a misconception. Often suits of plate are finished with areas of mail or leather to cover gaps and points of articulation. » — `ADE3 25 l.54`
+
+> « Soft kits are woollen doublets, hose, and padding for the head designed to be worn under armour. They provide cushioning needed to prevent chafing, as well as laces and holes to attach pieces of armour to. They can be worn under any armour and must be worn under certain pieces of plate. » — `ADE3 25 l.56`
+
+> « Boiled leather is constructed from thick pieces of hide. It is rigid and tough and cannot be worn under mail or the more complicated pieces of plate. Only brigandine armour or a plate breastplate can be worn over boiled leather. » — `ADE3 25 l.58`
+
+> « Chainmail is made from thousands of interlocking iron rings. It is heavy and requires regular cleaning and oiling to prevent corrosion. Only brigandine armour or a plate breastplate can be worn over chainmail. » — `ADE3 25 l.60`
+
+> « Brigandine consists of padded leather or fabric into which many small metal strips, or lames, have been riveted. Brigandine pieces are bulky and cannot be worn under other forms of armour. Lamellar armour, or scale mail, may look rather different to brigandine, but has the same qualities. » — `ADE3 25 l.62`
+
+> « Plate armour is painstakingly crafted from sheets of iron or steel. It is tailor made and close-fitting, so may not be worn over any type of armour other than soft kits. Breastplates are an exception to this rule, and can be worn over boiled leather or chainmail. » — `ADE3 25 l.64`
+
+Table des armures : `ADE3 26 l.7-33`.
+
+> « **Protectrice (Indice) :** chaque fois que vous vous opposez à une attaque avec votre Capacité de Combat ou avec votre Compétence Corps à Corps, vous bénéficiez d'un nombre de PA supplémentaires égal à l'Indice de *Protectrice*. Si votre arme a un Indice *Protectrice* de 2 minimum, vous pouvez aussi l'utiliser pour vous opposer aux tirs de projectiles dans votre ligne de vue. » — `AA 08 l.102`
+
+> « Cela signifie que vous pouvez utiliser une arme de corps à corps dans votre main principale pour vous opposer à l'attaque de corps à corps d'un adversaire sans subir de pénalité et gagner le bénéfice des PA du bouclier dans votre main secondaire, même si vous n'avez techniquement pas utilisé le bouclier pour vous opposer à l'attaque. » — `AA 08 l.104`
+
+> « Il peut être employé comme un grand bouclier. Mais ce n'est pas une bonne manière de s'en servir car c'est une lourde structure de bois et de cuir. Dans ce cas, il confère tous les Atouts et les Défauts d'un grand bouclier (*Protectrice 3*, *Défensive*, *Inoffensive*) et acquiert les Défauts *Épuisante* et *Lente*. Un pavois employé de cette manière a toujours un Encombrement de 4 et n'inflige que +BF +2 Dégâts. » — `AA 08 l.164`
+
+> « Mais le pavois est conçu pour être installé comme couvert portatif. L'installer coûte 2 Actions à celui qui le manie. Ce dernier doit indiquer la direction du couvert, comme par exemple : une orientation (nord, sud, est, ouest) ; la position du corps de l'utilisateur (à gauche, à droite, devant ou derrière) ; un repère géographique en particulier (« *Je l'ai installé entre le château et moi* »). » — `AA 08 l.166`
+
+> « Si celui qui manie le pavois reste à 1 mètre maximum derrière le pavois, ce dernier le protège contre toute attaque de projectiles venant de la direction indiquée, en accordant les Atouts *Protectrice 5* et *Défensive*. Si un opposant engage le combat au corps à corps avec celui que le pavois protège, le pavois ne fournit une protection que si l'attaque est portée depuis la direction indiquée, et seulement lors du premier Round de combat. » — `AA 08 l.168`
 
 ---
 

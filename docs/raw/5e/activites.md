@@ -21,6 +21,11 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Nombre d'Endeavours et ce qui le modifie](#nombre-dendeavours-et-ce-qui-le-modifie)
 - [Duties & Responsibilities — Burdens of Power, Elves and Yenlui](#duties--responsibilities--burdens-of-power-elves-and-yenlui)
 - [Common Endeavours](#common-endeavours)
+- [Commission](#commission)
+- [Consult an Expert](#consult-an-expert)
+- [Crafting](#crafting)
+- [Invent!](#invent)
+- [CUNNING CRAFTS — fabriquer pendant une aventure](#cunning-crafts--fabriquer-pendant-une-aventure)
 - [Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!](#encadrés--custom-gear-hardly-working-do-me-a-favour)
 
 ---
@@ -229,53 +234,6 @@ Levy fait compter un *Income* de Warrior comme *Combat Training* (`CRB 046 l.49`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitescombat-training)
 
-### Commission
-
-Coût : 1 par objet Exotic. Il faut trouver un artisan ou un fournisseur, par *Consult an Expert* si l'on n'a pas de contact. On commande et on paie le coût de l'objet ; il est prêt après la prochaine aventure (`CRB 048 l.82`). Aucun Test.
-
-> « Each *Commission* Endeavour allows you to order one Exotic item. Additional items require additional *Commission* Endeavours. » — `CRB 048 l.84`
-
-Objets plus inhabituels : voir **CUSTOM GEAR** dans les encadrés.
-
-**Implémente :** [État calculé](../implemente.generated.md#5eactivitescommission)
-
-### Consult an Expert
-
-Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unusual Learning*) ou à obtenir un savoir (`CRB 048 l.88`). Test **Challenging (+0 SL) Gossip** pour trouver l'expert, sauf si on en connaît déjà un. Réussite : un vrai expert. Échec : « the loudest self-proclaimed authority in the area » (`CRB 048 l.90`). L'expert peut demander un paiement ou des Favours (`CRB 048 l.92`). Pour un savoir, on gagne un **Expert Reroll** valable avant la fin de la prochaine aventure (`CRB 048 l.96`).
-
-> « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
-
-**[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
-
-**Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
-
-### Crafting
-
-Coût : 1 jet de Test étendu par Endeavour (`CRB 048 l.127`). Conditions : les Trade Skills adéquates, des Trade Tools, des matières premières et un atelier. Les matières premières coûtent en général un quart du prix (`CRB 048 l.100`). Test étendu de Trade (`CRB 048 l.102`) :
-
-| Availability | Difficulty |
-|---|---|
-| Common | Average (+2 SL) |
-| Scarce | Challenging (+0 SL) |
-| Rare | Difficult (-1 SL) |
-| Exotic | Very Hard (-3 SL) |
-
-— `CRB 048 l.104-111`
-
-| List Price | SL |
-|---|---|
-| Brass | 5 |
-| Silver | 10 |
-| Gold | 15+ |
-
-— `CRB 048 l.113-119`
-
-> « The SL required is further modified by the Qualities or Flaws you work into the Trapping. Each Flaw halves the SL required, and each Quality adds +5 (worked out after halving for Flaws). Each Endeavour you spend Crafting allows you to make one roll towards your Extended Test. » — `CRB 048 l.127`
-
-Le travail inachevé se garde (`CRB 048 l.127`). Les lignes `CRB 048 l.125-127`, qui portent sur le Test de *Crafting*, sont imprimées **après** l'encadré **CUSTOM GEAR** (`l.121-123`). Artisan Caravan : +2 SL (`CRB 046 l.29`).
-
-**[au MJ]** « (or anything else the GM allows) » (`l.100`) ; « with a Difficulty set by the GM, typically using the Trapping's Availability as a loose guide » (`l.102`) ; « The number of SL required to succeed at the Test is also set by the GM » (`l.125`).
-
 ### Foment Dissent
 
 Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitator. Power Vacuum le réduit à 1 (`CRB 046 l.65`) ; Travelling Players ajoute +1 (`CRB 046 l.53`). D'abord un Test **Average (+2 SL) Gossip**, puis un Test de Charm dont la Difficulté suit l'impopularité de la cible : de Easy (+4 SL) à Hard (-2 SL) dans les exemples. Si l'un des deux échoue, l'Endeavour échoue (`CRB 048 l.133`). Réussite : pendant la prochaine aventure, un Test de Charm pour soulever une foule (`CRB 048 l.135`). Pour retourner la foule contre une autre cible dans la même aventure, le Test est plus dur de deux niveaux (`CRB 048 l.137`). Riots donne Advantage sur les Tests liés (`CRB 046 l.97`).
@@ -283,18 +241,6 @@ Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitat
 > « If successful, you can attempt a Charm Test during your next adventure to rally a mob against your chosen target. The GM sets the Difficulty according to the circumstances. On a success, an angry crowd gathers to heckle, threaten, and harass the target. An Impressive or Astounding Success may spark a riot or even an attempted burning. Failure means the crowd refuses to act, while a particularly bad failure may alert the target or their supporters. » — `CRB 048 l.135`
 
 **[au MJ]** Difficulté du second Charm (`l.133`, fixée par l'impopularité, sans barème hors exemples) ; « The GM sets the Difficulty according to the circumstances » (`l.135`) ; les suites « may spark » et « may alert » (`l.135`).
-
-### Invent!
-
-Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).
-
-- **Plan** : Test de Trade (Engineer). Réussite : les plans sont faits, et chaque SL donne +1 SL au Build (`CRB 048 l.165`).
-- **Build par Crafting** : il faut les Skills de chaque composant. « The Crafting Test is always Very Hard (–3 SL), modified by any bonus gained from the Plan stage. » Matières : deux fois le prix cumulé des Trappings, à l'Availability du composant le plus rare (`CRB 048 l.169`).
-- **Build par Commission** : *Consult an Expert* peut être nécessaire. « the work costs six times the combined listed price of the Trappings » (`CRB 048 l.170`).
-
-**[au MJ]** « The exact effects of any invention are ultimately determined by the GM. » (`l.161`) ; Difficulté du Plan « determined by the GM according to how ambitious or outlandish the invention is » (`l.165`) ; « The GM has the final say on the rules and capabilities of every invention. » (`l.172`).
-
-**Implémente :** [État calculé](../implemente.generated.md#5eactivitesinvent)
 
 ### The Latest News
 
@@ -334,6 +280,162 @@ Coût : 1. Une Skill ou une Characteristic hors carrière : coût en XP, plus un
 
 Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau supplémentaire (`CRB 048 l.224`). Tuteur à 4d10 silver shillings, en plus du coût habituel en PX (`CRB 048 l.226`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Unusual Mercenaries : −20 % pour les Talents martiaux (`CRB 046 l.13`).
 
+## Commission
+
+### Règle
+
+#### Faire faire › Commander
+
+**Pour un objet Exotique ou sur mesure**, qu'aucune boutique ne vend. (CRB 048 l.80)
+
+1. **Trouve un artisan ou un fournisseur** capable de l'avoir ou de le fabriquer. (CRB 048 l.82)
+2. **Prends l'Activité *Passer commande*** et paie. Un seul objet Exotique par Activité. (CRB 048 l.82, CRB 048 l.84)
+3. **L'objet t'attend** après ta prochaine aventure. (CRB 048 l.82)
+
+**Plus rare encore** (commande spéciale à la Guilde des Ingénieurs, poison virulent, objet ensorcelé) : au moins deux Activités *Passer commande* de suite, avec l'accord du MJ. Le prix va de très élevé à faramineux. Il peut y falloir une Faveur, ou une aventure entière. (CRB 048 l.123)
+
+### Preuves
+
+Coût : 1 par objet Exotic. Il faut trouver un artisan ou un fournisseur, par *Consult an Expert* si l'on n'a pas de contact. On commande et on paie le coût de l'objet ; il est prêt après la prochaine aventure (`CRB 048 l.82`). Aucun Test.
+
+> « Each *Commission* Endeavour allows you to order one Exotic item. Additional items require additional *Commission* Endeavours. » — `CRB 048 l.84`
+
+Objets plus inhabituels : voir **CUSTOM GEAR** dans les encadrés.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitescommission)
+
+---
+
+## Consult an Expert
+
+### Règle
+
+#### Faire faire › Trouver qui sait le faire
+
+**Tu connais déjà quelqu'un** : pas besoin de le chercher. (CRB 048 l.90)
+
+1. **Prends l'Activité *Consulter un expert*.** Test de Ragot (+0 DR). (CRB 048 l.90)
+2. **Raté** : tu tombes sur le plus bruyant des prétendus spécialistes, et le MJ décide de ce que valent ses conseils. (CRB 048 l.90)
+3. **Réussi : il se fait payer**, en argent ou en Faveurs à rendre un jour. Le MJ dit ce qu'il demande. (CRB 048 l.92)
+
+**Tu ne voulais qu'un renseignement** : en plus, tu gagnes une relance, pour un seul Test lié à ce que tu as appris, avant la fin de la prochaine aventure. (CRB 048 l.96)
+
+### Preuves
+
+Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unusual Learning*) ou à obtenir un savoir (`CRB 048 l.88`). Test **Challenging (+0 SL) Gossip** pour trouver l'expert, sauf si on en connaît déjà un. Réussite : un vrai expert. Échec : « the loudest self-proclaimed authority in the area » (`CRB 048 l.90`). L'expert peut demander un paiement ou des Favours (`CRB 048 l.92`). Pour un savoir, on gagne un **Expert Reroll** valable avant la fin de la prochaine aventure (`CRB 048 l.96`).
+
+> « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
+
+**[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
+
+---
+
+## Crafting
+
+### Règle
+
+#### Fabriquer soi-même › Ce qu'il faut
+
+- **La Compétence Métier** qui convient à l'objet. (CRB 048 l.100)
+- **Les outils du métier** : 3 CO. (CRB 048 l.100, CRB 093 l.11)
+- **Un atelier** où travailler. Le tien coûte 80 CO. (CRB 048 l.100, CRB 093 l.12)
+- **Les matières premières** : en général un quart du prix de l'objet. (CRB 048 l.100)
+
+#### Fabriquer soi-même › Le Test
+
+1. **Prends l'Activité *Artisanat*.** Chacune donne un jet. (CRB 048 l.127)
+2. **Fais un Test étendu de Métier.** Le MJ fixe sa Difficulté, le plus souvent d'après la Disponibilité de l'objet : (CRB 048 l.102)
+
+| Disponibilité | Difficulté |
+|---|---|
+| Commune | Accessible (+2 DR) |
+| Limitée | Intermédiaire (+0 DR) |
+| Rare | Complexe (−1 DR) |
+| Exotique | Très difficile (−3 DR) |
+
+(CRB 048 l.106-111)
+
+3. **Cumule les DR** jusqu'au total, que le MJ fixe d'après le prix de l'objet : (CRB 048 l.125)
+
+| Prix en | DR à réunir |
+|---|---|
+| Bronze | 5 |
+| Argent | 10 |
+| Or | 15 ou plus |
+
+(CRB 048 l.115-119)
+
+**Avec des Défauts et des Atouts** : chaque Défaut divise ce total par deux, puis chaque Atout ajoute 5. (CRB 048 l.127)
+
+**Pas fini ?** Garde l'ouvrage chez toi, ou emporte-le en aventure si c'est possible. (CRB 048 l.127)
+
+#### Fabriquer soi-même › Sans atelier, sans matières premières
+
+**Concocter** : une fois par séance, une Activité *Artisanat* gratuite et sans atelier, avec Métier (Apothicaire), (Herboriste) ou (Empoisonneur). Il faut quand même les outils et les matières premières. Ce que tu prépares se perd au début de l'intermède suivant, fini ou non. (CRB 021 l.149)
+
+### Preuves
+
+Coût : 1 jet de Test étendu par Endeavour (`CRB 048 l.127`). Conditions : les Trade Skills adéquates, des Trade Tools, des matières premières et un atelier. Les matières premières coûtent en général un quart du prix (`CRB 048 l.100`). Test étendu de Trade (`CRB 048 l.102`) :
+
+| Availability | Difficulty |
+|---|---|
+| Common | Average (+2 SL) |
+| Scarce | Challenging (+0 SL) |
+| Rare | Difficult (-1 SL) |
+| Exotic | Very Hard (-3 SL) |
+
+— `CRB 048 l.104-111`
+
+| List Price | SL |
+|---|---|
+| Brass | 5 |
+| Silver | 10 |
+| Gold | 15+ |
+
+— `CRB 048 l.113-119`
+
+> « The SL required is further modified by the Qualities or Flaws you work into the Trapping. Each Flaw halves the SL required, and each Quality adds +5 (worked out after halving for Flaws). Each Endeavour you spend Crafting allows you to make one roll towards your Extended Test. » — `CRB 048 l.127`
+
+Le travail inachevé se garde (`CRB 048 l.127`). Les lignes `CRB 048 l.125-127`, qui portent sur le Test de *Crafting*, sont imprimées **après** l'encadré **CUSTOM GEAR** (`l.121-123`). Artisan Caravan : +2 SL (`CRB 046 l.29`).
+
+**[au MJ]** « (or anything else the GM allows) » (`l.100`) ; « with a Difficulty set by the GM, typically using the Trapping's Availability as a loose guide » (`l.102`) ; « The number of SL required to succeed at the Test is also set by the GM » (`l.125`).
+
+---
+
+## Invent!
+
+### Règle
+
+#### Inventer › Le plan
+
+1. **Choisis les objets à combiner** : deux pistolets pour un pistolet à répétition, des pigeons et des bombes pour des pigeons-bombardiers. (CRB 048 l.161)
+2. **Dépense 1 Activité** et fais un Test de Métier (Ingénieur). Le MJ fixe la Difficulté selon l'extravagance. (CRB 048 l.165)
+3. **Réussi** : le plan est prêt. Chaque DR donne +1 DR à la construction. (CRB 048 l.165)
+
+#### Inventer › La construction
+
+**De tes mains**, par *Artisanat* : Test Très difficile (−3 DR). Il faut la Compétence de chaque objet combiné. Les matières premières coûtent deux fois le prix de tous ces objets, avec la Disponibilité du plus rare. (CRB 048 l.169)
+
+**Par un autre**, par *Passer commande* : six fois le prix de tous ces objets. Il faut parfois chercher un expert avant. (CRB 048 l.170)
+
+**Ce que fait l'invention** : le MJ en fixe les règles. (CRB 048 l.161, CRB 048 l.172)
+
+### Preuves
+
+Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).
+
+- **Plan** : Test de Trade (Engineer). Réussite : les plans sont faits, et chaque SL donne +1 SL au Build (`CRB 048 l.165`).
+- **Build par Crafting** : il faut les Skills de chaque composant. « The Crafting Test is always Very Hard (–3 SL), modified by any bonus gained from the Plan stage. » Matières : deux fois le prix cumulé des Trappings, à l'Availability du composant le plus rare (`CRB 048 l.169`).
+- **Build par Commission** : *Consult an Expert* peut être nécessaire. « the work costs six times the combined listed price of the Trappings » (`CRB 048 l.170`).
+
+**[au MJ]** « The exact effects of any invention are ultimately determined by the GM. » (`l.161`) ; Difficulté du Plan « determined by the GM according to how ambitious or outlandish the invention is » (`l.165`) ; « The GM has the final say on the rules and capabilities of every invention. » (`l.172`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesinvent)
+
+---
+
 ## Income
 
 ### Règle
@@ -367,6 +469,27 @@ Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau d
 > « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
 
 Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
+
+## CUNNING CRAFTS — fabriquer pendant une aventure
+
+### Règle
+
+#### Fabriquer soi-même › En pleine aventure
+
+**Vite fait, faute de mieux** : un Test de Métier suffit en général. Le MJ fixe la Difficulté selon l'objet, et dit ce qui est possible avec le temps et les matériaux du moment. (CRB 031 l.9)
+
+- **Une lame simple**, dans un atelier bien équipé : Métier (Forgeron) (+2 DR). (CRB 031 l.9)
+- **Un petit radeau**, avec ce qu'on ramasse sur la berge : Métier (Construction de bateaux) (−3 DR). (CRB 031 l.9)
+
+**Si l'aventure en laisse le temps**, le MJ peut accorder une Activité *Artisanat* entière. (CRB 031 l.7)
+
+### Preuves
+
+> « Smiths, artisans, and others who make their living by creating things for others can use the *Income* Endeavour (page 199) to reflect their typical business operations. Creating particular items, such as a sword, armour, or wagon, can be handled via the *Crafting* Endeavour (page 198). If there is enough time during an adventure, the GM can allow a character to undertake a *Crafting* Endeavour during play if they wish. » — `CRB 031 l.7`
+
+> « During an adventure, characters may wish to quickly create something they desperately need that they either cannot afford or find. An appropriate Trade Test, with a difficulty set by the complexity of the item being created, is usually sufficient. As most items take time and resources to create, the GM should rule on what is reasonable in a given situation. A skilled character in a well equipped workshop could reasonably create a simple blade with an Average **(+2 SL) Trade (Smith)** Test, while a **Very Hard (-3 SL) Trade (Shipwright)** Test would be required to lash together a small raft just from materials gathered at the river's edge. » — `CRB 031 l.9`
+
+---
 
 ## Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!
 

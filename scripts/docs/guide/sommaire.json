@@ -121,11 +121,15 @@
         ]
       },
       {
-        "titre": "Armes et armures abîmées",
+        "titre": "Armures, boucliers et réparations",
         "sections": [
-          "4e/combat#portée-allonge-et-dégradation-des-armes",
           "4e/combat#armures--table-pa-dégâts-et-réparation",
-          "5e/combat#damaging-weapons-and-armour--armes-et-armures-endommagées"
+          "5e/equipement#armour--pénalités-de-port",
+          "5e/equipement#armour-qualities-et-armour-flaws",
+          "5e/equipement#quick-armour--trois-bandes-cumulées",
+          "4e/combat#dégâts-darme-détérioration-et-réparation",
+          "5e/combat#damaging-weapons-and-armour--armes-et-armures-endommagées",
+          "4e/combat#armures-et-boucliers-des-suppléments-ade3-aa"
         ]
       },
       {
@@ -740,6 +744,27 @@
     "listes": [
       "Activités"
     ],
-    "sujets": []
+    "sujets": [
+      {
+        "titre": "Fabriquer et faire faire",
+        "sections": [
+          "4e/activites#artisanat",
+          "5e/activites#crafting",
+          "5e/activites#cunning-crafts--fabriquer-pendant-une-aventure",
+          "4e/economie#fabrication-ldb--atouts-et-défauts-dobjet",
+          "5e/equipement#craftsmanship--item-qualities-et-item-flaws",
+          "4e/economie#option-guildes-dartisans",
+          "4e/activites#consulter-un-expert",
+          "5e/activites#consult-an-expert",
+          "4e/activites#passer-commande",
+          "5e/activites#commission",
+          "4e/activites#invention-",
+          "5e/activites#invent",
+          "4e/forteresses-naines#activité--personnaliser-un-objet",
+          "4e/forteresses-naines#activité--brasser-une-fournée",
+          "4e/forteresses-naines#activité--concocter-du-feu-dragon"
+        ]
+      }
+    ]
   }
 ]
