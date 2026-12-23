@@ -172,6 +172,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
     { qui: HILDA, quoi: { kind: 'competence', competence: { id: 'savoir' } }, raison: { motif: 'pxInsuffisants' } },
   ],
+  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
+  poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],

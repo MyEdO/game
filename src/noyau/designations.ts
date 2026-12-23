@@ -47,7 +47,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -101,6 +101,8 @@ export type IdDeFormeConjuree = string;
 export type IdDeChoixDeCibles = string;
 /** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
 export type IdDeCapDePoussee = string;
+/** Une option de Surincantation offerte au sort en attente, par sa clé (`CleDOption`). LDB 47 l.17 */
+export type IdDOptionDeSurincantation = string;
 /** Un choix de paie que le choix `conseil.paie` accepte (`choixDePaieOuverts`, `shipCrew.ts`). */
 export type IdDeChoixDePaie = string;
 /** Une créature que le choix `victoire.depecer` accepte (`creaturesADepecer`, `combatEffects.ts`). */
@@ -410,6 +412,11 @@ export const DESIGNATIONS = {
     mot: 'id de cap de poussée',
     lire: (s) => ids(capsDePousseeEnAttente(s)),
     nom: (s) => parLabel(capsDePousseeEnAttente(s)),
+  },
+  IdDOptionDeSurincantation: {
+    mot: 'clé d’option de Surincantation',
+    lire: (s) => optionsDeSurincantationEnAttente(s).flatMap((g) => g.options.map((o) => o.cle)),
+    nom: (s) => indexe(optionsDeSurincantationEnAttente(s).flatMap((g) => g.options), (o) => o.cle, (o) => o.label),
   },
   IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: nomDeLEntree('crewMoraleFactors') },
   IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },

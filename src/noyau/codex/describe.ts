@@ -9,17 +9,19 @@
 import type { CodexRow, CodexSection } from './registry';
 import { opRows } from './opRows';
 import type { GameOp } from '../../engine/ops';
+import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
-import { walkFlow, type TriggeredEffect } from '../../engine/flowCore';
+import { flowFromEffects, walkFlow, type TriggeredEffect } from '../../engine/flowCore';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../engine/spellRangeFormat';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import { libelleDElan } from '../../engine/elan';
-import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
+import { humanizeFlow, humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -150,4 +152,33 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   if (tech) rows.push({ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech });
   if (flowHasRollTable(flow)) rows.push(...flowOpRows(flow, etats, cat));
   return rows.length ? { title, layout: 'list', rows } : null;
+}
+
+/** Ce qu'une option de Surincantation change et joue, sur une ligne. LDB 47 l.17 */
+export const effetDeLOption = ({ remplace, sort, effects }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+  remplace && t('codex.surincantation.remplace'),
+  sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
+  sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
+  sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
+  sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
+  effects && humanizeFlow(effects, etats, cat),
+].filter(Boolean).join(' ; ');
+
+/** Le prix d'un groupe d'options, subi par le lanceur. LDB 47 l.17 */
+export const prixDeLOption = (prix: GameOp[], etats: readonly EtatDeclare[], cat: Catalogue): string =>
+  humanizeFlowSentence(flowFromEffects([{ type: 'ops', on: 'caster', ops: prix }]), etats, cat);
+
+/** Options de Surincantation d'un Sort ou d'un Talent : par groupe, sa condition et son prix, puis chaque option, son coût en
+ *  DR, ce qu'elle change et ce qu'elle joue. LDB 47 l.17 */
+export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surincantation'], etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
+  if (!groupes?.length) return null;
+  const rows = groupes.flatMap(({ condition, prix, echelle, options }): CodexRow[] => [
+    ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
+    ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
+    ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
+    ...(options ?? []).map((option) => ({
+      t: 'kv', k: t('codex.surincantation.option', { label: option.label, dr: option.dr }), v: effetDeLOption(option, etats, cat),
+    } as const)),
+  ]);
+  return { title: t('codex.surincantation.titre'), layout: 'list', rows };
 }

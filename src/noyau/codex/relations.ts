@@ -17,7 +17,7 @@
 import type { z } from 'zod';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
-import { spellEffectOps, type TriggeredEffect } from '../../engine/flowCore';
+import { flowFromEffects, spellEffectOps, type TriggeredEffect } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { SCHEMA_DEFS } from '../../data/schemas/_registry.generated';
@@ -145,6 +145,12 @@ function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): R
  *  TriggeredEffect[].flow). On réutilise le walker `spellEffectOps` (zéro parsing maison). */
 const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
   spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : []));
+/** Ceux des options de Surincantation, prix compris. LDB 47 l.17 */
+const conditionIdsInSurincantation = (groupes: EntreeDuDataset<'spells'>['surincantation']): string[] =>
+  (groupes ?? []).flatMap(({ prix, options }) => [
+    ...(prix ? conditionIdsInFlow(flowFromEffects([{ type: 'ops', on: 'caster', ops: prix }])) : []),
+    ...(options ?? []).flatMap((o) => conditionIdsInFlow(o.effects)),
+  ]);
 const conditionIdsInEffects = (effects: readonly TriggeredEffect[] | undefined): string[] =>
   (effects ?? []).flatMap((e) => conditionIdsInFlow(e.flow));
 
@@ -188,11 +194,12 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   for (const t of talents) {
     const by = { category: 'talents', id: t.id, label: t.label };
     for (const op of t.passive ?? []) if (op.op === 'charMod') inverser('characteristic', op.characteristic, by);
+    for (const id of conditionIdsInSurincantation(t.surincantation?.groupes)) inverser('etat', id, by);
   }
 
   for (const s of collectionDuCatalogue('spells', cat)) {
     const by = { category: 'spells', id: s.id, label: s.label };
-    for (const id of conditionIdsInFlow(s.effects)) inverser('etat', id, by);
+    for (const id of [...conditionIdsInFlow(s.effects), ...conditionIdsInSurincantation(s.surincantation)]) inverser('etat', id, by);
   }
   type EntreeAvecEffets = EntreeNommee & { effects?: readonly TriggeredEffect[] };
   const sourcesDeffets = {
