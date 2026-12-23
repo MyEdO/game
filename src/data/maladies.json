@@ -2426,5 +2426,129 @@
         "id": "a-sang-froid"
       }
     }
+  },
+  {
+    "id": "fievre-du-ventre-noir",
+    "type": "maladies",
+    "label": "Fièvre du ventre noir",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "61",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blackbelly-fever",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9b42cccede445e3d"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 91,
+      "note": "LSS 61 l.95-103"
+    },
+    "contractDifficulty": "intermediaire",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "toxine",
+        "severity": "grave"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "intermediaire"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "nausee"
+      }
+    ],
+    "contaminatesWaterBarrel": true,
+    "maison": "Les −3 DR pour l’identifier ou la soigner (LSS 61 l.101) : aucun Test de Guérison ne la soigne, elle ne déclare pas de Traitement ; les miracles et les sorts la guérissent sans malus, comme le dit le livre."
+  },
+  {
+    "id": "poumon-ecumant",
+    "type": "maladies",
+    "label": "Poumon écumant",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "61",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foaming-lungrot",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "298e2cca6b600517"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 92,
+      "note": "LSS 61 l.105-113"
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 7
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "touxEternuements"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "intermediaire"
+      },
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "blesse",
+        "epargne": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "skaven"
+          }
+        }
+      }
+    ],
+    "apresGuerison": "immunite"
   }
 ]

@@ -98,9 +98,9 @@ const NOMMES = [
   'N|NE|E|SE|S|SO|O|NO',
   // `capDuDessin` (MyEdO/game#6461, #6491, #6522) : les caps dessinés d'un corps, `vehicles.json` › `dessins`, et `vues` (`grammaire/vues.ts`).
   'S|N',
-  'aRejoindre|enDette',
+  'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|demangeaison-attenuee|distrait|gros-bras|poudre-de-veine',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|gros-bras|menace-sur-la-route|poudre-de-veine|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -122,8 +122,8 @@ const NOMMES = [
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
-  // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235
-  'incantation',
+  // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17
+  'incantation|option',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',
@@ -226,6 +226,7 @@ const NOMMES = [
   // Lustria 79 l.126
   'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
+  'fluvial|maritime',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
@@ -356,6 +357,8 @@ const NOMMES = [
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative',
   'attaque|defense',
   'available|immediate',
+  // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
+  'a|b|c',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
@@ -374,6 +377,8 @@ const NOMMES = [
   // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
   // l'Entreprise ou l'établissement du héros (ADE3 10 l.31 ; ADE3 17 l.37 ; DSLF 060 l.15).
   'cloture|aventure',
+  // `marques[].duree.borne` d'une sorte d'établissement (#7472). DSLF 060 ; Salzenmund 65 l.111
+  'cloture|aventure|semaine|mois',
   'cout|interet|dernierCout',
   // `condition.pourLaProchaineAventure`, `suiteDEvenement.quand`, `tirageCommun.cible` (#5481) : l'État posé au début de
   // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du héros visé ou d'un autre (ADE3 12 l.35 ;
@@ -398,7 +403,7 @@ const NOMMES = [
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions|remedes|poisons|lieuxDeLaCarte',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
-  'soi|victime|engages|empoigne',
+  'soi|victime|engages|empoigne|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`
@@ -412,7 +417,7 @@ const NOMMES = [
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema` (#5628, #5630) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, nommés par `libellesDesMotifs`.
-  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
+  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs',
   'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
@@ -492,7 +497,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
-  'conquerir|defendre|chasser|explorer|commercer|servir|sevir',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
   'ambitionCourte|ambitionLongue',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
@@ -551,7 +556,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'current|ever',
   'dangereuse|tresDangereuse|extreme',
   'dechirure|fracture',
-  'dechirure|fracture|amputation',
   'declare|tirage',
   'action|situation|gestes|geste-d-etat|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
   'defense|attaque|lesDeux',

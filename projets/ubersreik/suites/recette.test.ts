@@ -21,6 +21,8 @@ import { ubersreik } from '../contenu';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
+/** La région à plan de la ville. */
+const VILLE = 'ubersreik';
 
 /** Les compagnies de l'IA de `o` et leur position. */
 const positions = (o: PartieAuGroupe) =>
@@ -37,9 +39,10 @@ const o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
-  it('le plan d’Ubersreik : un lieu projeté par quartier, chaque compagnie de départ à son quartier, ralliée à sa faction', () => {
+  it('le plan d’Ubersreik : un lieu projeté par quartier, chaque compagnie de départ à son quartier ou à son fief, ralliée à sa faction', () => {
     const carte = o.partie.etat().worldMap!;
-    expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id).sort()).toEqual(carte.places.map((p) => p.id).sort());
+    const quartiers = carte.places.filter((p) => p.region?.id === VILLE).map((p) => p.id);
+    expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id)).toEqual(expect.arrayContaining(quartiers));
     const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
@@ -63,6 +66,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       jeu.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 4));
       jeu.chargerLeProjet({ scenes, entryId: lieu.scene!.id, worldMap, projet: null });
       jeu.ouvrirLeLieu();
+      jeu.ensemencerLeTirage(1);
       jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
       const marche = partie.etat().landMarket;
       expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
@@ -79,7 +83,8 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const marchees = positions(o).filter((c, i) => JSON.stringify(c.position) !== JSON.stringify(depart[i].position));
     expect(marchees.length, 'des compagnies ont marché').toBeGreaterThan(0);
     expect(o.partie.etat().faitsDuTour.some(({ fait }) => fait.genre === 'delit'), 'des délits').toBe(true);
-    expect(jouees, 'aucune rencontre jouée').toEqual([]);
+    const enVille = new Set<string>(o.partie.etat().worldMap!.places.filter((p) => p.region?.id === VILLE).map((p) => p.id));
+    expect(jouees.filter((r) => 'lieu' in r && enVille.has(r.lieu.lieu)), 'aucune rencontre jouée en ville').toEqual([]);
   }, 120_000);
 
   it('sauvée puis rechargée, la partie rejoue le jour suivant à l’identique de la partie qui ne l’a pas été', () => {
@@ -103,7 +108,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
     const pris = bandes.flatMap((c) => c.reserve.map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
     lue.data.compagnies = lue.data.compagnies!.map((c) => (bandes.includes(c) ? { ...c, reserve: [] } : c));
-    lue.data.detenus = pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }));
+    lue.data.detenus = [...lue.data.detenus ?? [], ...pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }))];
     lue.data.scheduledEffects = [...scheduledEffects ?? [], ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
       type: 'ops', on: 'heros', heroId: heros.id, ops: [{ op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }],
     } } }))];

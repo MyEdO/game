@@ -118,6 +118,7 @@ export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' 
 
 /** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.385, l.393 */
 export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierriers' });
+export type FamilleDEngin = z.infer<typeof familleDEnginSchema>;
 
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
@@ -277,11 +278,12 @@ export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
 /** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
  *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
- *  CRB 042 l.61 ; AA 10 l.23 */
+ *  CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true` ferme toute défense, une liste celles qui se testent par ces
+ *  Compétences (LDB 16 l.125). */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
-  cannotDefend: z.literal(true).optional(),
+  cannotDefend: z.union([nommerNoeud(z.literal(true), { label: 'toute défense' }), nommerNoeud(z.array(refOuSpec('skill')).min(1), { label: 'défense par ces Compétences' })]).optional(),
   sansCouvertDeStructure: z.literal(true).optional(),
   interdit: z.array(porteeDAssautSchema).min(1).optional(),
 }), {
@@ -360,8 +362,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 ; MSRC 04 l.211 ; ZI 13 l.673 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'poudre-de-veine': 'Poudre de veine' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; MSRC 04 l.211 ; ZI 13 l.673 ; Salzenmund 65 l.41-51, l.90 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', endolori: 'Endolori', 'gros-bras': 'Gros bras à appeler', 'menace-sur-la-route': 'Menacé sur la route', 'poudre-de-veine': 'Poudre de veine', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -375,6 +377,13 @@ export const statutSchema = nommerChamps(
   z.strictObject({ tier: echelonDeStatutSchema, standing: z.number().int().min(0) }),
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
+
+/** Le Statut que compte un gain (`StatutDesGains`, `engine/social`), quand il passe celui du héros ou toujours (`impose`).
+ *  Lustria 88 l.52 ; LSS 41 l.9 */
+export const statutDesGainsSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ ...statutSchema.shape, impose: z.literal(true).optional() }),
+  { tier: { label: 'échelon' }, standing: { label: 'standing' }, impose: { label: 's’impose' } },
+), { raison: 'le Statut que compte une Activité à Revenus : seule l’Activité le déclare', ticket: 7493 });
 
 /** ZI 13 l.286 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });
@@ -622,7 +631,8 @@ export const estAdresseDeProse = (noeud: unknown): boolean => produitDe(noeud)?.
  * ENTRÉE DE CATALOGUE DE SPÉCIALISATION (`SpecEntry`, `src/data/index.ts`) — ce qu'une def de
  * Compétence/Talent énumère sous `specs[]` : l'id STABLE manipulé par la logique, son `label` FR
  * d'affichage, l'attestation de l'entrée quand elle vient d'un autre folio (`source`/`alsoIn`) ou l'arbitrage `maison` d'une entrée qu'aucun livre ne nomme, et
- * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`). SOURCE UNIQUE :
+ * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`), et `horsDesMurs` pour celle qui se joue
+ * hors des agglomérations (`milieuxDuTest`, DSLF 125 l.16). SOURCE UNIQUE :
  * `specsSchema` la compose — c'est le catalogue que `specRef`/`refOuSpec` confrontent
  * (`grammaire/ref.ts`, espace `<fichier>#[<id>].specs` de l'INDEX DES IDS).
  */
@@ -632,8 +642,9 @@ const specEntrySchema = nommerChamps(z.strictObject({
   source: sourceRefSchema.optional(),
   alsoIn: z.array(secondarySourceRefSchema).optional(),
   pool: z.literal(false).optional(),
+  horsDesMurs: z.literal(true).optional(),
   maison: maisonSchema.optional(),
-}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, maison: { label: "arbitrage maison" } });
+}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par
@@ -1668,6 +1679,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
+      // LSS 41 l.41.
+      marquerProduit(nommerChamps(z.strictObject({ standing: z.literal(true) }), { standing: { label: "Standing" } }), 'optionsDeFormule', 'standing'),
       // LDB 23 l.118.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
     ),
@@ -1760,6 +1773,12 @@ export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
   optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDuPrixLie(iss.input) },
 )) as z.ZodType<FormuleLiee>;
+
+/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 15 l.245-247 */
+export const formuleLieeOuRelueSchema: z.ZodType<FormuleLiee> = z.union([
+  nommerNoeud(formuleLieeSchema, { label: 'quantité' }),
+  nommerNoeud(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: 'valeur liée relue', texte: { regime: 'technique' } } }), { label: 'valeur relue' }),
+]);
 
 /** La grammaire d'une quantité (`formulaSchema`), nommée « formule » en variante d'une union qui l'admet à côté
  *  d'autres formes ; `formulaSchema` garde son nom. */

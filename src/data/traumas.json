@@ -595,7 +595,16 @@
     "id": "langue-amputee",
     "type": "traumas",
     "effetCrb": {
-      "atteinte": "parole"
+      "atteinte": "parole",
+      "ops": [
+        {
+          "op": "castPenalty",
+          "skill": {
+            "id": "langue"
+          },
+          "blocked": true
+        }
+      ]
     },
     "label": "Langue amputée",
     "ops": [
@@ -605,6 +614,13 @@
           "id": "langue"
         },
         "mod": -100
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
       }
     ],
     "descRef": {

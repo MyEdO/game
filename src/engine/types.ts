@@ -656,7 +656,7 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
  *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 */
-export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
+export interface LigneDeSource extends Omit<ModLine, 'value'> {
   sens: SensDuJeton | 'unites';
   cause: string;
 }
@@ -788,13 +788,14 @@ export interface ActiveEffect {
    *  Sommés par `corruptionEaseSteps`, consommés à la POSE de toute exposition. */
   corruptionEase?: number;
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
-   *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). Les valeurs
-   *  sont déjà résolues à l'incantation (littérales) — `endOfRound` les ré-applique via `applyOps`
-   *  sans avoir besoin du lanceur. La durée (donc le nombre de répétitions) suit `duration`, qui
+   *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
+   *  les ré-applique via `applyOps`, sans le lanceur, avec l'`origineDuCoup` et le `drDIncantation` de l'effet. La durée (donc le nombre de répétitions) suit `duration`, qui
    *  intègre la Surincantation de Durée (LDB 47). */
   opsPerRound?: import('./ops').GameOp[];
   /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
   origineDuCoup?: 'attaque' | 'critique';
+  /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound`. VDM 10 l.518 */
+  drDIncantation?: import('./formule').DrsDuCtx['drDIncantation'];
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
@@ -863,9 +864,10 @@ export interface ActiveEffect {
    *  peur…) : réf par `talentId` STABLE (+ `spec` éventuel), lu tant que l'effet dure par la porte de
    *  POSSESSION `effectiveTalents` (via `effectGrantedTalents`). JAMAIS posé dans `c.talents` :
    *  l'acquisition et l'avancement restent hors de portée d'un octroi qui expire. Un octroi SANS
-   *  échéance ne passe pas par ici — il est structurel (`engine/ops.ts`, op `grantTalent`). Rendu à
+   *  échéance ne passe pas par ici — il est structurel (`engine/ops.ts`, op `grantTalent`) —, sauf `enPlus`, les
+   *  niveaux qu'il ajoute au Talent possédé, sans échéance ou non. LSS 41 l.77 ; LSS 50 l.47. Rendu à
    *  l'affichage par `talentConcrete`. */
-  grantedTalent?: { talentId: string; spec?: string };
+  grantedTalent?: { talentId: string; spec?: string; enPlus?: number };
   /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
    *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
    *  CRB 031 l.92-94 */
@@ -895,7 +897,7 @@ export interface ActiveEffect {
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
    *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI, sauf `testBrut`
    *  (`drDesTestsBruts`, quelle que soit l'issue). CRB 038 l.159 */
-  drBonus?: ({ skill?: RefDesignee; domaine?: string; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
   /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
@@ -1753,8 +1755,9 @@ export interface Combatant {
   castPenalties?: CastPenalty[];
   /** Réserve de Focalisation : Sort focalisé et DR cumulé, lus par `reserveDeFocalisation`. LDB 46 l.130 ; VDM 02 l.131.
    *  `roundsLeft` : franchissements de Round que vit la réserve aboutie, posé par `roundsDeReserveAboutie`,
-   *  décrémenté par `tickDurations` ; présent = Focalisation achevée. LDB 46 l.130, l.136, l.144 */
-  focus?: { spell: string; dr: number; roundsLeft?: number };
+   *  décrémenté par `tickDurations` ; présent = Focalisation achevée. LDB 46 l.130, l.136, l.144
+   *  `composant` : le composant du Sort focalisé, engagé par `appliquerLaFocalisation`. LDB 46 l.109-113 ; CRB 070 l.41-45 */
+  focus?: { spell: string; dr: number; roundsLeft?: number; composant?: true };
   /** Le traitement que ce soigneur mène avec l'objet `objet` sur le patient `patientId` : `faits` Rounds, le dernier au Round
    *  `round`. LDB 67 l.13 ; CRB 091 l.9 */
   traitement?: { patientId: string; objet: string; faits: number; round: number };
@@ -2147,7 +2150,8 @@ export type SensDuJeton = 'avantage' | 'desavantage';
  *  Tests de cette Activité) ; `illimite` : jamais consommé (ACE 12 l.60 « tout Test »). Sans `sens`, l'inversion est
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
  *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
- *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). */
+ *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). `competenceDeGain` : il ne vaut qu'aux Tests
+ *  de la Compétence de gain du porteur (LSS 41 l.129). */
 export interface JetonDInversion extends SujetDuJet {
   /** CRB 038 l.181+185 */
   movementOnly?: true;
@@ -2157,6 +2161,7 @@ export interface JetonDInversion extends SujetDuJet {
   activite?: string;
   entreDeuxAventures?: true;
   sort?: string;
+  competenceDeGain?: true;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;

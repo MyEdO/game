@@ -87,6 +87,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
     case 'recolteVide': return e.preneur;
+    case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? [e.raison.qui ?? ''].flat().join(', ') : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
@@ -106,7 +107,8 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'tourbillon': return j.tourbillon.nom;
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
         case 'corruption': return j.porteur.nom;
-        case 'combat': case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
+        case 'combat': return j.moment === 'bilan' ? [...j.adversaires, ...j.morts, ...j.horsDeCombat].map((d) => d.nom).join(' ') : '';
+        case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
         default: { const jamais: never = j; return jamais; }
       }
     }
@@ -161,3 +163,7 @@ export const issueDuCoupDeTest = (touche: boolean) => touche ? TOUCHE_DE_TEST : 
 
 /** L'entrée du dé posé à `roll` par le geste « Dés fixés » de `nom`, un d100 sauf `des`. */
 export const dePoseDe = (nom: PlayerText | null, roll: number, des = { n: 1, sides: 100 }): EntreeDuJournal => ({ sorte: 'dePose', nom, des, roll });
+
+/** L'issue de chaque Test de `characteristic` parmi `entrees`, dans l'ordre. */
+export const issuesDesTestsDe = (characteristic: CharKey, entrees: readonly EntreeDuJournal[]): (boolean | undefined)[] => entrees.flatMap((e) =>
+  (e.sorte === 'jet' && 'teste' in e.camp.sujet && 'characteristic' in e.camp.sujet.teste && e.camp.sujet.teste.characteristic === characteristic ? [e.reussi] : []));

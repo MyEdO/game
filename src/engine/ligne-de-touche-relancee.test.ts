@@ -21,11 +21,14 @@ const combattant = (id: string): Combatant => (blessuresSurLeProfil({
 const des = (...d: number[]): RNG => desEnSuite(d);
 
 describe('l’entrée du coup au jet (`coupAuJet`)', () => {
-  it('double 22, Localisation relancée au d100 5 : la Tête, jamais le Bras gauche de l’inversion', () => {
+  it('double 22 : le lieu est à tirer, puis celui du dé, jamais le Bras gauche de l’inversion', () => {
     const a = combattant('A'), d = combattant('D');
-    const res = resolveMelee(a, d, epee, des(22, 5), { defense: 'aucune' });
+    const res = resolveMelee(a, d, epee, des(22), { defense: 'aucune' });
     expect(hitLocationByShape(reverseRoll(22))).toBe('brasG');
-    expect(res.critLocation).toBe('tete');
-    expect(coupAuJet(d, res, epee, a).entree).toMatchObject({ sorte: 'coup', issue: { id: 'touche' }, chiffres: { lieu: 'tete', relance: true } });
+    const { entree } = coupAuJet(d, res, epee, a);
+    expect(entree).toMatchObject({ sorte: 'coup', issue: { id: 'touche' }, chiffres: { relance: 'aTirer' } });
+    expect(entree).not.toHaveProperty('chiffres.lieu');
+    const tire = coupAuJet(d, { ...res, critLocation: hitLocationByShape(5) }, epee, a).entree;
+    expect(tire).toMatchObject({ sorte: 'coup', issue: { id: 'touche' }, chiffres: { lieu: 'tete', relance: true } });
   });
 });

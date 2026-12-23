@@ -25,7 +25,7 @@ const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = fals
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: BFM, ...push }] } as Effet },
 });
 
-const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, metersFormula: BFM }, impact: { degats: 'distance' } });
+const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, metersFormula: BFM, de: 'option' }, impact: { degats: 'distance' } });
 const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
 const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { degats: 7, personnages: true } });
 
@@ -76,14 +76,15 @@ function ouvrirLeCombat(...autres: Combatant[]) {
   return { banc, lanceur, cible: () => banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
 }
 
-/** Lance `sortId` à 7 DR (13 sous 85), après `regler`. */
-function lancer(banc: Banc, lanceurId: string, sortId: string, regler: () => void = () => {}): void {
+/** Lance `sortId` à 7 DR (13 sous 85) pour un NI 4, après `regler`, `drDOption` DR du surplus alloués à son option. */
+function lancer(banc: Banc, lanceurId: string, sortId: string, regler: () => void = () => {}, drDOption = 0): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, sortId);
   regler();
   jeu().jetLancer('incantation');
   jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
+  if (drDOption) jeu().jetRegler('incantation', 'surincantationOption', drDOption);
   jeu().jetValider('incantation');
   expect(jeu().pendingCast).toBeNull();
 }
@@ -93,10 +94,10 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
   poserLeDataset('stakes', (livre) => [...livre, ENJEU_DE_PROJECTION]);
   poserLeDataset('effectTables', (livre) => [...livre, PROJECTION]);
 
-  it('repousse à l’opposé du lanceur de BFM + BFM par +2 DR, et le mur inflige la distance parcourue (LDB 47 l.479)', () => {
+  it('repousse à l’opposé du lanceur de BFM + BFM par +2 DR alloués à l’option, et le mur inflige la distance parcourue (LDB 47 l.479)', () => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     const avant = cible().wounds.current;
-    lancer(banc, lanceur.id, REPOUSSE.id);
+    lancer(banc, lanceur.id, REPOUSSE.id, undefined, 2);
     expect(cible().pos).toMatchObject({ x: 7, y: 4 });
     // 3 cases à 2 m = 6 Dégâts, moins le Bonus d'Endurance 2.
     expect(avant - cible().wounds.current).toBe(4);

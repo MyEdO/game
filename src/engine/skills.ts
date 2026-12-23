@@ -115,7 +115,7 @@ export function testValue(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
-  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
+  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
@@ -524,6 +524,9 @@ export interface OptionsDuGroupe {
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
+  /** Les aidants que la règle du Test tient pour formés, par id, comptés avant les autres : ni Augmentation, ni valeur, ni
+   *  géométrie ne les écartent. Qui les fournit juge leur état (`betesDeChasse`). DSLF 126 l.61 */
+  dresses?: readonly string[];
   /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
   aidantsMax?: number;
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
@@ -545,7 +548,8 @@ export interface VoieDuTest {
   surLaCible?: readonly ModLine[];
 }
 
-/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat. LDB 12 l.189, l.195-196 */
+/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat, 0 pour un aidant dressé (`OptionsDuGroupe.dresses`),
+ *  qui ne jette jamais. LDB 12 l.189, l.195-196 ; DSLF 126 l.61 */
 export interface AidantPossible { id: string; valeur: number }
 
 /** Un membre qui peut jeter un Test de groupe : la voie qu'il prend, sa valeur seule (`valeur`), sa chance (`chance`,

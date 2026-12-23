@@ -1,7 +1,7 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/conditions';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
@@ -16,9 +16,9 @@ import { sourcesDeMonture } from './mount';
 
 type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`. */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>): (cond: Condition) => boolean {
-  return (cond) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle }, catalogueDu(s));
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s` et l'Activité `activiteDuTest` dont le Test est celui. */
+export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, activiteDuTest?: ActiviteDuTest): (cond: Condition) => boolean {
+  return (cond) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest }, catalogueDu(s));
 }
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */

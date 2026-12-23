@@ -97194,6 +97194,486 @@
     }
   },
   {
+    "id": "hors-la-loi-dslf",
+    "type": "creatures",
+    "label": "Hors-la-loi",
+    "title": null,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 40,
+      "force": 40,
+      "endurance": 45,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "a-distance",
+        "value": 7,
+        "arg": "arc",
+        "range": 50
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 38
+      },
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 33
+      },
+      {
+        "id": "calme",
+        "value": 45
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "pari",
+        "value": 45
+      },
+      {
+        "id": "ragot",
+        "value": 33
+      },
+      {
+        "id": "guerison",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 48
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "tireur-de-precision"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "trappeur"
+      },
+      {
+        "id": "tres-resistant"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "arc"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "capuchon"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "bougie",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "allumette",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "tente"
+      },
+      {
+        "id": "boite-a-amadou"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 103,
+      "note": "DSLF 100 l.36-50"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bandes des bois et des grands chemins (DSLF 099 l.7 ; DSLF 100 l.13)."
+    }
+  },
+  {
+    "id": "chef-de-hors-la-loi-dslf",
+    "type": "creatures",
+    "label": "Chef de bande",
+    "title": null,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 45,
+      "force": 45,
+      "endurance": 50,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 5
+      },
+      {
+        "id": "a-distance",
+        "value": 7,
+        "arg": "arc",
+        "range": 50
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 38
+      },
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 33
+      },
+      {
+        "id": "calme",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 65
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 65
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 38
+      },
+      {
+        "id": "guerison",
+        "value": 45
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "commandement",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 70
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 57
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "tireur-de-precision"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "trappeur"
+      },
+      {
+        "id": "tres-resistant"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bande de Hors-la-loi",
+        "nature": "personne"
+      },
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "arc"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "capuchon"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 40
+        }
+      },
+      {
+        "id": "cheval-de-monte",
+        "type": "creature"
+      },
+      {
+        "id": "selle-et-harnais"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "bougie",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "allumette",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "tente"
+      },
+      {
+        "id": "boite-a-amadou"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 103,
+      "note": "DSLF 100 l.52-66"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bandes des bois et des grands chemins (DSLF 099 l.7 ; DSLF 100 l.13)."
+    }
+  },
+  {
     "id": "tenancier-de-planque",
     "type": "creatures",
     "label": "Tenancier de planque",
@@ -107471,5 +107951,473 @@
       "criminel",
       "humain"
     ]
+  },
+  {
+    "id": "engloutisseur",
+    "type": "creatures",
+    "label": "Engloutisseur",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 55,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 15,
+      "intelligence": 15,
+      "force-mentale": 30,
+      "sociabilite": 5,
+      "B": 46
+    },
+    "traits": [
+      {
+        "id": "morsure",
+        "value": 8,
+        "confere": [
+          {
+            "id": "machoires-distensibles"
+          }
+        ]
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "affame"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "parasite"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "Griffes",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "empaleuse"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "rage"
+      },
+      {
+        "id": "mutation"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "territorial"
+      },
+      {
+        "id": "grimpant"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 75
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 85
+      },
+      {
+        "id": "intimidation",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 50,
+        "spec": "bagarre"
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "value": 55,
+        "spec": "souterrains"
+      },
+      {
+        "id": "pistage",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "ouie"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "odorat"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "contorsionniste"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "endurci",
+        "times": 2
+      },
+      {
+        "id": "discret"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      },
+      {
+        "id": "perseverant"
+      },
+      {
+        "id": "rat-d-egout"
+      }
+    ],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 83,
+      "note": "LSS 53 l.23-37"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gorger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "3311c3482f3be867"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ogre-gorger",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "6823daa670379b33"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "ogre"
+    },
+    "grantGroups": [
+      "ogre",
+      "monstres"
+    ],
+    "milieux": [
+      "souterrain",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 82,
+        "note": "LSS 53 l.5"
+      }
+    },
+    "maison": "Dents remplaçables (LSS 53 l.37) : une dent perdue repousse en 1d10 jours ; aucune fiche de créature ne garde ses blessures d’une rencontre à l’autre, le trait reste au récit."
+  },
+  {
+    "id": "dragon-de-magma",
+    "type": "creatures",
+    "label": "Dragon de magma",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": 60,
+      "force": 65,
+      "endurance": 75,
+      "initiative": 60,
+      "agilite": 25,
+      "dexterite": 15,
+      "intelligence": 45,
+      "force-mentale": 85,
+      "sociabilite": 15,
+      "B": 112
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 6
+      },
+      {
+        "id": "morsure",
+        "value": 10
+      },
+      {
+        "id": "souffle",
+        "value": 17,
+        "arg": "soufre"
+      },
+      {
+        "id": "vol",
+        "value": 80
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "immunite",
+        "arg": "feu"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 9
+      },
+      {
+        "id": "arme",
+        "value": 10,
+        "arg": "Griffes d’obsidienne",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "taille"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "magique"
+      },
+      {
+        "id": "corruption-mentale"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "feu"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 84,
+      "note": "LSS 54 l.13-19"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magma-dragon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c5335b02b58ff409"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "dragon"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 84,
+        "note": "LSS 54 l.5"
+      }
+    },
+    "maison": "Immunité (Fumée) (LSS 54 l.19) : la fumée n’est pas un Type de Dégâts, elle ne blesse pas ; seule l’Immunité (Feu) se joue."
+  },
+  {
+    "id": "idole-sauvage",
+    "type": "creatures",
+    "label": "Idole sauvage de Gork (ou Mork)",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 70,
+      "endurance": 65,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": null,
+      "intelligence": 50,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 52
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 4
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Poings",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "assommante"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.13-21"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rogue-idol-of-gork-or-mork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6c6ec53ea2204bc3"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "elementaire"
+    },
+    "grantGroups": [
+      "monstres"
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 86,
+        "note": "LSS 55 l.5"
+      }
+    },
+    "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19)."
   }
 ]

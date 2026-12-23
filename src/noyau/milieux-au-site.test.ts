@@ -15,7 +15,7 @@ import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, QUARTIER, VILLE } from '.
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MOTIFS: Record<string, string> = { [CONIFERES]: 'vegetation/sapin', [FORET]: 'vegetation/feuillu', [QUARTIER]: 'eau/mer' };
-const CAT = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }) })) } as never); // motifs posés sur les milieux de la fixture
+const CAT = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: 'fluvial' }), ...(m.id === QUARTIER && { voie: 'maritime' }) })) } as never); // motifs posés sur les milieux de la fixture
 
 const maison = { maison: 'fixture' };
 const zone = (id: string, motif: ZoneDeCarte['motif'], [x0, x1]: [number, number], [y0, y1]: [number, number] = [0, 40], milieu?: typeof FORET) => ({
@@ -96,6 +96,19 @@ describe('les milieux d’une route (`milieuxAuSite`)', () => {
       decor: { poses: [], traces: [], zones: [zone('mer', 'eau/mer', [0, 100], [20, 100]), zone('cap', 'vegetation/feuillu', [40, 60], [0, 60])] },
     });
     expect([surLaRoute('cabotage', cotiere), surLaRoute('corniche', cotiere)]).toEqual([[QUARTIER], [QUARTIER, FORET]]);
+  });
+});
+
+describe('l’eau d’une route (`MapRoute.river`, `MapRoute.sea`)', () => {
+  it('la route et ses deux bouts portent le milieu de sa voie, en plus de leur terre déclarée ou dessinée ; une route de terre, aucun', () => {
+    const [bois, rive] = [{ id: 'bois', label: 'Bois', milieux: [FORET], provenanceDesMilieux: maison }, { region: { id: 'bois' } }];
+    const c = carteEcrite({
+      id: 'carte', label: 'Carte', regions: [bois], places: [lieu('amont', 5, 'bois'), lieu('aval', 15), lieu('port', 90)],
+      routes: [route('descente', 'amont', 'aval', { river: true, ...rive }), route('chemin', 'amont', 'aval', rive), route('cabotage', 'aval', 'port', { sea: true })],
+      decor: { poses: [], traces: [], zones: [zone('pins', 'vegetation/sapin', [10, 30])] },
+    });
+    expect([surLaRoute('descente', c), surLaRoute('chemin', c), auLieu('amont', c)]).toEqual([[FORET, VILLE], [FORET], [FORET, VILLE]]);
+    expect([auLieu('port', c), new Set(auLieu('aval', c))]).toEqual([[QUARTIER], new Set([CONIFERES, VILLE, QUARTIER])]);
   });
 });
 

@@ -318,7 +318,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         const entree = envoyerAuSiege(d, 'entrerAuSite');
         expect(entree.issue).toBe('appliquee');
         const garde = siteEnVue(d.partie.etat())!.fouilles.find((f) => f.activite === FOUILLES.defense)!;
-        expect(garde.combat).toEqual({ adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
+        expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
         expect(d.partie.etat().party.map((h) => h.id).sort(), 'le membre et le détaché').toEqual(['d1', 'r1']);
         const { issue, engages } = combattre(d, FOUILLES.defense, [entree]);
         expect([issue, engages]).toEqual(['victoire', ['ennemi', 'ennemi', 'heros', 'heros']]);

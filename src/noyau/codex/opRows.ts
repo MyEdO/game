@@ -10,7 +10,7 @@
 import { avecSigne } from '../../lib/avecSigne';
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
 import type { OpAppliquee } from '../../engine/faits';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
 import {
@@ -22,6 +22,7 @@ import {
   dureePropre,
   formuleSignee,
   plancher,
+  ouLesLibelles,
   traitOctroyeLisible,
 } from './humanize';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
@@ -56,7 +57,7 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de === 'incantation' ? ctx?.drDIncantation : ctx?.sl) == null) return undefined;
+  if (perSL == null || ctx?.[perSL.de ? CHAMP_DU_DR[perSL.de] : 'sl'] == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
   return Math.max(1, base + slBonus(ctx!, perSL));
@@ -105,8 +106,9 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
+      const terrain = o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '';
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + terrain };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);

@@ -3,11 +3,13 @@ import { createHash } from 'node:crypto'
 import { DEPOT, appelGhRunner, pagesRest, poserCommentaire } from '../guards/lib/ticketsGh.mjs'
 import { numerosCites } from '../guards/lib/fermetures.mjs'
 import { TRONC, estShaComplet } from '../guards/lib/gitPorte.mjs'
+import { PORTE, SUITE } from '../gates/workflowsDuDepot.mjs'
 import { estPrDuTrain, etatFileDePr } from '../guards/lib/fusionPr.mjs'
 import {
   ANNULEE,
   PLAFOND_RELANCES,
   WORKFLOW,
+  WORKFLOW_DE_SUITE,
   jobsJuges,
   lireCoursesRest,
   motifDAnnulation,
@@ -30,11 +32,12 @@ function lire(chemin, appel) {
   return JSON.parse(vu.stdout)
 }
 
-function coursesDe(pr, appel) {
-  const pages = lireCoursesRest({ commit: pr.head.sha, branche: pr.head.ref, evenement: 'push', appel })
+/** La dernière course de `workflow` sur la tête de `pr`, déclenchée par `evenement`, ou `null`. */
+function courseDe(pr, { workflow, evenement }, appel) {
+  const pages = lireCoursesRest({ workflow, commit: pr.head.sha, branche: pr.head.ref, evenement, appel })
   if (!pages.ok) throw new Error(pages.raison)
   const course = pages.entrees.filter((r) => r.head_sha === pr.head.sha && r.head_branch === pr.head.ref
-    && r.event === 'push' && r.repository?.full_name === DEPOT)
+    && r.event === evenement && r.repository?.full_name === DEPOT)
     .sort((a, b) => Number(b.id) - Number(a.id))[0]
   return course ? { ...projeterCourseRest(course), updatedAt: course.updated_at } : null
 }
@@ -146,15 +149,17 @@ export async function reprendreFile({ appel, evenement = {}, lectureSeule = fals
   if (veille.serveur !== 'https://github.com' || veille.depot !== DEPOT || (veille.id !== null && !/^[1-9]\d*$/.test(String(veille.id))))
     throw new Error('identité du run de veille invalide')
   if (evenement.workflow_run && (evenement.workflow_run.status !== 'completed'
-    || evenement.workflow_run.name !== WORKFLOW
+    || ![WORKFLOW, WORKFLOW_DE_SUITE].includes(evenement.workflow_run.name)
     || evenement.workflow_run.repository?.full_name !== DEPOT)) return []
   const prs = pagesRest(route(`pulls?state=open&base=${encodeURIComponent(TRONC.nom)}`), appel)
   if (!prs.ok) throw new Error(prs.raison)
   const resultats = []
   for (const pr of prs.entrees.filter(prEligible)) {
     if (evenement.workflow_run && evenement.workflow_run.head_sha !== pr.head.sha) continue
-    const course = coursesDe(pr, appel)
-    if (!course || course.status !== 'completed') continue
+    const branche = courseDe(pr, { workflow: PORTE, evenement: 'push' }, appel)
+    const suite = courseDe(pr, { workflow: SUITE, evenement: 'pull_request' }, appel)
+    if ([branche, suite].some((c) => c?.status !== 'completed') || suite.conclusion === 'skipped') continue
+    const course = suite.conclusion === 'success' ? branche : suite
     const resultat = course.conclusion !== 'success' ? relanceDe(pr, course, { appel, maintenant, lectureSeule })
       : reprendrePr(pr, course, { appel, maintenant })
     if (!resultat) continue

@@ -46,6 +46,7 @@ const CAT = catalogueDeTest({
   'classes.json': [CLASSE_DE_L_ATELIER],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
+  'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
   'trappings.json': [OBJET_DE_L_ATELIER, {
     id: 'armure-de-l-atelier', type: 'trappings', label: 'Armure de l’atelier', accord: 'feminin', categorie: 'armor',
     subType: { id: 'mailles' }, loc: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,

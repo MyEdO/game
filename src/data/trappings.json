@@ -8358,16 +8358,13 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "langue"
+          "id": "perception"
         },
         "mod": 20
       },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "narrative",
+        "text": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible."
       }
     ],
     "descRef": {
@@ -8403,14 +8400,21 @@
           "page": 310,
           "note": "CRB 091 l.21"
         },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "091",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tools-and-kits",
+              "secOcc": 1,
+              "b0": 8,
+              "b1": 8,
+              "sum": "42d27b1e7cf37449"
+            }
+          ]
+        },
         "passive": [
-          {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "langue"
-            },
-            "bonus": 2
-          },
           {
             "op": "skillDRBonus",
             "skill": {
@@ -31282,7 +31286,25 @@
           "sum": "856570732d89414e"
         }
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "prairie",
+          "foret",
+          "colline",
+          "marais",
+          "clairiere",
+          "jungle"
+        ],
+        "bonus": 2
+      }
+    ],
+    "maison": "Le terrain approprié à une tenue de feuillage est la prairie, la forêt, la colline, le marais, la clairière et la jungle. Valeur maison révisable."
   },
   {
     "id": "gibier-poisson",
@@ -31325,7 +31347,8 @@
       "difficulty": "intermediaire",
       "depouille": {
         "id": "depouille-poisson"
-      }
+      },
+      "peche": true
     },
     "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Absent de la table des terrains (DSLF 124 l.30-39) : il se pêche dans tous ces milieux, à la Difficulté Intermédiaire. Valeur maison révisable.",
     "source": {
@@ -31695,7 +31718,8 @@
       "difficulty": "complexe",
       "depouille": {
         "id": "depouille-sanglier"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -31843,7 +31867,8 @@
       "difficulty": "difficile",
       "depouille": {
         "id": "depouille-petit-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -31891,7 +31916,8 @@
       "difficulty": "tresDifficile",
       "depouille": {
         "id": "depouille-grand-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -34322,5 +34348,54 @@
       "page": 31,
       "note": "EERC 033 l.15"
     }
+  },
+  {
+    "id": "feu-dragon",
+    "type": "trappings",
+    "label": "Feu-dragon",
+    "accord": "masculin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "feu-dragon"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec6e351fc675e3ce"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.77"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 93,
+        "quote": "12 shots of Drakefire can either be purchased for 1GC"
+      }
+    ]
   }
 ]

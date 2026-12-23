@@ -2525,24 +2525,113 @@
     "id": "karak-ziflin",
     "type": "locations",
     "label": "Karak Ziflin",
-    "parent": null,
+    "parent": {
+      "id": "montagnes-grises"
+    },
     "prefix": null,
     "suffix": null,
     "source": {
       "book": "livre-de-base",
       "page": 284
+    },
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.119"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Rorek Granitehand et reine Daedbet",
+      "population": 8000,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 180,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 2800,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.119"
+      }
     }
   },
   {
     "id": "karak-azgaraz",
     "type": "locations",
     "label": "Karak Azgaraz",
-    "parent": null,
+    "parent": {
+      "id": "montagnes-grises"
+    },
     "prefix": null,
     "suffix": null,
     "source": {
       "book": "livre-de-base",
       "page": 270
+    },
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.115"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thuringar Orc-hewer",
+      "population": 10000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 3200,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.115"
+      }
     }
   },
   {
@@ -2912,5 +3001,3510 @@
     "prefix": null,
     "suffix": null,
     "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+  },
+  {
+    "id": "montagnes-du-bord-du-monde",
+    "type": "locations",
+    "label": "Montagnes du Bord du Monde",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.69"
+    }
+  },
+  {
+    "id": "karaz-a-karak",
+    "type": "locations",
+    "label": "Karaz-a-Karak",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.70"
+      }
+    },
+    "releve": {
+      "dirigeant": "Haut Roi Thorgrim Porte-rancune et reine Karga",
+      "population": 900000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "armement"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "gemmes, or, joaillerie"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 45000,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 280000,
+          "qualite": "b"
+        }
+      ],
+      "note": "Capitale du Karaz Ankor",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.70"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.70"
+    }
+  },
+  {
+    "id": "zhufbar",
+    "type": "locations",
+    "label": "Zhufbar",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.71"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Morgrim Ironforge et reine Lenka",
+      "population": 240000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "armement"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "gemmes"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1800,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 15000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.71"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.71"
+    }
+  },
+  {
+    "id": "karak-kadrin",
+    "type": "locations",
+    "label": "Karak Kadrin",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.72"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Ungrim Poing-de-fer et reine Alrika",
+      "population": 350000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 2000,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 60000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.72"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.72"
+    }
+  },
+  {
+    "id": "khazid-rhyn",
+    "type": "locations",
+    "label": "Khazid Rhyn",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.73"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Ungrim Poing-de-fer",
+      "population": 2800,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.73"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.73"
+    }
+  },
+  {
+    "id": "karak-aux-huit-pics",
+    "type": "locations",
+    "label": "Karak aux Huit Pics",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.74"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Belegar Ironhammer et reine Kemma",
+      "population": 8000,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "gemmes"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1000,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 4000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.74"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.74"
+    }
+  },
+  {
+    "id": "karak-azul",
+    "type": "locations",
+    "label": "Karak Azul",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.75"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kazador Thunderhorn",
+      "population": 200000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1500,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 18000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.75"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.75"
+    }
+  },
+  {
+    "id": "kazad-migdhal",
+    "type": "locations",
+    "label": "Kazad Migdhal",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.76"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kargun Skalfsson",
+      "population": 3000,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "armement"
+          }
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 600,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 900,
+          "qualite": "b"
+        }
+      ],
+      "note": "Devant les ruines de Karak Azgal",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.76"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.76"
+    }
+  },
+  {
+    "id": "barak-varr",
+    "type": "locations",
+    "label": "Barak Varr",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.77"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Byrrnoth Grundadrakk",
+      "population": 300000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 3000,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 20000,
+          "qualite": "b"
+        }
+      ],
+      "note": "Port maritime du golfe Noir",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.77"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.77"
+    }
+  },
+  {
+    "id": "khazid-varrwyndak",
+    "type": "locations",
+    "label": "Khazid Varrwyndak",
+    "parent": {
+      "id": "montagnes-du-bord-du-monde"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.78"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Byrrnoth Grundadrakk",
+      "population": 8000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 250,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 2000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.78"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.78"
+    }
+  },
+  {
+    "id": "montagnes-noires",
+    "type": "locations",
+    "label": "Montagnes Noires",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.79"
+    }
+  },
+  {
+    "id": "karak-hirn",
+    "type": "locations",
+    "label": "Karak Hirn",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.80"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Alrik Ranulfsson et reine Winnifar Flaxenhair",
+      "population": 60000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "armement"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "gemmes"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 15000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.80"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.80"
+    }
+  },
+  {
+    "id": "grung-rakadem",
+    "type": "locations",
+    "label": "Grung Rakadem",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.81"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Alrik",
+      "population": 1200,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 30,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 500,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.81"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.81"
+    }
+  },
+  {
+    "id": "khazid-grentaz",
+    "type": "locations",
+    "label": "Khazid Grentaz",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.82"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Alrik",
+      "population": 2500,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 50,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1200,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.82"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.82"
+    }
+  },
+  {
+    "id": "khazid-svarkungor",
+    "type": "locations",
+    "label": "Khazid Svarkungor",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.83"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Alrik",
+      "population": 2000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1600,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.83"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.83"
+    }
+  },
+  {
+    "id": "karak-angazbar",
+    "type": "locations",
+    "label": "Karak Angazbar",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.84"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Duregar Sharpblade et reine Lorata",
+      "population": 12000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "armement"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 240,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 4000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.84"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.84"
+    }
+  },
+  {
+    "id": "grung-tepskaf",
+    "type": "locations",
+    "label": "Grung Tepskaf",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.85"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Duregar",
+      "population": 800,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 360,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.85"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.85"
+    }
+  },
+  {
+    "id": "kazad-nardak",
+    "type": "locations",
+    "label": "Kazad Nardak",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.86"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Duregar",
+      "population": 1200,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 80,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 420,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.86"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.86"
+    }
+  },
+  {
+    "id": "migdhal-vongalbavak",
+    "type": "locations",
+    "label": "Migdhal Vongalbavak",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.87"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Duregar",
+      "population": 5200,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 2000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.87"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.87"
+    }
+  },
+  {
+    "id": "karak-gantuk",
+    "type": "locations",
+    "label": "Karak Gantuk",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.88"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skag Hammerfist et reine Edlyn",
+      "population": 10000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "armement"
+          }
+        },
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 3200,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.88"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.88"
+    }
+  },
+  {
+    "id": "grung-trag",
+    "type": "locations",
+    "label": "Grung Trag",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.89"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skag",
+      "population": 140,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 14,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 40,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.89"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.89"
+    }
+  },
+  {
+    "id": "khazid-hafak",
+    "type": "locations",
+    "label": "Khazid Hafak",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.90"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skag",
+      "population": 2000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 800,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.90"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.90"
+    }
+  },
+  {
+    "id": "kazad-zhum",
+    "type": "locations",
+    "label": "Kazad Zhum",
+    "parent": {
+      "id": "montagnes-noires"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.91"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skag",
+      "population": 250,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 50,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 80,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.91"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.91"
+    }
+  },
+  {
+    "id": "voutes",
+    "type": "locations",
+    "label": "Les Voûtes",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.92"
+    }
+  },
+  {
+    "id": "karak-izor",
+    "type": "locations",
+    "label": "Karak Izor",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.93"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kazran Grimbrow et reine Astrid la Sage",
+      "population": 80000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1600,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 20000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.93"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.93"
+    }
+  },
+  {
+    "id": "grung-byrn",
+    "type": "locations",
+    "label": "Grung Byrn",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.94"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kazran",
+      "population": 120,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 12,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 30,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.94"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.94"
+    }
+  },
+  {
+    "id": "hochstadt",
+    "type": "locations",
+    "label": "Hochstadt",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.95"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kazran",
+      "population": 4500,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 45,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 40,
+          "qualite": "b"
+        },
+        {
+          "effectif": 400,
+          "qualite": "c"
+        }
+      ],
+      "note": "Ville humaine",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.95"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.95"
+    }
+  },
+  {
+    "id": "khazid-algikarag",
+    "type": "locations",
+    "label": "Khazid Algikarag",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.96"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kazran",
+      "population": 2400,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "joaillerie"
+        }
+      ],
+      "garnison": {
+        "effectif": 30,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.96"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.96"
+    }
+  },
+  {
+    "id": "khazid-nekewukaz",
+    "type": "locations",
+    "label": "Khazid Nekewukaz",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.97"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Kazran",
+      "population": 2000,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 254,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 800,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.97"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.97"
+    }
+  },
+  {
+    "id": "karak-eksfilaz",
+    "type": "locations",
+    "label": "Karak Eksfilaz",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.98"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Hergard Steelclad et reine Grunna",
+      "population": 20000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 400,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 5000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.98"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.98"
+    }
+  },
+  {
+    "id": "grung-mizpal",
+    "type": "locations",
+    "label": "Grung Mizpal",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.99"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Hergard",
+      "population": 300,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 30,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 140,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.99"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.99"
+    }
+  },
+  {
+    "id": "kazad-frukund",
+    "type": "locations",
+    "label": "Kazad Frukund",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.100"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Hergard",
+      "population": 240,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 80,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 60,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.100"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.100"
+    }
+  },
+  {
+    "id": "karak-bhufdar",
+    "type": "locations",
+    "label": "Karak Bhufdar",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.101"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Ketil Sharptongue et reine Gloren",
+      "population": 10000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "bois-terre"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 2200,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.101"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.101"
+    }
+  },
+  {
+    "id": "karak-kaferkammaz",
+    "type": "locations",
+    "label": "Karak Kaferkammaz",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.102"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skalf Redbeard et reine Adalni",
+      "population": 10000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "marbre"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 2500,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.102"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.102"
+    }
+  },
+  {
+    "id": "grung-wyruvalk",
+    "type": "locations",
+    "label": "Grung Wyruvalk",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.103"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skalf",
+      "population": 1200,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 300,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.103"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.103"
+    }
+  },
+  {
+    "id": "mont-grace",
+    "type": "locations",
+    "label": "Mont Grace",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.104"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Skalf",
+      "population": 2000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 60,
+          "qualite": "b"
+        },
+        {
+          "effectif": 300,
+          "qualite": "c"
+        }
+      ],
+      "note": "Ville humaine près du col de Montdidier",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 23,
+        "note": "LSS 15 l.104"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 23,
+      "note": "LSS 15 l.104"
+    }
+  },
+  {
+    "id": "karak-grom",
+    "type": "locations",
+    "label": "Karak Grom",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.105"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Garil Thunderclap et reine Katrin",
+      "population": 12800,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 240,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 2600,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.105"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.105"
+    }
+  },
+  {
+    "id": "domatburg",
+    "type": "locations",
+    "label": "Domatburg",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.106"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Garil",
+      "population": 2800,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 30,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 40,
+          "qualite": "b"
+        },
+        {
+          "effectif": 800,
+          "qualite": "c"
+        }
+      ],
+      "note": "Ville humaine",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.106"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.106"
+    }
+  },
+  {
+    "id": "kazad-sedazund",
+    "type": "locations",
+    "label": "Kazad Sedazund",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.107"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Garil",
+      "population": 200,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 60,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 30,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.107"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.107"
+    }
+  },
+  {
+    "id": "khazid-urbaz",
+    "type": "locations",
+    "label": "Khazid Urbaz",
+    "parent": {
+      "id": "voutes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.108"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Garil",
+      "population": 800,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 16,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 200,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.108"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.108"
+    }
+  },
+  {
+    "id": "grimhold",
+    "type": "locations",
+    "label": "Grimhold",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.110"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Garil le Malchanceux et reine Berit",
+      "population": 4000,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 250,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1500,
+          "qualite": "b"
+        }
+      ],
+      "note": "Forteresse en déclin, jadis peuplée de 12 000 habitants",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.110"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.110"
+    }
+  },
+  {
+    "id": "karak-norn",
+    "type": "locations",
+    "label": "Karak Norn",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.111"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Brokk Ironpick",
+      "population": 20000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 400,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 8000,
+          "qualite": "b"
+        }
+      ],
+      "note": "Siège de la nouvelle brasserie Bugman",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.111"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.111"
+    }
+  },
+  {
+    "id": "bergheim",
+    "type": "locations",
+    "label": "Bergheim",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.112"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Brokk Ironpick",
+      "population": 3000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 20,
+          "qualite": "b"
+        },
+        {
+          "effectif": 400,
+          "qualite": "c"
+        }
+      ],
+      "note": "Ville humaine",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.112"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.112"
+    }
+  },
+  {
+    "id": "khazid-grimaz",
+    "type": "locations",
+    "label": "Khazid Grimaz",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.113"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Brokk Ironpick",
+      "population": 2000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 400,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.113"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.113"
+    }
+  },
+  {
+    "id": "khazid-thran",
+    "type": "locations",
+    "label": "Khazid Thran",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.114"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Brokk Ironpick",
+      "population": 2600,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 45,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 600,
+          "qualite": "b"
+        }
+      ],
+      "note": "Sur la route de Meissen",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.114"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.114"
+    }
+  },
+  {
+    "id": "comptoir-d-azgaraz",
+    "type": "locations",
+    "label": "Comptoir d’Azgaraz",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.116"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thuringar",
+      "population": 80,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 8,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 30,
+          "qualite": "b"
+        }
+      ],
+      "note": "Entrée est du royaume nain",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.116"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.116"
+    }
+  },
+  {
+    "id": "grimbringrungaz",
+    "type": "locations",
+    "label": "Grimbringrungaz",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.117"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thuringar",
+      "population": 120,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 12,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 40,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.117"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.117"
+    }
+  },
+  {
+    "id": "auberge-de-la-croix-d-argent",
+    "type": "locations",
+    "label": "Auberge de la Croix d’argent",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.118"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thuringar",
+      "population": 90,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        }
+      ],
+      "garnison": {
+        "effectif": 10,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 40,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.118"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.118"
+    }
+  },
+  {
+    "id": "grung-ardzufak",
+    "type": "locations",
+    "label": "Grung Ardzufak",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.120"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Rorek",
+      "population": 300,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 100,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.120"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.120"
+    }
+  },
+  {
+    "id": "kazad-elgazund",
+    "type": "locations",
+    "label": "Kazad Elgazund",
+    "parent": {
+      "id": "montagnes-grises"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.121"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Rorek",
+      "population": 400,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 120,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.121"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.121"
+    }
+  },
+  {
+    "id": "norsca",
+    "type": "locations",
+    "label": "Norsca",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.122"
+    }
+  },
+  {
+    "id": "kraka-drak",
+    "type": "locations",
+    "label": "Kraka Drak",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.123"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thorgard Cromsson et reine Sifna Throrinsdottir",
+      "population": 4000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "ambre, saphirs, argent"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1500,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1000,
+          "qualite": "b"
+        }
+      ],
+      "note": "Se relève d’une chute dévastatrice",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.123"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.123"
+    }
+  },
+  {
+    "id": "grung-kuldungor",
+    "type": "locations",
+    "label": "Grung Kuldungor",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.124"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thorgard",
+      "population": 400,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "ambre"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 50,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 200,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.124"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.124"
+    }
+  },
+  {
+    "id": "khazid-ravik",
+    "type": "locations",
+    "label": "Khazid Ravik",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.125"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Thorgard",
+      "population": 3600,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrure, fromage"
+        },
+        {
+          "cargo": {
+            "id": "laine-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 180,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1800,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.125"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.125"
+    }
+  },
+  {
+    "id": "grung-stekbrud",
+    "type": "locations",
+    "label": "Grung Stekbrud",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.127"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Haarkon",
+      "population": 250,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "argent"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 20,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 180,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.127"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.127"
+    }
+  },
+  {
+    "id": "khazid-bordkarag",
+    "type": "locations",
+    "label": "Khazid Bordkarag",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.128"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Haarkon",
+      "population": 1400,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 80,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 800,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.128"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.128"
+    }
+  },
+  {
+    "id": "sjoktraken",
+    "type": "locations",
+    "label": "Sjoktraken",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.129"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Haarkon",
+      "population": 2000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "ambre"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 120,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1000,
+          "qualite": "b"
+        }
+      ],
+      "note": "Base navale naine",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.129"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.129"
+    }
+  },
+  {
+    "id": "kraka-dorden",
+    "type": "locations",
+    "label": "Kraka Dorden",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.130"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Logamir Ulfarsson et reine Friga Alaricsdottir",
+      "population": 24000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrure"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1200,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 10000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.130"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.130"
+    }
+  },
+  {
+    "id": "grung-dobekzhuf",
+    "type": "locations",
+    "label": "Grung Dobekzhuf",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.131"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Logamir",
+      "population": 600,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 60,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 180,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.131"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.131"
+    }
+  },
+  {
+    "id": "grung-trakekarag",
+    "type": "locations",
+    "label": "Grung Trakekarag",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.132"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Logamir",
+      "population": 450,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "quartz"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 45,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 120,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.132"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.132"
+    }
+  },
+  {
+    "id": "khazid-fneldurk",
+    "type": "locations",
+    "label": "Khazid Fneldurk",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.133"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Logamir",
+      "population": 4000,
+      "richesse": 3,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fourrure"
+        },
+        {
+          "cargo": {
+            "id": "metal"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 120,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 1800,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.133"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.133"
+    }
+  },
+  {
+    "id": "kraka-ornsmotek",
+    "type": "locations",
+    "label": "Kraka Ornsmotek",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.134"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Tyr Forsetisson et reine Vanyra Karinsdottir",
+      "population": 20000,
+      "richesse": 4,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "diamant, fourrure, or, obsidienne"
+        },
+        {
+          "cargo": {
+            "id": "commerce-terre"
+          }
+        }
+      ],
+      "garnison": {
+        "effectif": 1000,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 8000,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.134"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.134"
+    }
+  },
+  {
+    "id": "grung-diratduraz",
+    "type": "locations",
+    "label": "Grung Diratduraz",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.135"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Tyr",
+      "population": 800,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "obsidienne"
+        }
+      ],
+      "garnison": {
+        "effectif": 80,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 300,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.135"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.135"
+    }
+  },
+  {
+    "id": "kazad-dumund",
+    "type": "locations",
+    "label": "Kazad Dumund",
+    "parent": {
+      "id": "norsca"
+    },
+    "prefix": null,
+    "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.136"
+      }
+    },
+    "releve": {
+      "dirigeant": "Roi Tyr",
+      "population": 360,
+      "richesse": 2,
+      "production": [
+        {
+          "cargo": {
+            "id": "vivres"
+          }
+        },
+        {
+          "cargo": {
+            "id": "produits-de-luxe-terre"
+          },
+          "nature": "fromage"
+        }
+      ],
+      "garnison": {
+        "effectif": 40,
+        "qualite": "a"
+      },
+      "milice": [
+        {
+          "effectif": 120,
+          "qualite": "b"
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 24,
+        "note": "LSS 15 l.136"
+      }
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 24,
+      "note": "LSS 15 l.136"
+    }
   }
 ]

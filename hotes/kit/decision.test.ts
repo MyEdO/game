@@ -8,7 +8,7 @@ const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
-it.each(['butin', 'soins', 'infirmerie', 'destin', 'corruption', 'cascade/competence'])(
+it.each(['butin', 'destin', 'corruption', 'cascade/competence'])(
   'préserve les choix et les refus de %s', (disposition) => {
     const action = bouton('valider', 'Valider', { type: 'fenetreValider', args: [disposition] });
     const page = document.createElement('div');
@@ -23,7 +23,7 @@ it.each(['butin', 'soins', 'infirmerie', 'destin', 'corruption', 'cascade/compet
   },
 );
 
-it.each(['cascade/competence', 'soins', 'corruption', ''])('le jet actif utilise le bandeau commun quelle que soit la disposition « %s »', (disposition) => {
+it.each(['cascade/competence', 'corruption', ''])('le jet actif utilise le bandeau commun quelle que soit la disposition « %s »', (disposition) => {
   const action = bouton('valider', 'Valider', { type: 'jetValider', args: ['cascade'] });
   const page = document.createElement('div');
   page.innerHTML = decisionDuGroupe({

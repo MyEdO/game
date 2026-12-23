@@ -23,7 +23,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
+import { castInfo, incantationArcane, isMagicMissile, missileDamage, toucheParLIncantation } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
@@ -55,13 +55,11 @@ import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } 
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { entiteDAction } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
-import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -86,6 +84,7 @@ import {
   overcastTargetCandidates,
   ciblesDuBalayage,
   ciblesDeLaDoubleFrappe,
+  etapeDeProtection,
   castZoneSpell,
   castSpell,
   spellSightOf,
@@ -320,12 +319,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
-  const pv = previewCast(active, spell, {
-    missile,
-    // L'affordance de survol vise une CIBLE désignée : elle annonce la cible réelle (protection de
-    // la victime + Domaine/environnement), la même que la modale et que le jet.
-    ctx: { s, target },
-  }, cat);
+  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, false, cat);
   const dmg = missile ? missileDamage(spell) : null;
   return {
     kind: 'ok',
@@ -680,13 +674,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
   if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
-    const etape = monoStep({
-      id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
-      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
-      stake: stakeRef('flux', 'protection-test', undefined, cat),
-      meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
-      annulable: {},
-    }, cat);
+    const etape = etapeDeProtection(get, active, target, opts?.intentionId ? { intentionId: opts.intentionId } : {});
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.protection'));
     return;
   }

@@ -79,14 +79,18 @@ function refuserLAmbitionDansLOffre(offre: z.output<typeof offreSchema>, ctx: z.
 }
 
 /** L'offre d'un établissement de la carte ou de son type au catalogue : une offre (`offreSchema`), le sens de son
- *  Marchandage (`negoce`), qui module le prix de l'achat ou le gain de la vente à la prise, et l'offre `exclusif` dont un
+ *  Marchandage (`negoce`), qui module le prix de l'achat ou le gain de la vente à la prise, si elle prend le tour de la
+ *  compagnie (`prendLeTour`, `occuperLeTour`) au lieu de minutes d'horloge (`temps`), et l'offre `exclusif` dont un
  *  seul porteur tient à la fois les objectifs que pose son Flow (`refusDeLOffreDuService`). Lustria 86 l.40 ; LDB 59 l.43 ;
- *  MyEdO/game#7017 */
+ *  MyEdO/game#7017 ; MyEdO/game#7467 */
 export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
   negoce: enumNomme({ achat: 'Achat', vente: 'Vente' }).optional(),
   exclusif: z.literal(true).optional(),
+  prendLeTour: z.literal(true).optional(),
+}).superRefine((offre, ctx) => {
+  if (offre.prendLeTour && offre.temps) ctx.addIssue({ code: 'custom', path: ['temps'], message: 'une offre qui prend le tour de la compagnie n’avance pas l’horloge.' });
 }).superRefine(refuserLeNegoceNonLitteral).superRefine(refuserLAmbitionDansLOffre), {
-  ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' }, exclusif: { label: 'exclusif' },
+  ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' }, exclusif: { label: 'exclusif' }, prendLeTour: { label: 'prend le tour' },
 });
 
 /** Une offre d'établissement (`offreDEtablissementSchema`). */

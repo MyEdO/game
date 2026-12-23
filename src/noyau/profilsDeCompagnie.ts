@@ -47,9 +47,11 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
-   *  la font se replier (`seuilDeRepli`, absente : jamais). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
-   *  MyEdO/game#5959 */
-  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number };
+   *  la font se replier (`seuilDeRepli`, absente : jamais), et le solde, en sous de cuivre, sous lequel elle laisse un
+   *  contrat (`contratMin`, absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert
+   *  un lieu (`rapportMin`, absent : jamais elle ne renonce). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
+   *  MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7566 */
+  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number; rapportMin?: number };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -82,11 +84,13 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RaisonDuRefu
 const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RaisonDuRefus | null>();
 
 /** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], un
- *  poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
+ *  contrat minimal non fini ou non positif, un rapport de forces minimal hors de [0, 1], un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
 function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RaisonDuRefus | null {
   if (!Number.isFinite(o.portee) || o.portee <= 0) return { motif: 'ordresPortee', portee: o.portee };
   const seuil = o.seuilDeRepli;
   if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return { motif: 'ordresSeuilDeRepli', seuil };
+  if (o.rapportMin !== undefined && !(o.rapportMin >= 0 && o.rapportMin <= 1)) return { motif: 'ordresRapportMin', rapport: o.rapportMin };
+  if (o.contratMin !== undefined && !(Number.isFinite(o.contratMin) && o.contratMin > 0)) return { motif: 'ordresContratMin', montant: o.contratMin };
   if ('replier' in o.buts) return { motif: 'ordresPesentReplier' };
   const [but, poids] = Object.entries(o.buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
   return but === undefined ? null : { motif: 'ordresPoids', but, poids: poids! };

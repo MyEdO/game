@@ -7,4 +7,7 @@ paths:
 
 - Contrat commun : `.claude/rules/projets.md`.
 - Épique #5993 (label `projet:ubersreik`).
-- Le plan imprimé du livre n'entre pas au dépôt public : la ville se redessine dans `ubersreik-projet.json` (quartiers, rues, Teufel, rempart, enseignes), relevée en pixels sur le plan de la ville des Aventures à Ubersreik (illustrations des fichiers du projet Claude) et placée d'après le texte du guide ; ce que ni le plan ni le texte ne situent est une valeur d'adaptation tracée sur l'épique.
+- Deux cadres, la ville et son duché, et rien au-delà (#7553) : la région à plan `ubersreik` dans la carte du monde du projet ; ni Altdorf ni le reste du Reikland, qui sont à Chroniques.
+- Ni le plan de la ville, ni la carte du duché, ni un blason du livre n'entrent au dépôt public : ils se redessinent dans `ubersreik-projet.json`. La ville est relevée en pixels sur le plan des Aventures à Ubersreik (illustrations des fichiers du projet Claude) et placée d'après le texte du guide ; le duché l'est sur la carte des aides de jeu, aux distances du texte (`Source/WH4_FR_BI_Livre_Ubersreik/06 - La province d'Ubersreik.md`). Ce que ni la carte ni le texte ne situent est une valeur d'adaptation tracée sur l'épique.
+- Un fief est une région à chef-lieu (`Region.chefLieu`, #7563), le siège de sa maison (`factions.json`) ; tous ses lieux tenus portent le tenant de ce siège. Chaque faction du projet déclare sa `couleur`. Un lieu que personne ne tient (ruine, repaire) n'en porte pas.
+- Un lieu que le livre dit fortifié (`06 - La province d'Ubersreik.md`) porte `assaut: plateau-enceinte` (#7566) ; Karstadt et Aschaffen restent ouverts.

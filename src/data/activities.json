@@ -278,7 +278,7 @@
         ]
       }
     ],
-    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Valeurs maison révisables."
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
   },
   {
     "id": "pieger",
@@ -924,6 +924,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 199
@@ -983,7 +986,21 @@
         "payoutPct": 0,
         "note": "LDB 08 l.110"
       }
-    ]
+    ],
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "revenus-5e",
@@ -1012,6 +1029,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "difficulty": "accessible",
     "resolver": "income",
     "outcomes": [
@@ -1038,7 +1058,21 @@
         "effet": "la moitié, arrondie à l'inférieur. L'argent est crédité à la reprise de l'aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "craft",
@@ -1048,6 +1082,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -1119,6 +1156,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -1141,10 +1181,13 @@
     "id": "learn",
     "type": "activities",
     "label": "Apprentissage particulier",
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -1205,10 +1248,13 @@
       "page": 201,
       "note": "CRB 048 l.222-226"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "learnTalent",
     "enGeole": {
       "faveur": "majeure"
@@ -1218,10 +1264,13 @@
     "id": "entrainement",
     "type": "activities",
     "label": "Entraînement",
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -1268,10 +1317,13 @@
       "page": 201,
       "note": "CRB 048 l.214-220"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "entrainement",
     "expert": "pourAvancee",
     "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée.",
@@ -1287,6 +1339,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 53
@@ -1354,6 +1409,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "hospice"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -1434,6 +1492,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1554,6 +1615,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1623,6 +1687,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1740,6 +1807,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -1868,6 +1938,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -2121,6 +2194,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2180,6 +2256,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2282,6 +2361,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2352,6 +2434,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2479,6 +2564,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2547,6 +2635,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2649,7 +2740,7 @@
     "id": "motivation",
     "type": "activities",
     "label": "Motivation",
-    "icon": "caracteristique/soc",
+    "icon": "objet/couronne",
     "contexts": [
       "bataille-round"
     ],
@@ -2718,7 +2809,7 @@
     "id": "pluie-de-fleches",
     "type": "activities",
     "label": "Pluie de flèches",
-    "icon": "action/roulade",
+    "icon": "action/tirer",
     "contexts": [
       "bataille-round"
     ],
@@ -2808,7 +2899,7 @@
     "id": "tenez-votre-position",
     "type": "activities",
     "label": "Tenez votre position",
-    "icon": "scenario/siege",
+    "icon": "objet/bouclier",
     "contexts": [
       "bataille-round"
     ],
@@ -3405,6 +3496,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -3463,7 +3557,8 @@
         "effet": "ton animal apprend une Compétence, choisie parmi les Traits Dressé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "dernieres-nouvelles",
@@ -3473,6 +3568,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -3611,6 +3709,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -3697,6 +3798,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -3778,6 +3882,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "flow": {
       "kind": "effet",
       "effet": {
@@ -3822,10 +3929,13 @@
       "page": 196,
       "note": "CRB 048 l.43-45"
     },
-    "icon": "navigation/compendium",
+    "icon": "ressource/experience",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "passageDeNiveau"
   },
   {
@@ -3851,10 +3961,13 @@
       "page": 197,
       "note": "CRB 048 l.70-72"
     },
-    "icon": "navigation/compendium",
+    "icon": "outil-de-carte/personnage",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "changementDeCarriere",
     "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres.",
     "enGeole": {}
@@ -3886,6 +3999,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -4014,6 +4130,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -4173,10 +4292,13 @@
       "page": 199,
       "note": "LDB 23 l.178-184"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis",
     "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
@@ -4204,10 +4326,13 @@
       "page": 197,
       "note": "CRB 048 l.78-84"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis"
   },
@@ -4234,10 +4359,13 @@
       "page": 198,
       "note": "CRB 048 l.121-123"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/armure",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "flow": {
       "kind": "sequence",
       "etapes": []
@@ -4273,10 +4401,13 @@
       "page": 198,
       "note": "LDB 23 l.155-163"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -4334,10 +4465,13 @@
       "page": 199,
       "note": "CRB 048 l.159-172"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -4395,10 +4529,13 @@
       "page": 196,
       "note": "CRB 048 l.47-49"
     },
-    "icon": "navigation/compendium",
+    "icon": "action/commander",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "tests": [
       {
         "skill": {
@@ -4432,7 +4569,8 @@
         "effet": "une Compétence du Trait Dressé à ton animal."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "faites-moi-une-faveur",
@@ -4457,10 +4595,13 @@
       "page": 197,
       "note": "LDB 23 l.139-151"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur",
     "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
   },
@@ -4487,10 +4628,13 @@
       "page": 200,
       "note": "CRB 048 l.196-206"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur"
   },
   {
@@ -4520,6 +4664,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4583,6 +4730,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -4696,6 +4846,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4739,10 +4892,13 @@
     "id": "recherche-de-savoir",
     "type": "activities",
     "label": "Recherche de savoir",
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -4829,10 +4985,13 @@
       "page": 200,
       "note": "CRB 048 l.190-194"
     },
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4897,6 +5056,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -4971,6 +5133,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "reputation"
   },
   {
@@ -4981,6 +5146,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5056,6 +5224,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -5097,6 +5268,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5178,6 +5352,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -5220,6 +5397,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5285,6 +5465,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 137
@@ -5362,6 +5545,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5426,6 +5612,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5489,6 +5678,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5677,6 +5869,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -5710,6 +5905,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5776,6 +5974,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -5925,6 +6126,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5998,6 +6202,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6116,6 +6323,80 @@
     "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
   },
   {
+    "id": "braconner",
+    "type": "activities",
+    "label": "Braconner",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3,
+        "domaine": {
+          "crans": 1,
+          "delit": "mineur",
+          "delitNoble": "grave",
+          "ronde": {
+            "id": "ronde-du-garde-chasse"
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 141,
+      "note": "DSLF 132 l.87 ; DSLF 131 l.81-85 ; DSLF 122 l.9-11 ; DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "132",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "punishment",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2e4981300ce4711b"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la prise va au sac du chasseur, et il en répond : un délit Mineur au petit gibier, Grave au cerf ou au sanglier."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien et n’ajoute aucun délit ; les prises et les délits précédents restent."
+      },
+      {
+        "genre": "regle",
+        "titre": "La ronde",
+        "effet": "tant que le chasseur répond d’un délit, le garde-chasse peut passer après chaque Test. Pris, il ne chasse plus ; un délit Grave lui coûte une peine, un doigt le plus souvent ; rentré sans avoir été vu, son délit s’éteint."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : là où la loi ne va pas, nul seigneur ne garde ses bois."
+    },
+    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 09 l.110), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.85). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
+  },
+  {
     "id": "alchimie-ordinaire",
     "type": "activities",
     "label": "L'alchimie ordinaire",
@@ -6123,6 +6404,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 49
@@ -6218,6 +6502,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 52
@@ -6314,6 +6601,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
@@ -6693,6 +6983,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6759,6 +7052,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 119,
@@ -7585,6 +7881,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7645,6 +7944,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7710,6 +8012,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7771,6 +8076,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7836,6 +8144,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7940,6 +8251,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "tests": [
       {
         "skill": {
@@ -7998,6 +8312,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8147,6 +8464,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8353,6 +8673,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8507,6 +8830,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8661,6 +8987,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "090",
@@ -8722,6 +9051,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "when": {
       "kind": "contact",
       "sortes": [
@@ -9841,6 +10173,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 6,
@@ -9876,6 +10211,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 9,
@@ -9899,6 +10237,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "banque"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 8,
@@ -9928,6 +10269,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "058",
@@ -9987,6 +10331,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -10059,6 +10406,613 @@
         "page": 58
       }
     }
+  },
+  {
+    "id": "rejoindre-une-bande",
+    "type": "activities",
+    "label": "Rejoindre une bande",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "098",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "joining-an-outlaw-band",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "44dfe76c4f49c28f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 99,
+      "note": "DSLF 098 l.5-7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "mineur"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "adherer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la bande vous admet, au prix d’un délit Grave si vous n’avez encore aucun crime à votre nom ; une pièce de votre Échelon par niveau de la bande et par mois."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne vous mène au camp."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune bande de hors-la-loi ne peut vous accueillir ici : son chef n’en rejoint pas d’autre.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 99
+      }
+    },
+    "maison": "Ragot Complexe (−10) : trouver une bande qui en vaille la peine est « hard », sans Difficulté nommée (DSLF 098 l.5). L’initiation, « committing serious crimes », est un délit Grave ; qui répond déjà d’un délit en est dispensé (« If you aren’t particularly notorious »). Un héros est d’une seule bande."
+  },
+  {
+    "id": "former-une-bande",
+    "type": "activities",
+    "label": "Former une bande",
+    "icon": "action/commander",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2008f952be178e51"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-45"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "batir",
+        "sortes": [
+          "bande-de-hors-la-loi"
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "hors-la-loi"
+            },
+            {
+              "kind": "career",
+              "id": "hors-la-loi-5e"
+            }
+          ]
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "partout": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un hors-la-loi sans bande à lui peut en former une.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre ne donne ni Test ni prix pour réunir les deux hors-la-loi d’une bande (DSLF 099 l.43) ; son niveau les représente. Elle campe dans les bois du lieu où elle se forme, et un héros n’en mène qu’une."
+  },
+  {
+    "id": "soigner-le-camp",
+    "type": "activities",
+    "label": "Soigner le camp",
+    "icon": "repos/marmite",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "8268566d8c0714e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "bon-camp"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp et ses vivres valent +2 DR à votre Commandement au prochain interlude."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le camp reste ce qu’il est ; la bande, elle, a vu son chef."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "duHeros": true
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre donne le +2 DR, non ce qui fait « a good quality camp and stable food supply » (DSLF 099 l.51) : une Activité, Survie en extérieur Intermédiaire (+0). Il vaut au prochain interlude."
+  },
+  {
+    "id": "amenager-un-antre",
+    "type": "activities",
+    "label": "Aménager un repaire",
+    "icon": "repos/campement",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a2ac34824e50543"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "antre"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp devient un repaire, sans lequel il n’est pas de fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les lieux ne se laissent pas aménager cette fois."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "antre"
+            }
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande sans repaire peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "Un repaire va du comptoir fortifié à la ruine ou à la caverne, « more permanent than a regular camp » (DSLF 100 l.5), sans prix ni Test : une Activité, Survie en extérieur Intermédiaire (+0)."
+  },
+  {
+    "id": "batir-un-fief",
+    "type": "activities",
+    "label": "Bâtir un fief",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0c09fb5fd9225ce0"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5-9 ; DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "En imposer au chef voisin par votre Commandement ? Sinon, vous l’intimiderez.",
+      "oui": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            },
+            "bonus": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "bande-de-hors-la-loi"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bon-camp"
+                  }
+                },
+                "dr": 2,
+                "label": "Camp bien tenu"
+              }
+            ]
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "non": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le chef voisin vous jure fidélité : votre bande devient un fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il garde ses hommes et sa liberté."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "antre"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "niveau": 2
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande pourvue d’un repaire peut rallier une seconde bande, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "« Other chiefs whose camps occupy the king’s lands must be sufficiently impressed or intimidated » (DSLF 100 l.9), sans Test : Commandement ou Intimidation, opposé au Calme du chef voisin, Intermédiaire (+0). Le bon camp ne sert que le Commandement (DSLF 099 l.51)."
+  },
+  {
+    "id": "lever-le-camp",
+    "type": "activities",
+    "label": "Lever le camp",
+    "icon": "voyage/en-selle",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "outlaws-in-downtime-the-income-endeavour",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Result",
+          "sum": "2684abc1ae69abb8"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.34"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "camp-menace"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "effetDurable",
+      "id": "camp-menace"
+    },
+    "refus": {
+      "texte": "Aucune menace ne pèse sur votre camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    },
+    "maison": "« If this group isn’t dealt with you must move on and set up somewhere new » (DSLF 099 l.34) : une Activité vaut l’une ou l’autre issue. Le camp change de clairière, non de lieu."
   },
   {
     "id": "reprendre-l-ancien-repaire",
@@ -10175,6 +11129,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -11564,6 +12521,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -11844,6 +12804,94 @@
       }
     },
     "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
+  },
+  {
+    "id": "rejoindre-la-guilde-des-chasseurs",
+    "type": "activities",
+    "label": "Rejoindre la guilde des chasseurs de primes",
+    "icon": "fichier/note",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bounty-hunter-guilds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c498b34ce70f3069"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-39"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "adherer",
+              "sorte": {
+                "id": "guilde-de-chasseurs-de-primes"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros est de la guilde : une pièce de son Échelon par niveau et par mois, et les avis placardés de la ville lui sont ouverts."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la guilde ne vous reçoit pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune guilde de chasseurs de primes ne peut vous accueillir ici, ou vous en êtes déjà.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    },
+    "maison": "DSLF 104 ne donne aucun Test pour entrer à la guilde, ni droit d’entrée : celui de Ragot Facile est celui qui approche un gang (MyEdO/game#7467). Un héros n’est que d’une guilde."
   },
   {
     "id": "ranconner-pour-son-gang",
@@ -12924,5 +13972,1279 @@
     ],
     "stakeForm": "descripteur",
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
+  },
+  {
+    "id": "defendre-la-forteresse",
+    "type": "activities",
+    "label": "Défendre la forteresse",
+    "icon": "scenario/siege",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "01-04-infestation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83c773315857051c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.9"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "resolver": "income",
+    "statut": {
+      "tier": "argent",
+      "standing": 1,
+      "impose": true
+    },
+    "compteCommeRevenus": "toutes",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Les Revenus, au Statut Argent 1, quel que soit le tien."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la totalité."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la moitié."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec Stupéfiant (−6 DR)",
+        "effet": "rien."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "interlude",
+          "rangee": "karak-infestation"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "classeDeCarriere",
+            "classes": [
+              "guerriers"
+            ]
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un héros qui n’est pas de la Classe Guerriers peut rejoindre ces combats, quand la forteresse est assaillie par en dessous.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 61
+      }
+    },
+    "maison": "Infestation (LSS 41 l.9) : la Difficulté et les issues sont celles des Revenus, dont le livre ne change que la Compétence et le Statut."
+  },
+  {
+    "id": "suivre-l-ost",
+    "type": "activities",
+    "label": "Suivre l’ost",
+    "icon": "action/attaquer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "35-38-call-to-arms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "633b6e9e979bc5ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 62,
+      "note": "LSS 41 l.53"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "resolver": "income",
+    "compteCommeRevenus": "toutes",
+    "outcomes": [
+      {
+        "on": "reussite",
+        "resolver": "income",
+        "payoutPct": 150,
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "majeure"
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "resolver": "income",
+        "payoutPct": 150,
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "majeure",
+            "sens": "due"
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Les Revenus de ton Statut, augmentés de moitié."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un combattant te doit une Faveur Majeure."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "tu dois une Faveur Majeure."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "interlude",
+          "rangee": "karak-appel-aux-armes"
+        },
+        {
+          "kind": "classeDeCarriere",
+          "classes": [
+            "guerriers"
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un héros de la Classe Guerriers peut suivre l’ost, quand les cors appellent les clans à la guerre.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 62
+      }
+    },
+    "maison": "Call to Arms (LSS 41 l.53) : la solde normale est la totalité des Revenus, que le Test soit réussi ou raté."
+  },
+  {
+    "id": "deblayer-l-eboulement",
+    "type": "activities",
+    "label": "Déblayer l’éboulement",
+    "icon": "voyage/reparer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "05-07-cave-in",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "42a1acf1476d2ef0"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.13"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile"
+      },
+      {
+        "skill": {
+          "id": "savoir",
+          "spec": "geologie"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’allié enseveli est dégagé vivant."
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’allié reste sous les pierres."
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’allié enseveli est dégagé vivant."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il reste sous les pierres, et y périt si nul ne réussit avant la fin de l’intermède."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "interlude",
+      "rangee": "karak-eboulement"
+    },
+    "refus": {
+      "texte": "Seul un éboulement dans la forteresse ouvre cette Activité.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 61
+      }
+    }
+  },
+  {
+    "id": "prononcer-le-serment-de-tueur",
+    "type": "activities",
+    "label": "Prononcer le Serment de Tueur",
+    "icon": "objet/hache",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "take-the-slayer-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "035f93bfcdd8010c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.122-128"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "entrerEnCarriere",
+            "carrieres": [
+              "tueur",
+              "tueur-5e"
+            ],
+            "plusHaut": {
+              "niveau": {
+                "rule": "interlude-serment-de-tueur-niveau"
+              },
+              "px": 100
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "species",
+              "id": "nains"
+            },
+            {
+              "kind": "species",
+              "id": "nains-altdorf"
+            },
+            {
+              "kind": "species",
+              "id": "nains-norse"
+            }
+          ]
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "career",
+                "id": "tueur"
+              },
+              {
+                "kind": "career",
+                "id": "tueur-5e"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un Nain qui n’est pas encore Tueur peut prononcer ce Serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Take the Slayer Oath (LSS 42 l.122-128) : l’entrée à un Niveau supérieur pour 100 PX, laissée au MJ, suit une règle optionnelle ; qui n’a pas ces PX entre au premier Niveau. Les biens dont le Nain se défait tiennent en récit : il garde son équipement."
+  },
+  {
+    "id": "tatouer-les-gardes-de-grimnir",
+    "type": "activities",
+    "label": "Tatouer les Gardes de Grimnir",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wards-of-grimnir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "8272d15a10cfec49"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 77,
+      "note": "LSS 50 l.31-47"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "theologie"
+        },
+        "difficulty": "tresDifficile"
+      },
+      "reussite": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "runes"
+          },
+          "difficulty": "difficile"
+        },
+        "reussite": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "tatouage"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "resistance-a-la-magie"
+                  },
+                  "enPlus": 2
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Les Gardes de Grimnir sont confuses ou inachevées : tout est à reprendre.",
+              "adapteDe": {
+                "book": "lords-of-stone-and-steel",
+                "page": 77
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Les tatouages impressionnent, mais les runes sont fausses : ils n’écartent aucune magie.",
+            "adapteDe": {
+              "book": "lords-of-stone-and-steel",
+              "page": 77
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Les tatouages impressionnent, mais la légende de Grimnir y est trahie : ils n’écartent aucune magie.",
+          "adapteDe": {
+            "book": "lords-of-stone-and-steel",
+            "page": 77
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "tueur"
+            },
+            {
+              "kind": "career",
+              "id": "tueur-5e"
+            }
+          ]
+        },
+        {
+          "kind": "skill",
+          "id": "savoir",
+          "spec": "theologie",
+          "advances": 1
+        },
+        {
+          "kind": "skill",
+          "id": "savoir",
+          "spec": "runes",
+          "advances": 1
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un Tueur versé en Savoir (Théologie) et en Savoir (Runes) peut graver les Gardes de Grimnir.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 77
+      }
+    },
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Trois Tests à la suite : Théologie, Runes, puis Tatouage."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Trois réussites",
+        "effet": "2 niveaux de plus à ton Talent Résistance à la magie, si tu le possèdes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les tatouages n’apportent rien."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Wards of Grimnir (LSS 50 l.31-47) : le Tueur se tatoue lui-même, en une Activité (10 + 2d10 heures moins le Bonus de Dextérité, l.43), où qu’il soit et sans avoir à trouver les tatoueurs du Sanctuaire de Grimnir (l.35) ; la tradition qui réserve les Gardes aux prêtres du destin et aux Tueurs éprouvés (l.33) tient en la Carrière de Tueur. Un échec, Art (Tatouage) compris, à n’importe quel Test, laisse recommencer la suite entière par une nouvelle Activité. Porter les Gardes deux fois n’ajoute rien."
+  },
+  {
+    "id": "concocter-du-feu-dragon",
+    "type": "activities",
+    "label": "Concocter du feu-dragon",
+    "icon": "objet/munition",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "25f3259daa33f5c8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.75-79"
+    },
+    "prix": {
+      "montant": {
+        "brass": 24
+      },
+      "payeur": "heros"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "feu-dragon"
+              },
+              "count": 12,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              },
+              "aLUnite": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "maladresse"
+        },
+        "alors": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "journal",
+                "desc": "Le mélange explose.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 66
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        4
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique-portatif"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "concocter"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un laboratoire alchimique, ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "12 tirs de feu-dragon, et un de plus par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les ingrédients sont perdus."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "le mélange explose : 1d10 + 4 Dégâts à une Localisation au hasard."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit."
+  },
+  {
+    "id": "prospecter",
+    "type": "activities",
+    "label": "Prospecter",
+    "icon": "objet/marteau",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.37-66"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "how-large-a-strike",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6b29bde7f2059cf8"
+        }
+      ]
+    },
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "geologie"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-geologie"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "region"
+            },
+            "difficulty": "complexe",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-savoir-local"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-ragot"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "seconde-vue",
+            "portee": "compagnie"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-seconde-vue"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Le groupe consacre-t-il une Activité de plus à deux semaines de recherches ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 1
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "indice-temps"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-geologie"
+                },
+                "mod": 10,
+                "label": "Géologie"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-seconde-vue"
+                },
+                "mod": 10,
+                "label": "Seconde vue"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-savoir-local"
+                },
+                "mod": 10,
+                "label": "Savoir local"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-ragot"
+                },
+                "mod": 10,
+                "label": "Ragots"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "passage-de-gnistre"
+                  ],
+                  "min": 1
+                },
+                "mod": 20,
+                "label": "Passage de Gnistre"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-temps"
+                },
+                "mod": 10,
+                "label": "Deux semaines de plus"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-convoite"
+                  ],
+                  "min": 1
+                },
+                "mod": -10,
+                "label": "Prospecteurs aux alentours"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume"
+                  ],
+                  "min": 1
+                },
+                "mod": -20,
+                "label": "Terrain déjà prospecté"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume-par-les-nains"
+                  ],
+                  "min": 1
+                },
+                "mod": -40,
+                "label": "Terrain déjà prospecté par des Nains"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "batir",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "niveau": 4
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "batir",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "niveau": 3
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 2
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "athletisme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -2
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "hasItem",
+                          "objet": {
+                            "id": "pioche"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "payerEnObjets",
+                                "objet": {
+                                  "id": "pioche"
+                                },
+                                "count": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -4
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "fall",
+                                "hauteur": {
+                                  "metres": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "gisement"
+          ],
+          "min": 1
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
+    },
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "une mine s’ouvre, d’autant plus grande que le DR est haut."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien ; un outil brisé, une chute ou une mauvaise rencontre selon le DR."
+      }
+    ],
+    "stakeForm": "descripteur"
   }
 ]
