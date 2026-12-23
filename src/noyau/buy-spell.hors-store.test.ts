@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combatFlow';
 import { castingNumberOf, niSansFocalisation } from '../engine/magic';
+import { carriedGrimoire } from '../engine/grimoire';
 import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
@@ -252,9 +253,8 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
-    w.items = [...(w.items ?? []), GRIMOIRE];
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
-    expect(banc.getState().pendingCast?.support).toEqual({ uid: 'g1', grimoire: true });
+    expect(banc.getState().pendingCast?.support).toEqual({ uid: carriedGrimoire(w)!.uid, grimoire: true });
   });
 });

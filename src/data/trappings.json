@@ -24214,16 +24214,10 @@
           "sec": "parchemins",
           "secOcc": 1,
           "b0": 0,
-          "b1": 6,
-          "sum": "e3369200809d3c5d"
-        },
-        {
-          "kind": "blocs",
-          "sec": "ecrire-des-parchemins",
-          "secOcc": 1,
-          "b0": 0,
+          "finSec": "ecrire-des-parchemins",
+          "finSecOcc": 1,
           "b1": 1,
-          "sum": "d592ad781d260b59"
+          "sum": "7aac0abc833d95ed"
         }
       ]
     },
