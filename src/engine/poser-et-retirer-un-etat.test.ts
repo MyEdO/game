@@ -65,11 +65,11 @@ describe('la porte de la pose dit son fait, l’élan perdu, puis ses suites (LD
     expect(poserLEtat(c, 'sonne', 2, LDB)).toEqual([etatDe('sonne', 2)]);
   });
 
-  it('la durée de la pose est dite par son fait, l’échéance d’horloge portée par l’instance', () => {
+  it('la durée de la pose est dite par son fait, l’échéance d’horloge portée par le pion', () => {
     expect(poserLEtat(porteur(), 'sonne', 1, LDB, { duree: { roundsLeft: 3 } })).toEqual([etatDe('sonne', 1, { duree: { rounds: 3 } })]);
     const c = porteur();
     expect(poserLEtat(c, 'extenue', 1, LDB, { duree: { depuis: 600, minutes: 120 } })).toEqual([etatDe('extenue', 1, { duree: { minutes: 120 } })]);
-    expect(c.conditions).toEqual([{ id: 'extenue', value: 1, untilTime: 720 }]);
+    expect(c.conditions).toEqual([{ id: 'extenue', value: 1, pionsLies: [{ rang: 1, jusquA: 720 }] }]);
     expect(poserLEtat(porteur(), 'sonne', 1, LDB, { duree: { finDeRencontre: true } })).toEqual([etatDe('sonne', 1, { duree: { rencontre: true } })]);
   });
 

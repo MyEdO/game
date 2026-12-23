@@ -348,31 +348,45 @@ function pionsDeLaSurcharge(c: Combatant, id: string, pose: PoseDEtat, cat: Cata
   return encumbrancePenalties(c, cat).extenueSupplementaire;
 }
 
+/** L'échéance que la durée `d` donne à chacun des pions qu'elle pose, `undefined` sans Rounds ni horloge. LDB 18 l.74 ; CRB 038 l.117 */
+const echeanceDuPion = (d: DureeDeLaPose | undefined): Pick<PionLie, 'jusquA' | 'roundsLeft'> | undefined =>
+  (!d || 'finDeRencontre' in d ? undefined : 'depuis' in d ? { jusquA: d.depuis + d.minutes } : { roundsLeft: d.roundsLeft });
+
+/** Le verrou que `pose` met sur chacun de ses pions, `undefined` sans verrou. CRB 038 l.114, l.170, l.172 */
+const verrouDuPion = ({ lockedUntil, unlockBy, deverrouillerSeulement }: PoseDEtat): Pick<PionLie, 'lockedUntil' | 'unlockBy' | 'deverrouillerSeulement'> | undefined =>
+  (lockedUntil || unlockBy ? { ...(lockedUntil && { lockedUntil }), ...(unlockBy && { unlockBy, ...(deverrouillerSeulement && { deverrouillerSeulement }) }) } : undefined);
+
+/** L'instance `inst`, reposée pour `duree`, dure la plus longue des deux : sans durée, puis l'horloge, puis la rencontre, puis les Rounds.
+ *  LDB 16 l.115 */
+function garderLaPlusLongue(inst: ConditionInstance, duree: ReturnType<typeof dureeDeLInstance>): void {
+  const { roundsLeft, untilTime, finDeRencontre } = inst;
+  if (roundsLeft == null && untilTime == null && !finDeRencontre) return;
+  delete inst.roundsLeft;
+  delete inst.untilTime;
+  delete inst.finDeRencontre;
+  if (!duree) return;
+  const horloges = [untilTime, 'untilTime' in duree ? duree.untilTime : undefined].filter((x) => x != null);
+  const rounds = [roundsLeft, 'roundsLeft' in duree ? duree.roundsLeft : undefined].filter((x) => x != null);
+  if (horloges.length) inst.untilTime = Math.max(...horloges);
+  else if (finDeRencontre || 'finDeRencontre' in duree) inst.finDeRencontre = true;
+  else inst.roundsLeft = Math.max(...rounds);
+}
+
 /** Les pions que pose `poserEtatSansBascule`, et leurs suites immédiates, versées à `suites`. */
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  let duree = dureeDeLInstance(dureeDeLaPose);
   const { armeQuiEntrave, escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom, source } = pose;
-  // CRB 038 l.111+114+117+155. Un verrou ou une échéance peut n'appartenir qu'aux nouveaux pions.
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
-  const aSeparer = pose.pionDistinct || (existing?.pionsLies?.some(aSaSuite) && duree && 'roundsLeft' in duree);
-  const distinct = aSeparer && !etatNonCumulable(id, cat) && !derivedFrom
-    && (pose.unlockBy || pose.lockedUntil || (duree && !('finDeRencontre' in duree)));
-  const { lockedUntil, unlockBy } = distinct ? {} : pose;
-  const echeance = distinct && duree && 'untilTime' in duree ? duree.untilTime : undefined;
-  const rounds = distinct && duree && 'roundsLeft' in duree ? duree.roundsLeft : undefined;
-  if (distinct) duree = undefined;
+  // CRB 038 l.111+114+117+155 ; LDB 18 l.74
+  const parPion = !etatNonCumulable(id, cat) && !derivedFrom;
+  const echeance = parPion ? echeanceDuPion(dureeDeLaPose) : undefined;
+  const verrou = parPion && (pose.pionDistinct || echeance) ? verrouDuPion(pose) : undefined;
+  const { lockedUntil, unlockBy } = verrou ? {} : pose;
+  const duree = echeance ? undefined : dureeDeLInstance(dureeDeLaPose);
   const partage = !!existing && natifs(existing) > 0;
   if (existing) {
-    // CRB 042 l.5. Le sort plus ancien garde son échéance sur ses seuls pions natifs.
-    if (distinct && existing.roundsLeft != null) {
-      const liens = new Map(existing.pionsLies?.map((p) => [p.rang, p]));
-      const roundsLeft = existing.roundsLeft;
-      existing.pionsLies = Array.from({ length: natifs(existing) }, (_, i) =>
-        ({ ...liens.get(i + 1), rang: i + 1, roundsLeft }));
-    }
     if (existing.reveilALArretDuSaignement) {
       delete existing.reveilALArretDuSaignement;
       if (duree) Object.assign(existing, duree);
@@ -387,10 +401,7 @@ function poserLesPions(
     if (unlockBy != null) existing.unlockBy = unlockBy;
     if (derivedFrom) existing.derivedFrom = derivedFrom;
     if (sourceId != null) existing.sourceId = sourceId;
-    if (!duree) { delete existing.roundsLeft; delete existing.finDeRencontre; }
-    else if ('finDeRencontre' in duree) { if (existing.roundsLeft != null) { delete existing.roundsLeft; existing.finDeRencontre = true; } }
-    else if ('roundsLeft' in duree && existing.roundsLeft != null) existing.roundsLeft = Math.max(existing.roundsLeft, duree.roundsLeft);
-    else if ('untilTime' in duree && existing.untilTime != null) existing.untilTime = Math.max(existing.untilTime, duree.untilTime);
+    if (!echeance) garderLaPlusLongue(existing, duree);
   } else {
     etats.push({
       id, value: etatNonCumulable(id, cat) ? Math.min(1, value) : value, ...duree,
@@ -416,13 +427,12 @@ function poserLesPions(
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage);
-  if (distinct || ((pose.critiqueId || armeQuiEntrave != null || source) && !derivedFrom && !etatNonCumulable(id, cat))) {
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
-      (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }),
-        ...(distinct && pose.lockedUntil && { lockedUntil: pose.lockedUntil }), ...(distinct && pose.unlockBy && { unlockBy: pose.unlockBy, ...(pose.deverrouillerSeulement && { deverrouillerSeulement: true as const }) }), ...(echeance != null && { jusquA: echeance }),
-        ...(rounds != null && { roundsLeft: rounds }), ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }) });
+      (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -657,13 +667,13 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   else journal.push(...solderLesCritiques(c, cat));
 }
 
-/** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait.
- *  CRB 038 l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
+/** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait,
+ *  `tous` quand l'État sort tout entier. CRB 038 l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
 export function retirerLesPions(c: Combatant, vise: (p: PionLie, inst: ConditionInstance) => boolean, journal: Applique, cat: Catalogue): void {
   for (const inst of [...c.conditions]) {
     const vises = new Set(inst.pionsLies?.filter((p) => vise(p, inst)));
     if (!vises.size) continue;
-    journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -vises.size }));
+    journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -vises.size, ...(vises.size === inst.value ? { tous: true } : {}) }));
     retirerPionsCibles(c, inst, (p) => vises.has(p), journal, cat);
   }
 }

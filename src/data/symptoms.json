@@ -575,8 +575,7 @@
                         "n": 1,
                         "sides": 10
                       }
-                    },
-                    "pionDistinct": true
+                    }
                   }
                 ],
                 "on": "target"

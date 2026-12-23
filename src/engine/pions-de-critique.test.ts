@@ -70,8 +70,8 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     const c = combattantDeTest();
     const s = { op: 'condition', id: { id: 'sonne' }, value: 1 } as const;
     applyOps(c, [s], ctx());
-    applyOps(c, [{ ...s, pionDistinct: true, durationRounds: 1 }], { ...ctx(), critiqueId: 'bref' });
-    applyOps(c, [{ ...s, pionDistinct: true, durationRounds: 2 }], { ...ctx(), critiqueId: 'long' });
+    applyOps(c, [{ ...s, durationRounds: 1 }], { ...ctx(), critiqueId: 'bref' });
+    applyOps(c, [{ ...s, durationRounds: 2 }], { ...ctx(), critiqueId: 'long' });
     expect(stacks(c, 'sonne', cat)).toBe(3);
     tickDurations(c, cat);
     expect(stacks(c, 'sonne', cat)).toBe(2);
@@ -85,7 +85,7 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
   it.each([true, false])('sépare le décompte du sort et du critique, sort en premier = %s (CRB 042 l.5)', (sortEnPremier) => {
     const c = combattantDeTest();
     const sort = { op: 'condition', id: { id: 'sonne' }, durationRounds: 2 } as const;
-    const critique = { ...sort, pionDistinct: true, durationRounds: 1 } as const;
+    const critique = { ...sort, durationRounds: 1 } as const;
     applyOps(c, sortEnPremier ? [sort, critique] : [critique, sort], ctx());
     tickDurations(c, cat);
     expect(stacks(c, 'sonne', cat)).toBe(1);
@@ -125,8 +125,8 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     const c = combattantDeTest();
     const e = { op: 'condition', id: { id: 'extenue' }, value: 1 } as const;
     applyOps(c, [e], ctx());
-    applyOps(c, [{ ...e, pionDistinct: true, durationHours: 24 }], { ...ctx(), critiqueId: 'brève' });
-    applyOps(c, [{ ...e, pionDistinct: true, durationHours: 48 }], { ...ctx(), critiqueId: 'longue' });
+    applyOps(c, [{ ...e, durationHours: 24 }], { ...ctx(), critiqueId: 'brève' });
+    applyOps(c, [{ ...e, durationHours: 48 }], { ...ctx(), critiqueId: 'longue' });
     expect(pionsRetirables(c, 'extenue', false, cat)).toBe(1);
     echoirPionsLies(c, 1440, [], cat);
     expect(stacks(c, 'extenue', cat)).toBe(2);

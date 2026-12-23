@@ -293,11 +293,11 @@ describe('AUCUN plancher de durée au moteur — toute échelle rend ce que la f
   it('État posé par une op `condition` : 0 Round et échéance nue, en Rounds comme à l’horloge', () => {
     const rounds = hero();
     applyOps(rounds, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort' });
-    expect(rounds.conditions[0]).toMatchObject({ id: 'sonne', roundsLeft: 0 });
+    expect(rounds.conditions[0]).toMatchObject({ id: 'sonne', pionsLies: [{ rang: 1, roundsLeft: 0 }] });
 
     const horloge = hero();
     applyOps(horloge, [{ op: 'condition', id: { id: 'sonne' }, durationMinutes: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort', now: 100 });
-    expect(horloge.conditions[0]).toMatchObject({ id: 'sonne', untilTime: 100 });
+    expect(horloge.conditions[0]).toMatchObject({ id: 'sonne', pionsLies: [{ rang: 1, jusquA: 100 }] });
   });
 
   it('`castPenalty` : Rounds, minutes, heures et jours rendent la formule nue', () => {
