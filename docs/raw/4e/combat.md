@@ -2942,6 +2942,15 @@ Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
 
 **Partielle, ce que change la lecture d'ADE3.** La Localisation se lit au jet pour toucher inversé : « un résultat de 23 au toucher devient un 32 sur le tableau » (`LDB 13 l.133`). Sur ce 23, le LDB garde les PA de la pièce (23 est impair) ; ADE3 les ignore (32 est pair).
 
+**Partielle, sur une touche sans attaque propre à sa victime** (lectures de l'orchestrateur, révisables, #7547). Le jet « pour vous toucher » est celui du coup dont la touche vient, un allié touché comptant comme un adversaire :
+
+- l'allié d'un *Oups !* 91-00 : le Test d'attaque raté, qui donne aussi la Localisation et, par son dé des unités, le DR (`LDB 14 l.30`) ;
+- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.464` ; `AA 10 l.274-276`) ;
+- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.471`) ;
+- le prêtre qui reçoit les Dégâts à la place de sa cible : le Test de l'attaque (`LDB 43 l.107`).
+
+Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42` ; `CRB 087 l.48`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
+
 **Cuir : mêmes pièces, autre matière.** Les quatre pièces de 1 PA que le LDB range en *Cuir souple* (`LDB 63 l.41-45`) sont en *Boiled leather* chez ADE3 (`ADE3 26 l.12-16`), d'où l'interdit de `ADE3 25 l.58`.
 
 **Écarts de la table, pièce par pièce** (les colonnes non citées sont égales ; « – » : aucun) :

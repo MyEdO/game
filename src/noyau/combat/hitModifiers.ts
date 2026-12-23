@@ -30,7 +30,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeDeLaParadeOuDeLaMain, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
@@ -43,7 +43,7 @@ import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from
 import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
-import { isUnarmed } from '../../engine/items';
+import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
 import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
@@ -498,13 +498,15 @@ export const TABLES = {
         const priest = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
         if (!priest || !raw) return { res };
         // LDB 13 l.159, LDB 43 l.107.
-        const taken = woundsFromHit(weapon, priest, res.location ?? 'corps', raw - bonus(effectiveChar(priest, 'endurance')), 0, 1, attacker.size);
+        const lieu = res.location ?? 'corps';
+        const cat = catalogueDu(etat);
+        const taken = woundsFromHit(weapon, priest, lieu, raw - bonus(effectiveChar(priest, 'endurance', cat)), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker.size, cat);
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, null, catalogueDu(etat));
+            loseWounds(priest, taken, attacker.id, consequences, null, cat);
             return consequences;
           },
         };

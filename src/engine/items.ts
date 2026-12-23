@@ -2135,6 +2135,22 @@ export function wornArmourPoints<I extends GabaritDObjet>(
   return armour;
 }
 
+/** Le jet pour toucher d'une touche, tel que l'armure le lit. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 */
+export interface JetPourToucher {
+  roll: number;
+  critical: boolean;
+  /** Le numéro de la Localisation : celui du dé qui l'a tirée, `null` quand la règle la désigne ; absent, le jet inversé.
+   *  CRB 036 l.19 ; AA 10 l.275-276 ; LDB 14 l.34 */
+  numeroDeLocalisation?: number | null;
+  /** Les Défauts d'armure que l'attaquant ignore (`defautsIgnoresDe`). CRB 021 l.676 */
+  defautsIgnores?: readonly string[];
+  tirDeFace?: boolean;
+}
+
+/** Les PA de `c` à `loc` qu'ignore une touche de `arme` au jet `jet` (`ignoredArmourAP`). */
+export const paIgnoresParLaTouche = (c: Combatant, loc: HitLocation, arme: Weapon | undefined, jet: JetPourToucher, cat: Catalogue): number =>
+  ignoredArmourAP(c, loc, { ...jet, empaleuse: !!arme && hasQuality(arme, 'empaleuse', cat) }, cat);
+
 /**
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce ; une pièce utilisable à
  * `loc` y comble les points faibles des types qu'elle nomme (`combleLesPointsFaibles`). Différence entre les PA dérivés
@@ -2144,13 +2160,14 @@ export function wornArmourPoints<I extends GabaritDObjet>(
 export function ignoredArmourAP(
   c: Combatant,
   loc: HitLocation,
-  hit: { roll: number; critical: boolean; empaleuse: boolean; defautsIgnores?: readonly string[]; tirDeFace?: boolean },
+  hit: JetPourToucher & { empaleuse: boolean },
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const items = c.items ?? [];
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
-  const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
+  const numero = hit.numeroDeLocalisation === undefined ? reverseRoll(hit.roll) : hit.numeroDeLocalisation;
+  const localisationPaire = numero !== null && numero % 2 === 0;
   const combles = new Set<string>(items.filter((d) => d.equipped && d.kind === 'armor' && d.locs?.includes(loc) && armureUtilisableA(d, loc))
     .flatMap((d) => resolveQualities(d, cat).flatMap(({ caps }) => caps?.combleLesPointsFaibles ?? [])));
   const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (

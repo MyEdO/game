@@ -175,6 +175,7 @@ import {
   paireTenue,
   porteLaParade,
   localisationATirer,
+  jetPourToucherDe,
 } from '../engine/combat';
 import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
@@ -542,6 +543,7 @@ import {
   retirerLesUnites,
   mainLibrePour,
   isRation,
+  type JetPourToucher,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -641,7 +643,7 @@ import {
   incidentDeTir,
   estATirer,
   oupsTire,
-  unitesDuTest,
+  jetDuTest,
   CLE_TIRAGE,
   type Maladresse,
   desDOups,
@@ -4391,7 +4393,7 @@ function appliquerLaTouche(
   // dispatcher générique (noyau/triggeredEffects). `location` (Assommante Tête) et `woundsDealt` (Venin
   // sur PB) alimentent les Conditions Flow de gating. LDB 85 l.98, l.278 ; LDB 14 l.159
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, jet: jetPourToucherDe(res), woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
   if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
@@ -4402,7 +4404,7 @@ function appliquerLaTouche(
   // les États « infligés par l'arme » sont propagés par le chemin GÉNÉRIQUE onHit (cf. `hitSecondary`).
   if (battle && res.hit && weapon.type === 'distance' && res.damage != null && attacker.pos && target.pos && !isOutOfAction(target, cat)) {
     const area = resolveWeaponArea(get, set, {
-      attacker, primaryTarget: target, weapon, damage: res.damage, location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
+      attacker, primaryTarget: target, weapon, damage: res.damage, jet: jetPourToucherDe(res), location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
     }, battleAreaTargets(get), battleRng());
     log.push(...evLines(area.lines, 'tir', attacker.id, target.id));
   }
@@ -4620,16 +4622,16 @@ function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defense
 }
 
 /** ÉCRIT la Maladresse de `porteur` sur `arme` (LDB 14 l.19) — ÉCRITURE UNIQUE des deux temps de
- *  Maladresse d'un coup. `incident` = l'Incident de Tir du tir qui l'a produite (`incidentDeTir`) : déjà résolu
- *  (LDB 14 l.34), ou à tirer sur sa table (CRB 036 l.102) ; `null` pour un jet de défense. Rend `true` quand un dé de sa
+ *  Maladresse d'un coup. `maladresse` = le Tableau des Oups ! à tirer, ou l'Incident de Tir du tir qui l'a produite
+ *  (`incidentDeTir`) : déjà résolu (LDB 14 l.34), ou à tirer sur sa table (CRB 036 l.102). Rend `true` quand un dé de sa
  *  grappe tient la main (`applyOups`). Celui dont le Destin tranche ce coup, ou l'a évité, n'en joue pas : évité, le coup
  *  ne laisse aucune pénalité ; sinon il est hors de combat. LDB 17 l.29-32 */
-function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, incident: ReturnType<typeof incidentDeTir>, suivant: QueueDuCoup): boolean {
+function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, maladresse: Maladresse, suivant: QueueDuCoup): boolean {
   const destin = destinEnAttente(get(), porteur.id);
   if (suivant.evitePar?.includes(porteur.id) || (destin?.source === 'hit' && estLeCoupDe(suivant, porteur.id, auteurDeLaCause(destin.cause)))) return false;
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
-  return applyOups(get, set, porteur, arme, incident ?? 'oups', new Map(), suivant) === MAIN_RENDUE;
+  return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
 
 /** CRB 047 l.21 */
@@ -4655,7 +4657,7 @@ const incidentDuCoup = (attacker: Combatant, weapon: Weapon, res: AttackResult, 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */
 function maladresseDeLAttaquant(get: Get, set: SetFn, attacker: Combatant, weapon: Weapon, res: AttackResult, suivant: QueueDuCoup): boolean {
   if (!attackerFumbled(res, weapon, attacker, get().catalogue)) return false;
-  return ecrireLaMaladresse(get, set, attacker, weapon, incidentDuCoup(attacker, weapon, res, get().catalogue), suivant);
+  return ecrireLaMaladresse(get, set, attacker, weapon, incidentDuCoup(attacker, weapon, res, get().catalogue) ?? { tableau: 'oups', jetDuTest: res.attackerDetail!.roll }, suivant);
 }
 
 /** Maladresse du DÉFENSEUR (Test opposé, LDB 14 l.13) : sa Parade/Esquive ratée sur un double, sur
@@ -4665,7 +4667,7 @@ function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, res: Att
   const arme = res.parryWeapon ?? defaultParryWeapon(target, get().catalogue);
   if (!arme || !res.defenderDetail || res.defenderDetail.mode === 'social' || isOutOfAction(target, get().catalogue)) return false;
   if (!defenderFumbled(res, target, get().catalogue)) return false;
-  return ecrireLaMaladresse(get, set, target, arme, null, suivant);
+  return ecrireLaMaladresse(get, set, target, arme, { tableau: 'oups', jetDuTest: res.defenderDetail.roll }, suivant);
 }
 
 /**
@@ -5045,17 +5047,21 @@ function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: read
     case 'misfire': {
       if (!r.explosion) break;
       const degats = effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + r.explosion.dr;
-      for (const cible of [c, ...exposes]) a.push(...toucherDeLOups(c, weapon, cible, brasDeLaMain('main'), degats, cat));
+      for (const cible of [c, ...exposes]) a.push(...toucherDeLOups(c, weapon, cible, brasDeLaMain('main'), degats, jetDeLOups(r, null), cat));
       break;
     }
   }
   return a;
 }
 
+/** Le jet pour toucher d'un Oups : le Test qui l'a causé, un échec, et le numéro de sa Localisation (`JetPourToucher`).
+ *  LDB 14 l.30, l.34 ; CRB 036 l.92 */
+const jetDeLOups = (r: OupsResolved, numeroDeLocalisation?: number | null): JetPourToucher => ({ roll: jetDuTest(r), critical: false, numeroDeLocalisation });
+
 /** Une touche qu'inflige l'Oups de `c` à `cible` : son coup, rattaché à la rangée, puis ce que ses Blessures font.
  *  LDB 14 l.30, l.34 ; MDG 12 l.464 ; AA 10 l.264 */
-function toucherDeLOups(c: Combatant, weapon: Weapon, cible: Combatant, lieu: HitLocation, degats: number, cat: Catalogue): Applique {
-  const { entree, blessures } = coupSansJet(weapon, c, cible, lieu, degats, cat);
+function toucherDeLOups(c: Combatant, weapon: Weapon, cible: Combatant, lieu: HitLocation, degats: number, jet: JetPourToucher, cat: Catalogue): Applique {
+  const { entree, blessures } = coupSansJet(weapon, c, cible, lieu, degats, jet, cat);
   const a: Applique = [{ ...entree, rattache: true }];
   loseWounds(cible, blessures, c.id, a, null, cat);
   return a;
@@ -5082,7 +5088,6 @@ const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
 
 /**
  * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
- * Le chiffre des unités du jet sert de DR pour les touches (l.30).
  *
  * POINT D'APPLICATION (#1508 T3b-4) : tant qu'un dé de sa grappe reste à jeter
  * (`desDeLaMaladresse`), RIEN n'est appliqué : l'étape s'ouvre
@@ -5103,8 +5108,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
   const { faits } = usureDeLOups(c, weapon, r, des, catalogue);
   log.push(...faits.map((f) => entreeDeFait(c, f)));
-  const force = forceDuPorteur(c, catalogue);
-  const units = r.roll % 10;
+  const degats = effectiveWeaponDamage(weapon, forceDuPorteur(c, catalogue), catalogue) + (jetDuTest(r) % 10);
   const exposes = exposesDeLOups(get(), c, weapon, r, catalogue);
   log.push(...oupsSansDe(c, weapon, r, exposes, catalogue));
   switch (r.kind) {
@@ -5127,8 +5131,8 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
     case 'hitAlly': {
       if (exposes.length) {
         const ally = exposes[(des.get(CLE_ALLIE) ?? 1) - 1];
-        const loc = hitLocationByShape(reverseRoll(r.roll), ally.bodyShape, catalogue);
-        log.push(...toucherDeLOups(c, weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, catalogue)); // LDB 13 l.159
+        const loc = hitLocationByShape(reverseRoll(jetDuTest(r)), ally.bodyShape, catalogue);
+        log.push(...toucherDeLOups(c, weapon, ally, loc, degats, jetDeLOups(r), catalogue)); // LDB 13 l.159
       }
       break;
     }
@@ -5139,8 +5143,9 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
         log.push({ ...entreeDeDonnee({ category: 'artilleryMisfire', id: salve.id }, { nature: 'prose' }), rattache: true });
         for (let coup = 1; coup <= salve.hits; coup++) {
           for (const s of salve.touches) {
-            const loc = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : lieuTire(tableDeLocalisation(s.bodyShape ?? 'humanoide', catalogue), des.get(cleDeSalve(coup, s)), catalogue);
-            log.push(...toucherDeLOups(c, weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + unitesDuTest(r), catalogue));
+            const numero = des.get(cleDeSalve(coup, s)) ?? null;
+            const loc = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : lieuTire(tableDeLocalisation(s.bodyShape ?? 'humanoide', catalogue), numero ?? undefined, catalogue);
+            log.push(...toucherDeLOups(c, weapon, s, loc, degats, jetDeLOups(r, numero), catalogue));
           }
         }
       }

@@ -157,7 +157,9 @@ import {
   prisesEntieres,
   retirerLesUnites,
   unitesDeLObjet,
+  paIgnoresParLaTouche,
   type ContexteDeNaissanceDObjet,
+  type JetPourToucher,
   type TrappingResolver,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
@@ -970,6 +972,8 @@ export interface OpsCtx {
    *  d'arme (`woundsFromHit` : qualités + armure à `location` + BE). Posé par le routeur d'attaque (S4) et
    *  par les effets d'AIRE d'une arme (munitions). Absent → l'op reste en mode Formula. */
   weapon?: Weapon;
+  /** Le jet pour toucher de ce coup d'arme, que lit l'armure de la cible. LDB 63 l.86 ; CRB 087 l.48 */
+  jet?: JetPourToucher;
   /** L'arme TENUE que vise le coup courant (l'arme de parade du désarmé, CRB 021 l.195) : l'op `disarm` la fait perdre au
    *  lieu de résoudre la main depuis `location`. */
   armeVisee?: Weapon;
@@ -1155,7 +1159,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
@@ -1605,7 +1609,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // MODE COUP D'ARME (S1) : délègue au résolveur partagé `woundsFromHit` → qualités d'arme
         // (Perforante/Empaleuse), armure à la `ctx.location` et BE, sans dupliquer la mitigation.
         if (o.weaponHit && ctx.weapon) {
-          const n = woundsFromHit(ctx.weapon, target, ctx.location ?? 'corps', raw, o.extraAP ?? 0, o.min ?? 1, ctx.caster?.size, cat);
+          const lieu = ctx.location ?? 'corps';
+          const ignores = ctx.jet ? paIgnoresParLaTouche(target, lieu, ctx.weapon, ctx.jet, cat) : 0;
+          const n = woundsFromHit(ctx.weapon, target, lieu, raw, (o.extraAP ?? 0) - ignores, o.min ?? 1, ctx.caster?.size, cat);
           ctx.blessuresRecues = n;
           ctx.woundsDealt = loseWounds(target, n, auteur, sortie, null, cat, undefined, sourceDuLot(ctx)); // PB réellement perdus (drain/Vol de vie suivant)
           break;

@@ -112,7 +112,8 @@ import {
 import type { MitigationDesBlessures } from './faits';
 import type { ChiffresDuCoup, EntreeDuCoup } from './journal';
 import {
-  ignoredArmourAP,
+  paIgnoresParLaTouche,
+  type JetPourToucher,
   activeLoadout,
   porteeDeTir,
   unarmedWeapon,
@@ -135,7 +136,6 @@ import {
   parryDRAdjust,
   qualityDamageStep,
   craftTestDRAdjust,
-  hasQuality,
   canFireWhileEngaged as qCanFireWhileEngaged,
   attackDRAdjust,
   vsDefenseDRAdjust,
@@ -1987,7 +1987,7 @@ export function compteDuCoup(
   }
   const coupCritique = compte.critiques.some((c) => estUnCoupCritique(c.origine));
   return {
-    compte: relancee ? sansLeCoupCritiqueIgnore(compte, res.attackerRoll, lieuDuDouble ? cible : devie, lieuDuDouble ?? lieu, cat) : compte,
+    compte: relancee ? sansLeCoupCritiqueIgnore(compte, res.attackerRoll, devie, lieuDuDouble ?? lieu, cat) : compte,
     ...lieux, coupCritique,
   };
 }
@@ -2077,10 +2077,14 @@ export type IncidentDuCoup =
   | { id: 'tirDevieDansLaMelee' | 'riposte' | 'reactionDeBouclier' | 'reveil' }
   | { id: 'martyr'; pretre: PlayerText };
 
-/** Une touche sans jet d'attaque, à ses Dégâts `degats` sur `lieu` : son entrée de journal, ses Blessures à perdre.
+/** Le jet pour toucher de l'attaque `res`, tel qu'une autre cible du même coup le subit. LDB 62 l.254 ; AA 08 l.93 */
+export const jetPourToucherDe = (res: Pick<AttackResult, 'attackerRoll' | 'critical' | 'defautsIgnores'>): JetPourToucher =>
+  ({ roll: res.attackerRoll, critical: !!res.critical, ...(res.defautsIgnores ? { defautsIgnores: res.defautsIgnores } : {}) });
+
+/** Une touche sans attaque, à ses Dégâts `degats` sur `lieu`, au jet `jet` : son entrée de journal, ses Blessures à perdre.
  *  LDB 14 l.30, l.34 ; LDB 13 l.159 ; MDG 12 l.464 ; AA 10 l.264 */
-export function coupSansJet(arme: Weapon, attaquant: Combatant, cible: Combatant, lieu: HitLocation, degats: number, cat: Catalogue): { entree: EntreeDuCoup; blessures: number } {
-  const blessures = woundsFromHit(arme, cible, lieu, degats, 0, 1, attaquant.size, cat);
+export function coupSansJet(arme: Weapon, attaquant: Combatant, cible: Combatant, lieu: HitLocation, degats: number, jet: JetPourToucher, cat: Catalogue): { entree: EntreeDuCoup; blessures: number } {
+  const blessures = woundsFromHit(arme, cible, lieu, degats, -paIgnoresParLaTouche(cible, lieu, arme, jet, cat), 1, attaquant.size, cat);
   const issue: ToucheDuCoup = { id: 'touche', attaquant: nomDe(attaquant), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' }, ...(cible.id === attaquant.id ? { surSoi: true } : {}) };
   return { entree: entreeDuCoup({ issue }, { lieu, relance: false, critique: false, degats, blessures }), blessures };
 }
@@ -2174,9 +2178,7 @@ function applyHit(
   // LDB 63 l.86, l.90 ; LDB 63 l.78 ; CRB 021 l.676 ; #1595 c.6225326419 R2.
   const tirDeFace = weapon.type === 'distance' && !!derivation.deFace; // ADE3 27 l.15
   const defautsIgnores = defautsIgnoresDe(attacker, weapon, cat);
-  const ignoredAP = loc ? ignoredArmourAP(defender, loc, {
-    roll: atkBd.roll, critical: isCritical, empaleuse: hasQuality(weapon, 'empaleuse', cat), defautsIgnores, tirDeFace,
-  }, cat) : 0;
+  const ignoredAP = loc ? paIgnoresParLaTouche(defender, loc, weapon, { roll: atkBd.roll, critical: isCritical, defautsIgnores, tirDeFace }, cat) : 0;
   // Tir sûr (LDB 10) : ignore niveau PA de la cible au tir.
   const sureShot = weapon.type === 'distance' ? talentRangedAPIgnore(attacker, cat) : 0;
   const paExterne: PaExterne[] = [...(paDOpposition ? [paDOpposition] : []), ...(sureShot ? [{ montant: -sureShot }] : [])];
@@ -2231,9 +2233,7 @@ export function woundsAtCritLocation(
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
   if (res.degatsTransferes) return 0;
   const profil = profilDuCoup(weapon, !!res.retenu, cat);
-  const ignoredAP = ignoredArmourAP(defender, location, {
-    roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat), defautsIgnores: res.defautsIgnores, tirDeFace: res.tirDeFace,
-  }, cat);
+  const ignoredAP = paIgnoresParLaTouche(defender, location, profil, { ...jetPourToucherDe(res), critical: true, tirDeFace: res.tirDeFace }, cat);
   return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, undefined, cat);
 }
 
