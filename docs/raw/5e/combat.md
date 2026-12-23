@@ -185,7 +185,7 @@ Les descriptions vivantes sont encouragées, et le GM peut récompenser un bon r
 
 ### Move
 
-Les distances exactes sont **en général sans importance** : le **Movement Attribute** sert de guide, et le GM dit si une destination est trop lointaine pour un seul Turn (`CRB 034 l.15`). Un mouvement **difficile** (escalade, saut — fiche [`deplacement`](deplacement.md), `CRB 032`) peut exiger un Skill Test ; dans ce cas il **consomme aussi l'Action** (`CRB 034 l.17`). Distances, charge, désengagement et fuite : topics [MOVING IN COMBAT — MOVEMENT TABLE et Sprinting](#moving-in-combat--movement-table-et-sprinting) et [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing) (`CRB 034 l.19`).
+Les distances exactes sont **en général sans importance** : le **Movement Attribute** sert de guide, et le GM dit si une destination est trop lointaine pour un seul Turn (`CRB 034 l.15`). Un mouvement **difficile** (escalade, `CRB 032 l.13-17` ; saut, [deplacement.md](deplacement.md#leaping--le-saut)) peut exiger un Skill Test ; dans ce cas il **consomme aussi l'Action** (`CRB 034 l.17`). Distances, charge, désengagement et fuite : topics [MOVING IN COMBAT — MOVEMENT TABLE et Sprinting](#moving-in-combat--movement-table-et-sprinting) et [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing) (`CRB 034 l.19`).
 
 ### Action
 
@@ -237,7 +237,7 @@ Comme Action, on **choisit une Skill à employer défensivement** : jusqu'au dé
 - [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque)
 - [Leadership in Combat — ordres, ralliement et transfert de Momentum](#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum) — Tests en Free Action
 - [MAKING A TEST — déclenchement et procédure du Test](tests.md#making-a-test--déclenchement-et-procédure-du-test)
-- fiche [`deplacement`](deplacement.md) — escalade, saut (`CRB 032`)
+- [Leaping — le saut](deplacement.md#leaping--le-saut) et [Climbing — la vitesse sur une échelle](deplacement.md#climbing--la-vitesse-sur-une-échelle)
 - [CASTING TEST — le Test d'incantation](magie.md#casting-test--le-test-dincantation)
 - aires `competences`, `talents` (fiches à extraire)
 

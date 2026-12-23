@@ -1,42 +1,107 @@
-import { Scene, heightAt, surfaceDAtterrissage } from './scene';
+import { Scene, heightAt, isWalkable, surfaceDAtterrissage, type Atterrissage } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import type { Pt } from './path';
-import { jumpNeedsTest } from '../../engine/movement';
+import { atterrissagesDeSaut, footFits, pointDeCase, type Pt } from './path';
+import { difficulteDuSaut, drDuSaut, porteesDuSaut } from '../../engine/movement';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { chebyshev } from '../../engine/grid';
 import { testDeRegle } from '../../engine/reglesChiffrees';
+import { footprintTiles } from './footprint';
+import { memoByRefDeps } from './sceneMemo';
 
 export type JumpPlan =
   | { kind: 'free' }
-  | { kind: 'test'; flow: Flow }
-  | { kind: 'none'; raison: 'aucune-surface' }; // un échec tomberait sur rien (`surfaceDAtterrissage`)
+  | { kind: 'test'; flow: Extract<Flow, { kind: 'test' }> }
+  | { kind: 'none'; raison: 'aucune-surface' }; // un échec tomberait sur rien (`receptionDuSaut`)
+
+/** Qui saute, quand ce n'est pas le groupe : l'empreinte du corps, ceux qui tombent à l'échec, et les appuis où il peut
+ *  tomber. */
+export interface SauteurDuCombat {
+  foot: number;
+  tombants: readonly string[];
+  appuiAdmissible: (appui: Pt) => boolean;
+}
+
+/** Où tombe qui manque son saut `takeoff`→`landing` : sous la première case du gouffre (`surfaceDAtterrissage`), l'empreinte
+ *  du sauteur ancrée à la première case du saut où elle y tient entière. */
+function receptionDuSaut(scene: Scene, takeoff: Pt, landing: Pt, sauteur: SauteurDuCombat | undefined, cat: Catalogue): Atterrissage {
+  const dx = Math.sign(landing.x - takeoff.x), dy = Math.sign(landing.y - takeoff.y);
+  const foot = sauteur?.foot ?? 1;
+  const z = takeoff.z ?? 0;
+  const admis = sauteur?.appuiAdmissible;
+  for (let k = 1; k < chebyshev(landing, takeoff); k++) {
+    const ancre = { x: takeoff.x + dx * k, y: takeoff.y + dy * k };
+    const cases = footprintTiles(ancre, foot);
+    const vide = cases.find((c) => !isWalkable(scene, c.x, c.y, z, undefined, cat));
+    if (!vide) continue;
+    const sol = surfaceDAtterrissage(scene, vide.x, vide.y, heightAt(scene, takeoff.x, takeoff.y, z), undefined, admis, cat);
+    if (sol.kind === 'aucune-surface') return sol;
+    const zSol = sol.to.z ?? 0;
+    if (cases.every((c) => isWalkable(scene, c.x, c.y, zSol, undefined, cat) && (!admis || admis({ ...c, z: zSol })))) return { ...sol, to: { ...ancre, z: zSol } };
+  }
+  return { kind: 'aucune-surface' };
+}
 
 /**
  * Traduit un pas de SAUT (`takeoff`→`landing`, en cases cardinales) en plan jouable, SANS flux dédié :
- *  - dans la portée libre (Saut LDB 15 l.76) → franchissement d'office (`free`) ;
- *  - au-delà → l'Effet `test` existant (Test de la fiche `saut`) dont l'ÉCHEC déclenche `fall` sur
- *    la surface d'atterrissage du gouffre (`surfaceDAtterrissage`) ; sans surface → refus `aucune-surface`.
+ *  - dans la portée libre (`porteesDuSaut`) → franchissement d'office (`free`) ;
+ *  - au-delà → l'Effet `test` existant (Test de la fiche `saut`, au DR que demande la distance, `drDuSaut`) dont l'ÉCHEC
+ *    déclenche `fall` sur la réception du gouffre (`receptionDuSaut`) ; sans surface → refus `aucune-surface`.
  * `runUpCases` = élan en ligne droite avant décollage, mesuré en mètres à l'échelle de la scène et comparé à `M` mètres :
- * Test `avec-elan` ou `sans-elan` de la fiche `saut`. LDB 15 l.76
+ * Test `avec-elan` ou `sans-elan` de la fiche `saut`. `sauteur` absent : le groupe. LDB 15 l.76 ; CRB 032 l.21-23, l.39
  */
-export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue): JumpPlan {
+export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue, sauteur?: SauteurDuCombat): JumpPlan {
   const dist = chebyshev(landing, takeoff);
   const mpt = sceneMetresPerTile(scene);
-  if (!jumpNeedsTest(movement, dist, mpt)) return { kind: 'free' };
-  const dx = Math.sign(landing.x - takeoff.x), dy = Math.sign(landing.y - takeoff.y);
-  const gap = { x: takeoff.x + dx, y: takeoff.y + dy }; // 1re case du gouffre franchi
-  const hDepart = heightAt(scene, takeoff.x, takeoff.y, takeoff.z ?? 0);
-  const sol = surfaceDAtterrissage(scene, gap.x, gap.y, hDepart, undefined, undefined, cat);
+  if (dist <= porteesDuSaut(movement, mpt, cat).libre) return { kind: 'free' };
+  const sol = receptionDuSaut(scene, takeoff, landing, sauteur, cat);
   if (sol.kind === 'aucune-surface') return { kind: 'none', raison: 'aucune-surface' };
   // Chute = hauteur métrique entre la surface de décollage et celle d'atterrissage (LDB 15 l.80).
-  const metres = Math.max(0, hDepart - sol.hauteur);
+  const metres = Math.max(0, heightAt(scene, takeoff.x, takeoff.y, takeoff.z ?? 0) - sol.hauteur);
   const test = testDeRegle('saut', runUpCases * mpt >= movement ? 'avec-elan' : 'sans-elan', cat);
-  const fall: Effect = { type: 'fall', target: 'groupe', metres, to: sol.to };
+  const requireSL = drDuSaut(movement, dist * mpt, cat);
+  const chutes: Effect[] = sauteur
+    ? sauteur.tombants.map((heroId) => ({ type: 'fall', target: 'heros', heroId, metres, to: sol.to }))
+    : [{ type: 'fall', target: 'groupe', metres, to: sol.to }];
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
   const stake = combatStakeRef('saut-test', { values: { metres } }, cat);
-  return { kind: 'test', flow: testFlow<Effect>({ ...test, stake }, EMPTY_FLOW, flowFromEffects([fall])) };
+  const jete = { ...test, difficulty: difficulteDuSaut(test.difficulty, movement, cat), ...(requireSL ? { requireSL } : {}), stake };
+  return { kind: 'test', flow: testFlow<Effect>(jete, EMPTY_FLOW, flowFromEffects(chutes)) as Extract<Flow, { kind: 'test' }> };
+}
+
+/** Un saut de la scène : de la case `de` à la case `arrivee`, en `cases`. */
+export interface SautDeLaScene {
+  de: Pt;
+  arrivee: Pt;
+  cases: number;
+}
+
+const sautsParScene = memoByRefDeps<Scene, Map<string, readonly SautDeLaScene[]>>();
+
+/** Les sauts de `scene` que la réussite du Test couvre (`porteesDuSaut`) pour un corps de Mouvement de saut `movement` et
+ *  d'empreinte `foot`, de toute case où il se tient, occupants à part. Calculés une fois par scène et par corps. PUR.
+ *  LDB 15 l.76 ; CRB 032 l.39 */
+export function sautsDeLaScene(scene: Scene, movement: number, foot: number, cat: Catalogue): readonly SautDeLaScene[] {
+  const jump = porteesDuSaut(movement, sceneMetresPerTile(scene), cat).reussi;
+  if (jump < 2) return [];
+  const parCorps = sautsParScene(scene, [cat], () => new Map());
+  const cle = `${movement}|${foot}`;
+  const connus = parCorps.get(cle);
+  if (connus) return connus;
+  const blocked = new Set<string>();
+  const sauteur: SauteurDuCombat = { foot, tombants: [], appuiAdmissible: () => true };
+  const trouves: SautDeLaScene[] = [];
+  for (const { z } of scene.layers)
+    for (let y = 0; y < scene.dimensions.h; y++)
+      for (let x = 0; x < scene.dimensions.w; x++) {
+        if (!footFits(scene, x, y, z, foot, blocked, cat)) continue;
+        const de = pointDeCase(x, y, z);
+        for (const arrivee of atterrissagesDeSaut(scene, de, { blocked, foot, jump }, cat))
+          if (planJump(scene, de, arrivee, movement, 0, cat, sauteur).kind !== 'none') trouves.push({ de, arrivee, cases: chebyshev(arrivee, de) });
+      }
+  parCorps.set(cle, trouves);
+  return trouves;
 }

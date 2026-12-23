@@ -30,6 +30,7 @@ import { lecturesDuTestCombine } from './soldeDuJet';
 import { previewCast } from './combatFlow';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
+import { tableTotale } from '../lib/tableTotale';
 
 type Coeur = '4e' | '5e';
 type Issue = { success: boolean; sl: number };
@@ -369,7 +370,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
     const ops = skillModsDe(entree);
     applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Témoin', defaultDurationRounds: 3, now: 0, rng: deFixe(1), catalogue: cat });
     const valeur = (x: Combatant, id: string) => testValue(x, { skill: { id } }, undefined, cat);
-    return Object.fromEntries([...new Set([...ops.map((o) => o.skill.id), 'survie-en-exterieur'])].map((id) => [id, valeur(c, id) - valeur(nu, id)]));
+    return tableTotale([...new Set([...ops.map((o) => o.skill.id), 'survie-en-exterieur'])], (id) => valeur(c, id) - valeur(nu, id));
   };
   it.each([
     ...(coeur === '4e' ? [['drunkenness', 'bravoure-marienburgher', { calme: 20 }], ['spells', 'langue-bestiale', { 'emprise-sur-les-animaux': 20, dressage: 20 }]] as const : []),

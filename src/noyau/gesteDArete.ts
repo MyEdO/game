@@ -37,8 +37,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { placeCombatant } from './monde/spawn';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
-import { tileKey } from './monde/path';
-import { moveEnv } from './monde/combatGeometry';
+import { arriveeOccupee } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
 import { refuserGeste } from './refusVisible';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
@@ -281,15 +280,6 @@ function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant)
   if (battle) return [initiateur];
   const groupe = effectTargets(get(), 'groupe');
   return [initiateur, ...groupe.filter((c) => c.id !== initiateur.id)];
-}
-
-/** La case d'arrivée d'un franchissement (`planFranchissement`) est-elle interdite au mobile en combat ?
- *  Transit bloqué OU arrêt interdit — les deux ensembles du `MoveEnv` (on ne finit jamais sur une autre
- *  créature, `combatGeometry.ts:cannotStopOn`). */
-function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
-  const env = moveEnv(battle, mover, cat);
-  const k = tileKey(to.x, to.y, to.z ?? 0);
-  return env.blocked.has(k) || !!env.noStop?.has(k);
 }
 
 /** SOLDE de l'Action/du Mouvement d'un tour à la tentative de saut (`reglerLaChute`) — nommé pour être

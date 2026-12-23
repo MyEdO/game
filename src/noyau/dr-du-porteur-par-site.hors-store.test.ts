@@ -31,6 +31,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
 import { forceCrewRole, rollCrewRole } from './shipManeuver';
+import { tableTotale } from '../lib/tableTotale';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -71,7 +72,7 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
     },
     lu: (b) => b.getState().pendingAttack!.result!.attackerDetail!,
   },
-  ...Object.fromEntries((['parade', 'esquive'] as const).map((mode) => [mode, {
+  ...tableTotale(['parade', 'esquive'], (mode) => ({
     flux: 'defense' as const, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
     ouvrir: (over: Partial<Combatant>, cat: Catalogue) => {
       const [h, e] = [heros(over), ennemi()];
@@ -82,7 +83,7 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
       return banc;
     },
     lu: (b: Banc) => b.getState().pendingDefense!.result!.defenderDetail!,
-  }])),
+  })),
   'coup dans le dos': {
     flux: 'fuite', pid: 'h', skill: 'corps-a-corps',
     ouvrir: (over, cat) => {
