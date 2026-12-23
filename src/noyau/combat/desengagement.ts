@@ -13,7 +13,7 @@ import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import { possesses, testValue } from '../../engine/skills';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe } from '../../geometry/grid';
 import { departSansDesengagement, isEngagedWith } from '../../engine/engagement';
 import { isOutOfAction } from '../../engine/conditions';
 import { groupAdvantage } from '../../engine/advantagePool';
@@ -119,7 +119,7 @@ export function peutFuir(ctx: CtxDeFuite): boolean {
   const { active, battle, scene } = ctx;
   return !refusDeFuirSousEffet(active)
     && adversairesEngages(ctx).length > 0
-    && !refusDuMouvement(battle, active, sceneMetresPerTile(scene))
+    && !refusDuMouvement(battle, active, echelleDe(scene))
     && !refusDuBinome(scene, battle, active)
     && !refusDeLaMontureEmportee(battle, active);
 }

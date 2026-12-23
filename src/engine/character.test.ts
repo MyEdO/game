@@ -9,19 +9,21 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { availableChars, candidatsDuSlot, designationsFor, skillSlots, talentSlots } from './careerSlots';
 import { isCareerLevelComplete, validateCareerChange } from './advancement';
-import { modeleDe } from './modeleDeProgression';
+import { especeDuModele, modeleDe } from './modeleDeProgression';
 import { isHeld } from './weaponLoad';
 import { loadoutSetActive, recomputeLoadout } from './items';
 import { findTableEntry } from './tables';
+import { rollDice, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Combatant } from './types';
+import { CHAR_KEYS, type Combatant } from './types';
+import { tableTotale } from '../lib/tableTotale';
 import { toBrass } from './money';
 import {
   fluxDeCreation,
   speciesSkillDefaults,
-  resolveSpeciesTalents,
   resolveSpeciesTalentsDetail,
   createHero,
+  heroDesChoix,
   competencesDeCarriere,
   libreDEspece,
   repartitionDeCarriere,
@@ -46,6 +48,44 @@ const REIK = 'humains-reiklander';
 const TABLE = { id: 'talents-aleatoires' } as const;
 const sp = () => findSpeciesById(REIK)!;
 
+/** L'espèce `id` sans ses tirages de Talents. */
+const sansTirage = (id: string) => ({ ...findSpeciesById(id)!, talents: findSpeciesById(id)!.talents.filter((t) => !('table' in t)), facultatifs: [] });
+
+type Source = Parameters<typeof resolveSpeciesTalentsDetail>[2];
+/** Les jets des Talents d'espèce tombés au flux de la graine `seed`, comme `createHero` les tire, un rang de plus par
+ *  relance de `relances` ; l'utilisation que personne ne choisit au même flux. */
+const aLaGraine = (seed: number, relances: Record<string, number> = {}): Source => {
+  const flux = new Map<string, RNG>();
+  return {
+    jetTombe: (adresse, rang, de) => {
+      if (rang > (relances[adresse] ?? 0)) return undefined;
+      flux.set(adresse, fluxDeCreation(seed, 'talents', adresse, rang));
+      return rollDice(de, flux.get(adresse)!);
+    },
+    utilisationParDefaut: (adresse, libres) => libres[(flux.get(adresse) ?? fluxDeCreation(seed, 'specialisations', adresse)).int(0, libres.length - 1)],
+  };
+};
+/** Aucun jet tombé : chaque tirage reste à faire. */
+const SANS_JET: Source = { jetTombe: () => undefined };
+
+// #6127
+describe('heroDesChoix — le héros des seuls choix posés, sans dé', () => {
+  const bati = (traits: ReturnType<typeof sp>['traits']) => heroDesChoix({
+    idNeuf: idsDeTest, careerId: 'soldat', label: 'x', espece: { ...sp(), traits }, speciesTalents: [],
+    characteristics: tableTotale(CHAR_KEYS, () => 30), dotations: { objets: [], sommes: [], mentions: [] },
+  }, cat);
+
+  it('un choix absent reste vide : aucun Talent, aucune Compétence d’espèce', () => {
+    const h = bati([]);
+    expect(h.talents).toEqual([]);
+    expect(h.skills.map((s) => s.id)).not.toContain('evaluation');
+  });
+
+  it('une fourchette d’Indice à tirer lève, au lieu de tirer', () => {
+    expect(() => bati([{ id: 'peur', plage: { min: 1, max: 2 } }])).toThrow(/fourchette/);
+  });
+});
+
 describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 05 l.484)', () => {
   it('par défaut : 3 premières compétences +5, 3 suivantes +3', () => {
     const m = speciesSkillDefaults(sp(), undefined, undefined, cat);
@@ -63,7 +103,7 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
   const horsTableau = talents.find((t) => !DU_TABLEAU.has(t.id) && !poolDeSpecs(t, cat).length)!;
   const tirage = (seed: number, possedes: RefDesignee[] = [], opts: { randomSpecPicks?: Record<string, string> } = {}, catDeTirage = cat) => {
     const prealables = [...possedes, ...Array.from({ length: PREALABLES - possedes.length }, () => ({ id: horsTableau.id }))];
-    const out = resolveSpeciesTalentsDetail({ ...sp(), talents: [...prealables, { pick: 1, table: TABLE }] }, { seed, ...opts }, catDeTirage);
+    const out = resolveSpeciesTalentsDetail({ ...sp(), talents: [...prealables, { pick: 1, table: TABLE }] }, opts, aLaGraine(seed), catDeTirage).talents;
     const t = out[out.length - 1];
     return { ref: t.ref, doublon: t.tirage!.doublon };
   };
@@ -123,26 +163,25 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
       'doue-en-calcul tres-resistant affable maitre-artisan guerrier-ne doue-en-calcul!',
       'ame-pure vision-nocturne doigts-de-fee sixieme-sens imperturbable attirant',
     ];
-    const suite = (seed: number) => resolveSpeciesTalentsDetail({ ...sp(), talents: [{ pick: 6, table: TABLE }] }, { seed }, cat)
+    const suite = (seed: number) => resolveSpeciesTalentsDetail({ ...sp(), talents: [{ pick: 6, table: TABLE }] }, {}, aLaGraine(seed), cat).talents
       .map((t) => `${t.ref.id}${t.tirage!.doublon ? '!' : ''}`).join(' ');
     expect(TEMOIN.map((_, i) => suite(i + 1))).toEqual(TEMOIN);
   });
 });
 
-describe('resolveSpeciesTalents — fixes / choix / aléatoires', () => {
+describe('resolveSpeciesTalentsDetail — fixes / choix / aléatoires', () => {
   const affable = { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } };
   const perspicaceChoisi = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
   it('Reiklander : Destinée (fixe), un choix résolu, et 3 tirages à leur adresse', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 7, speciesTalentChoices: affable }, cat);
+    const out = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(7), cat).talents;
     expect(out).toHaveLength(5);
     expect(out.map((t) => t.ref)).toEqual([{ id: 'affable' }, { id: 'destinee' }, ...out.slice(2).map((t) => t.ref)]);
     expect(out.flatMap((t) => (t.tirage ? [t.tirage.adresse] : []))).toEqual([0, 1, 2].map((j) => adresseDeCreation.especeTirage(2, j)));
   });
 
-  it('LDB 05 l.484 : une entrée « A ou B » sans choix ne donne aucun Talent, à toute graine', () => {
-    const graines = Array.from({ length: 40 }, (_, i) => i);
-    expect(graines.map((seed) => resolveSpeciesTalents(sp(), { seed, talentsRolled: false }, cat))).toEqual(graines.map(() => [{ id: 'destinee' }]));
+  it('LDB 05 l.484 : une entrée « A ou B » sans choix ne donne aucun Talent, à quelque jet que ce soit', () => {
+    expect(resolveSpeciesTalentsDetail(sp(), {}, SANS_JET, cat).talents).toEqual([{ ref: { id: 'destinee' }, acquis: true }]);
   });
 
   it('LDB 05 l.484 : `createHero` sans choix tire l\'option « A ou B » au dé de la création, la même pour la même graine', () => {
@@ -155,63 +194,105 @@ describe('resolveSpeciesTalents — fixes / choix / aléatoires', () => {
   });
 
   it('le choix « A ou B » est surchargeable, par adresse d\'emplacement', () => {
-    const out = resolveSpeciesTalents(sp(), { seed: 7, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } }, cat);
+    const out = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } }, aLaGraine(7), cat).talents.map((t) => t.ref);
     expect(out).toContainEqual({ id: 'perspicace' });
     expect(out).not.toContainEqual({ id: 'affable' });
   });
 
   it('LDB 05 l.484 : une option hors des choix « A ou B » est refusée, jamais remplacée par un tirage', () => {
-    expect(() => resolveSpeciesTalents(sp(), { seed: 7, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'vision-nocturne' } } }, cat)).toThrow(/hors des options/);
+    expect(() => resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'vision-nocturne' } } }, SANS_JET, cat)).toThrow(/hors des options/);
   });
 
   // Graine 169 : Doué en calcul au tirage 0 puis au tirage 1.
   const tirage1 = adresseDeCreation.especeTirage(2, 1);
   it('LDB 05 l.484 : un doublon est GARDÉ sans relance décidée', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable }, cat);
+    const out = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(169), cat).talents;
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doue-en-calcul', 0, true], ['sixieme-sens', 0, false],
     ]);
   });
 
   it('LDB 05 l.484 : la relance décidée remplace CE SEUL tirage, les autres gardent leur d100', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } }, cat);
+    const out = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(169, { [tirage1]: 1 }), cat).talents;
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doigts-de-fee', 1, false], ['sixieme-sens', 0, false],
     ]);
   });
 
   it('une relance au-delà du premier non-doublon est ignorée', () => {
-    const une = resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } }, cat);
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 5 } }, cat)).toEqual(une);
+    const une = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(169, { [tirage1]: 1 }), cat).talents;
+    expect(resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(169, { [tirage1]: 5 }), cat).talents).toEqual(une);
   });
 
   // Graine 5 : Perspicace au tirage 1 — doublon sous « Perspicace », pas sous « Affable ».
   it('le statut doublon d\'un tirage suit les Talents résolus avant lui (choix « A ou B »), à d100 inchangé', () => {
-    const perspicace = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi }, cat);
-    const avecAffable = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable }, cat);
-    expect(perspicace[3]).toEqual({ ref: { id: 'perspicace' }, tirage: { adresse: tirage1, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: true, utilisations: [] } });
-    expect(avecAffable[3]).toEqual({ ref: { id: 'perspicace' }, tirage: { adresse: tirage1, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: false, utilisations: [] } });
+    const perspicace = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: perspicaceChoisi }, aLaGraine(5), cat).talents;
+    const avecAffable = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(5), cat).talents;
+    expect(perspicace[3]).toEqual({ ref: { id: 'perspicace' }, acquis: true, tirage: { adresse: tirage1, table: TABLE, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: true, utilisations: [] } });
+    expect(avecAffable[3]).toEqual({ ref: { id: 'perspicace' }, acquis: true, tirage: { adresse: tirage1, table: TABLE, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: false, utilisations: [] } });
     expect(avecAffable.slice(2).map((t) => t.ref)).toEqual(perspicace.slice(2).map((t) => t.ref));
   });
 
   it('une relance devenue sans objet (le tirage n\'est plus un doublon) ne s\'applique pas', () => {
-    const relance = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } }, cat);
-    expect(relance).toEqual(resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable }, cat));
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi, talentRerolls: { [tirage1]: 1 } }, cat)[3].tirage?.rang).toBe(1);
+    const relance = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(5, { [tirage1]: 1 }), cat).talents;
+    expect(relance).toEqual(resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(5), cat).talents);
+    expect(resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: perspicaceChoisi }, aLaGraine(5, { [tirage1]: 1 }), cat).talents[3].tirage?.rang).toBe(1);
   });
 
   it('l\'option « A ou B » se garde par son identité (`cleDOption`), quel que soit l\'ordre de `of`', () => {
     const inverse = { ...sp(), talents: sp().talents.map((t) => ('of' in t ? { ...t, of: [...t.of].reverse() } : t)) };
-    const fixes = (espece: typeof inverse) => resolveSpeciesTalents(espece, { seed: 1, talentsRolled: false, speciesTalentChoices: affable }, cat);
+    const fixes = (espece: typeof inverse) => resolveSpeciesTalentsDetail(espece, { speciesTalentChoices: affable }, SANS_JET, cat).talents.map((t) => t.ref);
     expect(fixes(sp())).toEqual([{ id: 'affable' }, { id: 'destinee' }]);
     expect(fixes(inverse)).toEqual(fixes(sp()));
   });
 
-  it('#393 : `talentsRolled: false` résout les tirages sans les rendre ; absent, ils sont rendus', () => {
-    const tous = resolveSpeciesTalentsDetail(sp(), { seed: 169 }, cat);
-    expect(tous.filter((t) => t.tirage)).toHaveLength(3);
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentsRolled: false }, cat)).toEqual(tous.filter((t) => !t.tirage));
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentsRolled: true }, cat)).toEqual(tous);
+  it('un tirage sans jet tombé est à faire, à son adresse et à son rang, sans Talent ; les autres sont résolus', () => {
+    const tombes: Record<string, number[]> = { [tirage1]: [67] };
+    const { talents: resolus, aTirer } = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, { jetTombe: (a, rang) => tombes[a]?.[rang] }, cat);
+    expect(resolus.map((t) => t.ref.id)).toEqual(['affable', 'destinee', 'perspicace']);
+    expect(aTirer).toEqual([0, 2].map((j) => ({ adresse: adresseDeCreation.especeTirage(2, j), rang: 0, table: TABLE })));
+  });
+
+  it('CRB 006 l.29 : sous la relance imposée, un doublon ne donne rien et appelle le rang suivant ; hors d’elle, il est gardé', () => {
+    const deux = { jetTombe: (_: string, rang: number) => [67][rang] };
+    const parcours = (relanceImposee: boolean) => resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, { ...deux, relanceImposee }, cat);
+    expect(parcours(true).aTirer.map((x) => [x.adresse, x.rang])).toEqual([1, 2].map((j) => [adresseDeCreation.especeTirage(2, j), 1]));
+    expect(parcours(true).talents.map((t) => t.ref.id)).toEqual(['affable', 'destinee', 'perspicace']);
+    expect([parcours(false).aTirer, parcours(false).talents.filter((t) => t.tirage?.doublon)].map((l) => l.length)).toEqual([0, 2]);
+  });
+
+  it('CRB 006 l.29 : une table dont chaque Talent est possédé n’impose pas de relance', () => {
+    const entree = tableDeTalents(TABLE, cat).entries;
+    const tous = { ...sp(), talents: [...entree.map(({ id }) => ({ id })), { pick: 1, table: TABLE }] };
+    expect(resolveSpeciesTalentsDetail(tous, {}, { jetTombe: (_, rang) => [1][rang], relanceImposee: true }, cat).aTirer).toEqual([]);
+  });
+
+  it('CRB 021 l.13, l.514 : une rangée à une autre spécialisation que celle possédée se garde ; un Talent sans spécialisation, ou à la même, se relance', () => {
+    const halfling = especeDuModele('5e', 'halflings', cat)!;
+    const [a, b] = [0, 1].map((j) => adresseDeCreation.especeTirage(3, j));
+    const parcours = (...jets: number[][]) => {
+      const { talents: resolus, aTirer } = resolveSpeciesTalentsDetail(halfling, {}, { jetTombe: (adresse, rang) => jets[[a, b].indexOf(adresse)]![rang], relanceImposee: true }, cat);
+      return [resolus.flatMap((x) => (x.tirage ? [[x.ref, x.acquis, x.tirage.doublon]] : [])), aTirer.map((x) => [x.adresse, x.rang])];
+    };
+    const vue = [{ id: 'sens-aiguise', spec: 'vue' }, true, false];
+    const poison = [{ id: 'resistance', spec: 'poison' }, true, false];
+    expect(parcours([1], [61])).toEqual([[vue, poison], []]);
+    expect(parcours([41], [1])).toEqual([[vue], [[a, 1]]]);
+    expect(parcours([1], [2])).toEqual([[vue], [[b, 1]]]);
+  });
+
+  it('CRB 006 l.29 : une table dont une seule rangée manque, à sa spécialisation, impose encore la relance', () => {
+    const table = { id: 'talents-aleatoires-crb' } as const;
+    const possedes = tableDeTalents(table, cat).entries.map(({ id, spec }) => ({ id, spec: id === 'sens-aiguise' ? 'gout' : spec }));
+    const aTirer = (talentsPossedes: typeof possedes) => resolveSpeciesTalentsDetail({ ...sp(), talents: [...talentsPossedes, { pick: 1, table }] }, {}, { jetTombe: (_, rang) => [41][rang], relanceImposee: true }, cat).aTirer.length;
+    expect([aTirer(possedes), aTirer([...possedes, { id: 'sens-aiguise', spec: 'vue' }])]).toEqual([1, 0]);
+  });
+
+  it('LDB 10 l.17 : un Talent tiré dont personne ne choisit l’utilisation n’est pas acquis', () => {
+    const tire = (randomSpecPicks: Record<string, string>) => resolveSpeciesTalentsDetail({ ...sp(), talents: [{ pick: 1, table: TABLE }] }, { randomSpecPicks },
+      { jetTombe: (_, rang) => [tableDeTalents(TABLE, cat).entries.find((e) => e.id === 'sens-aiguise')!.min][rang] }, cat).talents.map(({ ref, acquis }) => ({ ref, acquis }));
+    expect(tire({})).toEqual([{ ref: { id: 'sens-aiguise' }, acquis: false }]);
+    expect(tire({ [adresseDeCreation.especeTirage(0, 0)]: 'odorat' })).toEqual([{ ref: { id: 'sens-aiguise', spec: 'odorat' }, acquis: true }]);
   });
 });
 
@@ -226,7 +307,7 @@ describe('acquerirTalent — Maxi (LDB 05 l.475, LDB 10 l.18)', () => {
   it('createHero : un doublon gardé au Maxi n\'ajoute pas d\'acquisition', () => {
     // Graine 5 : Perspicace (Maxi 1) choisi, puis tiré en doublon au tirage 1.
     const choix = { seed: 5, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } };
-    expect(resolveSpeciesTalentsDetail(sp(), choix, cat)[3]).toMatchObject({ ref: { id: 'perspicace' }, tirage: { doublon: true } });
+    expect(resolveSpeciesTalentsDetail(sp(), choix, aLaGraine(5), cat).talents[3]).toMatchObject({ ref: { id: 'perspicace' }, tirage: { doublon: true } });
     const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', ...choix }, cat);
     expect(hero.talents.find((t) => t.talentId === 'perspicace')?.times).toBe(1);
   });
@@ -265,7 +346,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       charAdvancesAlloc: { 'capacite-de-combat': 5 },
       careerTalent: { id: 'infatigable' }, // PAS Guerrier né (+5 CC), pour isoler les Augmentations
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
-      talentsRolled: false,
+      espece: sansTirage(REIK),
     }, cat);
     expect(manual.talents.map((t) => t.talentId)).toEqual(['affable', 'destinee', 'infatigable']);
     expect(manual.charAdvances!['capacite-de-combat']).toBe(5);
@@ -280,7 +361,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       manualChars: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       charAdvancesAlloc: { 'capacite-de-combat': 5 },
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
-      talentsRolled: false,
+      espece: sansTirage(REIK),
       seed: 3,
     }, cat);
     // La valeur brute reste 30 (passif non cuit) ; caracDeProfil lit le charMod du talent.
@@ -328,7 +409,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       careerId: 'herboriste',
       label: 'T',
       careerTalent: { id: 'sens-aiguise', spec: 'gout' },
-      talentsRolled: false,
+      espece: sansTirage('halflings'),
       seed: 3,
     }, cat);
     expect(hero.talents.map((t) => t.talentId)).toEqual(['petit', 'resistance', 'sens-aiguise', 'vision-nocturne']);
@@ -347,10 +428,9 @@ describe('createHero — applique compétences et talents raciaux', () => {
   it('entrée d\'espèce mixte « Destinée ou Talent aléatoire » : la branche aléatoire tire un talent', () => {
     const middenland = findSpeciesById('humains-middenland');
     if (!middenland) return; // espèce ADE absente → rien à tester
-    const out = resolveSpeciesTalents(middenland, {
-      seed: 11,
+    const out = resolveSpeciesTalentsDetail(middenland, {
       speciesTalentChoices: { [adresseDeCreation.especeTalent(1)]: { pick: 1, table: TABLE } }, // « Destinée ou Talent aléatoire » → la branche aléatoire
-    }, cat);
+    }, aLaGraine(11), cat).talents.map((t) => t.ref);
     expect(out).not.toContainEqual({ id: 'destinee' });
     expect(out.length).toBeGreaterThanOrEqual(2);
   });
@@ -395,7 +475,7 @@ describe('createHero — Trait racial + Taille par talent (#572)', () => {
 describe('createHero — Signe astral à Talent non désigné (ADE II 03 l.235)', () => {
   it('Les Deux Bœufs : le Métier choisi à l’adresse de l’op du signe désigne le Talent octroyé', () => {
     const hero = createHero({ idNeuf: idsDeTest,
-      speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3, talentsRolled: false,
+      speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3, espece: sansTirage(REIK),
       starId: 'les-deux-boeufs', specChoices: { [adresseDeCreation.signe(1)]: 'armurier' },
     }, cat);
     expect(hero.talents.filter((t) => t.talentId === 'maitre-artisan')).toEqual([{ talentId: 'maitre-artisan', spec: 'armurier', times: 1 }]);
@@ -560,7 +640,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
   it('LDB 05 l.535 ; LDB 07 l.124 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
     const graines = Array.from({ length: 40 }, (_, i) => i);
     const duNiveau = (seed: number, n: number) => {
-      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, talentsRolled: false }, cat);
+      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, espece: sansTirage(REIK) }, cat);
       const offerts = new Set(talentSlots(levels, n, cat).flatMap((s) => s.options.map((o) => o.optionId)));
       return h.talents.filter((t) => offerts.has(t.talentId)).map((t) => t.talentId).sort().join('+');
     };

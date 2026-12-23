@@ -88189,6 +88189,12 @@
      "y": 20.7
     },
     "taille": 4,
+    "richesse": 5,
+    "market": {
+     "produits": [
+      "commerce-terre"
+     ]
+    },
     "motif": "lieu/capitale",
     "embleme": {
      "id": "armoiries-d-altdorf"
@@ -88380,7 +88386,10 @@
       }
      }
     ],
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "controle": {
+     "id": "controle-des-cargaisons"
+    }
    },
    {
     "id": "schilderheim",
@@ -90173,6 +90182,13 @@
      "y": 26.8
     },
     "taille": 2,
+    "richesse": 2,
+    "market": {
+     "produits": [
+      "commerce-terre",
+      "produits-de-luxe-terre"
+     ]
+    },
     "scene": {
      "id": "plateau-village-oree"
     },

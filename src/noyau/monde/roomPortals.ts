@@ -1,7 +1,10 @@
 import {
   edgeOf,
   isWalkable,
+  ouvrirLesPortesBaties,
+  porteBatieOuverte,
   porteEnJeu,
+  setDoorOpen,
   structureIsDown,
   wallIsOpen,
   type Scene,
@@ -10,9 +13,13 @@ import {
 import { pointDeCase, tileKey, walkComponentAt, walkComponentsFrom, walkNeighbors, type Pt } from './path';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { PorteDuBati } from './bati/portesDuBati';
+import { espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { porteeDuContact } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import { aretesA } from './wallIndex';
 import { occupiedRoomIds, roomsByTile } from './rooms';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
 
 export type RoomPortalKind = 'passage' | 'door-open' | 'door-closed';
@@ -27,6 +34,13 @@ export interface RoomPortal {
   exterior: boolean;
   from: Pt;
   to: Pt;
+}
+
+/** Une porte du bâti d'une scène au déplacement libre, l'accès que `RoomPortal` est à une arête. */
+export interface PorteBatie {
+  id: string;
+  kind: 'door-open' | 'door-closed';
+  porte: PorteDuBati;
 }
 
 /** Clé d'une ARÊTE dans l'`id` d'un accès. */
@@ -136,8 +150,10 @@ function reachedOnFootFrom(scene: Scene, from: Pt, cat: Catalogue): (p: Pt) => b
 }
 
 /** Accès de pièce qu'un mobile posé en `partyPos` peut emprunter : ceux des pièces qu'il occupe
- *  (`occupiedRoomIds`), et hors de toute pièce, les entrées que sa composante marchable rejoint. */
+ *  (`occupiedRoomIds`), et hors de toute pièce, les entrées que sa composante marchable rejoint. Aucun au déplacement
+ *  libre, dont les accès sont les `portesBatiesAuContact`. */
 export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = catalogueDuProcessus()): RoomPortal[] {
+  if (scene.deplacement === 'libre') return [];
   const occupiedZoneIds = occupiedRoomIds(scene, [partyPos]);
   if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds, cat);
   // Sorties ACCESSIBLES au groupe. L'environnement de traversée est FIXE ici — aucune case bloquée,
@@ -158,4 +174,44 @@ export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = cat
       from: portal.to,
       to: portal.from,
     }));
+}
+
+/** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos` ; aucune sur une grille.
+ *  LDB 62 l.163-164 */
+export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): PorteBatie[] {
+  if (scene.deplacement !== 'libre') return [];
+  return espaceDeLaScene(scene, cat).portesAPortee(pos, porteeDuContact(scene) * sceneMetresPerTile(scene))
+    .map((porte) => ({ id: porte.id, kind: porteBatieOuverte(scene, porte) ? 'door-open' : 'door-closed', porte }));
+}
+
+const auxPortesOuvertes = memoByRefDeps<Scene, Scene>();
+
+/** `scene`, chaque porte fermée qui s'actionne ouverte ; elle-même quand aucune n'est fermée. Une par scène. PUR. */
+export const sceneAuxPortesOuvertes = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene =>
+  auxPortesOuvertes(scene, [cat], () => {
+    if (scene.deplacement === 'libre') {
+      const fermees = espaceDeLaScene(scene, cat).bati.portes.filter((p) => !porteBatieOuverte(scene, p));
+      return fermees.length ? ouvrirLesPortesBaties(scene, fermees) : scene;
+    }
+    return roomPortals(scene, cat).filter((p) => p.kind === 'door-closed')
+      .reduce((s, { edge, z }) => setDoorOpen(s, edge.x, edge.y, edge.side, z, true), scene);
+  });
+
+/** Une porte fermée, vue d'un de ses côtés : les places d'où elle s'actionne, celles de l'autre côté. */
+export interface PorteAOuvrir {
+  id: string;
+  depuis: readonly Pt[];
+  audela: readonly Pt[];
+}
+
+/** Les portes fermées qu'un corps de rayon `rayonM` posé en `pos` va ouvrir : sur une grille celles de ses accès
+ *  (`portalsForParty`), depuis leur case ; au déplacement libre celles du bâti à `distance` unités au plus, chacune vue de
+ *  ses deux côtés. */
+export function portesAOuvrir(scene: Scene, pos: Pt, rayonM: number, distance: number, cat: Catalogue = catalogueDuProcessus()): PorteAOuvrir[] {
+  if (scene.deplacement !== 'libre')
+    return portalsForParty(scene, pos, cat).filter((p) => p.kind === 'door-closed').map(({ id, from, to }) => ({ id, depuis: [from], audela: [to] }));
+  const mpt = sceneMetresPerTile(scene), porteeM = porteeDuContact(scene) * mpt;
+  return espaceDeLaScene(scene, cat)
+    .abordsDesPortes(pos, { retenue: (p) => !porteBatieOuverte(scene, p), distanceM: distance * mpt + porteeM, rayonM, porteeM })
+    .flatMap(({ porte: { id }, cotes: [a, b] }) => [{ id, depuis: a, audela: b }, { id, depuis: b, audela: a }]);
 }

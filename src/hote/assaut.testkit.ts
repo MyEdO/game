@@ -13,7 +13,7 @@ type CompagnieDeDepart = NonNullable<SaveGame['data']['compagnies']>[number];
 interface AssautDeTest { lieu: IdDeLieu; graine: number; camps: (save: SaveGame) => readonly [CompagnieDeDepart[], CompagnieDeDepart[]] }
 
 /** L'assaut `assaut` d'une partie neuve de `jeu`, joué jusqu'à la chute d'une porte, ou la fin de la bataille : son issue,
- *  son round, sa scène, et l'effectif de chaque camp. */
+ *  son round, celui où une porte n'a plus de Blessures (`porteAZero`), sa scène, et l'effectif de chaque camp. */
 export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCampagne, { lieu, graine, camps }: AssautDeTest) {
   const neuve = ouvrir(1);
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
@@ -26,12 +26,16 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
   const o = recharger(save);
   const derivee = ouvrirLaRencontre(o, contenu);
   try {
-    const portes = ({ battle }: Jeu) => battle!.combatants.filter((c) => c.bodyShape === 'structure').length;
-    const intactes = portes(derivee.partie.etat());
-    const forcee = (e: Jeu) => !!e.battle && !e.battle.over && portes(e) < intactes;
+    const portes = ({ battle }: Jeu) => battle!.combatants.filter((c) => c.bodyShape === 'structure');
+    const intactes = portes(derivee.partie.etat()).length;
+    let porteAZero: number | undefined;
+    const forcee = (e: Jeu) => {
+      if (e.battle && portes(e).some((c) => c.wounds.current <= 0)) porteAZero ??= e.battle.round;
+      return !!e.battle && !e.battle.over && portes(e).length < intactes;
+    };
     const arret = jouerLesGestesAttendus(derivee, [derivee.lancement], {}, (e) => (forcee(e) ? { issue: 'porteForcee' } : e.battle?.over ? { issue: e.battle.over } : null), forcee);
     const { battle, scene } = derivee.partie.etat();
-    return { round: battle?.round, scene: scene!.id, effectifs: enPresence.map((camp) => camp.reduce((n, c) => n + c.reserve.length, 0)), issue: 'fin' in arret ? arret.fin.issue : arret };
+    return { round: battle?.round, porteAZero, scene: scene!.id, effectifs: enPresence.map((camp) => camp.reduce((n, c) => n + c.reserve.length, 0)), issue: 'fin' in arret ? arret.fin.issue : arret };
   } finally {
     derivee.partie.fermer();
     o.partie.fermer();

@@ -10,7 +10,6 @@ import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
 import { contractDisease, type Disease } from '../engine/disease';
-import { deFixe } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY, campaignStart } from '../engine/clock';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
@@ -86,7 +85,7 @@ const ECHEC = 96;
 const REUSSITE = 5;
 const DUREE = 3;
 
-const maladieActive = (id: string, duree: number) => contractDisease(id, deFixe(1), { incubation: 0, duration: duree }, CATALOGUE)!;
+const maladieActive = (id: string, duree: number) => contractDisease(id, { incubation: 0, duration: duree }, CATALOGUE)!;
 
 describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', () => {
   it.each([
@@ -139,7 +138,7 @@ const carte: WorldMap = {
 describe('maladie d’une bête contractée en route, sous les Étapes de voyage (EDOC 09 l.21)', () => {
   it('celle portée au départ se déclare en route, celle contractée en route attend l’arrivée', () => {
     const catalogue = catalogueDeTest(livre({ 'voyage-etapes': true }));
-    const incubant = (id: string) => contractDisease(id, deFixe(1), { incubation: 1, duration: 10 }, catalogue)!;
+    const incubant = (id: string) => contractDisease(id, { incubation: 1, duration: 10 }, catalogue)!;
     const b = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
     const get = b.getState;
     get().fixerLeGroupe([heros('h1', [SOIN_AUX_ANIMAUX])]);

@@ -12,7 +12,7 @@ import { mountMovement } from './mount';
 import { reachable, tileFromKey } from './monde/path';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { type Scene } from './monde/scene';
+import { doorIsOpen, type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -415,5 +415,22 @@ describe('la cible d’attaque du joueur lit sa pulsion (`cibleDAttaque` : LDB 2
     expect([g().pendingAttack, g().pendingCascade], 'l’allié hors de la pulsion n’est pas une cible').toEqual([null, null]);
     g().cliquerLaCase({ x: 11, y: 10 }, 'a', { confirm: true });
     expect(g().pendingAttack?.targetId ?? g().pendingDefense?.defenderId, 'l’allié que vise la pulsion l’est').toBe('a');
+  });
+});
+
+describe('la porte fermée qui barre seule la route (#7605)', () => {
+  /** Une pièce (x 0 à 6) et la cour, un mur entre elles, percé d'une porte fermée en (6,10). */
+  const pieceFermee = (): Scene => ({
+    ...scene(),
+    effectZones: [{ id: 'piece', label: 'Pièce', presentation: 'interior', area: { kind: 'rect', x: 0, y: 0, w: 7, h: 21 } }],
+    walls: Array.from({ length: 21 }, (_, y) => ({ x: 6, y, side: 'E' as const, ...(y === 10 ? { door: true, closed: true } : {}) })),
+  });
+
+  it('il y va, l’ouvre par le verbe du joueur, passe et frappe, en un tour et sans joueur', () => {
+    const e = C('ennemi', 'e', 5), h = C('heros', 'h', 8);
+    poser([e, h], ['e', 'h'], pieceFermee());
+    tourDe('e', 3);
+    expect(doorIsOpen(g().scene!, g().scene!.walls!.find((w) => w.door)!)).toBe(true);
+    expect([ici('e').pos!.x, g().pendingDefense?.attackerId, g().pendingDefense?.defenderId]).toEqual([7, 'e', 'h']);
   });
 });

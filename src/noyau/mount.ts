@@ -21,16 +21,18 @@ import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
-import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
+import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
-import type { Pt } from './monde/path';
+import { approcheUtile, type Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
-import { casesDansLaPortee, chebyshev } from '../engine/grid';
+import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
@@ -111,9 +113,9 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
  *  abîme une porte) — jamais un `if` bélier : règle GÉNÉRALE « utile bat inutile », qui rejoue pour toute
  *  future immunité d'arme/cible. Repli sur la 1ʳᵉ candidate à portée (même immunisée) si aucune n'est utile
  *  — mieux vaut un choix cohérent qu'aucun. `undefined` si aucune arme de mêlée n'atteint la cible. */
-export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons): Weapon | undefined {
+export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const tGeom = combatGeomOfList(combatants, target);
-  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom) <= reachTiles(w, sceneMetresPerTile(scene)));
+  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom, cat) <= reachTiles(w, echelleDe(scene)));
   return inRange.find((w) => !structureImmune(w, target)) ?? inRange[0];
 }
 export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant): Weapon | undefined {
@@ -165,7 +167,7 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
     }
   }
   const personal = personalWeaponsOf(attacker);
-  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, sceneMetresPerTile(scene)));
+  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
   return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? assertAttackWeapon(personal, false);
 }
 export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
@@ -202,12 +204,12 @@ function tileToFootprint(c: Combatant, x: number, y: number): number {
 }
 
 /** `rider` (à pied, libre) peut-il enfourcher `mount` ? Monture vivante, SANS cavalier, qui l'accepte (`accepteUnCavalier`),
- *  au contact (`distanceDeContact`, arête, plafond et hauteur compris) ou sur son empreinte, et `rider` n'est pas déjà monté. */
+ *  au contact (`auContact`, arête, plafond et hauteur compris) ou sur son empreinte, et `rider` n'est pas déjà monté. */
 export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant): boolean {
   if (rider.id === mount.id || rider.mountId || mount.riderId) return false;
   if (isOutOfAction(rider) || isOutOfAction(mount) || !rider.pos || !mount.pos) return false;
   if (!accepteUnCavalier(mount, rider)) return false;
-  return distanceDeContact(scene, rider, mount) <= 1;
+  return auContact(scene, rider, mount);
 }
 
 /** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position) ; le lien posé, émis dans
@@ -233,10 +235,11 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
 
 /** Case libre la plus proche pour reposer un cavalier À PIED (1×1) autour de la monture, sur l'ÉTAGE
  *  de la monture (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
- *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. */
+ *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. Au déplacement libre, `placesEnCercles`. */
 function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
   const z = p.z ?? 0;
   const n = footprintN(mount);
   const occupied = (x: number, y: number): boolean =>
@@ -291,13 +294,13 @@ export function mouvementDeMarche(battle: BattleState, c: Combatant): number {
   return effectiveMovement(mountOf(battle, c) ?? c);
 }
 
-/** Le budget de Déplacement du Tour en CASES à l'échelle `metresPerTile` : la Marche `2·M` mètres
+/** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : la Marche `2·M` mètres
  *  (`mouvementDeMarche`), ou le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
  *  2 m), #4127. */
-export function mountMovement(battle: BattleState, c: Combatant, metresPerTile: number): number {
+export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle): number {
   const vol = mouvementDeVol(mountOf(battle, c) ?? c) ?? 0;
-  return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), metresPerTile), casesDansLaPortee(vol, metresPerTile));
+  return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), echelle), casesDansLaPortee(vol, echelle));
 }
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
@@ -309,23 +312,29 @@ export function mouvementDeCourse(battle: BattleState, c: Combatant): number {
 /** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou la Marche
  *  plus la Course jouée (`distanceDeCourse` du DR `dr`) s'ils portent plus loin. LDB 15 l.41. SOURCE UNIQUE du budget
  *  joué (`battle.runBudget`) et de la zone nominale (`budgetDeCourse`, `dr` 0). */
-export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, metresPerTile: number): number {
-  return Math.max(mountMovement(battle, c, metresPerTile), distanceDeCourse(mouvementDeMarche(battle, c), mouvementDeCourse(battle, c), dr, metresPerTile));
+export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle): number {
+  return Math.max(mountMovement(battle, c, echelle), distanceDeCourse(mouvementDeMarche(battle, c), mouvementDeCourse(battle, c), dr, echelle));
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
  *  (déplacement DÉCOMPOSABLE — règle maison, cf. `BattleState.movementUsed`). Le budget est la Marche
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41). Le
  *  reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
-export function movementRemaining(battle: BattleState, c: Combatant, metresPerTile: number): number {
-  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, metresPerTile));
-  return Math.max(0, budget - (battle.movementUsed ?? 0));
+export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle): number {
+  return resteDuBudget(battle, Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle)), echelle);
+}
+
+/** Ce que le Mouvement déjà parcouru laisse de `budget`, nul quand il ne vaut plus un pas au-delà de l'en-deçà d'un arrêt
+ *  (`approcheUtile`, `EN_DECA_M`). */
+export function resteDuBudget(battle: Pick<BattleState, 'movementUsed'>, budget: number, echelle: Echelle): number {
+  const reste = budget - (battle.movementUsed ?? 0);
+  return approcheUtile(echelle, reste, porteeEnCases(EN_DECA_M, echelle)) ? Math.max(0, reste) : 0;
 }
 
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le
  *  budget du Tour, le parcouru compris. Lu par la console et par l'hôte texte. */
-export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile: number): { restant: number; total: number } {
-  const restant = movementRemaining(battle, c, metresPerTile);
+export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Echelle): { restant: number; total: number } {
+  const restant = movementRemaining(battle, c, echelle);
   return { restant, total: restant + (battle.movementUsed ?? 0) };
 }
 
@@ -333,9 +342,9 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
  *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement ») ; `mouvementEpuise` sans Mouvement
  *  restant. Faire « Action puis Mouvement » reste permis. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, metresPerTile: number): 'mouvementEpuise' | 'mouvementEntrelace' | null {
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle): 'mouvementEpuise' | 'mouvementEntrelace' | null {
   if (battle.acted && battle.movedPreAction) return 'mouvementEntrelace';
-  return movementRemaining(battle, c, metresPerTile) > 0 ? null : 'mouvementEpuise';
+  return movementRemaining(battle, c, echelle) > 0 ? null : 'mouvementEpuise';
 }
 
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
@@ -395,7 +404,7 @@ export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Cata
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   return battle.combatants
     .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
-    .map((m) => ({ m, d: m.pos && rider.pos ? chebyshev(m.pos, rider.pos) : Infinity }))
+    .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);
 }

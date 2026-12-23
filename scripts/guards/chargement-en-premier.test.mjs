@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chargerEnPremier, erreurDe, estModuleACharger, modulesDeZone, rapportDe } from './chargement-en-premier.mjs'
+import { chargerEnPremier, erreurDe, estModuleACharger, modulesDeZone, modulesSeuls, rapportDe } from './chargement-en-premier.mjs'
 
 /** Un paquet `{"type":"module"}` sous os.tmpdir(), effacé après le test. */
 function paquet(t, fichiers) {
@@ -34,6 +34,29 @@ test('le module chargé en premier dont le cycle appelle une fonction avant ses 
   ])
   assert.deepEqual(echecs[0].pile.slice(0, 2), ['at f (a.ts:3:31)', 'at b.ts:3:26'])
   assert.match(rapportDe(echecs[0]), /^ {2}a\.ts : ReferenceError: .*\n {6}at f \(a\.ts:3:31\)\n/)
+})
+
+test('le chargement d’ensemble nomme le membre par où un cycle casse, même hors de la liste, et ce que l’état commun fait échouer', async (t) => {
+  const racine = paquet(t, {
+    ...CYCLES,
+    // Par `b`, le cycle passe ; par `a`, il casse.
+    'entree.ts': "import { B } from './b';\nexport const E: number = B;\n",
+    'etat.ts': "(globalThis as { vu?: boolean }).vu = true;\nexport const X = 1;\n",
+    'neuf.ts': "if ((globalThis as { vu?: boolean }).vu) throw new Error('état laissé');\nexport const X = 1;\n",
+  })
+  assert.deepEqual(await modulesSeuls(racine, ['entree.ts', 'sain.ts']), ['a.ts'])
+  assert.deepEqual(await modulesSeuls(racine, ['etat.ts', 'neuf.ts', 'sain.ts']), ['neuf.ts'])
+  assert.deepEqual(await chargerEnPremier(racine, ['neuf.ts']), [])
+})
+
+test('un ensemble qui pend, ou qui tombe après son dernier module, charge chaque module seul', async (t) => {
+  const racine = paquet(t, {
+    'pend.ts': 'await new Promise(() => {});\nexport const X = 1;\n',
+    'sain.ts': 'export const X = 1;\n',
+    'tardif.ts': "setTimeout(() => { throw new Error('panne tardive'); }, 0);\nexport const X = 1;\n",
+  })
+  assert.deepEqual(await modulesSeuls(racine, ['pend.ts', 'sain.ts'], { borne: () => 15_000 }), ['pend.ts', 'sain.ts'])
+  assert.deepEqual(await modulesSeuls(racine, ['tardif.ts', 'sain.ts']), ['tardif.ts', 'sain.ts'])
 })
 
 test('un module qui pend est nommé à l’échéance de son lot, et le reste du lot repart et rend son propre échec', async (t) => {

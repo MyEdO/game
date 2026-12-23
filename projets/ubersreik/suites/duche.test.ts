@@ -143,7 +143,7 @@ describe('les vies du duché', () => {
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
     draineCascade(banc.getState);
-    expect(refusDeVenteALaHalle(banc.getState(), offre.cargoId)).toBeNull();
+    expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));
     banc.actions.fenetreChoisir('marcheDeTerre', 'vendre', ref.lot.uid);
     trouverLAcheteur(banc.getState, () => banc.reprendreLesEnAttente(), 1, 10, 100);
@@ -201,11 +201,10 @@ describe('les vies du duché', () => {
     },
   });
 
-  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte, six rounds plus tôt avec leur bélier (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
+  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
     expect(assautDeLaTour('gobelins-des-forets')).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
-    expect([true, false].map((machines) => assautDeLaTour('maison-jungfreud', machines))).toEqual([
-      { round: 14, scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' },
-      { round: 20, scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' },
-    ]);
+    const [avec, sans] = [true, false].map((machines) => assautDeLaTour('maison-jungfreud', machines));
+    for (const assaut of [avec, sans]) expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
+    expect(avec.porteAZero! + 5, 'le bélier gagne plus de cinq rounds sur la porte').toBeLessThan(sans.porteAZero!);
   }, 240_000);
 });

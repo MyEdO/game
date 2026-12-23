@@ -51,7 +51,7 @@ describe('l’échoppe en vue, en données (#4574)', () => {
 
   it('les possessions pareilles d’un héros se comptent ensemble, à part au lot ; chaque geste en met une ou en retire une (#7515)', () => {
     const pareilles = [itemFromTrappingById('dague', idsDeTest)!, itemFromTrappingById('dague', idsDeTest)!];
-    const autre = { ...itemFromTrappingById('dague', idsDeTest)!, label: 'Dague gravée' };
+    const autre = { ...itemFromTrappingById('dague', idsDeTest)!, qualities: [{ id: 'raffine', value: 1 }] };
     const { get } = echoppe([...pareilles, autre]);
     const dagues = () => marchandEnVue(get())!.vente.heros[0].possessions.filter((p) => p.objet === 'dague');
     const basculer = (auLot: boolean) => {
@@ -59,12 +59,12 @@ describe('l’échoppe en vue, en données (#4574)', () => {
       (get().fenetreChoisir as (...a: unknown[]) => void)(...args);
     };
     const vue = () => dagues().map((p) => [p.nom, p.nombre, p.auLot]);
-    expect(vue()).toEqual([['Dague', 3, false], ['Dague gravée', 1, false]]);
+    expect(vue()).toEqual([['Dague', 3, false], ['Dague', 1, false]]);
     basculer(false);
     basculer(false);
-    expect(vue()).toEqual([['Dague', 2, true], ['Dague', 1, false], ['Dague gravée', 1, false]]);
+    expect(vue()).toEqual([['Dague', 2, true], ['Dague', 1, false], ['Dague', 1, false]]);
     expect(marchandEnVue(get())!.vente.total).toEqual({ gold: 0, silver: 8, brass: 0 });
     basculer(true);
-    expect(vue()).toEqual([['Dague', 2, false], ['Dague', 1, true], ['Dague gravée', 1, false]]);
+    expect(vue()).toEqual([['Dague', 2, false], ['Dague', 1, true], ['Dague', 1, false]]);
   });
 });

@@ -40,7 +40,7 @@ import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDe
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
-import { buildSeaPlan } from '../noyau/seaVoyageFlow';
+
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { emptyScene } from '../noyau/monde/scene';
@@ -76,6 +76,7 @@ import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { planEnMer } from '../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
@@ -188,7 +189,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     banc.setState({ party: [heroDuDuel()] });
     jouer().lancerLaScene({ ...testScene(), metresPerTile: 2 });
     banc.setState({ gameTime: 8 * 60, vessel: vessel() });
-    const plan = buildSeaPlan(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
+    const plan = planEnMer(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
     banc.setState({ travelPlan: { ...plan, interrupted: true } });
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
@@ -197,7 +198,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     H.weapons = [{ label: 'Projectile de test', type: 'distance', damage: { plusBF: false, flat: 3 }, range: 20, qualities: [] }];
     E.pos = { x: 16, y: 10 };
     banc.setState(patch);
-    expect(jouer().travelPlan?.sea?.weather.visibilite).toBe('brouillard');
+    expect(jouer().travelPlan?.sea?.weather?.visibilite).toBe('brouillard');
     jouer().cliquerLaCase(E.pos, E.id, { confirm: true });
     const jet = () => zones(jouer())['fenetre.corps'].filter((e) => e.type === 'jet').find((e) => e.id === 'jet');
     const avant = jet();
@@ -737,7 +738,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     const article = (nom: string, prix: string) => t('ecran.aCout', { nom, prix });
     expect(choixDuHeros(banc.getState(), id)('order'), 'chaque Commande et son prix').toEqual(orderCatalog().map((o) => article(o.label, formatMoney(fromBrass(o.priceBrass)))));
     banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
-    expect(choixDuHeros(banc.getState(), id)('ouvrage'), 'chaque ouvrage et ses matériaux').toEqual(craftCatalog().map((o) => article(o.label, formatMoney(fromBrass(o.materialsBrass)))));
+    expect(choixDuHeros(banc.getState(), id)('ouvrage'), 'chaque ouvrage et ses matériaux').toEqual(craftCatalog().map((o) => (o.materialsBrass === null ? o.label : article(o.label, formatMoney(fromBrass(o.materialsBrass))))));
     banc.actions.fenetreChoisir('interlude', 'activite', 'learn', id);
     const talents = learnableTalents(banc.getState().party[0]);
     expect(choixDuHeros(banc.getState(), id)('talent'), 'chaque Talent et ses PX').toEqual(talents.map((o) => article(o.label, t('ecran.px', { px: o.xpCost }))));

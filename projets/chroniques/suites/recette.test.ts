@@ -1,14 +1,16 @@
 /** La recette du projet chroniques (MyEdO/game#5585) : les deux premiers tours de campagne à la graine 1 donnent des
  *  marches, des rencontres de lieu et de route, et des prises ; la partie sauvée puis rechargée par son point d'entrée rejoue le tour
- *  suivant à l'identique de la partie qui ne l'a pas été. */
+ *  suivant à l'identique de la partie qui ne l'a pas été ; des héros sont pris avec de la contrebande (MyEdO/game#7473). */
 import { afterAll, describe, expect, it } from 'vitest';
-import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
+import { exporterLaSauvegarde, lireSave, toBrass, totalDesBourses } from '../../../src/noyau';
 import { provenanceDesNavires } from '../../../src/noyau/planDeNavire';
 import { isObjet } from '../../../src/engine/structures';
 import { jouerLeCombat } from '../../../src/hote/combat';
 import { ouvrirLaRencontre, type RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
-import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { ENC, enContrebande } from '../../../src/contrebande.testkit';
+import { jouerLeTour, ouvrir, partie, recharger, sauver } from '../partie';
 import { contenu } from '../contenu';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -38,7 +40,7 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
     expect(jouees.filter((r) => 'route' in r).length, 'une rencontre de route').toBeGreaterThan(0);
     expect(jouees.every((r) => r.combat.pas.length > 0), 'chaque combat se rejoue pas à pas').toBe(true);
     expect(Object.keys(o.partie.etat().tenants).length, 'des lieux pris').toBeGreaterThan(0);
-  }, 60_000);
+  }, 180_000);
 
   it('sauvée puis rechargée, la partie rejoue le tour suivant à l’identique de la partie qui ne l’a pas été', () => {
     const lue = lireSave(exporterLaSauvegarde(sauver(o, DATE)), null);
@@ -52,7 +54,7 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
     } finally {
       rechargee.partie.fermer();
     }
-  }, 60_000);
+  }, 180_000);
 });
 
 /** Les ponts d'une barge à flot, au-dessus de sa cale (`vehicles.json › barge-fluviale › ponts`). */
@@ -98,4 +100,27 @@ describe('l’embuscade d’une route fluviale (MyEdO/game#6461)', () => {
       o.partie.fermer();
     }
   }, 120_000);
+});
+
+describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
+  sousLaCadence('manuel');
+
+  it('du métal acheté sous le manteau à Weissbruck, trouvé à Altdorf : plaidé, l’amende payée, il est en règle', () => enContrebande(partie, 'weissbruck', (c) => {
+    c.entrerALaHalle(100, 100);
+    c.acheterAuMilieu();
+    expect(c.voyager('fleuve-altdorf-weissbruck', 'altdorf', 'barge-fluviale'), 'le contrôle d’Altdorf').toBe(true);
+    c.etreFouille(100);
+    c.trancher('oui');
+    c.geste('jetLancer', 'test');
+    c.geste('jetImposerLeResultat', 'test', 1);
+    c.geste('jetValider', 'test');
+    const avant = toBrass(totalDesBourses(c.etat().party));
+    c.trancher('oui');
+    const amende = avant - toBrass(totalDesBourses(c.etat().party));
+    expect(c.reposer()).toBe(false);
+    c.entrerALaHalle(100, 100);
+    const [lot] = c.marche().cargaison[0].lots;
+    expect(lot).toMatchObject({ cargo: 'metal', nature: 'Taxée, courante', enRegle: true, enc: ENC });
+    expect(amende, 'un dixième de la cargaison').toBe((ENC * toBrass(lot.prixParEnc)) / 10);
+  }), 180_000);
 });

@@ -6,7 +6,8 @@ import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effectTableDie, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import { findTableEntry } from './tables';
+import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -14,6 +15,10 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from './catalogueDu';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
 import { degatsDeChute } from './movement';
+import { mainDuBras } from './localisations';
+import { armeDeLaMain } from './items';
+import { groupesDe, groupMatch } from './groups';
+import { MAINS } from './types';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -70,7 +75,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -107,6 +112,10 @@ export const estOpDuFretDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'apport
 /** Op du RAVITAILLEMENT DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte
  *  (`echangerDuRavitaillement`, `noyau/etatsDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.37, l.40 */
 export const estOpDuRavitaillementDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'echangerDuRavitaillement' }> => o.op === 'echangerDuRavitaillement';
+
+/** Op des LOTS ILLICITES du groupe : résolue une fois par la feuille de scène qui la porte (`statuerSurLesLotsIllicites`,
+ *  `noyau/carriers.ts`), inerte dans `applyOps`. MyEdO/game#7473 */
+export const estOpDesLotsIllicites = (o: GameOp): o is Extract<GameOp, { op: 'lotsIllicites' }> => o.op === 'lotsIllicites';
 
 /** Les ops des LIEUX : jouées au lieu où se tient le groupe sur sa carte et ses états tenus par lieu (structures et leur ravitaillement, ruine,
  *  blocus, Guet renforcé, jungle, coques à quai), une fois par la feuille de scène qui les porte (`noyau/opsDuMonde.ts`), inertes dans
@@ -184,10 +193,10 @@ export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
  *  le déplacement, la levée, le marché, le paiement en objets, l’apport de fret, l’échange de ravitaillement et les ops des lieux au
- *  lieu du groupe, le dieu tiré, le tirage commun, la dépense
+ *  lieu du groupe, le sort de ses lots illicites, le dieu tiré, le tirage commun, la dépense
  *  d’Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'leverDesCompagnies', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', 'lotsIllicites', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'leverDesCompagnies', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
@@ -275,17 +284,13 @@ export interface DemandeDe {
  */
 interface ChampsDOp {
   fall: 'hauteur' | 'degats';
-  zone: 'duree';
-  scheduleRespawn: 'delai' | 'nombre';
-  rollTable: `tirage${number}`;
+  rollTable: `${'tirage' | 'relance'}${number}`;
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
-  heal: 'soin';
   reduceDiseaseDays: 'jours';
-  augmentWeapon: 'duree';
-  delayed: (typeof TEMPS_DU_DIFFERE)[number]['champ'];
   wounds: 'localisation';
   removeShipPoste: 'poste';
+  disarm: 'main';
 }
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
@@ -295,7 +300,7 @@ export const TEMPS_DU_DIFFERE = [
 ] as const;
 
 /** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */
-export const estUnDelai = (champ: ChampsDOp['delayed']): boolean => champ.startsWith('after');
+export const estUnDelai = (champ: (typeof TEMPS_DU_DIFFERE)[number]['champ']): boolean => champ.startsWith('after');
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
 export interface DeDeclare<C extends string = string> {
@@ -305,6 +310,8 @@ export interface DeDeclare<C extends string = string> {
   unite?: string;
   table?: TableDeLOp;
   posee?: true;
+  /** Le dé ne se demande que si ceux déjà tombés de la même op, lus par leur champ, l'appellent. ADE II 04 l.112 */
+  siTombe?: (lire: (champ: C) => number | undefined) => boolean;
 }
 
 /**
@@ -353,18 +360,17 @@ export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): numb
 /** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
 export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
 
+/** La clé du dé qui rejoue le tirage à l’indice `i` (`relance`). ADE II 04 l.112 */
+export const champDeLaRelance = (i: number): ChampsDOp['rollTable'] => `relance${i}`;
+
+/** Le tirage tombé sur la rangée `rangee` se rejoue-t-il (`relance`) ? ADE II 04 l.112 */
+export const seRelance = (o: OpDeTirage, rangee: string | undefined): boolean =>
+  !!o.table && rangee !== undefined && !!o.relance?.rangees.includes(rangee);
 /** La formule `f` est-elle un lancer de dés ? */
 const enDes = (f: Formula | undefined): f is { dice: DiceSpec } => typeof f === 'object' && 'dice' in f;
 
-/**
- * DÉCLARATION UNIQUE « quels dés cette op demande à la porte » (#1508) — le registre par `op`, LU aux
- * DEUX bouts du canal : `demandesDeDes` l'énumère pour ouvrir les étapes, et le helper `de(…)`
- * d'`applyOps` le relit pour consommer ce qui est tombé. Une op qui rejoint le canal coûte UNE entrée
- * ici plus un `de(…)` à son `case` : la clé s'écrit à UN endroit, les deux bouts la dérivent.
- *
- * Une op ABSENTE d'ici tire encore ses dés sous `applyOps` : c'est la DETTE inventoriée par
- * `DES_HORS_PORTE_STOCK`, pas une classe de dé exemptée (doctrine utilisateur du 2026-09-04).
- */
+/** Les dés qu'une op déclare en propre, hors ceux de ses formules (`desDesFormules`) : `demandesDeDes` les annonce à la porte,
+ *  `de(…)` d'`applyOps` les relit une fois tombés. #1508 */
 const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, target: Combatant, ctx: OpsCtx, avant: readonly GameOp[]) => DeDeclare<ChampsDOp[K]>[] } = {
   fall: (o, target, ctx): DeDeclare<ChampsDOp['fall']>[] => {
     const { hauteur, table } = hauteurDeChute(o, target, ctx);
@@ -377,37 +383,20 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
       ...(de ? [{ champ: 'degats' as const, spec: de, libelle: t('op.chute.deDegats') }] : []),
     ];
   },
-  // #4202
-  zone: (o): DeDeclare<ChampsDOp['zone']>[] => (enDes(o.durationRounds)
-    ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true as const }]
-    : []),
-  // MSRC 04 l.213
-  heal: (o): DeDeclare<ChampsDOp['heal']>[] => (enDes(o.amount)
-    ? [{ champ: 'soin' as const, spec: o.amount.dice, libelle: t('op.soin.de'), unite: 'Blessures' }]
-    : []),
   // MSRC 04 l.241
   reduceDiseaseDays: (o): DeDeclare<ChampsDOp['reduceDiseaseDays']>[] => (o.dice
     ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: 'jours' }]
     : []),
-  // ZI 13 l.476
-  augmentWeapon: (o): DeDeclare<ChampsDOp['augmentWeapon']>[] => (enDes(o.durationRounds)
-    ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true as const }]
-    : []),
-  // MSRC 04 l.211 ; LDB 71 l.24
-  delayed: (o): DeDeclare<ChampsDOp['delayed']>[] => TEMPS_DU_DIFFERE.flatMap(({ champ, minutes }) => {
-    const f = o[champ];
-    return enDes(f) ? [{ champ, spec: f.dice, libelle: t(estUnDelai(champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: minutes === 1 ? 'minutes' : minutes === 60 ? 'heures' : 'jours' }] : [];
-  }),
-  // Middenheim 04 p.115
-  scheduleRespawn: (o): DeDeclare<ChampsDOp['scheduleRespawn']>[] => [
-    ...(enDes(o.delayDays) ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true as const }] : []),
-    ...(enDes(o.count) ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
-  ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   // MDG 13 l.765
   removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {
     const { length } = postesDeLaFamille(target, o.familles, catalogueDu(ctx));
     return length > 1 ? [{ champ: 'poste' as const, spec: { n: 1, sides: length }, libelle: t('op.posteDeNavire.de') }] : [];
+  },
+  // AA 07 l.144 ; #7583
+  disarm: (_o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
+    if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
+    return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
   },
   // LDB 13 l.137-145
   wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),
@@ -423,11 +412,91 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if (!table) return [];
     const spec = effectTableDie(table.id, cat);
     const mod = modificateurDeTirage(o, ctx);
-    return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i) => ({
-      champ: champDuTirage(i), spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod, enjeu: table.enjeu },
-    }));
+    const de = (champ: ChampsDOp['rollTable'], ajoute = 0) => ({
+      champ, spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod: mod + ajoute, enjeu: table.enjeu },
+    });
+    const { relance } = 'relance' in o ? o : { relance: undefined };
+    return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i): DeDeclare<ChampsDOp['rollTable']>[] => [de(champDuTirage(i)), ...(relance ? [{
+      ...de(champDeLaRelance(i), relance.mod),
+      siTombe: (lire: (champ: ChampsDOp['rollTable']) => number | undefined) => {
+        const tombe = lire(champDuTirage(i));
+        return tombe !== undefined && seRelance(o, findTableEntry(findEffectTableById(table.id, cat).entries, tombe + mod).id);
+      },
+    }] : [])]).flat();
   },
 };
+
+/** L'unité que compte le dé d'un champ de temps d'op. */
+const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
+  durationRounds: 'Rounds', rounds: 'Rounds', durationMinutes: 'minutes', minutes: 'minutes', durationHours: 'heures', hours: 'heures',
+  durationDays: 'jours', days: 'jours', durationWeeks: 'semaines', weeks: 'semaines',
+};
+
+type HabillageDeDe = Pick<DeDeclare, 'libelle' | 'unite' | 'posee'>;
+
+/** Ce que décide le dé au chemin `chemin` de l'op `op` : son libellé, son unité quand le dé la compte (un produit en change),
+ *  et si l'auteur de l'effet le jette (`posee`). */
+function habillageDuDe(op: GameOp['op'], chemin: string): HabillageDeDe {
+  const [champ, ...sous] = chemin.split('.');
+  const { unite, ...reste } = habillageDuChamp(op, champ);
+  return sous.includes('times') || unite === undefined ? reste : { ...reste, unite };
+}
+
+function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
+  switch (`${op}.${champ}`) {
+    case 'wounds.amount': return { libelle: t('op.blessures.de'), unite: 'Dégâts', posee: true };
+    case 'heal.amount': return { libelle: t('op.soin.de'), unite: 'Blessures' }; // MSRC 04 l.213
+    case 'condition.value': return { libelle: t('op.etat.dePions'), unite: 'pions' };
+    case 'charDamage.amount': return { libelle: t('op.caracteristique.dePerte') };
+    case 'amputer.unites': return { libelle: t('op.amputation.de') };
+    case 'push.meters': return { libelle: t('op.poussee.de'), unite: 'm' };
+    case 'giveTrapping.count': return { libelle: t('op.don.deNombre') };
+    case 'money.montant': return { libelle: t('op.argent.de') };
+    case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
+    case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
+    case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 13 l.476
+    case 'scheduleRespawn.delayDays': return { libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true }; // Middenheim 04 p.115
+    case 'scheduleRespawn.count': return { libelle: t('op.reconstitution.deNombre'), posee: true };
+  }
+  // MSRC 04 l.211 ; LDB 71 l.24
+  const temps = op === 'delayed' ? TEMPS_DU_DIFFERE.find((x) => x.champ === champ) : undefined;
+  if (temps) {
+    return { libelle: t(estUnDelai(temps.champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: temps.minutes === 1 ? 'minutes' : temps.minutes === 60 ? 'heures' : 'jours' };
+  }
+  const unite = UNITES_DE_TEMPS[champ];
+  return unite ? { libelle: t('op.differe.deDuree'), unite } : { libelle: t('op.quantite.de') };
+}
+
+/** Visite chaque dé des formules de l'op `o`, à son chemin depuis elle, hors ceux des ops qu'elle porte (rangées, zone,
+ *  effets différés) : une op portée demande les siens quand elle se joue. `poser` met une valeur à la place du dé. #7587 */
+function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec, poser: (valeur: number) => void) => void): void {
+  const parcourir = (parent: object, chemin: readonly string[]): void => {
+    for (const [cle, v] of Object.entries(parent)) {
+      if (typeof v !== 'object' || v === null || 'op' in v) continue;
+      const ici = [...chemin, cle];
+      if ('dice' in v && Object.keys(v).length === 1) voir(ici.join('.'), v.dice, (valeur) => { (parent as Record<string, unknown>)[cle] = valeur; });
+      else parcourir(v, ici);
+    }
+  };
+  parcourir(o, []);
+}
+
+/** Les dés des formules que l'op `o` résout sur sa cible. Une chute dit elle-même les siens (`hauteurDeChute`) ; les ops du
+ *  navire, du monde et des attaques subies se jouent hors d'elle. */
+function desDesFormules(o: GameOp): DeDeclare[] {
+  if (o.op === 'fall' || estOpABord(o) || estOpDuMonde(o) || estOpDAttaquesSubies(o)) return [];
+  const des: DeDeclare[] = [];
+  visiterLesDes(o, (champ, spec) => des.push({ champ, spec, ...habillageDuDe(o.op, champ) }));
+  return des;
+}
+
+/** Les ops `ops`, chaque dé de formule tombé à la porte (`des`, `cleDeDe`) remplacé par sa valeur : mute `ops`. */
+export function poserLesDes(ops: readonly GameOp[], des: ReadonlyMap<string, number>): void {
+  ops.forEach((o, rang) => visiterLesDes(o, (champ, _spec, poser) => {
+    const valeur = des.get(cleDeDe(rang, champ));
+    if (valeur !== undefined) poser(valeur);
+  }));
+}
 
 /** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de
  *  `ChampsDOp` pour les ops que l'état du monde joue une fois. */
@@ -454,23 +523,29 @@ export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
     .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}) })));
 }
 
-/**
- * CETTE OP DEMANDE-T-ELLE UN DÉ À LA PORTE ? (#1508) — lecture du MÊME registre que `demandesDeDes`
- * (`DES_DUNE_OP`), donc jamais une seconde liste à tenir : une op qui rejoint le canal devient vraie
- * ici du seul fait de sa déclaration.
- *
- * PRÉDICAT PUR et TOTAL : il ne lit ni cible ni contexte, donc il ne LÈVE pas — c'est ce qui permet à
- * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
- */
+/** L'op `o` vise-t-elle `cible` par ses Groupes (`onlyGroups`) ? */
+export const viseLeGroupe = (o: { onlyGroups?: readonly string[] }, cible: Combatant, cat: Catalogue): boolean =>
+  !o.onlyGroups || o.onlyGroups.some((g) => groupMatch(g, groupesDe(cible, cat), cat));
+
+/** Les dés que les ops `ops` demandent à la porte sur `target`, ni tirés ni appliqués : ceux que chacune déclare
+ *  (`DES_DUNE_OP`, jugée après celles qui la précèdent) et ceux de ses formules (`desDesFormules`). Une op qui ne vise pas
+ *  `target` (`viseLeGroupe`) n'en demande aucun ; une op portée demande les siens quand elle se joue. LÈVE sur une donnée
+ *  malformée (table de chute inconnue, coque absente), avant qu'aucune op ne s'applique. #1508 ; #7587 */
+export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
+  return ops.flatMap((o, rang) => ('onlyGroups' in o && !viseLeGroupe(o, target, catalogueDu(ctx)) ? []
+    : [...desDeclaresDe(o, target, ctx, ops.slice(0, rang)), ...desDesFormules(o)]
+      .filter((d) => !d.siTombe || d.siTombe((champ) => ctx.des?.get(cleDeDe(rang, champ))))
+      .map(({ champ, siTombe: _siTombe, ...d }) => ({ cle: cleDeDe(rang, champ), ...d }))));
+}
+
+/** L'op `op` demande-t-elle un dé à la porte (`demandesDeDes`) ? Jugée sans cible ni contexte : un appelant choisit son
+ *  chemin avant d'avoir de quoi l'annoncer. #1508 */
 export function opDemandeUnDe(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (op.op) {
     case 'rollTable': return tableAvecIssue(op, cat) !== undefined;
-    case 'wounds': return op.localisationAuHasard !== undefined;
-    case 'heal': return enDes(op.amount);
+    case 'wounds': return op.localisationAuHasard !== undefined || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
-    case 'augmentWeapon': return enDes(op.durationRounds);
-    case 'delayed': return TEMPS_DU_DIFFERE.some(({ champ }) => enDes(op[champ]));
-    default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
+    default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || desDesFormules(op).length > 0;
   }
 }
 
@@ -482,25 +557,3 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
   return decl ? decl(o, target, ctx, avant) : [];
 }
 
-/**
- * DÉS QUE CES OPS DEMANDENT À LA PORTE (#1508) — ÉNUMÉRATION PURE, ni tirage ni mutation : ce que
- * l'applier doit OUVRIR en étapes de dé avant d'appeler `applyOps`, et ce qu'il lui reversera dans
- * `ctx.des`. Chaque op se juge après celles qui la précèdent dans la liste (`avant`) : le dé que fait
- * naître une op plus tôt appliquée est annoncé. Le canal op → applier tient dans ce couple : le moteur FABRIQUE, `noyau` OUVRE (patron
- * `shipCritical.applyCrewHit`, qui REND son `testFlow` au lieu de le jouer).
- *
- * LÈVE sur donnée malformée (table de chute inconnue, coque absente…) AVANT qu'aucune op de la feuille
- * ne s'applique : c'est voulu, et c'est le même fail-fast que le `case` correspondant — une feuille
- * dont un dé ne peut être annoncé ne s'applique pas À MOITIÉ.
- *
- * NIVEAU 1, et l'état des autres niveaux est MESURÉ, pas supposé : une op à dé IMBRIQUÉE (rangée de
- * `rollTable`, palier de `rollThreshold`, forme d'un échelon) n'est pas énumérée et ses dés tombent
- * sous `applyOps` (`imbrique` retire `ctx.des`) ; le walker PUR `noyau/combat/flowEval.runPureFlowLines`
- * appelle `applyOps` hors de la porte. Ces deux chemins sont au solde `DES_HORS_PORTE_STOCK` (comptés
- * à l'`applyOps` de leurs appelants), qui les porte jusqu'à zéro (#1508). Une récursion ici ne les
- * couvrirait pas : elle annoncerait des dés que la branche non prise ne tire jamais.
- */
-export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
-  return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx, ops.slice(0, rang))
-    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}), ...(d.posee ? { posee: d.posee } : {}) })));
-}

@@ -452,6 +452,10 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   };
   figer(repit, 'bataille-scenes', 'bataille de masse, les Scènes du Round', s);
   s = repit.jouer('jouer', geste(s, 'bataille/geste/0'));
+  for (let pas = 0; s.vue.disposition !== 'batailleDeMasse'; pas++) {
+    if (pas > 6) throw new Error(`Test spectaculaire sans fin : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
+    s = repit.jouer('jouer', presse(s));
+  }
   figer(repit, 'bataille-entre-rounds', 'bataille de masse, entre deux Rounds', s);
   repit.fermer();
 
