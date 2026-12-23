@@ -13,7 +13,9 @@ import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { castInfoIsPrayer, incantationCritique } from '../engine/magic';
+import { castInfoIsPrayer, domainesDeFocalisation, incantationCritique } from '../engine/magic';
+import { domainesDuLancement } from '../engine/grimoire';
+import { garanti } from '../lib/garanti';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
@@ -75,6 +77,19 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
 }
 
+/** Les Domaines offerts au sort en attente : ceux où son lanceur peut le lancer (`domainesDuLancement`), ou, à l'étape
+ *  courante d'une Focalisation, ceux où il peut le focaliser (`domainesDeFocalisation`). HEPG 35 l.29 ; HEPG 37 l.11 */
+export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; label: string }[] {
+  const cat = catalogueDu(s);
+  const pc = s.pendingCast;
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
+  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
+  if (!lanceur || !sort) return [];
+  const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : domainesDeFocalisation(lanceur, sort, cat);
+  return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));
+}
+
 /** Les groupes d'options de Surincantation offerts au sort en attente (`optionsDuLancement`). LDB 47 l.17 */
 export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): GroupeDuLancement[] {
   const cat = catalogueDu(s);
@@ -85,7 +100,7 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
 
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
-  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable'
+  ReglageDu<'incantation'>, 'effetCritique' | 'domaine' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable'
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
@@ -105,6 +120,8 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const offert = {
     // LDB 46 l.26-32
     effetCritique: () => !!jet && incantationCritique(jet, sort),
+    // HEPG 35 l.29 ; HEPG 37 l.11
+    domaine: () => domainesEnAttente(s).length > 1,
     // LDB 47
     formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,

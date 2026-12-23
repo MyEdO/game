@@ -84,10 +84,8 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { idDObjet, trappingsEnVente } from '../data/schemas/catalogue/objets';
-import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { parseRefKey, refKey } from '../engine/careerSlots';
-import { catalogEntryOf, cleDeLUnite, unitIdsOfKind, type UniteVendue } from '../engine/articles';
-import { sujetDeLObjet } from '../engine/remedesDuCommerce';
+import { catalogEntryOf, cleDeLUnite, clesDeLObjet, unitIdsOfKind, type UniteVendue } from '../engine/articles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
@@ -268,7 +266,7 @@ export const ficheDeLArticle = (cle: IdDArticle, cat: Catalogue): TrappingData |
 
 /** L'objet que fait naître l'achat de l'article `cle` (`IdDArticle`) : son objet du catalogue à sa spécialisation, au prix
  *  qu'elle lui fixe (`itemFromTrappingRef`). CRB 097 l.15-17 */
-function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemFromTrappingRef>[1], contexte: Parameters<typeof itemFromTrappingRef>[3], cat: Catalogue): ItemInstance | null {
+export function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemFromTrappingRef>[1], contexte: Parameters<typeof itemFromTrappingRef>[3], cat: Catalogue): ItemInstance | null {
   const { id, spec } = parseRefKey(cle);
   const objet = idDObjet(id, cat);
   return objet ? itemFromTrappingRef({ id: objet, ...(spec ? { spec } : {}) }, idNeuf, undefined, contexte, cat) : null;
@@ -678,13 +676,11 @@ function computeFreshStockLines(
     .flatMap((t) => {
       const base: CatalogItem['availability'] = isTradable(t.availability) ? disponibiliteEnSaison(t.availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
-      // Un objet au prix de son sujet se vend par spécialisation, une ligne chacune. CRB 097 l.15-17
-      const parSujet = poolDeSpecs(t, cat).filter((spec) => sujetDeLObjet(t, spec, cat));
-      // Sans prix (`catalogEntryOf`), aucun tirage au rayon.
-      const auTirage = (cle: IdDArticle) => (catalogEntryOf(cle, cat)?.price ? av : null);
-      return parSujet.length
-        ? parSujet.map((spec) => ({ id: refKey(t.id, spec), label: refLabel('trappings', { id: t.id, spec }, undefined, cat), availability: auTirage(refKey(t.id, spec)) }))
-        : [{ id: t.id, label: t.label, availability: auTirage(t.id) }];
+      return clesDeLObjet(t, cat).map((cle) => {
+        const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
+        // Sans prix, aucun tirage au rayon.
+        return { id: cle, label: article.label, availability: article.price ? av : null };
+      });
     });
   // Unités vendues (#619 Lot A) — DÉRIVÉES des catégories `arch.unitKinds` (`unitIdsOfKind`, jamais une
   // liste d'ids en dur), MÊME catalogue/tirage que les trappings (aucune 2e sommation de stock) ; la

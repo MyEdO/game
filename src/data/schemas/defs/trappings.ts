@@ -22,6 +22,7 @@ import {
   entrainementDeProtheseSchema,
   enumNomme,
   itemCapabilitiesSchema,
+  castingNumberModSchema,
   matiereDArmureSchema,
   moneySchema,
   OBJETS_DU_PROJET,
@@ -69,7 +70,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'niMods', 'prosthesisTraining'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -324,6 +325,8 @@ const doc = document(
     derivedWeapon: weaponSchema.optional(),
     capabilities: itemCapabilitiesSchema.optional(),
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
+    /** VDM 12 l.48 ; HEPG 41 l.35 */
+    niMods: z.array(castingNumberModSchema).min(1).optional(),
     /** LDB 66 l.12-14 */
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
@@ -439,6 +442,7 @@ const doc = document(
     },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     passive: { label: 'Effets passifs' },
+    niMods: { label: 'Modificateurs de Niveau d’Incantation', hint: 'Appliqués aux Sorts de qui tient l’objet' },
     service: {
       label: 'Objet-service',
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',

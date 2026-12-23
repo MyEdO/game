@@ -560,7 +560,7 @@ export type RaisonDuRefus =
   | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
   | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'actionInconnue'; id: string }
-  | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string }; canaux?: string[] }
   | { motif: 'focusBlocked'; par: NomDeDonnee }
   | { motif: 'reserveDUnAutreVent'; vent: NomDeDonnee }
   | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
@@ -635,7 +635,7 @@ export type RaisonDuRefus =
   | { motif: 'objetNonConsommable' | 'remedeSansEffet'; objet: NomDeDonnee }
   | { motif: 'ciblesAuDela'; cap: number }
   | { motif: 'plafondDElan'; n: number }
-  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
+  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'domaineNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
   | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }

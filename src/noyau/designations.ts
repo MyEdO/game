@@ -23,6 +23,9 @@ import { preparationSchema, type PreparationId } from '../data/schemas/grammaire
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { learnableSpells } from '../engine/grimoire';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { file as fichierActions } from '../data/schemas/defs/actions';
@@ -47,7 +50,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente, domainesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -101,6 +104,8 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
+/** Un Domaine offert au sort en attente (`domainesEnAttente`). HEPG 35 l.29 */
+export type IdDeDomaineDuLancement = string;
 /** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
 export type IdDeCapDePoussee = string;
 /** Une option de Surincantation offerte au sort en attente, par sa clé (`CleDOption`). LDB 47 l.17 */
@@ -152,6 +157,8 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Un sort à apprendre : son id, ou sa clé sous le Domaine où un héros le retiendrait (`cleDuSortAApprendre`). HEPG 35 l.27 */
+export type IdDeSortAApprendre = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
 export type IdDePreparation = PreparationId;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
@@ -410,6 +417,11 @@ export const DESIGNATIONS = {
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
   },
+  IdDeDomaineDuLancement: {
+    mot: 'id de Domaine du lancement',
+    lire: (s) => ids(domainesEnAttente(s)),
+    nom: (s) => parLabel(domainesEnAttente(s)),
+  },
   IdDeCapDePoussee: {
     mot: 'id de cap de poussée',
     lire: (s) => ids(capsDePousseeEnAttente(s)),
@@ -479,6 +491,11 @@ export const DESIGNATIONS = {
     ),
   },
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
+  IdDeSortAApprendre: {
+    mot: 'clé de sort à apprendre',
+    lire: (s) => sansDoublon([...ids(collectionDuCatalogue('spells', catalogueDu(s))), ...s.party.flatMap((h) => learnableSpells(h, catalogueDu(s)).map(cleDuSortAApprendre))]),
+    nom: (s) => { const cat = catalogueDu(s); return (cle) => { const ref = parseRefKey(cle); return entreeDe('spells', ref.id, cat) ? refLabel('spells', ref, undefined, cat) : null; }; },
+  },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
   IdDAffliction: {

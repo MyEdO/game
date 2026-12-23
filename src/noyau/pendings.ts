@@ -1251,6 +1251,8 @@ export interface PendingCast {
   choixDeCibles?: IdDeChoixDeCibles;
   /** La branche de l'effet racine `choix` du Sort retenue pour tout le lancer (`effectiveSpellOf`) ; absente : `oui`. */
   effetAuChoix?: boolean;
+  /** Le Domaine où le Sort est lancé (`effectiveSpellOf`) ; absent : `domaineDuLancement`. HEPG 35 l.29 ; HEPG 37 l.11 */
+  domaine?: string;
   /** Le cap des poussées au choix du Sort (`effectiveSpellOf`) ; absent ou `loin` : à l'opposé du lanceur. VDM 06 l.427 */
   directionDePoussee?: CapDePoussee;
   /** Surincantation : nombre de PAS alloués à chaque axe (chaque pas = +2 DR du surplus). L'effet

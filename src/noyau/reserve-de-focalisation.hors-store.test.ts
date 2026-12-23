@@ -65,7 +65,7 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
     const w = sorciere();
     banc.setState({ party: [w] });
     focaliserJusquA(banc.getState, w.id, PETIT.id, 2);
-    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, dr: 2 });
+    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, domaine: DOMAINE_A.id, dr: 2 });
 
     banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: GRAND.id, missile: false, result: null } });
     banc.getState().jetLancer('incantation');

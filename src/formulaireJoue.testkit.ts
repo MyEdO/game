@@ -528,15 +528,25 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     return suite;
   }
 
+  /** Chaque clé que l'offre `offre` ajoute à son record de listes, posée depuis la session `s`, avec le premier élément de
+   *  sa liste s'il est scalaire : sa position n'est qu'à cette clé. */
   function jouerLesClesDuRecord(s: S, zones: Z, offre: Offre, ajouts: readonly Jeu[], out: EcritureJouee[]): S {
     let suite = s;
     for (const jeu of ajouts) {
       const geste = valeurDuJeu(zones, s, jeu, offre.id);
       const posee = ecrire(s, geste, offre.saisie, out);
       if (suite === s && isDeepStrictEqual(auChemin(banc.porteur(posee, geste)?.donnee, geste.chemin), geste.valeur)) suite = posee;
+      const id = `valeur/${geste.chemin.join('/')}/ajouter`;
+      const element = offres(banc, banc.elements(banc.zones(posee, [id]))).find((o) => o.id === id && o.rang);
+      if (!element) continue;
+      const joue = valeurDuJeu(banc.zones(posee, [id]), posee, element.jeu, id);
+      if (!estObjet(joue.valeur)) ecrireLExemplaire(posee, element, { ...joue, chemin: element.chemin, valeur: element.valeur }, element.jeu, out);
     }
     return suite;
   }
+
+  /** Ce qui marque l'offre `o` jouée : son id, et les clés d'un record à part de l'« Ajouter » de même id qui l'a posé. */
+  const marqueDe = (o: Offre): string => (o.ajoutsDeCles ? `${o.id}/cles` : o.id);
 
   function jouerLInspecteur(depart: S, out: EcritureJouee[], branches: readonly string[] = [''], jouees = new Set<string>(), tronquee: { oui: boolean; avant?: number } = { oui: false }): S {
     let s = depart;
@@ -553,13 +563,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         return false;
       });
       for (;;) {
-        const libres = restantes.filter((o) => !jouees.has(o.id));
+        const libres = restantes.filter((o) => !jouees.has(marqueDe(o)));
         const variantes = explore ? libres.filter((o) => o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin)) : [];
         const offre = variantes.reduce<Offre | undefined>((a, o) => (a && a.chemin.length <= o.chemin.length ? a : o), undefined)
           ?? libres.find((o) => !o.emporte)
           ?? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]);
         if (!offre) return s;
-        jouees.add(offre.id);
+        jouees.add(marqueDe(offre));
         if (offre.ajoutsDeCles) {
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
           break;

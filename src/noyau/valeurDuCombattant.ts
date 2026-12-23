@@ -14,7 +14,7 @@ import { estUnHeros } from '../engine/relations';
 import { indiceDuTrait, traitsDevantLEquipement } from '../engine/creatureEquip';
 import { carrieresAtteintes, coutDuChangement, prixDeLAugmentation, prixDuTalent, type CibleDAugmentation } from '../engine/advancement';
 import { modeleDe } from '../engine/modeleDeProgression';
-import { prixDuSort } from '../engine/grimoire';
+import { prixDuSort, sortsRetenus } from '../engine/grimoire';
 import { objetsAPrix, valeurDeLObjet } from '../engine/items';
 import { PA_PER_CO } from '../engine/money';
 import { bonus, caracDeProfil, facteurDesBlessures, maxWounds } from '../engine/characteristics';
@@ -72,13 +72,13 @@ function pxDesRangs(c: Combatant, kind: CibleDAugmentation['kind'], rangs: numbe
   return px;
 }
 
-/** Les PX des sorts de `c`, chacun au prix qu'il coûte après ceux qui le précèdent (`prixDuSort`). */
+/** Les PX des sorts retenus de `c` (`sortsRetenus`), chacun au prix qu'il coûte après ceux qui le précèdent (`prixDuSort`). */
 function pxDesSorts(c: Combatant, cat: Catalogue): number {
   const connus: string[] = [];
   let px = 0;
-  for (const id of c.spells ?? []) {
+  for (const id of sortsRetenus({ ...c, spells: [...new Set(c.spells)] })) {
     const sort = entreeDe('spells', id, cat);
-    if (!sort || connus.includes(id)) continue;
+    if (!sort) continue;
     px += prixDuSort(c, sort, connus, cat) ?? 0;
     connus.push(id);
   }

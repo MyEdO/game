@@ -71,18 +71,18 @@ export type NomDuBus = (typeof EVT)[keyof typeof EVT];
 type Case = { x: number; y: number; z?: number };
 
 /** La charge d'`ANIM_ATTACK` : un coup d'arme (l'arme EMPLOYÉE, celle qui a paré, et son entrée au journal `coup`), la touche d'un Projectile ou
- *  l'incantation d'un sort sans projectile (le sort par son id), ou l'attaque spéciale à cible unique d'une créature
+ *  l'incantation d'un sort sans projectile (le sort par son id, et le `domaine` où il est lancé), ou l'attaque spéciale à cible unique d'une créature
  *  sur sa cible, touchée quand ses effets s'y appliquent. */
 export type ChargeDAttaque =
   | { kind: 'melee' | 'distance'; from: string; to: string; result: AttackResult; defense: 'parade' | 'esquive' | 'aucune'; weapon: Weapon; parryWeapon?: Weapon; creatureAttack?: string; coup: EntreeDuCoup }
-  | { kind: 'spell'; projectile: true; from: string; to: string; result: CastResult & Partial<MissileResult>; spell: string; defense: 'aucune' }
-  | { kind: 'spell'; projectile: false; from: string; to: string; result: CastResult; spell: string; defense: 'aucune' }
+  | { kind: 'spell'; projectile: true; from: string; to: string; result: CastResult & Partial<MissileResult>; spell: string; domaine?: string; defense: 'aucune' }
+  | { kind: 'spell'; projectile: false; from: string; to: string; result: CastResult; spell: string; domaine?: string; defense: 'aucune' }
   | { kind: 'creature'; from: string; to: string; result: { hit: boolean }; creatureAttack: AttackKind; defense: 'aucune' };
 
 /** La charge d'`ANIM_AOE` (#3783) : la zone d'effet que `de` pose sur `tiles` autour de `centre`, celle du sort d'id
- *  `sort`, ou celle de la manœuvre de rendu `rendu` ; ni l'un ni l'autre pour une zone qu'un déclencheur pose hors d'un
+ *  `sort`, lancé dans le Domaine `domaine`, ou celle de la manœuvre de rendu `rendu` ; ni l'un ni l'autre pour une zone qu'un déclencheur pose hors d'un
  *  sort. */
-export interface ChargeDeZone { de: string; centre: Case; tiles: Case[]; sort?: string; rendu?: string }
+export interface ChargeDeZone { de: string; centre: Case; tiles: Case[]; sort?: string; domaine?: string; rendu?: string }
 
 /** La charge d'`ANIM_MOVE` : le combattant `id` parcourt `path` ; `allure`, l'action (`actions.json`) que résout le site
  *  qui le déplace, absente d'un déplacement qu'aucune action ne nomme ; `emportePar`, le combattant qui l'emporte dans

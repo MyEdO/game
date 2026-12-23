@@ -25027,7 +25027,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "specsSource": "winds"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -25089,7 +25090,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "specsSource": "winds"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -25152,7 +25154,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "specsSource": "winds"
   },
   {
     "id": "baton-enchante",
@@ -25239,7 +25242,37 @@
           {
             "id": "inoffensive"
           }
+        ],
+        "niMods": [
+          {
+            "delta": -1,
+            "min": 0,
+            "scope": {
+              "ventDeLObjet": true
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 315
+            },
+            "desc": "If bearing an Enchanted Staff, reduce the CN of Spells from the associated Lore by 1, to a minimum of 0."
+          }
         ]
+      }
+    ],
+    "specsSource": "winds",
+    "niMods": [
+      {
+        "delta": -1,
+        "min": 0,
+        "scope": {
+          "communs": true,
+          "ventDeLObjet": true
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 152
+        },
+        "desc": "Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance."
       }
     ]
   },
@@ -34525,5 +34558,85 @@
         }
       ]
     }
+  },
+  {
+    "id": "baton-de-lileath",
+    "type": "trappings",
+    "label": "Bâton de Lileath",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "are-qhaysh-power-stones-possible",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "2517323d403ecea0"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 85,
+      "note": "HEPG 41 l.35"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "niMods": [
+      {
+        "delta": -1,
+        "scope": {
+          "domains": [
+            "feu",
+            "lumiere",
+            "mort",
+            "vie",
+            "cieux",
+            "metal",
+            "ombres",
+            "bete",
+            "haute-magie"
+          ]
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 85
+        },
+        "desc": "Such staffs reduce the CN of spells from any Colour Magic Lore and the Lore of High Magic by 1."
+      }
+    ]
   }
 ]

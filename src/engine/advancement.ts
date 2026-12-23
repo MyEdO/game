@@ -28,6 +28,7 @@ import {
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { RaisonDuRefus } from './journal';
+import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
@@ -163,10 +164,11 @@ export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combata
   hero.xp = (hero.xp ?? 0) - cost;
 }
 
-/** Mémorise le sort `spellId` contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros. LDB 46 l.20 */
-export function buySpell(hero: Combatant, spellId: string, cost: number): void {
+/** Mémorise le sort `spell`, sous `domaine` s'il se retient sous un Domaine (`retenirLeSort`), contre `cost` PX, prix et
+ *  refus jugés par l'appelant. Mute le héros. LDB 46 l.20 ; HEPG 35 l.27 */
+export function buySpell(hero: Combatant, spell: EntreeDuDataset<'spells'>, domaine: string | undefined, cost: number, cat: Catalogue = catalogueDuProcessus()): void {
   hero.xp = (hero.xp ?? 0) - cost;
-  hero.spells = [...(hero.spells ?? []), spellId];
+  retenirLeSort(hero, spell, domaine, cat);
 }
 
 // ── Changer de Carrière (LDB 07 l.111-140) ──

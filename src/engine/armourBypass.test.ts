@@ -41,6 +41,7 @@ const cat = catalogueDeTest({
   ],
   'domains.json': [
     { id: 'cieux', type: 'domains', label: 'Cieux', source: { ...source, page: 48 }, missile: { bypass: 'metal' } },
+    { id: 'metal', type: 'domains', label: 'Métal', source: { ...source, page: 48 }, armureIgnoree: ['metal'] },
   ],
   'talents.json': [
     {
@@ -137,14 +138,14 @@ describe('Projectile du Domaine des Cieux contre l’Armure du Trait (LDB 48 l.1
 describe('Repousser les Vents : le Trait Armure d’une matière d’armure est une armure portée (LDB 46 l.150-152)', () => {
   const sorcier = (spec: string): CreatureData['talents'] => [{ id: 'magie-des-arcanes', spec } as never];
   it('un PNJ à Trait Armure de métal subit −1 DR par PA', () => {
-    expect(armourCastDRPenalty(profil(MAILLES, sorcier('feu')), undefined, cat)).toBe(2);
+    expect(armourCastDRPenalty(profil(MAILLES, sorcier('feu')), 'feu', undefined, cat)).toBe(2);
   });
   it('Magie des Arcanes (Métal) ignore le métal du Trait', () => {
-    expect(armourCastDRPenalty(profil(MAILLES, sorcier('metal')), undefined, cat)).toBe(0);
+    expect(armourCastDRPenalty(profil(MAILLES, sorcier('metal')), 'metal', undefined, cat)).toBe(0);
   });
   it('la peau et la matière inconnue ne sont pas une armure portée', () => {
-    expect(armourCastDRPenalty(profil(PEAU, sorcier('feu')), undefined, cat)).toBe(0);
-    expect(armourCastDRPenalty(profil(SANS_MATIERE, sorcier('feu')), undefined, cat)).toBe(0);
+    expect(armourCastDRPenalty(profil(PEAU, sorcier('feu')), 'feu', undefined, cat)).toBe(0);
+    expect(armourCastDRPenalty(profil(SANS_MATIERE, sorcier('feu')), 'feu', undefined, cat)).toBe(0);
   });
 });
 
@@ -203,14 +204,14 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
     const c = profil({ ...MAILLES, matiere: 'leather' });
     const sort = entreeDe('spells', 'putrefaction', cat)!;
     const ops = spellOps(sort.effects, 'target');
-    expect(armourCastDRPenalty(c, undefined, cat)).toBe(2);
+    expect(armourCastDRPenalty(c, undefined, undefined, cat)).toBe(2);
 
     applyOps(c, ops, ctx());
     expect(effectiveArmourAt(c, 'corps')).toBe(1);
     expect(effectiveArmourAt(c, 'tete')).toBe(0);
-    expect(armourCastDRPenalty(c, undefined, cat)).toBe(1);
+    expect(armourCastDRPenalty(c, undefined, undefined, cat)).toBe(1);
     recomputeLoadout(c);
-    expect(armourCastDRPenalty(c, undefined, cat)).toBe(1);
+    expect(armourCastDRPenalty(c, undefined, undefined, cat)).toBe(1);
     expect(effectiveArmourAt(c, 'corps')).toBe(1);
   });
 });
@@ -259,7 +260,7 @@ it('résout la matière de la pièce et le Trait Armure dans le catalogue reçu'
   expect(lire(a)).toEqual(premier);
 
   const incantateur = combattantDeTest({ traits: [{ id: trait.id, value: 3, matiere: 'leather' }] });
-  expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, catalogue))).toEqual([3, 0, 3]);
+  expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, undefined, catalogue))).toEqual([3, 0, 3]);
 });
 
 it('calcule la pénalité d’Incantation selon les couches du catalogue reçu', () => {
@@ -294,5 +295,5 @@ it('calcule la pénalité d’Incantation selon les couches du catalogue reçu',
     ],
   });
 
-  expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, catalogue))).toEqual([5, 3, 5]);
+  expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, undefined, catalogue))).toEqual([5, 3, 5]);
 });

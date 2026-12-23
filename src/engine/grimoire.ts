@@ -28,9 +28,11 @@ import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles } from './sortsDuPnj';
-import { activeLoadout, deuxMainsUtilisables } from './items';
+import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { nomDe } from './nom';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -61,26 +63,80 @@ function familyOf(spell: SpellData): CasterTalent['kind'] | null {
   return spell.family; // famille STABLE portée par la donnée, jamais déduite du libellé `type` (multilangue)
 }
 
-/** Nombre de sorts CONNUS de la famille (référence des bandes de coût). */
-export function knownCount(c: Combatant, family: CasterTalent['kind'], cat: Catalogue = catalogueDuProcessus()): number {
+/** Les Domaines d'Arcane que `c` pratique, dans l'ordre de ses Talents. */
+export function domainesPratiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return [...new Set(casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : [])))];
+}
+
+/** Les Domaines sous lesquels `c` a retenu le sort `spellId` (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
+export function domainesRetenus(c: Pick<Combatant, 'sortsParDomaine'>, spellId: string): string[] {
+  return Object.entries(c.sortsParDomaine ?? {}).flatMap(([domaine, sorts]) => (sorts?.includes(spellId) ? [domaine] : []));
+}
+
+/** Les sorts connus de `c`, chacun autant de fois qu'il est retenu sous un Domaine : ce que compte leur prix.
+ *  HEPG 35 l.27 */
+export function sortsRetenus(c: Pick<Combatant, 'spells' | 'sortsParDomaine'>): string[] {
+  return (c.spells ?? []).flatMap((id) => Array<string>(Math.max(1, domainesRetenus(c, id).length)).fill(id));
+}
+
+/** Le sort `spell` se retient-il sous un Domaine : commun ou à plusieurs Vents. HEPG 35 l.27, l.43 */
+const seRetientSousUnDomaine = (spell: SpellData): boolean => spell.commun === true || spell.vents !== undefined;
+
+/** Les Domaines sous lesquels `c` peut encore retenir `spell` : chaque Domaine qu'il pratique pour un Sort commun, un
+ *  seul des siens pour un Sort à plusieurs Vents ; aucun pour un sort déjà connu sans inscription. HEPG 35 l.27, l.43 */
+export function domainesOuRetenir(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string[] {
+  if (!seRetientSousUnDomaine(spell)) return [];
+  const retenus = domainesRetenus(c, spell.id);
+  if (c.spells?.includes(spell.id) && (spell.vents || !retenus.length)) return [];
+  const admis = arcaneDomainsOf(spell, cat);
+  return domainesPratiques(c, cat).filter((d) => !retenus.includes(d) && (admis === null || admis.includes(d)));
+}
+
+/** Retient le sort `spell` : l'ajoute aux sorts connus de `c` et, s'il se retient sous un Domaine, l'inscrit sous
+ *  `domaine`, le premier que `c` peut encore lui donner (`domainesOuRetenir`) à défaut. SEULE écriture des deux.
+ *  LDB 46 l.20 ; HEPG 35 l.27 */
+export function retenirLeSort(c: Combatant, spell: SpellData, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): void {
+  const sous = domaine ?? (c.spells?.includes(spell.id) ? undefined : domainesOuRetenir(c, spell, cat)[0]);
+  if (!c.spells?.includes(spell.id)) c.spells = [...(c.spells ?? []), spell.id];
+  if (sous !== undefined) c.sortsParDomaine = { ...c.sortsParDomaine, [sous]: [...(c.sortsParDomaine?.[sous] ?? []), spell.id] };
+}
+
+/** Le sort connu `id` de `c` tel qu'il se nomme : sous chaque Domaine où il est retenu dès que `c` en pratique plusieurs,
+ *  seul sinon. HEPG 35 l.27 */
+export function sortDesigne(c: Combatant, id: string, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  const sous = domainesPratiques(c, cat).length > 1 ? domainesRetenus(c, id) : [];
+  return sous.length ? sous.map((spec) => ({ id, spec })) : [{ id }];
+}
+
+/** Le nom du sort `id` que `c` a : avec le Domaine sous lequel il le retient quand il n'y en a qu'un (`sortDesigne`), son
+ *  libellé sinon, le lancement réglant le Domaine. HEPG 35 l.27-29 */
+export function nomDuSort(c: Combatant, id: string, cat: Catalogue = catalogueDuProcessus()): string {
+  const [ref, ...autres] = sortDesigne(c, id, cat);
+  return refLabel('spells', autres.length ? { id } : ref, undefined, cat);
+}
+
+/** Nombre de sorts de la famille parmi `connus` (référence des bandes de coût). */
+export function knownCount(connus: readonly string[], family: CasterTalent['kind'], cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
-  for (const x of c.spells ?? []) {
+  for (const x of connus) {
     const sp = entreeDe('spells', x, cat);
     if (sp && familyOf(sp) === family) n++;
   }
   return n;
 }
 
-/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou commun et
- *  lancé dans ce Domaine (`domaineDuLancement`) — LDB 46 l.177 ; VDM 02 l.190 ; LRCC 23 l.105 ; LDB 47 l.309. */
-export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  const listes = entreeDe('domains', domainId, cat)?.extraSpells ?? [];
-  let n = 0;
-  for (const x of c.spells ?? []) {
-    const sp = entreeDe('spells', x, cat);
-    if (listes.some((id) => id === x) || sp?.domainId?.id === domainId || (sp?.commun && domaineDuLancement(c, sp, cat) === domainId)) n++;
-  }
-  return n;
+/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou retenu
+ *  sous lui (`domainesRetenus`), sous le premier Domaine où il se lance sans inscription ; hors de ceux que compte un des
+ *  Domaines `anterieurs`. LDB 46 l.177 ; VDM 02 l.190 ; LRCC 23 l.105 ; LDB 47 l.309 ; HEPG 35 l.25-27 */
+export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus(), anterieurs: readonly string[] = []): number {
+  const sous = (id: string, domaine: string): boolean => {
+    if (entreeDe('domains', domaine, cat)?.extraSpells?.some((x) => x === id)) return true;
+    const sp = entreeDe('spells', id, cat);
+    if (!sp || !seRetientSousUnDomaine(sp)) return sp?.domainId?.id === domaine;
+    const retenus = domainesRetenus(c, id);
+    return retenus.length ? retenus.includes(domaine) : domainesDuLancement(c, sp, cat)[0] === domaine;
+  };
+  return (c.spells ?? []).filter((id) => sous(id, domainId) && !anterieurs.some((d) => sous(id, d))).length;
 }
 
 /**
@@ -89,12 +145,14 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
  * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
  * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.404). `null` = aucune
  * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
- * Liste vide = aucun Domaine ne l'ouvre. MyEdO/game#5868
+ * Liste vide = aucun Domaine ne l'ouvre. Un Sort à plusieurs Vents admet chacun des siens (`vents`), qu'il exige
+ * ensemble (`canaliseSesVents`). MyEdO/game#5868 ; HEPG 37 l.5
  */
 export function arcaneDomainsOf(spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string[] | null {
   const listed = spell.ritual?.domains;
   if (listed) return listed.length ? listed : null;
   if (spell.commun) return null;
+  if (spell.vents) return [...spell.vents];
   const listants = collectionDuCatalogue('domains', cat).filter((d) => d.extraSpells?.includes(spell.id)).map((d) => d.id);
   return spell.domainId ? [spell.domainId.id, ...listants] : listants;
 }
@@ -136,6 +194,19 @@ export function ouvertAuxGroupes(groupes: readonly string[], spell: SpellData, c
   return !aListesPropres.some((g) => groupMatch(g.id, groupes, cat)) || regle('magie-skaven-sorts-ordinaires', cat);
 }
 
+/** La Compétence Focalisation que `c` teste pour le Domaine `domaine` : l'une de celles qui le canalisent
+ *  (`canauxDuDomaine`), toute Focalisation sans Domaine. LDB 09 l.44 ; LDB 46 l.130 ; LDB 50 l.43 */
+export function focalisationDuDomaine(c: Pick<Combatant, 'skills'>, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()) {
+  return c.skills.find((s) => s.advances >= 1 && (domaine === undefined ? [s.spec] : canauxDuDomaine(domaine, cat)).some((spec) => refCouvre(s, { id: 'focalisation', spec })));
+}
+
+/** `c` pratique-t-il chaque Vent du Sort `spell`, et en a-t-il la Focalisation ; vrai d'un Sort sans `vents`. HEPG 37 l.5 */
+export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!spell.vents) return true;
+  const pratiques = domainesPratiques(c, cat);
+  return spell.vents.every((v) => pratiques.includes(v) && focalisationDuDomaine(c, v, cat) !== undefined);
+}
+
 /** Ids des sorts de Magie mineure que `c` peut apprendre (`ouvertAuxGroupes`). LDB 10 l.714 ; LRCC 23 l.37 */
 export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const groupes = groupesDe(c, cat);
@@ -143,16 +214,29 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 }
 
 /**
- * Le Domaine où `c` lance `spell` : un Sort qu'un Domaine du lanceur liste (`arcaneDomainsOf`) est un sort de CE
- * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun est du
- * premier Domaine que pratique le lanceur (LDB 47 l.309) ; à défaut, son `domainId`. Un Rituel garde le sien.
- * MyEdO/game#5888
+ * Les Domaines où `c` peut lancer `spell`, parmi ceux qu'il pratique : un Sort qu'un Domaine liste (`arcaneDomainsOf`) est
+ * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun se
+ * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.309, HEPG 35 l.27-29) ; un Sort à plusieurs
+ * Vents, dans l'un des siens (HEPG 37 l.11). Aucun pour un Rituel, qui garde le sien. MyEdO/game#5888
  */
-export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function domainesDuLancement(c: Combatant, spell: Pick<SortAuDomaine, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const sp = entreeDe('spells', spell.id, cat);
-  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : [];
-  const pratiques = casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : []));
-  return (admis === null ? pratiques[0] : admis.find((d) => pratiques.includes(d))) ?? spell.domainId?.id;
+  if (sp?.family !== 'arcane' || sp.ritual) return [];
+  const pratiques = domainesPratiques(c, cat);
+  const admis = arcaneDomainsOf(sp, cat);
+  if (admis) return admis.filter((d) => pratiques.includes(d));
+  const retenus = domainesRetenus(c, sp.id);
+  const inscrits = pratiques.filter((d) => retenus.includes(d));
+  return inscrits.length ? inscrits : pratiques;
+}
+
+/** Le Domaine où `c` lance `spell`, parmi `domainesDuLancement` : celui que `spell` porte, sinon celui de sa Focalisation
+ *  en cours, sinon le premier ; à défaut, le `domainId` du sort, ou le premier de ses Vents. HEPG 35 l.29 ; HEPG 37 l.11 */
+export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const possibles = domainesDuLancement(c, spell, cat);
+  const focalise = c.focus?.spell === spell.id ? c.focus?.domaine : undefined;
+  return [spell.domainId?.id, focalise].find((d) => d !== undefined && possibles.includes(d))
+    ?? possibles[0] ?? spell.domainId?.id ?? entreeDe('spells', spell.id, cat)?.vents?.[0];
 }
 
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */
@@ -172,9 +256,9 @@ function sortsDesPrises(c: Combatant, cat: Catalogue): number {
     && !talents.some((t) => t.kind !== 'chaos' && talentOuvre(t, sp, cat))).length;
 }
 
-/** Le Talent du héros qui rend CE sort apprenable (`talentOuvre`). */
+/** Le Talent du héros qui rend CE sort apprenable (`talentOuvre`, `canaliseSesVents`). */
 export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
-  if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat)) return undefined;
+  if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat) || !canaliseSesVents(c, spell, cat)) return undefined;
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 
@@ -197,11 +281,14 @@ export function ritualReduction(c: Combatant, spell: { ritual?: { reduced?: Ritu
   return null;
 }
 
-/** Verdict d'apprentissage de `spell` par `c` (LDB 46 l.14-20, LDB 10, #2312). */
+/** Verdict d'apprentissage de `spell` par `c`, sous `domaine` ou, absent, sous le premier où il peut le retenir
+ *  (`domainesOuRetenir`) (LDB 46 l.14-20, LDB 10, #2312 ; HEPG 35 l.27). */
 export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'eligible';
 
-export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): VerdictApprentissage {
-  if ((c.spells ?? []).some((x) => x === spell.id)) return 'dejaConnu';
+export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), domaine?: string): VerdictApprentissage {
+  const offerts = domainesOuRetenir(c, spell, cat);
+  if (c.spells?.includes(spell.id) && (domaine === undefined || !offerts.length || domainesRetenus(c, spell.id).includes(domaine))) return 'dejaConnu';
+  if (domaine !== undefined && !offerts.includes(domaine)) return 'nonEligible';
   return eligibleTalent(c, spell, cat) ? 'eligible' : 'nonEligible';
 }
 
@@ -221,12 +308,12 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
  *  - Chaos : le Sort de chaque prise du Talent est inclus (0, `sortsDesPrises`) ; au-delà, 100 PX, une prise
  *    de plus (LDB 10 l.706-708), et +1 Point de Corruption dans les deux cas — appliqués par l'acheteur.
  */
-export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (verdictApprentissage(c, spell, cat) !== 'eligible') return null;
-  return prixDuSort(c, spell, c.spells ?? [], cat);
+export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
+  if (verdictApprentissage(c, spell, cat, domaine) !== 'eligible') return null;
+  return prixDuSort(c, spell, sortsRetenus(c), cat);
 }
 
-/** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus`, dans l'ordre d'achat (bandes de la Magie
+/** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus` (`sortsRetenus`), dans l'ordre d'achat (bandes de la Magie
  *  mineure, prises du Chaos) ; `null` sans Talent qui l'ouvre (`eligibleTalent`). Le barème est celui de `spellCost`. */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus()): number | null {
   const talent = eligibleTalent(c, spell, cat);
@@ -234,9 +321,8 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
   if (spell.ritual) return ritualReduction(c, spell, cat)?.xp ?? spell.ritual.xp;
   const fam = talent.kind;
   if (fam === 'beni') return 0;
-  const avecLesConnus: Combatant = { ...c, spells: [...connus] };
-  if (fam === 'chaos') return sortsDesPrises(avecLesConnus, cat) < talent.niveau ? 0 : 100;
-  const known = knownCount(avecLesConnus, fam, cat);
+  if (fam === 'chaos') return sortsDesPrises({ ...c, spells: [...connus] }, cat) < talent.niveau ? 0 : 100;
+  const known = knownCount(connus, fam, cat);
   if (fam === 'mineure') {
     const band = Math.max(1, bonus(effectiveChar(c, 'force-mentale', cat)));
     if (known < band) return 0; // inclus au Talent (LDB 10 l.714)
@@ -250,14 +336,18 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
   return known === 0 ? 0 : 100 * known;
 }
 
-/** Tous les sorts apprenables MAINTENANT par le héros, avec leur coût. */
-export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { spell: SpellData; cost: number }[] {
-  const out: { spell: SpellData; cost: number }[] = [];
-  for (const sp of collectionDuCatalogue('spells', cat)) {
-    const cost = spellCost(c, sp, cat);
-    if (cost != null) out.push({ spell: sp, cost });
-  }
-  return out;
+/** Un sort apprenable, le Domaine sous lequel le retenir (absent : il ne se retient sous aucun), et son coût. */
+export interface SortApprenable { spell: SpellData; domaine?: string; cost: number }
+
+/** Tous les sorts apprenables MAINTENANT par le héros, une fois par Domaine où il peut les retenir, avec leur coût. */
+export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus()): SortApprenable[] {
+  return collectionDuCatalogue('spells', cat).flatMap((spell) => {
+    const domaines = domainesOuRetenir(c, spell, cat);
+    return (domaines.length ? domaines : [undefined]).flatMap((domaine) => {
+      const cost = spellCost(c, spell, cat, domaine);
+      return cost === null ? [] : [{ spell, cost, ...(domaine ? { domaine } : {}) }];
+    });
+  });
 }
 
 /** Un objet-grimoire dans le paquetage (LDB 47 l.19-21 — lecture à deux mains). Capacité par-OBJET
@@ -276,7 +366,7 @@ function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => 
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat);
   return (spell) => spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
-    && talents.some((ct) => talentOuvre(ct, spell, cat)) && ouvertAuxGroupes(groupes, spell, cat);
+    && talents.some((ct) => talentOuvre(ct, spell, cat)) && ouvertAuxGroupes(groupes, spell, cat) && canaliseSesVents(c, spell, cat);
 }
 
 /** Sort lançable DEPUIS le grimoire porté (`lectureAuGrimoire`). Ne chiffre AUCUN NI. */

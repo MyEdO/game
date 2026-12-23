@@ -102,7 +102,6 @@ import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte,
 import {
   contexteDeNaissanceDObjet,
   itemFromTrappingRef,
-  itemFromTrappingById,
   objetTenu,
   recevoirLObjet,
   revelerLObjet,
@@ -122,8 +121,9 @@ import { reglerLesQuotas } from './adhesions';
 import { etablissementDe } from '../engine/factions';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
-import { livrerLUnite, sansRabaisDIntermede } from './merchantFlow';
+import { livrerLUnite, objetDeLArticle, sansRabaisDIntermede } from './merchantFlow';
 import { catalogEntryOf, cleDeLUnite, type UniteVendue } from '../engine/articles';
+import { parseRefKey } from '../engine/careerSlots';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
@@ -203,7 +203,8 @@ import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { ritualReduction } from '../engine/grimoire';
-import { focusSkillFor, consumeMalepierre } from '../engine/magic';
+import { consumeMalepierre } from '../engine/magic';
+import { refusSansFocalisation } from './actionRegistry';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
@@ -646,7 +647,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
-    const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
+    const it = objetDeLArticle(o.articleId, get().forgerUnId, contexteDeNaissanceDObjet(hero, cat), cat);
     if (it) {
       recevoirLObjet(hero, it, cat);
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), source));
@@ -1035,7 +1036,8 @@ export function openRitualFocus(
   if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
   if (sp.cn == null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
   if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
-  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
+  const sansFocalisation = refusSansFocalisation(h, sp, cat);
+  if (sansFocalisation) { refuserGeste(get, set, sansFocalisation); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -1493,7 +1495,7 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
   const commande = activiteDeLEdition(h, 'commande', cat);
   depenserDesActivites(get, set, heroId, commande);
   const source = { entite: { kind: 'activite', id: commande.id } } as const;
-  const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: articleId, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
+  const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: parseRefKey(articleId).id, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }
 

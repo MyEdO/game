@@ -100,6 +100,7 @@ import {
   capaciteDeCibles,
   castExtraTargets,
   surincantationRejugee,
+  poserLeDomaineDeFocalisation,
   applySurprise,
   sortirDeLOrdre,
   resolveMovement,
@@ -362,11 +363,12 @@ import {
   refusDeLaForme,
   refusDeLaPose,
   refusDuCapDePoussee,
+  refusDuDomaine,
   refusDuChoixCritique,
   refusDuChoixDeCibles,
   refusDesOptionsDeSurincantation, refusDuPasDeSurincantation,
 } from './fenetreDIncantation';
-import { estCapDePoussee, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { domainesEnAttente, estCapDePoussee, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
@@ -2745,6 +2747,11 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'forme d’arme invoquée');
         set({ pendingCast: { ...pc, conjureForm: garanti(conjureFormOptions(lanceur, get().catalogue).find((f) => f.weapon === arme), arme, 'forme d’arme invoquée') } });
       },
+      domaine: (id) => {
+        if (refuseSi(get, set, (s) => refusDuDomaine(s, id))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'Domaine du lancement');
+        set({ pendingCast: { ...pc, domaine: id } });
+      },
       choixDeCibles: (id) => {
         if (refuseSi(get, set, (s) => refusDuChoixDeCibles(s, id))) return;
         const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
@@ -2837,6 +2844,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (e?.id === id && e.chosen === cle) validerLEtape(get, set);
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      domaine: (id, pid) => {
+        const pc = get().pendingCascade;
+        if (pc?.participants[pc.cursor]?.id !== pid) return;
+        if (domainesEnAttente(get()).some((d) => d.id === id)) poserLeDomaineDeFocalisation(get, set, id);
+        else refuserGeste(get, set, { motif: 'domaineNonOffert' });
+      },
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
       // `meta.avantage` de l'étape courante de la manœuvre, de 1 à l'Avantage dépensable. LDB 85 l.290
       avantage: (n, pid) => {

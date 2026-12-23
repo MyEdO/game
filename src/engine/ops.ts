@@ -147,6 +147,7 @@ import {
   damageLeatherArmour,
   cuirAUser,
   endommagerLEquipementPorte,
+  canauxDuDomaine, estLieAUnVent,
   isWearable,
   itemFromGive,
   giveTrappingLabel,
@@ -512,13 +513,15 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
     && (domaine === undefined || domaine === contexte.domaine)
     && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
   // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
-  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte.
+  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche et de chaque
+  // Spécialisation compte. Un objet lié à un Vent (`estLieAUnVent`) ne donne son bonus qu'au sien. HEPG 41 l.31
+  const canaux = canauxDuDomaine(contexte.domaine, cat);
   const comptes = new Set<string>();
   const objets = (c.items ?? []).filter((it) => {
     if (!it.passive?.length || (isWearable(it, cat) && !isHeld(c, it))) return false;
-    if (it.trappingId !== undefined && comptes.has(it.trappingId)) return false;
-    if (it.trappingId !== undefined) comptes.add(it.trappingId);
-    return true;
+    if (it.trappingId === undefined) return true;
+    const cle = refKey(it.trappingId, it.spec);
+    return !comptes.has(cle) && !!comptes.add(cle);
   });
   const passifs: PassiveMod[] = [
     ...traitPassiveMods(c.traits, cat),
@@ -533,7 +536,7 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
     // Trait. Un effet sans source émet la sienne sans `src` : elle se nomme par sa famille, comme dans
     // `combatTestPenaltyParts`.
     ...(c.passifsProjetes ?? []).map((m): PassiveMod => (m.src ? m : { ...m, label: t('cond.natureAura') })),
-    ...objets.flatMap((it) => (it.passive ?? []).map((op): PassiveMod => ({
+    ...objets.flatMap((it) => (it.passive ?? []).filter((op) => op.op !== 'skillDRBonus' || !estLieAUnVent(it, cat) || (it.spec !== undefined && canaux.includes(it.spec))).map((op): PassiveMod => ({
       op, label: it.label, ...(it.trappingId ? { src: { category: 'trappings', id: it.trappingId } } : {}),
     }))),
   ];

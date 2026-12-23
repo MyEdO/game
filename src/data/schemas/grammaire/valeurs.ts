@@ -206,7 +206,7 @@ export const maniementSchema = enumNomme({
 export type Maniement = z.infer<typeof maniementSchema>;
 
 /** Les libellés des sources de spécialisations d'un objet (`specsSourceDObjetSchema`). */
-const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde' } as const;
+const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', winds: 'Vents de magie' } as const;
 
 /**
  * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource` ;
@@ -220,7 +220,6 @@ const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes 
 export const specsSourceSchema = enumNomme({
   weaponGroupsMelee: 'Groupes d’arme (mêlée)',
   weaponGroupsRanged: 'Groupes d’arme (distance)',
-  winds: 'Vents de magie',
   arcaneDomains: 'Domaines arcaniques',
   cultBlessings: 'Bénédictions (dieux)',
   cultMiracles: 'Miracles (dieux)',
@@ -1480,8 +1479,10 @@ export const castingNumberModSchema = nommerChamps(z
         domainsExcept: refs('domain', { min: 1 }).optional(),
         chaosMagic: z.boolean().optional(),
         spellIds: refs('spell', { min: 1 }).optional(),
+        communs: z.literal(true).optional(),
+        ventDeLObjet: z.literal(true).optional(),
         kinds: z.array(z.enum(['sort', 'rituel'])).min(1).optional(),
-      }), { domains: { label: "domaines" }, domainsExcept: { label: "domaines exclus" }, chaosMagic: { label: "magie du Chaos" }, spellIds: { label: "sorts" }, kinds: { label: "types" } })
+      }), { domains: { label: "domaines" }, domainsExcept: { label: "domaines exclus" }, chaosMagic: { label: "magie du Chaos" }, spellIds: { label: "sorts" }, communs: { label: "Sorts d’Arcane communs" }, ventDeLObjet: { label: "Vent de l’objet" }, kinds: { label: "types" } })
       .optional(),
     /** Valeur maison ÉDITABLE portant sa justification, quand le RAW laisse un point ouvert
      *  (sens d'arrondi non imprimé…) — AGENTS.md règle 7. */

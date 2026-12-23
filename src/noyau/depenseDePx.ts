@@ -15,8 +15,8 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
-import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
-import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
+import { talentMaxReached, arcaneDomainGate, parseRefKey, refKey } from '../engine/careerSlots';
+import { eligibleTalent, spellCost, verdictApprentissage, type SortApprenable } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -93,22 +93,30 @@ export function refusDAugmentation(
     ?? (c.ok ? refusDePx(hero, c.cout) : { motif: 'progressionRefusee', qui: nomDe(hero), quoi: cible, raison: c.raison });
 }
 
+/** La clé d'achat du sort `spellId` retenu sous `domaine` (`SortApprenable`), et son inverse : un sort sans Domaine s'achète
+ *  sous le premier que le héros peut lui donner (`retenirLeSort`). HEPG 35 l.27 */
+export const cleDuSortAApprendre = ({ spell, domaine }: Pick<SortApprenable, 'spell' | 'domaine'>): string => refKey(spell.id, domaine);
+export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<'spells'> | undefined; id: string; domaine?: string } {
+  const { id, spec } = parseRefKey(cle);
+  return { sp: entreeDe('spells', id, cat), id, ...(spec ? { domaine: spec } : {}) };
+}
+
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
  *  (ACE 12 l.55) ; `null` : le sort est déjà connu ou inapprenable. */
-export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number }, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
-  const full = spellCost(hero, sp, cat);
+export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number; domaine?: string }, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
+  const full = spellCost(hero, sp, cat, opts.domaine);
   if (full == null) return null;
   return { full, cout: opts.discountXp && full > 0 ? Math.min(full, Math.max(100, full - opts.discountXp)) : full };
 }
 
-/** Refus d'apprendre le sort `spellId` : sort introuvable, déjà connu ou inapprenable, PX (remise `opts` comprise,
+/** Refus d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) : sort introuvable, déjà connu ou inapprenable, PX (remise `opts` comprise,
  *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
-export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  const sp = entreeDe('spells', spellId, cat);
-  if (!sp) return { motif: 'sortAbsent', id: spellId };
-  const prix = prixDuSort(hero, sp, opts, cat);
-  if (!prix) return { motif: verdictApprentissage(hero, sp, cat) === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(hero), sort: { id: sp.id } };
+export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const { sp, id, domaine } = sortDeLaCle(cle, cat);
+  if (!sp) return { motif: 'sortAbsent', id };
+  const prix = prixDuSort(hero, sp, { ...opts, ...(domaine ? { domaine } : {}) }, cat);
+  if (!prix) return { motif: verdictApprentissage(hero, sp, cat, domaine) === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(hero), sort: { id: sp.id } };
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;

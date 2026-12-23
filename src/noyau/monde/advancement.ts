@@ -26,7 +26,7 @@ import {
   talentMaxReached,
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
-import { spellCost } from '../../engine/grimoire';
+import { domainesPratiques, learnableSpells } from '../../engine/grimoire';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere } from '../../engine/talentEffects';
@@ -39,6 +39,7 @@ import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammai
 import {
   entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, niveauFerme, refusDAugmentation,
   regleDeProgression,
+  cleDuSortAApprendre,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
 import type { Jeu } from '../etat';
@@ -397,13 +398,15 @@ export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: Advanc
   });
 }
 
-/** Les sorts que les Talents du héros lui ouvrent, y compris les gratuits. Le geste décide du refus. */
+/** Les sorts que les Talents du héros lui ouvrent, chacun sous chaque Domaine où il peut le retenir (`learnableSpells`), y
+ *  compris les gratuits ; `id`, sa clé d'achat (`cleDuSortAApprendre`). Le geste décide du refus. */
 export function offresDeSort(s: Jeu & EtatDAvancement, hero: Combatant) {
   const cat = catalogueDu(s);
-  return collectionDuCatalogue('spells', cat).flatMap((sp) => {
-    const cout = spellCost(hero, sp, cat);
-    if (cout === null) return [];
-    const achat = gesteDAchatDuSort(s, hero.id, sp.id);
-    return achat ? [{ id: sp.id, label: sp.label, cout, ...achat }] : [];
+  const plusieurs = domainesPratiques(hero, cat).length > 1;
+  return learnableSpells(hero, cat).flatMap((x) => {
+    const cle = cleDuSortAApprendre(x);
+    const achat = gesteDAchatDuSort(s, hero.id, cle);
+    const label = refLabel('spells', { id: x.spell.id, ...(plusieurs && x.domaine ? { spec: x.domaine } : {}) }, undefined, cat);
+    return achat ? [{ id: cle, sort: x.spell.id, label, cout: x.cost, ...achat }] : [];
   });
 }

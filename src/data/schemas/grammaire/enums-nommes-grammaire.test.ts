@@ -41,15 +41,15 @@ import { SPEC_SOURCES } from '../../index';
 const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['skills|talents|traits.specsSource', specsSourceSchema, {
     weaponGroupsMelee: 'Groupes d’arme (mêlée)', weaponGroupsRanged: 'Groupes d’arme (distance)',
-    winds: 'Vents de magie', arcaneDomains: 'Domaines arcaniques', cultBlessings: 'Bénédictions (dieux)',
+    arcaneDomains: 'Domaines arcaniques', cultBlessings: 'Bénédictions (dieux)',
     cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin',
     ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
     groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde',
+    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', winds: 'Vents de magie',
   }],
-  ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde' }],
+  ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', winds: 'Vents de magie' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {
     moderee: 'Modérée', grave: 'Grave',
   }],

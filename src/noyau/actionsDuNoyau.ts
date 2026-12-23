@@ -43,6 +43,7 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDePanoplie,
   IdDeCondition,
   IdDeFaveur,
@@ -330,7 +331,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (membreId: IdDeMembre, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
-  acheterLeSort: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  acheterLeSort: (membreId: IdDeMembre, sort: IdDeSortAApprendre) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
   entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */

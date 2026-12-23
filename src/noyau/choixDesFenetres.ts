@@ -29,6 +29,7 @@ import type {
   IdDeReponseDeDialogue,
   IdDEntrainement,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTalent,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
@@ -193,7 +194,7 @@ export interface ChoixDesFenetres {
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet;
     /** Le sort à mémoriser. */
-    sort: IdDeSort;
+    sort: IdDeSortAApprendre;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;
     /** LDB 23 l.130 ; CRB 048 l.49 */

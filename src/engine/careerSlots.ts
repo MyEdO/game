@@ -383,7 +383,7 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
   if (held.normal.length > 0) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
-    const known = domainSpellsKnown(hero, prev, cat);
+    const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
     if (advances < 20 || known < 8) {
       return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
     }

@@ -87,7 +87,7 @@ import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-c
 import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
 import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
-import { attackKindSchema } from '../../data/schemas/grammaire/valeurs';
+import { attackKindSchema, matiereDArmureSchema } from '../../data/schemas/grammaire/valeurs';
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
@@ -1230,6 +1230,8 @@ function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | unde
     scope.domains?.length ? scope.domains.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ') : undefined,
     scope.domainsExcept?.length ? tr('codex.fiche.hors', { v: scope.domainsExcept.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ') }) : undefined,
     scope.chaosMagic ? tr('codex.fiche.magieDuChaos') : undefined,
+    'communs' in scope && scope.communs ? tr('codex.fiche.sortsCommuns') : undefined,
+    'ventDeLObjet' in scope && scope.ventDeLObjet ? tr('codex.fiche.ventDeLObjet') : undefined,
     'dominantWinds' in scope && scope.dominantWinds ? tr('codex.fiche.ventSPredominantS') : undefined,
     'nonDominantWinds' in scope && scope.nonDominantWinds ? tr('codex.fiche.ventSNonPredominantS') : undefined,
     'spellIds' in scope && scope.spellIds?.length ? scope.spellIds.map((id) => refLabelAuCatalogue('spells', { id }, undefined, cat)).join(', ') : undefined,
@@ -1265,6 +1267,10 @@ function niModRow(m: CastingNumberMod, cat: Catalogue): CodexRow {
   ].filter(Boolean).join(' ');
   return { t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: [bits, phenomenonScopeLabel(m.scope, cat)].filter(Boolean).join(' — ') };
 }
+
+/** Section des modificateurs de Niveau d'Incantation `mods` (`niModRow`), `null` sans aucun. */
+const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catalogue) =>
+  (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list' as const, rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
 function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {
@@ -1363,7 +1369,7 @@ const CODEX_SPECS = {
           ),
           sections: sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
-            p.niMods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: p.niMods.map((m) => niModRow(m, cat)) } : null,
+            niModsSection(p.niMods, cat),
             p.tableId || p.fluxTableId
               ? {
                 title: tr('codex.fiche.tableAssociee'), layout: 'list',
@@ -1765,6 +1771,7 @@ const CODEX_SPECS = {
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
+          niModsSection(t.niMods, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),
         ),
@@ -1965,6 +1972,8 @@ const CODEX_SPECS = {
     label: 'codex.fiche.domaines', genre: 'codex.genre.domaines', group: 'magie',
     build: (bibliotheque, cat) => collectionDuCatalogue('domains', cat).map((d) => depuisEnveloppe(d, {
       meta: facts(
+        fact(tr('codex.fiche.focalisation'), d.focalisation?.map((spec) => refLabelAuCatalogue('skills', { id: 'focalisation', spec }, undefined, cat)).join(', ')),
+        fact(tr('codex.fiche.armureIgnoree'), d.armureIgnoree?.map((m) => libelleDeValeur(matiereDArmureSchema, m)).join(', ')),
         fact(tr('codex.fiche.projectile'), d.missile ? tr('codex.fiche.ignoreLesPa', { v: d.missile.bypass === 'metal' ? tr('codex.fiche.metalliques') : tr('codex.fiche.nonMagiques'), v2: d.missile.bonusFromBypass ? tr('codex.fiche.degats2') : '' }) : null),
         fact(tr('codex.fiche.bonusDIncantation'), d.castBonus ? humanizeCastBonus(d.castBonus, cat) : null),
         fact(tr('codex.fiche.postIncantation'), d.casterOps?.length ? tr('codex.fiche.opSAuLanceur', { length: d.casterOps.length }) : null),
@@ -1978,6 +1987,7 @@ const CODEX_SPECS = {
       sub: join(s.ecole, s.subType),
       meta: facts(
         fact('NI', withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+        fact(tr('codex.fiche.vents'), s.vents?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
         fact(tr('codex.fiche.pxDApprentissage'), withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
         fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
         fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),

@@ -143,7 +143,11 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
     expect(parserSousCatalogue(objetDonneSpecialisableSchema, { id: CARTE_DE_FIXTURE }, cat).success).toBe(true);
   });
 
-  it('un registre hors des objets (Vents de magie) est refusé', () => {
-    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "potions"|"remedes"|"poisons"|"lieuxDeLaCarte" attendue']);
+  it('les Vents de magie sont admis', () => {
+    expect(parserSousCatalogue(schema, objet('winds'), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('un registre hors des objets (Domaines d’Arcane) est refusé', () => {
+    expect(refus(objet('arcaneDomains'))).toEqual(['Option invalide : une valeur parmi "potions"|"remedes"|"poisons"|"lieuxDeLaCarte"|"winds" attendue']);
   });
 });

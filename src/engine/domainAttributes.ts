@@ -13,8 +13,12 @@ import { resolveFormula } from './formule';
 import type { EntreeDuJournal } from './journal';
 
 /** Forme MINIMALE d'un sort pour la résolution de son Domaine : le RUNTIME lit le seul `domainId` ;
- *  absent = Sort sans Domaine (Magie Mineure, Prière…). */
-type SpellDomainRef = { domainId?: { id: string } };
+ *  absent = Sort sans Domaine (Magie Mineure, Prière…). `vents` : les Vents d'un Sort qui en réunit plusieurs. */
+type SpellDomainRef = { domainId?: { id: string }; vents?: readonly string[] };
+
+/** Les modificateurs en mer de chacun des Vents de `spell`, ou de son Domaine. HEPG 37 l.7 ; MDG 02 l.178-186 */
+const enMerDesVents = (spell: SpellDomainRef, cat: Catalogue) =>
+  (spell.vents ?? [spell.domainId?.id]).map((d) => entreeDe('domains', d, cat)?.seaModifier);
 
 /** Le combattant possède-t-il le Talent « Magie des Arcanes (Domaine) » (exemption des riders) ?
  *  Taxonomie des 4 types de Sorts (mineurs/Arcane/Domaine/Chaos), LDB 46 l.14. */
@@ -98,13 +102,13 @@ export function domainSeaFocalisationDR(spell: SpellDomainRef, atSea: boolean, c
 
 /** Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers. » */
 export function domainSeaFocalisationDoubled(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return atSea && !!entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.focalisationDrDoubled;
+  return atSea && enMerDesVents(spell, cat).every((m) => m?.focalisationDrDoubled === true);
 }
 
 /** Vie (Ghyran, l.186) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu
  *  de Mineure » (l'exception « Harmonisation aethyrique » reste gérée par l'appelant, LDB 46). */
 export function domainSeaFocusCritMiscastMajeure(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return atSea && !!entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.focusCritMiscastMajeure;
+  return atSea && enMerDesVents(spell, cat).some((m) => m?.focusCritMiscastMajeure === true);
 }
 
 /** Cieux (Azyr, l.184) : « +1 DR sur les Tests d'Incantation » en Violente tempête, « -1 DR » en Calme plat. */
@@ -120,7 +124,7 @@ export function domainSeaIncantationDR(spell: SpellDomainRef, atSea: boolean, wi
 /** Bête (Ghur, l.180) : « les Incantations et Focalisations critiques ainsi que les Maladresses se
  *  produisent à la fois sur les doubles et les résultats se terminant par un 0. » */
 export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return atSea && !!entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.critFumbleOnTens;
+  return atSea && enMerDesVents(spell, cat).some((m) => m?.critFumbleOnTens === true);
 }
 
 /**

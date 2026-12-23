@@ -43,6 +43,8 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   talents: listeCle(talentRefSchema, DESIGNATION),
   trappings: listeSansCle(z.array(z.union([dotationDeCatalogueSchema, dotationDeTexteSchema]))),
   spells: refs('spell'),
+  /** `Combatant.sortsParDomaine`. HEPG 35 l.27 */
+  sortsParDomaine: recordDIds('domain', refs('spell', { min: 1 })).optional(),
   fate: entier(0),
   resilience: entier(0),
   /** `ReferenceDeVariante` (`engine/character.ts`), seule source de ce que la variante apporte. #6003 */
@@ -59,6 +61,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   talents: { label: 'Talents', hint: 'Les Talents de la fiche, à leur nombre pris' },
   trappings: { label: 'Possessions', hint: 'Possessions, armes et armures de la fiche' },
   spells: { label: 'Sorts', hint: 'Sorts et Prières de la fiche' },
+  sortsParDomaine: { label: 'Sorts par Domaine', hint: 'Le Domaine sous lequel le héros retient chaque Sort d’Arcane commun ou à plusieurs Vents' },
   fate: { label: 'Destin' },
   resilience: { label: 'Résilience' },
   variante: { label: 'Variante d’espèce', hint: 'Le Facultatif d’espèce que porte le héros (règle `facultatifs-a-la-creation`)' },
@@ -77,7 +80,7 @@ export const quantiteImprimee = (count: CountSpec | undefined): number => (count
 
 /** Ce qu'une fiche de héros porte hors de sa part mécanique : son identité. */
 export type IdentiteDeLaFiche = Omit<FicheDeHeros, keyof PartDeLaFiche>;
-type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'fate' | 'resilience' | 'variante'>;
+type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'sortsParDomaine' | 'fate' | 'resilience' | 'variante'>;
 
 /** La part mécanique de la fiche de héros `d` (`ficheDeHerosSchema`) : ses possessions à compte fixe ou texte, sans dé
  *  (`possessionsAuxDes` porte les autres). */
@@ -91,6 +94,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     talents: d.talents.map(({ id, spec, times }) => ({ id, ...(spec ? { spec } : {}), times: times ?? 1 })),
     trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
     spells: d.spells,
+    ...(d.sortsParDomaine ? { sortsParDomaine: d.sortsParDomaine } : {}),
     fate: d.fate,
     resilience: d.resilience,
     ...(d.variante ? { variante: d.variante } : {}),

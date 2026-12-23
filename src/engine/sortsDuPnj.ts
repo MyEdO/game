@@ -7,7 +7,7 @@
  */
 import type { ActiveEffect, Combatant } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
-import { arcaneDomainsOf, casterTalents, ouvertAuxGroupes, talentOuvre } from './grimoire';
+import { arcaneDomainsOf, canaliseSesVents, casterTalents, ouvertAuxGroupes, talentOuvre } from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
 import { hashSeed, makeRNG } from './dice';
@@ -68,7 +68,7 @@ function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['ad
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
-  if (sp.family === 'arcane') return arcaneDomainsOf(sp, cat) ?? [];
+  if (sp.family === 'arcane') return sp.vents ? [] : arcaneDomainsOf(sp, cat) ?? [];
   if (sp.family !== 'chaos') return [];
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }
@@ -140,7 +140,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     return admet ? [{ libelle, cle: `${tr.id}:${tr.arg ?? ''}`, admet }] : [];
   });
   const groupes = groupesDe(c, cat);
-  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => ouvertAuxGroupes(groupes, sp, cat) && l.admet(sp) }));
+  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => ouvertAuxGroupes(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
 }
 
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la

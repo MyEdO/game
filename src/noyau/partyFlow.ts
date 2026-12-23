@@ -56,7 +56,7 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
-  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
+  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort, sortDeLaCle,
 } from './depenseDePx';
 import {
   acheterLaReeducation,
@@ -114,7 +114,7 @@ import { add, toMoney, Money, toBrass, type Status } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
-import { auDomaineDuLancement, eligibleTalent } from '../engine/grimoire';
+import { auDomaineDuLancement, domainesPratiques, eligibleTalent } from '../engine/grimoire';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -715,25 +715,26 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
 }
 
 /** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 */
-function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAchat, cat: Catalogue): ResolutionDAchat {
-  const refus = refusDAchatDuSort(heros, spellId, opts, cat);
+function resoudreAchatDuSort(heros: Combatant, cle: string, opts: OptionsDAchat, cat: Catalogue): ResolutionDAchat {
+  const refus = refusDAchatDuSort(heros, cle, opts, cat);
   if (refus) return { refus };
-  const sp = entreeDe('spells', spellId, cat)!;
+  const { sp: lu, id, domaine } = sortDeLaCle(cle, cat);
+  const sp = garanti(lu, id, 'sort à apprendre');
   const clone: Combatant = structuredClone(heros);
-  const { full, cout } = prixDuSort(clone, sp, opts, cat)!;
+  const { full, cout } = prixDuSort(clone, sp, { ...opts, ...(domaine ? { domaine } : {}) }, cat)!;
   const talent = eligibleTalent(clone, sp, cat)!;
   const chaos = talent.kind === 'chaos';
   if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
-  engineBuySpell(clone, sp.id, cout);
-  const acquis = faitDAcquis(clone, { quoi: 'sort', sort: { id: sp.id }, ...(full === 0 ? { inclus: true } : cout < full ? { remise: full - cout } : {}) }, false);
+  engineBuySpell(clone, sp, domaine, cout, cat);
+  const acquis = faitDAcquis(clone, { quoi: 'sort', sort: { id: sp.id, ...(domaine && domainesPratiques(clone, cat).length > 1 ? { spec: domaine } : {}) }, ...(full === 0 ? { inclus: true } : cout < full ? { remise: full - cout } : {}) }, false);
   return { heros: clone, cout, acquis, ...(chaos ? { corruption: 1 } : {}) };
 }
 
-/** L'offre d'apprendre le sort `spellId` au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de
+/** L'offre d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de
  *  toute dépense de PX (`refusDepensePx`), puis `refusDAchatDuSort`. PUR. */
-export function gesteDAchatDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, spellId: string): GesteFermable | null {
+export function gesteDAchatDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, cle: string): GesteFermable | null {
   const hero = membreParId(s, heroId);
-  return hero ? { geste: { verbe: 'acheterLeSort', args: [heroId, spellId] }, refus: refusDepensePx(s) ?? refusDAchatDuSort(hero, spellId, undefined, catalogueDu(s)) } : null;
+  return hero ? { geste: { verbe: 'acheterLeSort', args: [heroId, cle] }, refus: refusDepensePx(s) ?? refusDAchatDuSort(hero, cle, undefined, catalogueDu(s)) } : null;
 }
 
 /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine CONNU du héros, payé sur sa Bourse
@@ -1880,7 +1881,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),
     designerLeCreneau: (heroId, slotKey, option) => designerLeCreneau(get, set, heroId, slotKey, option),
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
-    acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
+    acheterLeSort: (heroId, sort) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, sort] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),

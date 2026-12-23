@@ -113,7 +113,7 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
     const H = defensiveAuTourSuivant();
     expect(testsDInterruption(H.id)).toHaveLength(1);
     expect(draineCascade(g, 200, () => 1)).not.toContain('tableDIncantationImparfaite');
-    expect(vivant(H.id).focus).toEqual({ spell: SORT_A.id, dr: 2 });
+    expect(vivant(H.id).focus).toEqual({ spell: SORT_A.id, domaine: DOMAINE_A.id, dr: 2 });
   });
 
   it('attaque de mêlée : un seul Test, lu à la fin du tour', () => {

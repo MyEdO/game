@@ -21,6 +21,7 @@ import type { ReactionDeBouclier } from './pendings';
 import type {
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
+  IdDeDomaineDuLancement,
   IdDActeDeSoin,
   IdDeChanson,
   IdDeChoixDeCibles,
@@ -33,7 +34,7 @@ import type {
   IdDOptionDEtape,
   IdDeVoie,
 } from './designations';
-import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
+import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
@@ -80,6 +81,8 @@ export interface ReglagesDuJet {
   incantation: {
     /** LDB 46 l.26-32 */
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
+    /** Le Domaine où le Sort est lancé (`effectiveSpellOf`). HEPG 35 l.29 ; HEPG 37 l.11 */
+    domaine: IdDeDomaineDuLancement;
     /** LDB 47 */
     formeConjuree: IdDeFormeConjuree;
     /** VDM 09 l.346-354 */
@@ -123,6 +126,8 @@ export interface ReglagesDuJet {
     voie: IdDeVoie;
     /** L'Avantage dépensé par la manœuvre de l'étape (`meta.avantage`), au moins 1. LDB 85 l.290 */
     avantage: number;
+    /** Le Domaine où l'étape focalise son Sort (`meta.domaine`). HEPG 35 l.29 */
+    domaine: IdDeDomaineDuLancement;
   };
   desengagement: {
     /** LDB 15 l.47 */
@@ -223,6 +228,9 @@ const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
   return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';
 };
 
+/** Le Domaine ne se règle que sur une Focalisation qui en admet plusieurs. HEPG 35 l.29 */
+const offreDuDomaine = (s: Jeu): FermetureDuJet | null => (s.pendingCast || domainesEnAttente(s).length < 2 ? 'nonOffert' : null);
+
 /** L'Avantage dépensé ne se règle qu'avant le dé de l'étape courante d'une manœuvre à Avantage variable. LDB 85 l.290 */
 const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet | null => {
   const pc = s.pendingCascade;
@@ -243,7 +251,7 @@ export const REGLAGES_DU_JET = {
   attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant },
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
-    effetCritique: offertDuSort(apres, 'effetCritique'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
+    effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
@@ -259,6 +267,7 @@ export const REGLAGES_DU_JET = {
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
     voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
     avantage: { ...avant, portee: 'rangee', offre: offreDeLAvantage },
+    domaine: { ...avant, portee: 'rangee', offre: offreDuDomaine },
   },
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },

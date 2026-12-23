@@ -26,7 +26,11 @@ const GROUPE_D_ARMURE_DU_TEST = 'armure-metallique-de-test';
 const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueDeTest({
   ...LIVRE_D_INCANTATION,
   regles,
-  'domains.json': [{ id: 'brume-de-test', label: 'Ombres', type: 'domains', wind: 'Ulgu' }],
+  'domains.json': [
+    { id: 'brume-de-test', label: 'Ombres', type: 'domains', wind: 'Ulgu' },
+    { id: 'metal', label: 'Métal', type: 'domains', wind: 'Chamon', armureIgnoree: ['metal'] },
+    { id: 'bete', label: 'Bête', type: 'domains', wind: 'Ghur', armureIgnoree: ['leather'] },
+  ],
   'skills.json': [
     { id: 'langue', type: 'skills', label: 'Langue', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'intelligence' },
     { id: 'focalisation', type: 'skills', label: 'Focalisation', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'force-mentale' },
@@ -112,40 +116,40 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
   const chaosArmour: ItemInstance = { uid: 'a3', name: 'Armure du Chaos', subType: 'armure-du-chaos', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [] } as never;
   const plastron: ItemInstance = { uid: 'a4', name: 'Plastron de cuir', subType: 'cuir-bouilli', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [] } as never;
   it('−1 DR par PA sur la Localisation la mieux protégée : PA cumulés à la Localisation, cuir souple compris (LDB 63 l.50, l.60)', () => {
-    expect(armourCastDRPenalty(wiz(), undefined, CATALOGUE)).toBe(0);
-    expect(armourCastDRPenalty(wiz({ items: [mailles, cuir] }), undefined, CATALOGUE)).toBe(3);
-    expect(armourCastDRPenalty(wiz({ items: [plastron, cuir] }), undefined, CATALOGUE)).toBe(3);
-    expect(armourCastDRPenalty(wiz({ items: [mailles, { ...cuir, locs: ['brasG'] }] }), undefined, CATALOGUE)).toBe(2);
+    expect(armourCastDRPenalty(wiz(), undefined, undefined, CATALOGUE)).toBe(0);
+    expect(armourCastDRPenalty(wiz({ items: [mailles, cuir] }), undefined, undefined, CATALOGUE)).toBe(3);
+    expect(armourCastDRPenalty(wiz({ items: [plastron, cuir] }), undefined, undefined, CATALOGUE)).toBe(3);
+    expect(armourCastDRPenalty(wiz({ items: [mailles, { ...cuir, locs: ['brasG'] }] }), undefined, undefined, CATALOGUE)).toBe(2);
   });
   it('Magie des Arcanes (Métal) ignore le métal ; (Bêtes) ignore le cuir — inconditionnel', () => {
     const metalMage = wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
-    expect(armourCastDRPenalty(metalMage, undefined, CATALOGUE)).toBe(0);
-    expect(armourCastDRPenalty({ ...metalMage, items: [mailles, cuir] }, undefined, CATALOGUE)).toBe(1);
+    expect(armourCastDRPenalty(metalMage, 'metal', undefined, CATALOGUE)).toBe(0);
+    expect(armourCastDRPenalty({ ...metalMage, items: [mailles, cuir] }, 'metal', undefined, CATALOGUE)).toBe(1);
     const beastMage = wiz({ items: [cuir], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
-    expect(armourCastDRPenalty(beastMage, undefined, CATALOGUE)).toBe(0);
+    expect(armourCastDRPenalty(beastMage, 'bete', undefined, CATALOGUE)).toBe(0);
     // …mais pas l'inverse.
-    expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] }), undefined, CATALOGUE)).toBe(2);
+    expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] }), 'bete', undefined, CATALOGUE)).toBe(2);
   });
   it('exempte une pièce sélectionnée selon la matière de son groupe dans le catalogue reçu', () => {
     const sorcier = wiz({ items: [cuir], talents: [{ talentId: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
     const armureDuTest = { ...mailles, subType: GROUPE_D_ARMURE_DU_TEST };
 
-    expect(armourCastDRPenalty(sorcier, undefined, CATALOGUE)).toBe(1);
-    expect(armourCastDRPenalty(sorcier, [armureDuTest], CATALOGUE)).toBe(0);
+    expect(armourCastDRPenalty(sorcier, 'metal', undefined, CATALOGUE)).toBe(1);
+    expect(armourCastDRPenalty(sorcier, 'metal', [armureDuTest], CATALOGUE)).toBe(0);
   });
   describe('Sorcier du Chaos ignore les armures du Chaos (VDM 02 l.169) — GATÉ par magie-vdm-incantation', () => {
     it('ON + Talent Magie du Chaos : exemption', () => {
       const chaosSorcerer = wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] });
-      expect(armourCastDRPenalty(chaosSorcerer, undefined, VDM_ACTIF)).toBe(0);
+      expect(armourCastDRPenalty(chaosSorcerer, undefined, undefined, VDM_ACTIF)).toBe(0);
     });
     it('ON + Talent Magie du Chaos : le métal ordinaire reste pénalisé', () => {
-      expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, VDM_ACTIF)).toBe(2);
+      expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, undefined, VDM_ACTIF)).toBe(2);
     });
     it('ON, SANS le Talent Magie du Chaos : pénalisé même sous armure du Chaos (contrôle négatif)', () => {
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }), undefined, VDM_ACTIF)).toBe(2);
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }), undefined, undefined, VDM_ACTIF)).toBe(2);
     });
     it('OFF (défaut) : pénalisé même AVEC le Talent Magie du Chaos — la règle VDM est désactivée', () => {
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, CATALOGUE)).toBe(2);
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, undefined, CATALOGUE)).toBe(2);
     });
   });
   it('le DR d\'incantation est réduit par l\'armure (succès conservé)', () => {

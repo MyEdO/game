@@ -741,7 +741,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "bete"
       },
       {
         "monnaie": "gold",

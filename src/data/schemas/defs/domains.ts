@@ -1,7 +1,7 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 48. */
 import { z } from 'zod';
-import { charKeySchema, couleurHexSchema, enumNomme, sourceRefSchema } from '../grammaire/valeurs';
+import { charKeySchema, couleurHexSchema, enumNomme, matiereDArmureSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
@@ -54,6 +54,10 @@ const doc = document(
   {
 
     wind: z.string().optional(),
+    /** LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 */
+    focalisation: refs('domain', { min: 1 }).optional(),
+    /** LDB 46 l.150-152 ; HEPG 41 l.11 */
+    armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
     /** #3771 */
@@ -148,6 +152,8 @@ const doc = document(
   },
   {
     wind: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
+    focalisation: { label: 'Focalisations', hint: 'Les Spécialisations de Focalisation qui canalisent le Domaine, l’une d’elles suffit ; vide : la sienne' },
+    armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },

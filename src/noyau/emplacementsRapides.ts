@@ -17,6 +17,7 @@ import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { TrappingResolver } from '../engine/items';
+import { nomDuSort } from '../engine/grimoire';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 /** Une case pleine : son entrée, le nom de ce qu'elle porte (le sort, l'objet, l'action), le sort qu'elle porte
@@ -36,12 +37,12 @@ export interface EmplacementRapide {
  *  de sa clé, le nom du modèle, et le modèle que désigne une offre de cette action. */
 interface Modele {
   prefixe: string;
-  libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue) => string | undefined;
+  libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue, heros: Combatant) => string | undefined;
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
 }
 
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat) => entreeDe('spells', id, cat)?.label, deLOffre: (o) => o.args.spellId },
+  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), deLOffre: (o) => o.args.spellId },
   consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: (o, heros) => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId },
 };
 
@@ -67,7 +68,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     const o = offreDe(heros, offres, e, modele);
     return {
       entree: e,
-      label: modele?.libelle(e.cle.slice(modele.prefixe.length), resolveTrapping, catalogue) ?? action.label,
+      label: modele?.libelle(e.cle.slice(modele.prefixe.length), resolveTrapping, catalogue, heros) ?? action.label,
       sort: e.cle.startsWith(CLE_DE_SORT) ? e.cle.slice(CLE_DE_SORT.length) : null,
       icon: action.icon,
       geste: o?.geste ?? null,
