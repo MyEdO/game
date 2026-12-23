@@ -171,7 +171,7 @@ Un personnage 5e a une seule Ambition, à long terme, qu'il peut changer entre d
 
 > « Discuss your Party Ambition with the GM as a group, to make sure it fits the campaign. Unlike a personal Ambition, making progress towards a Party Ambition grants no XP. Completing it, however, gives the incredibly rare reward of an additional Fate Point for each Character. » — `CRB 017 l.70`
 
-**Lecture retenue** : les cases de la fin de séance et leur récompense sont la donnée du modèle de progression du héros ; un Homme de main n'est pas un *Character* et n'a ni case d'Ambition personnelle ni Point de Destin de l'Ambition de groupe (`CRB 101 l.17`). Toute Ambition de groupe accomplie remplit la seule case du groupe, celle du long terme, même celle qu'une source classe à court terme (`CRB 017 l.68` ; lecture révisable, #7020). En 4e : [`../4e/avancement.md`](../4e/avancement.md).
+**Lecture retenue** : ce que rapporte une Ambition et la place qu'elle prend sont la donnée de sa sorte (`src/data/sortesDAmbition.json`), la récompense lue sous l'édition du héros payé ; le progrès réel se paie une fois par séance, quel que soit le nombre d'Ambitions qui y ont avancé (`CRB 017 l.23`) ; un Homme de main n'est pas un *Character* et n'a ni Ambition personnelle ni Point de Destin de l'Ambition de groupe (`CRB 101 l.17`). Une Ambition qu'une source classe à court terme prend la seule place de son porteur, celle du long terme (`CRB 017 l.13`, `CRB 017 l.68` ; lecture révisable, #7020). En 4e : [`../4e/avancement.md`](../4e/avancement.md).
 
 **Sources RAW** : `CRB 017 l.9-25`, `CRB 017 l.66-70`.
 

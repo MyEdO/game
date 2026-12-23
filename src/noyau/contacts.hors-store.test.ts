@@ -1,7 +1,7 @@
 /**
  * LES CONTACTS D'UN HÉROS (`Combatant.contacts`, MyEdO/game#7420) : en établir un contre le prix de son Statut et un Test,
  * que son établissement ou un autre Contact lui facilite ; le retrouver ou resserrer leur relation ; le voir évoluer à chaque
- * interlude ; écouler ses objets par lui ; et l'avocat que fournit son établissement. Sortes, tables, Activités, objets,
+ * interlude ; l'Événement qui en retourne ou en tue un ; écouler ses objets par lui ; et l'avocat que fournit son établissement. Sortes, tables, Activités, objets,
  * carte et héros DÉCLARÉS par la suite. DSLF 050 l.5-11 ; DSLF 052 l.7-18 ; DSLF 053 l.9-29 ; DSLF 066 l.27-35
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -11,7 +11,9 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { avecLaPosition, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { conditionCtxDe } from './bourseFlow';
 import { reglageDuChoixDeFenetre, refusDuChoix, COUTS_DE_L_INTERLUDE } from './choixDeFenetre';
-import { refusDeLActivite } from './verdictsDInterlude';
+import { refusDeLActivite, tableDIntermede } from './verdictsDInterlude';
+import { jouerLaRangee } from './rangeesDeTable';
+import { garanti } from '../lib/garanti';
 import { activityById } from '../engine/activities';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { devisDeVente } from './merchantFlow';
@@ -55,6 +57,7 @@ const EVOLUTIONS: Record<string, object> = {
   absence: { op: 'contactEvolue', absence: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 8 } } },
   ailleurs: { op: 'contactEvolue', depart: 'ailleurs' },
   perdu: { op: 'contactEvolue', depart: 'perdu' },
+  mort: { op: 'contactEvolue', depart: 'mort' },
   prise: { op: 'emprisonner', geole: 'poste', terme: { jours: 30, puis: [] } },
 };
 const table = (id: string, op?: object) => ({ id, type: 'tables', kind: 'tiree', label: id, source, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } }, die: { n: 1, sides: 10 }, entries: [{ id: `rangee-${id}`, min: 1, max: 10, label: id, ops: [], ...(op ? { consequence: ops(op) } : {}) }] });
@@ -259,13 +262,39 @@ describe('l’évolution, à l’ouverture de l’interlude', () => {
     expect(siens(ouvert({ contacts: [contact(FOURGUE), contact('sorte-progres')] })[0])).toEqual([contact(FOURGUE), contact('sorte-progres', { service: 'superieur' })]);
   });
 
-  it('l’éloigne pour un temps, l’établit dans la ville gardée la plus proche, ou le perd', () => {
+  it('l’éloigne pour un temps, l’établit dans la ville gardée la plus proche, le perd ou le tue', () => {
     const [absent] = evolue('absence');
     const jours = (absent.absentJusqua! - MARS) / MINUTES_PER_DAY;
     expect([absent.suiviJusqua, jours % 8, jours >= 8 && jours <= 80]).toEqual([absent.absentJusqua, 0, true]);
-    expect([evolue('ailleurs'), evolue('perdu')]).toEqual([
-      [contact('sorte-ailleurs', { lieu: BOURG })], [],
+    expect([evolue('ailleurs'), evolue('perdu'), evolue('mort')]).toEqual([
+      [contact('sorte-ailleurs', { lieu: BOURG })], [], [],
     ]);
+  });
+});
+
+describe('Trahison et L’étreinte de Morr : un Contact du héros tiré au hasard (LDB 22 l.20, l.79)', () => {
+  const DEUX = [contact(FOURGUE, { relation: 'solide' }), contact(MOUCHE, { lieu: BOURG })];
+  /** L'Événement `id` joué pour le héros aux Contacts `contacts`, le dé qui les départage posé à `de` ; ses Contacts, et les sortes d'étape jouées. */
+  const subir = (id: string, contacts: Contact[], de: number) => {
+    const [banc] = ouvert({ contacts });
+    const rangee = garanti(tableDIntermede('tableau-des-evenements').entries.find((e) => e.id === id), id, 'Événement');
+    jouerLaRangee(banc.getState, banc.setState, rangee, [banc.getState().party[0]], 'chaqueHeros');
+    return [siens(banc), draineEtapes(banc.getState, 5, () => de).length, siens(banc)];
+  };
+
+  it('Trahison : la relation de celui que désigne le dé tombe à Froide, l’autre reste', () => {
+    expect([1, 2].map((de) => subir('trahison', DEUX, de)[2])).toEqual([
+      [contact(FOURGUE, { relation: 'froide' }), DEUX[1]], [DEUX[0], contact(MOUCHE, { lieu: BOURG, relation: 'froide' })],
+    ]);
+  });
+
+  it('L’étreinte de Morr : il meurt', () => {
+    expect([1, 2].map((de) => subir('l-etreinte-de-morr', DEUX, de)[2])).toEqual([[DEUX[1]], [DEUX[0]]]);
+  });
+
+  it('un seul Contact : lui, sans dé ; aucun : rien', () => {
+    expect(['trahison', 'l-etreinte-de-morr'].map((id) => subir(id, [DEUX[0]], 1).slice(1))).toEqual([[0, [contact(FOURGUE, { relation: 'froide' })]], [0, []]]);
+    expect(['trahison', 'l-etreinte-de-morr'].map((id) => subir(id, [], 1).slice(1))).toEqual([[0, []], [0, []]]);
   });
 });
 

@@ -274,7 +274,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     const sociale = esquiveGagnee(30);
-    coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social' } }); draine();
+    coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social', substituteSkillId: 'intimidation' } }); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });

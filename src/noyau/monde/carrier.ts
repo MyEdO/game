@@ -14,7 +14,7 @@ import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../..
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
-import { ecrireActeur } from './combatants';
+import { ecrireActeur, fichesDeLaCourse } from './combatants';
 import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { tableTotale } from '../../lib/tableTotale';
@@ -197,15 +197,19 @@ export function patchDesGriefs(
  *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 02 l.17, l.21 ; AA 08 l.65 ;
  *  #4208 */
 export function patchDeLEquipement(
-  s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus'>,
-): Partial<Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus'>> | undefined {
+  s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,
+): Partial<Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>> | undefined {
   const ids = [...herosPlaces(s), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
   const acteurs = ids.length ? ecrireActeur(s, ids, porteurALEquipementEffectif) : undefined;
   const possessions = s.possessions.map((p) => {
     const items = armuresRapides(p.items);
     return items === p.items ? p : { ...p, items };
   });
-  const sansSerie = possessions.some((p, i) => p !== s.possessions[i]) ? { ...acteurs, possessions } : acteurs;
+  const fiches = fichesDeLaCourse(s);
+  const reprojetees = fiches.map((f) => porteurALEquipementEffectif(f));
+  const sansCourse = possessions.some((p, i) => p !== s.possessions[i]) ? { ...acteurs, possessions } : acteurs;
+  const sansSerie = reprojetees.some((f, i) => f !== fiches[i]) && s.sequence
+    ? { ...sansCourse, sequence: { ...s.sequence, chargeUtile: { ...s.sequence.chargeUtile, fiches: reprojetees } } as Jeu['sequence'] } : sansCourse;
   const serie = s.serieSubie;
   if (!serie) return sansSerie;
   const assaillant = porteurALEquipementEffectif(serie.assaillant);

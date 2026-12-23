@@ -17,7 +17,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { poserLEtat } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -202,6 +202,29 @@ describe('#5044 — le Brisé Engagé ne frappe pas : il fuit par le Désengagem
     expect(attaquesDe('e'), 'aucune frappe').toEqual([]);
     expect(g().battle!.log.some((l) => l.kind === 'fuite' && l.actorId === 'e'), 'l’étape de Désengagement est jouée').toBe(true);
     expect(g().battle!.turn, 'le tour a passé').not.toBe(0);
+  });
+});
+
+describe('le Brisé que la frappe gratuite abat dans sa fuite passe la main (LDB 15 l.61)', () => {
+  it('le reste de son geste ne se joue pas au nom du suivant, Brisé et Engagé lui aussi, qui décide de son propre tour', () => {
+    const brise = (id: string, x: number) => {
+      const c = C('ennemi', id, x, { engagedWith: ['h'] });
+      poserLEtat(c, 'brise', 1, catalogueDuProcessus());
+      return c;
+    };
+    const h = C('heros', 'h', 11, { engagedWith: ['e', 'f'], aiControlled: true, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 200 }, qualities: [] }] as never });
+    h.characteristics['capacite-de-combat'] = 95;
+    poser([brise('e', 10), brise('f', 12), h], ['e', 'f', 'h']);
+    banc.setState({ battle: { ...g().battle!, acted: true } });
+    seedBattleRng(1);
+    let ouverte: string | undefined;
+    const unsub = banc.subscribe((s) => { if (s.pendingDisengage?.moverId === 'f' && s.battle?.tourEnCours?.cle !== '1:1:f') ouverte = s.battle?.tourEnCours?.cle ?? 'aucun tour'; });
+    runEnemyAI(g, banc.setState, 'e');
+    banc.reprendreTout();
+    unsub();
+    expect(isOutOfAction(ici('e'), catalogueDuProcessus()), 'témoin : la fuite l’abat').toBe(true);
+    expect(ouverte, 'le Désengagement du suivant s’ouvre dans son tour décidé').toBeUndefined();
+    expect([g().pendingDisengage, g().battle!.over !== null || g().battle!.turn !== 1], 'le tour du suivant passe').toEqual([null, true]);
   });
 });
 

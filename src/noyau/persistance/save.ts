@@ -71,6 +71,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { tirageDuGenerateurSchema } from '../../data/schemas/grammaire/generateur';
 import { EVT } from '../bus';
 import { battleRng } from '../battleRng';
+import { SORTIES_DEFINITIVES } from '../succession';
 import type { Evenement } from '../partie';
 
 export interface SaveGame {
@@ -187,32 +188,35 @@ const prophetieDeSuccessionSchema = z.union([
   z.strictObject({ nature: z.literal('table'), rangee: z.string().min(1) }),
 ]);
 const herosRetireSchema = z.union([
-  z.strictObject({ decede: z.literal(true) }),
-  z.strictObject({ damne: z.literal(true) }),
+  z.strictObject({ sortie: z.enum(SORTIES_DEFINITIVES) }),
   z.strictObject({ destinee: prophetieDeSuccessionSchema.optional(), fate: z.int().nonnegative().optional() })
     .refine(({ destinee, fate }) => destinee !== undefined || fate !== undefined),
 ]);
-const successionDeDestineeSchema = z.strictObject({
+const droitDeSuccession = {
+  sortantId: idHerosDeSuccession,
+  participantId: idParticipantDeSuccession,
+  successeurId: idHerosDeSuccession.optional(),
+};
+const successionSchema = z.strictObject({
   titulaireParHeros: z.record(idHerosDeSuccession, idParticipantDeSuccession),
-  droits: z.array(z.strictObject({
-    defuntId: idHerosDeSuccession,
-    participantId: idParticipantDeSuccession,
-    successeurId: idHerosDeSuccession.optional(),
-  })),
+  droits: z.array(z.discriminatedUnion('don', [
+    z.strictObject({ ...droitDeSuccession, don: z.literal('destin') }),
+    z.strictObject({ ...droitDeSuccession, don: z.literal('px'), px: z.int().nonnegative() }),
+  ])),
   retires: z.record(idHerosDeSuccession, herosRetireSchema).optional(),
 });
 
-function successionDeDestineeValide(valeur: unknown, nombreParticipants: number): boolean {
-  const lue = successionDeDestineeSchema.safeParse(valeur);
+function successionValide(valeur: unknown, nombreParticipants: number): boolean {
+  const lue = successionSchema.safeParse(valeur);
   if (!lue.success) return false;
   const { titulaireParHeros, droits, retires } = lue.data;
   const titulaires = new Map(Object.entries(titulaireParHeros));
   if ([...titulaires.values()].some((participant) => participant > nombreParticipants)) return false;
-  const successeurs = new Set(droits.map(({ successeurId }) => successeurId));
-  return new Set(droits.map(({ defuntId }) => defuntId)).size === droits.length
-    && droits.every(({ defuntId, participantId, successeurId }) =>
-      titulaires.get(defuntId) === participantId
-      && (successeurId === undefined || (successeurId !== defuntId && titulaires.get(successeurId) === participantId)))
+  const successeurs = new Set(droits.flatMap(({ don, successeurId }) => (don === 'destin' ? [successeurId] : [])));
+  return new Set(droits.map(({ don, sortantId }) => `${don}:${sortantId}`)).size === droits.length
+    && droits.every(({ sortantId, participantId, successeurId }) =>
+      titulaires.get(sortantId) === participantId
+      && (successeurId === undefined || (successeurId !== sortantId && titulaires.get(successeurId) === participantId)))
     && Object.entries(retires ?? {}).every(([id, retire]) => !('fate' in retire) || successeurs.has(id));
 }
 
@@ -244,7 +248,7 @@ function dossiersDeDestineeValides(data: DonneesDeSave): boolean {
   const lus = dossiersDeDestineeSchema.safeParse(data.dossiersDeDestinee);
   if (!lus.success) return false;
   const dossiers = Object.entries(lus.data);
-  const titulaires = new Map(Object.entries(data.successionDeDestinee.titulaireParHeros));
+  const titulaires = new Map(Object.entries(data.succession.titulaireParHeros));
   return dossiers.length === Object.keys(data.dossiersDeDestinee).length
     && dossiers.every(([defunt, d]) => !d.allies.includes(defunt) && new Set(d.allies).size === d.allies.length
       && (d.participantId === undefined
@@ -260,7 +264,7 @@ function isValidSave(s: unknown): s is SaveGame {
     && coeurSchema.safeParse(coeur).success
     && !!data && typeof data === 'object'
     && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
-    && successionDeDestineeValide(data.successionDeDestinee, data.participantsDeCampagne.length)
+    && successionValide(data.succession, data.participantsDeCampagne.length)
     && dossiersDeDestineeValides(data)
     && Array.isArray(data.compagnies) && data.compagnies.some((c) => c?.id === data.compagnieDuGroupe)
     && Number.isInteger(tirage) && tirage >>> 0 === tirage;
@@ -790,6 +794,11 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const heros = new Set(herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [], detenus: data.detenus }).map((h) => h.id));
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
+  const prisesSchema = z.array(z.strictObject({
+    ambition: z.string().min(1), porteur: z.strictObject({ heros: z.string().refine((id) => heros.has(id)) }).optional(),
+    chance: z.int().positive().optional(), fin: z.number().max(data.gameTime).optional(),
+  }));
+  if (!prisesSchema.safeParse(data.ambitionsPrises).success) return true;
   if (detenusRefuses(data, resolu) || contactsRefuses(data, resolu, cat)) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;

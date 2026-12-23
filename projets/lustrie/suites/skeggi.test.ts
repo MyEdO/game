@@ -198,7 +198,6 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
       const s = y.partie.etat();
       expect(s.objectifsSoldes.map((x) => [x.id, x.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'atteint']]);
       expect(bourses(s)).toEqual([preneurAvant + 5 * PA_PER_CO, bandeAvant - 5 * PA_PER_CO, orAvant]);
-      expect(s.finDeSeance, 'la fin de séance est celle de la partie, jamais d’une compagnie (MyEdO/game#7093)').toBeNull();
     } finally {
       y.partie.fermer();
     }
@@ -323,7 +322,6 @@ describe('la fin d’une affaire passe la séance', () => {
       prendreLaChasse(x, x.partie.etat().compagnieDuGroupe);
       const s = x.partie.etat();
       expect(s.objectifsSoldes.map((o) => [o.id, o.porteur ?? 'partie', o.issue ?? 'atteint'])).toContainEqual(['chasse-au-butin', 'partie', 'atteint']);
-      expect(s.finDeSeance).toBeNull();
       expect(heros().xp, 'le progrès réel de la séance').toBe((avant ?? 0) + 50);
     } finally {
       x.partie.fermer();
