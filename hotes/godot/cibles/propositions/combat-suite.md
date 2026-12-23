@@ -235,7 +235,7 @@ exemple.
 - Le tirage du Tableau des Oups avant le dé, nouvel état de la page `maladresse` : à gauche le héros, « Échec sur un
   double : 66 », les deux dés du Test ; à droite « Oups ! », le d100 en sceau vide, le texte du livre (LDB 14 l.19) ;
   un seul geste, « Lancer le dé ».
-- Verbes : `jetLancer('maladresse', stepId)`, puis `jetValider('maladresse', stepId)` sur « Continuer »
+- Verbes : `jetLancer('cascadeTirage', stepId)`, puis `jetValider('cascade')` sur « Continuer »
   (`src/noyau/flowVerbs.ts:115`).
 - À valider : « Lancer le dé », libellé du tirage de cascade, repris pour la Maladresse.
 

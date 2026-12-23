@@ -191,18 +191,19 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
   | { id: 'marcheForcee' | 'naufrage' | 'dansLeDos' }
-  | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'calfatage' | 'detection' }
+  | { id: 'ambitionAneantie' | 'calfatage' | 'detection' }
   /** Une bête de trait forcée au pas de course : ses États Exténué et ses Blessures. EDOC 07 l.229, l.253 */
   | { id: 'beteExtenuee'; etats: number; blessures: number }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText }
-  | { id: 'testDAgir' | 'protection' | 'secondeVue' | 'petitePriere' }
+  | { id: 'testDAgir' | 'secondeVue' | 'petitePriere' }
   | { id: 'hemorragie'; suspendue?: true };
 
-/** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures. LDB 18 l.53, l.55 */
-export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique: boolean; degats: number; blessures: number }
+/** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures ; une nouvelle
+ *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 */
+export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean | 'aTirer'; critique: boolean; degats: number; blessures: number }
 
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 

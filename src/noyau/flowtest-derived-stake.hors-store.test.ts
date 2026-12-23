@@ -46,7 +46,7 @@ import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flow
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
-import { rollShipCritical } from '../engine/shipCritical';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { recomputeLoadout } from '../engine/items';
@@ -133,7 +133,7 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
   }
 }
 
-/** Les enjeux RÉELLEMENT posés par `rollShipCritical` sur les nœuds `test` d'un jeu de Critiques de
+/** Les enjeux RÉELLEMENT posés par `lireCritiqueDeNavire` sur les nœuds `test` d'un jeu de Critiques de
  *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
  *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
@@ -142,7 +142,7 @@ function enjeuxDesCoupsAEquipage(jeu: ShipCritSet): { entryId: string; stake: St
   for (const [loc, rows] of Object.entries(jeu.tables)) {
     for (const e of rows ?? []) {
       if (!e.crewHit?.test) continue;
-      const resolu = rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu, catalogueNaval);
+      const resolu = lireCritiqueDeNavire(loc as ShipCritKey, e.min, jeu, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });
     }
   }

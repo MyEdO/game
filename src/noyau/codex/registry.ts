@@ -66,7 +66,7 @@ import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { ZodRecord } from 'zod';
 import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
-import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
+import { familleDEnginSchema, shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   file as fichierActivites,
   outcomeOnSchema,
@@ -927,7 +927,7 @@ type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
 type CibleDeLEquipage = NonNullable<CritiqueDeNavire['crewHit']>['crewTarget'];
 
 function crewTargetLabel(cible: CibleDeLEquipage, cat: Catalogue): string {
-  if ('poste' in cible) return tr('codex.crewTarget.poste');
+  if ('poste' in cible) return tr('codex.crewTarget.poste', { familles: cible.poste.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
   if ('role' in cible) return refLabelAuCatalogue('crewRoles', cible.role, undefined, cat);
   return cible.stations.map((id) => refLabelAuCatalogue('shipStations', { id }, undefined, cat)).join(' · ');
 }

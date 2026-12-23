@@ -7,7 +7,7 @@ import type { RNG } from './dice';
 import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
-/** La Localisation relancée naît avec la touche (`applyHit`). LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
+/** Le verdict de relance naît avec la touche (`applyHit`), sans dé : la nouvelle Localisation reste à tirer. LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 
@@ -35,18 +35,18 @@ function desScriptes(...d100: number[]): RNG & { tires: () => number } {
 const frappe = (rng: RNG, cible: Partial<Combatant> = {}) =>
   resolveMelee(combattant('a'), combattant('d', cible), epee, rng, { defense: 'aucune' });
 
-describe('T2 — la Localisation relancée est posée dès la sortie de `resolveMelee`', () => {
+describe('T2 — le verdict de relance est posé dès la sortie de `resolveMelee`, sans dé de plus', () => {
   beforeEach(() => setRule('combat-aa-blessures', 'aa'));
   afterEach(() => resetRule('combat-aa-blessures'));
   const aZero = { wounds: { current: 0, max: 12 } } as Partial<Combatant>;
 
-  it('Coup Critique sur un double : `critLocation` est le d100 tiré après le jet', () => {
-    const des = desScriptes(22, 5);
+  it('Coup Critique sur un double : la nouvelle Localisation est à tirer', () => {
+    const des = desScriptes(22);
     const res = frappe(des);
     expect(res.critical, 'le double réussi fait le Coup Critique').toBe(true);
-    expect(res.critLocation).toBe(hitLocationByShape(5, 'humanoide'));
+    expect(res.critLocation).toBe('aTirer');
     expect(res.location, 'la Localisation de touche reste l’inversion').toBe(hitLocationByShape(22, 'humanoide'));
-    expect(des.tires()).toBe(2);
+    expect(des.tires()).toBe(1);
   });
 
   it('cible au-dessus de 0 sans double : aucune relance, aucun dé de plus', () => {
@@ -57,12 +57,12 @@ describe('T2 — la Localisation relancée est posée dès la sortie de `resolve
     expect(des.tires()).toBe(1);
   });
 
-  it('`aa`, cible déjà à 0 sans double : relance à la naissance, un dé de plus (AA 07 l.25, l.32)', () => {
-    const des = desScriptes(23, 5);
+  it('`aa`, cible déjà à 0 sans double : la nouvelle Localisation est à tirer (AA 07 l.25, l.32)', () => {
+    const des = desScriptes(23);
     const res = frappe(des, aZero);
     expect(res.critical).toBe(false);
-    expect(res.critLocation).toBe(hitLocationByShape(5, 'humanoide'));
-    expect(des.tires()).toBe(2);
+    expect(res.critLocation).toBe('aTirer');
+    expect(des.tires()).toBe(1);
   });
 
   it('`ldb`, cible déjà à 0 sans double : aucune relance, aucun dé de plus (LDB 18 l.17, l.19, l.53)', () => {

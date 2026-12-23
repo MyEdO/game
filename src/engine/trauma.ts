@@ -34,7 +34,7 @@ import {
   type Main,
   MAINS,
 } from './types';
-import { RNG } from './dice';
+import type { DiceSpec, RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
@@ -189,8 +189,13 @@ export function traumaRecoveryDays(kind: TraumaKind, severity: TraumaSeverity, {
   return 30 + d10 + (severity === 'majeur' ? 10 : 0);
 }
 
-/** Résout la fiche de déchirure/fracture (`traumas.json`) pour un `{kind,severity,location}` — utilisé
- *  par `resolveCritique` (refs déjà résolues dans `criticals.json`) et l'éditeur (`inflictTrauma`). */
+/** Le dé que tire la convalescence de la séquelle de fiche `id` : le 1d10 d'une fracture ; `undefined`, une séquelle qui n'en
+ *  tire pas. LDB 18 l.202, l.222 */
+export function deDeConvalescence(id: string, cat: Catalogue): DiceSpec | undefined {
+  return traumaFicheById(id, cat).kind === 'fracture' ? { n: 1, sides: 10 } : undefined;
+}
+
+/** La fiche de déchirure ou de fracture (`traumas.json`) d'un `{kind,severity,location}`. */
 export function dechirureFractureFicheId(kind: TraumaKind, severity: TraumaSeverity, location: HitLocation): string {
   const onLeg = LEG.includes(location);
   const sevW = severity === 'majeur' ? 'majeure' : 'mineure';
