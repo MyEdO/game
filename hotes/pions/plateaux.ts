@@ -10,7 +10,7 @@ import { plateauxDesProjets, type PaquetLu, type PlateauDuProjet, type ProjetDes
 import { cadre, esc, plaque, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
-import { dessinerLePlateau, poserALEchelle } from './plateau';
+import { auxIdsPropres, dessinerLePlateau, poserALEchelle } from './plateau';
 
 /** La largeur d'un plateau sur sa carte, en pixels. */
 const LARGEUR_DU_PLATEAU = 420;
@@ -34,11 +34,10 @@ export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe =
   + projets.map((p) => cadre(`${rubrique({ texte: 'Scènes', note: String(p.plateaux.length) })}<div class="plateaux-de-projet">${p.plateaux.map((s) => carte(s, p.id, designe)).join('')}</div>`,
     { ruban: esc(p.libelle), classe: 'projet-des-plateaux', attrs: `data-projet="${esc(p.id)}"` })).join('');
 
-/** Dessine dans `vue` le plateau de `scene`, cadré à la largeur d'une carte. */
-function dessiner(vue: HTMLElement, { scene }: PlateauDuProjet): void {
+/** Dessine dans `vue` le plateau de `scene`, du projet `projet`, cadré à la largeur d'une carte. */
+function dessiner(vue: HTMLElement, { scene }: PlateauDuProjet, projet: string): void {
   const plateau = dessinerLePlateau(terrainDeLaScene(scene));
-  // les découpes d'un plateau portent sa case pour id : la page, qui en montre plusieurs, y met aussi la scène
-  vue.innerHTML = `<div class="plateau">${plateau.svg.replace(/plateau-pente-/g, `plateau-pente-${scene.id}-`)}</div>`;
+  vue.innerHTML = `<div class="plateau">${auxIdsPropres(plateau.svg, `${projet}-${scene.id}`)}</div>`;
   poserALEchelle(vue, vue.querySelector<HTMLElement>('.plateau')!, plateau.cadrage, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur);
 }
 
@@ -52,7 +51,7 @@ export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetD
       if (!isIntersecting) continue;
       observateur.unobserve(target);
       const figure = target.closest<HTMLElement>('[data-scene]')!;
-      dessiner(target as HTMLElement, plateaux.get(`${figure.dataset.projet}/${figure.dataset.scene}`)!);
+      dessiner(target as HTMLElement, plateaux.get(`${figure.dataset.projet}/${figure.dataset.scene}`)!, figure.dataset.projet!);
     }
   }, { rootMargin: '400px' });
   racine.querySelectorAll('[data-vue]').forEach((vue) => observateur.observe(vue));
