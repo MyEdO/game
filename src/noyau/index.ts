@@ -291,7 +291,7 @@ export {
   type ChoixDeDotation,
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
-export { fichierEnseigneSchema, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+export { encombrementDePorte, fichierEnseigneSchema, MODELES_DE_PORTAIL, MODELES_DE_PORTE, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';

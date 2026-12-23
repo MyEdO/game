@@ -252,19 +252,21 @@ export function pendreLesPortesDuRez(plan: PlanDuBatiment, portes: readonly Port
   }
 }
 
-/** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur. Une porte sur le dehors s'ouvre vers le dedans, une porte
+/** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur, double entre deux maisons mitoyennes. Une porte sur le dehors s'ouvre vers le dedans, une porte
  *  entre deux pièces dans celle qui a le moins de passages : la chambre, pas le couloir. */
 export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBati[] {
   const vues = new Set<string>();
   return [...new Set(plan.planchers.map((c) => c.niveau))].flatMap((niveau) => {
     const baies = baiesDuNiveau(plan, niveau), { sol } = plan.planchers.find((c) => c.niveau === niveau)!;
     const passages = (piece?: PlanDuBatiment['planchers'][number]['pieces'][number]) => piece ? new Set(baies.filter((v) => v.pieces.includes(piece)).map((v) => v.o.passage)).size : Infinity;
-    return baies.flatMap(({ o, nature, contour, epaisseur, x, z, n, cotes, pieces: [devant, derriere] }): PorteDuBati[] => {
+    return baies.flatMap(({ o, nature, contour, x, z, n, cotes, pieces: [devant, derriere] }): PorteDuBati[] => {
       if (!o.battant || !o.passage.startsWith(`${plan.id}|`) || vues.has(o.passage)) return [];
       vues.add(o.passage);
       const sens = (nature === 'facade' && !(devant && derriere) ? dansLeContour(cotes[0], contour) : passages(devant) < passages(derriere)) ? -1 : 1;
-      return [pendre(plan, niveau, { id: o.passage, emprise, cote: -1, x, z, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
-        baseM: sol, epaisseurM: epaisseur, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }) }, baies)];
+      const faces = baies.filter((v) => v.o.passage === o.passage).flatMap((v) => [-0.5, 0.5].map((s) => (v.x - x) * n.x + (v.z - z) * n.y + s * v.epaisseur));
+      const de = Math.min(...faces), a = Math.max(...faces), milieu = (de + a) / 2;
+      return [pendre(plan, niveau, { id: o.passage, emprise, cote: -1, x: x + milieu * n.x, z: z + milieu * n.y, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
+        baseM: sol, epaisseurM: a - de, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }) }, baies)];
     });
   });
 }

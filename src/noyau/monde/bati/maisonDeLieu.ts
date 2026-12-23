@@ -10,6 +10,7 @@ import type { AtelierDeBati, PointDeBati } from './atelier';
 import type { Devantures } from './devantures';
 import { couleur, F, N, W } from './lot';
 import type { Menuiserie } from './menuiserie';
+import { porteAPoser } from './modelesDePorte';
 import type { Toiture } from './toiture';
 
 /** `awning` et `shutter` de `city.js`, aux signatures du POC, et les parties de `site(48)` et leur linteau. */
@@ -146,9 +147,9 @@ function fronts(atelier: AtelierDeBati, emprise: string, x: number, z: number, w
 }
 
 /** `house` du POC sur une emprise relevée `maisonDeLieu` : murs, bandeaux, `houseRoof`, `fronts` et ajouts. Les ajouts
- *  regardent tous le +z local du repère (`archedDoor`, `shutter`, `awning`) ; `boite` est de la masse sans côté. `chantierDesGuildes`
+ *  regardent tous le +z local du repère (`porte`, `shutter`, `awning`) ; `boite` est de la masse sans côté. `chantierDesGuildes`
  *  y pose `site(48)` (`guilds.js`) : ses cinq parties à leur place du POC, puis son linteau entier, habillage du côté +z. */
-export function house(emprise: Emprise, atelier: AtelierDeBati, toiture: Pick<Toiture, 'flue'>, menuiserie: Pick<Menuiserie, 'archedDoor'>, devantures: InjectionDeMaisonDeLieu): void {
+export function house(emprise: Emprise, atelier: AtelierDeBati, toiture: Pick<Toiture, 'flue'>, menuiserie: Pick<Menuiserie, 'porteDeFacade'>, devantures: InjectionDeMaisonDeLieu): void {
   const { repere, batisseur: maison } = emprise;
   if (maison?.type !== 'maisonDeLieu' || !repere) throw new Error(`house : ${emprise.id} n'est pas une maison de lieu relevée`);
   const { x, z, a, w, d } = repere;
@@ -185,7 +186,7 @@ export function house(emprise: Emprise, atelier: AtelierDeBati, toiture: Pick<To
       continue;
     }
     atelier.rattacher(emprise.id, coteVers(0, 1), 'habillage');
-    if (ajout.type === 'porteCintree') menuiserie.archedDoor(ajout.x, ajout.z, ajout.r, ajout.naissance, couleur(ajout.couleur), couleur(ajout.teinte));
+    if (ajout.type === 'porteDeFacade') menuiserie.porteDeFacade(ajout.modele, porteAPoser(ajout));
     else if (ajout.type === 'volet') devantures.shutter(ajout.x, ajout.y, ajout.z, ajout.w, ajout.h);
     else if (ajout.type === 'auvent') devantures.awning(ajout.x, ajout.y, ajout.z, ajout.w, couleur(ajout.couleur));
   }

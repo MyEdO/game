@@ -560,6 +560,9 @@ const NOMMES = [
   'echelon|statut',
   // `environnementDeSceneSchema` : la classification écologique d'une scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; CRB 028 l.80 ; ADE II 04 l.504
   'rural|urbain|sauvage',
+  // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
+  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
+  'lames|croix|panneaux|ferree',
 ].sort();
 
 /**
