@@ -13,7 +13,8 @@ import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
+import { evalCondition, executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type Condition, type ConditionCtx } from '../../engine/flowCore';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 
 
@@ -35,6 +36,10 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     get monde() { return monde?.(); },
   };
 }
+
+/** Les options d'un `choix` de sort dont la Condition `quand` tient sur sa cible et son lanceur. */
+export const optionsAdmises = <O extends { quand?: Condition }>(options: readonly O[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue): O[] =>
+  options.filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }), cat));
 
 /** La vue de la cible, avec les Blessures qu'elle reçoit de la touche courante. LDB 51 l.17
  *  La copie reprend les DESCRIPTEURS de la vue : ses champs paresseux (`buildActorView`) ne se calculent pas à la copie. */

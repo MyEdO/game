@@ -257,6 +257,17 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     expect(sitesDe(doc)).toEqual(SITES_DE_L_OBJET);
   });
 
+  it('un consommable ne référence un objet de campagne que sous la dernière option d’un `choix`, la seule jouée hors combat', () => {
+    const don = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'giveTrapping', objet: { id } }] } });
+    const refusDe = (flows: unknown[]) => {
+      const consumable = { kind: 'choix', invite: 'Boire ?', options: flows.map((flow, i) => ({ id: `o${i}`, label: `Option ${i}`, flow })) };
+      const r = parserSousCatalogue(projetSchema, projet({ narratif: { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT), { ...objetDeCampagne({}, CAT), id: 'potion-de-sonde', consumable }] } }), catalogueDuProcessus());
+      return (r.error?.issues ?? []).map((i) => i.path.join('.'));
+    };
+    expect(refusDe([don(DU_CATALOGUE), don(objet.id)])).toEqual([]);
+    expect(refusDe([don(DU_CATALOGUE), don(objet.id), don(DU_CATALOGUE)])).toEqual(['narratif.objets.1.consumable.options.1.flow.effet.ops.0.objet.id']);
+  });
+
   const mesureDeLOp = (doc: unknown) => {
     const { reperes, ops } = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc));
     return {

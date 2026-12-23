@@ -1075,7 +1075,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const NOEUDS: { noeud: string; etape: string; reward: FlowDeScene }[] = [
     { noeud: 'test', etape: 'jetDeTestDeScene', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
-    { noeud: 'choix', etape: 'choixDeFlux', reward: { kind: 'choix', invite: 'Prier encore', oui: drapeau('branche'), non: drapeau('branche') } },
+    { noeud: 'choix', etape: 'choixDeFlux', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
   ];
   /** Le jour : le péril « Sanctuaire » (sa Petite Prière exaucée d'office, Prière à 200 avances, joue le nœud),
    *  puis le péril « Rien », qui ne survient jamais. 30 km : la journée finit sur la halte de nuit. */
@@ -1123,7 +1123,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
   const quitteLaRoute: FlowDeScene = { kind: 'sequence', etapes: [drapeau('branche'), { kind: 'effet', effet: { type: 'transition', scene: { id: 'lieu-b-scene' } } }] };
   const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
     { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaRoute, echec: quitteLaRoute } },
-    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaRoute, non: quitteLaRoute } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: quitteLaRoute }, { id: 'non', label: 'Non', flow: quitteLaRoute }] } },
     { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaRoute } },
   ];
   for (const cadence of ['rapide', 'manuel'] as const) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, nœud \`${noeud}\` dont la branche change de scène : le voyage s’interrompt, sans journée comptée, sans halte, sans péril restant (#4115)`, () => {
@@ -1185,7 +1185,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
   const priere = (reward: FlowDeScene) => [{ type: 'petitePriere', heroId: 'h', reward }];
   const PERILS: { noeud: string; effects: unknown[] }[] = [
     { noeud: 'Test d’exposition', effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] },
-    { noeud: 'choix', effects: priere({ kind: 'choix', invite: 'Prier encore', oui: drapeau('branche'), non: drapeau('branche') }) },
+    { noeud: 'choix', effects: priere({ kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] }) },
     { noeud: 'Test de scène', effects: priere({ kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') }) },
     { noeud: 'poursuite', effects: [{ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }] },
   ];
@@ -1346,7 +1346,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const OUVREURS: { ouvreur: string; etape: string; flow: FlowDeScene }[] = [
     { ouvreur: 'test', etape: 'jetDeTestDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
-    { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', oui: drapeau('branche'), non: drapeau('branche') } },
+    { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
     { ouvreur: 'volontaires', etape: 'volontaireDeFlux', flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui monte la garde ?' }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
     { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } } },
   ];
@@ -2215,15 +2215,11 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
-  const territoire: Consequence = {
-    kind: 'choix', invite: 'Traverser la lande',
-    oui: {
+  const territoire: Consequence = { kind: 'choix', invite: 'Traverser la lande', options: [{ id: 'oui', label: 'Oui', flow: {
       kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } },
-    },
-    non: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
-  };
+    } }, { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } }] };
   /** Les trois tables de Rencontre, au d6, ne portent qu'une rangée : la lande. */
   function livreDeLaLande(): Catalogue {
     const fond = get().catalogue;

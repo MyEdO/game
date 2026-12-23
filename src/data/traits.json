@@ -954,45 +954,55 @@
             {
               "kind": "choix",
               "invite": "Entamer une Empoignade",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "empetre"
-                      },
-                      "value": 1,
-                      "grapple": true,
-                      "escapeStrength": {
-                        "charOf": "force"
-                      }
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empetre"
+                          },
+                          "value": 1,
+                          "grapple": true,
+                          "escapeStrength": {
+                            "charOf": "force"
+                          }
+                        }
+                      ]
                     }
-                  ]
-                }
-              },
-              "non": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "empetre"
-                      },
-                      "value": 1,
-                      "escapeStrength": {
-                        "charOf": "force"
-                      }
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empetre"
+                          },
+                          "value": 1,
+                          "escapeStrength": {
+                            "charOf": "force"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
-              }
+              ]
             }
           ]
         }
