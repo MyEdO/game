@@ -1,5 +1,5 @@
-/** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques : MDG 13
- *  l.571-584, l.656-668, l.678-688 ; MSRC 07 l.48-74. */
+/** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques :
+ *  MDG 13 l.571-584, l.656-668, l.678-688 ; MSRC 07 l.48-74. */
 import type { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe } from '../grammaire/mecanique';
