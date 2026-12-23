@@ -3592,13 +3592,15 @@ const estLeCoupDe = (q: QueueDuCoup, porteurId: string, assaillantId: string | n
   (q.targetId === porteurId && q.attackerId === assaillantId) || (q.attackerId === porteurId && q.targetId === assaillantId);
 
 /** Les séquences de `s`, l'après-coup du coup que `assaillantId` porte à `porteurId` marqué évité par `porteurId`, où
- *  qu'il attende : confié à une étape, à une séquence, ou au dé d'une casse d'arme. LDB 17 l.32 */
-function marquerLeCoupEvite(s: Jeu, porteurId: string, assaillantId: string | null): Pick<Jeu, 'pendingCascade' | 'suspendedCascades'> {
+ *  qu'il attende : confié à une étape, à une séquence, ou au dé d'une casse d'arme. Le reste d'un effet que les étapes
+ *  `duCoup` faisaient attendre sur ce porteur part avec elles. LDB 17 l.32 */
+function marquerLeCoupEvite(s: Jeu, porteurId: string, assaillantId: string | null, duCoup: readonly string[]): Pick<Jeu, 'pendingCascade' | 'suspendedCascades'> {
   const queue = (q: QueueDuCoup): QueueDuCoup => (estLeCoupDe(q, porteurId, assaillantId) ? { ...q, evitePar: [...(q.evitePar ?? []), porteurId] } : q);
   const suite = (x: Suite): Suite => x.map((c) => (c.verbe === 'apresCoup' ? { ...c, queue: queue(c.queue) } : c));
+  const sansLeReste = (x: Suite): Suite => x.filter((c) => c.verbe !== 'reprendreFlowDeCombat' || c.cibleId !== porteurId);
   const etape = (st: CascadeStep): CascadeStep => ({
     ...st,
-    ...(st.meta?.apresSuite ? { meta: { ...st.meta, apresSuite: suite(st.meta.apresSuite) } } : {}),
+    ...(st.meta?.apresSuite ? { meta: { ...st.meta, apresSuite: suite(duCoup.includes(st.id) ? sansLeReste(st.meta.apresSuite) : st.meta.apresSuite) } } : {}),
     ...(st.casse?.reprise.mode === 'oups' && st.casse.reprise.coup ? { casse: { ...st.casse, reprise: { ...st.casse.reprise, coup: queue(st.casse.reprise.coup) } } } : {}),
   });
   const sequence = (p: PendingCascade): PendingCascade => ({ ...p, participants: p.participants.map(etape), ...(p.apresSequence ? { apresSequence: suite(p.apresSequence) } : {}) });
@@ -3608,13 +3610,13 @@ function marquerLeCoupEvite(s: Jeu, porteurId: string, assaillantId: string | nu
 /** Ce que le coup évité par `porteurId`, pris à `avantLeCoup`, laisse suspendu tombe sans se jouer ; ce qu'un autre coup a
  *  suspendu reste. L'instantané se compare en valeur, une sauvegarde en séparant les copies. LDB 17 l.32 */
 export function laisserTomberLeCoup(get: Get, set: SetFn, { heroId: porteurId, avantLeCoup, cause }: Extract<NonNullable<Jeu['pendingFateSave']>, { source: 'hit' }>): void {
-  set((s: Jeu) => marquerLeCoupEvite(s, porteurId, auteurDeLaCause(cause)));
   const coup = JSON.stringify(avantLeCoup);
   const estLeCoup = (c: Combatant): boolean => JSON.stringify(c) === coup;
-  laisserTomberLesCorruptions(get, set, estLeCoup);
   const duCoup = get().critiquesSuspendus.filter((c) => c.porteurId === porteurId && estLeCoup(c.avantLeCoup));
-  set((s: Jeu) => ({ critiquesSuspendus: s.critiquesSuspendus.filter((c) => !duCoup.includes(c)) }));
-  laisserTomberLesEtapes(get, set, duCoup.map((c) => c.etapeId));
+  const etapes = duCoup.map((c) => c.etapeId);
+  set((s: Jeu) => ({ ...marquerLeCoupEvite(s, porteurId, auteurDeLaCause(cause), etapes), critiquesSuspendus: s.critiquesSuspendus.filter((c) => !duCoup.includes(c)) }));
+  laisserTomberLesCorruptions(get, set, estLeCoup);
+  laisserTomberLesEtapes(get, set, etapes);
 }
 
 /** LDB 60 l.50. */

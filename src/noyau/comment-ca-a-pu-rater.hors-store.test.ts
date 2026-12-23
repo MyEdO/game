@@ -280,8 +280,9 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     H.wounds.current = pb;
     return { banc, H, E };
   };
+  /** Les Tests que `id` doit encore, et les dés qui les précèdent : les dents que le coup a brisées. LDB 18 l.77 */
   const enAttente = (banc: ReturnType<typeof ouvrirLeBanc>, id: string) =>
-    (banc.getState().pendingCascade?.participants ?? []).filter((x) => x.actorId === id && x.kind === 'testDeclenche' && !x.committed).map((x) => x.id);
+    (banc.getState().pendingCascade?.participants ?? []).filter((x) => x.actorId === id && ['testDeclenche', 'operationsDe'].includes(x.kind) && !x.committed).map((x) => x.id);
   /** Le Destin évite, aucun Test du coup n'attend plus, puis chaque étape encore posée se joue à `de`, raté par défaut. */
   const eviterPuisDrainer = (banc: ReturnType<typeof ouvrirLeBanc>, de = 100) => {
     const id = banc.getState().pendingFateSave!.heroId;
