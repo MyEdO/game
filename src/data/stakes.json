@@ -2267,7 +2267,8 @@
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.13"
     },
     "rule": {
       "id": "navigation-vents",
@@ -2283,7 +2284,8 @@
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.13"
     },
     "rule": {
       "id": "navigation-vents",
@@ -2315,7 +2317,8 @@
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.13"
     },
     "rule": {
       "id": "perception",
@@ -2363,7 +2366,8 @@
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.29"
     },
     "rule": {
       "id": "voile",
@@ -2379,7 +2383,8 @@
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.28"
     },
     "rule": {
       "id": "navigation-louvoyage",
@@ -2395,7 +2400,8 @@
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.29"
     },
     "rule": {
       "id": "voile",

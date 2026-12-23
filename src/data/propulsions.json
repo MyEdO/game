@@ -80,7 +80,8 @@
     "icon": "feu/flamme",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 38,
+      "note": "EER 014 l.43"
     },
     "alsoIn": [
       {
@@ -105,7 +106,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 38,
+      "note": "EER 014 l.41"
     },
     "alsoIn": [
       {

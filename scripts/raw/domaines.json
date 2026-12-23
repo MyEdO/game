@@ -32,7 +32,8 @@
     { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" },
     { "cle": "hors-la-loi", "titre": "Hors-la-loi et chasseurs de primes (Deft Steps, Light Fingers)" },
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
-    { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" }
+    { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" },
+    { "cle": "aeronefs", "titre": "Aéronefs (L'Empire en Ruine, Dwarf Player's Guide)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

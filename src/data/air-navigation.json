@@ -61,7 +61,8 @@
     "difficulty": "accessible",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.28"
     },
     "maison": "EER 014 l.28, note 2, demande un Test de Voile réussi sans en donner la Difficulté : celle de la note jumelle du fleuve, MSRC 07 l.39. #7421"
   },
@@ -76,14 +77,16 @@
     "difficulty": "complexe",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.29"
     }
   },
   "guet": {
     "difficulty": "intermediaire",
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.13"
     }
   },
   "altitudeDeCroisiere": 100,
@@ -96,7 +99,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.29"
     },
     "facteurDeCarburant": 2,
     "maison": "EER 014 l.43 fait brûler 1 Enc par Round à qui continue dans un vent Très fort de côté ou contraire : à l’échelle d’une tranche de voyage, la consommation double. #7421"
@@ -143,7 +147,8 @@
     ],
     "source": {
       "book": "empire-en-ruine",
-      "page": 37
+      "page": 37,
+      "note": "EER 014 l.37"
     },
     "maison": "EER 014 l.37 et DPG 28 l.19 n’impriment ni plafond ni perte de Mouvement : le plafond est celui des bateaux, MDG 12 l.75, et le Mouvement ne change pas. #7421"
   },
@@ -173,6 +178,7 @@
   },
   "source": {
     "book": "empire-en-ruine",
-    "page": 37
+    "page": 37,
+    "note": "EER 014 l.13"
   }
 }
