@@ -1788,6 +1788,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ stacks: z.literal('self') }), { stacks: { label: "cumuls" } }), 'optionsDeFormule', 'stacks'),
       marquerProduit(nommerChamps(z.strictObject({ engagedAdvantageGap: z.literal(true) }), { engagedAdvantageGap: { label: "écart d’Avantage au contact" } }), 'optionsDeFormule', 'engagedAdvantageGap'),
       marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
+      // EDOC 07 l.347.
+      marquerProduit(nommerChamps(z.strictObject({ degatsDuCoup: z.literal(true) }), { degatsDuCoup: { label: "Dégâts du coup" } }), 'optionsDeFormule', 'degatsDuCoup'),
       // MDG 15 l.33.
       marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
       // #5347.

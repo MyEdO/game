@@ -980,6 +980,7 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
 function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
   if ('poste' in cible) return tr('codex.crewTarget.poste', { familles: cible.poste.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
   if ('role' in cible) return refLabelAuCatalogue('crewRoles', cible.role, undefined, cat);
+  if ('occupants' in cible) return tr(`codex.crewTarget.occupants.${cible.occupants}`);
   return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 

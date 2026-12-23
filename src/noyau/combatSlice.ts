@@ -174,6 +174,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSour
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { lieuxVisables } from './fenetreDAttaque';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -322,7 +323,7 @@ import {
   continueSeaDayAfterExhaustion,
   continuerLeTempsEnMer,
   finalizePortArrival,
-  synchroniserAvariesDuNavire,
+  rechargerLesAvariesDuNavire,
 } from './seaVoyageFlow';
 import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
@@ -2111,6 +2112,9 @@ export function createCombatSlice(get: Get, set: Set) {
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
       // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
       const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree, get().catalogue));
+      // MSRC 07 l.48-58 ; MDG 13 l.571-582
+      const voieDuTrajet = get().travelPlan?.vehicle?.voie;
+      if (voieDuTrajet) for (const coque of enemies.filter(isVehicle)) Object.assign(coque, { voie: voieDuTrajet });
       // Combat monté (LDB 14) : marquer les montures rideables, basculer les « alliés », puis appairer
       // les couples pré-montés (ridesEntityId → la monture). Le cavalier monte SUR sa monture.
       const idxByEntity = new Map(roster.map((r, i) => [r.ent.id, i]));
@@ -2126,7 +2130,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const coqueDeCampagne = coquesDesignees.length === 1 ? coquesDesignees[0] : undefined;
       if (surLeNavireDeCampagne && vessel0 && coqueDeCampagne?.kind === 'heros'
         && estNavire(coqueDeCampagne, cat) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
-        synchroniserAvariesDuNavire(coqueDeCampagne, vessel0, cat);
+        rechargerLesAvariesDuNavire(coqueDeCampagne, vessel0, cat);
         if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle, cat);
         if (vessel0.label) coqueDeCampagne.label = vessel0.label;
       }
@@ -2639,7 +2643,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
 export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
-  const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
+  const attaque = <K extends 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
     if (pa) set({ pendingAttack: { ...pa, [champ]: v } });
   };
@@ -2653,7 +2657,18 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
   };
   return {
     attaque: {
-      localisation: attaque('location'),
+      localisation: (valeur) => {
+        const { pendingAttack: pa, battle, catalogue: cat } = get();
+        const cible = pa && inBattleId(battle, pa.targetId);
+        if (!pa || !cible) return;
+        const lieux = lieuxVisables(cible, cat);
+        const vise = lieux.find((l) => (l.location ?? l.emplacement) === valeur);
+        if (valeur !== null && !vise) {
+          refuserGeste(get, set, { motif: 'choixInconnu', cle: valeur, etape: t('step.localisation'), voies: lieux.map((l) => l.location ?? l.emplacement) });
+          return;
+        }
+        set({ pendingAttack: { ...pa, location: vise?.location ?? null, emplacement: vise?.emplacement } });
+      },
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;

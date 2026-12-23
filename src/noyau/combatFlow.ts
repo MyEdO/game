@@ -1831,6 +1831,7 @@ export function resolveAttack(
   tirIndirect?: boolean,
   feinte?: RefDesignee, // CRB 021 l.262
   sansOpposition?: boolean, // CRB 086 l.246
+  emplacement?: string, // EDOC 07 l.314
 ): { res: AttackResult; weapon: Weapon; victim?: Combatant; defenseEnv: LignesDeDefense } | null {
   // Hors bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const s = get();
@@ -1858,7 +1859,7 @@ export function resolveAttack(
     const modsDR = visibiliteDeLAttaque(get, weapon, dist * mpt, tirIndirect);
     // LDB 14 l.106
     if (dansLeTas) {
-      const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, undefined, mpt, withhold, modsDR, undefined, cat);
+      const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, undefined, mpt, withhold, modsDR, undefined, cat, emplacement);
       if (res.hit && crowd.length) {
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
@@ -1873,7 +1874,7 @@ export function resolveAttack(
       }
       return { res, weapon, defenseEnv: lignesDeDefense };
     }
-    const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense), mpt, withhold, modsDR, undefined, cat);
+    const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense), mpt, withhold, modsDR, undefined, cat, emplacement);
     return { ...tirDevieDansLaMelee(attacker, weapon, res, inMelee, withhold, cat), weapon, defenseEnv: lignesDeDefense };
   }
   // LDB 14 l.183-184
@@ -1884,7 +1885,7 @@ export function resolveAttack(
   const surfaced = defenseSurfaced(get(), target);
   const defense = surfaced || sansOpposition ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
-  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
+  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, emplacement, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
 /** Le tir manqué par la seule ligne du tir dans la mêlée dévie et frappe l'un des engagés `inMelee` de la cible autre que
@@ -2026,7 +2027,7 @@ export function previewAttack(
   attacker: Combatant,
   target: Combatant,
   location?: HitLocation,
-  opts?: { dansLeTas?: boolean; tirImmobile?: boolean; weaponUid?: string; harpoonRopeCut?: boolean; weapon?: Weapon; tirIndirect?: boolean },
+  opts?: { dansLeTas?: boolean; tirImmobile?: boolean; weaponUid?: string; harpoonRopeCut?: boolean; weapon?: Weapon; tirIndirect?: boolean; emplacement?: string },
 ): AttackPreview {
   const s = get();
   const { battle } = s;
@@ -2050,15 +2051,15 @@ export function previewAttack(
   // valeur (lignes volatiles de Caractéristique — issue #202 — et mods de Test char-qualifiés) en
   // chips, PALIER composé par les circonstances (LDB 14 l.91-96) et MÊME écrêtage que le jet
   // (`clampTarget`). La Difficulté RENDUE est celle du monteur, jamais celle déclarée à l'entrée.
-  const monter = (vise?: HitLocation, solde?: number) => {
-    const m = attackModifiers(attacker, target, weapon, { kind, location: vise, distanceTiles, env, metresPerTile: mpt, resolveTrapping, solde }, catalogueDu(get()));
+  const monter = (vise?: { location?: HitLocation; emplacement?: string }, solde?: number) => {
+    const m = attackModifiers(attacker, target, weapon, { kind, ...vise, distanceTiles, env, metresPerTile: mpt, resolveTrapping, solde }, catalogueDu(get()));
     return { m, line: rollLine({
       actor: attacker, difficulty: 'intermediaire', combat: { kind, weapon },
       surLaCible: m.mods, plafond: 'difficultes', sources: m.sources,
     }, catalogueDu(get())) };
   };
   const solde = soldeAttendu(s, { porteur: attacker.id, teste: attackTestOf(attacker, weapon, kind, { cat: catalogueDu(get()) }) }, cibleDe(cibleMesuree(monter().line)));
-  const { m, line } = monter(location, solde);
+  const { m, line } = monter({ location, emplacement: opts?.emplacement }, solde);
   const modsDR = [...m.modsDR, ...visibiliteDeLAttaque(get, weapon, dist * mpt, opts?.tirIndirect)];
   return {
     weapon, kind, inRange, blocked: null,
@@ -3291,12 +3292,13 @@ export function applyCriticalToTarget(
     return 'subie'; // AA 10 l.127
   }
   if (porteur === 'coque') {
-    if (!tableDeLaCoque(target, get().travelPlan, cat)?.tirage) {
+    const emplacement = ctx?.coup?.mode === 'melee' ? ctx.coup.res.emplacement : undefined;
+    if (!emplacement && !tableDeLaCoque(target, cat)?.tirage) {
       log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'sansTable' })); // EDOC 07 l.334
       return 'aucune';
     }
     log.push(...ouvrirLesCritiques(get, set, {
-      coqueId: target.id, ...(ctx?.attackerId === undefined ? {} : { auteurId: ctx.attackerId }), file: ['aTirer'],
+      coqueId: target.id, ...(ctx?.attackerId === undefined ? {} : { auteurId: ctx.attackerId }), file: [emplacement ? { id: emplacement } : 'aTirer'],
       ...(ctx ? { coup: { ctx, lieu: location, origine: garanti(origine, target.id, 'origine du Critique de navire') } } : {}),
     }));
     return 'reportee';
@@ -7142,7 +7144,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   // d'une gratuite de créature comprise.
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
-  const r = resolveAttack(get, attacker, target, weapon, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(get()) : undefined); // LDB 14 l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262
+  const r = resolveAttack(get, attacker, target, weapon, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(get()) : undefined, undefined, pa.emplacement); // LDB 14 l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262
   if (!r) {
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, refusDuJetNul(get, attacker, target, weapon));
     sortirDeLHote(get, set, { pendingAttack: null }, () => {});

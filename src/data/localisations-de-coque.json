@@ -79,5 +79,35 @@
       "page": 29,
       "note": "MSRC 07 l.50-58"
     }
+  },
+  {
+    "id": "harnachement",
+    "type": "localisations-de-coque",
+    "label": "harnachement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.336-338"
+    }
+  },
+  {
+    "id": "roues",
+    "type": "localisations-de-coque",
+    "label": "roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.341-343"
+    }
+  },
+  {
+    "id": "chargement",
+    "type": "localisations-de-coque",
+    "label": "sièges/chargement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.345-347"
+    }
   }
 ]

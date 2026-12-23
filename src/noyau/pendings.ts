@@ -364,6 +364,8 @@ export type PendingAttack = {
   attackerId: string;
   targetId: string;
   location: HitLocation | null;
+  /** Emplacement de coque visé (`localisations-de-coque.json`). EDOC 07 l.314 */
+  emplacement?: string;
   /** Arme choisie pour cette attaque (uid d'ItemInstance du loadout actif) ; absent = auto-choix. */
   weaponUid?: string;
   /** AA 08 l.69-77 */

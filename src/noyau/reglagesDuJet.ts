@@ -33,6 +33,7 @@ import type {
   IdDOptionDeSurincantation,
   IdDOptionDEtape,
   IdDeVoie,
+  IdDEmplacementDeCoque,
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
@@ -49,8 +50,8 @@ export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeRegl
 /** Les réglages de chaque flux de jet qui en a, et la forme de leur valeur. */
 export interface ReglagesDuJet {
   attaque: {
-    /** `null` : au hasard. */
-    localisation: HitLocation | null;
+    /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 07 l.314 */
+    localisation: HitLocation | IdDEmplacementDeCoque | null;
     /** LDB 17 l.68 */
     localisationDuCritique: HitLocation;
     /** `null` : l'arme par défaut du loadout actif. */

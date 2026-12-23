@@ -255,6 +255,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('stacks' in f) return t('codex.f.stacks');
   if ('engagedAdvantageGap' in f) return libelleDElan('formuleEcartEngage', undefined, cat);
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
+  if ('degatsDuCoup' in f) return t('codex.f.degatsDuCoup');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
   if ('corruption' in f) return t('codex.f.corruption');
   if ('paPortes' in f) return t('codex.f.paPortes');
