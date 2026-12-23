@@ -20,7 +20,7 @@
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
  *   reçu) → 10 sauvegarde (Sort que déjoue un objet, traits propres, Trait octroyé par un Dôme) → 20 Destin
- *   avant les Dégâts → 30 absorption d'un objet porté → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
+ *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
@@ -41,7 +41,10 @@ import { attackHasKeyword } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
 import { canPushback, estMagique } from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
-import type { Applique } from '../../engine/faits';
+import { entreeDeFait, type Applique } from '../../engine/faits';
+import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
+import { campOf } from '../../engine/relations';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
 import type { SpellData } from '../../data';
 import { isDispellableSpell } from '../../engine/magic';
@@ -544,6 +547,24 @@ export const TABLES = {
         if (res.absorption !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
         const absorption = absorptionDeLaCible(etat, target, catalogueDu(etat));
         return absorption && !martyrGuardOf(etat, target) && !modeDeLaTouche(l)?.() ? { res, absorption } : { res };
+      },
+    },
+    {
+      // LSS 42 l.65 : le premier coup qui inflige des Blessures à la cible ; l'amorti ne se consomme que sur la touche que
+      // Martyr et le mode de touche laissent passer.
+      id: 'premier-coup-amorti',
+      order: 35,
+      toucher: (l) => {
+        const { etat, target, res } = l;
+        if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes || !hasActiveFlag(target, 'premierCoupAmorti')) return { res };
+        if (martyrGuardOf(etat, target) || modeDeLaTouche(l)?.()) return { res };
+        return {
+          res: { ...res, amorti: bonus(effectiveChar(target, 'endurance', catalogueDu(etat))) },
+          ecrire: () => {
+            const libelle = consumeActiveFlag(target, 'premierCoupAmorti');
+            return libelle === null ? [] : [entreeDeFait(target, { genre: 'effet', cible: target.id, camp: campOf(target), op: { op: 'premierCoupAmorti' }, valeur: -1 }, { libelle: dataLabel(libelle) })];
+          },
+        };
       },
     },
     {

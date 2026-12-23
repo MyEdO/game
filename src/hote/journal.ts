@@ -2,8 +2,12 @@
 import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
+  CHAR_KEYS,
   CHAR_LABELS,
+  charAbr,
+  type CharKey,
   conditionLabel,
   exposureFirstFailChars,
   findFallTable,
@@ -54,7 +58,6 @@ import {
   type IssueDObjet,
   type ChampDeReserve,
   type IconId,
-  penaliteDIvresse,
   rangeeDIvresse,
   humanizeLevee,
   humanizeOp,
@@ -1268,7 +1271,10 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
   const ivre = f.ivre === undefined ? undefined : rangeeDIvresse(f.ivre);
   const etat = ivre && t('drunk.isDrunk', { name, desc: ivre.desc ?? ivre.label });
   if (f.valeur === 0) return garanti(etat, f.ivre, 'rangée d’un Ivre');
-  const echecs = t('drunk.failedTest', { name, n: f.total, malus: avecSigne(penaliteDIvresse(f.total)) });
+  const parMalus = new Map<number, CharKey[]>();
+  for (const key of CHAR_KEYS) if (f.malus[key]) parMalus.set(f.malus[key], [...(parMalus.get(f.malus[key]) ?? []), key]);
+  const malus = [...parMalus].map(([n, keys]) => t('drunk.malus', { malus: avecSigne(n), caracteristiques: listeEt(keys.map((k) => charAbr(k, catalogueDuProcessus()))) })).join('');
+  const echecs = t('drunk.failedTest', { name, n: f.total, malus });
   return etat ? `${echecs} ${etat}` : echecs;
 }
 

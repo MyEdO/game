@@ -3,6 +3,7 @@
  * noyau écrivait avant les faits, à l'octet ; un genre muet ou un objet sans changement ne se rédige pas ; une application
  * mêlée se rédige dans son ordre.
  */
+import { DRUNK_CARACS } from '../engine/drunkenness';
 import { describe, it, expect } from 'vitest';
 import { entreeDeNarration, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
@@ -23,6 +24,9 @@ import { applyOps, type OpsCtx } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+
+/** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.475 */
+const malusEgal = (n: number) => Object.fromEntries(DRUNK_CARACS.map((c) => [c, n]));
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
@@ -81,9 +85,11 @@ const PHRASES: [FaitApplique, string, string?][] = [
   // LDB 18 l.305-311 ; AA 07 l.125
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
   // LDB 09 l.475
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4 }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4, malus: malusEgal(-30) }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, malus: malusEgal(-20), ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
+  // LSS 42 l.67-71
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: { 'capacite-de-tir': -20, dexterite: -20, intelligence: -20 } }, 'Cobaye : 1 échec(s) à l’alcool, −20 aux CT, Dex et Int.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // LDB 19 l.76 ; EDOC 13 l.276
@@ -232,7 +238,7 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute 
     ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 3 }, 'echec'],
     ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
     ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
-    ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'echec'],
+    ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'echec'],
     ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1, duree: { minutes: 420 } }, 'reussite'],
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
@@ -277,7 +283,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
       { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
       { genre: 'aideMedicale', ...lui, valeur: 1 },
-      { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
+      { genre: 'ivresse', ...lui, valeur: 1, total: 4, malus: malusEgal(-30) },
       { genre: 'ivresse', ...lui, valeur: -1, duree: { minutes: 420 } },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 4, reste: 22 } },

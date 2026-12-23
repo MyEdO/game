@@ -85,7 +85,7 @@ export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
-export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
+export { rangeeDIvresse } from '../engine/drunkenness';
 export {
   entreeDeNarration,
   type CampDuJet,

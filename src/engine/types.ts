@@ -921,6 +921,9 @@ export interface ActiveEffect {
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;
+  /** Le premier coup qui touche le porteur compte deux fois son Bonus d'Endurance, et l'effet est consommé (op
+   *  `premierCoupAmorti`). LSS 42 l.65 */
+  premierCoupAmorti?: true;
   /** Compétence (id) dont le porteur use comme d'une Compétence de base (op `competenceDeBase`), lue par `possesses`
    *  (engine/skills). Lustria 86 l.82 */
   competenceDeBase?: string;
@@ -977,8 +980,10 @@ export interface ActiveEffect {
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
-   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance. CRB 028 l.212-214 */
-  ivre?: { echecs: number; rangee?: string };
+   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
+   *  particularité compte en plus ou en moins à une Caractéristique (`ecarts`), et les Qualités de ces boissons bues
+   *  (`boissons`). CRB 028 l.212-214 ; LSS 42 l.52-73 */
+  ivre?: { echecs: number; rangee?: string; ecarts?: Partial<Record<CharKey, number>>; boissons?: Id<'quality'>[] };
   /** Le tour du porteur n'admet qu'un Mouvement ou une Action (op `mouvementOuAction`), lu par `resolveActGates`.
    *  LDB 09 l.481 ; CRB 028 l.222 */
   mouvementOuAction?: true;

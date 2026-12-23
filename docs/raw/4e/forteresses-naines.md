@@ -14,6 +14,7 @@
 - [Événements de karak (table 1d100)](#événements-de-karak-table-1d100)
 - [Activité : concocter du feu-dragon](#activité--concocter-du-feu-dragon)
 - [Activité : jurer un serment](#activité--jurer-un-serment)
+- [Bière de brassin : force et particularités](#bière-de-brassin--force-et-particularités)
 - [Activité : prononcer le Serment de Tueur](#activité--prononcer-le-serment-de-tueur)
 - [Humeur des Nains (table 1d10)](#humeur-des-nains-table-1d10)
 - [Tueurs : devoirs du rang et Gardes de Grimnir](#tueurs--devoirs-du-rang-et-gardes-de-grimnir)
@@ -238,6 +239,28 @@ Le Guide du joueur nain le vend aussi tout prêt, douze tirs à la fois (DPG 25 
 **Lecture retenue** : le serment lie tous les Nains du groupe, seuls à qui l'Activité s'offre (maison). Juré par une partie d'entre eux avant la fin de l'intermède, il est à refaire.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesactivite-jurer-un-serment)
+
+## Bière de brassin : force et particularités
+
+**Source :** LSS 42 l.46-73
+
+Un brassin se fait pour soi ; un brasseur nain qui vend le sien passe par l’Activité *Revenus* (LSS 42 l.48). Sa force se choisit au brassage : c’est la Difficulté du Test de Résistance à l’alcool de qui le boit. Aucun Nain qui se respecte ne brasse en dessous d’Intermédiaire (+0), et Difficile (−20) n’a rien de rare (LSS 42 l.50).
+
+Un brassin a trois particularités au plus (LSS 42 l.56). Un enrichissement joue au Test réussi (LSS 42 l.54), un baume allège l’échec (LSS 42 l.55), un effet secondaire complique la vie du buveur (LSS 42 l.56).
+
+| Particularité | Effet | Réf |
+|---|---|---|
+| Exaltante | Test réussi : les Tests de Calme s’inversent pendant 1 + DR heures | LSS 42 l.63 |
+| Réparatrice | Test réussi : deux fois le Bonus d’Endurance en Blessures | LSS 42 l.64 |
+| Fortifiante | Test réussi : Bonus d’Endurance doublé contre la première attaque qui touche, dans les 1 + DR heures ; une chope de plus vaut une attaque de plus | LSS 42 l.65 |
+| Vivifiante | Aucun malus de CC ni d’Agilité ; « la pièce tourne » ignoré au Tableau d’Ivresse | LSS 42 l.67 |
+| Stabilisante | Aucun malus de CT ni de Dextérité ; « tous vous prendre un par un » ignoré | LSS 42 l.68 |
+| Clémente | +20 aux Tests qui fixent la durée de l’ivresse et de la gueule de bois | LSS 42 l.69 |
+| Punitive | Malus de Caractéristique doublés, plafond −30 ; moitié du Bonus d’Endurance pour devenir Ivre | LSS 42 l.71 |
+| Indigeste | Test raté : 4 Blessures, sans Endurance ni armure | LSS 42 l.72 |
+| Ruineuse | L’Exténué de la gueule de bois dure 5 − DR jours, non des heures | LSS 42 l.73 |
+
+**Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesbiere-de-brassin-force-et-particularites)
 
 ---
 
