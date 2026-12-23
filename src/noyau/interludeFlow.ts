@@ -78,7 +78,7 @@ import {
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage, SoupconDObjet } from './pendings';
 import { pnjSansCase } from './monde/spawn';
-import type { ConfierUneActivite, Flow } from '../data/schemas/defs-scenes/effets';
+import type { ConfierUneActivite, Flow, SeFaireAider } from '../data/schemas/defs-scenes/effets';
 import type { CascadeApplier, TableStepDef } from './cascade';
 import { fromBrass, fromBrassParCle, formatMoney, PA_PER_SC, type Money } from '../engine/money';
 import {
@@ -139,7 +139,9 @@ import { paARendre, remettreEnEtat } from '../engine/repair';
 import type { IdDArticle, IdDeDepot, IdDeNiveauDeCarriere, IdDeTalentAApprendre } from './designations';
 import { parseRefKey } from '../engine/careerSlots';
 import { sleepParty } from './restFlow';
-import { reglerLesGages } from './gages';
+import { COMMANDEMENT, reglerLesGages } from './gages';
+import { conscienceEnSilence, conscienceTiree } from './conscience';
+import { CONSCIENCE_PROFESSIONNELLE, conscienceDe } from '../engine/gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { purgeAdventureEffects, reglerLesJaugesDe } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
@@ -290,6 +292,8 @@ import { collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalog
 import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
@@ -307,7 +311,7 @@ import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
+import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openRoll, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import {
@@ -659,10 +663,62 @@ export function refusDeConfier(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: st
   return skill && !peutTenter(executant, { skill }, cat) ? refusNePeutTenter(executant, { skill }) : null;
 }
 
-/** Ouvre le Test de l'Activité que `heroId` confie à l'exécutant de l'Effet (`refusDeConfier` l'a jugée) : une étape de
- *  l'interlude, jetée par l'exécutant, sa Difficulté jugée sur lui, porteuse de la suite (`differeLaSuite`) ; `label`, le
- *  libellé du Flow qui la confie. HOW 02 l.17 ; MyEdO/game#7489 */
-export function ouvrirLActiviteConfiee(get: Get, set: Set, { activite, executant, revers }: ConfierUneActivite, heroId: string, label: string): void {
+/** Le travail qu'un héros paie à un employé : mener une Activité à sa place, ou l'y aider. HOW 02 l.17 */
+type TravailPaye = ConfierUneActivite | SeFaireAider;
+
+/** Ouvre le travail `travail` que `heroId` paie, `label` le libellé du Flow qui le porte : la Conscience professionnelle de
+ *  l'employé se tire d'abord, en silence ou par le dé du MJ (`conscienceEnSilence`), sous sa règle optionnelle, puis il le
+ *  fait (`travaillerSelonSaConscience`).
+ *  HOW 02 l.17 ; AA 09 l.454 ; MyEdO/game#7489 */
+export function ouvrirLeTravailPaye(get: Get, set: Set, travail: TravailPaye, heroId: string, label: string): void {
+  const cat = get().catalogue;
+  if (!regle(CONSCIENCE_PROFESSIONNELLE, cat)) return faireLeTravailPaye(get, set, { travail, flowLabel: label, flowPorteur: { heroId } });
+  const meta: CascadeStepMeta = { differeLaSuite: true, travail, flowLabel: label, flowPorteur: { heroId } };
+  const jet = conscienceEnSilence(get);
+  if (jet !== undefined) return travaillerSelonSaConscience(get, set, meta, jet);
+  pushDie(set, {
+    id: 'interlude-conscience', kind: CONSCIENCE_DE_L_EXECUTANT, actorId: heroId, icon: 'navigation/des', worldOwner: true, auMJ: true,
+    label: t('gages.conscience.de', { name: nomDeLEmploye(travail, cat) }),
+    spec: effectTableDie(CONSCIENCE_PROFESSIONNELLE, cat), meta,
+  }, INTERLUDE_PURPOSE);
+}
+
+/** La carrière de l'employé du travail `travail`, qui le nomme. */
+const carriereDeLEmploye = (travail: TravailPaye) => (travail.type === 'seFaireAider' ? travail.carriere : travail.executant.carriere);
+const nomDeLEmploye = (travail: TravailPaye, cat: Catalogue): PlayerText => refLabel('careers', carriereDeLEmploye(travail), undefined, cat);
+
+/** La Conscience professionnelle tirée au dé `jet` pour l'employé du travail payé que porte `meta` : absent, il a disparu ;
+ *  bâclé sans l'ordre de l'employeur, celui-ci teste son Commandement ; bâclé sans sa présence, il l'est quand l'employeur le confie ;
+ *  sinon l'employé le fait. AA 09 l.450-471 */
+function travaillerSelonSaConscience(get: Get, set: Set, meta: CascadeStepMeta, jet: number): void {
+  const cat = get().catalogue;
+  const travail = garanti(meta.travail, 'travail', 'travail payé');
+  const nom = nomDeLEmploye(travail, cat);
+  const { rangee, dite } = conscienceTiree(cat, jet, nom);
+  const conscience = conscienceDe(rangee, cat);
+  const bacle = conscience?.bacle;
+  get().ecrireAuJournal([dite, ...(conscience?.absent ? [entreeDeDonnee({ category: 'careers', id: carriereDeLEmploye(travail).id }, { nature: 'employeDisparu' })] : [])]);
+  if (bacle?.ordre) {
+    openRoll(get, set, {
+      side: { actorId: garanti(meta.flowPorteur?.heroId, travail.type, 'employeur') }, actionLabel: t('gages.ordre', { name: nom }), test: COMMANDEMENT, difficulty: bacle.ordre,
+      stake: combatStakeRef('travail-bacle', undefined, cat),
+    }, ORDRE_A_L_EXECUTANT, { ...meta, malus: bacle.mod });
+  } else if (!conscience?.absent) faireLeTravailPaye(get, set, meta, travail.type === 'seFaireAider' ? undefined : bacle?.mod);
+}
+
+/** L'employé fait le travail payé que porte `meta`, au modificateur `malus` quand il le bâcle : il mène l'Activité
+ *  (`jouerLActiviteConfiee`), ou son aide se joue, perdue s'il la bâcle. HOW 02 l.17 ; AA 09 l.467-470 */
+function faireLeTravailPaye(get: Get, set: Set, { travail, flowLabel, flowPorteur }: CascadeStepMeta, malus?: number): void {
+  const e = garanti(travail, 'travail', 'travail payé');
+  const heroId = garanti(flowPorteur?.heroId, e.type, 'employeur');
+  if (e.type === 'confierUneActivite') jouerLActiviteConfiee(get, set, e, heroId, garanti(flowLabel, e.type, 'libellé du Flow'), malus);
+  else if (malus === undefined) jouerFlowEntier(runFlow(get, set, e.aide, flowLabel, flowPorteur));
+}
+
+/** Ouvre le Test de l'Activité confiée : une étape de l'interlude, jetée par l'exécutant, sa Difficulté jugée sur lui,
+ *  porteuse de la suite (`differeLaSuite`), au modificateur `malus` du travail qu'il bâcle. HOW 02 l.17 ; AA 09 l.467-470 ;
+ *  MyEdO/game#7489 */
+function jouerLActiviteConfiee(get: Get, set: Set, { activite, executant, revers }: ConfierUneActivite, heroId: string, label: string, malus?: number): void {
   const cat = get().catalogue;
   const def = garanti(activityById(activite.id, cat), activite.id, 'Activité confiée');
   const cc = conditionCtxDe(get());
@@ -675,7 +731,7 @@ export function ouvrirLActiviteConfiee(get: Get, set: Set, { activite, executant
   const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });
   const etape = decision.joue && monoStep({
     id, kind: 'activiteConfiee', label: stepDetail(dataLabel(def.label), dataLabel(actor.label)), icon: def.icon, actor, difficulty: decision.difficulty,
-    ligne: { test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test) },
+    ligne: { test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test), ...(malus ? { surLaCible: [{ label: libelleDeValeur(effetDurableSchema, 'travail-bacle'), value: malus, famille: 'jet', ref: { category: 'reglesOptionnelles', id: CONSCIENCE_PROFESSIONNELLE } }] } : {}) },
     stake: test.stake, ...(test.requireSL ? { requireSL: test.requireSL } : {}),
     meta: {
       differeLaSuite: true, source: { kind: 'activite', id: def.id }, onSuccess: suite(flow.reussite), onFail: suite(flow.echec), flowLabel: label, flowPorteur: { heroId },
@@ -2521,11 +2577,14 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'conscienceDeLExecutant', 'ordreALExecutant', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
 const INTERET_BANCAIRE = 'interetBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
+/** Le d100 de la Conscience professionnelle d'un employé payé à l'interlude (`travaillerSelonSaConscience`), et le Test de l'ordre qu'il attend. */
+const CONSCIENCE_DE_L_EXECUTANT = 'conscienceDeLExecutant' satisfies (typeof GENRES_D_ETAPE)[number];
+const ORDRE_A_L_EXECUTANT = 'ordreALExecutant' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Les comptes d'un établissement de héros (`pousserLExploitation`). */
 const EXPLOITATION = 'exploitationDuBien' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
@@ -2648,6 +2707,16 @@ export const TABLES = {
     },
     /** Son Flow est sa suite (`apresSuite`). MyEdO/game#7489 */
     effetDiffere: () => ({ applique: [] }),
+    conscienceDeLExecutant: (get, set, { id, de, meta }) => {
+      travaillerSelonSaConscience(get, set, garanti(meta, id, 'travail payé'), garanti(de?.result, id, 'dé tombé').total);
+      return { applique: [] };
+    },
+    /** L'ordre donné ou non, l'employé fait son travail, bâclé sur un échec. AA 09 l.467 */
+    ordreALExecutant: (get, set, step) => {
+      const meta = garanti(step.meta, step.id, 'travail payé');
+      faireLeTravailPaye(get, set, meta, step.result?.success ? undefined : meta.malus);
+      return { applique: [] };
+    },
     activiteConfiee: appliquerLActiviteConfiee,
     seanceDArtefact: appliquerLaSeance,
     produitFini: appliquerLeProduitFini,

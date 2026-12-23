@@ -3253,7 +3253,7 @@ function rechuteDuCritique(plaies: Map<HitLocation, number>, crit: CriticalResol
   return rechute;
 }
 
-type ContexteDuCritique = Pick<OpsCtx, 'location' | 'now' | 'idNeuf' | 'catalogue' | 'onLacher' | 'onTempsDeMaladie' | 'critiqueId' | 'membreAleatoire' | 'causeDeRetenue' | 'magique'>;
+type ContexteDuCritique = Pick<OpsCtx, 'location' | 'now' | 'idNeuf' | 'catalogue' | 'onLacher' | 'onTempsDeMaladie' | 'critiqueId' | 'magique' | 'membreAleatoire' | 'causeDeRetenue'>;
 
 /** Le contexte des ops d'une Blessure critique infligée par `auteur`. `location` : main affectée par l'op `disarm` (#153) ;
  *  `now` : horloge de jeu des effets d'horloge (#153) ; `magique` : le coup l'est (`critiqueDeMagie`). */
@@ -3373,7 +3373,7 @@ function finirLeCritique(get: Get, set: SetFn, cible: Combatant, fin: FinDeCriti
   const { catalogue, forgerUnId, gameTime } = get();
   if (fin.pertes.length && !cible.dead) {
     const applique = appliquerLesOpsDuCritique(cible, fin.pertes, fin.auteurId, {
-      idNeuf: forgerUnId, now: gameTime, location: fin.location, critiqueId: fin.critiqueId, catalogue, magique: fin.magique, ...crochetDuSol(get, set),
+      idNeuf: forgerUnId, now: gameTime, location: fin.location, critiqueId: fin.critiqueId, catalogue, ...(fin.magique && { magique: fin.magique }), ...crochetDuSol(get, set),
     }, fin.rechute);
     for (const l of applique) log.push({ ...l, rattache: true });
   }
@@ -8441,7 +8441,7 @@ function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 
  *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`), NI réduit compris (`VDM 02 l.398`), lu sur
  *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
 export function effectiveSpellOf(
-  pc: Pick<PendingCast, 'spellId' | 'support' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'rituel' | 'deDeDuree'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+  pc: Pick<PendingCast, 'spellId' | 'support' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'deDeDuree' | 'rituel'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
   const lu = entreeDe('spells', pc.spellId, cat);
   if (!lu) return lu;

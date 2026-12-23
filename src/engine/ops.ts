@@ -1776,10 +1776,10 @@ function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, li
 /** Joue sur `target` des ops sans dé, ou dont les dés sont tombés à la porte (`ctx.des`) : `applyOps` sous `RNG_FERME`, les
  *  Blessures de la touche rendues à `ctx`. #7587 */
 export function appliquerLesOps(target: Combatant, ops: GameOp[], ctx: Omit<OpsCtx, 'rng'>): Applique {
-  const joue: OpsCtx = { ...ctx, rng: RNG_FERME };
-  const applique = applyOps(target, ops, joue);
-  ctx.woundsDealt = joue.woundsDealt;
-  ctx.blessuresRecues = joue.blessuresRecues;
+  const fermeCtx: OpsCtx = { ...ctx, rng: RNG_FERME };
+  const applique = applyOps(target, ops, fermeCtx);
+  ctx.woundsDealt = fermeCtx.woundsDealt;
+  ctx.blessuresRecues = fermeCtx.blessuresRecues;
   return applique;
 }
 
@@ -3187,6 +3187,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'faveurRabaissee':
       case 'marquer':
       case 'demarquer':
+      case 'tirerLaConscience':
       case 'adherer':
       case 'quotaAcquitte':
       case 'incidentDeBete':

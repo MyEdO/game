@@ -91,7 +91,11 @@ Les recrues sont examinées (maladie, mutation) ; les mutants sont parfois tolé
 
 ## Embuscade et vol de grand chemin
 
-**Source :** DSLF 099 l.3-21
+**Source :** DSLF 099 l.3-21 ; AU2 53 l.94
+
+**La présence militaire les raréfie.** Au duché de Roche Noire :
+
+> « Compte tenu de la présence militaire, les bandits humains sont plutôt rares » — `AU2 53 l.94`
 
 **Embuscade.** Test opposé de Perception contre Discrétion, la meilleure des voyageurs contre la pire des bandits (DSLF 099 l.9) :
 

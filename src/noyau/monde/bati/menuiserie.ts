@@ -6,7 +6,7 @@
 import { type AtelierDeBati, type PointDeBati } from './atelier';
 import type { Plan } from './lot';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
-import { poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
+import { fenetreDuRez, poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
 import type { MaisonMarchande } from './maison';
 
@@ -99,7 +99,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     const hasDoor = w > 3.01 && seed % 3 === 0;
     box(0, 0.224, 0.056, w - 0.04, 0.448, 0.184, 'stone', pale);
     if (hasDoor) porteDeFacade(seed % 2 ? 'coupee' : 'linteau', { x: 0, z: 0.09, largeur: 1.16, hauteur: 2.1, pierre: pale, bois: colour });
-    else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, false, fenetres === 'breteche' ? undefined : fenetres);
+    else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, false, fenetreDuRez(fenetres));
     for (const s of sides) box(s * half, h / 2, 0.095, 0.135, h, 0.203, 'ash', timber);
     for (let i = 1; i < floors; i++) {
       const y = story * i + 0.23, top = i === floors - 1 ? h : y + story;

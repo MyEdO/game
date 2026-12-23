@@ -16,12 +16,12 @@ import { openRoundStartPsych } from './combatFlow';
 import { openScriptedPsych } from './encounterPsychFlow';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 
-let applyOps: MockInstance<typeof moteur.applyOps>;
-beforeEach(() => { applyOps = vi.spyOn(moteur, 'applyOps'); });
+let appliquerLesOps: MockInstance<typeof moteur.appliquerLesOps>;
+beforeEach(() => { appliquerLesOps = vi.spyOn(moteur, 'appliquerLesOps'); });
 
 /** La Condition de fixture `si maladresse`, lue sous le contexte que les ops `op` ont reçu, et leur DR. */
 function lueParLesOps(op: string): { maladresse: boolean; echec: boolean } {
-  const { issue } = garanti(applyOps.mock.calls.find(([, ops]) => ops.some((o) => o.op === op)), op, 'ops jouées')[2];
+  const { issue } = garanti(appliquerLesOps.mock.calls.find(([, ops]) => ops.some((o) => o.op === op)), op, 'ops jouées')[2];
   return { maladresse: evalCondition({ kind: 'maladresse' }, { flags: {}, gameTime: 0, issue }), echec: (issue?.sl ?? 0) < 0 };
 }
 
@@ -58,7 +58,7 @@ describe.each([[88, true], [87, false]])('raté à %i', (d100, maladresse) => {
     for (const c of [H, E]) Object.assign(c, { size: 'moyenne', causesPeur: undefined, causesTerreur: undefined, psychState: [], psychTraits: [] });
     E.size = 'enorme';
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingCascade: null });
-    applyOps.mockClear();
+    appliquerLesOps.mockClear();
     openRoundStartPsych(banc.getState, banc.setState);
     const pc = banc.getState().pendingCascade!;
     const rangee = pc.participants[pc.cursor].participants!.find((p) => p.id === H.id)!;
