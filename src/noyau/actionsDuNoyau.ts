@@ -37,7 +37,6 @@ import type {
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
-  IdDArticle,
   IdDeCargaison,
   IdDePorteurDeCargaison,
   IdDOffreDeCargaison,
@@ -51,6 +50,7 @@ import type {
   IdDApparence,
   IdDeTalent,
   IdDeCarriere,
+  IdDeNiveau,
   IdDeCreneau,
   IdDeCompetenceOuDeTalent,
   IdDActionDEntite,
@@ -68,9 +68,10 @@ import type {
   IdDAttaque,
   IdDeManoeuvre,
   IdDObjetRamassable,
-  IdDePreparation,
   IdDeRangeeDeSite,
   IdDeFouille,
+  IdDArticle,
+  IdDePreparation,
   IdDAffliction,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
@@ -338,6 +339,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  /** Tire de ses poches un objet prévu, payé sur sa bourse, sous un Talent (`objetPrevu`). LDB 10 ; CRB 021 l.740 */
+  prendreDansSesPoches: (membreId: IdDeMembre, trappingId: IdDArticle) => void;
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
@@ -349,8 +352,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */
   entrainerLaProthese: (uid: IdDObjet) => void;
-  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe). */
-  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number) => void;
+  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe) ; `alternatif` : l'entrée
+   *  visée à ce Niveau, absent pour celle d'origine. #7492 */
+  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).

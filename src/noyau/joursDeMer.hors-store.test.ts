@@ -19,6 +19,7 @@ import type { RuleValue } from '../engine/policy';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const KM = 550;
 
@@ -44,7 +45,7 @@ function joursDeLaTraverseeRapide(navire: Navire, regles: Readonly<Record<string
     worldMap: carte,
     ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
     gameTime: 8 * 60,
-    vessel: { uid: 'navire-1', ...navire, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', ...navire, jauges: moralDeTest() },
   }, entrees);
   try {
     partie.envoyer({ type: 'partirEnVoyage', args: ['r1', 'mer', { fast: true }] });

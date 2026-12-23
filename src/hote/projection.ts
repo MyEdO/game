@@ -1001,7 +1001,7 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
 export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
-  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, catalogue)]));
+  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, (id) => porteurParId(etat, id), catalogue)]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));

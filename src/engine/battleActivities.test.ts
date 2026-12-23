@@ -6,21 +6,23 @@ import {
   activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite,
   type ActivityDef, type BattleResolution,
 } from './activities';
+import { issueDeTest } from './issueDeTest';
+import { issue } from './tests.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Résolution de Test (Scène de Test / Activité de préparation). `generalDown` est EXPLICITE ici (la
  *  condition — Succès simple vs Stupéfiant — est déclarée par Scène côté flux, `def.generalDownOn`). */
 function testRes(success: boolean, sl: number, generalDown = false): BattleResolution {
-  return { success, sl, roll: 42, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
+  return { issue: issueDeTest({ roll: 42, target: 50, ...issue(sl, success) }, { requis: 0 }, catalogueDuProcessus()), roll: 42, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 /** Résolution de COMBAT victorieuse (touches/kills, général tombé, intervention si > 1 frappeur). */
 function combatWin(hits: number, kills: number, hitters: number): BattleResolution {
-  return { success: true, sl: 0, roll: null, hits, kills, generalDown: true, intervention: hitters > 1, combat: true };
+  return { issue: { reussi: true, sl: 0 }, roll: null, hits, kills, generalDown: true, intervention: hitters > 1, combat: true };
 }
 /** Résolution de COMBAT perdue. */
 function combatLoss(hits: number, hitters: number): BattleResolution {
-  return { success: false, sl: 0, roll: null, hits, kills: 0, generalDown: false, intervention: hitters > 1, combat: true };
+  return { issue: { reussi: false, sl: 0 }, roll: null, hits, kills: 0, generalDown: false, intervention: hitters > 1, combat: true };
 }
 
 /** Somme des deltas de Puissance (`might`/`startMight`) appliqués par une résolution, agrégée par camp. */

@@ -200,7 +200,8 @@ export function auditProgressionSchemas(sources = {}) {
   const schemas = sources.schemas ?? /** @type {NonNullable<typeof duSource>} */ (duSource).schemas
   const livres = sources.schemas ? [...new Set(schemas.map((s) => s.book))] : /** @type {NonNullable<typeof duSource>} */ (duSource).livres
   const careers = /** @type {any[]} */ (sources.careers ?? readJson('careers.json'))
-  const levels = /** @type {any[]} */ (sources.careerLevels ?? readJson('careerLevels.json'))
+  // Un niveau alternatif (`alternatifA`) n'est pas du Schéma de Progression de sa Carrière.
+  const levels = /** @type {any[]} */ (sources.careerLevels ?? readJson('careerLevels.json')).filter((l) => !l.alternatifA)
 
   /** @type {Map<string, string>} livre qui imprime les niveaux, donc le Schéma, de chaque Carrière */
   const livreDesNiveaux = new Map()

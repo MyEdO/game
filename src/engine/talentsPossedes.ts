@@ -3,8 +3,10 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { Disease } from './disease';
+import { usagesDeSeancePris, type PorteurDUsages } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
 import { resoudreTrait, type PorteurDeTraits, type PoseTiree, type TraitInstance } from './statEntry';
+import { caracDeProfil } from './characteristics';
 import { indiceSurLeProfil } from './formule';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended, effetsAgissants } from './suspension';
@@ -29,27 +31,21 @@ function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalog
 /** Un Talent octroyé ; `enPlus`, les niveaux ajoutés à celui que le porteur possède, sans l'octroyer. LSS 50 l.47 */
 type Octroi = RefDesignee & { enPlus?: number };
 
-/**
- * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
- * de mutations/traumas/sorts/maladies. Utilisé par les lecteurs BRUTS hors-combat
- * (affichage de fiche, calcul PX) qui ont besoin du « vrai départ »
- * incluant les bonus passifs des Talents.
- * Lecture LOCALE des seuls passifs de talents : `passiveCharSum` (trauma.ts) somme les `charMod` additifs
- * de tous les porteurs.
- */
-export function baseWithTalents(
-  c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'talents'>>,
-  key: CharKey,
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  let val = c.characteristics[key] ?? 0;
-  for (const t of c.talents ?? []) {
+/** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
+ *  `charMod` et celle de leurs `moveMod` passifs. LDB 10 l.18 ; EDO 11 l.15 */
+export function apportsDesTalents(
+  talents: readonly Pick<TalentInstance, 'talentId' | 'times'>[], cat: Catalogue,
+): { caracteristiques: Partial<Record<CharKey, number>>; mouvement: number } {
+  const caracteristiques: Partial<Record<CharKey, number>> = {};
+  let mouvement = 0;
+  for (const t of talents) {
     const niveau = niveauBorne(t, cat);
     for (const op of entreeDe('talents', t.talentId, cat)?.passive ?? []) {
-      if (op.op === 'charMod' && op.characteristic === key) val += op.mod * niveau;
+      if (op.op === 'charMod') caracteristiques[op.characteristic] = (caracteristiques[op.characteristic] ?? 0) + op.mod * niveau;
+      else if (op.op === 'moveMod') mouvement += op.mod * niveau;
     }
   }
-  return val;
+  return { caracteristiques, mouvement };
 }
 
 /** Ce que lit la porte de possession `effectiveTalents` : les Talents acquis, les Traits portés (octrois),
@@ -140,19 +136,23 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
- *  pas (règle 3 d'AGENTS.md). LDB 10 l.19 ; CRB 021 l.105, l.366, l.612 */
+ *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
+ *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
 export function matchApplies(
-  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], spec: string | undefined, q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean,
+  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: PorteurDUsages, t: Pick<TalentInstance, 'talentId' | 'spec'>,
+  q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean,
 ): boolean {
   if (m.manual) return false;
+  if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.skill) {
     if (m.skill.id !== q.skill?.id) return false;
-    const voulue = m.specFromInstance ? spec : m.skill.spec;
+    const voulue = m.specFromInstance ? t.spec : m.skill.spec;
     const meme = voulue === q.skill.spec;
     if (m.sauf ? meme : voulue != null && !meme) return false;
   }
   if (m.characteristic && m.characteristic !== q.characteristic) return false;
   if (m.menace && m.menace !== q.menace) return false;
+  if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
   if (m.contexte && m.contexte !== q.contexte) return false;
   return m.when ? whenHolds(m.when) : true;
 }
@@ -160,10 +160,10 @@ export function matchApplies(
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
  *  comprise), par son id. CRB 021 l.530, l.562 */
 export function talentQuiDispense(
-  c: PorteurDeTalents, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
+  c: PorteurDeTalents & PorteurDUsages, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
 ): string | undefined {
   return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
-    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, t.spec, q, whenHolds)))?.talentId;
+    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, c, t, q, whenHolds)))?.talentId;
 }
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
@@ -186,9 +186,9 @@ const poseSansFourchette = ({ plage: _plage, value, confere, ...pose }: TraitPos
 
 /** Traits de créature que `c` porte : les siens, puis ceux que confèrent ses Talents (`traitsConferes`) et le `passive`
  *  de ses objets tenus (`isHeld`), dérivés à la lecture ; un Trait dérivé que `c` porte déjà n'est pas répété. L'Indice
- *  formulé d'un objet se lit sur le profil nu (`baseWithTalents`). LDB 10 l.506, l.548 ; #7491 */
+ *  formulé d'un objet se lit sur le profil nu (`caracDeProfil`). LDB 10 l.506, l.548 ; #7491 */
 export function traitsPortes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
-  const indice = indiceSurLeProfil((k) => baseWithTalents(c, k, cat), cat);
+  const indice = indiceSurLeProfil((k) => caracDeProfil(c, k, cat), cat);
   const desObjets = (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) =>
     (it.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? resoudreTrait(poseSansFourchette(op.trait, indice), {}, cat) : [])));
   return [...traitsConferes(c, cat), ...desObjets].reduce<TraitInstance[]>((portes, t) => (

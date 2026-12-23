@@ -1,0 +1,238 @@
+/**
+ * LA POURSUITE PAR OBSTACLES (MyEdO/game#7389), sur un catalogue de fixture : ses quatre issues pour un groupe poursuivi
+ * et un groupe poursuivant, ses Facteurs, ses Obstacles et l'apport des Talents. CRB 032 l.79-141 ; CRB 021
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { FacteurDePoursuite, VerdictDePoursuite } from '../engine/pursuit';
+import type { Combatant, LigneDeSource } from '../engine/types';
+import { fixtureText } from '../i18n/fixtureText';
+import { garanti } from '../lib/garanti';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { deAuDR, draineEtapes } from './cascade.testkit';
+import type { CoureurDePoursuite } from './coureurs';
+import { courseDObstaclesOf } from './poursuiteParObstacles';
+import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
+import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import type { CascadeStep } from './pendings';
+import type { WorldMap } from './worldMap';
+
+const source = { book: 'core-rulebook-5e', page: 158 } as const;
+const competence = (id: string, characteristic: 'agilite' | 'force') => ({ type: 'skills' as const, id, label: id, acces: 'base' as const, characteristic, source });
+const enjeu = (id: string) => ({ type: 'stakes' as const, id, label: id, cascade: 'combat' as const, source });
+const coureurAPied = (id: string, poursuite: object, champs: object = {}) => ({ type: 'talents' as const, id, label: id, max: null, test: null, source, combat: { poursuite }, ...champs });
+/** Rangée 1 : deux Tests au choix ; 2 : un Test par rôle ; 3 : celui de l'allure ; 4 : celui que sert la corde. */
+const catalogue = catalogueDeTest({
+  ...LIVRE_DU_PERSONNAGE,
+  coeur: '5e',
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [...['athletisme', 'chevaucher', 'natation', 'escalade'].map((id) => competence(id, 'agilite')), ...['esquive', 'discretion', 'pistage'].map((id) => competence(id, 'force'))],
+  'talents.json': [
+    coureurAPied('fuyard-ne', { role: 'fleeing', dr: 1 }), coureurAPied('traqueur-ne', { role: 'pursuing', dr: 1 }),
+    coureurAPied('nageur-ne', { mouvementPar: { id: 'natation' }, dr: 2 }), coureurAPied('cavalier-ne', { mouvementPar: { id: 'chevaucher' }, mouvement: 1 }),
+    coureurAPied('marcheur-ne', { surSonTerrain: true, dr: 2 }, { specs: [{ id: 'bois', label: 'Bois', milieux: ['foret'] }, { id: 'plaines', label: 'Plaines', milieux: ['plaine'] }] }),
+  ] as never,
+  'trappings.json': [{ type: 'trapping', id: 'corde', label: 'Corde', trappingType: 'trapping', source }] as never,
+  'milieux.json': [
+    { type: 'milieux', id: 'foret', label: 'Forêt', source, couvert: 'dense' }, { type: 'milieux', id: 'plaine', label: 'Plaine', source, couvert: 'ouvert' },
+  ] as never,
+  'regles.json': [{
+    type: 'regles', id: 'poursuite', label: 'Poursuite', source,
+    tests: [{ id: 'a-pied', label: 'Courir', source, test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } }, { id: 'en-selle', label: 'Mener sa monture', source, test: { skill: { id: 'chevaucher' }, difficulty: 'intermediaire' } }],
+    obstaclesDePoursuite: { id: 'obstacles-du-banc' },
+  }] as never,
+  'tables.json': [{
+    type: 'tables', kind: 'tiree', id: 'obstacles-du-banc', label: 'Obstacles du banc', source, enjeu: { key: { dataset: 'combat', kind: 'poursuite-obstacle' } }, die: { n: 1, sides: 4 }, entries: [
+      { id: 'chariot', min: 1, max: 1, label: 'Un chariot', ops: [], obstacle: { voies: [{ skill: { id: 'athletisme' } }, { skill: { id: 'esquive' } }] } },
+      { id: 'fourre', min: 2, max: 2, label: 'Un fourré', ops: [], obstacle: { voies: [{ skill: { id: 'discretion' }, role: 'fleeing' }, { skill: { id: 'pistage' }, role: 'pursuing' }] } },
+      { id: 'decouvert', min: 3, max: 3, label: 'À découvert', ops: [], obstacle: { voies: [{ skill: { id: 'chevaucher' }, mouvementPar: { id: 'chevaucher' } }] } },
+      { id: 'mur', min: 4, max: 4, label: 'Un mur', ops: [], obstacle: { voies: [{ skill: { id: 'escalade' }, objet: { id: 'corde' } }] } },
+    ],
+  }] as never,
+  'stakes.json': ['poursuite-oppose', 'poursuite-obstacle', 'poursuite-franchir'].map(enjeu),
+});
+
+/** Une carte d'un lieu, où se tient le groupe, dans une région au `milieu`. */
+const carte = (milieu: string): WorldMap => ({
+  id: 'w', label: 'W', routes: [], regions: [{ id: 'r', label: 'Région', milieux: [milieu] }], places: [{ id: 'l', label: 'Lieu', region: { id: 'r' }, services: [] }],
+} as never);
+
+let banc: Banc;
+let combats: string[];
+let verdicts: VerdictDePoursuite[];
+beforeEach(() => {
+  banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
+  combats = [];
+  verdicts = [];
+  banc.setState({ lancerLeCombat: (id: string, _suite: undefined, opts: { poursuite: VerdictDePoursuite }) => { combats.push(id); verdicts.push(opts.poursuite); } } as never);
+});
+afterEach(() => { expect(banc.getState().sequence).toBeNull(); });
+
+const caracteristiques = (over: Partial<Combatant['characteristics']>): Combatant['characteristics'] => ({ ...combattantDeTest({ id: 'x' }).characteristics, ...over });
+const heros = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: caracteristiques({ agilite: 45, force: 45 }), ...over });
+const figurant = (id: string, movement = 4, skill = 45): CoureurDePoursuite => ({ id, figurant: { label: fixtureText(id), movement, skill } });
+
+interface Joue { etapes: CascadeStep[]; facteurs?: readonly FacteurDePoursuite[]; requis?: number; franchis?: number; issue?: string }
+
+/** Joue la poursuite du groupe `party` au rôle `role` : `dr`, le DR visé de chaque jet ; `rangee`, le dé de l'Obstacle.
+ *  Le figurant jette à la graine du banc sur une valeur `skill`. */
+function courir(role: RoleDansLaPoursuite, party: Combatant[], { adversaire = figurant('x'), dr = () => 0, rangee = 1, milieu, skill, choix }: {
+  adversaire?: CoureurDePoursuite; dr?: (etape: CascadeStep) => number; rangee?: number; milieu?: string; skill?: string; choix?: 'partir' | 'rester';
+} = {}): Joue {
+  banc.setState({ party, ...(milieu ? { worldMap: carte(milieu), compagnies: banc.getState().compagnies.map((c) => (c.id === ID_DE_LA_COMPAGNIE_DU_GROUPE ? { ...c, position: { lieu: 'l' } } : c)) } : {}) } as never);
+  banc.getState().ensemencerLeTirage(1);
+  const groupe = party.map(({ id }) => ({ id }));
+  const [fuyards, poursuivants] = role === 'fleeing' ? [groupe, [adversaire]] : [[adversaire], groupe];
+  ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards, poursuivants, distance: 4, ...(skill ? { skill } : {}), suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc' } });
+  expect(pursuitOf(banc.getState()), 'la Distance du LDB ne court pas').toBeNull();
+  const etapes = draineEtapes(banc.getState, 60, (etape, rang) => (etape.table ? rangee : deAuDR(rang ?? etape, dr(etape))), choix && ((etape) => (etape.options?.some((o) => o.key === choix) ? choix : undefined) as never));
+  const journal = banc.getState().journal;
+  const compte = journal.flatMap((e) => (e.sorte === 'compte' && e.compte.flux === 'poursuite' ? [e.compte] : []));
+  const facteurs = compte.find((c) => c.quoi === 'facteurs');
+  const obstacles = compte.find((c) => c.quoi === 'obstacles');
+  const issue = journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'poursuite' && e.jalon.moment === 'cloture' ? [e.jalon.issue] : []))[0];
+  return {
+    etapes, issue, ...(facteurs?.quoi === 'facteurs' ? { facteurs: facteurs.facteurs, requis: facteurs.requis } : {}),
+    ...(obstacles?.quoi === 'obstacles' ? { franchis: obstacles.franchis } : {}),
+  };
+}
+
+const parGenre = (j: Joue, kind: string) => j.etapes.filter((e) => e.kind === kind);
+/** Le DR visé à chaque genre d'étape, 0 par défaut. */
+const auxDR = (oppose: number, franchir = 0) => (e: CascadeStep) => (e.kind === 'poursuiteOppose' ? oppose : franchir);
+
+describe('les quatre issues (CRB 032 l.118-126)', () => {
+  it.each([
+    ['fleeing', 2, 'escaped', []], ['fleeing', -2, 'caught', ['enc']],
+    ['pursuing', 2, 'caught', ['enc']], ['pursuing', -2, 'escaped', []],
+  ] as const)('le groupe %s, chacun à %i DR à son Obstacle : %s', (role, dr, issue, ouverts) => {
+    const j = courir(role, [heros('a'), heros('b')], { dr: auxDR(0, dr) });
+    expect([j.issue, combats, parGenre(j, 'poursuiteObstacle').length, parGenre(j, 'poursuiteFranchir').length]).toEqual([issue, ouverts, 2, 2]);
+  });
+});
+
+describe('qui a franchi son Obstacle quand les siens échouent choisit, hors d’un combat aussi (CRB 032 l.124-126)', () => {
+  const seul = (e: CascadeStep) => (e.kind === 'poursuiteFranchir' && e.actorId === 'a' ? 2 : e.kind === 'poursuiteOppose' ? 0 : -2);
+
+  it('poursuivi, il s’échappe et la rencontre s’ouvre aux autres', () => {
+    const j = courir('fleeing', ['a', 'b', 'c'].map((id) => heros(id)), { dr: seul, choix: 'partir' });
+    expect([j.issue, combats]).toEqual(['caught', ['enc']]);
+    expect(verdicts[0]).toMatchObject({ rejoints: true, fuyards: ['b', 'c'], abandonnes: [{ id: 'a' }] });
+  });
+
+  it('poursuivant, il rejoint seul le plus lent, ou renonce et la rencontre ne s’ouvre pas', () => {
+    const trois = () => ['a', 'b', 'c'].map((id) => heros(id));
+    courir('pursuing', trois(), { dr: seul, choix: 'partir' });
+    expect(verdicts).toMatchObject([{ rejoints: false, poursuivants: ['b', 'c'], abandonnes: [{ id: 'x', face: 'a' }] }]);
+    courir('pursuing', trois(), { dr: seul, choix: 'rester' });
+    expect(combats).toEqual(['enc']);
+  });
+});
+
+describe('le Test opposé et la vitesse (CRB 032 l.81-87)', () => {
+  it('oppose le plus rapide des poursuivants au plus lent des poursuivis', () => {
+    const j = courir('fleeing', [heros('vif', { movement: 5 }), heros('lent', { movement: 4 })]);
+    expect(parGenre(j, 'poursuiteOppose')[0].participants?.map((r) => r.id)).toEqual(['lent']);
+    banc.setState({ journal: [] });
+    const k = courir('pursuing', [heros('vif', { movement: 5 }), heros('lent', { movement: 4 })]);
+    expect(parGenre(k, 'poursuiteOppose')[0].participants?.map((r) => r.id)).toEqual(['vif']);
+  });
+
+  it('six DR d’écart concluent la poursuite, sans Obstacle', () => {
+    const j = courir('fleeing', [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })], { adversaire: figurant('x', 4, 1), dr: auxDR(9) });
+    expect([j.issue, parGenre(j, 'poursuiteObstacle')]).toEqual(['escaped', []]);
+  });
+
+  it.each([[5, 1], [6, 0]] as const)('le groupe qui l’emporte de %i DR : %i Obstacle', (ecart, obstacles) => {
+    const agile = () => [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })];
+    courir('fleeing', agile(), { adversaire: figurant('x', 4, 15) });
+    const adverse = garanti(banc.getState().journal.flatMap((e) => (e.sorte === 'jet' && e.camp.nom === 'x' ? [e.camp.dr] : []))[0], 'x', 'DR du figurant');
+    const j = courir('fleeing', agile(), { adversaire: figurant('x', 4, 15), dr: auxDR(adverse + ecart) });
+    expect(parGenre(j, 'poursuiteObstacle')).toHaveLength(obstacles);
+  });
+
+  it.each([['fleeing', 8, 4, 'escaped'], ['fleeing', 4, 10, 'caught'], ['pursuing', 8, 4, 'caught']] as const)(
+    'le groupe %s de Mouvement %i contre %i : la vitesse conclut sans aucun jet, %s', (role, m, contre, issue) => {
+      const j = courir(role, [heros('a', { movement: m }), heros('b', { movement: m + 1 })], { adversaire: figurant('x', contre) });
+      expect([j.issue, j.etapes]).toEqual([issue, []]);
+    });
+});
+
+describe('les Facteurs (CRB 032 l.89-106)', () => {
+  it.each([
+    ['fleeing', 'foret', 5, ['terrain', 'allure']], ['fleeing', 'plaine', 4, []],
+    ['pursuing', 'plaine', 5, ['terrain', 'allure']], ['pursuing', 'foret', 4, []],
+  ] as const)('le groupe %s en %s, Mouvement %i contre 4', (role, milieu, movement, attendus) => {
+    const j = courir(role, ['a', 'b', 'c'].map((id) => heros(id, { movement })), { milieu });
+    expect(j.facteurs?.filter((f) => f !== 'oppose')).toEqual(attendus);
+    expect(j.requis).toBe([3, 2, 2, 1][j.facteurs!.length]);
+  });
+
+  it('le Test opposé remporté en est un, et trois Facteurs ne demandent qu’un Obstacle franchi', () => {
+    const j = courir('fleeing', ['a', 'b', 'c'].map((id) => heros(id, { movement: 5, characteristics: caracteristiques({ agilite: 45, force: 45 }) })), {
+      adversaire: figurant('x', 4, 5), milieu: 'foret', dr: (e) => (e.kind === 'poursuiteOppose' ? 3 : e.actorId === 'b' ? 1 : -2),
+    });
+    expect(j).toMatchObject({ facteurs: ['oppose', 'terrain', 'allure'], requis: 1, franchis: 1, issue: 'escaped' });
+  });
+});
+
+describe('les Obstacles (CRB 032 l.108-141)', () => {
+  const franchir = (j: Joue) => parGenre(j, 'poursuiteFranchir').map((e) => (e.voies ? Object.keys(e.voies) : [e.teste?.skill?.id]));
+
+  it('le Test se choisit parmi ceux de la rangée, du rôle, de l’allure ; sans aucun, c’est le Test de Mouvement', () => {
+    expect(franchir(courir('fleeing', [heros('a')], { rangee: 1 }))[0]).toHaveLength(2);
+    expect(franchir(courir('fleeing', [heros('a')], { rangee: 2 }))).toEqual([['discretion']]);
+    expect(franchir(courir('pursuing', [heros('a')], { rangee: 2 }))).toEqual([['pistage']]);
+    expect(franchir(courir('fleeing', [heros('a')], { rangee: 3, skill: 'chevaucher' }))).toEqual([['chevaucher']]);
+    expect(franchir(courir('fleeing', [heros('a')], { rangee: 3, skill: 'natation' }))).toEqual([['natation']]);
+  });
+
+  const avantages = (e: CascadeStep) => ((e as { sources?: LigneDeSource[] }).sources ?? []).map((l) => l.cause);
+
+  it('la corde portée donne l’Avantage à l’Escalade', () => {
+    const corde = heros('a', { items: [{ uid: 'c', trappingId: 'corde', label: 'Corde', kind: 'misc', qualities: [], equipped: false, enc: 1 }] as never });
+    const j = courir('fleeing', [corde, heros('b')], { rangee: 4, dr: auxDR(0, 1) });
+    expect(parGenre(j, 'poursuiteFranchir').map(avantages)).toEqual([['trappings/corde'], []]);
+  });
+
+  it('une réussite Stupéfiante donne l’Avantage au suivant, à lui seul', () => {
+    const agile = { characteristics: caracteristiques({ agilite: 85, force: 5 }) };
+    const j = courir('fleeing', [heros('a', agile), heros('b', agile), heros('c', agile)], { dr: (e) => (e.kind === 'poursuiteFranchir' ? (e.actorId === 'a' ? 7 : 1) : 0) });
+    expect(parGenre(j, 'poursuiteFranchir').map(avantages)).toEqual([[], ['regles/poursuite'], []]);
+  });
+});
+
+describe('les Talents (CRB 021 l.161, l.278, l.510, l.538, l.628, l.656)', () => {
+  const porteur = (talentId: string, spec?: string) => heros('a', { talents: [{ talentId, times: 1, ...(spec ? { spec } : {}) }] });
+  /** Le DR de Talent de la rangée du Test opposé, puis du Test d'Obstacle. */
+  const apport = (j: Joue) => [garanti(parGenre(j, 'poursuiteOppose')[0], 'oppose', 'étape').participants![0], parGenre(j, 'poursuiteFranchir')[0]]
+    .map((l) => (l.modsDR ?? []).reduce((n, m) => n + m.dr, 0));
+
+  it.each([
+    ['fuyard-ne', 'fleeing', undefined, undefined, 1], ['fuyard-ne', 'pursuing', undefined, undefined, 0],
+    ['traqueur-ne', 'pursuing', undefined, undefined, 1], ['traqueur-ne', 'fleeing', undefined, undefined, 0],
+    ['nageur-ne', 'fleeing', 'natation', undefined, 2], ['nageur-ne', 'fleeing', undefined, undefined, 0],
+    ['marcheur-ne', 'fleeing', undefined, 'foret', 2], ['marcheur-ne', 'fleeing', undefined, 'plaine', 0],
+  ] as const)('%s, groupe %s, course %s, milieu %s : %i DR à chaque Test', (talent, role, skill, milieu, dr) => {
+    expect(apport(courir(role, [porteur(talent, talent === 'marcheur-ne' ? 'bois' : undefined)], { skill, milieu }))).toEqual([dr, dr]);
+  });
+
+  it('le Mouvement de plus de la monture compte à l’allure du camp', () => {
+    const allure = (skill?: string) => courir('fleeing', [porteur('cavalier-ne')], { skill }).facteurs?.includes('allure');
+    expect(allure('chevaucher')).toBe(true);
+    banc.setState({ journal: [] });
+    expect(allure()).toBe(false);
+  });
+});
+
+it('quand un siège tient chaque camp, le seul Test opposé tranche (CRB 032 l.87)', () => {
+  banc.setState({ party: [heros('a'), heros('b')] });
+  ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }], poursuivants: [{ id: 'b' }], distance: 4 });
+  const etapes = draineEtapes(banc.getState, 9, (_e, rang) => deAuDR({ target: rang!.target }, rang!.id === 'a' ? 2 : 0));
+  expect(etapes.map((e) => e.kind)).toEqual(['poursuiteOppose']);
+  expect(banc.getState().journal.slice(-1)[0]).toMatchObject({ jalon: { moment: 'cloture', role: 'fleeing', issue: 'escaped' } });
+  expect(courseDObstaclesOf(banc.getState())).toBeUndefined();
+});

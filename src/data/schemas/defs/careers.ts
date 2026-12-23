@@ -9,7 +9,8 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ref, refs, specRef } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref, refs, specRef } from '../grammaire/ref';
+import { levelsForCareer, premierNiveau } from '../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
 import { coeurSchema } from '../grammaire/valeurs';
@@ -37,6 +38,8 @@ const doc = document(
     especesALaPlaceDe: refs('species').optional(),
     /** AA 05 l.137 */
     talentALaPlaceDe: specRef('talent').optional(),
+    /** #7492 */
+    prolonge: ref('career').optional(),
     /** ADE I 07 l.9 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** #1816 ; #6168 */
@@ -66,6 +69,7 @@ const doc = document(
       label: 'Talent de la substitution',
       hint: 'Présent : prise à la place de la carrière tirée (« À la place de »), la carrière perd le bonus d’XP du tirage si son Talent de carrière est ce Talent à une spécialisation hors de cette liste',
     },
+    prolonge: { label: 'Prolonge', hint: 'La carrière dont celle-ci prend la suite : son premier niveau exige d’avoir achevé, dans celle-là, le niveau juste au-dessous' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : la carrière n’est offerte que si cette règle optionnelle est active' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la carrière est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
     mutationALEntreeDeNiveau: {
@@ -87,7 +91,21 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
+      affinerAvecCatalogues(entree, (lire) => {
+        const cat = lire.catalogueLu('careerLevel');
+        return (v, ctx) => {
+          const { id, prolonge } = v as { id: string; prolonge?: { id: string } };
+          const premier = premierNiveau(id, cat())?.level;
+          if (premier === undefined) return;
+          const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['prolonge'], message: `careers.json : « ${id} » ${message}` });
+          if (premier > 1 && !prolonge)
+            refuser(`commence au niveau ${premier} sans \`prolonge\` — nomme la carrière dont elle prend la suite (« Prolonge »).`);
+          else if (premier === 1 && prolonge)
+            refuser(`commence au niveau 1 et porte \`prolonge\` — retire ce champ, ou fais-la commencer plus haut.`);
+          else if (prolonge && !levelsForCareer(prolonge.id, cat()).some((n) => n.level === premier - 1))
+            refuser(`commence au niveau ${premier} et prolonge « ${prolonge.id} », qui n’a pas de niveau ${premier - 1} — nomme une carrière qui le porte.`);
+        };
+      }).superRefine((v, ctx) => {
         const c = v as { id: string; aLaPlaceDe?: unknown; especesALaPlaceDe?: unknown; talentALaPlaceDe?: unknown };
         if (c.aLaPlaceDe !== undefined) return;
         for (const borne of BORNES_DE_LA_SUBSTITUTION)

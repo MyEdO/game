@@ -37,6 +37,7 @@ import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import type { Element, Entite } from '../hote/elements';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -84,7 +85,7 @@ function freshState() {
     port: null,
     gameTime: 8 * 60,
     lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A' },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: 'A' },
     journal: [],
   } as never);
   creditBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 }); // bourse du groupe (SOCLE POSSESSIONS #531)

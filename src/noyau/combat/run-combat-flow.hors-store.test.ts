@@ -17,6 +17,7 @@ import { deFixe } from '../../engine/dice.testkit';
 import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
+import { issueDeMarge } from '../../engine/issueDeTest';
 
 const source = { book: 'livre-de-base', page: 243 } as const;
 const marque = 'marque-du-flux-de-test';
@@ -185,7 +186,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
 
     // Le sous-Flow du sort (avec un Test interne) joué EN CONTEXTE CAST (opsCtx propagé : sl/label).
     runCombatFlow(
-      { get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Sort', opsCtx: { sl: 2, label: 'Sort', caster: H, source: PORTEUR } },
+      { get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Sort', opsCtx: { issue: issueDeMarge(2), label: 'Sort', caster: H, source: PORTEUR } },
       flow(3, 5, 99, 7),
     );
 

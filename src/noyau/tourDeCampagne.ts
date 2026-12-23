@@ -144,7 +144,7 @@ import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCom
 import { delitsDe, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
 import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
 import { reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
-import { chasserLeTour, jugerLaChasse, remplirAuCombat } from './chasse';
+import { chasserLeTour, jugerLaChasse, jugerLaTraque, remplirAuCombat } from './chasse';
 import { detrousser, jugerLEmbuscade, tendreLEmbuscade } from './embuscade';
 import { chassesDe, compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
@@ -197,8 +197,9 @@ export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
  *  `rencontre` (`fait`, `EtatDeJeu.faitsDuTour`), origine de son issue (MyEdO/game#7008) ; ou la visite de son site par la
  *  compagnie en expédition `visite`, tenue par un siège (`rencontreAuxDesDuMonde`) ou aux dés du monde derrière une
  *  séquence qui attend (`visiterOuAttendre`), à son lieu, et le rang de son fait `arrivee` ou `expedition-partie`
- *  (MyEdO/game#7015, MyEdO/game#7201). */
-export type RencontreDuTour = (({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number })
+ *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`).
+ *  MyEdO/game#7467 */
+export type RencontreDuTour = (({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number; enfuis?: readonly string[] })
   | { visite: IdDeCompagnie; lieu: RefDeLieu; fait: number };
 
 /** Ce qui a fait choisir à l'IA l'ordre d'une compagnie : son but et le lieu qu'il vise. MyEdO/game#5956 */
@@ -1601,9 +1602,9 @@ function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   if (!c) return;
   journaliser(get, { genre: 'rapport', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), compagnie: designeLaCompagnie(s, c.id) });
   const dues = [...(s.pendingCorruption ? [s.pendingCorruption] : []), ...s.corruptionQueue];
-  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id && due.level ? n + corruptionGain(due.level, false, 0) : n), h.corruption ?? 0);
+  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id && due.level ? n + corruptionGain(due.level, false, 0, catalogueDu(s)) : n), h.corruption ?? 0);
   const porteur = membresDebout(s, c.id).reduce((moindre, h) => (corruption(h) < corruption(moindre) ? h : moindre));
-  jouerFlowEntier(runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, undefined, { heroId: porteur.id }));
+  jouerFlowEntier(runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, { heroId: porteur.id }));
 }
 
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
@@ -1828,7 +1829,7 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   party: Combatant[];
   possessions: Possession[];
   journal: EntreeDuJournal[];
-} & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[] } | { site: EtatDuSite });
+} & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[]; enfuis: readonly string[] } | { site: EtatDuSite });
 
 /** Les compagnies de l'affaire `r` : celles de ses deux camps, ou la compagnie en visite. */
 const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]);
@@ -1930,7 +1931,7 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
   const compagnies = ids.map((id) => garanti(compagnieParId(partie, id), id, 'compagnie de la rencontre'));
   const membres = membresDe(partie, ids);
   return {
-    ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies,
+    ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies, enfuis: ('camps' in rencontre ? rencontre.enfuis : undefined) ?? [],
     party: ids.includes(partie.compagnieDuGroupe) ? [...partie.party] : [],
     possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
   };
@@ -2133,12 +2134,12 @@ const palierDeVictoire = (r: ReglageDuTour, vainqueur: number, vaincu: number) =
 /** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou résumée
  *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `avant`
  *  (`journaliserLesMorts`), les PX du camp vainqueur (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
- *  aucun à une impasse), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sans ceux qui ont fui debout, la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une rencontre en chemin (`apresLEmbuscade`, `apresLaRencontreEnChemin`), la rencontre retirée, la
+ *  aucun à une impasse), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sauf contre ceux qui ont fui (`enfuis`, et tout membre debout d'un camp en fuite), la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une rencontre en chemin (`apresLEmbuscade`, `apresLaRencontreEnChemin`), la rencontre retirée, la
  *  prise du lieu d'une rencontre de lieu et le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une
  *  route), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune n'attend plus, la reprise
  *  du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une rencontre de lieu
  *  (`cloreLeTour`). MyEdO/game#5221, MyEdO/game#7010, MyEdO/game#7430 */
-function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], avant: ReturnType<typeof avantLaRencontre>, cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
+function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], avant: ReturnType<typeof avantLaRencontre>, enfuis: readonly string[], cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
   const { numero } = get().tourDeCampagne!;
   const gagnant = issue === 'impasse' ? null : issue === 'victoire' ? 0 : 1;
   const vainqueurs = gagnant === null ? null : rencontre.camps[gagnant].map((c) => designeLaCompagnie(get(), c));
@@ -2150,8 +2151,8 @@ function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { 
   }
   const camps = vainqueurEtVaincu(rencontre, issue);
   if (camps) {
-    const enfuis = issue === 'fuite' ? camps[1].flatMap((id) => membresDebout(get(), id)) : [];
-    remplirAuCombat(get, set, camps[0], camps[1], new Set([...avant.morts, ...enfuis.map((h) => h.id)]));
+    const debout = issue === 'fuite' ? camps[1].flatMap((id) => membresDebout(get(), id).map((h) => h.id)) : [];
+    remplirAuCombat(get, set, camps[0], camps[1], new Set([...avant.morts, ...enfuis, ...debout]));
   }
   restituer(get, set, rencontre, issue);
   if (!('lieu' in rencontre)) {
@@ -2185,7 +2186,7 @@ function resumerLaRencontre(get: Get, set: Set): void {
   const cat = catalogueDu(s);
   const [allies, ennemis] = rencontre.camps.map((camp) => camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!));
   const puissances = puissancesDeDepart(allies, ennemis, cat);
-  if (puissances.decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(puissances.allie, puissances.ennemi)], avantLaRencontre(s, rencontre), REGLE_DE_L_ESCARMOUCHE);
+  if (puissances.decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(puissances.allie, puissances.ennemi)], avantLaRencontre(s, rencontre), [], REGLE_DE_L_ESCARMOUCHE);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
   const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${camp}`, kind: 'escarmoucheDeRencontre',
@@ -2226,7 +2227,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
     else reprendreLeTour(get, set);
     return null;
   }
-  const { issue, compagnies } = garanti('issue' in rapport ? rapport : undefined, rencontre.fait, 'rapport de la rencontre');
+  const { issue, compagnies, enfuis } = garanti('issue' in rapport ? rapport : undefined, rencontre.fait, 'rapport de la rencontre');
   const ids = compagniesDe(rencontre);
   const rendues = new Map(compagnies.map((c) => [c.id, c.reserve]));
   const membres = membresDe({ party: rapport.party, compagnies, compagnieDuGroupe: get().compagnieDuGroupe }, ids);
@@ -2238,7 +2239,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   }));
   get().marquerLesIdsPortes(rapport);
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
-  suivreLIssue(get, set, rencontre, issue, avant);
+  suivreLIssue(get, set, rencontre, issue, avant, enfuis);
   return null;
 }
 
@@ -2294,7 +2295,7 @@ export const TABLES = {
       });
       set(touchActors(get()));
       if (a.length) get().ecrireAuJournal(a);
-      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], avant, REGLE_DE_L_ESCARMOUCHE);
+      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], avant, [], REGLE_DE_L_ESCARMOUCHE);
       return a.length ? { applique: a, dejaDites: true } : undefined;
     },
     /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
@@ -2336,6 +2337,9 @@ export const TABLES = {
     /** Les chasses du tour avant sa justice (`noyau/chasse.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend,
      *  elles s'y confient. MyEdO/game#7467 */
     chasserLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : chasserLeTour(get, set, fin.chasseurs)),
+    /** Le dénouement de la poursuite d'un recherché, son fuyard à un lieu voisin (`fuirAuLieuVoisin`) — verbe de CLÔTURE (#1508).
+     *  MyEdO/game#511 */
+    jugerLaTraque: (get, set, fin) => jugerLaTraque(get, set, fin, (id) => fuirAuLieuVoisin(get, set, id)),
     /** La justice du tour avant sa clôture (`noyau/justiceDuTour.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence
      *  attend, elle s'y confie. MyEdO/game#7420 */
     jugerLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : jugerLeTour(get, set, fin.gestes)),

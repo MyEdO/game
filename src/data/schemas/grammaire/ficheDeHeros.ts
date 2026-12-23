@@ -5,11 +5,12 @@
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 16 l.421
  */
 import { z } from 'zod';
-import { idDe, recordDIds, ref, refOuSpec, refs } from './ref';
+import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from './ref';
 import { charKeySchema, type CountSpec } from './valeurs';
 import { nommerChamps, nommerNoeud } from './meta';
 import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
 import { structureDuDomaine } from './interne/domaine';
+import { levelsForCareer } from '../catalogue/porteurs';
 import { listeCle } from './collection-cle';
 import { refKey } from '../../../engine/careerSlots';
 import { listeSansCle } from './liste-sans-cle';
@@ -26,7 +27,16 @@ const DESIGNATION = { nom: 'id et spécialisation', de: (r: { id: string; spec?:
 export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject({
   species: ref('species'),
   /** Chaque carrière au Niveau atteint, la dernière actuelle (`ParcoursDeCarriere`, `engine/pnjDeCarriere.ts`). */
-  carrieres: recordDIds('career', nommerNoeud(entier(1).max(4), { nom: 'niveau' })),
+  carrieres: affinerAvecCatalogues(recordDIds('career', nommerNoeud(entier(1), { nom: 'niveau' })), (lire) => {
+    const cat = lire.catalogueLu('careerLevel');
+    return (carrieres, ctx) => {
+      for (const [carriere, niveau] of Object.entries(carrieres)) {
+        const declares = levelsForCareer(carriere, cat()).map((n) => n.level);
+        if (!declares.some((n) => n === niveau))
+          ctx.addIssue({ code: 'custom', path: [carriere], message: `la carrière « ${carriere} » n’a pas de niveau ${niveau} — ses niveaux : ${declares.join(', ')}.` });
+      }
+    };
+  }),
   initiales: z.record(charKeySchema, z.number().int()),
   charAdvances: z.partialRecord(charKeySchema, entier(1)),
   skills: listeCle(refOuSpec('skill', { advances: augmentations }), DESIGNATION),

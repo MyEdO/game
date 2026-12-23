@@ -201,7 +201,7 @@ describe('Réputation — le Standing gagné vaut pour la PROCHAINE aventure, pa
     pratiquer(banc.getState, h.id, 'reputation');
     const coutDeCarriere = banc.getState().pendingActivity?.costBrass;
     confirmerReussi(banc);
-    expect(banc.getState().interlude?.perHero[h.id].closeOps?.flatMap((l) => l.ops), 'témoin : +1 Standing retenu pour la clôture').toEqual([{ op: 'statusMod', amount: 1 }]);
+    expect(banc.getState().interlude?.perHero[h.id].closeOps?.flatMap((l) => l.ops), 'témoin : +1 Standing retenu pour la clôture').toEqual([{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }]);
     pratiquer(banc.getState, h.id, 'reputation');
     expect(banc.getState().pendingActivity?.costBrass, 'la seconde Réputation coûte le Standing de carrière').toBe(coutDeCarriere);
     banc.setState({ pendingActivity: null });
@@ -239,7 +239,7 @@ describe('Réputation — le Standing se pose à la clôture, pour l’aventure 
   it('l’effet posé à la clôture porte le libellé de l’Activité, et se dissipe sous ce libellé à l’interlude suivant', () => {
     const { banc } = apresUneReputation(true, 3);
     banc.actions.fenetreValider('interlude');
-    const reputation = banc.getState().party[0].activeEffects?.filter((e) => e.statusMod) ?? [];
+    const reputation = banc.getState().party[0].activeEffects?.filter((e) => e.passive?.some((o) => o.op === 'statusMod')) ?? [];
     expect(reputation.map((e) => e.label)).toEqual(['Réputation']);
     const journal = banc.getState().journal.length;
     banc.actions.ouvrirLInterlude(1);

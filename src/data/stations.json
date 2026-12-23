@@ -8,7 +8,20 @@
       "page": 119,
       "note": "MDG 13 l.730"
     },
-    "desc": "Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-la-coque",
+          "secOcc": 1,
+          "row": "Coque dégradée",
+          "col": "Effets",
+          "sum": "1ad77441d97d0d84"
+        }
+      ]
+    }
   },
   {
     "id": "greement",
@@ -19,7 +32,20 @@
       "page": 118,
       "note": "MDG 13 l.714"
     },
-    "desc": "Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-le-greement",
+          "secOcc": 1,
+          "row": "Gréement dégradé",
+          "col": "Effets",
+          "sum": "554acf53fe695d0c"
+        }
+      ]
+    }
   },
   {
     "id": "nid-de-pie",
@@ -33,7 +59,20 @@
       "page": 99,
       "note": "MDG 12 l.303"
     },
-    "desc": "Un Nid-de-pie est une plateforme en bois placée au sommet du mât le plus haut. Un Personnage qui se trouve dans le Nid-de-pie peut effectuer tous les Tests de Perception demandés pour repérer des phénomènes visibles en mer, comme des périls ou la lumière d'un phare."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nid-de-pie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1c6430112a8f4936"
+        }
+      ]
+    }
   },
   {
     "id": "avirons",
@@ -44,7 +83,20 @@
       "page": 120,
       "note": "MDG 13 l.751"
     },
-    "desc": "Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-les-avirons",
+          "secOcc": 1,
+          "row": "Bancs dispersés",
+          "col": "Effets",
+          "sum": "a62e72fe02a01a4f"
+        }
+      ]
+    }
   },
   {
     "id": "cale",
@@ -58,6 +110,19 @@
       "page": 29,
       "note": "MSRC 07 l.94"
     },
-    "desc": "Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "superstructure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "94e4c97e3f28736d"
+        }
+      ]
+    }
   }
 ]

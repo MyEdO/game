@@ -1,9 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { resolveStake } from './index';
 import { critiqueEntries } from './criticals';
-import { rangeesDe } from './schemas/rangees';
-import { resetData, setDataset } from './overrides';
-import miscastRawJson from './miscast.json';
+import { datasetArray, resetData, setDataset } from './overrides';
 import structureCriticalsJson from './structure-criticals.json';
 import artilleryMisfireJson from './artillery-misfire.json';
 import crewTestTypesJson from './crew-test-types.json';
@@ -13,8 +11,6 @@ import seaEventsJson from './sea-events.json';
 import { DATASET_DE_LA_CATEGORIE } from './schemas/_cles-de-dataset.generated';
 import { suivreLeChemin } from './schemas/grammaire/cle-d-espace';
 import { file as fichierDesCritiques } from './schemas/defs/criticals';
-import { file as fichierDesMiscast } from './schemas/defs/miscast';
-import type * as miscastDef from './schemas/defs/miscast';
 import { file as fichierDesCritiquesDeStructure } from './schemas/defs/structure-criticals';
 import { file as fichierDesIncidentsDeSalve } from './schemas/defs/artillery-misfire';
 import { file as fichierDesTestsDEquipage } from './schemas/defs/crew-test-types';
@@ -23,7 +19,7 @@ import { file as fichierDesCritiquesFluviaux } from './schemas/defs/river-critic
 import { file as fichierDesEvenementsDeMer } from './schemas/defs/sea-events';
 
 // POOLS DES TABLES TIRÉES (#3923) — chaque catégorie Codex des fichiers de tables tirées (Blessures
-// critiques, miscast, Critiques de structure, de navire et fluviaux, Incidents de Salve, Tests
+// critiques, Critiques de structure, de navire et fluviaux, Incidents de Salve, Tests
 // d'équipage) et les deux tables d'événements de `sea-events.json` admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
 // ids de ses rangées, mesuré sur le chemin réel (`resolveStake` d'un `kind` sans catégorie déclarée).
 
@@ -49,7 +45,7 @@ const rangeesDeLaCategorie = (category: string): { id: string }[] => {
   const d = DATASET_DE_LA_CATEGORIE[category];
   if (d.fichier in JSON_BRUT) return suivreLeChemin(JSON_BRUT[d.fichier], d.chemin) as { id: string }[];
   const doc = (d.chemin[0] as { cle: string }).cle;
-  return d.fichier === fichierDesCritiques ? critiqueEntries(doc) : rangeesDe<typeof miscastDef>(miscastRawJson, doc);
+  return critiqueEntries(doc);
 };
 
 /** `sea-events.json` : seules ses tables d'événements sont des pools (`seaFastVoyage` n'en est pas). */
@@ -57,7 +53,7 @@ const CATEGORIES = Object.keys(DATASET_DE_LA_CATEGORIE).filter((c) => {
   const { fichier } = DATASET_DE_LA_CATEGORIE[c];
   return fichier === fichierDesEvenementsDeMer
     ? c === 'seaBoardEvents' || c === 'seaPortEvents'
-    : [fichierDesCritiques, fichierDesMiscast, ...Object.keys(JSON_BRUT)].includes(fichier);
+    : [fichierDesCritiques, ...Object.keys(JSON_BRUT)].includes(fichier);
 });
 
 afterEach(() => resetData());
@@ -74,11 +70,13 @@ describe('pools des tables tirées — porte (b) de `entryCategoryOf`', () => {
     expect(ecarts, `${CATEGORIES.length} catégories, ${tous.size} ids`).toEqual([]);
   });
 
-  it('une rangée ajoutée au Codex entre au pool de sa catégorie', () => {
-    const rangees = rangeesDe<typeof miscastDef>(miscastRawJson, 'miscast-colere');
-    const ajoutee = { ...rangees[0], id: 'colere-ajoutee-au-codex' };
-    expect(descend('colereDesDieux', ajoutee.id)).toBe(false);
-    setDataset('colereDesDieux', [...rangees, ajoutee]);
-    expect(descend('colereDesDieux', ajoutee.id)).toBe(true);
+  it('les Imparfaites : chaque rangée de chaque table au pool, jamais une table ; une table ajoutée y entre par ses rangées', () => {
+    const tables = datasetArray('imparfaites');
+    expect(tables.flatMap((t) => t.entries).filter((r) => !descend('imparfaiteRows', r.id)).map((r) => r.id)).toEqual([]);
+    expect(tables.filter((t) => descend('imparfaiteRows', t.id)).map((t) => t.id)).toEqual([]);
+    const ajoutee = { ...tables[0], id: 'table-ajoutee-au-codex', entries: [{ ...tables[0].entries[0], id: 'rangee-ajoutee-au-codex' }] };
+    expect(descend('imparfaiteRows', 'rangee-ajoutee-au-codex')).toBe(false);
+    setDataset('imparfaites', [...tables, ajoutee]);
+    expect(descend('imparfaiteRows', 'rangee-ajoutee-au-codex')).toBe(true);
   });
 });

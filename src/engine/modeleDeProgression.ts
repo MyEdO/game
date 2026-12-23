@@ -52,9 +52,9 @@ export interface ChampsDesReserves {
   perteDeResilience: 'resilience' | 'fortuneDeBase';
 }
 
-/** Les devoirs du rang, faute de Revenus : redescendre d'un Niveau depuis le Niveau `niveau` ou au-delà, ou, au
+/** Les devoirs du rang, faute de Revenus : redescendre d'un Niveau depuis l'un des deux derniers Niveaux de la carrière, ou, au
  *  dernier Niveau de la carrière, le Test de gain quand même, dont l'échec coûte un Standing. */
-export type DevoirsDuPouvoir = { type: 'retrogradation'; niveau: number } | { type: 'testDeGain' };
+export type DevoirsDuPouvoir = { type: 'retrogradation' } | { type: 'testDeGain' };
 
 /** Un poste du barème de récompense : des PX fixes, ou une fourchette `[min, max]` dans laquelle le scénario choisit. */
 export type Recompense = number | readonly [min: number, max: number];
@@ -168,7 +168,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     entrainement: { tuteur: { des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
-    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation', niveau: 3 }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
+    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation' }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
     voyage: { tablesDuJour: { route: ['peripeties'] }, cadence: { die: { n: 1, sides: 10 } } }, // LDB 51 l.208
     recompenses: RECOMPENSES_4E,
     finDeSeance: {

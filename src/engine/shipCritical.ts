@@ -34,7 +34,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
-import { hullNavalTraits, shipHasNavalTrait } from './navalTraits';
+import { drDuTypeDeTest, hullNavalTraits, shipHasNavalTrait } from './navalTraits';
 import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import {
@@ -243,18 +243,17 @@ export function propulsionAvarieeDuNavire(
 
 /** Le DR que les Critiques `cles` retirent aux Tests de la Compétence `skillId`. MDG 13 l.710-714, l.751-756 */
 export function drDuCritiqueDeNavire(cles: readonly string[] | undefined, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return drDesCritiques(cles, (op) => op.skill?.id === skillId, cat);
+  return passifsDesCritiques(cles, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill?.id === skillId ? dr + op.bonus : dr), 0);
 }
 
 /** Le DR que les Critiques `cles` retirent au Test d'équipage `testTypeId`. MDG 13 l.754 */
 export function drDuCritiqueAuTestDEquipage(cles: readonly string[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return drDesCritiques(cles, (op) => op.testType?.id === testTypeId, cat);
+  return drDuTypeDeTest(passifsDesCritiques(cles, cat), testTypeId);
 }
 
-function drDesCritiques(cles: readonly string[] | undefined, vise: (op: Extract<OpPassive, { op: 'skillDRBonus' }>) => boolean, cat: Catalogue): number {
-  return (cles ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat)?.entree.passive ?? [])
-    .reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && vise(op) ? dr + op.bonus : dr), 0);
-}
+/** Les ops passives des Critiques `cles`. */
+const passifsDesCritiques = (cles: readonly string[] | undefined, cat: Catalogue): OpPassive[] =>
+  (cles ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat)?.entree.passive ?? []);
 
 /** La rangée que le dé `de` lit dans la table de la Localisation `location` ; `null` : l'effet certain d'un jeu sans dé.
  *  MDG 13 l.664, l.696 ; MSRC 07 l.72-94 */

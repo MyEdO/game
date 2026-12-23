@@ -11,6 +11,7 @@ import { buildSeaPlan, healVesselHull, runSeaDay, setVesselHull } from './seaVoy
 import { appliquerAuNavire } from './navireOps';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   id: 'voilier-dessai',
@@ -55,7 +56,7 @@ function jouerUnJourDUsure(current: number) {
     vessel: {
       uid: 'navire-1',
       vehicleId: NAVIRE.id,
-      morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+      jauges: moralDeTest(),
       wounds: { current, max: 50 },
     },
   });
