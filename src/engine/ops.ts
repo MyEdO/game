@@ -1724,6 +1724,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           // LDB 62 l.258 ; CRB 086 l.238
           armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
           causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
+          lockedUntil: o.lockedUntil, unlockBy: o.unlockBy,
         };
         if (o.perRound) {
           // État récurrent = cas particulier de l'effet récurrent général (op `perRound`) : la
@@ -1740,9 +1741,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else if (rounds != null) {
           absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { roundsLeft: rounds } }));
         } else {
-          // verrous : prédicat d'état / acte de soin (LDB 18)
-          const pose = { ...poseDeLOp, lockedUntil: o.lockedUntil, unlockBy: o.unlockBy };
-          absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
+          absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
         }
         // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
         // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).

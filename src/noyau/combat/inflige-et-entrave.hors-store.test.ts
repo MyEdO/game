@@ -237,8 +237,8 @@ describe('L’IA tient compte de l’arme qui entrave en mêlée (LDB 62 l.258 ;
 });
 
 
-describe('Un Empêtré minuté s’évade pareil, porté par l’instance ou par un pion distinct (LDB 16 l.66 ; CRB 042 l.79)', () => {
-  it('5e : le pion minuté posé à côté d’un pion lié part à l’évasion, comme l’instance minutée', () => {
+describe('Un Empêtré minuté s’évade pareil, seul ou à côté d’un pion lié (LDB 16 l.66 ; CRB 042 l.79)', () => {
+  it('5e : le pion minuté posé à côté d’un pion lié part à l’évasion, comme le pion minuté seul', () => {
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const minute = (banc: Banc) => poserLEtat(vivant(banc, 'victime'), 'empetre', 1, CAT['5e'], { pose: { escapeStrength: 30 }, duree: { roundsLeft: 3 } });
     const seule = combat('5e', [lacet]);

@@ -36,12 +36,12 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(31);
 });
 
-describe('États à durée (ConditionInstance.roundsLeft)', () => {
+describe('États à durée en Rounds', () => {
   it('la pose en Rounds dit et porte sa durée ; endOfRound décrémente puis dissipe', () => {
     const c = pair().ally;
     const pose = poserLEtat(c, 'sonne', 1, catalogueDuProcessus(), { duree: { roundsLeft: 2 } });
     expect(faitsDe(pose)).toEqual([{ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: 1, duree: { rounds: 2 } }]);
-    expect(c.conditions.find((x) => x.id === 'sonne')?.roundsLeft).toBe(2);
+    expect(c.conditions.find((x) => x.id === 'sonne')?.pionsLies).toEqual([{ rang: 1, roundsLeft: 2 }]);
     endOfRound(c, makeRNG(1), idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(true);
     const log = endOfRound(c, makeRNG(1), idsDeTest).journal;
@@ -49,19 +49,19 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
     expect(faitsDe(log), 'l’État échu sort tout entier, dit par son fait').toContainEqual({ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: -1, tous: true });
   });
 
-  it('un ajout NON temporisé efface la durée (on n\'écourte jamais un État normal)', () => {
+  it('un ajout sans durée laisse au pion daté son échéance, et n’en reçoit aucune (LDB 16 l.11)', () => {
     const c = pair().ally;
     poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { duree: { roundsLeft: 3 } });
     poserLEtat(c, 'aveugle', 1, catalogueDuProcessus());
-    expect(c.conditions.find((x) => x.id === 'aveugle')?.roundsLeft).toBeUndefined();
+    expect(c.conditions.find((x) => x.id === 'aveugle')).toEqual({ id: 'aveugle', value: 2, pionsLies: [{ rang: 1, roundsLeft: 3 }] });
   });
 
   it('op condition.durationRounds → pose en Rounds (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
     applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2) });
-    const inst = c.conditions.find((x) => x.id === 'sonne')!;
-    expect(inst.roundsLeft).toBeGreaterThanOrEqual(1);
-    expect(inst.roundsLeft).toBeLessThanOrEqual(10);
+    const [pion] = c.conditions.find((x) => x.id === 'sonne')!.pionsLies!;
+    expect(pion.roundsLeft).toBeGreaterThanOrEqual(1);
+    expect(pion.roundsLeft).toBeLessThanOrEqual(10);
   });
 });
 

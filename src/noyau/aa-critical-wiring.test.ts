@@ -104,7 +104,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     expect(extenue).toBeTruthy();
     // Durée = 1d10 jours (24-240h) → échéance toujours strictement postérieure à l'instant de pose,
     // JAMAIS antérieure à NOW (ce que produirait `ctx.now` resté à 0/undefined).
-    expect(extenue!.untilTime).toBeGreaterThan(NOW);
+    expect(extenue!.pionsLies?.[0].jusquA).toBeGreaterThan(NOW);
   });
 
   // #153 — `applyCriticalToTarget` passe `location: loc` à `applyOps` : l'op `disarm` (« Vous
