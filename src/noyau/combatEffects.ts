@@ -162,10 +162,13 @@ import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import {
   apresLaPrise,
+  betesDeChasse,
   CHASSE,
   choixDeChasse,
   choixDeRecolte,
+  activiteDuChoix,
   flowDeLaChasse,
+  flowDuRetour,
   herbesARecolter,
   RECOLTE,
   RENTRER,
@@ -174,7 +177,7 @@ import {
   type EtatDeRecolte,
 } from './recolte';
 import { flowDeLActivite, periodeDuFlow } from './verdictsDInterlude';
-import { activityById, refusCandidatActivite, viseUnGibier } from '../engine/activities';
+import { activityById, chasseAvecDesBetes, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
 import { opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
@@ -360,6 +363,7 @@ import {
   entreeDePiste,
 } from '../engine/journal';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
+import { drDeReussiteDuTest } from './rollFlowSpecs';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1645,7 +1649,7 @@ function sourcesDuRegard(s: EtatDeJeu, regarde: readonly Pt[], acteur: Combatant
 
 function preparerLeTestDeScene(
   s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
-  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; groupe: readonly Combatant[] | undefined },
+  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; groupe: readonly Combatant[] | undefined; dresses: readonly string[] },
 ) {
   const groupe = options?.groupe ?? groupeEnJeu(s);
   const imposed = options?.impose;
@@ -1689,6 +1693,7 @@ function preparerLeTestDeScene(
     // LDB 12 l.187-197
     soutiens: (jeteur) => soutiensPossibles(s, jeteur, groupe),
     eligible: (aidant, jeteur) => (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true) && !interdit(aidant),
+    dresses: options?.dresses,
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
   }, voies, {
@@ -1774,7 +1779,11 @@ export function openSkillTest(
   const capDR = capricieux?.dr ?? 0;
   const impose = opts?.actorId ? porteurParId(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;
-  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction, groupe: effectifDuFlow(get(), opts?.porteur?.heroId) });
+  const { heroId, activiteDuTest } = opts?.porteur ?? {};
+  const activite = activiteDuTest && activityById(activiteDuTest.id, cat);
+  const dresses = activite && chasseAvecDesBetes(activite, activiteDuTest.gibier, cat)
+    ? betesDeChasse(get(), porteurDuFlow(get(), heroId) ?? 'groupe').map((b) => b.id) : [];
+  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction, groupe: effectifDuFlow(get(), heroId), dresses });
   if (!preparation) return false;
   const { candidats, voie, voies, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
@@ -2012,7 +2021,8 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     if (!decision.joue) return [];
     const { difficulty = decision.difficulty, ...voie } = voieDuHeros(s, actor, voies, decision.difficulty, node.test, cat) ?? {};
-    return [{ actor, difficulty, ligne: { test: { ...decision.sujet, ...voie, sense: node.test.sense, modificateurs: node.test.modificateurs, monde: cc.monde }, whenHolds, pont, ...surLeDRDuJeteur(node.test) } }];
+    const sujet = { ...decision.sujet, ...voie };
+    return [{ actor, difficulty, bonusSlOnSuccess: drDeReussiteDuTest(s, actor, sujet, porteur?.activiteDuTest), ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs, monde: cc.monde }, whenHolds, pont, ...surLeDRDuJeteur(node.test) } }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
@@ -2067,6 +2077,7 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
     actor: hero, ligne: { test: decision.sujet, whenHolds }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    bonusSlOnSuccess: drDeReussiteDuTest(get(), hero, decision.sujet, porteur?.activiteDuTest),
     meta: {
       differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label,
       opposed: { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...(bonusSL ? { bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
@@ -3508,9 +3519,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'chasser', activite: { id: chasseSemee(cat) }, tests: 1 }),
     refusDOuverture: (e, s, porteurId) => {
       const cat = catalogueDu(s);
-      const chasseur = choisirHeros(s, porteurId, undefined);
+      const chasseur = choisirHeros(s, porteurId, porteurId);
       const def = activityById(e.activite.id, cat);
-      return chasseur && def ? refusCandidatActivite(chasseur, def, cat) ?? null : { motif: 'aucuneCible' };
+      if (!chasseur || !def) return { motif: 'aucuneCible' };
+      if (e.domaine && chasseur.casier?.gravite) return { motif: 'repondDUnDelit', qui: nomDe(chasseur) };
+      return refusCandidatActivite(chasseur, def, cat) ?? null;
     },
     apply: (e, env) => {
       const chasseur = env.hero(env.porteurId);
@@ -4049,16 +4062,20 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Le choix d'une chasse : le Flow de son Test et de ce qui reste (`flowDeLaChasse`), sous l'enjeu et la période de
-     *  l'Activité d'interlude qui la porte (`flowDeLActivite`) ; « Rentrer » la clôt. DSLF 121 l.17 */
+     *  l'Activité d'interlude qui la porte (`flowDeLActivite`) ; « Rentrer » la clôt (`flowDuRetour`). DSLF 121 l.17 */
     [CHASSE]: (get, set, step, chasseur) => {
       const { chasse, flowPorteur: porteur } = step.meta ?? {};
-      if (!chasse || !porteur || !chasseur || !step.chosen || step.chosen === RENTRER) return;
+      if (!chasse || !porteur || !chasseur || !step.chosen) return;
       const cat = get().catalogue;
+      if (step.chosen === RENTRER) {
+        jouerFlowEntier(runFlow(get, set, flowDuRetour(chasse), undefined, undefined, porteur));
+        return { applique: [] };
+      }
       const flow = flowDeLaChasse(chasseur, chasse, step.chosen, cat);
       const activite = porteur.activite === undefined ? undefined : activityById(porteur.activite, cat);
       jouerFlowEntier(runFlow(get, set, activite
         ? flowDeLActivite({ ...activite, flow }, undefined, undefined, { periode: periodeDuFlow(get(), porteur.heroId, activite.id) })
-        : flow, activite?.label, undefined, porteur));
+        : flow, activite?.label, undefined, { ...porteur, activiteDuTest: activiteDuChoix(get(), chasse, step.chosen) }));
       return { applique: [] };
     },
     [CHUTE_RATTRAPEE]: (get, set, step) => {

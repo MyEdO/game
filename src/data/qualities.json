@@ -49,7 +49,20 @@
     "label": "À Poudre noire",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les coups de feu suivis de volutes de fumée et de confusion peuvent être terrifiants. Si vous êtes ciblé par une arme à Poudre noire, vous devez réussir un Test de Calme Accessible (+20) ou gagner un État Brisé, même si le tir vous rate.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-poudre-noire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c87ab953452ee7fa"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297
@@ -208,7 +221,20 @@
     "label": "À Répétition",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Votre arme contient Indice munitions, automatiquement rechargées après chaque coup que vous tirez. Lorsque vous avez utilisé toutes vos munitions, vous devez recharger entièrement l'arme en utilisant les règles normales.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-repetition-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3ba8c94b5efaaf18"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297
@@ -235,7 +261,20 @@
     "label": "Assommante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Assommantes sont particulièrement efficaces pour forcer les ennemis à se soumettre. Si vous touchez la Tête avec une arme Assommante, tentez un Test opposé Force/ Résistance contre la cible frappée. Si vous remportez le Test, votre adversaire gagne un État Sonné.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "assommante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b0239ffba555d806"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onHit",
@@ -611,7 +650,20 @@
     "label": "À Explosion",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Tous les Personnages situés à Indice mètres du point cible frappé subissent DR + Dégâts d'arme et gagnent tous les États infligés par l'arme.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "explosion-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ee8a21dd155effa4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -662,7 +714,20 @@
     "label": "Immobilisante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Votre arme s'enroule autour de vos adversaires, les entravant. N'importe quel adversaire touché avec succès par votre arme gagne un État Empêtré avec une Force égale à votre Caractéristique de Force. Quand vous Entravez un adversaire, vous ne pouvez par ailleurs pas utiliser l'arme pour toucher. Vous pouvez y mettre un terme quand vous le souhaitez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "immobilisante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83d7c7748e57de85"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -870,7 +935,20 @@
     "label": "Filet",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les filets font partie du groupe d'armes à Entraves. Si un gobelin réussit une attaque avec son filet, sa cible gagne un État Empêtré. Pour s'en débarrasser, elle doit effectuer un Test de Force Intermédiaire (+0) et obtenir un nombre de DR égal à l'Indice du filet. Les DR ne sont pas cumulatifs ; si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fb7271ac26c9b0fb"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 29
@@ -1379,7 +1457,20 @@
     "label": "Piège-lame",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Certaines armes sont conçues pour piéger d'autres armes, et parfois même les briser. Si vous obtenez un Critique quand vous vous défendez contre une attaque provenant d'une arme possédant une lame, vous pouvez choisir de la piéger plutôt que de causer un Coup Critique.\n\nSi vous choisissez cela, effectuez un Test opposé de Force, en ajoutant votre DR obtenu au précédent Test de Corps à corps. Si vous l'emportez, votre adversaire laisse tomber la lame qui lui est arrachée. Si vous obtenez un Succès Stupéfiant, vous ne désarmez pas seulement votre adversaire, mais la force de votre manœuvre brise la lame à moins qu'elle ne possède l'Atout Incassable. Si vous échouez au Test, votre adversaire libère sa lame et peut combattre normalement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "piege-lame",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8893d8ebfe80b89c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1599,7 +1690,20 @@
     "label": "Protectrice",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Si vous utilisez cette arme pour opposer une attaque, vous êtes considéré comme ayant Indice PA à tous les endroits de votre corps. Si votre arme possède un Indice Protectrice de 2 ou plus (donc : Protectrice 2 ou Protectrice 3), vous pouvez aussi opposer des projectiles tirés dans votre Ligne de Vue.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protectrice-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c0461be5977ef4ce"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1856,7 +1960,20 @@
     "label": "Salve",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Une arme dotée de l'Atout Salve peut projeter des munitions soit une par une, soit par volées. Le nombre de fois où un personnage peut tirer avec l'arme est indiqué par l'Indice de Salve. Chaque fois que quelqu'un tire avec l'arme, réduisez de 1 l'Indice de Salve. L'arme n'a besoin d'être rechargée que lorsqu'elle tombe à Salve 0.\n\nUne arme dotée de Salve peut tirer plusieurs fois par Round, mais chaque fois que quelqu'un tire avec l'arme après la première, imposez une pénalité cumulative de -10 à la Compétence Projectiles utilisée pour tirer avec.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salve",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d231d9336d72f446"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 126
@@ -1982,7 +2099,20 @@
     "label": "Dangereuse",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Certaines armes sont presque aussi susceptibles de vous blesser que votre adversaire. Tout Test raté incluant un 9 sur le dé des dizaines ou des unités entraîne une Maladresse (voir Chapitre 5 : Règles pour plus d'informations sur les Maladresses).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dangereuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "48887271ee13afe6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -2217,7 +2347,20 @@
     "label": "Recharge",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "L'arme est longue à recharger. Une arme déchargée possédant ce défaut nécessite un Test étendu de Projectiles approprié au Groupe d'armes correspondant et nécessite également d'obtenir Indice DR pour être rechargée. Si vous êtes interrompu pendant que vous rechargez, vous devez recommencer à zéro.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recharge-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cde3f1923432a8f5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -3585,5 +3728,65 @@
       "page": 160,
       "note": "EER 084 l.447"
     }
+  },
+  {
+    "id": "incident-sur-double-pair",
+    "type": "qualities",
+    "label": "Incident sur double pair",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "32290f1e9724d9fd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 100,
+      "note": "DPG 27 l.58"
+    },
+    "capabilities": {
+      "incidentSurDoublePair": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
+  },
+  {
+    "id": "sans-penalite-de-portee",
+    "type": "qualities",
+    "label": "Portée sans pénalité",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bronzebeard-cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e254def5aa050992"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 50,
+      "note": "LSS 32 l.43"
+    },
+    "capabilities": {
+      "sansPenaliteDePortee": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (LSS 32 l.43) : le nom est maison."
   }
 ]

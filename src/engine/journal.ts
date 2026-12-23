@@ -59,6 +59,12 @@ type DetailDeDonnee =
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
+  /** La bête que la rangée (`cible`) garde au lieu, ou son retour (`guerie`). LSS 41 l.45 */
+  | { nature: 'beteConvalescente'; animal: PlayerText; guerie?: true }
+  /** La qualité (`cible`) que gagne `objet`, porté par `nom`. LSS 41 l.113 */
+  | { nature: 'objetAmeliore'; nom: PlayerText; objet: PlayerText }
+  /** La faction (`cible`) qui n'accueille pas `nom` au lieu qu'elle tient, ses `exceptions` ouvertes ou non. LSS 40 l.7-9 */
+  | { nature: 'accueilRefuse'; nom: PlayerText; exceptions?: true }
   /** L'Incident de monte que subit `animal`, ou sa remise en état (`levee`). EDOC 07 l.148-174 */
   | { nature: 'sequelleDeMonte'; animal: PlayerText; levee?: true }
   /** Le Problème que subit le véhicule `vehicule`. EDOC 07 l.259-264 */
@@ -355,6 +361,7 @@ type RefusPourLAuteur =
   | { motif: 'routeSansRencontre'; route: string; scene: string; rencontre: string }
   | { motif: 'sceneDeLieuAbsente'; lieu: NomDeDonnee; scene: string }
   | { motif: 'sceneSansRencontre'; lieu: NomDeDonnee; scene: string; rencontre: string }
+  | { motif: 'enceinteSansAssaut'; lieu: NomDeDonnee; scene: string }
   | { motif: 'departProfilInconnu'; lieu: NomDeDonnee; compagnie: NomDeDonnee; profil: string }
   | { motif: 'ambitionInconnue' | 'ambitionPersonnelle'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string }
   | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string }
@@ -363,6 +370,7 @@ type RefusPourLAuteur =
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
+  | { motif: 'ordresRapportMin'; rapport: number }
   | { motif: 'ordresContratMin'; montant: number }
   | { motif: 'ordresPesentReplier' }
   | { motif: 'ordresPoids'; but: string; poids: number }
@@ -415,7 +423,7 @@ export type RaisonDuRefus =
   | { motif: 'objetSansPorteur' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
-  | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee'
+  | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
       | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
   | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
@@ -459,13 +467,13 @@ export type RaisonDuRefus =
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
       | 'faveurImportanteHorsActivite' }
-  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
       | 'noArmourToRepair' | 'armourNotTarget'
       | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
-      | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
+      | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
       | 'sourceARelever' | 'depot' | 'talent' | 'entrainement' | 'animal' | 'discipline' }
   | { motif: 'montantAChoisir'; min: number; max: number }
@@ -759,6 +767,8 @@ export type EntreeDuJournal = HabitCommun & (
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduCollectif>; echoue: true } & CumulDeLEtendu)
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
+  /** Le repas que le Talent de `porteur` donne aux `siens`, et à lui s'il en est `nourri`. LDB 10 l.864, l.915 */
+  | { sorte: 'repasDuTalent'; porteur: PlayerText; nourri: boolean; siens: readonly PlayerText[] }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `guetRenforce`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */

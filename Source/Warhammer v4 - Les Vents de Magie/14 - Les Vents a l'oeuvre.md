@@ -133,8 +133,8 @@ Il existe deux grandes catégories de lignes de force : celles qui se sont form�
 
 Les lignes de force artificielles ont été créées pour canaliser de grandes quantités d'énergie aethyrique. Elles dépendent des pierres gardiennes et des cercles de pierres levées pour faire passer la magie vers le Grand Vortex. Elles croisent souvent des lignes telluriques naturelles dont elles soustraient de la magie. Les plus anciennes ne transportent qu'une seule couleur de magie et sont vulnérables à des pics d'énergie soudains, alors que celles créées par les elfes et les nains sont conçues pour être maintenues à un niveau constant.
 
-- 0 **Règles d'Incantation :** ceux qui lancent des sorts à proximité d'une ligne de force reçoivent un bonus de +1 DR à leur Test d'Incantation.
-- 0 **Règles environnementales :** les effets environnementaux varient selon que la ligne de force est naturelle ou artificielle. Les premières augmentent la Saturation environnementale de +1 niveau par an dans les régions par lesquelles elle passe. Les secondes réduisent la Saturation environnementale selon les règles du Grand Vortex (voir page 196). La saturation magique des lignes naturelles peut être annulée par les lignes artificielles qui traversent la même zone.
+- **Règles d'Incantation :** ceux qui lancent des sorts à proximité d'une ligne de force reçoivent un bonus de +1 DR à leur Test d'Incantation.
+- **Règles environnementales :** les effets environnementaux varient selon que la ligne de force est naturelle ou artificielle. Les premières augmentent la Saturation environnementale de +1 niveau par an dans les régions par lesquelles elle passe. Les secondes réduisent la Saturation environnementale selon les règles du Grand Vortex (voir page 196). La saturation magique des lignes naturelles peut être annulée par les lignes artificielles qui traversent la même zone.
 
 #### LES RACINES DU MONDE ET LES TOILES
 
@@ -151,40 +151,40 @@ La composition minérale des pierres gardiennes, ainsi que leurs marques runique
 
 La propriété la plus courante des pierres gardiennes est l'Attraction. Les lignes mégalithiques dotées de celle-ci constituent le vaste réseau qui achemine la magie vers le Grand Vortex. La première pierre d'une telle ligne est appelée « pierre de rassemblement ». Elle absorbe l'énergie magique et la transmet à la pierre suivante, qui elle aussi absorbe l'énergie et la passe à la suivante et ainsi de suite… Si la ligne de force sortante est interrompue de sorte qu'une pierre gardienne d'attraction ne peut pas acheminer les Vents de Magie plus avant, ils s'accumulent et tournent autour d'elle de manière désordonnée.
 
-0 **Règles de l'Attraction :** Chaque parement de pierre gardienne peut attirer une ligne de force. On considère généralement que les monolithes où plusieurs de ces lignes convergent constituent une Jonction tellurique (page 197). Si l'écoulement d'une ligne ne parvient pas à la pierre suivante du réseau, celle-ci devient une Jonction tellurique saturée (page 198).
+- **Règles de l'Attraction :** Chaque parement de pierre gardienne peut attirer une ligne de force. On considère généralement que les monolithes où plusieurs de ces lignes convergent constituent une Jonction tellurique (page 197). Si l'écoulement d'une ligne ne parvient pas à la pierre suivante du réseau, celle-ci devient une Jonction tellurique saturée (page 198).
 
 #### **Réfraction**
 
 La Réfraction divise la magie brute dans ses couleurs. Cette propriété est souvent associée à celle de l'Attraction pour préserver la constance d'une ligne de force en séparant les huit vents. Les pierres de réfraction peuvent également isoler une couleur ou deux du reste et les acheminer par le biais de lignes distinctes vers d'autres pierres gardiennes.
 
-- 0 **Règles de la Réfraction :** Les Tests de Focalisation réalisés pour des sorts des Domaines enseignés dans les collèges impériaux bénéficient de +1 DR. Tous les autres Domaines reçoivent un malus de −1 DR.
-- 0 **Vents distincts :** Lorsqu'une pierre réfracte un ou plusieurs vent(s) précis dans une direction donnée, le bonus aux Tests de Focalisation ne s'applique qu'aux Domaines liés à ceux-ci.
+- **Règles de la Réfraction :** Les Tests de Focalisation réalisés pour des sorts des Domaines enseignés dans les collèges impériaux bénéficient de +1 DR. Tous les autres Domaines reçoivent un malus de −1 DR.
+- **Vents distincts :** Lorsqu'une pierre réfracte un ou plusieurs vent(s) précis dans une direction donnée, le bonus aux Tests de Focalisation ne s'applique qu'aux Domaines liés à ceux-ci.
 
 ### **Atténuation**
 
 Les pierres d'atténuation absorbent l'excédent de magie pour éviter son accumulation et la corruption. À la longue, ces pierres gardiennes saturent et exigent un rituel pour les purifier ou les remplacer. Avant cela, elles cessent de fonctionner et libèrent petit à petit la magie emmagasinée dans la nature. L'Atténuation est souvent attribuée aux linteaux qui reposent sur d'autres mégalithes.
 
-0 **Règles de l'Atténuation :** Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais les Tests de Dissipation reçoivent un bonus de +2 DR. Les pierres d'atténuation empêchent les Jonctions telluriques d'être saturées.
+- **Règles de l'Atténuation :** Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais les Tests de Dissipation reçoivent un bonus de +2 DR. Les pierres d'atténuation empêchent les Jonctions telluriques d'être saturées.
 
 #### **Isolation**
 
 L'Isolation contrôle l'énergie magique en la renvoyant vers sa source. Ces pierres gardiennes, principalement utilisées par les Oracles d'Albion et les elfes sylvains, sont généralement disposées en groupe ou en cercle. Les pierres d'isolation peuvent soit conserver la magie tellurique pour l'incantation de sorts, soit arrêter la propagation de la corruption émanant de la malepierre, du *Dhar* ou d'entités démoniaques.
 
-0 **Règles de l'Isolation :** La Saturation environnementale et la Corruption (page 198) ne se propagent pas dans les lignes de force créées par des pierres d'isolation.
+- **Règles de l'Isolation :** La Saturation environnementale et la Corruption (page 198) ne se propagent pas dans les lignes de force créées par des pierres d'isolation.
 
 #### **Amplification**
 
 Les signes d'Amplification accroissent l'énergie magique à proximité d'une pierre gardienne. Certaines pierres amplifient toutes les couleurs de la magie, d'autres simplement une ou deux. Cette propriété est parfois associée à l'Attraction et à la Réfraction pour conserver l'équilibre magique des lignes de force. On trouve également des pierres d'amplification sur des sites sacrés.
 
-0 **Règles de l'Amplification :** ceux qui lancent un sort à proximité d'une pierre d'amplification reçoivent +2 DR à leurs Tests d'Incantation. Si la pierre n'est pas située sur une ligne de force opérationnelle, la Saturation environnementale de la région augmente de +1 niveau par an (page 189).
+- **Règles de l'Amplification :** ceux qui lancent un sort à proximité d'une pierre d'amplification reçoivent +2 DR à leurs Tests d'Incantation. Si la pierre n'est pas située sur une ligne de force opérationnelle, la Saturation environnementale de la région augmente de +1 niveau par an (page 189).
 
 
 <span id="page-198-0" data-folio="195"></span># **Cercles d'oghams**
 
 En migrant au nord, les anciens Belthani se dirigèrent vers des monolithes imprégnés de *Ghyran*. Leurs prêtres pensaient que ces pierres gardiennes étaient sacrées pour Ishernos, la divinité androgyne de la nature et des saisons, et pour les esprits de la nature qu'ils rencontraient près d'elles. Ils gravèrent dans ces vestiges sacrés, appelés « pierre d'ogham », des triskèles et d'autres symboles. Au fil du temps, ces cercles de pierres ainsi modifiés développèrent des propriétés divines en plus de celles prévues à l'origine. Les quelques sorciers de village qui les protègent encore ne comprennent pas parfaitement bien le maillage des lignes de force.
 
-- 0 **Règles d'incantation :** les Sorts du Domaine de la Vie et de la Magie naturelle lancés au sein d'un cercle druidique reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation. Ce bonus peut s'ajouter à d'autres.
-- 0 **Propriété de pierre gardienne :** Autrement, il est possible de donner à une pierre d'ogham une seule propriété de pierre gardienne. Les cercles d'oghams dotés de l'Isolation sont souvent disposés autour d'une source de corruption.
+- **Règles d'incantation :** les Sorts du Domaine de la Vie et de la Magie naturelle lancés au sein d'un cercle druidique reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation. Ce bonus peut s'ajouter à d'autres.
+- **Propriété de pierre gardienne :** Autrement, il est possible de donner à une pierre d'ogham une seule propriété de pierre gardienne. Les cercles d'oghams dotés de l'Isolation sont souvent disposés autour d'une source de corruption.
 
 # **EXEMPLE DE LIGNES DE FORCE**
 
@@ -209,7 +209,7 @@ Si tous ceux qui possèdent la Seconde vue peuvent voir les Vents de Magie ondoy
 
 Dans le Vieux Monde, les sorciers de village et dissidents ont une compréhension basique des principes de la saturation magique. Ils expliquent la direction occidentale du flux de magie par des mythes et des légendes. Les archives secrètes des nains pourraient leur en dire plus, mais leurs Maîtres du Savoir sont réticents à l'idée de partager des connaissances qui datent du temps des Ancêtres. Seuls les elfes connaissent l'origine et le but véritables du Vortex.
 
-0 **Règles :** le Vortex diminue la Saturation environnementale (page 189) de n'importe quelle région par laquelle transitent des lignes de force artificielles à raison d'1 niveau par an. Ceci implique que la quantité d'énergie magique d'une région par laquelle passent des lignes telluriques a tendance à rester stable.
+- **Règles :** le Vortex diminue la Saturation environnementale (page 189) de n'importe quelle région par laquelle transitent des lignes de force artificielles à raison d'1 niveau par an. Ceci implique que la quantité d'énergie magique d'une région par laquelle passent des lignes telluriques a tendance à rester stable.
 
 
 <span id="page-200-0" data-folio="197"></span>### **Corruption des lignes de force et des pierres gardiennes**
@@ -218,15 +218,15 @@ Les lignes de force se corrompent lorsque des pierres gardiennes sont abîmées 
 
 Les hommes-bêtes se servent des pierres gardiennes profanées (appelées « pierres des hardes ») pour en faire des points de ralliement, de rencontre et des lieux de rituels sinistres. Les runes originelles, couvertes sous des plantes grimpantes et de la mousse luminescente malade, sont dégradées avec des inscriptions primitives. Les pierres des hardes sont souvent gardées par un puissant minotaure et décorées avec des cadavres, des armes et des armures.
 
-0 **Lignes de** *Dhar* **:** les lanceurs de sorts gagnent +1 DR à leurs Tests d'Incantation quand ils se servent de la Sorcellerie, de la Magie noire ou du Chaos à proximité d'une ligne de *Dhar*. Ces dernières sont considérées comme des Influences malveillantes (**WFJDR**, page 236).
+- **Lignes de** *Dhar* **:** les lanceurs de sorts gagnent +1 DR à leurs Tests d'Incantation quand ils se servent de la Sorcellerie, de la Magie noire ou du Chaos à proximité d'une ligne de *Dhar*. Ces dernières sont considérées comme des Influences malveillantes (**WFJDR**, page 236).
 
 Lorsqu'elle est corrompue, chaque propriété de pierre gardienne a une incidence particulière :
 
-- 0 **Attraction :** l'impossibilité d'évacuer la ligne de force conduit à une concentration de la magie autour de la pierre gardienne qui forme une réserve de *Dhar* en une semaine (voir Corruption des Nexus de puissance et des Appuis arcaniques, page 198).
-- 0 **Réfraction :** les pierres abîmées peuvent entraîner le mélange des couleurs de la magie, créant une ligne de *Dhar* en l'espace d'une journée.
-- 0 **Atténuation :** de temps en temps, la magie sature une pierre qui devient un réceptacle du *Dhar* et est considérée comme une Influence malveillante (**WFJDR**, page 236).
-- 0 **Isolation :** la détérioration des pierres peut provoquer des brèches et des fuites localisées (voir Corruption environnementale, page 191).
-- 0 **Amplification :** ces pierres doublent le taux de magie aux jonctions saturées et deviennent des réserves de *Dhar* (en 4 jours au lieu d'une semaine).
+- **Attraction :** l'impossibilité d'évacuer la ligne de force conduit à une concentration de la magie autour de la pierre gardienne qui forme une réserve de *Dhar* en une semaine (voir Corruption des Nexus de puissance et des Appuis arcaniques, page 198).
+- **Réfraction :** les pierres abîmées peuvent entraîner le mélange des couleurs de la magie, créant une ligne de *Dhar* en l'espace d'une journée.
+- **Atténuation :** de temps en temps, la magie sature une pierre qui devient un réceptacle du *Dhar* et est considérée comme une Influence malveillante (**WFJDR**, page 236).
+- **Isolation :** la détérioration des pierres peut provoquer des brèches et des fuites localisées (voir Corruption environnementale, page 191).
+- **Amplification :** ces pierres doublent le taux de magie aux jonctions saturées et deviennent des réserves de *Dhar* (en 4 jours au lieu d'une semaine).
 
 Les lignes de force sont généralement remises en état en nettoyant ou restaurant les pierres gardiennes abîmées. La réfection d'une pierre peut supposer de graver à nouveau des runes, de trouver ses morceaux manquants ou même de la remplacer entièrement.
 
@@ -240,13 +240,13 @@ Les jonctions telluriques comprennent entre deux et quatre lignes de force d'« 
 
 La saturation magique apparaît lorsque la sortie d'une jonction est interrompue. Les sorciers des Collèges savent que ceci peut conduire à de la corruption, ainsi une sortie obstruée justifie une intervention urgente. Les lignes d'arrivée traversent des milles dans la nature et des sorciers de différentes factions, amicales ou non, peuvent s'en servir. Chacune de ces lignes mérite de faire l'objet d'une enquête, car elle peut être responsable de l'interruption ou aider à la résoudre.
 
-0 **Règles :** les lanceurs de sorts qui se trouvent à une Jonction tellurique reçoivent un bonus aux Tests d'Incantation. Il dépend du nombre de lignes entrantes et peut être réduit par la présence de pierres gardiennes avec la propriété Atténuation. En règle générale, il est de +1 DR, mais il peut atteindre +3 DR.
+- **Règles :** les lanceurs de sorts qui se trouvent à une Jonction tellurique reçoivent un bonus aux Tests d'Incantation. Il dépend du nombre de lignes entrantes et peut être réduit par la présence de pierres gardiennes avec la propriété Atténuation. En règle générale, il est de +1 DR, mais il peut atteindre +3 DR.
 
 # **La Toile Géomantique**
 
 Les énergies telluriques naturelles forment un maillage qui s'étend sur toute la planète et est appelé « Toile Géomantique ». Les prêtres-mages slanns l'utilisent pour canaliser de la magie, donner plus de pouvoir à leur corps astral, communiquer télépathiquement et créer des habitats convenables. En Lustrie et dans les Terres du Sud, les templespyramides des slanns se trouvent à l'emplacement de nexus de la Toile Géomantique. Il est largement méconnu dans le Vieux Monde, car les énergies telluriques sont invisibles, même pour ceux qui possèdent le Talent *Seconde vue*. Dans l'Empire, un monolithe ancien isolé laissé par les Anciens peut indiquer l'emplacement d'un nexus de puissance.
 
-0 **Règles :** les lanceurs de sorts qui se trouvent à un nexus géomantique reçoivent +2 DR à leurs Tests de Focalisation.
+- **Règles :** les lanceurs de sorts qui se trouvent à un nexus géomantique reçoivent +2 DR à leurs Tests de Focalisation.
 
 
 # **APPUIS ARCANIQUES**
@@ -257,26 +257,26 @@ Les énergies telluriques naturelles forment un maillage qui s'étend sur toute 
 
 On trouve généralement des appuis arcaniques issus d'une saturation magique à l'intersection de lignes de force interrompues. Lorsque les lignes d'arrivée n'ont nulle part où s'écouler à une jonction tellurique, les Vents de Magie s'accumulent et finissent par se transformer en réserve de *Dhar* (voir Corruption des Nexus de puissance et des appuis arcaniques ci-dessous). Les Tempêtes de Magie peuvent également être à l'origine d'une saturation des lignes de force en surchargeant la capacité de sortie d'une jonction. De temps à autre, des appuis arcaniques saturés apparaissent sur une ligne de force là où l'attraction sensible est intense, par exemple lorsqu'elle croise la Toile Géomantique.
 
-0 **Règles :** les lanceurs de sorts reçoivent un bonus aux Tests d'Incantation qui va de +2 à +8 DR selon les conditions de création de l'appui. L'Incantation Critique est deux fois plus probable et se produit lorsque les réussites sont soit des doubles, soit se terminent par un 0. La Saturation environnementale dans la zone augmente d'1 niveau par mois (page 189). Si elle n'est pas éliminée dans l'année, la jonction se transforme en réserve de *Dhar*.
+- **Règles :** les lanceurs de sorts reçoivent un bonus aux Tests d'Incantation qui va de +2 à +8 DR selon les conditions de création de l'appui. L'Incantation Critique est deux fois plus probable et se produit lorsque les réussites sont soit des doubles, soit se terminent par un 0. La Saturation environnementale dans la zone augmente d'1 niveau par mois (page 189). Si elle n'est pas éliminée dans l'année, la jonction se transforme en réserve de *Dhar*.
 
 # **Failles Du Warp**
 
 La magie s'infiltre dans le monde là où les frontières de l'énergie tellurique sont fines. Les accidents d'incantation et les afflux violents de magie dans le royaume matériel peuvent ouvrir des failles dans le tissu de la réalité. La magie pure s'y déverse de manière incontrôlée et se transforme en *Dhar* si elle n'est pas contenue par des pierres gardiennes.
 
-0 **Règles :** les Tests d'Incantation des lanceurs de sorts reçoivent un bonus aléatoire, lancé à chaque Round, qui va de +1 DR à +5 DR (1d10/2). Les failles du Warp sont considérées comme des Influences malfaisantes (**WFJDR**, page 236) et le nombre de démons invoqués avec des sorts et des rituels est doublé. Si la magie qui s'en échappe n'est pas contrôlée par des pierres gardiennes ou une ligne artificielle, la Saturation environnementale de la zone augmente d'1 niveau par mois (page 189).
+- **Règles :** les Tests d'Incantation des lanceurs de sorts reçoivent un bonus aléatoire, lancé à chaque Round, qui va de +1 DR à +5 DR (1d10/2). Les failles du Warp sont considérées comme des Influences malfaisantes (**WFJDR**, page 236) et le nombre de démons invoqués avec des sorts et des rituels est doublé. Si la magie qui s'en échappe n'est pas contrôlée par des pierres gardiennes ou une ligne artificielle, la Saturation environnementale de la zone augmente d'1 niveau par mois (page 189).
 
 # **Portails magiques**
 
 Les portails magiques sont des failles qui ont été intentionnellement ouvertes pour prélever directement de la magie de l'Aethyr en flux contrôlé. Certains portails diffusent de la magie d'une couleur précise, d'autres passent par des arches gravées de runes pour séparer la magie brute lorsqu'elle les traverse. Ils sont plus stables que les failles du Warp, mais ils peuvent être corrompus quand les artefacts qui maintiennent leur intégrité sont saccagés.
 
-0 **Règles :** les portails magiques sont considérés comme des failles du Warp, mais ils ne produisent qu'une seule couleur de magie et ne comptent pas comme une Influence malfaisante.
+- **Règles :** les portails magiques sont considérés comme des failles du Warp, mais ils ne produisent qu'une seule couleur de magie et ne comptent pas comme une Influence malfaisante.
 
 # **Corruption des Nexus de puissance et des Appuis arcaniques**
 
 À chaque Hexensnacht et Geheimnisnacht, Morrslieb provoque des tempêtes de magie viciée sur le monde. Ces nuits-là, des démons passent dans le monde à travers des appuis arcaniques corrompus et subsistent grâce au *Dhar* qui s'accumule autour des nexus. Selon les enseignements de Teclis, l'influence corruptrice de Morrslieb est inévitable et ne peut être expurgée que durant ses phases décroissantes.
 
-- 0 **Nexus :** Lorsque Morrslieb est pleine, les jonctions telluriques saturées deviennent des réserves de *Dhar*. Celles-ci annulent le Trait de créature Instable, ajoutent +2 DR aux Tests d'Incantation pour les Domaines de la Sorcellerie, de la Magie noire et du Chaos, et sont également des Influences malfaisantes (**WFJDR**, page 236).
-- 0 **Appuis arcaniques :** Lorsque Morrslieb est pleine, les failles du Warp peuvent se transformer en portails du Chaos et des démons éventuellement apparaître.
+- **Nexus :** Lorsque Morrslieb est pleine, les jonctions telluriques saturées deviennent des réserves de *Dhar*. Celles-ci annulent le Trait de créature Instable, ajoutent +2 DR aux Tests d'Incantation pour les Domaines de la Sorcellerie, de la Magie noire et du Chaos, et sont également des Influences malfaisantes (**WFJDR**, page 236).
+- **Appuis arcaniques :** Lorsque Morrslieb est pleine, les failles du Warp peuvent se transformer en portails du Chaos et des démons éventuellement apparaître.
 
 
 <span id="page-202-0" data-folio="199"></span># **Résumé des phénomènes arcaniques**
@@ -476,11 +476,11 @@ Néanmoins, le sort avait anéanti les frontières vers d'autres royaumes. Petit
 
 Ceux qui traversent cette région sont susceptibles de tomber sur les restes du complexe dont :
 
-- 0 Des cercles de pierre dans différents états de conservation. Quelques pierres se sont écroulées ou sont abîmées.
-- 0 Des tertres de différentes tailles. Certains sont vides, leurs entrées fracassées. D'autres sont toujours intacts, de toute évidence inébranlables. Beaucoup d'entre eux ont été construits à des fins rituelles, d'autres pour enterrer d'importants chefs de clans et quelques-uns pour enfermer des entités redoutables. Si on peut trouver des trésors dans beaucoup d'entre eux, le jeu n'en vaut peut-être pas la chandelle.
-- 0 Des grands fossés et tranchées parsèment la région. Il peut s'avérer difficile de les contourner. Les gobelins en font leur foyer afin de profiter des défenses naturelles.
-- 0 De grandes statues massives qui bien que devenues presque lisses et semblables à de gros rochers – révèlent des traces de visage, d'armures et d'armes.
-- 0 Le canal de Remit, qui coule entre deux collines artificielles, est un long cours d'eau artificiel bordé de pierres levées. Toute la zone est baignée de *Ghyran*.
+- Des cercles de pierre dans différents états de conservation. Quelques pierres se sont écroulées ou sont abîmées.
+- Des tertres de différentes tailles. Certains sont vides, leurs entrées fracassées. D'autres sont toujours intacts, de toute évidence inébranlables. Beaucoup d'entre eux ont été construits à des fins rituelles, d'autres pour enterrer d'importants chefs de clans et quelques-uns pour enfermer des entités redoutables. Si on peut trouver des trésors dans beaucoup d'entre eux, le jeu n'en vaut peut-être pas la chandelle.
+- Des grands fossés et tranchées parsèment la région. Il peut s'avérer difficile de les contourner. Les gobelins en font leur foyer afin de profiter des défenses naturelles.
+- De grandes statues massives qui bien que devenues presque lisses et semblables à de gros rochers – révèlent des traces de visage, d'armures et d'armes.
+- Le canal de Remit, qui coule entre deux collines artificielles, est un long cours d'eau artificiel bordé de pierres levées. Toute la zone est baignée de *Ghyran*.
 
 La région abrite également deux villages pittoresques, Bamberg et Aglessen, ainsi que leur population de trappeurs et de bûcherons. Ils ont remarqué l'assombrissement de la forêt et la présence de quelque chose dans les bois, autre qu'une créature dangereuse. Les hameaux reçoivent l'aide d'une sorcière de village et de ses apprentis, dont l'un d'eux a récemment disparu.
 

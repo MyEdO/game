@@ -202,7 +202,7 @@ export function freeAttackSourcesOf(
 
 /** Combattants visés par un effet selon `on` (le porteur, la victime touchée, ou TOUS ceux Engagés
  *  avec lui — Sang corrosif : « tous ceux qui sont Engagés avec elle », alliés compris). */
-function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victim: Combatant | undefined, cat: Catalogue): Combatant[] {
+function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect, victim: Combatant | undefined, cat: Catalogue): Combatant[] {
   if (on === 'soi') return [actor];
   if (on === 'victime') return victim ? [victim] : [];
   const battle = get().battle;
@@ -210,6 +210,9 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
     const held = new Set(actor.grapplingWith ?? []);
     return battle.combatants.filter((c) => held.has(c.id));
+  }
+  if (on === 'invocation') { // LSS 55 l.49
+    return battle.combatants.filter((c) => c.summon?.byId === actor.id && source?.kind === 'sort' && c.summon.spellId === source.id);
   }
   if (typeof on === 'object') {
     if ('pick' in on) {
@@ -489,7 +492,7 @@ export function ciblesDeLEffet(
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return [];
   if (ctx.sansBlessureCritique && !eff.coupCritique) return [];
   const cat = catalogueDu(get());
-  return targetsFor(get, actor, eff.on, ctx.victim, cat).filter((t) =>
+  return targetsFor(get, actor, eff, ctx.victim, cat).filter((t) =>
     // LDB 13 l.171 ; #4372
     (eff.on !== 'engages' || trigger !== 'onRoundStart' || resteEngageAuRoundSuivant(actor, t))
     // On n'applique pas un effet à une cible DÉJÀ hors de combat (pas d'éclaboussure sur un cadavre) —

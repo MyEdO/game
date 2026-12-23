@@ -33,7 +33,7 @@ import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade
 import { composeRollLabel, libelleDuTeste, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { feedFromMeal } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -1671,6 +1671,7 @@ describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la m
     expect(tests, 'le Test du Brisé s’est ouvert en fenêtre').toContain('r-otto:Récupération du Brisé');
     expect(get().travelPlan, 'la descente est arrivée').toBeNull();
     expect(get().travelRecap?.status).toBe('arrived');
+    expect(get().compagnies[0].routesFinies, 'la route finie').toEqual([{ route: get().worldMap!.routes[0].id, jour: dayIndex(get().gameTime - 1) }]);
   });
 });
 

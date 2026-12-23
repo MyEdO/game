@@ -130,6 +130,7 @@ import {
   type LigneDeSource,
   type ModLine,
   type TrajetEnVue,
+  libelleDeLaLigne,
   montantAffiche,
   type DayPhaseId,
   ordreDuRoundSuivant,
@@ -405,9 +406,9 @@ const puces = (id: string, cat: Catalogue, mods: readonly ModLine[] | undefined,
     return apercu ? { ...p, apercu } : p;
   };
   return [
-    ...(mods ?? []).map((m, i) => nommee(puce(`${id}/m${i}`, m.label, montantAffiche(m)), m)),
+    ...(mods ?? []).map((m, i) => nommee(puce(`${id}/m${i}`, libelleDeLaLigne(m), montantAffiche(m)), m)),
     ...(modsDR ?? []).map((m, i) => nommee(puce(`${id}/mDR${i}`, m.label, montantAffiche(m)), m)),
-    ...(sources ?? []).map((s) => nommee(puce(`${id}/${s.cause}`, s.label, montantAffiche(s)), s)),
+    ...(sources ?? []).map((s) => nommee(puce(`${id}/${s.cause}`, libelleDeLaLigne(s), montantAffiche(s)), s)),
   ];
 };
 

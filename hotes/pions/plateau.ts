@@ -892,6 +892,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   };
 }
 
+/** Le dessin `svg` d'un plateau (`Plateau.svg`), ses ids propres à `cle` : parmi plusieurs plateaux d'une page qui en cache,
+ *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
+export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);
+
 /** Pose le dessin `contenu` dans `cadre` à l'échelle `k`, cadré sur la fenêtre `boite` de son repère (`Plateau.cadrage`) :
  *  le cadre à la taille de la fenêtre fois `k`, le contenu mis à l'échelle depuis son coin, le coin de la fenêtre au coin
  *  du cadre. */

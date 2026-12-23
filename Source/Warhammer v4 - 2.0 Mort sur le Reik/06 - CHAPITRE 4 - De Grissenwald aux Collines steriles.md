@@ -55,9 +55,9 @@ Quelques kilomètres avant Unterbaum, le ravin est surplombé de deux gigantesqu
 
 Cet évènement ne peut avoir lieu que si l'expédition de la Couronne Rouge a une longueur d'avance sur les aventuriers. Quelque part entre les mégalithes et les Chutes Jumelles, les aventuriers tombent sur le cadavre d'un cheval, porté par le courant. Il a trouvé la mort lorsque Herzen et Heidlemann ont retraversé la Narn, et l'état de sa carcasse témoigne du temps qui s'est écoulé depuis l'incident. Le cheval porte toujours son bât, qui contient :
 
-- 0 Deux semaines de rations de base, trempées et immangeables.
-- 0 Des vêtements assortis (pour femme) ; certains peuvent encore être portés, à condition d'être d'abord séchés.
-- 0 Un paquet scellé en toile huilée, dont le cachet porte le symbole de la Couronne Rouge. Il renferme une carte grossière de l'Empire, avec un cercle tracé autour de la région des Collines Stériles, et la position de l'observatoire de Dagmar clairement marquée et annotée. Cette carte est similaire à celle trouvée dans le bureau de Dagmar (voir p. 31), sans les marquages et avec l'ajout de l'observatoire.
+- Deux semaines de rations de base, trempées et immangeables.
+- Des vêtements assortis (pour femme) ; certains peuvent encore être portés, à condition d'être d'abord séchés.
+- Un paquet scellé en toile huilée, dont le cachet porte le symbole de la Couronne Rouge. Il renferme une carte grossière de l'Empire, avec un cercle tracé autour de la région des Collines Stériles, et la position de l'observatoire de Dagmar clairement marquée et annotée. Cette carte est similaire à celle trouvée dans le bureau de Dagmar (voir p. 31), sans les marquages et avec l'ajout de l'observatoire.
 
 <span id="page-55-0" data-folio="56"></span>
 ### **LES CHUTES JUMELLES**
@@ -262,9 +262,9 @@ Le skaven les suit jusqu'à Wittgendorf (voir p. 68), puis retourne auprès de s
 
 En plus des points que vous pouvez donner pour une bonne interprétation et de bonnes idées à la fin de la session, des PX sont attribués pour les éléments suivants :
 
-- 0 30 points pour avoir atteint la Cuvette du Diable.
-- 0 20 points pour avoir vaincu ou échappé aux skavens.
-- 0 30 points pour avoir trouvé la dernière clé de l'observatoire.
+- 30 points pour avoir atteint la Cuvette du Diable.
+- 20 points pour avoir vaincu ou échappé aux skavens.
+- 30 points pour avoir trouvé la dernière clé de l'observatoire.
 
 ### **PNJ**
 

@@ -76,9 +76,9 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
 
 it('projette une même possession séparément sous chaque catalogue de la partie', () => {
   const fiche = entreeDe('creatures', 'mule', cat)!;
-  const sous = (label: string) => catalogueDeTest({ ...livreDe(cat), 'creatures.json': [{ ...fiche, label, genre: undefined }] });
-  const a = sous('Mule du Nord');
-  const b = sous('Mule du Sud');
+  const sous = (mouvement: number) => catalogueDeTest({ ...livreDe(cat), 'creatures.json': [{ ...fiche, char: { ...fiche.char, M: mouvement } }] });
+  const a = sous(3);
+  const b = sous(5);
   const h = heros();
   const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [h], possessions: [mule(h.id)] } });
   const lire = () => betesHorsRencontre(banc.getState())[0];
@@ -88,7 +88,8 @@ it('projette une même possession séparément sous chaque catalogue de la parti
   const auSud = lire();
   banc.recomposer(a);
 
-  expect([auNord.label, auSud.label, lire().label]).toEqual(['Mule du Nord', 'Mule du Sud', 'Mule du Nord']);
+  expect([auNord.movement, auSud.movement, lire().movement]).toEqual([3, 5, 3]);
+  expect(auNord.label).toBe('Marguerite');
   expect(lire()).toBe(auNord);
 });
 

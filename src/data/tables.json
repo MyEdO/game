@@ -22285,6 +22285,294 @@
     ]
   },
   {
+    "id": "ronde-du-garde-chasse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La ronde du garde-chasse",
+    "maison": "Le livre dit la partie qui se joue entre garde-chasse et braconnier sans la chiffrer. Personne ne passe sur la moitié du D10 ; sinon, Test opposé de Discrétion (Rurale) contre la Perception du garde-chasse, au profil du Patrouilleur rural, homme de loi des campagnes comme lui. Vu, le braconnier est pris : un délit Grave se paie à la peine du braconnier ; pour un délit Mineur, le garde-chasse le chasse des terres sans autre peine (DSLF 122 l.9). Un noble est relâché. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 139,
+      "note": "DSLF 131 l.81-85"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "ronde-personne",
+        "min": 1,
+        "max": 5,
+        "label": "Personne en vue",
+        "ops": []
+      },
+      {
+        "id": "ronde-garde-chasse",
+        "min": 6,
+        "max": 10,
+        "label": "Un garde-chasse approche",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "initiative",
+              "attackerSkill": "perception",
+              "adversaire": {
+                "id": "patrouilleur-rural"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "casier",
+                  "gravite": "grave"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "talent",
+                    "id": "noblesse"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "peine-du-braconnier"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "peine-du-braconnier",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La peine du braconnier",
+    "maison": "Les quatre peines du livre : le doigt tranché, la plus courante, six parts sur dix ; le service au culte de Taal ou de Rhya, trente jours, deux parts ; les chiens lâchés et la nuit sans armes en forêt, une part chacun. Les deux dernières se jouent par un Test, Athlétisme opposé à un chien de chasse ou Survie en extérieur Difficile, dont l’échec coûte une Blessure critique ; la peine est purgée dans les deux cas. Le dernier vivant du groupe n’est pas retenu au service du culte. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 141,
+      "note": "DSLF 132 l.87"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "braconnier-doigt",
+        "min": 1,
+        "max": 6,
+        "label": "Un doigt tranché",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "doigt-ampute"
+                ],
+                "partieDuBras": "main"
+              },
+              {
+                "op": "delitSolde",
+                "issue": "coupable"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "braconnier-culte",
+        "min": 7,
+        "max": 8,
+        "label": "Au service de Taal ou de Rhya",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "poste",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "delitSolde",
+                "issue": "coupable"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "braconnier-chiens",
+        "min": 9,
+        "max": 9,
+        "label": "Les chiens lâchés",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "agilite",
+                  "attackerSkill": "athletisme",
+                  "adversaire": {
+                    "id": "chien-de-chasse"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "braconnier-nuit",
+        "min": 10,
+        "max": 10,
+        "label": "Une nuit sans armes en forêt",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                },
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "pris-par-la-patrouille",
     "type": "tables",
     "kind": "parValeur",
@@ -24450,6 +24738,1851 @@
           ]
         },
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-karak",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements de karak",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.5-133"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "remplace": {
+      "tables": [
+        "tableau-des-evenements",
+        "evenements-de-personnage",
+        "evenements-regionaux"
+      ],
+      "quand": {
+        "kind": "tenant",
+        "tenant": {
+          "faction": {
+            "id": "royaumes-nains"
+          }
+        }
+      }
+    },
+    "entries": [
+      {
+        "id": "karak-infestation",
+        "min": 1,
+        "max": 4,
+        "label": "Infestation",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-04-infestation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "83c773315857051c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusObliges",
+            "classes": [
+              "guerriers"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "citadins",
+              "cotiers",
+              "courtisans",
+              "itinerants",
+              "lettres",
+              "riverains",
+              "roublards",
+              "ruraux"
+            ],
+            "horsActivites": [
+              "defendre-la-forteresse"
+            ],
+            "groupe": true
+          }
+        ],
+        "maison": "Infestation : le combat encore en cours à la prochaine aventure tient en une ligne de journal"
+      },
+      {
+        "id": "karak-eboulement",
+        "min": 5,
+        "max": 7,
+        "label": "Éboulement",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "05-07-cave-in",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42a1acf1476d2ef0"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, son issue tient en une ligne de journal"
+      },
+      {
+        "id": "karak-trolls-au-garde-manger",
+        "min": 8,
+        "max": 10,
+        "label": "Des trolls dans le garde-manger",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "8-10-trolls-in-the-pantry",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "da53f9b8c8a05787"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "esquive"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "damageWornGear"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "karak-honte-familiale",
+        "min": 11,
+        "max": 13,
+        "label": "La honte de la famille",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "11-13-family-shame",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "67f346738c3830d6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 2,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Laver l’honneur de votre parent (deux Activités) ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Family Shame : la réputation perdue tient en une ligne de journal"
+      },
+      {
+        "id": "karak-portes-closes",
+        "min": 14,
+        "max": 16,
+        "label": "Les portes sont closes",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-the-gates-are-shut",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42fc3af6ce1c5b9b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50,
+            "classes": [
+              "itinerants",
+              "riverains",
+              "cotiers"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "karak-offense",
+        "min": 17,
+        "max": 20,
+        "label": "Une offense",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "17-20-offence-taken",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "098c755f1e376d0c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 2,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Présenter vos excuses et réparer l’offense (deux Activités) ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -2
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "si",
+              "condition": {
+                "kind": "money",
+                "atLeast": {
+                  "brass": 2400
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Régler la rancune en or (1d10 couronnes) ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "factor": -240
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "money",
+              "atLeast": {
+                "brass": 2400
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Régler la rancune en or (1d10 couronnes) ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "factor": -240
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "Offence Taken : le dédommagement en or s’offre à qui peut en couvrir le plus haut montant ; l’animosité du Nain éconduit tient en une ligne de journal"
+      },
+      {
+        "id": "karak-mentalite-de-siege",
+        "min": 21,
+        "max": 23,
+        "label": "Mentalité de siège",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "21-23-siege-mentality",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "342f867400d24415"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "ruraux"
+            ],
+            "horsCarrieres": [
+              "mineur",
+              "mineur-5e"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDuMarche",
+            "prixDesAlimentsPct": 100
+          }
+        ]
+      },
+      {
+        "id": "karak-bagarre",
+        "min": 24,
+        "max": 26,
+        "label": "Bagarre d’ivrognes",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "24-26-rough-and-tumble",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4c1a27bb7e3e3492"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effet": "endolori",
+            "pourLaProchaineAventure": "pendant",
+            "effects": [
+              {
+                "trigger": "onHitTaken",
+                "on": "soi",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 3,
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          },
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "endolori"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "maison": "Rough and Tumble : les +3 Dégâts du premier coup reçu s’ajoutent en Blessures, le Bonus d’Endurance et l’armure étant déjà comptés par le coup"
+      },
+      {
+        "id": "karak-decret-royal",
+        "min": 27,
+        "max": 29,
+        "label": "Décret royal",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "27-29-king-s-decree",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d9f89792e5b12ce"
+            }
+          ]
+        },
+        "ops": [],
+        "pourTous": true,
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "status",
+            "atLeast": {
+              "tier": "or",
+              "standing": 1
+            },
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Payer l’impôt du roi (1 couronne d’or par Standing) ?",
+            "prix": {
+              "montant": {
+                "brass": {
+                  "times": {
+                    "of": {
+                      "standing": true
+                    },
+                    "factor": 240
+                  }
+                }
+              },
+              "payeur": "heros"
+            },
+            "oui": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "importante",
+                    "sens": "due"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "argent",
+                "standing": 1
+              },
+              "who": "any"
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Payer l’impôt du roi (5 pistoles d’argent par Standing) ?",
+              "prix": {
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "standing": true
+                      },
+                      "factor": 60
+                    }
+                  }
+                },
+                "payeur": "heros"
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "majeure",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Payer l’impôt du roi (10 sous de cuivre par Standing) ?",
+              "prix": {
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "standing": true
+                      },
+                      "factor": 10
+                    }
+                  }
+                },
+                "payeur": "heros"
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "mineure",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "King’s Decree : la Faveur due au monarque suit l’Échelon de l’impôt impayé, Mineure au Bronze, Majeure à l’Argent, Importante à l’Or"
+      },
+      {
+        "id": "karak-bete-malade",
+        "min": 30,
+        "max": 31,
+        "label": "Une bête malade",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "30-31-four-legged-frailty",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "513b4a55278b14ec"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "incidentDeBete",
+            "cible": "animal",
+            "skill": {
+              "id": "soin-aux-animaux"
+            },
+            "difficulty": "accessible",
+            "issue": "morte",
+            "convalescence": true
+          }
+        ]
+      },
+      {
+        "id": "karak-c-etait-mieux-avant",
+        "min": 32,
+        "max": 34,
+        "label": "C’était mieux avant",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "32-34-not-like-the-good-old-days",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "03b359c9c49e1c52"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-appel-aux-armes",
+        "min": 35,
+        "max": 38,
+        "label": "L’appel aux armes",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "35-38-call-to-arms",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "633b6e9e979bc5ff"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-serments-a-tenir",
+        "min": 39,
+        "max": 41,
+        "label": "Des serments à tenir",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "39-41-oaths-to-fulfil",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8158d2b13f2e5fac"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "faveurDue",
+            "niveaux": [
+              "importante"
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "activitesDuGroupe",
+              "atLeast": 3,
+              "who": "any"
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Acquitter la Faveur (3 Activités) ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -3
+                    },
+                    {
+                      "op": "faveurAcquittee",
+                      "niveaux": [
+                        "importante"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "choix",
+                "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                "oui": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "statusMod",
+                        "amount": -1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+              "oui": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "statusMod",
+                      "amount": -1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "faveurDue",
+              "niveaux": [
+                "majeure"
+              ]
+            },
+            "alors": {
+              "kind": "si",
+              "condition": {
+                "kind": "activitesDuGroupe",
+                "atLeast": 2,
+                "who": "any"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Acquitter la Faveur (2 Activités) ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -2
+                      },
+                      {
+                        "op": "faveurAcquittee",
+                        "niveaux": [
+                          "majeure"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "choix",
+                  "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                  "oui": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "non": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "statusMod",
+                          "amount": -1
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "choix",
+                "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                "oui": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "statusMod",
+                        "amount": -1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "faveurDue",
+                "niveaux": [
+                  "mineure"
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "activitesDuGroupe",
+                  "atLeast": 1,
+                  "who": "any"
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Acquitter la Faveur (1 Activité) ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "activitesDIntermede",
+                          "delta": -1
+                        },
+                        {
+                          "op": "faveurAcquittee",
+                          "niveaux": [
+                            "mineure"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "non": {
+                    "kind": "choix",
+                    "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                    "oui": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "non": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "statusMod",
+                            "amount": -1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "choix",
+                  "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                  "oui": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "non": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "statusMod",
+                          "amount": -1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "maison": "Oaths to Fulfil : la plus haute Faveur due est rappelée ; elle coûte une Activité si elle est Mineure, deux si elle est Majeure, trois si elle est Importante ; le refus fait perdre 1 au Standing"
+      },
+      {
+        "id": "karak-sombres-nouvelles",
+        "min": 42,
+        "max": 45,
+        "label": "Sombres nouvelles",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "42-45-grim-tidings",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3c57ec512b403bd4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": -1,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      },
+      {
+        "id": "karak-jugement-rendu",
+        "min": 46,
+        "max": 48,
+        "label": "Le jugement est rendu",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "46-48-judgement-rendered",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e7179e60fe5606af"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Plaider la cause de votre clan (Test de Savoir (Loi)) ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "savoir",
+                "spec": "loi"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "px",
+                    "amount": 25
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 50,
+                    "ops": [
+                      {
+                        "op": "px",
+                        "amount": 25
+                      }
+                    ],
+                    "sinon": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "parChance",
+                  "chance": 50,
+                  "ops": [
+                    {
+                      "op": "px",
+                      "amount": 25
+                    }
+                  ],
+                  "sinon": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Judgement Rendered : le plaideur qui échoue garde la chance sur deux de celui qui se tait"
+      },
+      {
+        "id": "karak-pas-de-quoi-se-plaindre",
+        "min": 49,
+        "max": 51,
+        "label": "Pas de quoi se plaindre",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "49-51-not-much-to-complain-about",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7cd7ccd729265b7a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-une-rancune",
+        "min": 52,
+        "max": 55,
+        "label": "Une rancune à porter",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "52-55-a-grudge-to-bear",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6f20f369789190e0"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "A Grudge to Bear : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-jours-sombres",
+        "min": 56,
+        "max": 58,
+        "label": "Des jours bien sombres",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "56-58-dark-days",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "50351705eba0c3f6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "vision-nocturne"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "vision-nocturne"
+                  },
+                  "enPlus": 1,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "vision-nocturne"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "karak-nouveaux-procedes",
+        "min": 59,
+        "max": 60,
+        "label": "De nouveaux procédés",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "59-60-new-tricks",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "914f8c7c5dc8217b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Défendre l’invention devant les anciens ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantReverseToken",
+                  "activite": {
+                    "id": "craft"
+                  },
+                  "illimite": true,
+                  "entreDeuxAventures": true
+                },
+                {
+                  "op": "grantReverseToken",
+                  "activite": {
+                    "id": "craft-5e"
+                  },
+                  "illimite": true,
+                  "entreDeuxAventures": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "New Tricks : l’invention est l’ouvrage que le héros fabrique cet intermède ; le respect perdu des anciens tient en une ligne de journal"
+      },
+      {
+        "id": "karak-respect-aux-anciens",
+        "min": 61,
+        "max": 63,
+        "label": "Respect aux anciens",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "61-63-respect-your-elders",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "cb853df05f414ed9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          },
+          {
+            "op": "freeReroll",
+            "competences": [
+              "savoir"
+            ],
+            "pourLaProchaineAventure": "jusquALaFin"
+          },
+          {
+            "op": "expertTrouve"
+          }
+        ]
+      },
+      {
+        "id": "karak-jeune-apprenti",
+        "min": 64,
+        "max": 66,
+        "label": "Un apprenti à la barbe courte",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "64-66-beardling-apprentice",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f5280f0ef708958d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          },
+          {
+            "op": "faveurAcquise",
+            "level": "mineure"
+          }
+        ],
+        "maison": "Beardling Apprentice : l’Assistance de l’apprenti tient en la Faveur qu’il doit"
+      },
+      {
+        "id": "karak-chasse-aux-gobelins",
+        "min": 67,
+        "max": 69,
+        "label": "La chasse aux gobelins",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "67-69-goblin-hunt",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c14f7131fe51f44a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "projectiles",
+              "spec": "arbalete"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "sum": [
+                        240,
+                        {
+                          "times": {
+                            "of": {
+                              "sl": true
+                            },
+                            "factor": 12
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "money",
+              "atLeast": {
+                "brass": 240
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -240
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "mineure",
+                    "sens": "due"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "karak-au-travail",
+        "min": 70,
+        "max": 73,
+        "label": "Le nez dans l’ouvrage",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "70-73-nose-to-the-grindstone",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0c8113f4c3e41cf1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 20
+          },
+          {
+            "op": "revenusDIntermede",
+            "pct": 30,
+            "competences": [
+              "resistance",
+              "metier"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "karak-filon-prometteur",
+        "min": 74,
+        "max": 76,
+        "label": "Un filon prometteur",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "74-76-promising-find",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0d1df15658f0796"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "carrieres": [
+              "mineur",
+              "mineur-5e"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDuMarche",
+            "prixDesMateriauxPct": -50
+          }
+        ]
+      },
+      {
+        "id": "karak-satisfaction-personnelle",
+        "min": 77,
+        "max": 80,
+        "label": "Satisfaction personnelle",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "77-80-personal-satisfaction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5d6b9522915aef27"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Personal Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-une-bonne-cuvee",
+        "min": 81,
+        "max": 83,
+        "label": "Une bonne cuvée",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "81-83-a-fine-batch",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5a16d93d6210cf5e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-digne-d-un-nain",
+        "min": 84,
+        "max": 85,
+        "label": "Digne d’un Nain",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "84-85-fit-for-a-dwarf",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3fdfffdcf8b30ba3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "reparerUnObjet",
+            "qualite": {
+              "id": "solide",
+              "value": 1
+            }
+          }
+        ],
+        "maison": "Fit for a Dwarf : l’objet se choisit parmi les armes et les armures du héros ; l’Atout gagné par l’objet intact est Solide, et aucune rune n’est offerte"
+      },
+      {
+        "id": "karak-festin",
+        "min": 86,
+        "max": 88,
+        "label": "Boire, manger et festoyer",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "86-88-eat-drink-and-make-merry",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8c3223e99db85d64"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          }
+        ],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Eat, Drink, and Make Merry : la rumeur apprise tient en une ligne de journal"
+      },
+      {
+        "id": "karak-nouveaux-tunnels",
+        "min": 89,
+        "max": 91,
+        "label": "De nouveaux tunnels",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-new-tunnels",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "57cf9e8cdcf9f0a5"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "New Tunnels : aucune expédition souterraine n’est jouée, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-runes-propices",
+        "min": 92,
+        "max": 94,
+        "label": "Des runes propices",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-auspicious-runes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f42cd9bb90445ee"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Auspicious Runes : aucune Activité Forger une rune n’est jouée, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-vieux-mentor",
+        "min": 95,
+        "max": 97,
+        "label": "Un vieux mentor avisé",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-wise-old-mentor",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "35acff3ca8559b2d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "competenceDeGain": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          }
+        ]
+      },
+      {
+        "id": "karak-satisfaction-ancestrale",
+        "min": 98,
+        "max": 100,
+        "label": "Satisfaction ancestrale",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-100-ancestral-satisfaction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "458cd379c6f03b4e"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Ancestral Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+      }
+    ]
+  },
+  {
+    "id": "reaction-de-l-idole",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Réaction de l’idole sauvage",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.49-59"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "reaction-de-l-idole"
+      }
+    },
+    "entries": [
+      {
+        "id": "idole-detruite",
+        "min": 1,
+        "max": 2,
+        "label": "Détruite",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "1–2",
+              "col": "Result",
+              "sum": "9da524f2f4893a93"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "banish",
+            "narration": "unravel"
+          }
+        ]
+      },
+      {
+        "id": "idole-effigie",
+        "min": 3,
+        "max": 4,
+        "label": "Idole de Gork (ou Mork)",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "3–4",
+              "col": "Result",
+              "sum": "4a9a2dc6f3f4a08d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "banish"
+          }
+        ],
+        "maison": "La moitié du NI d’un prochain Rituel tient en récit : aucune effigie n’est suivie d’un combat à l’autre."
+      },
+      {
+        "id": "idole-rage-passagere",
+        "min": 5,
+        "max": 6,
+        "label": "Rage passagère",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "5–6",
+              "col": "Result",
+              "sum": "a808b3c768f85710"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "L’Idole reste en scène : ses 1d10 jours de rage passent hors du combat."
+      },
+      {
+        "id": "idole-rage-durable",
+        "min": 7,
+        "max": 8,
+        "label": "Rage durable",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "7–8",
+              "col": "Result",
+              "sum": "1883edb97906689c"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "L’Idole reste en scène : ses 1d10 mois de rage passent hors du combat."
+      },
+      {
+        "id": "idole-possedee",
+        "min": 9,
+        "max": 10,
+        "label": "Possédée",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "9–10",
+              "col": "Result",
+              "sum": "b839bfb0ee8a9e6b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "copierCaracteristique",
+            "caracteristiques": [
+              "intelligence",
+              "force-mentale"
+            ]
+          }
+        ]
       }
     ]
   },

@@ -130,7 +130,7 @@ import {
   type Region,
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
-import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
+import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
 import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
@@ -691,7 +691,7 @@ function computeFreshStockLines(
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
       // Un objet au prix de son sujet se vend par spécialisation, une ligne chacune. CRB 097 l.15-17
       const parSujet = poolDeSpecs(t, cat).filter((spec) => sujetDeLObjet(t, spec, cat));
-      // Un objet dont le livre n'imprime pas le prix ne se tire pas au rayon.
+      // Sans prix (`catalogEntryOf`), aucun tirage au rayon.
       const auTirage = (cle: IdDArticle) => (catalogEntryOf(cle, cat)?.price ? av : null);
       return parSujet.length
         ? parSujet.map((spec) => ({ id: refKey(t.id, spec), label: refLabel('trappings', { id: t.id, spec }, undefined, cat), availability: auTirage(refKey(t.id, spec)) }))
@@ -1584,16 +1584,17 @@ function vendreLeLot(get: Get, set: Set): void {
 }
 
 /** Coût de réparation d'un objet endommagé (LDB 63 l.64 ; LDB 62 l.135), ou de l'ajustement d'une armure au héros `pour`
- *  (ADE3 22 l.27) — SOURCE UNIQUE lue par `reparerLObjet` et l'écran du marchand. */
-export function coutDeReparation(item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): Money {
+ *  (ADE3 22 l.27), au prix des matériaux du lieu (LSS 41 l.101) — SOURCE UNIQUE lue par `reparerLObjet` et l'écran du
+ *  marchand. */
+export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): Money {
   const trapping = ficheDObjetPorte(item, resolveTrapping);
-  return fromBrass(itemRepairCostBrass(item, trapping ? toBrass(priceToMoney(trapping.price)) * facteurDePrixDeLObjet(item, cat) : 0, cat, pour));
+  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, trapping ? toBrass(priceToMoney(trapping.price)) * facteurDePrixDeLObjet(item, cat) : 0, cat, pour)));
 }
 
 /** Refus de réparer `item`, ou de l'ajuster au héros `pour`, aux frais de son porteur `hero` : la raison affichée, ou `null`. Tombe dans
  *  `reparerLObjet`, lu par l'écran. */
-export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): RaisonDuRefus | null {
-  return refusDeBourse(hero, coutDeReparation(item, resolveTrapping, cat, pour), () => ({ motif: pour ? 'bourseInsuffisantePourLAjustement' : 'bourseInsuffisantePourLaReparation', objet: dataLabel(item.label) }));
+export function refusDeReparation(s: EtatDuMarche, hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): RaisonDuRefus | null {
+  return refusDeBourse(hero, coutDeReparation(s, item, resolveTrapping, cat, pour), () => ({ motif: pour ? 'bourseInsuffisantePourLAjustement' : 'bourseInsuffisantePourLaReparation', objet: dataLabel(item.label) }));
 }
 
 /** Chaque travail d'un artisan pour un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), sous sa
@@ -1603,7 +1604,7 @@ export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTr
 export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { cle: string; hero: Combatant; item: ItemInstance; pour?: Combatant; refus: RaisonDuRefus | null }[] {
   const contrepartie = contrepartieDeLEtal(s, m);
   const refusDuPrix = (hero: Combatant, item: ItemInstance, pour?: Combatant) =>
-    refusDeReparation(hero, item, resolveTrapping, cat, pour) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(item, resolveTrapping, cat, pour));
+    refusDeReparation(s, hero, item, resolveTrapping, cat, pour) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat, pour));
   return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => (hero.items ?? []).flatMap((item) => [
     ...(degatsSubis(item) > 0 ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
     ...(essaiPour(item, hero, cat) === 'mal' ? [{ cle: cleDuTravail(item.uid, true), hero, item, pour: hero, refus: refusDuPrix(hero, item, hero) }] : []),
@@ -1618,7 +1619,7 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const etal = garanti(s.merchant, 'marchand', 'échoppe ouverte');
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const { hero, item, pour } = garanti(objetsAReparer(s, etal, resolveTrapping, cat).find((o) => o.cle === cle), cle, 'travail de l’artisan');
-  const cout = coutDeReparation(item, resolveTrapping, cat, pour);
+  const cout = coutDeReparation(s, item, resolveTrapping, cat, pour);
   const debits = soloPayer(hero.id, cout);
   payWithAllocation(get, set, { debits, motif: 'reparation' });
   const receveur = contrepartieDeLEtal(s, etal)?.receveur;

@@ -370,12 +370,12 @@ Les zones indiquées sur le rempart sont surveillées par un seul hors-la-loi qu
 
 En plus des habituelles récompenses pour une bonne interprétation, et pour avoir eu de brillantes idées, des points d'expérience devraient être attribués pour ce qui suit :
 
-- Y 20 points pour tout Personnage empêchant la bombe d'exploser.
-- Y 20 points pour chaque Personnage qui empêche Lauengram d'atteindre le château.
-- Y 40 points chacun pour la capture d'Annalisa vivante.
-- Y 20 points chacun pour découvrir l'emplacement de la Flamme bleue.
-- Y 20 points chacun pour obtenir la prime du Comte.
-- Y Si les Personnages sont capturés par les Flèches noires et doivent être libérés, la somme des points d'expérience devrait être réduite d'environ un quart.
+- 20 points pour tout Personnage empêchant la bombe d'exploser.
+- 20 points pour chaque Personnage qui empêche Lauengram d'atteindre le château.
+- 40 points chacun pour la capture d'Annalisa vivante.
+- 20 points chacun pour découvrir l'emplacement de la Flamme bleue.
+- 20 points chacun pour obtenir la prime du Comte.
+- Si les Personnages sont capturés par les Flèches noires et doivent être libérés, la somme des points d'expérience devrait être réduite d'environ un quart.
 
 #### ANNALISA KESSLER - CHEF DE BANDE (BRONZE 4)
 

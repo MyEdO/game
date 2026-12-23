@@ -721,7 +721,6 @@ import {
   heightAt,
   surfaceDAtterrissage,
   structureIsDown,
-  structureDownKey,
   climbEdgeBetween,
   tileAt,
   type VictoryCondition,
@@ -788,7 +787,7 @@ import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
-import { meleeWarMachineHullOf, pushCrewOk } from './siegePush';
+import { pushCrewOk } from './siegePush';
 import { executerPoussee, preparerPoussee } from './pousseeDeCombat';
 import {
   fearSourceFor,
@@ -1088,6 +1087,7 @@ import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 import { effetsAgissants } from '../engine/suspension';
 import { chancesDuJet, conditionsTenues, soldeAttendu } from './soldeDuJet';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
@@ -1219,14 +1219,13 @@ export function banRangedActive(battle: BattleState | null | undefined): boolean
   return battle?.banRanged ?? (battle?.victoryCondition?.type === 'firstBlood');
 }
 
-/** Rencontre de SIÈGE effective (`EncounterDef.siege` — #1680, commentaire 5546039260 du 2026-09-04, verbatims
- *  au foyer unique : JSDoc de `siege`, `data/schemas/defs-scenes/scene.ts`) — SEUL point
- *  de résolution, consommé par `buildAiInput` pour offrir (ou non) les structures destructibles au
- *  choix de cible de l'IA. Défaut LITTÉRAL `false` : contrairement à `banRangedActive`, rien n'est
- *  dérivé d'un autre champ — ni de `victoryCondition`, ni de la présence d'une structure dans la
- *  scène. L'auteur déclare le siège, ou il n'y en a pas. */
-export function siegeActif(battle: BattleState | null | undefined): boolean {
-  return battle?.siege === true;
+/** Le combattant `c` est-il du camp ASSAILLANT d'une rencontre de siège (`EncounterDef.siege` — #1680, commentaire
+ *  5546039260 du 2026-09-04, verbatims au foyer unique : JSDoc de `siege`, `data/schemas/defs-scenes/scene.ts`) — SEUL
+ *  point de résolution, consommé par `buildAiInput` pour offrir (ou non) les structures destructibles au choix de cible
+ *  de l'IA. Rien n'est dérivé d'un autre champ, ni de `victoryCondition`, ni de la présence d'une structure dans la
+ *  scène. MyEdO/game#7566 */
+export function assiege(battle: BattleState, c: Combatant): boolean {
+  return battle.siege !== undefined && campOf(c) === (battle.siege === 'ennemis' ? 'hostile' : 'groupe');
 }
 
 function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: Combatant[], cat: Catalogue): boolean {
@@ -1382,7 +1381,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   if (!surprised.length || !ambushers.length) return;
   // LDB 13 l.77 ; LDB 85 l.152-154 (Furtif → `attackerBonusSL`)
   const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
-  const sneakDR = skillDRBonus(sneak, { id: 'discretion' }, undefined, cat); // Furtif : +Bonus d'Agilité au DR (donnée : passive skillDRBonus)
+  const sneakDR = skillDRBonus(sneak, { id: 'discretion' }, { milieux: milieuxDuTest(get(), sneak.id, { skill: { id: 'discretion' } }) }, cat); // LDB 85 l.29, l.152-154
   // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
   // Test de Perception (+0) cadence-aware — réussite = pas de Surprise, échec = Surpris.
   // `sense` NON posé sur les deux Tests ci-dessous (Surprise ET Vigilance) — DÉCISION, pas un oubli :
@@ -7441,19 +7440,7 @@ function isSpellActive(spell: SpellData, caster: Combatant, battle: BattleState 
  * d'enfourcher » (Mouvement consommé) — l'appelant le force à 0 le cas échéant.
  */
 function ciblesDeStructureIA(battle: BattleState, acteur: Combatant, cat: Catalogue): Combatant[] {
-  if (!siegeActif(battle)) return [];
-  const assaillant = campOf(acteur) === 'hostile';
-  const condition = battle.victoryCondition;
-  const chef = acteur.mannedPoste?.crewIds?.[0] === acteur.id;
-  const objectif = campOf(acteur) === 'groupe' && chef && condition?.type === 'destroyStructure'
-    && meleeWarMachineHullOf(acteur, battle.combatants, cat) ? condition.edge : null;
-  if (!assaillant && !objectif) return [];
-  const cleObjectif = objectif && structureDownKey(objectif.x, objectif.y, objectif.side, objectif.z);
-  return battle.combatants.filter((cible) => {
-    if (!isStructure(cible) || isOutOfAction(cible, cat) || !cible.pos) return false;
-    const arete = cible.structureEdge;
-    return assaillant || (!!arete && structureDownKey(arete.x, arete.y, arete.side, arete.z) === cleObjectif);
-  });
+  return assiege(battle, acteur) ? battle.combatants.filter((cible) => isStructure(cible) && !isOutOfAction(cible, cat) && !!cible.pos) : [];
 }
 
 export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { resolveTrapping: TrappingResolver } {
@@ -7554,7 +7541,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() })
         .flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []))
       : [],
-    structures: campOf(enemy) === 'hostile' && siegeActif(battle) ? cibles : undefined,
+    structures: assiege(battle, enemy) ? cibles : undefined,
     ...(cibles.length ? {
       meleeDeStructure: {
         cibles, combattants: battle.combatants,

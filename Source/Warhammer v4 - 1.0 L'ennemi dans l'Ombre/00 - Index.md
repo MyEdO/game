@@ -377,11 +377,11 @@ De même, *Ombres sur Bögenhafen* fournissait aux MJ toute une ville qu'il éta
 
 Cette version Director's Cut suit le même modèle et mélange aventures et éléments de contexte afin d'être plus qu'une simple campagne. S'y ajoutent les cinq **Compagnons** de **L'Ennemi Intérieur,** chacun d'entre eux étant rempli de détails sur l'univers et de scénarios enrichissant cette saga et jouer longtemps après la fin de **L'Ennemi Intérieur**.
 
-- 0 Le volume 2 : **Mort sur le Reik** est le volet suivant. Il contient des informations détaillées sur les grands fleuves de l'Empire, les gens qui les parcourent, et le quotidien de ceux qui vivent sur leurs rives, ainsi que des règles pour le transport et le commerce des marchandises.
-- 0 Le volume 3 : **Le Pouvoir derrière le Trône** propose une aventure à Middenheim, l'une des plus grandes cités de l'Empire, où de nombreux autres scénarios peuvent se dérouler.
-- 0 Le volume 4 : **Le Rat Cornu** s'intéresse aux vils skaven, une espèce d'hommes-rats du Chaos qui parcourt les profondeurs du Vieux Monde à la recherche de pierres magiques connues sous le nom de malepierres.
+- Le volume 2 : **Mort sur le Reik** est le volet suivant. Il contient des informations détaillées sur les grands fleuves de l'Empire, les gens qui les parcourent, et le quotidien de ceux qui vivent sur leurs rives, ainsi que des règles pour le transport et le commerce des marchandises.
+- Le volume 3 : **Le Pouvoir derrière le Trône** propose une aventure à Middenheim, l'une des plus grandes cités de l'Empire, où de nombreux autres scénarios peuvent se dérouler.
+- Le volume 4 : **Le Rat Cornu** s'intéresse aux vils skaven, une espèce d'hommes-rats du Chaos qui parcourt les profondeurs du Vieux Monde à la recherche de pierres magiques connues sous le nom de malepierres.
 
-0 Le volume 5 : **L'Empire en Ruines** conclut la campagne, détaille les classes militaires et politiques de l'Empire, et fournit également des informations sur Altdorf, la capitale de l'Empire.
+- Le volume 5 : **L'Empire en Ruines** conclut la campagne, détaille les classes militaires et politiques de l'Empire, et fournit également des informations sur Altdorf, la capitale de l'Empire.
 
 Pris ensemble, les cinq livres de la campagne et les cinq compagnons contiennent tout ce dont vous aurez besoin pour créer une quantité quasiment infinie de scénarios impliquant toutes sortes de menaces intérieures, afin de permettre aux aventuriers de sauver l'Empire encore et encore.
 

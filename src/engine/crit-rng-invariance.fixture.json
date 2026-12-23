@@ -1905,7 +1905,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "corps",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -1938,7 +1938,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "corps",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -2023,7 +2023,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -2213,7 +2213,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -2549,7 +2549,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "corps",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -2649,7 +2649,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -2793,7 +2793,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -3469,7 +3469,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -3589,7 +3589,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -8342,7 +8342,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -8414,7 +8414,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -8555,7 +8555,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -8767,7 +8767,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -9073,7 +9073,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -9156,7 +9156,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -10935,7 +10935,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -11055,7 +11055,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -12484,7 +12484,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -12535,7 +12535,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -12634,7 +12634,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -12696,7 +12696,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -15031,7 +15031,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -15103,7 +15103,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -15244,7 +15244,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -15456,7 +15456,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -17007,7 +17007,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -17090,7 +17090,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -18994,7 +18994,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -19114,7 +19114,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -20143,7 +20143,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -20215,7 +20215,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-autre-majeure",
         "location": "brasD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "kind": "dechirure",
         "severity": "majeur",
         "recoveryDays": 54,
@@ -20356,7 +20356,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -20568,7 +20568,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -22010,7 +22010,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeG",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",
@@ -22111,7 +22111,7 @@
         "label": "Déchirure musculaire (Majeure)",
         "traumaId": "dechirure-jambe-majeure",
         "location": "jambeD",
-        "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+        "desc": "L'un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question.\n\nSubissez les mêmes effets que pour *Déchirure musculaire (Mineure)*, mais les pénalités passent à -20 pour tous les Tests.",
         "ops": [
           {
             "op": "moveScale",

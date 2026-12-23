@@ -3,7 +3,9 @@
  * que son appel pose ou son refus. LDB 12 l.189 ; #6561
  */
 import { describe, it, expect } from 'vitest';
-import { surUnBancHorsTest } from '../../src/noyau/banc.testkit';
+import { ouvrirLeBanc, surUnBancHorsTest } from '../../src/noyau/banc.testkit';
+import { catalogueAvec } from '../../src/data/catalogueAvec.testkit';
+import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../../src/noyau/betesDeFixture.testkit';
 import { runFlow } from '../../src/noyau/combatEffects';
 import { testFlow } from '../../src/noyau/monde/flow';
 import { EMPTY_FLOW } from '../../src/engine/flowCore';
@@ -25,5 +27,17 @@ describe('participants d’un Test de groupe à l’hôte texte', () => {
     expect(vue.fenetre?.selection).toMatchObject({ choisies: ['h2'] });
     expect(rendreLaVue(vue).join(' ')).toContain(
       `${t('reglage.participants')} : [h2] · h1 → [h2, h1] · h2 → fermé : ${humanizeRefus({ motif: 'sansParticipant' })}`);
+  });
+
+  it('la ligne du Test nomme la bête de chasse qui aide (DSLF 126 l.61)', () => {
+    const CHASSE = 'chasse-de-fixture';
+    const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
+      ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
+    } as never), etat: { party: [heros('h1', 30)] } });
+    banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined, undefined,
+      { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
+    expect(rendreLaVue(projeter(banc.getState(), 0, 0)).join(' ')).toMatch(/ \(Rex\) : \+10/);
   });
 });
