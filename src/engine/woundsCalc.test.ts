@@ -2,6 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { woundsFromHit } from './woundsCalc';
+import { itemFromTrappingById, recomputeLoadout } from './items';
+import { applyOps } from './ops';
+import { idsDeTest } from './idsDeTest.testkit';
+import { blesseDeTest } from './combattantDeTest.testkit';
+import { makeRNG } from './dice';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { immuniseALEtat } from './conditions';
+import { LOCALISATIONS_DE_COUP } from './localisations';
 import { structureCombatant } from './structures';
 import type { Weapon, Combatant } from './types';
 
@@ -57,5 +65,43 @@ describe('woundsFromHit — Inoffensive (LDB 62 l.327)', () => {
     const canon = mkWeapon({ label: 'Canon', type: 'distance', qualities: [{ id: 'siege' }] });
     const struct = structureCombatant(entreeDe('structures', 'porte', cat)!, undefined, cat);
     expect(woundsFromHit(canon, struct, undefined, 10, 0, 1, undefined, cat)).toBe(18); // BE 2 (E20) → 20 dégâts (×2 Siège) - 2 = 18
+  });
+});
+
+/** L'Armure draconique de la donnée réelle. HEPG 09 l.80-85 */
+describe('Armure draconique (HEPG 09 l.80-85)', () => {
+  const porteur = (...pieces: string[]): Combatant => {
+    const c = blesseDeTest(40, { ...target(0), items: pieces.map((id) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: true })) });
+    recomputeLoadout(c);
+    return c;
+  };
+  const perdues = (c: Combatant, op: object): number => {
+    applyOps(c, [{ op: 'wounds', amount: 20, ...op }] as never, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'corps' });
+    return 40 - c.wounds.current;
+  };
+  const SOUFFLE = { typeDeDegats: { id: 'feu' }, ignoreAP: true, ignoreTB: false };
+
+  it('une attaque de feu qui ignore l’armure ne l’ignore pas et y rencontre le double de ses PA', () => {
+    expect(perdues(porteur('plastron'), SOUFFLE), 'plates ordinaires ignorées : 20 - BE 3').toBe(17);
+    expect(perdues(porteur('plastron-draconique'), SOUFFLE), '20 - BE 3 - PA 2 × 2').toBe(13);
+    expect(perdues(porteur('plastron-draconique'), { ignoreAP: false, ignoreTB: false }), 'hors chaleur : PA 2').toBe(15);
+    expect(perdues(porteur('plastron-draconique'), { ...SOUFFLE, typeDeDegats: { id: 'froid' } }), 'froid : ignorée').toBe(17);
+  });
+
+  it('l’État En flammes d’un coup est écarté à la Localisation couverte, à elle seule', () => {
+    const flammes = (location: 'corps' | 'tete') => {
+      const c = porteur('plastron-draconique');
+      applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location });
+      return c.conditions.length;
+    };
+    expect(flammes('corps')).toBe(0);
+    expect(flammes('tete')).toBe(1);
+  });
+
+  it('sans Localisation, seule l’armure complète en protège', () => {
+    const complete = porteur('plastron-draconique', 'brassards-draconiques', 'jambieres-draconiques', 'heaume-draconique');
+    expect(new Set(complete.items!.flatMap((i) => i.locs ?? [])).size).toBe(LOCALISATIONS_DE_COUP.length);
+    expect(immuniseALEtat(complete, 'en-flammes', catalogueDuProcessus())).toBe(true);
+    expect(immuniseALEtat(porteur('plastron-draconique', 'heaume-draconique'), 'en-flammes', catalogueDuProcessus())).toBe(false);
   });
 });

@@ -137,6 +137,7 @@ import { isOptionalNote, type TraitList } from '../../engine/statEntry';
 import type { TraitPose, TrappingRef } from '../../data/schemas/grammaire/reference';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
 import { damageString } from '../../engine/items';
+import { prixDeLaFiche } from '../../engine/qualities/craftEconomy';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
@@ -148,7 +149,7 @@ import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
 import type { OutcomeBand } from '../../engine/activities';
 import { traitArgSkeleton, traitLisible } from '../../engine/traits/dispatch';
-import { resolveQualities } from '../../engine/qualities/dispatch';
+import { encDeLObjet, resolveQualities } from '../../engine/qualities/dispatch';
 import {
   CHAR_KEYS,
   CHAR_LABELS,
@@ -1762,7 +1763,7 @@ const CODEX_SPECS = {
       const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), removedQualities: t.removedQualities, subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
         sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
-        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(t.price)), fact(tr('codex.fiche.enc2'), t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
+        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
         sections: sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
           chips(tr('codex.fiche.atoutsAuChoix'), auChoix.map((id) =>

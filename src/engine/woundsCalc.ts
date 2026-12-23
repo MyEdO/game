@@ -8,6 +8,7 @@ import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
+import { paContreLesTypes, typesDeDegatsDeLArme } from './armureResistante';
 import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
 import type { GameOp } from './ops';
 import { talentDamageReduction } from './combatFeatures/dispatch';
@@ -62,6 +63,7 @@ export function woundsFromHit(
     for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type));
   }
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
+  if (location && weapon) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, () => typesDeDegatsDeLArme(weapon, cat), cat); // HEPG 09 l.82-85
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
   return Math.max(minWounds, totalDamage - (tb + effAP));
 }

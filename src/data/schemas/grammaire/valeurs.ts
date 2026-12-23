@@ -669,7 +669,7 @@ export const specsSchema = listeCle(specEntrySchema, 'id', { espace: {} });
 // (`src/engine/combatFeatures/types.ts`) est la sortie.
 // ============================================================================
 
-export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'beni', 'chaos']);
+export const castingKindSchema = enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Invocation', beni: 'Béni', chaos: 'Magie du Chaos' });
 
 /** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 ; CRB 021 l.141 ;
  *  LDB 41 l.170 ; AA 13 l.57 */

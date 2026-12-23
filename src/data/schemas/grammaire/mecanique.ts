@@ -21,6 +21,7 @@ import {
   objetDonneSpecialisableSchema,
   OBJETS_DU_PROJET,
   environnementDeSceneSchema,
+  castingKindSchema,
 } from './valeurs';
 import { proseNommee } from './prose';
 import { geoleSchema, graviteSchema, issueDuDelitSchema } from './justice';
@@ -843,7 +844,7 @@ const DECLARATIONS_D_OPS = {
    *  LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement. */
   freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), surEchecSeulement: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
-  ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity') }), { op: { label: "opération" } }),
+  ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity'), psychologies: refs('psychology', { min: 1 }).optional() }), { op: { label: "opération" }, psychologies: { label: 'psychologies ignorées', hint: 'Absent : Animosité et Préjugé', texte: { regime: "technique" } } }),
   interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus') }), { op: { label: "opération" } }),
   martyr: nommerChamps(z.strictObject({ op: z.literal('martyr') }), { op: { label: "opération" } }),
   reduceToZero: nommerChamps(z.strictObject({ op: z.literal('reduceToZero') }), { op: { label: "opération" } }),
@@ -1078,6 +1079,8 @@ const DECLARATIONS_D_OPS = {
     ignoreAP: z.boolean().optional(),
     bypassArmour: armourBypassSchema.optional(),
     apFrom: apFromSchema.optional(),
+    /** HEPG 09 l.82 */
+    typeDeDegats: ref('damageType').optional(),
     /** La Localisation touchée se tire au d100 (`hitLocationByShape`). LDB 13 l.137-145 ; Lustria 83 l.115 */
     localisationAuHasard: z.literal(true).optional(),
     min: z.number().optional(),
@@ -1087,7 +1090,7 @@ const DECLARATIONS_D_OPS = {
     critiqueAZero: z.boolean().optional(),
     /** CRB 042 l.53 */
     jusquAZero: z.boolean().optional(),
-  }).refine((o) => !o.localisationAuHasard || o.apFrom === undefined, { path: ['apFrom'], message: 'Une Localisation tirée au hasard lit ses propres PA.' }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, ignoreTB: { label: "ignore le Bonus d’Endurance" }, ignoreAP: { label: "ignore les PA" }, bypassArmour: { label: "armure percée" }, apFrom: { label: "PA lus à" }, localisationAuHasard: { label: "Localisation tirée au hasard" }, min: { label: "minimum" }, extraAP: { label: "PA additionnels" }, weaponHit: { label: "coup d’arme" }, critiqueAZero: { label: "Critique dès 0 Blessure", hint: "La perte qui mène à 0 Blessure ouvre la Blessure critique" }, jusquAZero: { label: "s’arrête à 0 Blessure" } }),
+  }).refine((o) => !o.localisationAuHasard || o.apFrom === undefined, { path: ['apFrom'], message: 'Une Localisation tirée au hasard lit ses propres PA.' }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, ignoreTB: { label: "ignore le Bonus d’Endurance" }, ignoreAP: { label: "ignore les PA" }, bypassArmour: { label: "armure percée" }, apFrom: { label: "PA lus à" }, typeDeDegats: { label: "Type de Dégâts", hint: "L’armure qui résiste à ce Type n’est pas ignorée et compte double" }, localisationAuHasard: { label: "Localisation tirée au hasard" }, min: { label: "minimum" }, extraAP: { label: "PA additionnels" }, weaponHit: { label: "coup d’arme" }, critiqueAZero: { label: "Critique dès 0 Blessure", hint: "La perte qui mène à 0 Blessure ouvre la Blessure critique" }, jusquAZero: { label: "s’arrête à 0 Blessure" } }),
   ap: nommerChamps(z.strictObject({
     op: z.literal('ap'),
     loc: hitLocationSchema.optional(),
@@ -1928,7 +1931,10 @@ const DECLARATIONS_D_OPS = {
   testDAgir: nommerChamps(z.strictObject({ op: z.literal('testDAgir'), characteristic: charKeySchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" } }),
   /** LDB 09 l.481 ; CRB 028 l.222 */
   mouvementOuAction: nommerChamps(z.strictObject({ op: z.literal('mouvementOuAction') }), { op: { label: "opération" } }),
-  incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema, sorts: nommerChamps(z.strictObject({
+    domaines: refs('domain', { min: 1 }).optional(),
+    familles: z.array(castingKindSchema).min(1).optional(),
+  }), { domaines: { label: 'Domaines', texte: { regime: "technique" } }, familles: { label: 'familles de sorts' } }).optional() }), { sorts: { label: 'sorts affaiblis', hint: 'Absent : tous' }, op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   castPenalty: nommerChamps(z.strictObject({
     op: z.literal('castPenalty'),
     skill: refOuSpec('skill').optional(),
@@ -3984,7 +3990,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   subsisterAvecPeu: 'Subsister avec la moitié des vivres',
   nourriParLeFourrage: 'Nourri par tout Test de fourrage du groupe',
   nourrirLesSiens: 'Se nourrir et nourrir les siens',
-  ignoreAnimosity: 'Ignore Préjugés/Animosités',
+  ignoreAnimosity: 'Ignore des psychologies (Préjugés/Animosités)',
   weatherWard: 'Immunité aux intempéries',
   assiseFerme: 'Insensible au Surnombre et au flanc',
   deathWard: 'Suspendre la mort',

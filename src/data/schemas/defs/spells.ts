@@ -8,6 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
+import { castingKindSchema } from '../grammaire/valeurs';
 import { conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema } from '../grammaire/mecanique';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
@@ -75,7 +76,7 @@ const champs = {
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
-  family: z.enum(['mineure', 'arcane', 'invocation', 'beni', 'chaos']),
+  family: castingKindSchema,
   cn: z.number().nullable(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),

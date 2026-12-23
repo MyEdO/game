@@ -9,6 +9,7 @@ import {
 } from './elan';
 import { featuresOf } from './combatFeatures/dispatch';
 import { retraitsDifferes, traitPassiveMods } from './traits/dispatch';
+import { etatEcarteParLArmure } from './armureResistante';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -749,9 +750,9 @@ export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boo
 }
 
 /** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses passifs (`passiveMods`), d'un de ses Traits, inhérent
- *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non. EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
+ *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non, ou une armure complète qui résiste à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
-  return [
+  return etatEcarteParLArmure(c, id, undefined, cat) || [
     ...passiveMods(c, cat).map((m) => m.op),
     ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),

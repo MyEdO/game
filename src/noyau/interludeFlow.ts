@@ -950,11 +950,11 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, trappi
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
   // Gamme/Disponibilité/matériaux : dérivation PARTAGÉE avec le catalogue UI (craftSpecOf).
-  const spec = t && craftSpecOf(t, facteurDePrixALaNaissance(t, h?.size, cat));
+  const spec = t && craftSpecOf(t, facteurDePrixALaNaissance(t, h?.size, cat), cat);
   if (!st || !h || !metier || !id || !t || !spec) return;
   const { tier, avail } = spec;
   const materials = coutDesMateriaux(get(), spec.materialsBrass);
-  const target = craftTarget(tier, avail, atouts.length, defauts.length);
+  const target = craftTarget(tier, avail, spec.atouts + atouts.length, defauts.length);
   const debits = soloPayer(heroId, fromBrass(materials));
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   // `payWithAllocation` remplace l'entrée `party` du héros débité (nouvelle référence) — re-résoudre

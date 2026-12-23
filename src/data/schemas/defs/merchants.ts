@@ -6,6 +6,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../grammaire/collection-cle';
+import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { document } from '../grammaire/document';
@@ -35,19 +36,24 @@ const licencesDeGuilde = affinerAvecCatalogues(z.array(ref('trapping')), (lire) 
 });
 export const licencesDeGuildeSchema = marquerCollection(licencesDeGuilde, marqueDeListe<{ id: string }>('id'));
 
+/** Familles d'objets : catégories et groupes, chacun absent sans filtre. */
+const famillesDObjetsSchema = nommerChamps(z.strictObject({
+  /** CATÉGORIES de catalogue (`TrappingData.categorie`), valeurs ⊆ le vocabulaire de `trappings.json`. */
+  categories: z.array(trappingCategorieSchema).optional(),
+  /** Groupes d'objet (`TrappingData.subType`), axe DISTINCT des catégories. */
+  subTypes: refs('weaponGroup').optional(),
+}), { categories: { label: 'catégories' }, subTypes: { label: 'groupes d’objets' } });
+
 const doc = document(
   'merchants',
   famille,
   {
-    category: nommerChamps(z.strictObject({
-      /** CATÉGORIES de catalogue vendues (`TrappingData.categorie`) — mesuré : 1 porteur, valeurs ⊆ le
-       *  vocabulaire de `trappings.json`. Absent = pas de filtre par catégorie. */
-      categories: z.array(trappingCategorieSchema).optional(),
-      /** Groupes d'objet vendus (`TrappingData.subType`) — axe DISTINCT des catégories. */
-      subTypes: refs('weaponGroup').optional(),
-    }), { categories: { label: 'catégories' }, subTypes: { label: 'groupes d’objets' } }),
+    category: famillesDObjetsSchema,
     resaleRate: tauxDeRachatSchema,
     buyMarkup: majorationDAchatSchema.optional(),
+    qualitesMinimales: qualitesMinimalesSchema.optional(),
+    tarifs: tarifsSchema.optional(),
+    exclus: exclusSchema.optional(),
     bargainSkill: z.number(),
     restockDays: joursDeReassortSchema.optional(),
     licencesDeGuilde: licencesDeGuildeSchema.optional(),
@@ -61,6 +67,9 @@ const doc = document(
     category: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
     resaleRate: { label: 'Taux de rachat', hint: 'Part du prix listé payée sur un Marchandage de vente gagné' },
     buyMarkup: { label: 'Majoration d’achat', hint: 'Multiplicateur du prix listé à l’achat (1 = prix normal)' },
+    qualitesMinimales: { label: 'Qualités minimales', hint: 'Atouts de Fabrication que porte au moins tout objet vendu : ils entrent au prix, jamais à la Disponibilité' },
+    tarifs: { label: 'Tarifs propres', hint: 'Prix et Disponibilité de ce marchand, à la place de ceux de la fiche' },
+    exclus: { label: 'Objets exclus', hint: 'Possessions que ce marchand ne vend jamais' },
     bargainSkill: { label: 'Valeur de Marchandage', hint: 'Valeur opposée au Test de Marchandage du client' },
     restockDays: { label: 'Délai de réassort', hint: 'Jours écoulés avant que le stock ne soit re-tiré' },
     licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Licences dont les contacts peuvent renseigner le client sur les articles de ce négoce' },

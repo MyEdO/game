@@ -92,7 +92,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability, type CapaciteDObjet } from './capabilities';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
-  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
+  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isHeld, isWeaponActive, type WeaponLoadState,
 } from './weaponLoad';
 import { ligneDeRegle } from './reglesChiffrees';
 import type { RuleId } from './ruleRefs';
@@ -914,7 +914,7 @@ export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcess
   return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
 }
 
-/** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
+/** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · HEPG 09 l.74 · #616 */
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
   return (items ?? []).reduce((s, i) => s + encombrementPorte(i, cat), 0);
 }
@@ -925,7 +925,7 @@ export function encombrementPorte(i: GabaritDObjet, cat: Catalogue): number {
   if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
   const enc = encDeLObjet(i, cat);
   const worn = !!i.equipped && isWearable(i, cat);
-  const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
+  const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : Math.max(enc, qualiteACapacite(i, 'encTransporteMin', cat)?.qualite.caps?.encTransporteMin ?? 0);
   const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
   return Math.max(0, eff) + moneyEnc;
 }
@@ -1025,6 +1025,11 @@ export function isCapeItem(it: GabaritDObjet): boolean {
 /** Le port sanglé se choisit sur la fiche. CRB 087 l.38 ; AA 08 l.234 */
 export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean {
   return sePorteAReception(it) || peutSeSangler(it, cat);
+}
+
+/** L'objet `it` de `c` lui sert-il : ce qui se porte ne vaut que porté, le reste vaut possédé. DSLF 125 l.16 ; MDG 14 l.275 */
+export function sertAuPorteur(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !isWearable(it, cat) || isHeld(c, it);
 }
 
 /** Les objets portés dès la remise. LDB 61 l.21 ; AA 08 l.234 */

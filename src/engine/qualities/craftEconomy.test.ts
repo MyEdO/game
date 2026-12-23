@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { QualityInstance } from '../types';
-import { craftEncDelta } from './dispatch';
-import { atoutsMinimaux, craftPriceFactor, shiftAvailability, craftAtoutCount, craftDefautCount } from './craftEconomy';
+import { craftEncDelta, encDeLObjet } from './dispatch';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { atoutsMinimaux, prixDeLaFiche, craftPriceFactor, shiftAvailability, craftAtoutCount, craftDefautCount } from './craftEconomy';
 
 const qualiteDObjet = {
   type: 'qualities',
@@ -104,4 +106,17 @@ it('lit le prix, l’Encombrement et la Disponibilité sous le catalogue reçu',
   expect(lire(catA)).toEqual({ prix: 2, encombrement: -1, disponibilite: 'rare' });
   expect(lire(catB)).toEqual({ prix: 0.5, encombrement: 1, disponibilite: 'commune' });
   expect(lire(catA)).toEqual({ prix: 2, encombrement: -1, disponibilite: 'rare' });
+});
+
+describe('Pièces d’ithilmar et d’armure draconique au prix imprimé (HEPG 09 l.50-66, l.173)', () => {
+  it.each([
+    ['plastron-en-ithilmar', 1280, 1], ['heaume-ouvert-en-ithilmar', 256, 0], ['brassards-en-ithilmar', 1024, 1], ['jambieres-en-ithilmar', 1280, 1],
+    ['heaume-en-ithilmar', 384, 0], ['heaume-ithiltaen', 1536, 0],
+    ['plastron-draconique', 10240, 3], ['heaume-ouvert-draconique', 2048, 1], ['brassards-draconiques', 8192, 3], ['jambieres-draconiques', 10240, 3], ['heaume-draconique', 3072, 2],
+    ['cape-de-lion-blanc', 20, 2], ['baton-du-bosquet-eternel', 350, 1],
+  ])('%s : %i CO, Enc %i', (id, co, enc) => {
+    const t = entreeDe('trappings', id, catalogueDuProcessus())!;
+    expect(prixDeLaFiche(t)).toEqual({ gold: co, silver: 0, brass: 0 });
+    expect(Math.max(0, encDeLObjet({ ...t, subType: t.subType?.id, enc: t.enc as number }))).toBe(enc);
+  });
 });
