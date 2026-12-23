@@ -15,18 +15,11 @@
           "4e/creation#étape-7--groupe",
           "4e/creation#étape-8--insuffler-la-vie",
           "4e/creation#étape-9--progression",
-          "4e/creation#supplément-middenheim--3-origines-humaines",
           "4e/creation#supplément-ade-i--nouvelles-carrières-de-départ",
           "4e/creation#suppléments-aa-et-vdm--seconds-jets-de-carrière",
           "5e/creation#1-espèce--choix-ou-tirage",
           "5e/creation#random-talents--table-verbatim",
-          "5e/creation#humains-reiklanders",
-          "5e/creation#nains",
-          "5e/creation#halflings",
-          "5e/creation#hauts-elfes",
-          "5e/creation#elfes-sylvains",
           "5e/creation#2-classe-et-carrière",
-          "5e/creation#random-class-and-career-table--table-verbatim",
           "5e/creation#3-caractéristiques--méthodes-a-b-c",
           "5e/creation#characteristic-table--table-verbatim",
           "5e/creation#caractéristiques-dune-espèce-du-bestiaire",
@@ -41,18 +34,11 @@
           "5e/creation#oh-fickle-fate--1-fate",
           "5e/creation#6-personnalité-et-histoire",
           "5e/creation#créer-un-magicien-ou-un-prêtre",
-          "4e/carrieres#origines-norses-et-personnages-norses-mdg",
-          "4e/carrieres#classe-côtier-mdg",
-          "4e/lustrie#table-lustrienne-des-classes-et-carrières",
-          "4e/lustrie#personnages-ogres-en-lustrie",
-          "4e/creation#origines-du-nordland--salzenmund-73"
+          "4e/carrieres#classe-côtier-mdg"
         ],
         "dites": [
           "4e/creation#résumé-des-9-étapes",
           "4e/creation#option-100-points",
-          "4e/creation#noms-nains--suffixes-patronymiques",
-          "4e/creation#noms-gnomes--prénoms-clans-et-pseudonymes",
-          "4e/creation#noms-ogres--nom-traditionnel-ou-reiklander",
           "5e/creation#les-six-étapes",
           "5e/creation#report-de-lespèce-sur-la-feuille",
           "4e/creation#prétirés-officiels--fiches-imprimées",
@@ -75,32 +61,9 @@
           "4e/lustrie#carrière--trailblazer-itinérants",
           "4e/lustrie#dix-compétences-au-premier-niveau-de-carrière",
           "5e/carrieres#index-des-carrières-du-livre-de-base",
-          "5e/carrieres#dotations-des-carrières-absentes-de-la-v4"
-        ]
-      },
-      {
-        "titre": "Être un Haut Elfe",
-        "sections": [
-          "4e/creation#être-un-haut-elfe--hepg-16-à-20",
-          "4e/creation#danse-de-lépée--hepg-30"
-        ]
-      },
-      {
-        "titre": "Origines des Hauts Elfes",
-        "sections": [
-          "4e/creation#origines-des-hauts-elfes--hepg-21-à-25"
-        ]
-      },
-      {
-        "titre": "Origines naines",
-        "sections": [
-          "4e/creation#origines-naines--dpg-17-dpg-19-dpg-20"
-        ]
-      },
-      {
-        "titre": "Jouer un Skink",
-        "sections": [
-          "4e/creation#jouer-un-skink--lustria-55-62-67"
+          "5e/carrieres#dotations-des-carrières-absentes-de-la-v4",
+          "5e/creation#random-class-and-career-table--table-verbatim",
+          "4e/lustrie#table-lustrienne-des-classes-et-carrières"
         ]
       },
       {
@@ -112,7 +75,6 @@
           "4e/competences#compétences-de-base-vs-avancées",
           "4e/competences#compétences-groupées-et-spécialisations",
           "4e/competences#règle-optionnelle--caractéristique-alternative",
-          "4e/competences#extension-ogre--langue-magick-sur-endurance",
           "4e/competences#table-des-compétences--caractéristique-et-type",
           "4e/competences#spécialisations--inventaire-complet-par-compétence",
           "4e/competences#descriptions-individuelles-des-compétences",
@@ -176,12 +138,6 @@
         ]
       },
       {
-        "titre": "Tenir un livre des rancunes",
-        "sections": [
-          "4e/forteresses-naines#rancunes--dpg-22"
-        ]
-      },
-      {
         "titre": "Statut et train de vie",
         "sections": [
           "4e/carrieres#statut",
@@ -193,6 +149,83 @@
           "4e/batiments#immeuble-de-bas-fond--galeries-et-une-pièce-par-famille",
           "4e/batiments#échoppe-à-étages--boutique-logis-et-locataires",
           "4e/batiments#entrepôt-de-quai--murs-étage-et-portes"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Les Races",
+    "moment": "Avant de jouer",
+    "sujets": [
+      {
+        "titre": "Humains",
+        "sections": [
+          "4e/creation#les-humains",
+          "5e/creation#humains-reiklanders",
+          "4e/creation#supplément-middenheim--3-origines-humaines",
+          "4e/creation#origines-du-nordland--salzenmund-73",
+          "4e/carrieres#origines-norses-et-personnages-norses-mdg"
+        ]
+      },
+      {
+        "titre": "Nains",
+        "sections": [
+          "4e/creation#les-nains",
+          "5e/creation#nains",
+          "4e/creation#origines-naines--dpg-17-dpg-19-dpg-20",
+          "4e/forteresses-naines#rancunes--dpg-22"
+        ],
+        "dites": [
+          "4e/creation#noms-nains--suffixes-patronymiques"
+        ]
+      },
+      {
+        "titre": "Halflings",
+        "sections": [
+          "4e/creation#les-halflings",
+          "5e/creation#halflings"
+        ]
+      },
+      {
+        "titre": "Hauts Elfes",
+        "sections": [
+          "4e/creation#les-hauts-elfes",
+          "5e/creation#hauts-elfes",
+          "4e/creation#origines-des-hauts-elfes--hepg-21-à-25",
+          "4e/creation#être-un-haut-elfe--hepg-16-à-20",
+          "4e/creation#danse-de-lépée--hepg-30"
+        ]
+      },
+      {
+        "titre": "Elfes sylvains",
+        "sections": [
+          "4e/creation#les-elfes-sylvains",
+          "5e/creation#elfes-sylvains"
+        ]
+      },
+      {
+        "titre": "Gnomes",
+        "sections": [
+          "4e/creation#les-gnomes"
+        ],
+        "dites": [
+          "4e/creation#noms-gnomes--prénoms-clans-et-pseudonymes"
+        ]
+      },
+      {
+        "titre": "Ogres",
+        "sections": [
+          "4e/creation#les-ogres",
+          "4e/lustrie#personnages-ogres-en-lustrie"
+        ],
+        "dites": [
+          "4e/creation#noms-ogres--nom-traditionnel-ou-reiklander"
+        ]
+      },
+      {
+        "titre": "Skinks",
+        "sections": [
+          "4e/creation#jouer-un-skink--lustria-55-62-67"
         ]
       }
     ]
@@ -421,7 +454,7 @@
         ]
       },
       {
-        "titre": "Attaquer",
+        "titre": "Attaquer au corps à corps",
         "sections": [
           "4e/combat#résolution-dune-attaque--les-4-étapes",
           "5e/combat#attacking--les-quatre-étapes-de-lattaque",
@@ -429,11 +462,6 @@
           "5e/combat#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots",
           "5e/combat#outnumbering--outnumbering-et-surrounded",
           "5e/combat#helpless-targets--les-cibles-sans-défense",
-          "4e/combat#combat-à-distance--restrictions-et-règles-de-tir",
-          "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
-          "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
-          "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
-          "5e/combat#scatter--la-déviation",
           "4e/combat#armes-à-plusieurs-effets--aa-08"
         ],
         "dites": [
@@ -456,8 +484,9 @@
           "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
           "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
           "5e/combat#scatter--la-déviation",
-          "4e/combat#résolution-dune-attaque--les-4-étapes",
-          "5e/combat#attacking--les-quatre-étapes-de-lattaque"
+          "4e/combat#résolution-dune-attaque--les-4-étapes~Quand ça touche",
+          "5e/combat#attacking--les-quatre-étapes-de-lattaque~Quand ça touche",
+          "5e/combat#helpless-targets--les-cibles-sans-défense"
         ]
       },
       {
@@ -1004,7 +1033,6 @@
           "4e/magie#types-de-sorts",
           "4e/magie#mémoriser-des-sorts",
           "4e/magie#domaines-magiques-multiples-nouveau--vdm",
-          "4e/magie#magie-skaven-lrcc-23",
           "5e/magie#second-sight-et-types-of-magic-in-the-old-world--où-les-vents-se-rassemblent",
           "5e/magie#spells--quatre-familles-et-mémorisation",
           "5e/magie#multiple-arcane-lores--plusieurs-lores"
@@ -1089,15 +1117,10 @@
         ]
       },
       {
-        "titre": "Les Domaines",
+        "titre": "Les huit Couleurs",
         "sections": [
-          "4e/magie#attributs-des-domaines-de-la-magie-des-couleurs-ldb-48",
-          "4e/magie#magie-naturelle",
-          "4e/magie#sorcellerie-domaine-hors-collège",
-          "5e/magie#lore-of-beasts--attribut-ingrédients-et-sorts",
-          "5e/magie#lore-of-hedgecraft--attribut-ingrédients-et-sorts",
-          "5e/magie#lore-of-witchcraft--attribut-ingrédients-et-sorts",
-          "4e/magie#sorcellerie-des-campagnes--rm-48-ade3-56"
+          "4e/magie#attributs-des-domaines-de-la-magie-des-couleurs-ldb-48~Les huit Couleurs",
+          "5e/magie#lore-of-beasts--attribut-ingrédients-et-sorts"
         ],
         "dites": [
           "4e/magie#magie-elfique-qhaysh",
@@ -1116,6 +1139,16 @@
           "5e/magie#lore-of-light--attribut-ingrédients-et-sorts",
           "5e/magie#lore-of-metal--attribut-ingrédients-et-sorts",
           "5e/magie#lore-of-shadows--attribut-ingrédients-et-sorts"
+        ]
+      },
+      {
+        "titre": "Sorcellerie, magie de village et Chaos",
+        "sections": [
+          "4e/magie#magie-naturelle",
+          "4e/magie#sorcellerie-domaine-hors-collège",
+          "5e/magie#lore-of-hedgecraft--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-witchcraft--attribut-ingrédients-et-sorts",
+          "4e/magie#sorcellerie-des-campagnes--rm-48-ade3-56"
         ]
       },
       {
@@ -1149,9 +1182,17 @@
         ]
       },
       {
+        "titre": "Magie des Skavens",
+        "sections": [
+          "4e/magie#magie-skaven-lrcc-23",
+          "4e/magie#attributs-des-domaines-de-la-magie-des-couleurs-ldb-48~Les Skavens"
+        ]
+      },
+      {
         "titre": "Magie des Ogres",
         "sections": [
-          "4e/magie#magie-des-ogres--ade-ii-02-tt-09"
+          "4e/magie#magie-des-ogres--ade-ii-02-tt-09",
+          "4e/competences#extension-ogre--langue-magick-sur-endurance"
         ]
       },
       {
@@ -1255,7 +1296,8 @@
           "5e/religion#penance--la-pénitence",
           "5e/religion#divine-servants",
           "4e/religion#retirer-des-points-de-péché",
-          "5e/religion#absolution--retirer-des-sin-points"
+          "5e/religion#absolution--retirer-des-sin-points",
+          "4e/activites#pénitence-ace"
         ],
         "dites": [
           "4e/religion#larmes-de-shallya--prière-ininterrompue",
@@ -1657,19 +1699,14 @@
           "5e/social#bribery--suborner",
           "5e/social#public-speaking--la-foule",
           "5e/social#entertain-perform-play--donner-un-spectacle",
-          "5e/social#gossip-and-rumours--répandre-une-rumeur"
+          "5e/social#gossip-and-rumours--répandre-une-rumeur",
+          "4e/contacts#un-lieu-et-son-statut--gmb-33"
         ]
       },
       {
         "titre": "Mener une intrigue",
         "sections": [
           "4e/contacts#mener-une-intrigue--hepg-51-52"
-        ]
-      },
-      {
-        "titre": "Le Statut d'un lieu",
-        "sections": [
-          "4e/contacts#un-lieu-et-son-statut--gmb-33"
         ]
       },
       {
@@ -1817,7 +1854,8 @@
           "4e/crime-organise#recel--reconnaître-démarquer-démonter-fencing-lessons",
           "4e/crime-organise#revenus-dun-roublard--les-complications-par-métier-income-endeavour",
           "4e/crime-organise#piller-une-tombe--le-test-et-ce-quon-trouve-graverobbery",
-          "4e/crime-organise#détourner-largent-dun-employeur-embezzlers"
+          "4e/crime-organise#détourner-largent-dun-employeur-embezzlers",
+          "4e/activites#activités-de-criminel--dslf-40~Marché noir"
         ]
       },
       {
@@ -1850,9 +1888,6 @@
   {
     "titre": "Comment ça se passe",
     "moment": "Entre deux aventures",
-    "renvois": {
-      "Les Faveurs": "Les Activités courantes~Ce que tu dois"
-    },
     "sujets": [
       {
         "titre": "Le déroulé, les événements, l'argent",
@@ -1866,30 +1901,15 @@
           "5e/activites#character-events--table-d100",
           "5e/activites#money-to-burn",
           "5e/activites#duties--responsibilities--burdens-of-power-elves-and-yenlui",
-          "4e/activites#activités-confiées-à-un-mercenaire--how-02-09-14-18"
+          "4e/activites#activités-confiées-à-un-mercenaire--how-02-09-14-18",
+          "4e/activites#activités-répandues-ldb-23~Les Faveurs",
+          "5e/activites#encadrés--custom-gear-hardly-working-do-me-a-favour"
         ],
         "dites": [
           "4e/activites#règles-optionnelles-connexes",
           "5e/activites#cadre--roleplaying-downtime",
           "5e/activites#spending-xp--ce-qui-touche-lintermède",
-          "5e/activites#nombre-dendeavours-et-ce-qui-le-modifie"
-        ]
-      },
-      {
-        "titre": "Les Activités courantes",
-        "sections": [
-          "4e/activites#activités-répandues-ldb-23",
-          "4e/activites#activités-de-classe-ldb-23",
-          "4e/activites#activités-de-guerrier--aa-annexe-ii",
-          "4e/activites#pénitence-ace",
-          "4e/activites#entraînement-avec-une-arme-inhabituelle-ace",
-          "4e/activites#mécénat-ace",
-          "4e/activites#recherche-universitaire-ace",
-          "5e/activites#common-endeavours",
-          "5e/activites#encadrés--custom-gear-hardly-working-do-me-a-favour",
-          "4e/activites#activités-de-criminel--dslf-40"
-        ],
-        "dites": [
+          "5e/activites#nombre-dendeavours-et-ce-qui-le-modifie",
           "4e/activites#activités-à-altdorf--ace-annexe-i",
           "4e/combat#aa--activités-guerrières"
         ]
@@ -1900,41 +1920,71 @@
     "titre": "Gagner de l'argent, se faire un nom",
     "moment": "Entre deux aventures",
     "renvois": {
-      "Revenus": "Les Activités courantes~Revenus",
-      "Opérations bancaires": "Les Activités courantes~Opérations bancaires",
-      "Réputation": "Les Activités courantes~Réputation",
-      "Mécénat": "Les Activités courantes~Mécénat",
-      "Vendre tes aventures": "Les Activités courantes~Vendre tes aventures",
-      "Tripot": "Les Activités courantes~Tripot",
+      "Revenus": "Argent et réputation~Revenus",
+      "Opérations bancaires": "Argent et réputation~Opérations bancaires",
+      "Réputation": "Argent et réputation~Réputation",
+      "Mécénat": "Argent et réputation~Mécénat",
+      "Vendre tes aventures": "Argent et réputation~Vendre tes aventures",
+      "Tripot": "Argent et réputation~Tripot",
       "Prospecter": "Chercher un filon, tenir une mine~Prospecter"
     },
-    "sujets": []
+    "sujets": [
+      {
+        "titre": "Argent et réputation",
+        "sections": [
+          "4e/activites#activités-répandues-ldb-23~Argent et réputation",
+          "4e/activites#activités-de-classe-ldb-23~Argent et réputation",
+          "5e/activites#common-endeavours~Argent et réputation",
+          "4e/activites#mécénat-ace",
+          "4e/activites#activités-de-guerrier--aa-annexe-ii~Argent et réputation",
+          "4e/activites#activités-de-criminel--dslf-40~Argent et réputation"
+        ]
+      }
+    ]
   },
   {
     "titre": "Apprendre, changer de Carrière",
     "moment": "Entre deux aventures",
     "renvois": {
-      "Entraînement": "Les Activités courantes~Entraînement",
-      "Apprentissage particulier": "Les Activités courantes~Apprentissage particulier",
-      "Avancement de Carrière": "Les Activités courantes~Avancement de Carrière",
-      "Changement de Carrière": "Les Activités courantes~Changement de Carrière"
+      "Entraînement": "Apprendre et changer de Carrière~Entraînement",
+      "Apprentissage particulier": "Apprendre et changer de Carrière~Apprentissage particulier",
+      "Avancement de Carrière": "Apprendre et changer de Carrière~Avancement de Carrière",
+      "Changement de Carrière": "Apprendre et changer de Carrière~Changement de Carrière"
     },
-    "sujets": []
+    "sujets": [
+      {
+        "titre": "Apprendre et changer de Carrière",
+        "sections": [
+          "4e/activites#activités-répandues-ldb-23~Apprendre",
+          "5e/activites#common-endeavours~Apprendre"
+        ]
+      }
+    ]
   },
   {
     "titre": "Se renseigner, agir sur les gens",
     "moment": "Entre deux aventures",
     "renvois": {
-      "Dernières nouvelles": "Les Activités courantes~Dernières nouvelles",
-      "Observer une cible": "Les Activités courantes~Observer une cible",
-      "Recherche de savoir": "Les Activités courantes~Recherche de savoir",
-      "Recherche universitaire": "Les Activités courantes~Recherche universitaire",
+      "Dernières nouvelles": "Se renseigner et agir~Dernières nouvelles",
+      "Observer une cible": "Se renseigner et agir~Observer une cible",
+      "Recherche de savoir": "Se renseigner et agir~Recherche de savoir",
+      "Recherche universitaire": "Se renseigner et agir~Recherche universitaire",
       "Établir un Contact": "Avoir un Contact~Un Contact durable",
-      "Semer la dissension": "Les Activités courantes~Semer la dissension",
-      "Lancer une rumeur": "Les Activités courantes~Lancer une rumeur",
-      "Fausse identité": "Les Activités courantes~Fausse identité"
+      "Semer la dissension": "Se renseigner et agir~Semer la dissension",
+      "Lancer une rumeur": "Se renseigner et agir~Lancer une rumeur",
+      "Fausse identité": "Se renseigner et agir~Fausse identité"
     },
-    "sujets": []
+    "sujets": [
+      {
+        "titre": "Se renseigner et agir",
+        "sections": [
+          "4e/activites#activités-de-classe-ldb-23~Se renseigner et agir",
+          "5e/activites#common-endeavours~Se renseigner et agir",
+          "4e/activites#recherche-universitaire-ace",
+          "4e/activites#activités-de-criminel--dslf-40~Se renseigner et agir"
+        ]
+      }
+    ]
   },
   {
     "titre": "Fabriquer, réparer, commander",
@@ -1944,7 +1994,7 @@
       "Consulter un expert": "Fabriquer et faire faire~Trouver qui sait le faire",
       "Passer commande": "Fabriquer et faire faire~Commander",
       "Invention !": "Fabriquer et faire faire~Le plan",
-      "Remaniement du contremaître": "Les Activités courantes~Remaniement du contremaître",
+      "Remaniement du contremaître": "Fabriquer et faire faire~Remaniement du contremaître",
       "Réparer une armure": "Armures, boucliers et réparations~Réparer une armure",
       "Retoucher un objet, si tu es un Nain": "Fabriquer et faire faire~Retoucher un objet",
       "Brasser une bière, si tu es un Nain": "Fabriquer et faire faire~Brasser une bière",
@@ -1968,7 +2018,8 @@
           "5e/activites#invent",
           "4e/forteresses-naines#activité--personnaliser-un-objet",
           "4e/forteresses-naines#activité--brasser-une-fournée",
-          "4e/forteresses-naines#activité--concocter-du-feu-dragon"
+          "4e/forteresses-naines#activité--concocter-du-feu-dragon",
+          "4e/activites#activités-de-guerrier--aa-annexe-ii~Faire faire"
         ]
       }
     ]
@@ -1977,14 +2028,24 @@
     "titre": "Se battre, préparer une bataille",
     "moment": "Entre deux aventures",
     "renvois": {
-      "Entraînement au combat": "Les Activités courantes~Entraînement au combat",
-      "Arme inhabituelle": "Les Activités courantes~Arme inhabituelle",
-      "Tir parfait de Fanmaris": "Les Activités courantes~Tir parfait de Fanmaris",
-      "Défense de Leitdorf": "Les Activités courantes~Défense de Leitdorf",
-      "Méthode Alcatani": "Les Activités courantes~Méthode Alcatani",
+      "Entraînement au combat": "S'entraîner au combat~Entraînement au combat",
+      "Arme inhabituelle": "S'entraîner au combat~Arme inhabituelle",
+      "Tir parfait de Fanmaris": "S'entraîner au combat~Tir parfait de Fanmaris",
+      "Défense de Leitdorf": "S'entraîner au combat~Défense de Leitdorf",
+      "Méthode Alcatani": "S'entraîner au combat~Méthode Alcatani",
       "Préparer la bataille": "Les grandes batailles~Préparer la bataille"
     },
-    "sujets": []
+    "sujets": [
+      {
+        "titre": "S'entraîner au combat",
+        "sections": [
+          "4e/activites#activités-de-classe-ldb-23~Se battre",
+          "5e/activites#common-endeavours~Se battre",
+          "4e/activites#entraînement-avec-une-arme-inhabituelle-ace",
+          "4e/activites#activités-de-guerrier--aa-annexe-ii~Se battre"
+        ]
+      }
+    ]
   },
   {
     "titre": "Herbes, potions et alchimie",
@@ -2017,19 +2078,27 @@
     "titre": "Animaux et familiers",
     "moment": "Entre deux aventures",
     "renvois": {
-      "Dressage": "Les Activités courantes~Dressage",
+      "Dressage": "Dresser un animal~Dressage",
       "Chasser": "Chasser et braconner~Trouver à manger",
       "Trouver un animal doué": "Avoir un familier~Trouver un animal doué",
       "Lier un animal": "Avoir un familier~Lier un animal",
       "Améliorer un familier": "Avoir un familier~Entre deux aventures"
     },
-    "sujets": []
+    "sujets": [
+      {
+        "titre": "Dresser un animal",
+        "sections": [
+          "4e/activites#activités-répandues-ldb-23~Dresser",
+          "5e/activites#common-endeavours~Dresser"
+        ]
+      }
+    ]
   },
   {
     "titre": "Crime et prison",
     "moment": "Entre deux aventures",
     "renvois": {
-      "Marché noir": "Les Activités courantes~Marché noir",
+      "Marché noir": "Vivre du vol~Acheter et vendre en secret",
       "Revenus d'un criminel": "Vivre du vol~Tes Revenus",
       "Revenus d'un hors-la-loi": "Être hors-la-loi~Tes Revenus",
       "Fonder un gang": "Diriger un gang de criminels~Le fonder",
@@ -2047,7 +2116,7 @@
     "moment": "Entre deux aventures",
     "renvois": {
       "Convalescence": "Peur, Terreur et psychologie~Convalescence",
-      "Pénitence": "Les Activités courantes~Pénitence"
+      "Pénitence": "Prier~Pénitence entre deux aventures"
     },
     "sujets": []
   },
@@ -2144,7 +2213,7 @@
         ]
       },
       {
-        "titre": "Diriger un gang",
+        "titre": "Gang",
         "sections": [
           "4e/entreprises#fonder-une-entreprise",
           "4e/entreprises#créanciers",

@@ -383,7 +383,7 @@ Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il
 - **Test Difficile (−20)** de la Caractéristique ou de la Compétence la plus proche du Talent. (LDB 23 l.72)
 - **Raté**, les PX et l'argent sont perdus. Tu gagnes +10 par échec si tu réessaies une autre fois. (LDB 23 l.68, LDB 23 l.72)
 
-#### Apprendre › Dressage
+#### Dresser › Dressage
 
 **Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+20). (LDB 23 l.130)
 
@@ -922,13 +922,13 @@ Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Pe
 
 **Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
 
-#### Se battre › Vendre tes aventures
+#### Argent et réputation › Vendre tes aventures
 
 Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 12 l.49)
 
 **Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
 
-#### Se battre › Remaniement du contremaître
+#### Faire faire › Remaniement du contremaître
 
 **Un objet de qualité, contre une mission dangereuse.** (AA 12 l.53)
 
@@ -1330,7 +1330,7 @@ Les cinq Activités : *Pénitence*, *Entraînement avec une arme inhabituelle*, 
 
 ### Règle
 
-#### À Altdorf › Pénitence
+#### Péché et Colère des dieux › Pénitence entre deux aventures
 
 **Pour perdre des Points de Péché**, après un pèlerinage. Test de Prière Accessible (+20) : (ACE 12 l.13, ACE 12 l.15)
 
@@ -1361,7 +1361,7 @@ Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour
 
 ### Règle
 
-#### À Altdorf › Arme inhabituelle
+#### Se battre › Arme inhabituelle
 
 **Pour maîtriser une arme très particulière.** Test de Corps à corps ou de Projectiles Complexe (−10), selon l'arme. Raté, tu réessaieras après la prochaine aventure. (ACE 12 l.19, ACE 12 l.21)
 
@@ -1425,7 +1425,7 @@ Table des résultats (`ACE 12 l.31-42`) :
 
 ### Règle
 
-#### À Altdorf › Mécénat
+#### Argent et réputation › Mécénat
 
 **Payer un auteur de théâtre**, au lieu de placer ton argent. Une Activité *Opérations bancaires* pour donner 5 CO ou plus, une autre pour les reprendre. Fais alors un Test d'Évaluation Intermédiaire (+0) : (ACE 12 l.49)
 
@@ -1469,7 +1469,7 @@ Table des résultats (`ACE 12 l.57-65`) :
 
 ### Règle
 
-#### À Altdorf › Recherche universitaire
+#### Se renseigner et agir › Recherche universitaire
 
 **Au Collège de magie**, pour apprendre un sort moins cher. Test de Recherche Intermédiaire (+0) : chaque DR retire 100 PX à son prix, qui reste de 100 PX au moins. Achète-le tout de suite. Inutile tant que tu connais moins de sorts que ton Bonus d'Intelligence. (ACE 12 l.53, ACE 12 l.55, ACE 12 l.67)
 
@@ -1495,13 +1495,13 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 
 ### Règle
 
-#### Préparer un coup › Marché noir
+#### Marché noir › Acheter et vendre en secret
 
 **Pour acheter ce qu'aucune boutique ne vend** : un grimoire interdit, une marchandise bannie, des outils de voleur. Test de Marchandage Intermédiaire (+0). Réussi, tes contacts trouvent l'objet, et son prix augmente de deux fois sa valeur. (DSLF 040 l.9, DSLF 040 l.11)
 
 **Pour vendre un objet illégal**, si tu es Receleur ou Entremetteur. Même Test. Réussi, tu en tires la moitié de son prix, et 10 % de plus tous les 2 DR. (DSLF 040 l.11)
 
-#### Préparer un coup › Tripot
+#### Argent et réputation › Tripot
 
 **Pas après *Opérations bancaires*.** (DSLF 040 l.17)
 
@@ -1511,7 +1511,7 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 - **Réussi** : tu reprends ta mise, plus une fois la mise par DR. (DSLF 040 l.19)
 - **Raté** : tu la perds, et tu dois à la maison une fois la mise par DR sous zéro. (DSLF 040 l.19)
 
-#### Préparer un coup › Fausse identité
+#### Se renseigner et agir › Fausse identité
 
 1. **Choisis qui tu veux être.** Si son Statut dépasse le tien, paie tout l'argent de tes *Revenus* pour chaque niveau d'écart. (DSLF 040 l.29)
 2. **Fais un Test de Divertissement (Interprétation) Complexe (−10).** Bien plus dur pour une personne célèbre, comme l'Empereur. (DSLF 040 l.29, DSLF 040 l.31)
@@ -1521,7 +1521,7 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 - **+2 DR** à tes Tests de Charme et de Représentation sous cette identité. (DSLF 040 l.29)
 - **Le Talent *Identité secrète***, si l'aventure se passe dans la même région. (DSLF 040 l.29)
 
-#### Préparer un coup › Lancer une rumeur
+#### Se renseigner et agir › Lancer une rumeur
 
 **Pour faire monter ou baisser le Statut de quelqu'un.** Choisis la rumeur, puis fais un Test de Charme Difficile (−20). (DSLF 040 l.37)
 

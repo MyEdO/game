@@ -722,13 +722,76 @@ Ces Carrières sont les Carrières **existantes** (LDB + Côtiers), réinterpré
 
 ### Règle
 
-#### 2. Carrière › Être norse
+#### Norses › Norse
 
 - **Projectiles (Poudre noire, Ingénierie ou Arbalète)** : prends Projectiles (Lancer) à la place. (MDG 07 l.309)
 - **Corps à corps (Escrime)** : Corps à corps (Deux-mains) à la place. (MDG 07 l.309)
 - **Une armure de plates** : des mailles à la place. (MDG 07 l.309)
 
 **Un norse qui refait sa vie ailleurs** peut ignorer tout ça. (MDG 07 l.311)
+
+**Un nom** : un prénom (Asbjorn, Erik, Ragnar, Astrid, Solveig, Sigrid) et un nom de famille formé comme celui des nains, ou un surnom de bravoure. (MDG 07 l.256, MDG 07 l.258, MDG 07 l.260)
+
+#### Norses › Carrière à tirer, chez les Norses
+
+Table : carrieresAleatoires/norse
+
+Un norse compte comme un humain pour changer de Carrière plus tard. (MDG 07 l.265)
+
+#### Norses › Carrière en Lustrie, chez les Norses
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Interprète |
+| 02 | Nonne |
+| 03–04 | Érudit |
+| 05–06 | Agitateur |
+| 07–09 | Artisan |
+| 10–11 | Mendiant |
+| 12–13 | Marchand |
+| 14 | Ratier |
+| 15–16 | Conseiller |
+| 17 | Artiste |
+| 18 | Noble |
+| 19–24 | Serviteur |
+| 25–27 | Herboriste |
+| 28–31 | Chasseur |
+| 32 | Oracle |
+| 33–35 | Éclaireur |
+| 36–40 | Villageois |
+| 41–42 | Saltimbanque |
+| 43 | Messager |
+| 44 | Colporteur |
+| 45–47 | Survivaliste |
+| 48–51 | Défricheur |
+| 52–53 | Ratisseur de plages |
+| 54–56 | Nautonier côtier |
+| 57–64 | Marin côtier |
+| 65–69 | Naufrageur |
+| 70 | Charlatan |
+| 71–73 | Hors-la-loi |
+| 74–77 | Voleur |
+| 78–82 | Sorcier dissident |
+| 83–85 | Cavalier |
+| 86–89 | Gladiateur |
+| 90–92 | Spadassin |
+| 93–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### Norses › Norse bjornling
+
+Table : especes/humains-bjornling-norse
+
+#### Norses › Norse sarl
+
+Table : especes/humains-sarl-norse
+
+#### Norses › Norse skaeling
+
+Table : especes/humains-skaeling-norse
 
 **Un skaeling qui tire le Talent *Âme pure*** peut prendre à la place le Trait *Marque de Khorne*. (MDG 07 l.246)
 

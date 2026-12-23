@@ -318,7 +318,9 @@ function afficherLAccueil() {
       return pliable(famille, lignes.length + enPlus.length, [...lignes, ...enPlus].join(''))
     })
     const parChapitre = (moment) => chapitres.filter(([, , ou]) => ou.moment === moment).map(([titre, siens, ou]) => {
-      const lisibles = [...sujets].filter(([cle, s]) => !sujetsEnListe.has(cle) && siens.includes(s.sujet) && reglesEnVigueur(s.sujet[1]).length)
+      const renvoyees = new Set(renvoisDe(ou).map(({ cle }) => cle))
+      // un sujet dont chaque partie a déjà sa ligne ici n'en prend pas une de plus
+      const lisibles = [...sujets].filter(([cle, s]) => !sujetsEnListe.has(cle) && siens.includes(s.sujet) && !reglesEnVigueur(s.sujet[1]).every(({ t }) => renvoyees.has(`${cle}~${slug(t)}`)))
       const enPlus = ou.listes.map((t) => ligne(`liste-${slug(t)}`, t, listes.find((l) => l.titre === t).fiches.filter(enVigueur).length))
       const lignes = [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...renvoisDe(ou).map(({ nom, cle }) => ligne(cle, nom)), ...enPlus]
       return lignes.length > 1 ? pliable(titre, lignes.length, lignes.join('')) : lignes.join('')

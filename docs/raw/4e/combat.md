@@ -387,7 +387,7 @@ Pour votre **Action**, vous pouvez vous mettre **Sur la Défensive** : choisisse
 
 ### Règle
 
-#### L'attaque › Toucher au corps à corps
+#### Au corps à corps › Toucher au corps à corps
 
 **Il te faut.** Une arme prête, et être Engagé avec la cible ou pouvoir la Charger. (LDB 13 l.114)
 
@@ -428,18 +428,18 @@ Un adversaire en selle ou une créature d'une autre forme a son propre tableau. 
 
 **Double raté.** Maladresse : lance 1d100 sur le Tableau des Oups ! (LDB 14 l.19)
 
-#### L'attaque › Cas particuliers
+#### Quand ça touche › Une cible sans défense
 
 **Cible endormie ou inconsciente.** Au corps à corps, tu touches sans lancer. (LDB 14 l.102)
 
-#### L'arme de mêlée › Sans la bonne Compétence de mêlée
+#### Au corps à corps › Sans la bonne Compétence de mêlée
 
 **Attaque avec ta Capacité de Combat.** L'arme garde ses Défauts et perd ses Atouts. (LDB 62 l.139)
 
 - **Fléau** : il devient Dangereux. (LDB 62 l.147)
 - **Arme de cavalerie, à pied** : à deux mains, elle se manie comme une arme à deux mains. (LDB 62 l.143)
 
-#### L'arme de mêlée › Allonge
+#### Au corps à corps › Allonge
 
 **Jusqu'à 4 mètres** avec une arme Très longue, 6 mètres avec une arme Considérable, au lieu de 2. (LDB 62 l.163, LDB 62 l.164)
 
@@ -969,7 +969,7 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 
 ### Règle
 
-#### L'attaque › Toucher à distance
+#### À distance › Toucher à distance
 
 **Il te faut.** Une cible à portée de ton arme, et que tu vois. (LDB 13 l.114)
 
@@ -979,7 +979,7 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 
 **Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
 
-#### Bonus et malus › À distance
+#### À distance › Bonus et malus à distance
 
 Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
 
@@ -1006,7 +1006,7 @@ Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
 - **−30** : derrière un mur. (LDB 14 l.86)
 - **−30** : tu tires dans l'obscurité. (LDB 14 l.85)
 
-#### Bonus et malus › Tirer dans un groupe ou une mêlée
+#### À distance › Tirer dans un groupe ou une mêlée
 
 **Tirer dans un groupe.** Le MJ tire au hasard qui est touché. (LDB 14 l.106)
 
@@ -1014,7 +1014,7 @@ Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
 
 **Tirer dans la mêlée, règle optionnelle.** −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116)
 
-#### L'arme à distance › Portées
+#### À distance › Portées
 
 La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (LDB 62 l.196)
 
@@ -1028,14 +1028,14 @@ La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (LDB 
 
 (LDB 62 l.196, LDB 62 l.200-206)
 
-#### L'arme à distance › Recharger
+#### À distance › Recharger
 
 - **Arme avec Recharge** : un Test étendu de Projectiles. L'arme est prête quand tes DR atteignent l'Indice de Recharge. (LDB 62 l.335)
 - **Interrompu** : tu recommences à zéro. (LDB 62 l.335)
 - **À répétition** : l'arme tire autant de coups que son Indice, puis se recharge entièrement. (LDB 62 l.231)
 - **Talent *Rechargement rapide*** : ajoute son niveau en DR à ces Tests. (LDB 10 l.998)
 
-#### L'arme à distance › Sans la bonne Compétence
+#### À distance › Sans la bonne Compétence
 
 **Impossible de tirer**, sauf : (LDB 62 l.180)
 
@@ -1045,7 +1045,7 @@ La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (LDB 
 
 Dans les deux premiers cas, l'arme perd ses Atouts et garde ses Défauts. (LDB 62 l.184, LDB 62 l.188)
 
-#### L'arme à distance › Arme de jet qui manque
+#### À distance › Arme de jet qui manque
 
 Lance 1d10. T est la cible. (LDB 14 l.144)
 
@@ -1196,7 +1196,7 @@ Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d1
 
 ### Règle
 
-#### Bonus et malus › Au corps à corps
+#### Au corps à corps › Bonus et malus au corps à corps
 
 Sans rien de tout cela, le Test est Intermédiaire (+0). Tout s'additionne, entre −30 et +60. (LDB 13 l.118, LDB 14 l.95, LDB 14 l.96)
 
@@ -9060,13 +9060,13 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 
 ### Règle
 
-#### L'arme de mêlée › Choisir ce que fait ton arme
+#### Au corps à corps › Choisir ce que fait ton arme
 
 **Si ses Atouts sont séparés par « ou »**, dis lequel tu prends avant de lancer les dés. Sans choix de ta part, c'est le premier. (AA 08 l.77)
 
 Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est toujours *Déséquilibré*, et tu frappes de la tête plate ou de la pointe. (AA 08 l.75)
 
-#### L'arme de mêlée › Cas à part
+#### Au corps à corps › Lances, fléaux et armes de parade
 
 - **Lance ou demi-lance de cavalerie**, un Round où tu n'as pas chargé : une arme improvisée. (AA 08 l.212)
 - **Fléau, sans sa Compétence** : *Dangereux*, et tous ses autres Atouts sont perdus. (AA 08 l.264)

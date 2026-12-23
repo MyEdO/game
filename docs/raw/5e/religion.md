@@ -847,7 +847,7 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 **Pénitences :** retrouver ou préserver un savoir, réparer une injustice, régler une dispute, de la querelle de bornage entre fermiers au conflit entre deux royaumes. (CRB 061 l.33)
 
-#### Autres dieux › Prêtres nains, elfes et halflings
+#### Dieux des autres peuples › Prêtres nains, elfes et halflings
 
 - **Nains :** pas de Prêtre, de Nonne ni de Prêtre guerrier. Ils imitent leurs dieux ancêtres au lieu de les prier : choisis une Carrière qui ressemble à ton dieu, comme Tueur ou Soldat pour Grimnir. (CRB 062 l.11, CRB 062 l.13)
 - **Elfes :** un clergé, mais ni Bénédictions ni Miracles. Un prêtre elfe prend la Carrière de Sorcier et un Domaine à l'image de son dieu : les Bêtes pour Kurnous, la Vie pour Isha, la Lumière ou le Feu pour Asuryan. (CRB 062 l.29)

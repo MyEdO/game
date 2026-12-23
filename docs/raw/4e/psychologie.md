@@ -353,19 +353,19 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 
 ### Règle
 
-#### Autres Traits › Amour et Camaraderie
+#### Liens et traumatismes › Amour et Camaraderie
 
 - **Amour** : tu dois aider la personne aimée si on la menace. En la défendant, tu ne crains ni la Peur ni l'Intimidation, avec +1 DR à tes Tests. (LDB 21 l.75)
 - **Camaraderie** : tu dois aider le groupe visé si on le menace, avec +1 DR aux Tests faits pour le défendre. (LDB 21 l.81)
 
-#### Autres Traits › Phobie et Trauma
+#### Liens et traumatismes › Phobie et Trauma
 
 - **Phobie** : l'objet de ta phobie te fait Peur 1, ou plus si elle est très forte. (LDB 21 l.87)
 - **Trauma** : la table choisit ce qu'il fait : cauchemars, souvenirs qui reviennent, Haine d'un groupe, Phobie… (LDB 21 l.93)
 
 **Exemple de Trauma, le feu.** Devant quelqu'un *En Flammes*, Test de Calme Intermédiaire (+0). Raté : un État *Sonné*, plus 1 par DR négatif. Chaque nuit, Test de Calme Facile (+40) ; raté : un État *Exténué*. (LDB 21 l.95)
 
-#### Autres Traits › Inventer un Trait
+#### Gagner ou perdre un Trait › Inventer un Trait
 
 **Décide ce qui le déclenche et ce qu'il fait**, par exemple : (LDB 21 l.64)
 

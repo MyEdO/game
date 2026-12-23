@@ -588,7 +588,7 @@ La créature est porteuse de la maladie *Type*. Les héros blessés doivent test
 
 ### Règle
 
-#### Autres maladies › Fièvre cérébrale pourpre
+#### Maladies › Fièvre cérébrale pourpre
 
 - **Contraction** : Test d'Endurance Accessible (+20), à chaque heure où tu touches un malade. (EDO 11 l.113)
 - **Incubation** : 1d10 heures. (EDO 11 l.115)
@@ -703,7 +703,7 @@ Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au 
 
 ### Règle
 
-#### Autres maladies › Rhume commun
+#### Maladies › Rhume commun
 
 - **Contraction** : Test de Résistance Intermédiaire (+0), quand tu prends froid, ou quand un malade tousse tout près. (EDOC 08 l.114)
 - **En voyage, l'hiver ou au printemps** : si tu as souffert du froid pendant une étape, tu l'attrapes sans Test. Il se déclare à l'arrivée. (EDOC 08 l.92)
@@ -712,7 +712,7 @@ Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au 
 - **Symptômes** : *Toux et éternuements*, *Malaise*. (EDOC 08 l.120)
 - **Après 14 jours**, il devient une *Pneumonie*. (EDOC 08 l.122)
 
-#### Autres maladies › Pneumonie
+#### Maladies › Pneumonie
 
 - **Contraction** : elle suit un *Rhume commun*. (EDOC 08 l.98, EDOC 08 l.122)
 - **Incubation** : aucune. (EDOC 08 l.100)
@@ -826,7 +826,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 (MSRC 16 l.53, MSRC 16 l.61)
 
-#### Autres maladies › Colique
+#### Maladies › Colique
 
 - **Contraction** : boire de l'eau sale. (MSRC 16 l.112)
 - **Incubation** : 2 heures. (MSRC 16 l.114)
@@ -834,7 +834,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 - **Symptômes** : *Crampes abdominales*, *Fièvre*, *Intoxication alimentaire* (Modérée), *Nausée*. (MSRC 16 l.116, MSRC 16 l.118)
 - **Soin** : boire, et attendre. (MSRC 16 l.110)
 
-#### Autres maladies › Vers de carie
+#### Maladies › Vers de carie
 
 - **Contraction** : boire de l'eau sale, ou manger un aliment avarié. (MSRC 16 l.74)
 - **Incubation** : 1d10 + 5 jours. (MSRC 16 l.76)
@@ -866,7 +866,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 **Les œufs éclosent** 1d10 jours après la ponte. Seuls la magie ou un miracle effacent ces pertes. (MSRC 16 l.103)
 
-#### Autres maladies › Vers du Reik
+#### Maladies › Vers du Reik
 
 - **Contraction** : boire de l'eau sale. (MSRC 16 l.128)
 - **Incubation** : 1d10 + 85 jours. (MSRC 16 l.130)
@@ -1045,7 +1045,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ### Règle
 
-#### Autres maladies › Poux
+#### Maladies › Poux
 
 - **Contraction** : Test de Résistance Accessible (+20), après être resté tout contre quelqu'un qui en a. (MSR 08 l.72, MSR 08 l.74)
 - **Incubation** : 1d10 + 5 heures. (MSR 08 l.74)
@@ -1073,21 +1073,21 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ### Règle
 
-#### Autres maladies › Vérole cérébrale à taches vertes
+#### Maladies › Vérole cérébrale à taches vertes
 
 - **Contraction** : Test de Résistance Facile (+40), après un combat où un malade t'a blessé. (MCLB 05 l.293)
 - **Incubation** : 3d10 + 5 heures. (MCLB 05 l.295)
 - **Durée** : 3d10 + 10 jours. (MCLB 05 l.295)
 - **Symptômes** : *Bubons*, *Convulsions*, *Démangeaisons*, *Persistant* (Accessible), *Rage meurtrière*. (MCLB 05 l.297, MCLB 05 l.299)
 
-#### Autres maladies › Décomposœil sanglante
+#### Maladies › Décomposœil sanglante
 
 - **Contraction** : Test d'Endurance Facile (+40), après avoir bu de l'eau infectée. (LRCC 17 l.112, LRCC 17 l.114) <!-- id: oeil-contraction -->
 - **Incubation** : 3d10 + 5 jours. (LRCC 17 l.114) <!-- id: oeil-incubation -->
 - **Durée** : 3d10 + 8 jours. (LRCC 17 l.114) <!-- id: oeil-duree -->
 - **Symptômes** : *Blessé*, *Défaillance d'un organe* (Yeux), *Persistant* (Intermédiaire). (LRCC 17 l.116, LRCC 17 l.118) <!-- id: oeil-symptomes -->
 
-#### Autres maladies › Fièvre des marais
+#### Maladies › Fièvre des marais
 
 - **Contraction** : Test de Résistance Intermédiaire (+0), après une morsure de sangsue ou de limace, qu'on ne sent souvent pas. (DSLF 113 l.53)
 - **Incubation** : 1d5 jours. (DSLF 113 l.53)
@@ -1163,7 +1163,7 @@ La VF écrit « Facile (+0) » : la donnée lit Facile (+40), le nom de la Diffi
 - **Incubation** : 2d10 minutes. (Lustria 79 l.15)
 - **Symptômes, l'un après l'autre** : *Nausée* 1d10 jours, puis *Fièvre* 2d10 heures, puis *Malaise* 2d10 jours. (Lustria 79 l.17, Lustria 79 l.19)
 
-#### Autres maladies › Décomposœil sanglante
+#### Maladies › Décomposœil sanglante
 
 - **Contraction** : Test de Résistance Accessible (+20), après avoir bu de l'eau infectée. (Lustria 79 l.25, Lustria 79 l.27) <!-- remplace: oeil-contraction -->
 - **Incubation** : 3d10 + 5 jours. (Lustria 79 l.29) <!-- remplace: oeil-incubation -->

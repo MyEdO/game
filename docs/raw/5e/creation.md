@@ -157,25 +157,90 @@ Deux Espèces reçoivent des *Random Talents* : les Humains (4) et les Halflings
 
 ### Règle
 
-#### 1. Race › Humain
+#### Création › L'Humain
 
 Table : especesCrb/humains-reiklander
 
-#### 6. Détails et histoire › Nom
+#### Création › Carrière à tirer
 
-- **Humain.** Prénoms : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Viola, Walther, Werther, Willelma, Wilryn, Xaver. Noms : Augenlos (borgne), Bauer (fermier), Dunn (très maigre), Fleischer (boucher), Lang (grand), Laut (voix forte), Meyer (intendant), Müller (meunier), Schmidt (forgeron), Schuster (cordonnier), Stark (fort). (CRB 008 l.39, CRB 008 l.41)
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Apothicaire | Lettrés |
+| 02 | Ingénieur | Lettrés |
+| 03 | Juriste | Lettrés |
+| 04–05 | Nonne | Lettrés |
+| 06 | Médecin | Lettrés |
+| 07–11 | Prêtre | Lettrés |
+| 12–13 | Érudit | Lettrés |
+| 14 | Sorcier | Lettrés |
+| 15 | Agitateur | Citadins |
+| 16–17 | Artisan | Citadins |
+| 18–19 | Mendiant | Citadins |
+| 20 | Enquêteur | Citadins |
+| 21 | Marchand | Citadins |
+| 22–23 | Ratier | Citadins |
+| 24–26 | Bourgeois | Citadins |
+| 27 | Milicien | Citadins |
+| 28 | Conseiller | Courtisans |
+| 29 | Artiste | Courtisans |
+| 30 | Duelliste | Courtisans |
+| 31 | Émissaire | Courtisans |
+| 32 | Noble | Courtisans |
+| 33–35 | Serviteur | Courtisans |
+| 36 | Espion | Courtisans |
+| 37 | Intendant | Courtisans |
+| 38 | Bailli | Ruraux |
+| 39 | Sorcier de village | Ruraux |
+| 40 | Herboriste | Ruraux |
+| 41–42 | Chasseur | Ruraux |
+| 43 | Mineur | Ruraux |
+| 44 | Mystique | Ruraux |
+| 45 | Éclaireur | Ruraux |
+| 46–50 | Villageois | Ruraux |
+| 51 | Chasseur de primes | Itinérants |
+| 52 | Cocher | Itinérants |
+| 53–54 | Saltimbanque | Itinérants |
+| 55–56 | Flagellant | Itinérants |
+| 57 | Messager | Itinérants |
+| 58 | Colporteur | Itinérants |
+| 59 | Patrouilleur routier | Itinérants |
+| 60 | Répurgateur | Itinérants |
+| 61–62 | Batelier | Riverains |
+| 63 | Nautonier | Riverains |
+| 64–65 | Patrouilleur fluvial | Riverains |
+| 66–68 | Femme du fleuve | Riverains |
+| 69–70 | Marin | Riverains |
+| 71 | Contrebandier | Riverains |
+| 72–73 | Débardeur | Riverains |
+| 74 | Naufrageur | Riverains |
+| 75 | Charlatan | Roublards |
+| 76 | Receleur | Roublards |
+| 77 | Pilleur de tombes | Roublards |
+| 78–79 | Entremetteur | Roublards |
+| 80–83 | Hors-la-loi | Roublards |
+| 84 | Rançonneur | Roublards |
+| 85–87 | Voleur | Roublards |
+| 88 | Sorcier dissident | Roublards |
+| 89–90 | Cavalier | Guerriers |
+| 91–92 | Garde | Guerriers |
+| 93 | Chevalier | Guerriers |
+| 94 | Gladiateur | Guerriers |
+| 95 | Spadassin | Guerriers |
+| 96–99 | Soldat | Guerriers |
+| 00 | Prêtre guerrier | Guerriers |
 
-#### 6. Détails et histoire › Âge et taille
+(CRB 013 l.23-56, CRB 013 l.67-100)
 
-- **Humain** : 14 + 2d10 ans, 145 cm + 2d10 × 2,5 cm. (CRB 008 l.45, CRB 008 l.47)
+#### Création › Nom
 
-#### 6. Détails et histoire › Couleur des yeux
+Prénoms : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Viola, Walther, Werther, Willelma, Wilryn, Xaver. Noms : Augenlos (borgne), Bauer (fermier), Dunn (très maigre), Fleischer (boucher), Lang (grand), Laut (voix forte), Meyer (intendant), Müller (meunier), Schmidt (forgeron), Schuster (cordonnier), Stark (fort). (CRB 008 l.39, CRB 008 l.41)
 
-- **Humain** : bleu glace, vert, bleu pâle, bleu, gris pâle, gris, marron, noisette, marron foncé, noir. (CRB 008 l.49)
+#### Création › Âge et apparence
 
-#### 6. Détails et histoire › Couleur des cheveux
-
-- **Humain** : blond blanc, blond doré, blond roux, brun doré, brun clair, brun foncé, noir, auburn, roux, gris. (CRB 008 l.51)
+- **Âge** : 14 + 2d10 ans. (CRB 008 l.45)
+- **Taille** : 145 cm + 2d10 × 2,5 cm. (CRB 008 l.47)
+- **Yeux** : bleu glace, vert, bleu pâle, bleu, gris pâle, gris, marron, noisette, marron foncé, noir. (CRB 008 l.49)
+- **Cheveux** : blond blanc, blond doré, blond roux, brun doré, brun clair, brun foncé, noir, auburn, roux, gris. (CRB 008 l.51)
 
 ### Preuves
 
@@ -205,27 +270,76 @@ Le livre ne donne pas de table de dés pour les couleurs d'yeux et de cheveux ; 
 
 ### Règle
 
-#### 1. Race › Nain
+#### Création › Le Nain
 
 Table : especesCrb/nains
 
 Beaucoup de nains ont la Psychologie **Animosité (elfes)**. C'est une option : le groupe peut s'en passer pour éviter les tensions entre joueurs. (CRB 009 l.39)
 
-#### 6. Détails et histoire › Nom
+#### Création › Carrière à tirer
 
-- **Nain.** Prénoms : Alaeric, Bori, Bardlin, Belorn, Ergrim, Fenna, Galazil, Gnoldok, Grufbad, Gottri, Gudrin, Kargrim, Okri, Thymbrin, Ulfar. Noms : celui d'un autre nain suivi de –sson (fils), –dottir (fille), –niz (nièce) ou –nev (neveu), ou un titre qui rappelle un exploit. Clans : Ardrungan, Gromheld, Harrazlings, Unboki (Reikland) ; Dokkintroll, Ganvalgger, Thrungtak, Wyrgrinti (Montagnes Grises). (CRB 009 l.45, CRB 009 l.43, CRB 009 l.49)
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Apothicaire | Lettrés |
+| 02–04 | Ingénieur | Lettrés |
+| 05–06 | Juriste | Lettrés |
+| 07 | Médecin | Lettrés |
+| 08–09 | Érudit | Lettrés |
+| 10–11 | Agitateur | Citadins |
+| 12–17 | Artisan | Citadins |
+| 18 | Mendiant | Citadins |
+| 19–20 | Enquêteur | Citadins |
+| 21–24 | Marchand | Citadins |
+| 25 | Ratier | Citadins |
+| 26–31 | Bourgeois | Citadins |
+| 32–34 | Milicien | Citadins |
+| 35–36 | Conseiller | Courtisans |
+| 37 | Artiste | Courtisans |
+| 38 | Duelliste | Courtisans |
+| 39–40 | Émissaire | Courtisans |
+| 41 | Noble | Courtisans |
+| 42 | Serviteur | Courtisans |
+| 43 | Espion | Courtisans |
+| 44–45 | Intendant | Courtisans |
+| 46–47 | Bailli | Ruraux |
+| 48–49 | Chasseur | Ruraux |
+| 50–54 | Mineur | Ruraux |
+| 55 | Éclaireur | Ruraux |
+| 56 | Villageois | Ruraux |
+| 57–60 | Chasseur de primes | Itinérants |
+| 61 | Cocher | Itinérants |
+| 62–63 | Saltimbanque | Itinérants |
+| 64–65 | Messager | Itinérants |
+| 66–67 | Colporteur | Itinérants |
+| 68–69 | Batelier | Riverains |
+| 70 | Nautonier | Riverains |
+| 71–72 | Femme du fleuve | Riverains |
+| 73 | Marin | Riverains |
+| 74–75 | Contrebandier | Riverains |
+| 76–77 | Débardeur | Riverains |
+| 78 | Naufrageur | Riverains |
+| 79 | Receleur | Roublards |
+| 80–82 | Hors-la-loi | Roublards |
+| 83 | Rançonneur | Roublards |
+| 84 | Voleur | Roublards |
+| 85–87 | Garde | Guerriers |
+| 88–90 | Gladiateur | Guerriers |
+| 91–93 | Spadassin | Guerriers |
+| 94–96 | Soldat | Guerriers |
+| 97–00 | Tueur | Guerriers |
 
-#### 6. Détails et histoire › Âge et taille
+(CRB 013 l.23-56, CRB 013 l.67-100)
 
-- **Nain** : 15 + 10d10 ans, 130 cm + 1d10 × 2,5 cm. (CRB 009 l.53, CRB 009 l.55)
+#### Création › Nom
 
-#### 6. Détails et histoire › Couleur des yeux
+Prénoms : Alaeric, Bori, Bardlin, Belorn, Ergrim, Fenna, Galazil, Gnoldok, Grufbad, Gottri, Gudrin, Kargrim, Okri, Thymbrin, Ulfar. Noms : celui d'un autre nain suivi de –sson (fils), –dottir (fille), –niz (nièce) ou –nev (neveu), ou un titre qui rappelle un exploit. Clans : Ardrungan, Gromheld, Harrazlings, Unboki (Reikland) ; Dokkintroll, Ganvalgger, Thrungtak, Wyrgrinti (Montagnes Grises). (CRB 009 l.45, CRB 009 l.43, CRB 009 l.49)
 
-- **Nain** : houille, plomb, acier, bleu, brun terre, bronze, noisette, vert, cuivre, or. (CRB 009 l.57)
+#### Création › Âge et apparence
 
-#### 6. Détails et histoire › Couleur des cheveux
-
-- **Nain** : blanc, gris, blond pâle, doré, cuivre, bronze, brun, brun foncé, brun roux, noir. (CRB 009 l.59)
+- **Âge** : 15 + 10d10 ans. (CRB 009 l.53)
+- **Taille** : 130 cm + 1d10 × 2,5 cm. (CRB 009 l.55)
+- **Yeux** : houille, plomb, acier, bleu, brun terre, bronze, noisette, vert, cuivre, or. (CRB 009 l.57)
+- **Cheveux** : blanc, gris, blond pâle, doré, cuivre, bronze, brun, brun foncé, brun roux, noir. (CRB 009 l.59)
 
 ### Preuves
 
@@ -261,25 +375,75 @@ Le Talent *Sturdy* de l'Espèce (`CRB 009 l.71`) double le Bonus de Force dans l
 
 ### Règle
 
-#### 1. Race › Halfling
+#### Création › Le Halfling
 
 Table : especesCrb/halflings
 
-#### 6. Détails et histoire › Nom
+#### Création › Carrière à tirer
 
-- **Halfling.** Prénoms : Antinnerra (Anni), Augustus (Gus), Esmerelda (Esme), Ferdinand (Fred), Heironymus (Hiro), Maximilian (Max), Theodosius (Theo), Thomasina (Tina), Seralinadara (Lin), Valentina (Val). Clans : Brandysnap, Croop, Greenthistle, Fumbletoe, Hamfist, Lostpocket, Lowhaven, Rootbottom, Stoutbarrel, Thorncobble, Willowpot. (CRB 010 l.39, CRB 010 l.41)
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Apothicaire | Lettrés |
+| 02 | Ingénieur | Lettrés |
+| 03–04 | Juriste | Lettrés |
+| 05–06 | Médecin | Lettrés |
+| 07–08 | Érudit | Lettrés |
+| 09–10 | Agitateur | Citadins |
+| 11–15 | Artisan | Citadins |
+| 16–19 | Mendiant | Citadins |
+| 20–21 | Enquêteur | Citadins |
+| 22–25 | Marchand | Citadins |
+| 26–28 | Ratier | Citadins |
+| 29–31 | Bourgeois | Citadins |
+| 32–33 | Milicien | Citadins |
+| 34 | Conseiller | Courtisans |
+| 35–36 | Artiste | Courtisans |
+| 37 | Émissaire | Courtisans |
+| 38–43 | Serviteur | Courtisans |
+| 44 | Espion | Courtisans |
+| 45–46 | Intendant | Courtisans |
+| 47 | Bailli | Ruraux |
+| 48–50 | Herboriste | Ruraux |
+| 51–52 | Chasseur | Ruraux |
+| 53 | Mineur | Ruraux |
+| 54 | Éclaireur | Ruraux |
+| 55–57 | Villageois | Ruraux |
+| 58 | Chasseur de primes | Itinérants |
+| 59–60 | Cocher | Itinérants |
+| 61–63 | Saltimbanque | Itinérants |
+| 64–65 | Messager | Itinérants |
+| 66–67 | Colporteur | Itinérants |
+| 68 | Patrouilleur routier | Itinérants |
+| 69 | Batelier | Riverains |
+| 70 | Nautonier | Riverains |
+| 71 | Patrouilleur fluvial | Riverains |
+| 72–74 | Femme du fleuve | Riverains |
+| 75 | Marin | Riverains |
+| 76–79 | Contrebandier | Riverains |
+| 80–82 | Débardeur | Riverains |
+| 83 | Charlatan | Roublards |
+| 84 | Receleur | Roublards |
+| 85 | Pilleur de tombes | Roublards |
+| 86–88 | Entremetteur | Roublards |
+| 89 | Hors-la-loi | Roublards |
+| 90 | Rançonneur | Roublards |
+| 91–94 | Voleur | Roublards |
+| 95–96 | Garde | Guerriers |
+| 97 | Gladiateur | Guerriers |
+| 98–00 | Soldat | Guerriers |
 
-#### 6. Détails et histoire › Âge et taille
+(CRB 013 l.23-56, CRB 013 l.67-100)
 
-- **Halfling** : 15 + 5d10 ans, 94 cm + 1d10 × 2,5 cm. (CRB 010 l.45, CRB 010 l.47)
+#### Création › Nom
 
-#### 6. Détails et histoire › Couleur des yeux
+Prénoms : Antinnerra (Anni), Augustus (Gus), Esmerelda (Esme), Ferdinand (Fred), Heironymus (Hiro), Maximilian (Max), Theodosius (Theo), Thomasina (Tina), Seralinadara (Lin), Valentina (Val). Clans : Brandysnap, Croop, Greenthistle, Fumbletoe, Hamfist, Lostpocket, Lowhaven, Rootbottom, Stoutbarrel, Thorncobble, Willowpot. (CRB 010 l.39, CRB 010 l.41)
 
-- **Halfling** : gris clair, gris, bleu pâle, bleu, vert, noisette, marron, cuivre, marron foncé. (CRB 010 l.49)
+#### Création › Âge et apparence
 
-#### 6. Détails et histoire › Couleur des cheveux
-
-- **Halfling** : gris, paille, roussâtre, miel, châtaigne, gingembre, moutarde, amande, chocolat, réglisse. (CRB 010 l.51)
+- **Âge** : 15 + 5d10 ans. (CRB 010 l.45)
+- **Taille** : 94 cm + 1d10 × 2,5 cm. (CRB 010 l.47)
+- **Yeux** : gris clair, gris, bleu pâle, bleu, vert, noisette, marron, cuivre, marron foncé. (CRB 010 l.49)
+- **Cheveux** : gris, paille, roussâtre, miel, châtaigne, gingembre, moutarde, amande, chocolat, réglisse. (CRB 010 l.51)
 
 ### Preuves
 
@@ -307,25 +471,63 @@ Table : especesCrb/halflings
 
 ### Règle
 
-#### 1. Race › Haut elfe
+#### Création › Le Haut Elfe
 
 Table : especesCrb/hauts-elfes
 
-#### 6. Détails et histoire › Nom
+#### Création › Carrière à tirer
 
-- **Haut elfe.** Prénoms : Aesdiaric, Athsoranel, Dorolmor, Gilandiril, Gythael, Irandyl, Linmarfin, Milambir, Morolric, Toruviel. Épithètes : Main brillante, Marcheur d'échos, Cheveux fauves, Chanteur de faucons, Front de feu, Cheveux d'or, Lame de glace, Proue de lumière, Embrun d'argent, Signe de sort. (CRB 011 l.41, CRB 011 l.39, CRB 011 l.43)
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01–02 | Apothicaire | Lettrés |
+| 03–06 | Juriste | Lettrés |
+| 07–08 | Médecin | Lettrés |
+| 09–12 | Érudit | Lettrés |
+| 13–16 | Sorcier | Lettrés |
+| 17–19 | Artisan | Citadins |
+| 20–21 | Enquêteur | Citadins |
+| 22–26 | Marchand | Citadins |
+| 27–28 | Bourgeois | Citadins |
+| 29 | Milicien | Citadins |
+| 30–31 | Conseiller | Courtisans |
+| 32 | Artiste | Courtisans |
+| 33–34 | Duelliste | Courtisans |
+| 35–37 | Émissaire | Courtisans |
+| 38–40 | Noble | Courtisans |
+| 41–43 | Espion | Courtisans |
+| 44–45 | Intendant | Courtisans |
+| 46–47 | Herboriste | Ruraux |
+| 48–50 | Chasseur | Ruraux |
+| 51 | Mystique | Ruraux |
+| 52–56 | Éclaireur | Ruraux |
+| 57–59 | Chasseur de primes | Itinérants |
+| 60–62 | Saltimbanque | Itinérants |
+| 63 | Messager | Itinérants |
+| 64 | Batelier | Riverains |
+| 65–79 | Marin | Riverains |
+| 80 | Contrebandier | Riverains |
+| 81–83 | Charlatan | Roublards |
+| 84–85 | Entremetteur | Roublards |
+| 86–88 | Hors-la-loi | Roublards |
+| 89–92 | Cavalier | Guerriers |
+| 93–94 | Garde | Guerriers |
+| 95 | Chevalier | Guerriers |
+| 96–97 | Gladiateur | Guerriers |
+| 98 | Spadassin | Guerriers |
+| 99–00 | Soldat | Guerriers |
 
-#### 6. Détails et histoire › Âge et taille
+(CRB 013 l.23-56, CRB 013 l.67-100)
 
-- **Haut elfe** : 30 + 10d10 ans, 180 cm + 1d10 × 2,5 cm. (CRB 011 l.47, CRB 011 l.49)
+#### Création › Nom
 
-#### 6. Détails et histoire › Couleur des yeux
+Prénoms : Aesdiaric, Athsoranel, Dorolmor, Gilandiril, Gythael, Irandyl, Linmarfin, Milambir, Morolric, Toruviel. Épithètes : Main brillante, Marcheur d'échos, Cheveux fauves, Chanteur de faucons, Front de feu, Cheveux d'or, Lame de glace, Proue de lumière, Embrun d'argent, Signe de sort. (CRB 011 l.41, CRB 011 l.39, CRB 011 l.43)
 
-- **Haut elfe** : jais, améthyste, aigue-marine, saphir, turquoise, émeraude, ambre, cuivre, citrine, or. (CRB 011 l.51)
+#### Création › Âge et apparence
 
-#### 6. Détails et histoire › Couleur des cheveux
-
-- **Haut elfe** : argent, blanc, blond pâle, blond, blond jaune, blond cuivré, blond roux, auburn, roux, noir. (CRB 011 l.53)
+- **Âge** : 30 + 10d10 ans. (CRB 011 l.47)
+- **Taille** : 180 cm + 1d10 × 2,5 cm. (CRB 011 l.49)
+- **Yeux** : jais, améthyste, aigue-marine, saphir, turquoise, émeraude, ambre, cuivre, citrine, or. (CRB 011 l.51)
+- **Cheveux** : argent, blanc, blond pâle, blond, blond jaune, blond cuivré, blond roux, auburn, roux, noir. (CRB 011 l.53)
 
 ### Preuves
 
@@ -353,25 +555,49 @@ Table : especesCrb/hauts-elfes
 
 ### Règle
 
-#### 1. Race › Elfe sylvain
+#### Création › L'Elfe sylvain
 
 Table : especesCrb/elfes-sylvains
 
-#### 6. Détails et histoire › Nom
+#### Création › Carrière à tirer
 
-- **Elfe sylvain.** Prénoms : Aesilanan, Aesinal, Dornilstra, Farsorhan, Gynferth, Imilanhu, Linthin, Malmarstra, Malriel, Ullifinarha. Épithètes : Habitant d'écorce, Secoueur de branches, Appeleur d'oiseaux, Bois-vert, Chant d'alouette, Chanteur de cerfs, Vol de dépit, Danseur de trames, Bras de saule, Fin de guêpe. (CRB 012 l.45, CRB 012 l.43, CRB 012 l.47)
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Érudit | Lettrés |
+| 02–05 | Sorcier | Lettrés |
+| 06–10 | Artisan | Citadins |
+| 11–14 | Conseiller | Courtisans |
+| 15–18 | Artiste | Courtisans |
+| 19–25 | Émissaire | Courtisans |
+| 26–31 | Noble | Courtisans |
+| 32–35 | Espion | Courtisans |
+| 36–42 | Herboriste | Ruraux |
+| 43–52 | Chasseur | Ruraux |
+| 53–57 | Mystique | Ruraux |
+| 58–68 | Éclaireur | Ruraux |
+| 69–70 | Chasseur de primes | Itinérants |
+| 71–75 | Saltimbanque | Itinérants |
+| 76–78 | Messager | Itinérants |
+| 79 | Naufrageur | Riverains |
+| 80–85 | Hors-la-loi | Roublards |
+| 86–90 | Cavalier | Guerriers |
+| 91–92 | Garde | Guerriers |
+| 93–94 | Chevalier | Guerriers |
+| 95–96 | Gladiateur | Guerriers |
+| 97–00 | Soldat | Guerriers |
 
-#### 6. Détails et histoire › Âge et taille
+(CRB 013 l.23-56, CRB 013 l.67-100)
 
-- **Elfe sylvain** : 30 + 10d10 ans, 180 cm + 1d10 × 2,5 cm. (CRB 012 l.51, CRB 012 l.53)
+#### Création › Nom
 
-#### 6. Détails et histoire › Couleur des yeux
+Prénoms : Aesilanan, Aesinal, Dornilstra, Farsorhan, Gynferth, Imilanhu, Linthin, Malmarstra, Malriel, Ullifinarha. Épithètes : Habitant d'écorce, Secoueur de branches, Appeleur d'oiseaux, Bois-vert, Chant d'alouette, Chanteur de cerfs, Vol de dépit, Danseur de trames, Bras de saule, Fin de guêpe. (CRB 012 l.45, CRB 012 l.43, CRB 012 l.47)
 
-- **Elfe sylvain** : ivoire, anthracite, vert lierre, vert mousse, châtaigne, marron foncé, ocre, châtain clair, violet. (CRB 012 l.55)
+#### Création › Âge et apparence
 
-#### 6. Détails et histoire › Couleur des cheveux
-
-- **Elfe sylvain** : bouleau argenté, blond cendré, or rose, blond miel, brun, brun acajou, brun foncé, terre de Sienne, ébène, noir bleuté. (CRB 012 l.57)
+- **Âge** : 30 + 10d10 ans. (CRB 012 l.51)
+- **Taille** : 180 cm + 1d10 × 2,5 cm. (CRB 012 l.53)
+- **Yeux** : ivoire, anthracite, vert lierre, vert mousse, châtaigne, marron foncé, ocre, châtain clair, violet. (CRB 012 l.55)
+- **Cheveux** : bouleau argenté, blond cendré, or rose, blond miel, brun, brun acajou, brun foncé, terre de Sienne, ébène, noir bleuté. (CRB 012 l.57)
 
 ### Preuves
 
@@ -453,261 +679,6 @@ Chaque Carrière appartient à une Classe ; la Classe de départ fournit une par
 > « Your Career's Status (Brass/Silver/Gold) and Standing (the number after Status) » — `CRB 013 l.63`
 
 ## RANDOM CLASS AND CAREER TABLE — table verbatim
-
-### Règle
-
-#### 2. Carrière › Tirage : Humain
-
-| 1d100 | Carrière | Classe |
-|---|---|---|
-| 01 | Apothicaire | Lettrés |
-| 02 | Ingénieur | Lettrés |
-| 03 | Juriste | Lettrés |
-| 04–05 | Nonne | Lettrés |
-| 06 | Médecin | Lettrés |
-| 07–11 | Prêtre | Lettrés |
-| 12–13 | Érudit | Lettrés |
-| 14 | Sorcier | Lettrés |
-| 15 | Agitateur | Citadins |
-| 16–17 | Artisan | Citadins |
-| 18–19 | Mendiant | Citadins |
-| 20 | Enquêteur | Citadins |
-| 21 | Marchand | Citadins |
-| 22–23 | Ratier | Citadins |
-| 24–26 | Bourgeois | Citadins |
-| 27 | Milicien | Citadins |
-| 28 | Conseiller | Courtisans |
-| 29 | Artiste | Courtisans |
-| 30 | Duelliste | Courtisans |
-| 31 | Émissaire | Courtisans |
-| 32 | Noble | Courtisans |
-| 33–35 | Serviteur | Courtisans |
-| 36 | Espion | Courtisans |
-| 37 | Intendant | Courtisans |
-| 38 | Bailli | Ruraux |
-| 39 | Sorcier de village | Ruraux |
-| 40 | Herboriste | Ruraux |
-| 41–42 | Chasseur | Ruraux |
-| 43 | Mineur | Ruraux |
-| 44 | Mystique | Ruraux |
-| 45 | Éclaireur | Ruraux |
-| 46–50 | Villageois | Ruraux |
-| 51 | Chasseur de primes | Itinérants |
-| 52 | Cocher | Itinérants |
-| 53–54 | Saltimbanque | Itinérants |
-| 55–56 | Flagellant | Itinérants |
-| 57 | Messager | Itinérants |
-| 58 | Colporteur | Itinérants |
-| 59 | Patrouilleur routier | Itinérants |
-| 60 | Répurgateur | Itinérants |
-| 61–62 | Batelier | Riverains |
-| 63 | Nautonier | Riverains |
-| 64–65 | Patrouilleur fluvial | Riverains |
-| 66–68 | Femme du fleuve | Riverains |
-| 69–70 | Marin | Riverains |
-| 71 | Contrebandier | Riverains |
-| 72–73 | Débardeur | Riverains |
-| 74 | Naufrageur | Riverains |
-| 75 | Charlatan | Roublards |
-| 76 | Receleur | Roublards |
-| 77 | Pilleur de tombes | Roublards |
-| 78–79 | Entremetteur | Roublards |
-| 80–83 | Hors-la-loi | Roublards |
-| 84 | Rançonneur | Roublards |
-| 85–87 | Voleur | Roublards |
-| 88 | Sorcier dissident | Roublards |
-| 89–90 | Cavalier | Guerriers |
-| 91–92 | Garde | Guerriers |
-| 93 | Chevalier | Guerriers |
-| 94 | Gladiateur | Guerriers |
-| 95 | Spadassin | Guerriers |
-| 96–99 | Soldat | Guerriers |
-| 00 | Prêtre guerrier | Guerriers |
-
-(CRB 013 l.23-56, CRB 013 l.67-100)
-
-#### 2. Carrière › Tirage : Nain
-
-| 1d100 | Carrière | Classe |
-|---|---|---|
-| 01 | Apothicaire | Lettrés |
-| 02–04 | Ingénieur | Lettrés |
-| 05–06 | Juriste | Lettrés |
-| 07 | Médecin | Lettrés |
-| 08–09 | Érudit | Lettrés |
-| 10–11 | Agitateur | Citadins |
-| 12–17 | Artisan | Citadins |
-| 18 | Mendiant | Citadins |
-| 19–20 | Enquêteur | Citadins |
-| 21–24 | Marchand | Citadins |
-| 25 | Ratier | Citadins |
-| 26–31 | Bourgeois | Citadins |
-| 32–34 | Milicien | Citadins |
-| 35–36 | Conseiller | Courtisans |
-| 37 | Artiste | Courtisans |
-| 38 | Duelliste | Courtisans |
-| 39–40 | Émissaire | Courtisans |
-| 41 | Noble | Courtisans |
-| 42 | Serviteur | Courtisans |
-| 43 | Espion | Courtisans |
-| 44–45 | Intendant | Courtisans |
-| 46–47 | Bailli | Ruraux |
-| 48–49 | Chasseur | Ruraux |
-| 50–54 | Mineur | Ruraux |
-| 55 | Éclaireur | Ruraux |
-| 56 | Villageois | Ruraux |
-| 57–60 | Chasseur de primes | Itinérants |
-| 61 | Cocher | Itinérants |
-| 62–63 | Saltimbanque | Itinérants |
-| 64–65 | Messager | Itinérants |
-| 66–67 | Colporteur | Itinérants |
-| 68–69 | Batelier | Riverains |
-| 70 | Nautonier | Riverains |
-| 71–72 | Femme du fleuve | Riverains |
-| 73 | Marin | Riverains |
-| 74–75 | Contrebandier | Riverains |
-| 76–77 | Débardeur | Riverains |
-| 78 | Naufrageur | Riverains |
-| 79 | Receleur | Roublards |
-| 80–82 | Hors-la-loi | Roublards |
-| 83 | Rançonneur | Roublards |
-| 84 | Voleur | Roublards |
-| 85–87 | Garde | Guerriers |
-| 88–90 | Gladiateur | Guerriers |
-| 91–93 | Spadassin | Guerriers |
-| 94–96 | Soldat | Guerriers |
-| 97–00 | Tueur | Guerriers |
-
-(CRB 013 l.23-56, CRB 013 l.67-100)
-
-#### 2. Carrière › Tirage : Halfling
-
-| 1d100 | Carrière | Classe |
-|---|---|---|
-| 01 | Apothicaire | Lettrés |
-| 02 | Ingénieur | Lettrés |
-| 03–04 | Juriste | Lettrés |
-| 05–06 | Médecin | Lettrés |
-| 07–08 | Érudit | Lettrés |
-| 09–10 | Agitateur | Citadins |
-| 11–15 | Artisan | Citadins |
-| 16–19 | Mendiant | Citadins |
-| 20–21 | Enquêteur | Citadins |
-| 22–25 | Marchand | Citadins |
-| 26–28 | Ratier | Citadins |
-| 29–31 | Bourgeois | Citadins |
-| 32–33 | Milicien | Citadins |
-| 34 | Conseiller | Courtisans |
-| 35–36 | Artiste | Courtisans |
-| 37 | Émissaire | Courtisans |
-| 38–43 | Serviteur | Courtisans |
-| 44 | Espion | Courtisans |
-| 45–46 | Intendant | Courtisans |
-| 47 | Bailli | Ruraux |
-| 48–50 | Herboriste | Ruraux |
-| 51–52 | Chasseur | Ruraux |
-| 53 | Mineur | Ruraux |
-| 54 | Éclaireur | Ruraux |
-| 55–57 | Villageois | Ruraux |
-| 58 | Chasseur de primes | Itinérants |
-| 59–60 | Cocher | Itinérants |
-| 61–63 | Saltimbanque | Itinérants |
-| 64–65 | Messager | Itinérants |
-| 66–67 | Colporteur | Itinérants |
-| 68 | Patrouilleur routier | Itinérants |
-| 69 | Batelier | Riverains |
-| 70 | Nautonier | Riverains |
-| 71 | Patrouilleur fluvial | Riverains |
-| 72–74 | Femme du fleuve | Riverains |
-| 75 | Marin | Riverains |
-| 76–79 | Contrebandier | Riverains |
-| 80–82 | Débardeur | Riverains |
-| 83 | Charlatan | Roublards |
-| 84 | Receleur | Roublards |
-| 85 | Pilleur de tombes | Roublards |
-| 86–88 | Entremetteur | Roublards |
-| 89 | Hors-la-loi | Roublards |
-| 90 | Rançonneur | Roublards |
-| 91–94 | Voleur | Roublards |
-| 95–96 | Garde | Guerriers |
-| 97 | Gladiateur | Guerriers |
-| 98–00 | Soldat | Guerriers |
-
-(CRB 013 l.23-56, CRB 013 l.67-100)
-
-#### 2. Carrière › Tirage : Haut elfe
-
-| 1d100 | Carrière | Classe |
-|---|---|---|
-| 01–02 | Apothicaire | Lettrés |
-| 03–06 | Juriste | Lettrés |
-| 07–08 | Médecin | Lettrés |
-| 09–12 | Érudit | Lettrés |
-| 13–16 | Sorcier | Lettrés |
-| 17–19 | Artisan | Citadins |
-| 20–21 | Enquêteur | Citadins |
-| 22–26 | Marchand | Citadins |
-| 27–28 | Bourgeois | Citadins |
-| 29 | Milicien | Citadins |
-| 30–31 | Conseiller | Courtisans |
-| 32 | Artiste | Courtisans |
-| 33–34 | Duelliste | Courtisans |
-| 35–37 | Émissaire | Courtisans |
-| 38–40 | Noble | Courtisans |
-| 41–43 | Espion | Courtisans |
-| 44–45 | Intendant | Courtisans |
-| 46–47 | Herboriste | Ruraux |
-| 48–50 | Chasseur | Ruraux |
-| 51 | Mystique | Ruraux |
-| 52–56 | Éclaireur | Ruraux |
-| 57–59 | Chasseur de primes | Itinérants |
-| 60–62 | Saltimbanque | Itinérants |
-| 63 | Messager | Itinérants |
-| 64 | Batelier | Riverains |
-| 65–79 | Marin | Riverains |
-| 80 | Contrebandier | Riverains |
-| 81–83 | Charlatan | Roublards |
-| 84–85 | Entremetteur | Roublards |
-| 86–88 | Hors-la-loi | Roublards |
-| 89–92 | Cavalier | Guerriers |
-| 93–94 | Garde | Guerriers |
-| 95 | Chevalier | Guerriers |
-| 96–97 | Gladiateur | Guerriers |
-| 98 | Spadassin | Guerriers |
-| 99–00 | Soldat | Guerriers |
-
-(CRB 013 l.23-56, CRB 013 l.67-100)
-
-#### 2. Carrière › Tirage : Elfe sylvain
-
-| 1d100 | Carrière | Classe |
-|---|---|---|
-| 01 | Érudit | Lettrés |
-| 02–05 | Sorcier | Lettrés |
-| 06–10 | Artisan | Citadins |
-| 11–14 | Conseiller | Courtisans |
-| 15–18 | Artiste | Courtisans |
-| 19–25 | Émissaire | Courtisans |
-| 26–31 | Noble | Courtisans |
-| 32–35 | Espion | Courtisans |
-| 36–42 | Herboriste | Ruraux |
-| 43–52 | Chasseur | Ruraux |
-| 53–57 | Mystique | Ruraux |
-| 58–68 | Éclaireur | Ruraux |
-| 69–70 | Chasseur de primes | Itinérants |
-| 71–75 | Saltimbanque | Itinérants |
-| 76–78 | Messager | Itinérants |
-| 79 | Naufrageur | Riverains |
-| 80–85 | Hors-la-loi | Roublards |
-| 86–90 | Cavalier | Guerriers |
-| 91–92 | Garde | Guerriers |
-| 93–94 | Chevalier | Guerriers |
-| 95–96 | Gladiateur | Guerriers |
-| 97–00 | Soldat | Guerriers |
-
-(CRB 013 l.23-56, CRB 013 l.67-100)
-
-### Preuves
 
 
 
@@ -893,7 +864,7 @@ La table vit au chapitre des Compétences, pas à celui des Caractéristiques qu
 
 ### Règle
 
-#### 1. Race › Autres Races et origines
+#### 1. Race › Une créature du Bestiaire
 
 - **Une créature du Bestiaire**, un soldat ogre ou un noble vampire par exemple : retire 10 à chacune de ses Caractéristiques, ajoute 2d10, et donne-lui une Carrière. (CRB 102 l.19)
 

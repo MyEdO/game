@@ -4,12 +4,6 @@
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
 Ce fichier couvre le **processus complet de création de Personnage** (étapes 1 à 9 du LDB 04/05) avec toutes les tables verbatim. Il renvoie à [`carrieres.md`](carrieres.md) pour le contenu des Carrières (schémas, compétences/talents par niveau), à [`competences.md`](competences.md) et [`talents.md`](talents.md) pour leurs définitions, et à [`avancement.md`](avancement.md) pour la dépense des PX bonus obtenus à la création.
-- [Être un Haut Elfe — HEPG 16 à 20](#être-un-haut-elfe--hepg-16-à-20)
-- [Danse de l'épée — HEPG 30](#danse-de-lépée--hepg-30)
-- [Origines des Hauts Elfes — HEPG 21 à 25](#origines-des-hauts-elfes--hepg-21-à-25)
-- [Origines naines — DPG 17, DPG 19, DPG 20](#origines-naines--dpg-17-dpg-19-dpg-20)
-- [Origines du Nordland — Salzenmund 73](#origines-du-nordland--salzenmund-73)
-- [Jouer un Skink — Lustria 55, 62, 67](#jouer-un-skink--lustria-55-62-67)
 
 ---
 
@@ -32,6 +26,19 @@ Ce fichier couvre le **processus complet de création de Personnage** (étapes 1
 - [Suppléments AA et VDM — Seconds jets de Carrière](#suppléments-aa-et-vdm--seconds-jets-de-carrière)
 - [Option 100 Points (création par points)](#option-100-points)
 - [Prétirés officiels — fiches imprimées](#prétirés-officiels--fiches-imprimées)
+- [Les Humains](#les-humains)
+- [Les Nains](#les-nains)
+- [Les Halflings](#les-halflings)
+- [Les Hauts Elfes](#les-hauts-elfes)
+- [Les Elfes sylvains](#les-elfes-sylvains)
+- [Les Gnomes](#les-gnomes)
+- [Les Ogres](#les-ogres)
+- [Être un Haut Elfe — HEPG 16 à 20](#être-un-haut-elfe--hepg-16-à-20)
+- [Danse de l'épée — HEPG 30](#danse-de-lépée--hepg-30)
+- [Origines des Hauts Elfes — HEPG 21 à 25](#origines-des-hauts-elfes--hepg-21-à-25)
+- [Origines naines — DPG 17, DPG 19, DPG 20](#origines-naines--dpg-17-dpg-19-dpg-20)
+- [Origines du Nordland — Salzenmund 73](#origines-du-nordland--salzenmund-73)
+- [Jouer un Skink — Lustria 55, 62, 67](#jouer-un-skink--lustria-55-62-67)
 - [Sources RAW](#sources-raw)
 - [Voir aussi](#voir-aussi)
 - [Implémenté](#implémenté)
@@ -104,40 +111,33 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 
 (ADE II 02 l.114-121)
 
-#### 1. Race › Humain
+#### 1. Race › Les Races
 
-Table : especes/humains-reiklander
-
-#### 1. Race › Nain
-
-Table : especes/nains
-
-Beaucoup de nains ont la Psychologie **Animosité (elfes)**. C'est une option : le groupe peut s'en passer pour éviter les tensions entre joueurs. (LDB 05 l.76)
-
-#### 1. Race › Halfling
-
-Table : especes/halflings
-
-#### 1. Race › Haut elfe
-
-Table : especes/hauts-elfes
-
-#### 1. Race › Elfe sylvain
-
-Table : especes/elfes-sylvains
-
-#### 1. Race › Autres Races et origines
-
-- **Gnome.** Ses propres Attributs, Compétences et Talents. (NADJ 14 l.60, NADJ 15 l.13, NADJ 15 l.37)
-- **Ogre.** Ses propres Attributs, Compétences et Talents. Il n'a accès à l'écriture, aux arts complexes et aux Savoirs avancés qu'avec l'accord du MJ. (ADE II 02 l.106, ADE II 02 l.217, ADE II 02 l.241, ADE II 02 l.321)
-- **Middenheim, Middenland, Nordland.** Un humain qui change de liste de Compétences et de Talents, et de table de Carrières. (MCLB 09 l.5, MCLB 09 l.9)
-- **Norse.** Un humain, tribu bjornling, sarl ou skaeling, avec ses listes, sa table de Carrières, et le norse pour langue maternelle. (MDG 07 l.224, MDG 07 l.226)
-- **Nain norse.** Un nain qui change de liste de Compétences et de Talents. (MDG 06 l.50)
-- **Clan halfling.** Tu gardes sept Compétences de halfling et tu en prends quatre à ton clan ; un Talent aléatoire est remplacé par celui du clan. (ADE I 02 l.257, ADE I 02 l.259, ADE I 02 l.261)
-- **Tiléen.** Un humain qui change de liste de Compétences et de Talents. S'il est de Luccini, il peut échanger un Talent de départ contre Destinée. Né dans l'Empire, c'est un humain du Reikland qui a Langue (Tiléen) à la place de Langue (Wastelander). (AA 05 l.116, AA 05 l.120, AA 05 l.126)
-- **Altdorf.** Un humain ou un nain dont les listes changent selon le quartier. (ADE3 74 l.7, ADE3 75 l.7, ADE3 75 l.13, ADE3 76 l.11, ADE3 76 l.17)
+- *L'Humain* (LDB 04 l.95-101)
+- *Le Nain* (LDB 04 l.95-101)
+- *Le Halfling* (LDB 04 l.95-101)
+- *Le Haut Elfe* (LDB 04 l.95-101)
+- *L'Elfe sylvain* (LDB 04 l.95-101)
+- *Le Gnome* (NADJ 14 l.60)
+- *L'Ogre* (ADE II 02 l.106)
+- *Le Skink*, pour une aventure en Lustrie (Lustria 67 l.7, Lustria 67 l.9)
 
 Liste : Races
+
+#### 1. Race › Leurs origines
+
+- **Humains du nord de l'Empire** : *Middenheim*, *Middenland*, *Humain du Nordland*. (MCLB 09 l.5, MCLB 09 l.9)
+- **Humains de Salzenmund** : *Humain de Salzenmund*. (Salzenmund 73 l.23)
+- **Humains de Norsca** : *Norse bjornling*, *Norse sarl*, *Norse skaeling*. (MDG 07 l.224, MDG 07 l.226)
+- **Humains de Tilée** : *Tiléen*. (AA 05 l.116)
+- **Humains d'Altdorf** : *Altdorf, rive sud*, *Altdorf, quartier Est*, *Altdorf, Hexxerbezrik*, *Altdorf, Docks*. (ADE3 74 l.7, ADE3 75 l.7, ADE3 75 l.13, ADE3 76 l.11)
+- **Nains des forteresses** : *Karaz-a-Karak*, *Barak Varr*, *Karak Azul*, *Karak aux Huit Pics*, *Karak Kadrin*, *Zhufbar*, *Karak Hirn, montagnes Noires*, *Karak Izor, les Voûtes*, *Karak Norn, montagnes Grises*. (DPG 19 l.5)
+- **Nains d'ailleurs** : *Nain norse*, *Nain impérial*. (DPG 19 l.5)
+- **Nain d'Altdorf** : *Nain d'Altdorf*. (ADE3 76 l.17)
+- **Clans nains du Nordland** : *Nain du clan Cragforge*, *Nain du clan Grumsson*. (Salzenmund 73 l.31, Salzenmund 73 l.35)
+- **Clans halflings** : *Cendreplaine*, *Basseronce*, *Tuilecaramel*, *Piedfoin*, *Piedpaille*, *Piedfoin-Piedpaille*, *Pochégarée*, *Havrebas*, *Rumster*, *Bordécharde*, *Pavéderonces*, *Fraisedébois*. (ADE I 02 l.257)
+- **Hauts Elfes d'Ulthuan** : *Caledor*, *Ellyrion*, *Avelorn*, *Saphery*, *Eataine*, *Tiranoc*, *Nagarythe*, *Chrace*, *Cothique*, *Yvresse*. (HEPG 21 l.11, HEPG 22 l.11)
+- **Hauts Elfes des comptoirs** : *Elfe des mers*. (HEPG 24 l.27-28)
 
 ### Preuves
 
@@ -206,6 +206,8 @@ Choisis une Carrière ouverte à ta Race, ou lance 1d100 sur la table de ta Race
 1. Sinon, lance deux fois de plus et garde l'un des trois résultats : **+25 PX**. (LDB 05 l.211)
 1. Sinon, choisis, ou relance autant que tu veux, sans PX. (LDB 05 l.212)
 
+La table à tirer est à la page de ta Race. (LDB 05 l.210)
+
 Tu commences au premier niveau de ta Carrière. (LDB 05 l.535)
 
 Une Carrière fermée à ta Race reste possible si le MJ est d'accord. (LDB 05 l.316)
@@ -213,60 +215,6 @@ Une Carrière fermée à ta Race reste possible si le MJ est d'accord. (LDB 05 l
 Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège. (VDM 03 l.11)
 
 Liste : Carrières
-
-#### 2. Carrière › Tirage : Humain
-
-Table : carrieresAleatoires/humain <!-- 4e -->
-
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
-
-Table : carrieresAleatoires/cotiers-humain <!-- 4e -->
-
-#### 2. Carrière › Tirage : Nain
-
-Table : carrieresAleatoires/nain <!-- 4e -->
-
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
-
-Table : carrieresAleatoires/cotiers-nain <!-- 4e -->
-
-#### 2. Carrière › Tirage : Halfling
-
-Table : carrieresAleatoires/halfling <!-- 4e -->
-
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
-
-Table : carrieresAleatoires/cotiers-halfling <!-- 4e -->
-
-#### 2. Carrière › Tirage : Haut elfe
-
-Table : carrieresAleatoires/haut-elfe <!-- 4e -->
-
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
-
-Table : carrieresAleatoires/cotiers-haut-elfe <!-- 4e -->
-
-#### 2. Carrière › Tirage : Elfe sylvain
-
-Table : carrieresAleatoires/elfe-sylvain <!-- 4e -->
-
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
-
-Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 4e -->
-
-#### 2. Carrière › Tirage : Gnome
-
-Table : carrieresAleatoires/gnome
-
-#### 2. Carrière › Tirage : Ogre
-
-Table : carrieresAleatoires/ogre
-
-#### 2. Carrière › Tirage : Norse
-
-Table : carrieresAleatoires/norse
-
-Un norse compte comme un humain pour changer de Carrière plus tard. (MDG 07 l.265)
 
 ### Preuves
 
@@ -768,297 +716,9 @@ Le Guide de l'équipement traite les acquisitions qui suivent la dotation de dé
 
 ### Règle
 
-#### 6. Détails et histoire › Nom
+#### 6. Détails et histoire › Nom, âge et apparence
 
-- **Humain.** Un prénom et un nom de famille. Le nom vient souvent d'un métier (Bauer, fermier ; Schmidt, forgeron), d'un trait (Stark, fort ; Lang, grand) ou du lieu de naissance (d'Auerswald). Un noble ajoute « von » et sa terre. (LDB 05 l.596, LDB 05 l.605, LDB 05 l.607)
-- **Prénoms du Reikland** : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Werther, Willelma, Wilryn. (LDB 05 l.598)
-- **Nain.** Un prénom court (Alrik, Bronda, Fenna, Gottri, Snorri), un nom de famille et un nom de clan. Le nom de famille est celui d'un parent suivi de **–sson** (fils), **–sdottir** (fille), **–snev** (neveu) ou **–sniz** (nièce) : Ariksson, Grunnasdottir. Un surnom mérité le remplace : Porte-hache, Barbe fourchue. (LDB 05 l.611, LDB 05 l.617, LDB 05 l.623-633, LDB 05 l.635, LDB 05 l.637)
-- **Clans nains du Reikland** : Ardrungan, Bryntok, Gazani, Gromheld, Harrazling, Unboki. **Des Montagnes Grises** : Dokkintroll, Ganvalgger, Kvitang, Thrungtak, Wyrgrinti, Zankonk. (LDB 05 l.643, LDB 05 l.645)
-- **Halfling.** Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un nom de clan : Branche-de-frêne, Biscuit-au-gingembre, Pied-de-foin, Pied-court, Boule-d'épines. (LDB 05 l.683, LDB 05 l.687, LDB 05 l.691, LDB 05 l.699)
-- **Elfe.** Un prénom, à tirer sur la table qui suit, et une épithète : Lande de braises, Cœur d'écume, Bruine d'argent chez les hauts elfes ; Onde filante, Bras de saule, Coureur de vent chez les elfes sylvains. (LDB 05 l.649, LDB 05 l.653, LDB 05 l.657, LDB 05 l.677, LDB 05 l.679)
-- **Gnome.** Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, Peddlar, Scantleburn, Thorne, Trethewey. Prénoms : Elowen, Kerra, Morwen, Tryfena ; Breward, Daveth, Nivet, Talan. (NADJ 15 l.57, NADJ 15 l.63, NADJ 15 l.66, NADJ 15 l.70, NADJ 15 l.72)
-- **Ogre.** Un nom de l'Empire, ou un nom traditionnel à tirer. Son titre compte plus que son nom : « le désosseur ». (ADE II 02 l.327, ADE II 02 l.331, ADE II 02 l.386, ADE II 02 l.388)
-- **Norse.** Un prénom (Asbjorn, Erik, Ragnar, Astrid, Solveig, Sigrid) et un nom de famille formé comme celui des nains, ou un surnom de bravoure. (MDG 07 l.256, MDG 07 l.258, MDG 07 l.260)
-
-#### 6. Détails et histoire › Nom elfe à tirer
-
-Assemble une première composante, une seconde si tu veux, et une terminaison. (LDB 05 l.662)
-
-| 1d10 | Début | Milieu | Fin, haut elfe | Fin, elfe sylvain |
-|---|---|---|---|---|
-| 1 | Aes | a | andril | arha |
-| 2 | Ath | ath | anel | anhu |
-| 3 | Dor | dia | ellion | dda |
-| 4 | Far | en | fin | han |
-| 5 | Gal | for | il | loc |
-| 6 | Im | lor | irian | noc |
-| 7 | Lin | mar | mor | oth |
-| 8 | Mal | ol | nil | ryn |
-| 9 | Mor | sor | ric | stra |
-| 10 | Ullia | than | wing | wyth |
-
-(LDB 05 l.664-675)
-
-#### 6. Détails et histoire › Nom ogre à tirer
-
-Lance deux fois 1d100 et colle le début et la fin : 65 et 19 donnent Tergarthash. (ADE II 02 l.331)
-
-| 1d100 | Début | Fin |
-|---|---|---|
-| 01 | Ar | abba |
-| 02 | Ag | addoo |
-| 03 | Az | akka |
-| 04 | Bargh | ag |
-| 05 | Blag | alloo |
-| 06 | Boz | alta |
-| 07 | Bur | algoo |
-| 08 | Dar | alza |
-| 09 | Dergh | angoosh |
-| 10 | Duth | annash |
-| 11 | Far | argo |
-| 12 | Feg | argani |
-| 13 | Fer | argloo |
-| 14 | Fog | arki |
-| 15 | Fuzgh | arkash |
-| 16 | Gar | arkuga |
-| 17 | Gagh | artha |
-| 18 | Geg | artaga |
-| 19 | Gez | arthash |
-| 20 | Gorg | attha |
-| 21 | Grum | ebb |
-| 22 | Gurz | edd |
-| 23 | Hroth | ek |
-| 24 | Keggur | elg |
-| 25 | Kug | ell |
-| 26 | Kuz | elt |
-| 27 | Mag | elg |
-| 28 | Mar | elz |
-| 29 | Margh | eng |
-| 30 | Meg | emm |
-| 31 | Merrig | enn |
-| 32 | Mor | erg |
-| 33 | Morg | ergl |
-| 34 | Morz | erk |
-| 35 | Mug | erkag |
-| 36 | Murg | ert |
-| 37 | Murgog | erth |
-| 38 | Murz | ett |
-| 39 | Muz | ew |
-| 40 | Murthig | gat |
-| 41 | Nar | getha |
-| 42 | Narg | gothish |
-| 43 | Nag | gratoo |
-| 44 | Nagar | grethi |
-| 45 | Naz | grothoo |
-| 46 | Nartha | gruta |
-| 47 | Ner | guta |
-| 48 | Nerg | guttash |
-| 49 | Neggim | obbi |
-| 50 | Nur | oddi |
-| 51 | Nug | okka |
-| 52 | Nuggith | olgish |
-| 53 | Rar | olloo |
-| 54 | Rag | oltush |
-| 55 | Raggim | olgtha |
-| 56 | Raz | olthi |
-| 57 | Razog | onga |
-| 58 | Rer | onni |
-| 59 | Reg | orgoo |
-| 60 | Skr | orglish |
-| 61 | Tar | ork |
-| 62 | Tag | ort |
-| 63 | Tazag | orth |
-| 64 | Teg | ott |
-| 65 | Terg | rag |
-| 66 | Thar | reg |
-| 67 | Thag | ret |
-| 68 | Thaz | reth |
-| 69 | Thegiz | rob |
-| 70 | Ther | rok |
-| 71 | Thug | roth |
-| 72 | Torg | rug |
-| 73 | Torz | ruk |
-| 74 | Tur | rut |
-| 75 | Turg | rutag |
-| 76 | Tuz | tag |
-| 77 | Var | teg |
-| 78 | Varg | thorg |
-| 79 | Varz | throg |
-| 80 | Ver | throt |
-| 81 | Verm | thruta |
-| 82 | Vug | thrush |
-| 83 | Vuz | ubbsh |
-| 84 | Vuzzig | uddoo |
-| 85 | Yar | ulgoo |
-| 86 | Yamith | ulloo |
-| 87 | Yer | ultsh |
-| 88 | Yeg | ulgi |
-| 89 | Yorgh | ulzish |
-| 90 | Yorz | ungish |
-| 91 | Yur | unnoo |
-| 92 | Yug | urga |
-| 93 | Yuz | urka |
-| 94 | Zar | urthoo |
-| 95 | Zargh | urthu |
-| 96 | Zag | urthagish |
-| 97 | Zer | urutoo |
-| 98 | Zeg | uruzi |
-| 99 | Zog | uttish |
-| 00 | Zor | yogg |
-
-(ADE II 02 l.336-357, ADE II 02 l.361-382)
-
-#### 6. Détails et histoire › Âge et taille
-
-| Race | Âge | Taille |
-|---|---|---|
-| Humain | 15 + 1d10 | 145 cm + 5d10 |
-| Nain | 15 + 10d10 | 130 cm + 3d10 |
-| Halfling | 15 + 5d10 | 90 cm + 2d10 |
-| Elfe | 30 + 10d10 | 180 cm + 2d10 |
-
-(LDB 05 l.709-711, LDB 05 l.726-728)
-
-Pour un humain, chaque 10 sur un dé de taille ajoute un dé. (LDB 05 l.724)
-
-- **Gnome** : 20 + 10d10 ans, 100 cm + 1d10 × 2,5 cm. (NADJ 15 l.80, NADJ 15 l.112)
-- **Ogre** : 15 + 5d10 ans, 235 cm + 6d10. (ADE II 02 l.278, ADE II 02 l.315)
-
-#### 6. Détails et histoire › Couleur des yeux
-
-Choisis ou lance 2d10. Un elfe lance deux fois : ses yeux ont deux couleurs. (LDB 05 l.703, LDB 05 l.716)
-
-| 2d10 | Humain | Nain | Halfling |
-|---|---|---|---|
-| 2 | Au choix | Houille | Gris clair |
-| 3 | Vert | Plomb | Gris |
-| 4 | Bleu pâle | Acier | Bleu pâle |
-| 5–7 | Bleu | Bleu | Bleu |
-| 8–11 | Gris pâle | Brun terre | Vert |
-| 12–14 | Gris | Marron foncé | Noisette |
-| 15–17 | Marron | Noisette | Marron |
-| 18 | Noisette | Vert | Cuivre |
-| 19 | Marron foncé | Cuivre | Marron foncé |
-| 20 | Noir | Or | Marron foncé |
-
-(LDB 05 l.744-754)
-
-| 2d10 | Haut elfe | Elfe sylvain |
-|---|---|---|
-| 2 | Jais | Ivoire |
-| 3 | Améthyste | Anthracite |
-| 4 | Aigue-marine | Vert lierre |
-| 5–7 | Saphir | Vert mousse |
-| 8–11 | Turquoise | Châtaigne |
-| 12–14 | Émeraude | Châtaigne |
-| 15–17 | Ambre | Marron foncé |
-| 18 | Cuivre | Ocre |
-| 19 | Citrine | Châtain clair |
-| 20 | Or | Violet |
-
-(LDB 05 l.744-754)
-
-**Gnome.** Yeux sur 2d10. (NADJ 15 l.86)
-
-| 2d10 | Yeux d'un gnome |
-|---|---|
-| 2 | Bleu pâle |
-| 3 | Bleu |
-| 4 | Bleu profond |
-| 5–7 | Turquoise |
-| 8–11 | Vert pâle |
-| 12–14 | Noisette |
-| 15–17 | Brun pâle |
-| 18 | Brun |
-| 19 | Brun foncé |
-| 20 | Violet |
-
-(NADJ 15 l.86-92)
-
-**Ogre.** Yeux sur 2d10. (ADE II 02 l.286)
-
-| 2d10 | Yeux d'un ogre |
-|---|---|
-| 2 | Gris |
-| 3 | Vert |
-| 4 | Ambre |
-| 5–7 | Noisette |
-| 8–11 | Marron |
-| 12–14 | Marron foncé |
-| 15–17 | Ocre |
-| 18 | Noir |
-| 19 | Mauve |
-| 20 | Bleu nuit |
-
-(ADE II 02 l.286-297)
-
-#### 6. Détails et histoire › Couleur des cheveux
-
-Choisis ou lance 2d10. (LDB 05 l.703)
-
-| 2d10 | Humain | Nain | Halfling |
-|---|---|---|---|
-| 2 | Blond blanc | Blanc | Gris |
-| 3 | Blond doré | Gris | Paille |
-| 4 | Blond roux | Blond pâle | Roussâtre |
-| 5–7 | Brun doré | Doré | Miel |
-| 8–11 | Brun clair | Cuivre | Châtaigne |
-| 12–14 | Brun foncé | Bronze | Gingembre |
-| 15–17 | Noir | Brun | Moutarde |
-| 18 | Auburn | Brun foncé | Amande |
-| 19 | Roux | Brun roux | Chocolat |
-| 20 | Gris | Noir | Réglisse |
-
-(LDB 05 l.758-768)
-
-| 2d10 | Haut elfe | Elfe sylvain |
-|---|---|---|
-| 2 | Argent | Bouleau argenté |
-| 3 | Blanc | Blond cendré |
-| 4 | Blond pâle | Or rose |
-| 5–7 | Blond | Blond miel |
-| 8–11 | Blond intense | Brun |
-| 12–14 | Blond cuivré | Brun acajou |
-| 15–17 | Blond ambré | Brun foncé |
-| 18 | Auburn | Brun clair |
-| 19 | Roux | Ébène |
-| 20 | Noir | Noir bleuté |
-
-(LDB 05 l.758-768)
-
-**Gnome.** Cheveux sur 2d10. (NADJ 15 l.98)
-
-| 2d10 | Cheveux d'un gnome |
-|---|---|
-| 2 | Noir |
-| 3 | Brun foncé |
-| 4–6 | Brun |
-| 7–10 | Brun pâle |
-| 11 | Auburn |
-| 12–14 | Roux |
-| 15–17 | Blond roux |
-| 18 | Blond doré |
-| 19 | Blond platine |
-| 20 | Blanc |
-
-(NADJ 15 l.98-104)
-
-**Ogre.** Cheveux sur 2d10. (ADE II 02 l.305)
-
-| 2d10 | Cheveux d'un ogre |
-|---|---|
-| 2 | Marron |
-| 3 | Acajou |
-| 4 | Blond cendré |
-| 5–7 | Marron clair |
-| 8–11 | Lie de vin |
-| 12–14 | Marron foncé |
-| 15–17 | Noir |
-| 18 | Charbon |
-| 19 | Noir de jais |
-| 20 | Bleu nuit |
-
-(ADE II 02 l.305-311)
+Choisis ou tire ton nom, ton âge, ta taille, tes yeux et tes cheveux, à la page de ta Race. (LDB 05 l.703)
 
 #### 6. Détails et histoire › Ambitions
 
@@ -1252,7 +912,9 @@ Un Talent coûte 100 PX, et 100 PX de plus par fois où tu l'as déjà pris. (LD
 
 ### Règle
 
-#### 2. Carrière › Tirage : Middenheim
+#### Origines › Middenheim
+
+Table : especes/humains-middenheim
 
 Table : carrieresAleatoires/middenheim
 
@@ -1261,13 +923,17 @@ Table : carrieresAleatoires/middenheim
 - Un criminel travaille pour l'un des Petits Rois et lui verse sa part, ou il est à son compte et risque gros. (MCLB 09 l.55)
 - Un Mineur peut remplacer le Talent Nomade par Criminel. (MCLB 09 l.59)
 
-#### 2. Carrière › Tirage : Middenland
+#### Origines › Middenland
+
+Table : especes/humains-middenland
 
 Table : carrieresAleatoires/middenland
 
 Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 09 l.57)
 
-#### 2. Carrière › Tirage : Nordland
+#### Origines › Humain du Nordland
+
+Table : especes/humains-nordland
 
 Table : carrieresAleatoires/nordland
 
@@ -1671,6 +1337,814 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 
 ---
 
+## Les Humains
+
+### Règle
+
+#### Création › L'Humain
+
+Table : especes/humains-reiklander
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/humain <!-- 4e -->
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+
+Table : carrieresAleatoires/cotiers-humain <!-- 4e -->
+
+#### Création › Carrière en Lustrie
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02 | Ingénieur |
+| 03–04 | Interprète |
+| 05 | Nonne |
+| 06 | Médecin |
+| 07–11 | Prêtre |
+| 12–13 | Érudit |
+| 14 | Sorcier |
+| 15 | Agitateur |
+| 16–17 | Artisan |
+| 18–19 | Mendiant |
+| 20 | Enquêteur |
+| 21–22 | Marchand |
+| 23–24 | Ratier |
+| 25 | Bourgeois |
+| 26 | Milicien |
+| 27 | Conseiller |
+| 28 | Artiste |
+| 29 | Duelliste |
+| 30 | Émissaire |
+| 31 | Noble |
+| 32–34 | Serviteur |
+| 35 | Espion |
+| 36 | Intendant |
+| 37 | Bailli |
+| 38 | Sorcier de village |
+| 39 | Herboriste |
+| 40–41 | Chasseur |
+| 42 | Mineur |
+| 43 | Oracle |
+| 44 | Éclaireur |
+| 45–48 | Villageois |
+| 49 | Chasseur de primes |
+| 50–51 | Saltimbanque |
+| 52–53 | Flagellant |
+| 54 | Messager |
+| 55 | Colporteur |
+| 56–57 | Survivaliste |
+| 58–59 | Défricheur |
+| 60 | Répurgateur |
+| 61 | Batelier |
+| 62 | Nautonier |
+| 63–64 | Patrouilleur fluvial |
+| 65–66 | Femme du fleuve |
+| 67–70 | Marin |
+| 71 | Contrebandier |
+| 72–73 | Débardeur |
+| 74 | Naufrageur |
+| 75–76 | Entremetteur |
+| 77 | Charlatan |
+| 78 | Receleur |
+| 79–81 | Pilleur de tombes |
+| 82–84 | Hors-la-loi |
+| 85 | Rançonneur |
+| 86–87 | Voleur |
+| 88 | Sorcier dissident |
+| 89–90 | Cavalier |
+| 91 | Garde |
+| 92 | Chevalier |
+| 93–94 | Gladiateur |
+| 95 | Spadassin |
+| 96–99 | Soldat |
+| 00 | Prêtre guerrier |
+
+(Lustria 82 l.47-110)
+
+**Riverains** : avec *La Mer des Griffes*, remplace-les par les Côtiers. (Lustria 82 l.116)
+
+#### Création › Nom
+
+Un prénom et un nom de famille. Le nom vient souvent d'un métier (Bauer, fermier ; Schmidt, forgeron), d'un trait (Stark, fort ; Lang, grand) ou du lieu de naissance (d'Auerswald). Un noble ajoute « von » et sa terre. (LDB 05 l.596, LDB 05 l.605, LDB 05 l.607)
+
+**Prénoms du Reikland** : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Werther, Willelma, Wilryn. (LDB 05 l.598)
+
+#### Création › Âge et apparence
+
+- **Âge** : 15 + 1d10 ans. (LDB 05 l.709-711)
+- **Taille** : 145 cm + 5d10, et chaque 10 ajoute un dé. (LDB 05 l.724, LDB 05 l.726-728)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 05 l.703)
+
+| 2d10 | Yeux | Cheveux |
+|---|---|---|
+| 2 | Au choix | Blond blanc |
+| 3 | Vert | Blond doré |
+| 4 | Bleu pâle | Blond roux |
+| 5–7 | Bleu | Brun doré |
+| 8–11 | Gris pâle | Brun clair |
+| 12–14 | Gris | Brun foncé |
+| 15–17 | Marron | Noir |
+| 18 | Noisette | Auburn |
+| 19 | Marron foncé | Roux |
+| 20 | Noir | Gris |
+
+(LDB 05 l.744-754, LDB 05 l.758-768)
+
+#### Origines › Tiléen
+
+Table : especes/humains-tileens
+
+- **De Luccini** : tu peux échanger un Talent de départ contre *Destinée*. (AA 05 l.120)
+- **Né dans l'Empire** : un humain du Reikland, avec Langue (Tiléen) à la place de Langue (Wastelander). (AA 05 l.126)
+
+#### Origines › Altdorf, rive sud
+
+Table : especes/humains-altdorf-rive-sud
+
+#### Origines › Altdorf, quartier Est
+
+Table : especes/humains-altdorf-quartier-est
+
+#### Origines › Altdorf, Hexxerbezrik
+
+Table : especes/humains-altdorf-hexxerbezrik
+
+#### Origines › Altdorf, Docks
+
+Table : especes/humains-altdorf-docks
+
+---
+
+## Les Nains
+
+### Règle
+
+#### Création › Le Nain
+
+Table : especes/nains
+
+Beaucoup de nains ont la Psychologie **Animosité (elfes)**. C'est une option : le groupe peut s'en passer pour éviter les tensions entre joueurs. (LDB 05 l.76)
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/nain <!-- 4e -->
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+
+Table : carrieresAleatoires/cotiers-nain <!-- 4e -->
+
+#### Création › Carrière en Lustrie
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–04 | Ingénieur |
+| 05–06 | Interprète |
+| 07 | Médecin |
+| 08–09 | Érudit |
+| 10–11 | Agitateur |
+| 12–17 | Artisan |
+| 18 | Mendiant |
+| 19–20 | Enquêteur |
+| 21–25 | Marchand |
+| 26 | Ratier |
+| 27–28 | Bourgeois |
+| 29–30 | Milicien |
+| 31–32 | Conseiller |
+| 33 | Artiste |
+| 34 | Duelliste |
+| 35–36 | Émissaire |
+| 37 | Noble |
+| 38 | Serviteur |
+| 39 | Espion |
+| 40 | Intendant |
+| 41 | Bailli |
+| 42–43 | Chasseur |
+| 44–48 | Mineur |
+| 49 | Éclaireur |
+| 50–53 | Villageois |
+| 54–56 | Chasseur de primes |
+| 57–58 | Saltimbanque |
+| 59–60 | Messager |
+| 61 | Colporteur |
+| 62–65 | Survivaliste |
+| 66–67 | Défricheur |
+| 68 | Batelier |
+| 69 | Nautonier |
+| 70–71 | Femme du fleuve |
+| 72–74 | Marin |
+| 75 | Contrebandier |
+| 76–77 | Débardeur |
+| 78 | Naufrageur |
+| 79–80 | Receleur |
+| 81–82 | Hors-la-loi |
+| 83 | Rançonneur |
+| 84 | Voleur |
+| 85–86 | Garde |
+| 87–89 | Gladiateur |
+| 90–92 | Spadassin |
+| 93–95 | Soldat |
+| 96–00 | Tueur |
+
+(Lustria 82 l.47-110)
+
+#### Création › Nom
+
+Un prénom court (Alrik, Bronda, Fenna, Gottri, Snorri), un nom de famille et un nom de clan. Le nom de famille est celui d'un parent suivi de **–sson** (fils), **–sdottir** (fille), **–snev** (neveu) ou **–sniz** (nièce) : Ariksson, Grunnasdottir. Un surnom mérité le remplace : Porte-hache, Barbe fourchue. (LDB 05 l.611, LDB 05 l.617, LDB 05 l.623-633, LDB 05 l.635, LDB 05 l.637)
+
+**Clans nains du Reikland** : Ardrungan, Bryntok, Gazani, Gromheld, Harrazling, Unboki. **Des Montagnes Grises** : Dokkintroll, Ganvalgger, Kvitang, Thrungtak, Wyrgrinti, Zankonk. (LDB 05 l.643, LDB 05 l.645)
+
+#### Création › Âge et apparence
+
+- **Âge** : 15 + 10d10 ans. (LDB 05 l.709-711)
+- **Taille** : 130 cm + 3d10. (LDB 05 l.726-728)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 05 l.703)
+
+| 2d10 | Yeux | Cheveux |
+|---|---|---|
+| 2 | Houille | Blanc |
+| 3 | Plomb | Gris |
+| 4 | Acier | Blond pâle |
+| 5–7 | Bleu | Doré |
+| 8–11 | Brun terre | Cuivre |
+| 12–14 | Marron foncé | Bronze |
+| 15–17 | Noisette | Brun |
+| 18 | Vert | Brun foncé |
+| 19 | Cuivre | Brun roux |
+| 20 | Or | Noir |
+
+(LDB 05 l.744-754, LDB 05 l.758-768)
+
+---
+
+## Les Halflings
+
+### Règle
+
+#### Création › Le Halfling
+
+Table : especes/halflings
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/halfling <!-- 4e -->
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+
+Table : carrieresAleatoires/cotiers-halfling <!-- 4e -->
+
+#### Création › Carrière en Lustrie
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02 | Ingénieur |
+| 03–04 | Interprète |
+| 05–06 | Médecin |
+| 07–08 | Érudit |
+| 09–10 | Agitateur |
+| 11–15 | Artisan |
+| 16–19 | Mendiant |
+| 20–21 | Enquêteur |
+| 22–25 | Marchand |
+| 26–28 | Ratier |
+| 29–30 | Bourgeois |
+| 31–32 | Milicien |
+| 33 | Conseiller |
+| 34–35 | Artiste |
+| 36 | Émissaire |
+| 37–42 | Serviteur |
+| 43 | Espion |
+| 44 | Intendant |
+| 45 | Bailli |
+| 46–48 | Herboriste |
+| 49–50 | Chasseur |
+| 51 | Mineur |
+| 52 | Éclaireur |
+| 53–56 | Villageois |
+| 57 | Chasseur de primes |
+| 58–60 | Saltimbanque |
+| 61–62 | Messager |
+| 63 | Colporteur |
+| 64–65 | Survivaliste |
+| 66–68 | Défricheur |
+| 69 | Batelier |
+| 70 | Nautonier |
+| 71 | Patrouilleur fluvial |
+| 72–73 | Femme du fleuve |
+| 74–76 | Marin |
+| 77–79 | Contrebandier |
+| 80–82 | Débardeur |
+| 83–84 | Entremetteur |
+| 85 | Charlatan |
+| 86 | Receleur |
+| 87–89 | Pilleur de tombes |
+| 90 | Hors-la-loi |
+| 91 | Rançonneur |
+| 92–95 | Voleur |
+| 96 | Garde |
+| 97 | Gladiateur |
+| 98–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### Création › Nom
+
+Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un nom de clan : Branche-de-frêne, Biscuit-au-gingembre, Pied-de-foin, Pied-court, Boule-d'épines. (LDB 05 l.683, LDB 05 l.687, LDB 05 l.691, LDB 05 l.699)
+
+#### Création › Âge et apparence
+
+- **Âge** : 15 + 5d10 ans. (LDB 05 l.709-711)
+- **Taille** : 90 cm + 2d10. (LDB 05 l.726-728)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 05 l.703)
+
+| 2d10 | Yeux | Cheveux |
+|---|---|---|
+| 2 | Gris clair | Gris |
+| 3 | Gris | Paille |
+| 4 | Bleu pâle | Roussâtre |
+| 5–7 | Bleu | Miel |
+| 8–11 | Vert | Châtaigne |
+| 12–14 | Noisette | Gingembre |
+| 15–17 | Marron | Moutarde |
+| 18 | Cuivre | Amande |
+| 19 | Marron foncé | Chocolat |
+| 20 | Marron foncé | Réglisse |
+
+(LDB 05 l.744-754, LDB 05 l.758-768)
+
+#### Clans › Venir d'un clan
+
+Garde sept Compétences de halfling et prends-en quatre à ton clan. Le Talent de ton clan remplace un Talent aléatoire. (ADE I 02 l.257, ADE I 02 l.259, ADE I 02 l.261)
+
+Les listes qui suivent sont déjà complètes. (ADE I 02 l.257)
+
+#### Clans › Cendreplaine
+
+Table : especes/halflings-cendreplaine
+
+#### Clans › Basseronce
+
+Table : especes/halflings-basseronce
+
+#### Clans › Tuilecaramel
+
+Table : especes/halflings-tuilecaramel
+
+#### Clans › Piedfoin
+
+Table : especes/halflings-piedfoin
+
+#### Clans › Piedpaille
+
+Table : especes/halflings-piedpaille
+
+#### Clans › Piedfoin-Piedpaille
+
+Table : especes/halflings-piedfoin-piedpaille
+
+#### Clans › Pochégarée
+
+Table : especes/halflings-pochegaree
+
+#### Clans › Havrebas
+
+Table : especes/halflings-havrebas
+
+#### Clans › Rumster
+
+Table : especes/halflings-rumster
+
+#### Clans › Bordécharde
+
+Table : especes/halflings-bordecharde
+
+#### Clans › Pavéderonces
+
+Table : especes/halflings-pavederonces
+
+#### Clans › Fraisedébois
+
+Table : especes/halflings-fraisedebois
+
+---
+
+## Les Hauts Elfes
+
+### Règle
+
+#### Création › Le Haut Elfe
+
+Table : especes/hauts-elfes
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/haut-elfe <!-- 4e -->
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+
+Table : carrieresAleatoires/cotiers-haut-elfe <!-- 4e -->
+
+#### Création › Carrière en Lustrie
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01–02 | Apothicaire |
+| 03–05 | Interprète |
+| 06–07 | Médecin |
+| 08–11 | Érudit |
+| 12–15 | Sorcier |
+| 16–18 | Artisan |
+| 19 | Enquêteur |
+| 20–24 | Marchand |
+| 25–26 | Bourgeois |
+| 27 | Milicien |
+| 28–29 | Conseiller |
+| 30 | Artiste |
+| 31 | Duelliste |
+| 32–33 | Émissaire |
+| 34–36 | Noble |
+| 37–38 | Espion |
+| 39 | Intendant |
+| 40–41 | Herboriste |
+| 42–44 | Chasseur |
+| 45–46 | Oracle |
+| 47–52 | Éclaireur |
+| 53–54 | Chasseur de primes |
+| 55–57 | Saltimbanque |
+| 58 | Messager |
+| 59–60 | Survivaliste |
+| 61–63 | Défricheur |
+| 64 | Batelier |
+| 65–69 | Marin |
+| 70–79 | Contrebandier |
+| 80 | Débardeur |
+| 81–82 | Entremetteur |
+| 83–85 | Charlatan |
+| 86–88 | Hors-la-loi |
+| 89–91 | Cavalier |
+| 92–93 | Garde |
+| 94 | Chevalier |
+| 95–96 | Gladiateur |
+| 97 | Spadassin |
+| 98–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### Création › Nom
+
+**Un prénom, puis une épithète** : Lande de braises, Cœur d'écume, Bruine d'argent. (LDB 05 l.649, LDB 05 l.653, LDB 05 l.657, LDB 05 l.677, LDB 05 l.679)
+
+**Prénom à tirer** : assemble un début, un milieu si tu veux, et une fin. (LDB 05 l.662)
+
+| 1d10 | Début | Milieu | Fin |
+|---|---|---|---|
+| 1 | Aes | a | andril |
+| 2 | Ath | ath | anel |
+| 3 | Dor | dia | ellion |
+| 4 | Far | en | fin |
+| 5 | Gal | for | il |
+| 6 | Im | lor | irian |
+| 7 | Lin | mar | mor |
+| 8 | Mal | ol | nil |
+| 9 | Mor | sor | ric |
+| 10 | Ullia | than | wing |
+
+(LDB 05 l.664-675)
+
+#### Création › Âge et apparence
+
+- **Âge** : 30 + 10d10 ans. (LDB 05 l.709-711)
+- **Taille** : 180 cm + 2d10. (LDB 05 l.726-728)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. Un elfe lance deux fois pour ses yeux : ils ont deux couleurs. (LDB 05 l.703, LDB 05 l.716)
+
+| 2d10 | Yeux | Cheveux |
+|---|---|---|
+| 2 | Jais | Argent |
+| 3 | Améthyste | Blanc |
+| 4 | Aigue-marine | Blond pâle |
+| 5–7 | Saphir | Blond |
+| 8–11 | Turquoise | Blond intense |
+| 12–14 | Émeraude | Blond cuivré |
+| 15–17 | Ambre | Blond ambré |
+| 18 | Cuivre | Auburn |
+| 19 | Citrine | Roux |
+| 20 | Or | Noir |
+
+(LDB 05 l.744-754, LDB 05 l.758-768)
+
+---
+
+## Les Elfes sylvains
+
+### Règle
+
+#### Création › L'Elfe sylvain
+
+Table : especes/elfes-sylvains
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/elfe-sylvain <!-- 4e -->
+
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+
+Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 4e -->
+
+#### Création › Carrière en Lustrie
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01–02 | Interprète |
+| 03 | Érudit |
+| 04–07 | Sorcier |
+| 08–11 | Artisan |
+| 12–14 | Conseiller |
+| 15–17 | Artiste |
+| 18–23 | Émissaire |
+| 24–28 | Noble |
+| 29–31 | Espion |
+| 32–37 | Herboriste |
+| 38–46 | Chasseur |
+| 47–51 | Oracle |
+| 52–62 | Éclaireur |
+| 63–64 | Chasseur de primes |
+| 65–68 | Saltimbanque |
+| 69–70 | Messager |
+| 71–74 | Survivaliste |
+| 75–78 | Défricheur |
+| 79 | Naufrageur |
+| 80–85 | Hors-la-loi |
+| 86–89 | Cavalier |
+| 90–91 | Garde |
+| 92–93 | Chevalier |
+| 94–95 | Gladiateur |
+| 96–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### Création › Nom
+
+**Un prénom, puis une épithète** : Onde filante, Bras de saule, Coureur de vent. (LDB 05 l.649, LDB 05 l.653, LDB 05 l.657, LDB 05 l.677, LDB 05 l.679)
+
+**Prénom à tirer** : assemble un début, un milieu si tu veux, et une fin. (LDB 05 l.662)
+
+| 1d10 | Début | Milieu | Fin |
+|---|---|---|---|
+| 1 | Aes | a | arha |
+| 2 | Ath | ath | anhu |
+| 3 | Dor | dia | dda |
+| 4 | Far | en | han |
+| 5 | Gal | for | loc |
+| 6 | Im | lor | noc |
+| 7 | Lin | mar | oth |
+| 8 | Mal | ol | ryn |
+| 9 | Mor | sor | stra |
+| 10 | Ullia | than | wyth |
+
+(LDB 05 l.664-675)
+
+#### Création › Âge et apparence
+
+- **Âge** : 30 + 10d10 ans. (LDB 05 l.709-711)
+- **Taille** : 180 cm + 2d10. (LDB 05 l.726-728)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. Un elfe lance deux fois pour ses yeux : ils ont deux couleurs. (LDB 05 l.703, LDB 05 l.716)
+
+| 2d10 | Yeux | Cheveux |
+|---|---|---|
+| 2 | Ivoire | Bouleau argenté |
+| 3 | Anthracite | Blond cendré |
+| 4 | Vert lierre | Or rose |
+| 5–7 | Vert mousse | Blond miel |
+| 8–11 | Châtaigne | Brun |
+| 12–14 | Châtaigne | Brun acajou |
+| 15–17 | Marron foncé | Brun foncé |
+| 18 | Ocre | Brun clair |
+| 19 | Châtain clair | Ébène |
+| 20 | Violet | Noir bleuté |
+
+(LDB 05 l.744-754, LDB 05 l.758-768)
+
+#### Origines › Elfe du Nordland
+
+C'est presque toujours un Eonir. (Salzenmund 73 l.39)
+
+---
+
+## Les Gnomes
+
+### Règle
+
+#### Création › Le Gnome
+
+Table : especes/gnomes
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/gnome
+
+#### Création › Nom
+
+Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, Peddlar, Scantleburn, Thorne, Trethewey. Prénoms : Elowen, Kerra, Morwen, Tryfena ; Breward, Daveth, Nivet, Talan. (NADJ 15 l.57, NADJ 15 l.63, NADJ 15 l.66, NADJ 15 l.70, NADJ 15 l.72)
+
+#### Création › Âge et apparence
+
+- **Âge** : 20 + 10d10 ans. (NADJ 15 l.80)
+- **Taille** : 100 cm + 1d10 × 2,5 cm. (NADJ 15 l.112)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (NADJ 15 l.86, NADJ 15 l.98)
+
+| 2d10 | Yeux |
+|---|---|
+| 2 | Bleu pâle |
+| 3 | Bleu |
+| 4 | Bleu profond |
+| 5–7 | Turquoise |
+| 8–11 | Vert pâle |
+| 12–14 | Noisette |
+| 15–17 | Brun pâle |
+| 18 | Brun |
+| 19 | Brun foncé |
+| 20 | Violet |
+
+(NADJ 15 l.86-92)
+
+| 2d10 | Cheveux |
+|---|---|
+| 2 | Noir |
+| 3 | Brun foncé |
+| 4–6 | Brun |
+| 7–10 | Brun pâle |
+| 11 | Auburn |
+| 12–14 | Roux |
+| 15–17 | Blond roux |
+| 18 | Blond doré |
+| 19 | Blond platine |
+| 20 | Blanc |
+
+(NADJ 15 l.98-104)
+
+---
+
+## Les Ogres
+
+### Règle
+
+#### Création › L'Ogre
+
+Table : especes/ogres
+
+Il n'a accès à l'écriture, aux arts complexes et aux Savoirs avancés qu'avec l'accord du MJ. (ADE II 02 l.241, ADE II 02 l.321)
+
+#### Création › Carrière à tirer
+
+Table : carrieresAleatoires/ogre
+
+#### Création › Nom
+
+Un nom de l'Empire, ou un nom traditionnel à tirer. Son titre compte plus que son nom : « le désosseur ». (ADE II 02 l.327, ADE II 02 l.331, ADE II 02 l.386, ADE II 02 l.388)
+
+Lance deux fois 1d100 et colle le début et la fin : 65 et 19 donnent Tergarthash. (ADE II 02 l.331)
+
+| 1d100 | Début | Fin |
+|---|---|---|
+| 01 | Ar | abba |
+| 02 | Ag | addoo |
+| 03 | Az | akka |
+| 04 | Bargh | ag |
+| 05 | Blag | alloo |
+| 06 | Boz | alta |
+| 07 | Bur | algoo |
+| 08 | Dar | alza |
+| 09 | Dergh | angoosh |
+| 10 | Duth | annash |
+| 11 | Far | argo |
+| 12 | Feg | argani |
+| 13 | Fer | argloo |
+| 14 | Fog | arki |
+| 15 | Fuzgh | arkash |
+| 16 | Gar | arkuga |
+| 17 | Gagh | artha |
+| 18 | Geg | artaga |
+| 19 | Gez | arthash |
+| 20 | Gorg | attha |
+| 21 | Grum | ebb |
+| 22 | Gurz | edd |
+| 23 | Hroth | ek |
+| 24 | Keggur | elg |
+| 25 | Kug | ell |
+| 26 | Kuz | elt |
+| 27 | Mag | elg |
+| 28 | Mar | elz |
+| 29 | Margh | eng |
+| 30 | Meg | emm |
+| 31 | Merrig | enn |
+| 32 | Mor | erg |
+| 33 | Morg | ergl |
+| 34 | Morz | erk |
+| 35 | Mug | erkag |
+| 36 | Murg | ert |
+| 37 | Murgog | erth |
+| 38 | Murz | ett |
+| 39 | Muz | ew |
+| 40 | Murthig | gat |
+| 41 | Nar | getha |
+| 42 | Narg | gothish |
+| 43 | Nag | gratoo |
+| 44 | Nagar | grethi |
+| 45 | Naz | grothoo |
+| 46 | Nartha | gruta |
+| 47 | Ner | guta |
+| 48 | Nerg | guttash |
+| 49 | Neggim | obbi |
+| 50 | Nur | oddi |
+| 51 | Nug | okka |
+| 52 | Nuggith | olgish |
+| 53 | Rar | olloo |
+| 54 | Rag | oltush |
+| 55 | Raggim | olgtha |
+| 56 | Raz | olthi |
+| 57 | Razog | onga |
+| 58 | Rer | onni |
+| 59 | Reg | orgoo |
+| 60 | Skr | orglish |
+| 61 | Tar | ork |
+| 62 | Tag | ort |
+| 63 | Tazag | orth |
+| 64 | Teg | ott |
+| 65 | Terg | rag |
+| 66 | Thar | reg |
+| 67 | Thag | ret |
+| 68 | Thaz | reth |
+| 69 | Thegiz | rob |
+| 70 | Ther | rok |
+| 71 | Thug | roth |
+| 72 | Torg | rug |
+| 73 | Torz | ruk |
+| 74 | Tur | rut |
+| 75 | Turg | rutag |
+| 76 | Tuz | tag |
+| 77 | Var | teg |
+| 78 | Varg | thorg |
+| 79 | Varz | throg |
+| 80 | Ver | throt |
+| 81 | Verm | thruta |
+| 82 | Vug | thrush |
+| 83 | Vuz | ubbsh |
+| 84 | Vuzzig | uddoo |
+| 85 | Yar | ulgoo |
+| 86 | Yamith | ulloo |
+| 87 | Yer | ultsh |
+| 88 | Yeg | ulgi |
+| 89 | Yorgh | ulzish |
+| 90 | Yorz | ungish |
+| 91 | Yur | unnoo |
+| 92 | Yug | urga |
+| 93 | Yuz | urka |
+| 94 | Zar | urthoo |
+| 95 | Zargh | urthu |
+| 96 | Zag | urthagish |
+| 97 | Zer | urutoo |
+| 98 | Zeg | uruzi |
+| 99 | Zog | uttish |
+| 00 | Zor | yogg |
+
+(ADE II 02 l.336-357, ADE II 02 l.361-382)
+
+#### Création › Âge et apparence
+
+- **Âge** : 15 + 5d10 ans. (ADE II 02 l.278)
+- **Taille** : 235 cm + 6d10. (ADE II 02 l.315)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (ADE II 02 l.286, ADE II 02 l.305)
+
+| 2d10 | Yeux | Cheveux |
+|---|---|---|
+| 2 | Gris | Marron |
+| 3 | Vert | Acajou |
+| 4 | Ambre | Blond cendré |
+| 5–7 | Noisette | Marron clair |
+| 8–11 | Marron | Lie de vin |
+| 12–14 | Marron foncé | Marron foncé |
+| 15–17 | Ocre | Noir |
+| 18 | Noir | Charbon |
+| 19 | Mauve | Noir de jais |
+| 20 | Bleu nuit | Bleu nuit |
+
+(ADE II 02 l.286-297, ADE II 02 l.305-311)
+
+---
+
 ## Être un Haut Elfe — HEPG 16 à 20
 
 **Source :** HEPG 16 l.13-15, HEPG 16 l.21-26, HEPG 16 l.30-38, HEPG 16 l.44-46, HEPG 16 l.50, HEPG 16 l.56, HEPG 16 l.62-66, HEPG 16 l.72-74, HEPG 17 l.9, HEPG 17 l.13-17, HEPG 17 l.21, HEPG 17 l.27-36, HEPG 18 l.7-13, HEPG 18 l.19-28, HEPG 19 l.11-27, HEPG 19 l.33-42, HEPG 20 l.5-11, HEPG 20 l.21-26, HEPG 20 l.30
@@ -2034,64 +2508,57 @@ Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
 
 ### Règle
 
-#### Compétences et Talents › Royaume intérieur : Caledor
-
-- **Compétences** : Escalade, Calme, Divertissement (Chant), Évaluation, Intimidation, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Natation. (HEPG 21 l.11)
-- **Talents** : *Sens aiguisé* (Vue), *Présence imposante* ou *Déterminé*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Obstiné*. (HEPG 21 l.11)
-
-#### Compétences et Talents › Royaume intérieur : Ellyrion
-
-- **Compétences** : Soin aux animaux, Emprise sur les animaux, Calme, Divertissement (Chant), Évaluation, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Chevaucher (Cheval). (HEPG 21 l.21-23)
-- **Talents** : *Sens aiguisé* (Vue), *Affinité avec les animaux* ou *Sens de l'orientation*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Sixième sens*. (HEPG 21 l.21-23)
-
-#### Compétences et Talents › Royaume intérieur : Avelorn
-
-- **Compétences** : Athlétisme, Calme, Divertissement (Chant), Ragot, Intuition, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc). (HEPG 21 l.31)
-- **Talents** : *Sens aiguisé* (Vue), *Attirant* ou *Artiste*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Sixième sens*. (HEPG 21 l.31)
-
-#### Compétences et Talents › Royaume intérieur : Saphery
-
-- **Compétences** : Calme, Divertissement (Chant), Évaluation, Langue (Eltharin), Savoir (au choix), Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Recherche. (HEPG 21 l.39)
-- **Talents** : *Sens aiguisé* (Vue) ou *Studieux*, *Imperturbable* ou *Perspicace*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue*. (HEPG 21 l.39)
-
-#### Compétences et Talents › Royaume intérieur : Eataine
-
-- **Compétences** : Charme, Calme, Divertissement (Chant), Évaluation, Ragot, Langue (au choix), Langue (Eltharin), Commandement, Corps à corps (Base), Perception, Voile, Natation. (HEPG 21 l.47)
-- **Talents** : *Sens aiguisé* (Vue), *Négociateur* ou *Perspicace*, *Vision nocturne*, *Lire/Écrire*, *Intrigant* ou *Sixième sens*. (HEPG 21 l.47)
-
-#### Compétences et Talents › Royaume extérieur : Tiranoc
-
-- **Compétences** : Soin aux animaux, Calme, Résistance, Divertissement (Chant), Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Natation. (HEPG 22 l.11)
-- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Haine* (Elfes noirs), *Vision nocturne*, *Lire/Écrire*, *Persévérant* ou *Sixième sens*. (HEPG 22 l.11)
-
-#### Compétences et Talents › Royaume extérieur : Nagarythe
-
-- **Compétences** : Athlétisme, Calme, Résistance, Divertissement (Chant), Langue (Eltharin), Corps à corps (Base), Orientation, Survie en extérieur, Perception, Projectiles (Arc), Discrétion (Rurale), Natation. (HEPG 22 l.19-23)
-- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Persévérant*, *Haine* (Elfes noirs), *Vision nocturne*, *Lire/Écrire*, *Nomade* ou *Sixième sens*. (HEPG 22 l.19-23)
-
-#### Compétences et Talents › Royaume extérieur : Chrace
-
-- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Guérison, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Survie en extérieur, Perception, Projectiles (Arc), Piégeage. (HEPG 22 l.31-33)
-- **Talents** : *Sens aiguisé* (Vue), *Dur à cuire* ou *Œil du chasseur*, *Vision nocturne*, *Lire/Écrire*, *Sixième sens*, *Bon marcheur* (Bois). (HEPG 22 l.31-33)
-
-#### Compétences et Talents › Royaume extérieur : Cothique
-
-- **Compétences** : Athlétisme, Calme, Divertissement (Chant), Évaluation, Marchandage, Langue (Eltharin), Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Voile, Natation. (HEPG 22 l.41-43)
-- **Talents** : *Sens aiguisé* (Vue), *Pied marin* ou *Dur à cuire*, *Vision nocturne*, *Lire/Écrire*, *Sens de l'orientation* ou *Sixième sens*. (HEPG 22 l.41-43)
-
-#### Compétences et Talents › Royaume extérieur : Yvresse
-
-- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Intuition, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Natation. (HEPG 22 l.51)
-- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Cœur vaillant*, *Vision nocturne*, *Lire/Écrire*, *Déterminé* ou *Endurci*, *Seconde vue* ou *Sixième sens*. (HEPG 22 l.51)
-
-#### Compétences et Talents › Elfe des mers
+#### Ulthuan › Elfe des mers
 
 - **Un Haut Elfe des comptoirs et des navires**, avec les Caractéristiques de tout Elfe. Choisis ton comptoir, puis le royaume d'Ulthuan d'où vient ta famille. (HEPG 24 l.27-28)
 - **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Ragot, Marchandage, Langue (Eltharin), Langue (au choix), Corps à corps (Base), Orientation, Voile, Natation. (HEPG 24 l.32)
 - **Talents** : *Sens aiguisé* (Vue), *Vision nocturne*, *Loup de mer* ou *Pied marin*, *Sens de l'orientation* ou *Sixième sens*, *Lire/Écrire*, *Uranai mal dégrossi*. (HEPG 24 l.34)
 - **Le Talent *Uranai mal dégrossi*** : devant un Haut Elfe de Caledor, d'Ellyrion, d'Avelorn ou de Saphery, ton Standing baisse de 1. Les autres royaumes n'ont pas ce préjugé. (HEPG 24 l.38)
 
-#### Carrière › Quelle table lancer
+| 1d100 | Carrière |
+|---|---|
+| 01–02 | Apothicaire |
+| 03–04 | Juriste |
+| 05–07 | Mage |
+| 08–11 | Médecin |
+| 12–14 | Érudit |
+| 15–17 | Artisan |
+| 18–20 | Enquêteur |
+| 21–25 | Marchand |
+| 26–27 | Marchand aventurier |
+| 28 | Bourgeois |
+| 29 | Milicien |
+| 30–32 | Conseiller |
+| 33 | Esthète |
+| 34 | Artiste |
+| 35 | Duelliste |
+| 36–39 | Émissaire |
+| 40–42 | Noble |
+| 43–44 | Serviteur |
+| 45–48 | Espion |
+| 49–51 | Éclaireur |
+| 52–55 | Chasseur de primes |
+| 56–58 | Saltimbanque |
+| 59–61 | Messager |
+| 62–65 | Batelier |
+| 66–69 | Nautonier |
+| 70–74 | Marin |
+| 75–77 | Contrebandier |
+| 78–79 | Débardeur |
+| 80–82 | Entremetteur |
+| 83–86 | Charlatan |
+| 87 | Hors-la-loi |
+| 88 | Cavalier |
+| 89–90 | Garde |
+| 91 | Chevalier |
+| 92–94 | Garde maritime |
+| 95 | Gladiateur |
+| 96 | Spadassin |
+| 97–00 | Soldat |
+
+(HEPG 25 l.33-76)
+
+#### Ulthuan › Quelle table lancer
 
 - **La table du livre de base** est surtout celle des Hauts Elfes du Vieux Monde. Lance plutôt celle de ton origine. (HEPG 25 l.5)
 - **Serviteur, Villageois, Nautonier et Débardeur** : des métiers d'Ulthuan, qu'aucun Haut Elfe ne ferait pour des Humains. (HEPG 25 l.7)
@@ -2099,100 +2566,72 @@ Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
 - **Un Elfe des mers** peut ensuite suivre toute Carrière ouverte aux Hauts Elfes. (HEPG 24 l.28)
 - **Avec *La Mer des Griffes***, la table de la Classe Côtier convient aussi, surtout à un Elfe des mers ou d'un royaume extérieur. (HEPG 25 l.27)
 
-#### Carrière › Tirage : royaumes extérieurs
+#### Royaumes intérieurs › Caledor
+
+- **Compétences** : Escalade, Calme, Divertissement (Chant), Évaluation, Intimidation, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Natation. (HEPG 21 l.11)
+- **Talents** : *Sens aiguisé* (Vue), *Présence imposante* ou *Déterminé*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Obstiné*. (HEPG 21 l.11)
+
+#### Royaumes intérieurs › Ellyrion
+
+- **Compétences** : Soin aux animaux, Emprise sur les animaux, Calme, Divertissement (Chant), Évaluation, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Chevaucher (Cheval). (HEPG 21 l.21-23)
+- **Talents** : *Sens aiguisé* (Vue), *Affinité avec les animaux* ou *Sens de l'orientation*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Sixième sens*. (HEPG 21 l.21-23)
+
+#### Royaumes intérieurs › Avelorn
+
+- **Compétences** : Athlétisme, Calme, Divertissement (Chant), Ragot, Intuition, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc). (HEPG 21 l.31)
+- **Talents** : *Sens aiguisé* (Vue), *Attirant* ou *Artiste*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Sixième sens*. (HEPG 21 l.31)
 
 | 1d100 | Carrière |
 |---|---|
-| 01–03 | Apothicaire |
-| 04–05 | Juriste |
-| 06–08 | Mage |
-| 09–12 | Médecin |
-| 13–16 | Érudit |
-| 17–19 | Artisan |
-| 20–21 | Enquêteur |
-| 22–24 | Marchand |
-| 25–26 | Marchand aventurier |
-| 27–29 | Bourgeois |
-| 30 | Milicien |
-| 31–32 | Conseiller |
-| 33–34 | Esthète |
-| 35 | Artiste |
-| 36 | Duelliste |
-| 37–39 | Émissaire |
-| 40–42 | Noble |
-| 43–44 | Serviteur |
-| 45–46 | Espion |
-| 47–51 | Intendant |
-| 52 | Herboriste |
-| 53–55 | Chasseur |
-| 56–60 | Éclaireur |
-| 61–63 | Villageois |
-| 64–66 | Chasseur de primes |
-| 67 | Saltimbanque |
-| 68–69 | Messager |
-| 70–71 | Batelier |
-| 72–73 | Nautonier |
-| 74–77 | Marin |
-| 78 | Contrebandier |
-| 79 | Entremetteur |
-| 80–81 | Charlatan |
-| 82–84 | Hors-la-loi |
-| 85–88 | Cavalier |
-| 89–91 | Garde |
-| 92 | Chevalier |
-| 93 | Garde maritime |
-| 94–95 | Gladiateur |
+| 01–04 | Apothicaire |
+| 05–09 | Mage |
+| 10–12 | Médecin |
+| 13–19 | Érudit |
+| 20–21 | Artisan |
+| 22 | Marchand |
+| 23 | Marchand aventurier |
+| 24–25 | Conseiller |
+| 26–28 | Esthète |
+| 29–33 | Artiste |
+| 34–35 | Duelliste |
+| 36–38 | Émissaire |
+| 39–41 | Noble |
+| 42–43 | Serviteur |
+| 44–45 | Espion |
+| 46–47 | Intendant |
+| 48–51 | Herboriste |
+| 52–55 | Chasseur |
+| 56–59 | Éclaireur |
+| 60–62 | Villageois |
+| 63 | Chasseur de primes |
+| 64–69 | Saltimbanque |
+| 70–73 | Messager |
+| 74 | Batelier |
+| 75–77 | Marin |
+| 78–79 | Contrebandier |
+| 80–83 | Entremetteur |
+| 84–86 | Charlatan |
+| 87 | Hors-la-loi |
+| 88–91 | Cavalier |
+| 92–93 | Garde |
+| 94–95 | Chevalier |
 | 96 | Spadassin |
 | 97–99 | Soldat |
 | 00 | Maître des épées |
 
 (HEPG 25 l.33-76)
 
-#### Carrière › Tirage : Nagarythe
+#### Royaumes intérieurs › Saphery
 
-| 1d100 | Carrière |
-|---|---|
-| 01–03 | Apothicaire |
-| 04–05 | Mage |
-| 06–07 | Médecin |
-| 08–09 | Érudit |
-| 10–12 | Artisan |
-| 13–15 | Enquêteur |
-| 16 | Marchand |
-| 17–18 | Marchand aventurier |
-| 19 | Conseiller |
-| 20 | Esthète |
-| 21 | Artiste |
-| 22–24 | Duelliste |
-| 25–27 | Émissaire |
-| 28–29 | Noble |
-| 30–32 | Serviteur |
-| 33–37 | Espion |
-| 38–39 | Intendant |
-| 40–43 | Herboriste |
-| 44–48 | Chasseur |
-| 49–56 | Éclaireur |
-| 57–59 | Villageois |
-| 60–64 | Chasseur de primes |
-| 65–67 | Saltimbanque |
-| 68–70 | Messager |
-| 71–74 | Guerrier fantôme |
-| 75 | Batelier |
-| 76 | Contrebandier |
-| 77–78 | Entremetteur |
-| 79–82 | Charlatan |
-| 83–86 | Hors-la-loi |
-| 87–90 | Cavalier |
-| 91 | Garde |
-| 92–93 | Chevalier |
-| 94–95 | Gladiateur |
-| 96–97 | Spadassin |
-| 98–99 | Soldat |
-| 00 | Maître des épées |
+- **Compétences** : Calme, Divertissement (Chant), Évaluation, Langue (Eltharin), Savoir (au choix), Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Recherche. (HEPG 21 l.39)
+- **Talents** : *Sens aiguisé* (Vue) ou *Studieux*, *Imperturbable* ou *Perspicace*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue*. (HEPG 21 l.39)
 
-(HEPG 25 l.33-76)
+#### Royaumes intérieurs › Eataine
 
-#### Carrière › Tirage : royaumes intérieurs
+- **Compétences** : Charme, Calme, Divertissement (Chant), Évaluation, Ragot, Langue (au choix), Langue (Eltharin), Commandement, Corps à corps (Base), Perception, Voile, Natation. (HEPG 21 l.47)
+- **Talents** : *Sens aiguisé* (Vue), *Négociateur* ou *Perspicace*, *Vision nocturne*, *Lire/Écrire*, *Intrigant* ou *Sixième sens*. (HEPG 21 l.47)
+
+#### Royaumes intérieurs › Carrières des royaumes intérieurs
 
 | 1d100 | Carrière |
 |---|---|
@@ -2240,90 +2679,119 @@ Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
 
 (HEPG 25 l.33-76)
 
-#### Carrière › Tirage : Avelorn
+#### Royaumes extérieurs › Tiranoc
+
+- **Compétences** : Soin aux animaux, Calme, Résistance, Divertissement (Chant), Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Natation. (HEPG 22 l.11)
+- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Haine* (Elfes noirs), *Vision nocturne*, *Lire/Écrire*, *Persévérant* ou *Sixième sens*. (HEPG 22 l.11)
+
+#### Royaumes extérieurs › Nagarythe
+
+- **Compétences** : Athlétisme, Calme, Résistance, Divertissement (Chant), Langue (Eltharin), Corps à corps (Base), Orientation, Survie en extérieur, Perception, Projectiles (Arc), Discrétion (Rurale), Natation. (HEPG 22 l.19-23)
+- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Persévérant*, *Haine* (Elfes noirs), *Vision nocturne*, *Lire/Écrire*, *Nomade* ou *Sixième sens*. (HEPG 22 l.19-23)
 
 | 1d100 | Carrière |
 |---|---|
-| 01–04 | Apothicaire |
-| 05–09 | Mage |
-| 10–12 | Médecin |
-| 13–19 | Érudit |
-| 20–21 | Artisan |
-| 22 | Marchand |
-| 23 | Marchand aventurier |
-| 24–25 | Conseiller |
-| 26–28 | Esthète |
-| 29–33 | Artiste |
-| 34–35 | Duelliste |
-| 36–38 | Émissaire |
-| 39–41 | Noble |
-| 42–43 | Serviteur |
-| 44–45 | Espion |
-| 46–47 | Intendant |
-| 48–51 | Herboriste |
-| 52–55 | Chasseur |
-| 56–59 | Éclaireur |
-| 60–62 | Villageois |
-| 63 | Chasseur de primes |
-| 64–69 | Saltimbanque |
-| 70–73 | Messager |
-| 74 | Batelier |
-| 75–77 | Marin |
-| 78–79 | Contrebandier |
-| 80–83 | Entremetteur |
-| 84–86 | Charlatan |
-| 87 | Hors-la-loi |
-| 88–91 | Cavalier |
-| 92–93 | Garde |
-| 94–95 | Chevalier |
-| 96 | Spadassin |
-| 97–99 | Soldat |
+| 01–03 | Apothicaire |
+| 04–05 | Mage |
+| 06–07 | Médecin |
+| 08–09 | Érudit |
+| 10–12 | Artisan |
+| 13–15 | Enquêteur |
+| 16 | Marchand |
+| 17–18 | Marchand aventurier |
+| 19 | Conseiller |
+| 20 | Esthète |
+| 21 | Artiste |
+| 22–24 | Duelliste |
+| 25–27 | Émissaire |
+| 28–29 | Noble |
+| 30–32 | Serviteur |
+| 33–37 | Espion |
+| 38–39 | Intendant |
+| 40–43 | Herboriste |
+| 44–48 | Chasseur |
+| 49–56 | Éclaireur |
+| 57–59 | Villageois |
+| 60–64 | Chasseur de primes |
+| 65–67 | Saltimbanque |
+| 68–70 | Messager |
+| 71–74 | Guerrier fantôme |
+| 75 | Batelier |
+| 76 | Contrebandier |
+| 77–78 | Entremetteur |
+| 79–82 | Charlatan |
+| 83–86 | Hors-la-loi |
+| 87–90 | Cavalier |
+| 91 | Garde |
+| 92–93 | Chevalier |
+| 94–95 | Gladiateur |
+| 96–97 | Spadassin |
+| 98–99 | Soldat |
 | 00 | Maître des épées |
 
 (HEPG 25 l.33-76)
 
-#### Carrière › Tirage : Elfe des mers
+#### Royaumes extérieurs › Chrace
+
+- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Guérison, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Survie en extérieur, Perception, Projectiles (Arc), Piégeage. (HEPG 22 l.31-33)
+- **Talents** : *Sens aiguisé* (Vue), *Dur à cuire* ou *Œil du chasseur*, *Vision nocturne*, *Lire/Écrire*, *Sixième sens*, *Bon marcheur* (Bois). (HEPG 22 l.31-33)
+
+#### Royaumes extérieurs › Cothique
+
+- **Compétences** : Athlétisme, Calme, Divertissement (Chant), Évaluation, Marchandage, Langue (Eltharin), Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Voile, Natation. (HEPG 22 l.41-43)
+- **Talents** : *Sens aiguisé* (Vue), *Pied marin* ou *Dur à cuire*, *Vision nocturne*, *Lire/Écrire*, *Sens de l'orientation* ou *Sixième sens*. (HEPG 22 l.41-43)
+
+#### Royaumes extérieurs › Yvresse
+
+- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Intuition, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Natation. (HEPG 22 l.51)
+- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Cœur vaillant*, *Vision nocturne*, *Lire/Écrire*, *Déterminé* ou *Endurci*, *Seconde vue* ou *Sixième sens*. (HEPG 22 l.51)
+
+#### Royaumes extérieurs › Carrières des royaumes extérieurs
 
 | 1d100 | Carrière |
 |---|---|
-| 01–02 | Apothicaire |
-| 03–04 | Juriste |
-| 05–07 | Mage |
-| 08–11 | Médecin |
-| 12–14 | Érudit |
-| 15–17 | Artisan |
-| 18–20 | Enquêteur |
-| 21–25 | Marchand |
-| 26–27 | Marchand aventurier |
-| 28 | Bourgeois |
-| 29 | Milicien |
-| 30–32 | Conseiller |
-| 33 | Esthète |
-| 34 | Artiste |
-| 35 | Duelliste |
-| 36–39 | Émissaire |
+| 01–03 | Apothicaire |
+| 04–05 | Juriste |
+| 06–08 | Mage |
+| 09–12 | Médecin |
+| 13–16 | Érudit |
+| 17–19 | Artisan |
+| 20–21 | Enquêteur |
+| 22–24 | Marchand |
+| 25–26 | Marchand aventurier |
+| 27–29 | Bourgeois |
+| 30 | Milicien |
+| 31–32 | Conseiller |
+| 33–34 | Esthète |
+| 35 | Artiste |
+| 36 | Duelliste |
+| 37–39 | Émissaire |
 | 40–42 | Noble |
 | 43–44 | Serviteur |
-| 45–48 | Espion |
-| 49–51 | Éclaireur |
-| 52–55 | Chasseur de primes |
-| 56–58 | Saltimbanque |
-| 59–61 | Messager |
-| 62–65 | Batelier |
-| 66–69 | Nautonier |
-| 70–74 | Marin |
-| 75–77 | Contrebandier |
-| 78–79 | Débardeur |
-| 80–82 | Entremetteur |
-| 83–86 | Charlatan |
-| 87 | Hors-la-loi |
-| 88 | Cavalier |
-| 89–90 | Garde |
-| 91 | Chevalier |
-| 92–94 | Garde maritime |
-| 95 | Gladiateur |
+| 45–46 | Espion |
+| 47–51 | Intendant |
+| 52 | Herboriste |
+| 53–55 | Chasseur |
+| 56–60 | Éclaireur |
+| 61–63 | Villageois |
+| 64–66 | Chasseur de primes |
+| 67 | Saltimbanque |
+| 68–69 | Messager |
+| 70–71 | Batelier |
+| 72–73 | Nautonier |
+| 74–77 | Marin |
+| 78 | Contrebandier |
+| 79 | Entremetteur |
+| 80–81 | Charlatan |
+| 82–84 | Hors-la-loi |
+| 85–88 | Cavalier |
+| 89–91 | Garde |
+| 92 | Chevalier |
+| 93 | Garde maritime |
+| 94–95 | Gladiateur |
 | 96 | Spadassin |
-| 97–00 | Soldat |
+| 97–99 | Soldat |
+| 00 | Maître des épées |
 
 (HEPG 25 l.33-76)
 
@@ -2433,7 +2901,7 @@ Swim : `HEPG 22 l.21`.
 
 ### Règle
 
-#### Compétences et Talents › D'où vient ta famille
+#### Origines › D'où vient ta famille
 
 **Choisis avec le MJ, ou lance le dé.** Une forteresse absente des listes ci-dessous suit le Nain impérial. (DPG 17 l.98, DPG 19 l.5)
 
@@ -2471,69 +2939,17 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 17 l.104-132)
 
-#### Compétences et Talents › Karaz-a-Karak
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Commandement, Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.11)
-- **Talents** : *Rancune ancestrale* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.13)
-
-#### Compétences et Talents › Barak Varr
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Orientation, Voile, Métier (une au choix). (DPG 19 l.19)
-- **Talents** : *Négociateur* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Costaud*. (DPG 19 l.21)
-
-#### Compétences et Talents › Karak Azul
-
-- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Évaluation, Marchandage, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.27)
-- **Talents** : *Haine* (Orques et Gobelins) ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.29)
-
-#### Compétences et Talents › Karak aux Huit Pics
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Évaluation, Intuition, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Guerre), Corps à corps (Base), Piégeage, Métier (une au choix). (DPG 19 l.35)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Obstiné* ou *Persévérant*, *Costaud*. (DPG 19 l.37)
-
-#### Compétences et Talents › Karak Kadrin
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Pari, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.43)
-- **Talents** : *Mâchoires d'acier* ou *Lire/Écrire*, *Résistance à la Magie*, *Vision nocturne*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.45)
-
-#### Compétences et Talents › Zhufbar
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Ingénierie), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.51)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Obstiné* ou *Bricoleur*, *Costaud*. (DPG 19 l.53)
-
-#### Compétences et Talents › Karak Hirn, montagnes Noires
-
-- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Musicien (Cor), Métier (une au choix). (DPG 19 l.59)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Grimpeur* ou *Obstiné*, *Costaud*. (DPG 19 l.61)
-
-#### Compétences et Talents › Karak Izor, les Voûtes
-
-- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Corps à corps (Base), Survie en extérieur, Métier (une au choix). (DPG 19 l.67)
-- **Talents** : *Combattant en espace clos* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.69)
-
-#### Compétences et Talents › Karak Norn, montagnes Grises
-
-- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Perception, Projectiles (Arbalète), Métier (une au choix). (DPG 19 l.75)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Brouet*, *Costaud*. (DPG 19 l.77)
-
-#### Compétences et Talents › Nain norse
-
-- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Langue (Norse), Savoir (Nains), Corps à corps (Base), Voile, Métier (une au choix). (DPG 19 l.83)
-- **Talents** : *Noctambule* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.85)
-
-#### Compétences et Talents › Nain impérial
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.91)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.93)
-
-#### Carrière › Quelle table lancer
+#### Origines › Quelle table lancer
 
 - **Celle de ta forteresse**, avec les Carrières propres aux Nains : Prêtre de la forge, Prêtre du foyer, Scribe des runes, Maître des runes, Brasseur, Thane, Ranger de karak, Prêtre de la mort, Marteleur et Brise-fer. (DPG 19 l.174)
 - **Certaines Carrières du livre de base ont des niveaux nains.** Choisis l'un ou l'autre à chaque montée, ou paie les deux. Sauf mention contraire, le niveau nain ouvre la même Caractéristique. (DPG 20 l.15)
 - **Pour une aventure en Lustrie** : Interprète au lieu de Juriste, Défricheur au lieu de Cocher, Survivaliste au lieu de Colporteur. (DPG 19 l.182)
 - **Pour une aventure en mer, avec *La Mer des Griffes***, prends une Carrière Côtière à la place : Nautonier et Naufrageur ont la leur, Batelier devient Officier, Femme du fleuve et Marin deviennent *Marin (Côtier)*, Contrebandier et Débardeur deviennent Artilleur de navire. (DPG 19 l.188-191)
 
-#### Carrière › Tirage : Karaz-a-Karak
+#### Origines › Karaz-a-Karak
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Commandement, Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.11)
+- **Talents** : *Rancune ancestrale* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.13)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2595,7 +3011,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Barak Varr
+#### Origines › Barak Varr
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Orientation, Voile, Métier (une au choix). (DPG 19 l.19)
+- **Talents** : *Négociateur* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Costaud*. (DPG 19 l.21)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2657,7 +3076,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Karak Azul
+#### Origines › Karak Azul
+
+- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Évaluation, Marchandage, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.27)
+- **Talents** : *Haine* (Orques et Gobelins) ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.29)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2719,7 +3141,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Karak aux Huit Pics
+#### Origines › Karak aux Huit Pics
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Évaluation, Intuition, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Guerre), Corps à corps (Base), Piégeage, Métier (une au choix). (DPG 19 l.35)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Obstiné* ou *Persévérant*, *Costaud*. (DPG 19 l.37)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2781,7 +3206,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Karak Kadrin
+#### Origines › Karak Kadrin
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Pari, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.43)
+- **Talents** : *Mâchoires d'acier* ou *Lire/Écrire*, *Résistance à la Magie*, *Vision nocturne*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.45)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2843,7 +3271,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Zhufbar
+#### Origines › Zhufbar
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Ingénierie), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.51)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Obstiné* ou *Bricoleur*, *Costaud*. (DPG 19 l.53)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2905,7 +3336,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Karak Hirn
+#### Origines › Karak Hirn, montagnes Noires
+
+- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Musicien (Cor), Métier (une au choix). (DPG 19 l.59)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Grimpeur* ou *Obstiné*, *Costaud*. (DPG 19 l.61)
 
 | 1d100 | Carrière |
 |---|---|
@@ -2967,7 +3401,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Karak Izor
+#### Origines › Karak Izor, les Voûtes
+
+- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Corps à corps (Base), Survie en extérieur, Métier (une au choix). (DPG 19 l.67)
+- **Talents** : *Combattant en espace clos* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.69)
 
 | 1d100 | Carrière |
 |---|---|
@@ -3029,7 +3466,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Karak Norn
+#### Origines › Karak Norn, montagnes Grises
+
+- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Perception, Projectiles (Arbalète), Métier (une au choix). (DPG 19 l.75)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Brouet*, *Costaud*. (DPG 19 l.77)
 
 | 1d100 | Carrière |
 |---|---|
@@ -3091,7 +3531,10 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Nain norse
+#### Origines › Nain norse
+
+- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Langue (Norse), Savoir (Nains), Corps à corps (Base), Voile, Métier (une au choix). (DPG 19 l.83)
+- **Talents** : *Noctambule* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.85)
 
 | 1d100 | Carrière |
 |---|---|
@@ -3153,7 +3596,14 @@ Swim : `HEPG 22 l.21`.
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-#### Carrière › Tirage : Nain impérial
+**Dans *La Mer des Griffes***, la liste est différente : (MDG 06 l.50)
+
+Table : especes/nains-norse
+
+#### Origines › Nain impérial
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.91)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.93)
 
 | 1d100 | Carrière |
 |---|---|
@@ -3214,6 +3664,20 @@ Swim : `HEPG 22 l.21`.
 | 97–00 | Soldat |
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Origines › Nain d'Altdorf
+
+Table : especes/nains-altdorf
+
+#### Origines › Nain du clan Cragforge
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (Orfèvre). (Salzenmund 73 l.31)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Obstiné*, *Costaud*. (Salzenmund 73 l.31)
+
+#### Origines › Nain du clan Grumsson
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Norse), Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Voile, Métier (une au choix). (Salzenmund 73 l.35)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Impitoyable* ou *Obstiné*, *Costaud*, 1 Talent au hasard. (Salzenmund 73 l.35)
 
 #### Longue-barbe › Jouer un ancien
 
@@ -3398,32 +3862,18 @@ Swim : `HEPG 22 l.21`.
 
 ### Règle
 
-#### 1. Race › Venir du Nordland
+#### Origines › Humain du Nordland
 
-- **Compétences** : 3 à 5 Augmentations, et 3 autres à 3. **Talents** : un seul quand la liste propose un choix. (Salzenmund 73 l.7)
-- **Une bourgade isolée** peut n'avoir jamais vu d'Augure : ne prends *Destinée* que si tu le veux. (Salzenmund 73 l.15)
-- **Un Elfe** du Nordland est presque toujours un Eonir. (Salzenmund 73 l.39)
-- **Halflings et Ogres** suivent leurs règles habituelles. (Salzenmund 73 l.45, Salzenmund 73 l.47)
-
-#### 1. Race › Humain du Nordland
+**D'après *Salzenmund***, la liste change : (Salzenmund 73 l.19)
 
 - **Compétences** : Résistance à l’alcool, Évaluation, Ragot, Marchandage, Langue (Norse), Langue (Wastelander), Savoir (Nordland), Corps à corps (Base), Projectiles (Arc), Voile (au choix), Natation, Métier (une au choix). (Salzenmund 73 l.19)
 - **Talents** : *Destinée* ou 1 Talent au hasard, *Pêcheur* ou *Nomade*, *Cœur vaillant* ou *Très résistant*, 2 Talents au hasard. (Salzenmund 73 l.19)
+- **Une bourgade isolée** peut n'avoir jamais vu d'Augure : ne prends *Destinée* que si tu le veux. (Salzenmund 73 l.15)
 
-#### 1. Race › Humain de Salzenmund
+#### Origines › Humain de Salzenmund
 
 - **Compétences** : Charme, Calme, Divertissement (Narration), Évaluation, Ragot, Marchandage, Langue (Norse), Commandement, Savoir (Nordland), Corps à corps (Base), Projectiles (Arc), Métier (une au choix). (Salzenmund 73 l.23)
 - **Talents** : *Destinée*, *Perspicace* ou *Affable*, 3 Talents au hasard. (Salzenmund 73 l.23)
-
-#### 1. Race › Nain du clan Cragforge
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (Orfèvre). (Salzenmund 73 l.31)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Obstiné*, *Costaud*. (Salzenmund 73 l.31)
-
-#### 1. Race › Nain du clan Grumsson
-
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Norse), Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Voile, Métier (une au choix). (Salzenmund 73 l.35)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Impitoyable* ou *Obstiné*, *Costaud*, 1 Talent au hasard. (Salzenmund 73 l.35)
 
 ### Preuves
 
@@ -3453,12 +3903,12 @@ Swim : `HEPG 22 l.21`.
 
 ### Règle
 
-#### Créer un Skink › Avant de commencer
+#### Création › Le Skink
 
 - **Seulement si le MJ et les joueurs le veulent**, et pour une aventure en Lustrie. Ailleurs, un Skink souffre du froid, des maladies et de l'hostilité des gens. (Lustria 67 l.7, Lustria 67 l.9)
 - **Skink ou Skink caméléon** : le second se cache mieux, mais n'a pas de Destin et n'est presque jamais autre chose qu'Éclaireur. (Lustria 67 l.34, Lustria 67 l.70, Lustria 67 l.76)
 
-#### Créer un Skink › Caractéristiques
+#### Création › Caractéristiques
 
 | | Skink | Caméléon |
 |---|---|---|
@@ -3481,7 +3931,7 @@ Swim : `HEPG 22 l.21`.
 
 **Blessures** : 2 fois ton Bonus d'Endurance, plus ton Bonus de Force Mentale. (Lustria 67 l.33)
 
-#### Créer un Skink › Compétences et Talents
+#### Création › Compétences et Talents
 
 - **Choisis** : 2 Compétences à 5 Augmentations, 2 autres à 3, et 2 Talents. Tu as tous les Traits. (Lustria 67 l.17)
 - **Compétences** : Athlétisme, Corps à corps (Base), Discrétion (Rurale), Escalade, Esquive, Perception, Projectiles (Arc, Sarbacane ou Lancer), Survie en extérieur. (Lustria 67 l.41, Lustria 67 l.49)
@@ -3489,7 +3939,7 @@ Swim : `HEPG 22 l.21`.
 - **Traits** : *Amphibie*, *Arboricole*, *Armure 1*, *À sang-froid*, *Taille (Petite)*, *Vision nocturne*. (Lustria 67 l.45, Lustria 67 l.53)
 - **Un caméléon** a en plus les Traits *Caméléon*, *Furtif* et *Sens aiguisé (Vue)*. Il ne peut pas choisir *Guerrier né*. (Lustria 67 l.51, Lustria 67 l.53)
 
-#### Créer un Skink › Carrière
+#### Création › Carrière à tirer
 
 **Un Skink naît pour une tâche et ne change jamais de Carrière.** (Lustria 67 l.57)
 
@@ -3526,7 +3976,7 @@ Swim : `HEPG 22 l.21`.
 - **Au premier niveau de toute Carrière**, tu peux ajouter Corps à corps (Base) et Projectiles (Arc, Sarbacane ou Lancer). (Lustria 67 l.91)
 - **Tes possessions** : une arme, ses munitions, une armure et les outils de ta tâche, rien de plus. Pour monter de niveau, celles de ta communauté comptent. (Lustria 67 l.103, Lustria 67 l.105)
 
-#### Créer un Skink › Marqué par un Ancien
+#### Création › Marqué par un Ancien
 
 **Tu peux renoncer à tes 2 points en plus pour porter une marque.** Pas un caméléon. (Lustria 67 l.87)
 

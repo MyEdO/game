@@ -555,7 +555,7 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 
 ### Règle
 
-#### L'attaque › Toucher au corps à corps
+#### Au corps à corps › Toucher au corps à corps
 
 **Il te faut.** Une arme prête, et une cible à son Allonge. (CRB 036 l.5)
 
@@ -594,7 +594,7 @@ Une créature d'une autre forme peut avoir son propre tableau. (CRB 036 l.21)
 
 **Double raté, mais plus haut DR.** Dans un Test opposé, tu gagnes l'échange et tu subis quand même ta Maladresse. (CRB 036 l.96)
 
-#### L'arme de mêlée › Sans la bonne Compétence de mêlée
+#### Au corps à corps › Sans la bonne Compétence de mêlée
 
 **Attaque avec ta Capacité de Combat.** L'arme garde ses Défauts et perd ses Atouts. (CRB 036 l.123)
 
@@ -602,7 +602,7 @@ Une créature d'une autre forme peut avoir son propre tableau. (CRB 036 l.21)
 - **Fléau** : il devient Dangereux. (CRB 036 l.138)
 - **Arme de cavalerie, à pied** : à deux mains, Corps à corps (Arme à deux mains) sans malus ; à une main, c'est une arme improvisée. (CRB 036 l.135, CRB 036 l.136)
 
-#### L'arme de mêlée › Allonge
+#### Au corps à corps › Allonge
 
 **Jusqu'à 4 mètres** avec une arme Très longue, 6 mètres avec une arme Considérable, au lieu de 2. (CRB 036 l.145, CRB 086 l.42, CRB 086 l.43)
 
@@ -1004,7 +1004,7 @@ La définition du double est celle des deux dés : dizaines et unités montrent 
 
 ### Règle
 
-#### L'attaque › Toucher à distance
+#### À distance › Toucher à distance
 
 **Il te faut.** Une cible à portée de ton arme, et que tu vois. (CRB 036 l.5)
 
@@ -1012,7 +1012,7 @@ La définition du double est celle des deux dés : dizaines et unités montrent 
 
 **Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (CRB 036 l.116)
 
-#### Bonus et malus › À distance
+#### À distance › Bonus et malus à distance
 
 Tout s'additionne au DR de ton tir. (CRB 036 l.151)
 
@@ -1032,7 +1032,7 @@ Tout s'additionne au DR de ton tir. (CRB 036 l.151)
 - **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
 - **−3 DR** : temps extrême ou noir complet. (CRB 036 l.160)
 
-#### L'arme à distance › Portées
+#### À distance › Portées
 
 La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (CRB 086 l.122)
 
@@ -1046,7 +1046,7 @@ La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (CRB 
 
 (CRB 086 l.122, CRB 086 l.126-128)
 
-#### L'arme à distance › Sans la bonne Compétence
+#### À distance › Sans la bonne Compétence
 
 **Impossible de tirer**, sauf : (CRB 086 l.104, CRB 036 l.125)
 
@@ -1153,7 +1153,7 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 
 ### Règle
 
-#### L'arme à distance › Recharger
+#### À distance › Recharger
 
 - **Arme avec Recharge** : après un tir, dépense autant d'Actions que son Indice. Il n'y a pas de Test. (CRB 086 l.296)
 - **À répétition** : l'arme tire autant de coups que son Indice, puis se recharge entièrement. S'il lui reste des coups, elle demande une Action de moins. (CRB 086 l.266, CRB 086 l.296)
@@ -1201,7 +1201,7 @@ Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme emp
 
 ### Règle
 
-#### Bonus et malus › Au corps à corps
+#### Au corps à corps › Bonus et malus au corps à corps
 
 Sans rien de tout cela, le Test est Intermédiaire (+0 DR). Tout s'additionne au DR de l'attaquant, jamais à celui du défenseur. (CRB 036 l.149, CRB 036 l.151)
 
@@ -1324,7 +1324,7 @@ Le livre ne dit pas si les lignes de table qui nomment une Condition (*Surprised
 
 ### Règle
 
-#### L'attaque › Cas particuliers
+#### Quand ça touche › Une cible sans défense
 
 **Cible endormie, inconsciente, ou qui choisit de ne pas se défendre.** Au corps à corps ou à bout portant, tu ne lances pas : tu touches et tu choisis ton résultat. Si tu choisis un Coup critique, tu choisis aussi l'endroit. Pour un jeu plus mortel, le MJ peut décider qu'une telle attaque tue. (CRB 036 l.183, CRB 036 l.185, CRB 036 l.187)
 
@@ -1366,7 +1366,7 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 
 ### Règle
 
-#### Bonus et malus › Au corps à corps
+#### Au corps à corps › Bonus et malus au corps à corps
 
 **En sous-nombre.** Votre camp a au moins deux fois plus d'Engagés que le sien dans cette mêlée. Une créature Grande compte pour deux, Énorme pour trois, Monstrueuse pour quatre ; mais pour une seule quand c'est elle qui est en surnombre. (CRB 036 l.191, CRB 115 l.246, CRB 115 l.250-252, CRB 115 l.256)
 
@@ -1411,7 +1411,7 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 
 ### Règle
 
-#### Bonus et malus › Tirer dans un groupe ou une mêlée
+#### À distance › Tirer dans un groupe ou une mêlée
 
 **Tirer dans la mêlée.** Désavantage. Si c'est lui qui te fait manquer, tu touches un combattant de la mêlée au hasard. Si peu t'importe qui tu touches, tire comme dans un groupe. (CRB 036 l.203, CRB 036 l.205)
 
@@ -1725,7 +1725,7 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 
 ### Règle
 
-#### L'arme à distance › Arme de jet qui manque
+#### À distance › Arme de jet qui manque
 
 Lance 1d10. T est la cible. (CRB 036 l.250)
 
@@ -2241,7 +2241,7 @@ Préparé, on retient son souffle **Toughness Bonus × 10 secondes** sans Test ;
 - [Prone — à terre](etats.md#prone--à-terre), [Unconscious — inconscient, Helpless et réveil](etats.md#unconscious--inconscient-helpless-et-réveil), [Fatigued — fatigué : -1 SL et repos](etats.md#fatigued--fatigué---1-sl-et-repos) (`CRB 042`)
 - [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) (`CRB 032`) ; véhicules : aire `deplacement`, #6977
 
-**Implémente :** _(généré — `npm run raw:implemente`)_
+**Implémente :** [État calculé](../implemente.generated.md#5ecombatdrowning-and-suffocation-noyade-et-asphyxie)
 
 ---
 

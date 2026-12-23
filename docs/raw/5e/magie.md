@@ -967,7 +967,7 @@ Liste : `CRB 071 l.505-571`.
 
 ### Règle
 
-#### Les autres Domaines › Magie naturelle
+#### Hors des Collèges › Magie naturelle
 
 **Aucun sort sans composant.** Il se trouve près des villages : (CRB 072 l.9)
 
@@ -1003,14 +1003,14 @@ Liste : `CRB 072 l.7-78`.
 
 ### Règle
 
-#### Les autres Domaines › Sorcellerie
+#### Hors des Collèges › Sorcellerie
 
 - **Un composant n'adoucit une Incantation Imparfaite** que si tu fais 01 à 40 sur la table. Garde ce jet si tu changes de table. (CRB 072 l.81)
 - **Il coûte** le NI du sort en sous. (CRB 072 l.81)
 - **Ou cherche deux heures** : Test de Savoir (Herboristerie), de Survie en extérieur ou de Piégeage, Accessible (+2 DR), pour 1 + DR composants. (CRB 072 l.81)
 - **Focalise** avec Focalisation (Dhar) ou Focalisation (Magick). (CRB 072 l.81)
 
-#### Les autres Domaines › Chaos
+#### Hors des Collèges › Chaos
 
 | Domaine | Tant que dure le sort, ou à son effet |
 |---|---|

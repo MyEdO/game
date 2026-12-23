@@ -904,7 +904,7 @@ Pour les sorts nécessitant de **toucher la cible** en combat (ou si la cible ne
 
 **Le Mystique** peut prendre *Magie des Arcanes (Cieux)* au niveau Prophète, mais n'apprend que *Ironie du Destin*, *Maudit* et les trois *Signes d'Amul*. Pour le reste, il lui faut la Carrière de Sorcier. (LDB 48 l.112)
 
-#### Les autres Domaines › Skavens
+#### Les Skavens › Après un sort réussi
 
 **À chaque sort réussi**, pendant 1d10 Rounds : (LRCC 23 l.183)
 
@@ -1109,7 +1109,7 @@ La **malepierre** est un éclat de magie pure dans le plan matériel — manifes
 
 ### Règle
 
-#### Les autres Domaines › Magie naturelle
+#### Hors des Collèges › Magie naturelle
 
 **Aucun sort sans composant.** Il se trouve près des villages : (LDB 48 l.794)
 
@@ -1135,7 +1135,7 @@ Pratiquée en marge de l'Empire, en dehors des Collèges. Concerne l'espace entr
 
 ### Règle
 
-#### Les autres Domaines › Sorcellerie
+#### Hors des Collèges › Sorcellerie
 
 - **Focaliser ou lancer t'oblige à lancer sur la table des Incantations Imparfaites Mineures**, sauf avec un composant. (LDB 49 l.5)
 - **Si un autre jet t'y envoie quand même**, le composant ne sert à rien. (LDB 49 l.5)
@@ -3627,14 +3627,14 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 
 ### Règle
 
-#### Lancer › Les herbes du sorcier de village
+#### Sorcier de village › Les herbes du sorcier de village
 
 **Un sort de sorcellerie de village ne part jamais sans son ingrédient.** (RM 48 l.5)
 
 - **En cueillir** : un Test réussi de Savoir (Plantes), comme pour chercher des herbes, en donne 1 et 1 de plus par DR. (RM 48 l.7)
 - **En acheter** : 5 sous pièce. (RM 48 l.7)
 
-#### Lancer › Autres façons d'être sorcier de village
+#### Sorcier de village › Autres façons d'être sorcier de village
 
 **Guérisseur de bêtes** : dans ta Carrière, remplace : (ADE3 56 l.9)
 

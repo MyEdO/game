@@ -1428,7 +1428,7 @@ l'Intelligence. (Voir section dédiée.)
 
 ### Règle
 
-#### Compétences › Un ogre lance un sort
+#### Lancer › Langue (Magick)
 
 **Son Endurance remplace l'Intelligence** pour Langue (Magick). (ADE II 02 l.771)
 
@@ -1507,7 +1507,7 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 
 (LDB 09 l.308, LDB 09 l.419, LDB 09 l.493, LDB 09 l.556)
 
-#### Tes Compétences › Encore
+#### Tes Compétences › Langue, Acrobaties et Prière
 
 - **Langue (Bataille)** : sans elle, on ne discute pas de tactique en plein combat. (LDB 09 l.316)
 - **Représentation (Acrobaties)** peut remplacer l'Esquive, si le MJ est d'accord. (LDB 09 l.463)

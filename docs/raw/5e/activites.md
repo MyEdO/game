@@ -343,7 +343,7 @@ Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il
 
 **Un Talent hors de ta Carrière**, au premier rang seulement, avec un tuteur. Prix : ses PX et 4d10 pistoles. (CRB 048 l.224, CRB 048 l.226)
 
-#### Apprendre › Dressage
+#### Dresser › Dressage
 
 **Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+2 DR). (CRB 048 l.49)
 

@@ -698,7 +698,7 @@ Le Rituel « Rouse Idol of Gork (or Mork) » s’apprend pour 0 PX (LSS 55 l.29-
 
 ### Règle
 
-#### Autres maladies › Fièvre du ventre noir
+#### Maladies › Fièvre du ventre noir
 
 - **Contraction** : Test de Résistance Intermédiaire (+0), après avoir bu de l'eau infectée. (LSS 61 l.103)
 - **Incubation** : 1d10 jours. (LSS 61 l.103)
@@ -707,7 +707,7 @@ Le Rituel « Rouse Idol of Gork (or Mork) » s’apprend pour 0 PX (LSS 55 l.29-
 - **Presque inconnue** : −3 DR aux Tests pour la reconnaître ou la soigner. La magie et les miracles la guérissent sans malus. (LSS 61 l.101)
 - **Une fiole** reste active 13 mois. Versée dans un puits, elle l'infecte pour 6 mois. (LSS 61 l.97)
 
-#### Autres maladies › Poumon écumant
+#### Maladies › Poumon écumant
 
 - **Contraction** : Test de Résistance Accessible (+20), au contact d'un malade, ou à chaque heure près de quelqu'un qui tousse. (LSS 61 l.111)
 - **Incubation** : 1d10 jours. (LSS 61 l.111)

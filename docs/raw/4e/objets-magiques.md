@@ -405,7 +405,7 @@ Tables et profils : `ADE II 04 l.282-287`.
 
 ### Règle
 
-#### Les armes magiques › Tirer une créature
+#### Une créature au hasard › Tirer une créature
 
 Pour l'arme de fléau et l'anneau de protection. (ADE II 04 l.120, ADE II 04 l.245, ADE II 04 l.469)
 

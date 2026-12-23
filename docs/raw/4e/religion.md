@@ -772,7 +772,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** retrouver ou préserver un savoir, réparer une injustice, régler une dispute, de la querelle de bornage entre fermiers au conflit entre deux royaumes. (LDB 35 l.29)
 
-#### Autres dieux › Handrich, dieu du commerce
+#### Autres cultes › Handrich, dieu du commerce
 
 **Bénédictions :** *Chance*, *Charisme*, *Protection*, *Sagesse*, *Vigueur*, *Vivacité*. (ADE3 34 l.11)
 
@@ -785,7 +785,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 - **Aide ceux qui s'aident.** Partage tes gains sans encourager la paresse : pas d'aumône à un mendiant, plutôt un travail. (ADE3 31 l.29, ADE3 31 l.31)
 - **Obtiens toujours la meilleure affaire**, sans pitié. Ce n'est pas toujours la plus rentable : un client content revient. (ADE3 31 l.37, ADE3 31 l.39)
 
-#### Autres dieux › Stromfels, le Dieu Requin
+#### Autres cultes › Stromfels, le Dieu Requin
 
 **Bénédictions :** *Bataille*, *Courage*, *Sauvagerie*, *Souffle*, *Ténacité*, *Vigueur*. (MDG 11 l.152)
 
@@ -802,7 +802,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** nager parmi les requins, partir en raid, mener un grand assaut. Pour une offense grave, combattre un requin gris à barbelures avec une dague pour seule arme. (MDG 11 l.82)
 
-#### Autres dieux › Solkan, le Vengeur
+#### Autres cultes › Solkan, le Vengeur
 
 **Bénédictions :** *Bataille*, *Conscience*, *Courage*, *Puissance*, *Ténacité*, *Vigueur*. (ADE3 47 l.11)
 
@@ -820,7 +820,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** des épreuves de volonté et de pureté : venger un grand tort, anéantir ce qui est souillé, brûler ce qui t'est cher. (ADE3 44 l.5)
 
-#### Autres dieux › Khaine, dieu du meurtre
+#### Autres cultes › Khaine, dieu du meurtre
 
 **Commandements :** (ADE3 42 l.3)
 
@@ -833,7 +833,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** d'ordinaire, le fautif devient la prochaine victime. Un meurtre spectaculaire peut lui rendre la faveur du dieu. (ADE3 41 l.5)
 
-#### Autres dieux › La Vieille Foi
+#### Autres cultes › La Vieille Foi
 
 **Commandements :** (ADE3 52 l.3)
 
@@ -845,13 +845,13 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** passer du temps seul dans la nature. La punition la plus dure est l'exil définitif. (ADE3 51 l.5, ADE3 51 l.7)
 
-#### Autres dieux › La Déesse-Araignée des gobelins
+#### Dieux des autres peuples › La Déesse-Araignée des gobelins
 
 **Bénédictions :** *Bataille*, *Chance*, *Courage*, *Grâce*, *La Chasse*, *Sauvagerie*. (ZI 01 l.171)
 
 **Miracles :** *Bon Baiser d'la Fosse Noire*, *Nuée d'Escampette*, *Toile surprise*. (ZI 01 l.173)
 
-#### Autres dieux › Evawn, déesse gnome
+#### Dieux des autres peuples › Evawn, déesse gnome
 
 **Domaine :** voyage, commerce et vol. (NADJ 15 l.125)
 
@@ -867,7 +867,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 - Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.144)
 - Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.145)
 
-#### Autres dieux › Mabyn, déesse gnome
+#### Dieux des autres peuples › Mabyn, déesse gnome
 
 **Domaine :** ombres, vengeance et magie. (NADJ 15 l.126)
 
@@ -883,7 +883,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 - Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.156)
 - Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.157)
 
-#### Autres dieux › Ringil, dieu gnome
+#### Dieux des autres peuples › Ringil, dieu gnome
 
 **Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.127)
 
@@ -899,7 +899,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 - Une farce est la meilleure des vengeances. (NADJ 15 l.168)
 - Apprends un secret utile chaque semaine. (NADJ 15 l.169)
 
-#### Autres dieux › Prêtres nains, elfes et halflings
+#### Dieux des autres peuples › Prêtres nains, elfes et halflings
 
 - **Nains :** pas de Prêtre, de Nonne ni de Prêtre guerrier. Ils imitent leurs dieux ancêtres au lieu de les prier : choisis une Carrière qui ressemble à ton dieu, comme Tueur ou Soldat pour Grimnir. (LDB 36 l.9, LDB 36 l.11)
 - **Elfes :** un clergé, mais ni Bénédictions ni Miracles. Un prêtre elfe prend la Carrière de Sorcier et un Domaine à l'image de son dieu : les Bêtes pour Kurnous, la Vie pour Isha, la Lumière ou le Feu pour Asuryan. (LDB 37 l.17)

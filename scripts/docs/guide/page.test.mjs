@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
-import { chapitresDe, pageDuGuide } from './construire.mjs'
+import { chapitresDe, pageDuGuide } from './page.mjs'
 import { familiesDuCatalogue, sansSonTitre } from './catalogue.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
@@ -96,6 +96,14 @@ test('chaque section de l’Atlas se lit dans un sujet, ou est dite par lui', ()
   assert.deepEqual([titre, blocs.map(({ t }) => t)], ['B', ['Partie']])
   assert.doesNotThrow(() => chapitresDe(sectionsDeLAtlas(), SOMMAIRE))
   assert.throws(() => chapitresDe(sections, [{ titre: 'Perdu', sujets: [] }]), /sans son « moment ».*Perdu/)
+})
+
+test('une section se partage entre deux sujets par ses rubriques, et aucune ne se perd', () => {
+  const double = sectionsDe({ coeur: '4e', domaine: 'x', texte: ['# Atlas', '## Double', '### Règle', '#### Un › Partie', 'A. (LDB 14 l.179)', '#### Deux › Autre', 'B. (LDB 14 l.179)'].join('\n\n') })
+  const lus = (...refs) => chapitresDe(double, [{ titre: 'A', moment: 'Avant', sujets: refs.map((ou, i) => ({ titre: `S${i}`, sections: [ou] })) }])[0][1].map(([, blocs]) => blocs.map(({ t }) => t))
+  assert.deepEqual(lus('4e/x#double~Un', '4e/x#double~Deux'), [['Partie'], ['Autre']])
+  assert.throws(() => lus('4e/x#double~Un'), /ne range pas, 4e\/x#double~Deux/)
+  assert.throws(() => lus('4e/x#double', '4e/x#double~Trois'), /rubrique absente .*~Trois/)
 })
 
 test('un renvoi mène à une partie qui existe, une seule fois', () => {
