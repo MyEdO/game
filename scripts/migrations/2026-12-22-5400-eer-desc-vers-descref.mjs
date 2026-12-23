@@ -129,8 +129,8 @@ export const MONTAGES = Object.freeze({
     },
     'fleche-a-plumes-bleues': { ch: '075', parts: [OBJETS_DU_CHANGELIN] },
     'carreau-a-plumes-bleues': { ch: '075', parts: [OBJETS_DU_CHANGELIN] },
-    'medaille-magique': { ch: '075', parts: [{ ...OBJETS_DU_CHANGELIN, b0: 3, b1: 3 }, OBJETS_DU_CHANGELIN] },
-    'pierre-a-spirale': { ch: '075', parts: [{ ...OBJETS_DU_CHANGELIN, b0: 5, b1: 5 }, OBJETS_DU_CHANGELIN] },
+    'medaille-magique': { ch: '075', parts: [{ sec: 'le-changelin-comme-allie-de-gideon', secOcc: 1, b0: 3, b1: 3 }, OBJETS_DU_CHANGELIN] },
+    'pierre-a-spirale': { ch: '075', parts: [{ sec: 'le-changelin-comme-allie-de-gideon', secOcc: 1, b0: 5, b1: 5 }, OBJETS_DU_CHANGELIN] },
     'fiole-d-ichor-demoniaque': { ch: '075', parts: [OBJETS_DU_CHANGELIN] },
   },
 });
