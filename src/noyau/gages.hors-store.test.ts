@@ -674,4 +674,10 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
     expect([malus(enRencontre(96)), malus(enRencontre(96, false)), malus(enRencontre(1, false))]).toEqual([[], BACLE, []]);
     expect(etapeDe(enRencontre(96), 'ordreALEngage')).toBeUndefined();
   });
+
+  it('bâclé dès l’ouverture, il compte à l’effectif de sa bande, dont la déroute se pèse (MSRC 14 l.163-165)', () => {
+    const banc = enRencontre(96, false);
+    expect(malus(banc)).toEqual(BACLE);
+    expect(banc.getState().battle!.bandes?.groupe?.effectif).toContain('m');
+  });
 });

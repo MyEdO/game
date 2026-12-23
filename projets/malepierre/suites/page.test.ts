@@ -720,7 +720,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 7. */
+  /** Une graine où la bataille menée au clic est courte. */
   const GRAINE_COURTE = 2;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
   const GRAINE_SANS_MORT = 5;
