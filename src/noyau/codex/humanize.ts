@@ -443,6 +443,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.advances ? ` (≥${c.advances})` : ''}`;
     }
     case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) });
+    case 'sorts': return t(neg ? 'codex.c.sorts.non' : 'codex.c.sorts', { sujet: sujetDuGroupe(c.who), min: c.min, sorts: c.sorts.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') });
     case 'career': return t(neg ? 'codex.c.career.non' : 'codex.c.career', { sujet: sujetDuGroupe(c.who), nom: refLabel('careers', { id: c.id }, undefined, cat) });
     case 'species': return t(neg ? 'codex.c.species.non' : 'codex.c.species', { sujet: sujetDuGroupe(c.who), nom: refLabel('especes', { id: c.id }, undefined, cat) });
     case 'classeDeCarriere': {

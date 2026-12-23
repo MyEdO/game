@@ -250,6 +250,8 @@ export interface ConditionCtx {
     skills?: { id: string; spec?: string; advances?: number }[];
     /** Talents possédés (`talent`) — instances brutes, comme `Combatant.talents`. */
     talents?: readonly { talentId: string; spec?: string }[];
+    /** Sorts connus (`sorts`), comme `Combatant.spells`. */
+    spells?: readonly string[];
     /** Carrière/espèce/niveau de carrière courants (#711 `career`/`species`/`status`) — bruts,
      *  comme `Combatant.career`/`species`/`careerLevel`. */
     career?: string; species?: string; careerLevel?: number;
@@ -641,6 +643,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
+    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (m.spells ?? []).filter((id) => cond.sorts.some((x) => x === id)).length >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career } : m, cat), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));

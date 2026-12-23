@@ -95,7 +95,7 @@ const doc = document(
     augmentationsDeCaracteristique: z.number().int().min(1).optional(),
     /** Statut du Niveau. LDB 08 l.26 */
     status: statutSchema,
-    /** L'accès réservé du Niveau, jugé sur le héros seul en partie (`refusDuNiveauReserve`). DSLF 099 l.43 ; DSLF 100 l.9 */
+    /** L'accès réservé du Niveau, jugé sur le héros seul qui y monte ou y entre en partie (`refusDuNiveauReserve`). DSLF 099 l.43 ; DSLF 100 l.9 ; #7492 */
     ...champsDAcces,
   },
   {
@@ -126,7 +126,7 @@ const doc = document(
     },
     augmentationsDeCaracteristique: { label: 'Augmentations de Caractéristique', hint: 'Augmentations que chaque Caractéristique de Carrière exige pour achever ce Niveau ; vide : 5 par rang' },
     status: { label: 'Statut social', hint: 'Échelon Bronze/Argent/Or de ce Niveau' },
-    when: { label: 'Condition', hint: 'Ce qui ouvre ce Niveau au héros qui y monte en partie' },
+    when: { label: 'Condition', hint: 'Ce qui ouvre ce Niveau, alternatif compris, au héros qui y monte, ou qui y entre pour la première fois depuis une autre Carrière, en partie' },
     refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition le lui ferme' },
   },
   {

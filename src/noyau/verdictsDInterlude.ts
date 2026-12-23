@@ -17,8 +17,9 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { findTrappingEnVente } from '../data/schemas/catalogue/objets';
-import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros, niveauVise, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
+import { niveauNeuf } from '../engine/advancement';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -279,11 +280,15 @@ function refusDOffrande(s: EtatDeChangement, hero: Combatant, newCareer: string,
   return exigee ? { motif: 'careerRefused', qui: nomDe(hero), raison: { motif: 'offrandeExigee' } } : null;
 }
 
-/** Refus d'un niveau `newLevel` supérieur au sien dont l'accès est réservé (`careerLevels.json`, `when`), jugé sur `hero`
- *  seul. DSLF 099 l.43 ; DSLF 100 l.5 */
-function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number): RaisonDuRefus | null {
-  const niveau = newLevel > (hero.careerLevel ?? 1) && levelsForCareer(newCareer, catalogueDu(s)).find((l) => l.level === newLevel);
-  return niveau ? refusDAccesDuPreneur(s, niveau, hero) : null;
+/** Refus de l'entrée visée (`niveauVise`) au niveau `newLevel` de `newCareer`, d'accès réservé (`careerLevels.json`, `when`), jugé
+ *  sur `hero` seul : toute montée dans sa carrière, et l'entrée qu'il n'a jamais prise, niveau neuf (`niveauNeuf`) ou hors de sa
+ *  ligne (`ligneDuHeros`). DSLF 099 l.43 ; DSLF 100 l.5 ; #7492 */
+function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, alternatif?: string): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const entree = niveauVise(newCareer, newLevel, alternatif, cat);
+  const prise = !niveauNeuf(hero, newCareer, newLevel) && ligneDuHeros(hero, newCareer, cat).some((l) => l.id === entree?.id);
+  const monte = newCareer === hero.career && newLevel > (hero.careerLevel ?? 1);
+  return entree && (monte || !prise) ? refusDAccesDuPreneur(s, entree, hero) : null;
 }
 
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension
@@ -291,7 +296,7 @@ function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Comba
  *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
  *  CRB 048 l.45, l.72 ; MSRC 17 l.303 ; DSLF 099 l.43 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string): RaisonDuRefus | null {
-  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed, alternatif) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel));
+  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed, alternatif) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel, alternatif));
   if (refus || s.horsPartie) return refus;
   const activite = activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (estDetenu(s, hero.id) && !entreeDe('careers', newCareer, catalogueDu(s))?.enGeole && (activite || newCareer !== hero.career)) return { motif: 'carriereHorsDeLaGeole', qui: nomDe(hero) };

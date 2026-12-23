@@ -6,7 +6,7 @@ import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheD
 import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
-import type { Catalogue, EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { actionSemee, classeSemee, contactSeme, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
@@ -66,6 +66,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'casterChaosDomain': return cond.kind === 'casterChaosDomain' ? cond : { kind: 'casterChaosDomain', is: 'nurgle' };
     case 'skill': return cond.kind === 'skill' ? cond : { kind: 'skill', id: '', who: HEROS };
     case 'talent': return cond.kind === 'talent' ? cond : { kind: 'talent', id: '', who: HEROS };
+    case 'sorts': {
+      if (cond.kind === kind) return cond;
+      const id = collectionDuCatalogue('spells', cat)[0]?.id;
+      return id === undefined ? undefined : { kind, sorts: [id], min: 1, who: HEROS };
+    }
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
     case 'classeDeCarriere': {

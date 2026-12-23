@@ -5718,6 +5718,8 @@ export const fr = {
   'codex.c.skill.non': '{sujet} ne possède pas la Compétence {nom}',
   'codex.c.talent': '{sujet} possède le Talent {nom}',
   'codex.c.talent.non': '{sujet} ne possède pas le Talent {nom}',
+  'codex.c.sorts': '{sujet} connaît au moins {min} de ces sorts : {sorts}',
+  'codex.c.sorts.non': '{sujet} connaît moins de {min} de ces sorts : {sorts}',
   'codex.c.career': '{sujet} exerce la carrière {nom}',
   'codex.c.career.non': "{sujet} n'exerce pas la carrière {nom}",
   'codex.c.species': "{sujet} est de l'espèce {nom}",
