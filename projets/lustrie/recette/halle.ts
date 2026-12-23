@@ -2,6 +2,7 @@
  * charge la cogue par la halle. L'avance et le butin sont réservés à ces parties de démonstration. #6506, #6509 */
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { joursParSemaine } from '../../../src/engine/clock';
 import { effetDArgentDuGroupe, fenetreDuJeu, flowFromEffects, marcheEnVue } from '../../../src/noyau';
 import { garder, ouvrir } from '../partie';
 import { pilote } from '../pilote.testkit';
@@ -36,8 +37,16 @@ function halle() {
     const achat = sauvegarde(o);
     decider(true);
     decider('acheter');
-    passer(jusqua('marcheDeTerre'));
-    const lots = marcheEnVue(etat(), etat().catalogue)?.cargaison.flatMap((c) => c.lots);
+    // Une semaine sur place, puis jusqu'au jour où la halle offre aussi une cargaison. MSRC 13 l.143
+    let marche = marcheEnVue(etat(), etat().catalogue);
+    for (let days = joursParSemaine(etat().catalogue); days > 0; days = marche?.offres.length ? 0 : 1) {
+      passer();
+      agir(o.partie.jouerLeFlowDeScene({ label: 'Séjour à Swamp Town', flow: flowFromEffects([{ type: 'rest', days }]) }));
+      choisir(NOM_DE_VERBE.ouvrirLeMarche);
+      passer(jusqua('marcheDeTerre'));
+      marche = marcheEnVue(etat(), etat().catalogue);
+    }
+    const lots = marche?.cargaison.flatMap((c) => c.lots);
     if (!lots?.some((l) => l.cargo === offre.id && l.enc === 20 && !l.vendre.refus)) throw new Error('Lot de bois non vendable.');
     const vente = sauvegarde(o);
     return { achat, vente };

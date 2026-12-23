@@ -2,6 +2,7 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { ELAN_NUL } from '../../engine/elan';
 import {
   Combatant,
@@ -755,6 +756,10 @@ function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance
   let n = 0;
   return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
 }
+
+/** Un PNJ de la fiche `porteur` nommé `label`, sans case ni rencontre : le marin d'un rôle, l'exécutant d'une tâche payée. */
+export const pnjSansCase = (porteur: PorteurDeFiche, id: string, label: string, cat: Catalogue): Combatant =>
+  ({ ...spawnEnemy(porteur, id, undefined, undefined, cat), kind: 'pnj', label: dataLabel(label) });
 
 /** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
  *  d'appoint est celui de son espèce. #5704 */

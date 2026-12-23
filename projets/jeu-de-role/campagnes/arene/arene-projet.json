@@ -4850,7 +4850,16 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "mealParty"
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "nourrir"
+              },
+              {
+               "op": "nourrir"
+              }
+             ]
             }
            },
            {

@@ -766,8 +766,8 @@ const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'o
  *  prend, et qui le paie. MyEdO/game#5468 */
 export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, objets: objetsDuPrixSchema.optional(), payeur: payeurSchema }), metaDesChampsDuPrix);
 export type PrixSansTirage = z.output<typeof prixSchema>;
-/** L'artisan d'une commande (op `commanderUnOuvrage`) : son profil du Bestiaire, sa carrière, le Niveau qu'il y a atteint. */
-const artisanDeCommandeSchema = nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } });
+/** Le PNJ qui exécute une tâche payée : son profil du Bestiaire, sa carrière, le Niveau qu'il y a atteint. */
+export const executantSchema = nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } });
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient
  *  (`bienDuHeros`) : `pct` pour cent de son coût de référence (`cout`), de l'intérêt de son niveau (`interet`), ou du
  *  dernier coût payé pour l'établissement (`dernierCout`). ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 ; DSLF 060 l.11, l.15 */
@@ -1461,14 +1461,16 @@ const DECLARATIONS_D_OPS = {
    *  développement qu'elle offre ne se refuse pas sous la dette (`refusDeDevelopperLEntreprise`). CRB 047 l.45, l.49, l.57 ;
    *  ADE3 09 l.71, l.103, l.119 */
   activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" } }),
-  /** Sans `activites`, toute Activité ; `pctDuTuteur` sans `competences` ni `talents`, tout tuteur. CRB 046 l.13, l.29 ;
-   *  LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
+  /** Sans `activites`, toute Activité ; `pctDuTuteur` sans `competences` ni `talents`, tout tuteur ; `pctDuCout`, la
+   *  dépense de la Réputation (`coutDeReputation`). CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ;
+   *  MyEdO/game#7489 */
   modificateurDActivite: nommerChamps(z.strictObject({
     op: z.literal('modificateurDActivite'),
     activites: refs('activity', { min: 1 }).optional(),
     mod: z.number().int().optional(),
     dr: z.number().int().optional(),
     pctDuTuteur: z.number().int().optional(),
+    pctDuCout: z.number().int().optional(),
     competences: refs('skill', { min: 1 }).optional(),
     talents: refs('talent', { min: 1 }).optional(),
     classes: refs('classe', { min: 1 }).optional(),
@@ -1479,8 +1481,8 @@ const DECLARATIONS_D_OPS = {
     /** Consommé par la première Activité prise qu'il touche. DSLF 060 l.37, l.39 */
     uneFois: z.literal(true).optional(),
     groupe: z.literal(true).optional(),
-  }).refine((v) => v.mod !== undefined || v.dr !== undefined || v.pctDuTuteur !== undefined || v.sansExpert !== undefined || v.sansMalusDeClasse !== undefined, { message: 'modificateurDActivite VIDE : nommer « mod » (au Test), « dr » (DR du Test), « pctDuTuteur » (prix du tuteur), « sansExpert » (expert non exigé) ou « sansMalusDeClasse » (Classe non exigée).' }),
-  { op: { label: "opération" }, activites: { label: "Activités visées", hint: "Absentes : toute Activité", texte: { regime: "technique" } }, mod: { label: "modificateur des Tests" }, dr: { label: "DR ajoutés aux Tests" }, pctDuTuteur: { label: "variation du prix du tuteur (%)" }, sansExpert: { label: "sans l’expert exigé" }, sansMalusDeClasse: { label: "sans la Classe exigée" }, uneFois: { label: "une seule fois" }, competences: { label: "Compétences du tuteur", texte: { regime: "technique" } }, talents: { label: "Talents du tuteur", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  }).refine((v) => v.mod !== undefined || v.dr !== undefined || v.pctDuTuteur !== undefined || v.pctDuCout !== undefined || v.sansExpert !== undefined || v.sansMalusDeClasse !== undefined, { message: 'modificateurDActivite VIDE : nommer « mod » (au Test), « dr » (DR du Test), « pctDuTuteur » (prix du tuteur), « pctDuCout » (dépense de la Réputation), « sansExpert » (expert non exigé) ou « sansMalusDeClasse » (Classe non exigée).' }),
+  { op: { label: "opération" }, activites: { label: "Activités visées", hint: "Absentes : toute Activité", texte: { regime: "technique" } }, mod: { label: "modificateur des Tests" }, dr: { label: "DR ajoutés aux Tests" }, pctDuTuteur: { label: "variation du prix du tuteur (%)" }, pctDuCout: { label: "variation de la dépense de Réputation (%)" }, sansExpert: { label: "sans l’expert exigé" }, sansMalusDeClasse: { label: "sans la Classe exigée" }, uneFois: { label: "une seule fois" }, competences: { label: "Compétences du tuteur", texte: { regime: "technique" } }, talents: { label: "Talents du tuteur", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   /** CRB 046 l.81 ; LDB 22 l.32 */
   depotsRestreints: nommerChamps(z.strictObject({ op: z.literal('depotsRestreints'), genres: z.array(enumNomme({ investir: 'investissement', planque: 'planque', mecenat: 'mécénat' })).min(1), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, genres: { label: "seuls dépôts permis" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   /** CRB 047 l.85 */
@@ -1552,7 +1554,7 @@ const DECLARATIONS_D_OPS = {
   commanderUnOuvrage: nommerChamps(z.strictObject({
     op: z.literal('commanderUnOuvrage'),
     facteurDeDelai: z.number().int().min(1),
-    artisans: nommerChamps(z.strictObject({ savant: artisanDeCommandeSchema, artisan: artisanDeCommandeSchema }), { savant: { label: "qui tient le Savoir (Magie)" }, artisan: { label: "qui tient le Métier" } }),
+    artisans: nommerChamps(z.strictObject({ savant: executantSchema, artisan: executantSchema }), { savant: { label: "qui tient le Savoir (Magie)" }, artisan: { label: "qui tient le Métier" } }),
     qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
     ouvrage: nommerChamps(z.strictObject({ id: idDe('trapping'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)) }), { id: { label: "Possession", texte: { regime: "technique" } }, qualites: { label: "Qualités" } }).optional(),
   }).refine((o) => (o.qualites === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
@@ -1798,6 +1800,8 @@ const DECLARATIONS_D_OPS = {
   preventInfection: nommerChamps(z.strictObject({ op: z.literal('preventInfection') }), { op: { label: "opération"  } }),
   /** LDB 18 l.311 */
   aideMedicale: nommerChamps(z.strictObject({ op: z.literal('aideMedicale') }), { op: { label: "opération"  } }),
+  /** LDB 18 l.342 ; TAV 16 l.89 */
+  nourrir: nommerChamps(z.strictObject({ op: z.literal('nourrir'), enCas: z.literal(true).optional() }), { op: { label: "opération"  }, enCas: { label: "en-cas" } }),
   /** LDB 85 l.325, l.447 */
   damageWornGear: nommerChamps(z.strictObject({ op: z.literal('damageWornGear') }), { op: { label: "opération"  } }),
   loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  } }),
@@ -4153,6 +4157,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reduceDiseaseDays: 'Raccourcir une maladie',
   preventInfection: 'Empêcher l’infection',
   aideMedicale: 'Aide Médicale',
+  nourrir: 'Nourrir',
   blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',
   amputer: 'Amputer (plaie + séquelles permanentes)',

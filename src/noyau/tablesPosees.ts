@@ -25,6 +25,7 @@ import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffec
 import type { PerilInterruptHandler } from './authorPerils';
 import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
 import type * as sites from './sites';
+import type * as engendrer from './engendrer';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
@@ -103,6 +104,7 @@ export interface EntreeDEtal {
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
+  | (typeof engendrer.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]

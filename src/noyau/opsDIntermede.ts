@@ -7,7 +7,7 @@ import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
-import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe } from './verdictsDInterlude';
+import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
   entreeDeFait,
@@ -83,9 +83,9 @@ type PositionDuMarche = { region: Region | undefined };
 const regionOuSeTientLeGroupe = (s: EtatDuMarche): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), la
- *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable), et la Source de l'Entreprise qu'il vise, résolue
+ *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable) ou, sans elle, le libellé de son lot (`label`), et la Source de l'Entreprise qu'il vise, résolue
  *  quand il se pose (`sourceId`, de `sourceVisee`). ADE3 09 l.35 */
-export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string; sourceId?: IdDeSource };
+export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string; label?: string; sourceId?: IdDeSource };
 
 /** Le modificateur `m` posé pour l'Entreprise de l'établissement `ref`, la Source qu'il vise résolue : la plus prise
  *  (`sourceLaPlusPrise`) sous `sourceVisee` `laPlusPrise`, ou la Source nommée. ADE3 09 l.35 ; ADE3 19 l.29 ; valeur maison (M22, #5481) */
@@ -167,7 +167,8 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   }
   if (o.op === 'activitesDIntermede' && itl.phase !== 'tirage') return varierLesActivites(get, set, o, heroIds, label);
   const { groupe, ...op } = { groupe: undefined, ...o };
-  const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
+  const pose = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
+  const m: ModificateurDIntermede = label === undefined || rangeeDuModificateur(pose, get().catalogue) ? pose : { ...pose, label };
   if (surLEntreprise(o)) {
     poserSurLEntreprise(get, set, o, m, heroIds);
     return [];

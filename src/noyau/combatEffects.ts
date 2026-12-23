@@ -217,12 +217,13 @@ import { maxBy } from '../engine/pick';
 import { issueDeLEtape, opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
-import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
+import { ouvrirLesJeux, refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
 import { ouvrirLeRepos, placesOfKind, refusDuRepos, refusDuReposClos, sceneLieu } from './restFlow';
 import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
-import { refusDeLInterlude } from './interludeFlow';
+import { ouvrirLActiviteConfiee, refusDeConfier, refusDeLInterlude } from './interludeFlow';
+import { fautesDeLActiviteConfiee } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros } from './entreprises';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
@@ -232,7 +233,12 @@ import { refusDeLaDesignation } from './campagne';
 import { deDeConvalescence, traumaAvecConvalescence, poserLesSequelles } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
-import { feedFromMeal, embarquerDesVivres, rationsDuVivre, retirerDuVivre, type Besoin } from '../engine/provisions';
+import {
+  embarquerDesVivres,
+  rationsDuVivre,
+  retirerDuVivre,
+  type Besoin,
+} from '../engine/provisions';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
 import { formatMoney, toBrass, fromBrass } from '../engine/money';
 import {
@@ -275,6 +281,7 @@ import {
   lierLesTirages,
   EMPTY_FLOW,
   testFlow,
+  walkFlow,
   type ArretDeFlow,
   type ResteDuFlow,
   reecrireFlow,
@@ -282,6 +289,7 @@ import {
 import { buildActorView } from '../engine/actorView';
 import { entreDansLaZone, combatantsWithinRadius } from './monde/combatGeometry';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
+import { engendrer, refusDEngendrer } from './engendrer';
 import { estEntiteDeNavire } from './planDeNavire';
 import { porterLeNavire } from './shipManeuver';
 import { bus, EVT } from './bus';
@@ -2321,8 +2329,6 @@ function choisirHeros(s: Jeu, porteurId: string | undefined, heroId: string | un
   return heros[pick ? pick(heros) : 0] ?? null;
 }
 
-const idsDuGroupe = (s: Jeu): string[] => s.party.map((h) => h.id);
-
 /** Écrit le drapeau `flag` à `valeur` chez le porteur d'une donnée écrite par le héros `porteurId` (`porteurDuFlow`) :
  *  la compagnie de sa place, sinon la partie (`EtatDeJeu.flags`). Écrivain UNIQUE de l'Effet `setFlag` et des
  *  conséquences d'une prise (`resoudreLaFouille`, `sites.ts`). MyEdO/game#7012, MyEdO/game#7014 */
@@ -2387,7 +2393,7 @@ export interface EffectHandler<T extends Effect = Effect> {
 type SpellData = EntreeDuDataset<'spells'>;
 type WaterExposureMode = Extract<Effect, { type: 'waterExposure' }>['mode'];
 
-const creatureSemee = (cat: Catalogue): string =>
+const creatureSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('creatures', cat), 'Créature semée par un effet neuf');
 
 const sequelleSemee = (cat: Catalogue) =>
@@ -2410,16 +2416,25 @@ type EffectHandlerMap = {
 
 /** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
  *  défaut celle du groupe ; seule l'échoppe la lit, #5477), et ce qui l'ouvre. */
-const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): RaisonDuRefus | null; ouvrir(get: Get, set: SetFn, etablissement: string, compagnie?: string): void }>> = {
+const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): RaisonDuRefus | null; ouvrir(get: Get, set: SetFn, etablissement: string, effet: Extract<Effect, { type: 'ouvrirLEtablissement' }>): void }>> = {
   repos: { refus: refusDuRepos, ouvrir: (get, _set, id) => get().ouvrirLeRepos(id) },
-  rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id) => recueillirLesRumeurs(get, set, id) },
-  boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, compagnie) => get().ouvrirLaBoutique(id, compagnie) },
+  rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id, { difficulty }) => recueillirLesRumeurs(get, set, id, difficulty) },
+  boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, { compagnie }) => get().ouvrirLaBoutique(id, compagnie?.id) },
   marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },
   port: { refus: (s) => refusDuPort(s), ouvrir: (get) => get().ouvrirLePort() },
 };
 
 /** Le refus d'ouverture d'un effet qui s'ouvre toujours, ou qui n'ouvre rien. */
 const sansRefus = (): null => null;
+
+/** Pourquoi le Flow `flow` ne s'engage pas pour l'interlude suivant du héros `heroId` : personne à qui le garder, ou chaque
+ *  Activité qu'il confie refusée à ce héros (`refusDeConfier`), la première dite. PUR. MyEdO/game#7489 */
+function refusDeDifferer(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined, flow: Flow): RaisonDuRefus | null {
+  if (heroId === undefined) return { motif: 'aucuneCible' };
+  const refus: (RaisonDuRefus | null)[] = [];
+  walkFlow(flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'confierUneActivite') refus.push(refusDeConfier(s, heroId, n.effet)); });
+  return refus.includes(null) ? null : refus[0] ?? null;
+}
 
 /** Une affliction sans cible ne fait rien : son refus. PUR. */
 const refusSansCible = (cibles: readonly Combatant[]): RaisonDuRefus | null => (cibles.length ? null : { motif: 'aucuneCible' });
@@ -2904,6 +2919,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
   },
+  engendrer: {
+    group: 'Narration', label: libelleEffet('engendrer'), icon: 'navigation/des',
+    make: (cat) => {
+      const id = premierOffert(collectionDuCatalogue('generateurs', cat), 'Générateur semé par un effet neuf');
+      return { type: 'engendrer', generateur: { id }, ...(entreeDe('generateurs', id, cat)?.sortie.genre === 'pnj' ? { entityId: { id: '' } } : {}) };
+    },
+    refusDOuverture: (e, s) => refusDEngendrer(s, e),
+    apply: (e, env) => {
+      const refus = refusDEngendrer(env.get(), e);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      engendrer(env.get, env.set, e, env.porteurId);
+    },
+  },
   playSfx: {
     group: 'Narration', label: libelleEffet('playSfx'), icon: 'son/volume',
     make: () => ({ type: 'playSfx', id: '' }),
@@ -3358,22 +3386,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       ouvrirLeRepos(env.get, env.set, { places: placesOfKind(e.lodging ?? 'maison'), lieu: sceneLieu(env.get), quality: e.quality, days: e.days ?? 1 });
     },
   },
-  mealParty: {
-    group: 'Temps & repos', label: libelleEffet('mealParty'), icon: 'repos/ragout',
-    make: () => ({ type: 'mealParty' }),
-    refusDOuverture: sansRefus,
-    apply: (_e, env) => {
-      // LDB 18 l.337-343
-      const faim: Applique = [];
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => {
-        if (h.dead) return h;
-        const nourri = { ...h };
-        faim.push(...feedFromMeal(nourri));
-        return nourri;
-      }));
-      env.get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), ...faim], env.porteurId);
-    },
-  },
   interlude: {
     group: 'Temps & repos', label: libelleEffet('interlude'), icon: 'temps/calendrier',
     make: () => ({ type: 'interlude', weeks: 1 }),
@@ -3382,6 +3394,22 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // « Entre deux aventures » (LDB 22-23) — via l'action store (pas d'import direct : cycle).
       env.get().ouvrirLInterlude(e.weeks ?? 1);
     },
+  },
+  confierUneActivite: {
+    group: 'Temps & repos', label: libelleEffet('confierUneActivite'), icon: 'temps/calendrier',
+    make: (cat) => ({
+      type: 'confierUneActivite', activite: { id: '' },
+      executant: { profil: { id: creatureSemee(cat) }, carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, niveau: 1 },
+    }),
+    refusDOuverture: (e, s, porteurId) => (s.interlude ? refusDeConfier(s, porteurId ?? meneurDuMonde(s)?.id, e) : { motif: 'horsDInterlude' }),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.confierUneActivite.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+      ouvrirLActiviteConfiee(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
+    },
+    refs: (e, { catalogue = catalogueDuProcessus() }) =>
+      fautesDeLActiviteConfiee(e, catalogue).map((faute) => ({ level: 'error', message: `Activité confiée « ${e.activite.id} » : ${faute}` })),
   },
   setTime: {
     group: 'Temps & repos', label: libelleEffet('setTime'), icon: 'temps/heure',
@@ -3400,8 +3428,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   delayedEffect: {
     group: 'Temps & repos', label: libelleEffet('delayedEffect'), icon: 'interface/attendre',
     make: () => ({ type: 'delayedEffect', afterMinutes: 60, flow: EMPTY_FLOW, cancelFlag: '' }),
-    refusDOuverture: sansRefus,
+    refusDOuverture: (e, s, porteurId) => (e.auProchainInterlude ? refusDeDifferer(s, porteurId ?? meneurDuMonde(s)?.id, e.flow) : null),
     apply: (e, env) => {
+      if (e.auProchainInterlude) {
+        const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+        env.set((s: Jeu) => ({ pendingOrders: [...s.pendingOrders, { genre: 'differe', heroId, flow: e.flow, label: dataLabel(env.label, t('eff.titreDeFlux')), ...(e.cancelFlag ? { cancelFlag: e.cancelFlag } : {}) }] }));
+        return;
+      }
       // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).
       const { gameTime, catalogue } = env.get();
       const executeAt = scheduleAt(gameTime, e, catalogue);
@@ -3570,7 +3603,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
     refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : { motif: 'etablissementNonDesigne' }),
-    apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
+    apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e); },
   },
   developper: {
     group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
@@ -3637,12 +3670,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     // (`state.dialogue.speakerId`, posé par l'interaction ou `startDialogue`) quand son entité offre
     // une partie (`SceneEntity.tavernGame`) : la table s'ouvre alors sur SON offre. Aucun PNJ n'est
     // nommé ici — tout proposeur en hérite, et une ouverture hors dialogue reste générique.
-    apply: (_e, env) => {
+    apply: (e, env) => {
       const { catalogue: cat, dialogue, scene, campaignNarratif } = env.get();
       if (refusDOuvrirLaTaverne(cat)) return;
       const parle = dialogue?.speakerId;
       const propose = parle && tavernNpcOffers(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif, cat), cat).some((o) => o.id === parle);
-      env.get().ouvrirLesJeux(propose ? parle : undefined);
+      ouvrirLesJeux(env.get, env.set, propose ? parle : undefined, e.jeu);
     },
   },
   medicalAid: {
@@ -3829,8 +3862,8 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], issue?: Is
 }
 
 /** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
- *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective` et
- *  `poserAmbition`, prime d'un mandat rempli. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
+ *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective`,
+ *  `poserAmbition` et `engendrer`, prime d'un mandat rempli. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
 export function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
   set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
   const s = get();

@@ -436,7 +436,8 @@ export function lireEnTable(decl: CascadeTableDecl, de: CascadeDeResult, ctx?: T
   return lireLaTable(def, decl, de, ctx);
 }
 
-function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeResult, ctx: TableStepCtx | undefined): CascadeTableResult {
+/** LA LECTURE d'un dé tombé sous la def `def` de sa table (`tableStepDef`), lue au catalogue de l'appelant. PURE. */
+export function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeResult, ctx: TableStepCtx | undefined): CascadeTableResult {
   const lo = def.rows[0].min;
   const hi = def.rows[def.rows.length - 1].max;
   const die = decl.clamp === undefined ? de.total : Math.max(decl.clamp === 'plage' ? Math.min(de.total, hi) : de.total, lo);

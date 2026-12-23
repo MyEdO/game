@@ -2,11 +2,20 @@ import { nommerChamps, nommerNoeud, metaDesChamps } from '../grammaire/meta';
 /** NADJ 16 l.11 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { charKeySchema, deDeTirageSchema, difficultySchema, ecartsDeCouverture, maisonSchema, plageOuverteSchema, plageSchema } from '../grammaire/valeurs';
+import {
+  charKeySchema,
+  deDeTirageSchema,
+  difficultySchema,
+  ecartsDeCouverture,
+  enumNomme,
+  maisonSchema,
+  plageOuverteSchema,
+  plageSchema,
+} from '../grammaire/valeurs';
 import { executeesDe, testFixeSchema, porteurDeTestFixe, jetSchema, sujetDuJetSchema } from '../grammaire/mecanique';
 import { specialSchema } from '../grammaire/jeu-de-taverne';
 import { idDe } from '../grammaire/ref';
-import { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type SequenceTableRow } from '../../../engine/sequenceVocab';
+import { EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type DepartageDeSequence, type SequenceTableRow } from '../../../engine/sequenceVocab';
 
 export const file = 'tavernGames.json';
 export const famille = 'entite';
@@ -39,8 +48,10 @@ const doc = document(
     target: z.number().optional(),
     drCap: z.number().optional(),
     /** Id du départage d'égalité résolu par le socle de séquence (`units-lowest` Dominos l.105,
-     *  `nul` Boules l.57) — consommé par `src/noyau/sequenceCore.ts` (`resolveSequenceTie`). */
-    tieBreak: z.enum(DEPARTAGES).optional(),
+     *  `nul` Boules l.57, `remise` L'Impératrice écarlate l.137) — consommé par `src/noyau/sequenceCore.ts` (`resolveSequenceTie`). */
+    tieBreak: enumNomme({
+      'units-lowest': 'Dé des unités le plus bas', nul: 'Égalité maintenue', remise: 'Nouvelle mise ou abandon, puis nouvelle manche',
+    } satisfies Record<DepartageDeSequence, string>).optional(),
     /** Bonus de Caractéristique ajouté au DR de chaque manche (Bras de fer l.34 : Force) — consommé
      *  par `SequenceParams.drBonus` (`src/noyau/sequenceCore.ts`). */
     drBonus: charKeySchema.optional(),
@@ -248,7 +259,7 @@ const doc = document(
     drCap: { label: 'Plafond de DR', hint: 'DR de manche plafonné à cette valeur sur une réussite, avant tout bonus' },
     tieBreak: {
       label: 'Départage d’égalité',
-      hint: 'Règle appliquée à une égalité de DR : dé des unités le plus bas, ou égalité maintenue (nul)',
+      hint: 'Règle appliquée à une égalité de DR : dé des unités le plus bas, égalité maintenue, ou nouvelle mise à chaque égalité',
     },
     drBonus: { label: 'Bonus de Caractéristique', hint: 'Bonus de la Caractéristique ajouté au DR de chaque manche' },
     avantage: { label: 'Avantage en jeu', hint: 'L’Avantage se gagne et se perd par manche, aux règles habituelles' },
