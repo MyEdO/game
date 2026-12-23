@@ -5018,7 +5018,7 @@ export function attackerFumbled(res: AttackResult, weapon: Weapon | undefined = 
 /** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
  *  LDB 62 l.315 ; LDB 18 l.251 */
 export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme) : 0) || dangerousNine(arme, roll, success, cat);
+  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
 /** L'arme `parryWeapon` dont `defender` pare, sans les Défauts qu'il en ignore. CRB 021 l.302 */

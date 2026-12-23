@@ -1002,7 +1002,7 @@ export function attackModifiers(
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
   if (target && opts.kind === 'melee') out.sources.push(...cibleSansVue(target));
-  const amp = amputationCombatPenalty(attacker, weapon);
+  const amp = amputationCombatPenalty(attacker, weapon, cat);
   if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
   // LDB 21 l.21, l.27, l.41 : `psychDRAdjust`.
   if (opts.kind === 'distance') {
@@ -1091,16 +1091,17 @@ export function crowdMod(group: number, cat: Catalogue = catalogueDuProcessus())
 }
 
 /** Pénalité de main secondaire aux attaques de `c`, Ambidextre comprise : celle que l'attaque applique et
- *  que la fiche affiche ; `null` sans pénalité. LDB 14 l.78 ; LDB 10 ; CRB 036 l.170 ; CRB 021 l.25 */
+ *  que la fiche affiche, déduction faite des rangs rachetés ; `null` sans pénalité. LDB 14 l.78 ; LDB 10 ; LDB 18 l.263 ;
+ *  CRB 036 l.170 ; CRB 021 l.25 ; CRB 038 l.280 */
 export function penaliteDeMainSecondaire(c: Combatant, cat: Catalogue = catalogueDuProcessus(), mode: Weapon['type'] | 'parade' = 'melee'): LigneDeModificateur | null {
   const cle = mode === 'parade' ? 'parade-main-secondaire' : 'main-secondaire';
   const l = ligneDeRegle('main-secondaire', cle, { ajuste: (mod) => offHandPenalty(c, mod, cat) }, cat);
   if (!l || !montantDe(l)) return null;
-  // CRB 038 l.280. Le rachat ne porte que sur le malus en DR des Tests de mêlée.
-  if (mode === 'distance' || !estLigneDeDR(l) || l.dr >= 0) return l;
-  const rang = perteDeLaMainPrincipale(c)?.reeducationMainSecondaire;
-  if (!rang || regimeDesBlessures(cat).regime !== 'crb') return l;
-  return l.dr + rang < 0 ? { ...l, dr: l.dr + rang } : null;
+  const perte = perteDeLaMainPrincipale(c, cat);
+  if (!perte?.reeducationMainSecondaire || (perte.crb && mode === 'distance')) return l;
+  const reste = montantDe(l) + perte.reeducationMainSecondaire * (estLigneDeDR(l) ? 1 : 5);
+  if (reste >= 0) return null;
+  return estLigneDeDR(l) ? { ...l, dr: reste } : { ...l, value: reste };
 }
 
 /** Pénalité de main secondaire d'une Parade, Ambidextre comprise ; `null` sans pénalité. LDB 62 l.151 ; LDB 14 l.78 */
@@ -1187,7 +1188,7 @@ export function defenseModifiers(
     const parante = weapon ?? defaultParryWeapon(defender, cat);
     if (parante) verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
     // LDB 18 l.251 l.263
-    const amp = weapon ? amputationCombatPenalty(defender, weapon) : 0;
+    const amp = weapon ? amputationCombatPenalty(defender, weapon, cat) : 0;
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
     if (parante) out.modsDR.push(...drDePrise(defender, parante));

@@ -1183,8 +1183,8 @@ export interface Trauma {
    *  `critTrigger`), CONSOMMÉS par `prendreAmputationsDifferees` au foyer de fin de combat et ouverts par
    *  la porte canonique (`routeTriggeredTest`). Le moteur ne les roule jamais. */
   pendingAmputation?: import('./flowCore').Flow;
-  /** DR rachetés sur la perte anatomique de la main principale. CRB 038 l.280 */
-  reeducationMainSecondaire?: 1 | 2;
+  /** Rangs rachetés sur la perte anatomique de la main principale. LDB 18 l.263 ; CRB 038 l.280 */
+  reeducationMainSecondaire?: 1 | 2 | 3 | 4;
   /** Séquelle POST-guérison (LDB 18 l.61/72 : « Une fois que la blessure est guérie… ») : marqueur de la
    *  Blessure critique EN COURS DE GUÉRISON. Le critique est GUÉRI quand tous les États `whenClear` sont
    *  retirés (LDB 18 « Guérir les Blessures critiques » : « pas guéries tant que tous les États associés

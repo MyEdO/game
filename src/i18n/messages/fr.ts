@@ -935,7 +935,7 @@ export const fr = {
   'ecran.statbloc.prieres': 'Prières',
   'ecran.statbloc.possessions': 'Possessions',
   // Les Augmentations et les achats de la fiche d'un membre du groupe (`achatsDuHeros`, `src/hote/fiche.ts`).
-  'ecran.progression.mainSecondaire': 'Rééduquer la main secondaire, rang {rang} — malus de mêlée réduit de 1 DR',
+  'ecran.progression.mainSecondaire': 'Rééduquer la main secondaire, rang {rang} — malus actuel {malus}',
   'ecran.progression.niveau': 'Niveau',
   'ecran.progression.statut': 'Statut',
   'ecran.progression.parcours': 'Les niveaux de la carrière',

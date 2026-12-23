@@ -433,6 +433,7 @@ export {
   attackTestOf,
   combatBaseValue,
   hasWeaponGroupSkill,
+  penaliteDeMainSecondaire,
   weaponSkillId,
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
