@@ -259,9 +259,9 @@ export interface BattleState {
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
-   *  `siegeActif` et lue par `buildAiInput` (vivier de structures offert à l'IA ennemie).
-   *  Absent/false = pas de siège. */
-  siege?: boolean;
+   *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).
+   *  Absent = pas de siège. */
+  siege?: import('./monde/scene').EncounterDef['siege'];
   /** Rencontre marquée dangereuse (`EncounterDef.dangereuse`), copiée au démarrage du combat. LDB 75 l.7 */
   dangereuse?: true;
   /** Le butin des vaincus de la rencontre (`EncounterDef.butinDesVaincus`), copié au démarrage du combat. #5201 § 7 */

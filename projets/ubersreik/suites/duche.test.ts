@@ -2,7 +2,7 @@
 /** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
  *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
- *  tendent une embuscade. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+ *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -30,7 +30,9 @@ import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { contenu, ubersreik } from '../contenu';
 import { demarrer } from '../page';
-import { jouerLeTour, ouvrir as ouvrirLaPartie, recharger, sauver } from '../partie';
+import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
+import { jouerLaRencontre } from '../../../src/hote/rencontre';
+import { ouvrirLaRencontre } from '../../../src/hote/tour';
 
 const CARTE = paquetDuJeu(ubersreik).worldMap!;
 const VILLE = CARTE.regions!.find((r) => r.plan)!;
@@ -189,4 +191,33 @@ describe('les vies du duché', () => {
       o.partie.fermer();
     }
   }, 120_000);
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, tour de graine `graine`, jouée par l'IA dans ses deux camps. */
+  function assautDeLaTour(assaillante: string, graine: number) {
+    const neuve = ouvrirLaPartie(1);
+    const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
+    neuve.partie.fermer();
+    const garnison = save.data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!;
+    const bande = save.data.compagnies!.find((c) => c.faction === assaillante)!;
+    const lieu = { lieu: lieuDeTest('tour-hohewacht') };
+    save.data.compagnies = save.data.compagnies!.map((c) => (c === bande ? { ...c, position: lieu } : c));
+    save.data.tourDeCampagne = { ...save.data.tourDeCampagne!, graine, rencontres: [{ lieu, camps: [[bande.id], [garnison.id]], fait: 0 }] };
+    const o = recharger(save);
+    const derivee = ouvrirLaRencontre(o, partie.contenu);
+    try {
+      const portes: number[] = [];
+      const rapport = jouerLaRencontre(derivee, [derivee.lancement], {
+        ecouter: () => portes.push(...(derivee.partie.etat().battle?.combatants ?? []).filter((c) => c.bodyShape === 'structure').map((c) => c.wounds.current)),
+      });
+      return { scene: derivee.partie.etat().scene!.id, effectifs: [bande, garnison].map((c) => c.reserve.length), porteForcee: Math.min(...portes) === 0, issue: 'issue' in rapport ? rapport.issue : null };
+    } finally {
+      derivee.partie.fermer();
+      o.partie.fermer();
+    }
+  }
+
+  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte (MyEdO/game#7566)', () => {
+    expect(assautDeLaTour('gobelins-des-forets', 7919)).toEqual({ scene: 'plateau-enceinte', effectifs: [6, 6], porteForcee: false, issue: 'fuite' });
+    expect(assautDeLaTour('maison-jungfreud', 7919)).toEqual({ scene: 'plateau-enceinte', effectifs: [12, 6], porteForcee: true, issue: 'victoire' });
+  }, 240_000);
 });

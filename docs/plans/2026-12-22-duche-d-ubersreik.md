@@ -58,5 +58,5 @@ chacun avec son modèle.
 
 - #7466 (chasse) : ses milieux se lisent sur les motifs de zone que le duché pose déjà ; le milieu du terrain nu s'y ajoute
   quand sa machinerie est sur `main`.
-- La couleur des fiefs et des écus (#7563), les assauts de lieux fortifiés.
+- La couleur des fiefs et des écus (#7563), l'assaut des lieux fortifiés devant leur enceinte (#7566).
 - #7465 (familiers), #7472 (la mine : Roche Noire, Hugeldal, Südenhager, Blitzhöhe).

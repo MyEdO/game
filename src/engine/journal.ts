@@ -350,6 +350,7 @@ type RefusPourLAuteur =
   | { motif: 'routeSansRencontre'; route: string; scene: string; rencontre: string }
   | { motif: 'sceneDeLieuAbsente'; lieu: NomDeDonnee; scene: string }
   | { motif: 'sceneSansRencontre'; lieu: NomDeDonnee; scene: string; rencontre: string }
+  | { motif: 'enceinteSansAssaut'; lieu: NomDeDonnee; scene: string }
   | { motif: 'departProfilInconnu'; lieu: NomDeDonnee; compagnie: NomDeDonnee; profil: string }
   | { motif: 'ambitionInconnue' | 'ambitionPersonnelle'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string }
   | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string }
@@ -358,6 +359,7 @@ type RefusPourLAuteur =
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
+  | { motif: 'ordresRapportMin'; rapport: number }
   | { motif: 'ordresContratMin'; montant: number }
   | { motif: 'ordresPesentReplier' }
   | { motif: 'ordresPoids'; but: string; poids: number }

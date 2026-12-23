@@ -779,15 +779,14 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   banRanged: z.boolean().optional(),
   /** Rencontre de SIÈGE — #1680, commentaire 5546039260 du 2026-09-04 : « Structures ciblables en
    *  siège seul », puis, à la question de ce qui fait d'un combat un siège, « Un drapeau de RENCONTRE,
-   *  éditable ». Les STRUCTURES destructibles de la
-   *  scène (porte, mur) entrent dans le choix de cible de l'IA ennemie. Défaut LITTÉRAL `false` —
-   *  absent = pas de siège, AUCUNE dérivation depuis un autre champ (une rencontre
-   *  `victoryCondition: destroyStructure` ne l'active pas d'elle-même). Résolu par `siegeActif`
-   *  (SEUL point), consommé par `buildAiInput`. Le drapeau ne change ni les dégâts ni l'immunité
+   *  éditable ». Le camp ASSAILLANT : les STRUCTURES destructibles de la scène (porte, mur) entrent dans
+   *  le choix de cible de son IA. Absent = pas de siège, AUCUNE dérivation depuis un autre champ (une
+   *  rencontre `victoryCondition: destroyStructure` ne l'active pas d'elle-même). Résolu par
+   *  `assiege` (SEUL point), consommé par `buildAiInput`. Le champ ne change ni les dégâts ni l'immunité
    *  (`structureImmune`), ni le ciblage JOUEUR. HOMONYMES sans rapport : `siegesRequis` (sièges de
    *  coop, `noyau/netOwnership.ts`), le décor `siege` (fauteuil), l'Atout d'arme `siege`
-   *  (`ADE II 08 l.292`). */
-  siege: z.boolean().optional(),
+   *  (`ADE II 08 l.292`). MyEdO/game#7566 */
+  siege: z.enum(['groupe', 'ennemis']).optional(),
   couvre: couvreSchema.optional(),
   /** LDB 75 l.7 ; MyEdO/game#5222 */
   dangereuse: z.literal(true).optional(),
@@ -796,11 +795,13 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   butinDesVaincus: z.literal(true).optional(),
   /** Camp adverse tenu par une compagnie de héros, nommée au lancement : le point d'entrée où il se déploie. #5252, D3 de #5199 */
   adversaire: ref(POINTS_D_ENTREE_DE_LA_SCENE).optional(),
+  /** Le point d'entrée où se déploie le camp du groupe, absent : où il se tient. MyEdO/game#7566 */
+  depart: ref(POINTS_D_ENTREE_DE_LA_SCENE).optional(),
   /** MSRC 14 l.159-161 */
   grappins: z.array(grappinsDeRencontreSchema).optional(),
   /** MSRC 14 l.163-165 */
   deroute: moraleDeRencontreSchema.optional(),
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 
