@@ -1314,18 +1314,21 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
+/** Ce qu'un effet actif qualifié par Caractéristique lit du Test : la main et le déplacement, que filtrent `testModHand` et
+ *  `testModMovementOnly`, et sa portée (`porteeDuTestMod`). */
+type ContexteDuTestDeCarac = { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } & PorteeDuTest;
+
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
- *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
- *  `testModMovementOnly` de l'effet. */
-export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
-  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
+ *  `defenseValue`, sous le contexte `ctx` du Test. */
+export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
-function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
+function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(c).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
     && (e.testModHand == null || e.testModHand === ctx.weaponHand || (ctx.deuxMains && e.testModChar == null))
-    && (!e.testModMovementOnly || !!ctx.movement));
+    && (!e.testModMovementOnly || !!ctx.movement) && effetDuTest(e, ctx, cat));
 }
 
 /**
@@ -1348,13 +1351,13 @@ export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
 }
 
 /** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
-export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } = {}): LigneDeDR[] {
-  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Σ de `activeCharTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): number {
-  return activeCharTestModParts(c, ck, ctx).reduce((s, p) => s + p.value, 0);
+export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  return activeCharTestModParts(c, ck, ctx, cat).reduce((s, p) => s + p.value, 0);
 }
 /** Pénalité aux Tests HORS COMBAT de la Compétence `skill`, en lignes nommées : celles de `combatTestPenaltyParts`, lues au
  *  contexte de ce Test. `testStatePenalty` en est la somme. */

@@ -358,6 +358,7 @@ export {
   type OpABord,
   type OpDuTrajet,
   estOpDesContacts,
+  estOpDesAmbitions,
 } from './faitsDOp';
 
 // ---------------------------------------------------------------------------
@@ -3071,6 +3072,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'leverDesCompagnies':
       case 'etablirUnContact':
       case 'contactEvolue':
+      case 'accorderUneAmbition':
+      case 'accomplirUneAmbition':
       case 'attaquesSubies':
       case 'reparerUnObjet':
       case 'perteDeBourse':

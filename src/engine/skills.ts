@@ -100,6 +100,11 @@ export function effectiveSkillCharKey(
   return caracteristiqueSubstituee(c.traits, ck, cat);
 }
 
+/** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
+ *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
+export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> =>
+  ({ ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en
  *  combat (le canon ne distingue pas) : Caractéristique EFFECTIVE (buffs magiques + pénalités de
  *  Traumatisme, LDB 18, et Encombrement, LDB 61, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`),
@@ -121,7 +126,8 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
-  const states = testStatePenalty(c, skill, { ...porteeDuSujet(sujet), sense, characteristic: ck }, cat);
+  const contexte = contexteDesEtats(c, sujet, sense, cat);
+  const states = testStatePenalty(c, skill, contexte, cat);
   const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
@@ -131,7 +137,7 @@ export function testValue(
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
-  const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
+  const fxChar = activeCharTestMod(c, ck, { ...contexte, movement: isMovementSkill(skill, cat) }, cat);
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
   return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
@@ -209,11 +215,12 @@ export function testValueParts(
   const skill = ref?.id;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { ...porteeDuSujet(sujet), sense, characteristic: ck }, cat)); // LDB 16 l.13, l.105
+  const contexte = contexteDesEtats(c, sujet, sense, cat);
+  out.push(...testStatePenaltyParts(c, skill, contexte, cat)); // LDB 16 l.13, l.105
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveSkillParts(c, ref, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
-  out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
+  out.push(...activeCharTestModParts(c, ck, { ...contexte, movement: isMovementSkill(skill, cat) }, cat));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
   // la fiche de la Compétence elle-même, qui porte la règle.
@@ -260,7 +267,7 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { ...porteeDuSujet(sujet), sense, characteristic: sujet.characteristic }, cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, contexteDesEtats(c, sujet, sense, cat), cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —

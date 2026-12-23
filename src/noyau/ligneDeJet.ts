@@ -32,6 +32,7 @@ import {
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
+  contexteDesEtats,
 } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -238,7 +239,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { ...porteeDuSujet(t), sense: t.sense, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, contexteDesEtats(actor, t, t.sense, cat), cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 

@@ -10,7 +10,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
-import type { EtatDeJeu } from './etat';
+import type { EtatDeJeu, PorteurDObjectif } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
 import { passifsDesPassages } from './monde/passages';
@@ -174,12 +174,16 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
 
-/** L'AMBITION PRISE PAR UN HÉROS QUI N'A PLUS DE PLACE (`placeDuHeros`) S'OUBLIE (`Jeu.ambitionsPrises`), par la même
- *  observation que `meneurParti` : renvoyé, remplacé, à la retraite. MyEdO/game#7318 */
-function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'ambitionsPrises'> | null {
+/** L'AMBITION PRISE PAR UN HÉROS QUI N'A PLUS DE PLACE (`placeDuHeros`) S'OUBLIE (`Jeu.ambitionsPrises`), comme la place
+ *  d'Ambition qu'il a reçue (`Jeu.placesDAmbition`), par la même observation que `meneurParti` : renvoyé, remplacé, à la
+ *  retraite. MyEdO/game#7318 */
+function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJeu, 'ambitionsPrises' | 'placesDAmbition'>> | null {
   if (s.party === prev.party && s.compagnies === prev.compagnies && s.detenus === prev.detenus) return null;
-  const tenues = s.ambitionsPrises.filter(({ porteur }) => !porteur || !('heros' in porteur) || placeDuHeros(s, porteur.heros));
-  return tenues.length === s.ambitionsPrises.length ? null : { ambitionsPrises: tenues };
+  const tenue = ({ porteur }: { porteur?: PorteurDObjectif }): boolean => !porteur || !('heros' in porteur) || !!placeDuHeros(s, porteur.heros);
+  return {
+    ...(s.ambitionsPrises.every(tenue) ? {} : { ambitionsPrises: s.ambitionsPrises.filter(tenue) }),
+    ...(s.placesDAmbition.every(tenue) ? {} : { placesDAmbition: s.placesDAmbition.filter(tenue) }),
+  };
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés

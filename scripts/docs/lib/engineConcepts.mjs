@@ -105,6 +105,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/indiceDeLInstance.ts', 'Indice de l’instance : jeton `$indice` d’un argument authoré'],
   ['src/engine/sortsDuPnj.ts', "Grimoire : sorts d'un PNJ, choix d'auteur et quotas du livre"],
   ['src/engine/groups.ts', 'Groupes de créatures/joueurs'],
+  ['src/engine/abattus.ts', 'Abattus d’un combat : qui le camp du groupe a tué ou laissé à terre'],
   ['src/engine/harvest.ts', 'Récolte (ingrédients)'],
   ['src/engine/healing.ts', 'Soin, guérison'],
   ['src/engine/inanimate.ts', 'Entités inanimées (véhicules, structures)'],

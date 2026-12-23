@@ -91,7 +91,7 @@ import { D10_AU_MOINS, formatWardSave, traitLisible } from '../../engine/traits/
 import { giveTrappingLabel } from '../../engine/items';
 import { SIZE_LABEL } from '../../engine/size';
 import { retraitsDits } from '../../engine/weaponDamage';
-import { cibleDeRef, libelleDePsy } from '../../engine/psych/ciblage';
+import { cibleDeRef, libelleDeCible, libelleDePsy } from '../../engine/psych/ciblage';
 import { libelleDuTraitOctroye } from '../../engine/psych/opsPsy';
 import { formatMoney, fromBrass, libelleDEchelon, libelleDuStatut, toMoney } from '../../engine/money';
 import { formatDice, formatEffetSigne } from '../../engine/dice';
@@ -580,6 +580,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'mecene': return t(neg ? 'codex.c.mecene.non' : 'codex.c.mecene', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'mouvementDuGroupe': return t('codex.c.mouvementDuGroupe', { op: opWord(c.op, neg), valeur: c.value });
     case 'groupeEnSelle': return t(neg ? 'codex.c.groupeEnSelle.non' : 'codex.c.groupeEnSelle');
+    case 'abattu': return t(neg ? 'codex.c.abattu.non' : 'codex.c.abattu', { cible: `${c.min === undefined ? '' : `${c.min} × `}${libelleDeCible(cibleDeRef(c.cible), undefined, cat)}` });
     case 'faveurDue': {
       const niveaux = c.niveaux.map((n) => libelleDeValeur(favorLevelSchema, n)).join(t('codex.ou'));
       return c.continent
@@ -919,6 +920,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'delitSolde': return t(`codex.op.delitSolde.${o.issue}`);
     case 'horsLaLoi': return t('codex.op.horsLaLoi');
     case 'etablirUnContact': return t('codex.op.etablirUnContact', { sortes: o.sortes.map((id) => refLabel('contacts', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'accorderUneAmbition': return t('codex.op.accorderUneAmbition', { sortes: o.sortes.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'accomplirUneAmbition': return t(o.partout ? 'codex.op.accomplirUneAmbition.partout' : 'codex.op.accomplirUneAmbition', { sortes: o.sortes.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'contactEvolue': return t(o.auHasard ? 'codex.op.contactEvolue.auHasard' : 'codex.op.contactEvolue', { lus: [
       ...(o.service === undefined ? [] : [t('codex.op.contactEvolue.service', { crans: avecSigne(o.service) })]),
       ...(o.relation === undefined ? [] : [t('codex.op.contactEvolue.relation', { crans: avecSigne(o.relation) })]),

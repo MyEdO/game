@@ -3463,6 +3463,136 @@
     }
   },
   {
+    "id": "nains-karaz-a-karak",
+    "type": "species",
+    "label": "Nains (Karaz-a-Karak)",
+    "variant": "Karaz-a-Karak",
+    "refChar": "nain",
+    "refCareer": "nain",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "rancune-ancestrale",
+            "choix": true
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karaz-a-karak",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9a1def41c1a2903"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 48,
+      "note": "DPG 19 l.7-13"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
     "id": "gnomes",
     "type": "species",
     "label": "Gnomes",

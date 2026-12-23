@@ -11,7 +11,16 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { noeudTestNeuf } from '../data/valeursNeuves';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
+import {
+  contactSeme,
+  marchandiseSemee,
+  marqueSemee,
+  objetSeme,
+  rangeeSemee,
+  sorteAQuotaSemee,
+  sorteDAmbitionSemee,
+  sorteSemee,
+} from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -200,6 +209,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
     case 'horsLaLoi': return { op: 'horsLaLoi' };
     case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
+    case 'accorderUneAmbition': return { op: 'accorderUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
+    case 'accomplirUneAmbition': return { op: 'accomplirUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
     case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
     case 'liberer': return { op: 'liberer' };
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };

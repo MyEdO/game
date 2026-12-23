@@ -483,6 +483,18 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
+  it('les adversaires abattus à la rencontre du groupe entrent aux abattus du monde, dont le combat est lu puis oublié', () => {
+    const { o } = partieDuGroupe();
+    try {
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
+      expect(o.partie.rendreLaRencontre({ ...rapport, abattus: ['g1'], combatsRapportes: [[{ id: 'g1', groupes: [] }]] }).issue).toBe('appliquee');
+      expect([o.partie.etat().abattus, o.partie.etat().combatsRapportes]).toEqual([['g1'], []]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('une monture du groupe engagé fait l’aller-retour par la partie dérivée : présente, son État et ses Blessures rendus au monde (test 9)', () => {
     const { o } = partieDuGroupe();
     try {

@@ -14929,6 +14929,66 @@
     }
   },
   {
+    "id": "jurer-un-serment",
+    "type": "activities",
+    "label": "Jurer un serment",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swear-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "68eed5f57277c00e"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.112-120"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "rancune-de-groupe",
+              "rancune-de-groupe-de-sang"
+            ]
+          }
+        ]
+      }
+    },
+    "enCommun": true,
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "race",
+      "id": "nain"
+    },
+    "refus": {
+      "texte": "Seul un Nain peut jurer ce serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Swear Oath (LSS 42 l.112-120) : le serment lie tous les Nains du groupe, les seuls à qui l’Activité s’offre. Le PNJ à qui il est juré, ou le mort, tient dans la Rancune que la campagne propose."
+  },
+  {
     "id": "prononcer-le-serment-de-tueur",
     "type": "activities",
     "label": "Prononcer le Serment de Tueur",

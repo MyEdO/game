@@ -27,14 +27,15 @@ export function talentAcquisitions(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const entree = entreeDe('talents', talentId, cat);
-  const parSpec = entree?.grantsArcaneDomain === true || (entree?.max != null && typeof entree.max === 'object' && 'parSpecialisation' in entree.max);
+  const parSpec = entree?.grantsArcaneDomain === true || (entree?.max != null && typeof entree.max === 'object' && !('bonusOf' in entree.max));
   return (hero.talents ?? [])
     .filter((t) => t.talentId === talentId && (!parSpec || memeSpecialisation(t.spec, spec)))
     .reduce((n, t) => n + t.times, 0);
 }
 
-/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), ou déjà pris l'identité d'emprunt `spec` que chaque
- *  Niveau désigne autre (`TalentData.identite`). LDB 10 l.570 */
+/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), pris cette spécialisation autant qu'il l'admet
+ *  (`parSpecialisation`), ou déjà pris l'identité d'emprunt `spec` que chaque Niveau désigne autre (`TalentData.identite`).
+ *  LDB 10 l.570 ; DPG 21 l.49 */
 export function talentMaxReached(
   hero: PorteurDeTalents,
   talentId: string,
@@ -43,7 +44,10 @@ export function talentMaxReached(
 ): boolean {
   if (entreeDe('talents', talentId, cat)?.identite && hero.talents?.some(estLInstanceDe({ id: talentId, spec }))) return true;
   const max = talentMaxById(hero, talentId, spec, cat);
-  return max != null && talentAcquisitions(hero, talentId, spec, cat) >= max;
+  const borne = entreeDe('talents', talentId, cat)?.max;
+  const parSpec = borne && typeof borne === 'object' && 'parSpecialisation' in borne ? borne.parSpecialisation : Infinity;
+  const deLaSpec = hero.talents?.find(estLInstanceDe({ id: talentId, spec }))?.times ?? 0;
+  return deLaSpec >= parSpec || (max != null && talentAcquisitions(hero, talentId, spec, cat) >= max);
 }
 
 /** Ce que l'acquisition d'un Talent lit et écrit sur son porteur. */
