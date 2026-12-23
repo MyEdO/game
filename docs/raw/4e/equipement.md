@@ -44,6 +44,8 @@
 - Améliorations de navire (MDG) : Ancre, Bélier, Blindage, Cabine de luxe, Clinfoc, Embarcation de bord, Figure de proue, Freins, Lissage, Nid-de-pie, Propulsion à vapeur, Ralentisseurs latéraux, Sabord
 - Pièces d'artillerie navale (MDG) : Balistes/Canons/Mortiers/Pierriers, munitions, placement des canons, nouveaux Atouts/Défauts (Arme d'équipe, Tir de zone)
 - [Marchés elfiques — HEPG 09](#marchés-elfiques--hepg-09)
+- [Équipement des Elfes noirs — TOS 19 à 24](#équipement-des-elfes-noirs--tos-19-à-24)
+- [Armes et reliques des Nains — DPG 24 à 26](#armes-et-reliques-des-nains--dpg-24-à-26)
 
 ---
 
@@ -2346,3 +2348,318 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 > « **Staff of The Eternal Grove:** The trees of the Eternal Grove of Eataine are bathed in the Winds of Magic. They grow slowly and produce wood of exceptional hardness, so much so that those carpenters who work it must go to tremendous efforts to shape the wood. Any attempts to craft an item from the wood suffer from a penalty of –4 SL. Polearms and bows made from a Staff of the Eternal Grove possess the *Durable* 4 Quality. » — HEPG 09 l.186
 
 > « **Wayshard:** Wayshards are either the remains of waystones that were shattered, or small pocketable waystones in and of themselves. These shards contain the essence of Elven soulstuff to keep them safe from predatory gods, and they would only be sold to an individual who could be trusted to keep them secure and protected from those who would defile them. Wayshards can be used to find a way to the nearest waystone, and are commonly used to navigate the mists of Yvresse. A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — HEPG 09 l.188
+
+---
+
+## Équipement des Elfes noirs — TOS 19 à 24
+
+**Source :** TOS 19 l.7-60, TOS 20 l.7-9, TOS 21 l.7-27, TOS 22 l.9-13, TOS 23 l.9-21, TOS 24 l.11-23, TOS 24 l.29-30, TOS 24 l.36-39, TOS 24 l.45-47
+
+### Règle
+
+#### Équipement des Elfes noirs › Armes
+
+**Elles s'achètent sur l'arche noire *Temple of Spite***, si tu passes pour un Elfe noir. Le reste se vend comme ailleurs. (TOS 19 l.5, TOS 19 l.7)
+
+| Arme | Prix | Dégâts | Allonge, Atouts |
+|---|---|---|---|
+| Ghlaith, lame à échine | 42 CO | BF+3 | Courte. Empaleuse, Précise |
+| Lakelui, à deux mains | 126 CO | BF+5 | Longue. Dévastatrice, Empaleuse |
+| Lames d'avant-bras | 212 CO | BF+2 | Personnelle. Rapide, Taillade |
+| Filet, à une main | 12 CO | BF | Courte. Immobilisante, Défensive, À Enroulement, Lente, Inoffensive |
+
+(TOS 19 l.13-16)
+
+**Toutes sont Raffinées 2**, sauf le filet, Raffiné 1. (TOS 19 l.13-16)
+
+| Arme de tir | Prix | Portée | Dégâts | Recharge et Atouts |
+|---|---|---|---|---|
+| Arbalète à répétition | 12 CO | 48 | +8 | Recharge 9, À Répétition 3 |
+| Arbalète de poing à répétition | 14 CO | 10 | +6 | Recharge 9, À Répétition 3, Pistolet |
+| Baliste faucheuse | 120 CO | 120 | +12, ou +9 en Salve | Recharge 12, Salve 6, Pointue, Arme d'équipe 2 |
+| Faucheuse céleste | 160 CO | 90, même à la verticale | +10, ou +8 en Salve | Recharge 12, Salve 6, Pointue, Arme d'équipe 2 |
+| Harpon du ravageur | 96 CO | 36 | +10 | Recharge 3, Pointue, Empaleuse, *Carreau barbelé* |
+
+(TOS 19 l.44-48, TOS 19 l.50, TOS 19 l.52)
+
+***Carreau barbelé*** : qui en prend des Dégâts fait un Test d'Esquive Intermédiaire (+0), ou tombe *À Terre*. Le char le traîne alors sur 1d10 mètres. Arracher le harpon : Test Difficile (−20), et 1 Blessure de plus. (TOS 19 l.60)
+
+#### Équipement des Elfes noirs › Armures
+
+- **Les casques** ont un visage ouvert. Une visière ou une aventail leur ôte le Défaut *Partielle*. (TOS 20 l.7)
+- **Cape de dragon des mers** : 2 PA au corps, *Partielle*. Sans *vrasha* chaque semaine, elle perd 1 PA pour toujours. (TOS 20 l.9)
+
+#### Équipement des Elfes noirs › Poisons et breuvages
+
+**Poisons de lame**, dès qu'on perd 1 Blessure : (TOS 21 l.17, TOS 21 l.19, TOS 21 l.21)
+
+| Poison | Test de Résistance | Raté |
+|---|---|---|
+| *Manbane* | Complexe (−10) | 2 États *Hémorragique* et 3 États *Empoisonné* |
+| *Sildru*, venin noir | Difficile (−20) | *Inconscient*, et 2 États *Empoisonné* |
+| *Valikh* | Complexe (−10) au début de chaque Round, pour s'en défaire | 1d10 Dégâts à la fin de chaque Round, sans compter l'armure, 1 Blessure au moins |
+
+(TOS 21 l.17, TOS 21 l.19, TOS 21 l.21)
+
+| Breuvage | Effet |
+|---|---|
+| *Barvalk* | Retire les États *Exténué*. Le froid compte un Test raté de moins |
+| *Hushalta*, lait maternel | Tu dors 1d10 heures. Ton Bonus d'Endurance en Blessures tout de suite, puis à chaque heure. +2 DR contre une *Infection Mineure* ou une *Blessure Purulente*. Au réveil, Initiative et Intelligence réduites de 20 par dose pendant 2 heures, le double si tu en reprends dans les 10 heures |
+| *Vrasha* | Ni odorat, ni goût, ni toucher, et *Insensible à la douleur*, pendant 1d10 heures. Pour toujours après 10 fois. Un Sang-froid t'accepte comme cavalier. Sur une plaie : retire tous les États *Hémorragique*, rend 2 Blessures, donne 2 États *Exténué* |
+| *Breuvage de sorcière* | *Frénésie* et *Haine* de tous, 2d10 minutes. Plus d'ennemis : Test de Calme Complexe (−10), ou tu attaques le plus proche |
+| *Zha'Kheril* | 5 de plus en CC et en Agilité pendant une heure. Puis 5 de moins pendant une heure |
+
+(TOS 21 l.7, TOS 21 l.9-13, TOS 21 l.23, TOS 21 l.25, TOS 21 l.27)
+
+#### Équipement des Elfes noirs › Chars
+
+| Char | End. | Bless. | Choc | Enc. | Porte |
+|---|---|---|---|---|---|
+| Du fouetteur | 50 | 18 | M | 15 | 26 |
+| À sang-froids | 60 | 20 | M + 1 | 20 | 30 |
+
+(TOS 24 l.29-30)
+
+**Deux bêtes chacun.** Le char du fouetteur porte un harpon du ravageur. (TOS 22 l.9, TOS 24 l.29-30)
+
+#### Équipement des Elfes noirs › Navires
+
+| Navire | Équip. | Voile | Rames | Man. |
+|---|---|---|---|---|
+| Navire-corbeau | 65 | 10, 18 marins | 4, 30 rameurs | +1 DR |
+| Barque des tempêtes | 80 | 11, 35 marins | – | – |
+| Wrackhold | 35 | 8, 20 marins | 4, 20 rameurs | – |
+| Tidescourge | 3 | 4, 2 marins | 3, 2 rameurs | +1 DR |
+
+(TOS 24 l.36-39)
+
+| Navire tiré | Équip. | Mouvement | Man. |
+|---|---|---|---|
+| Doomreaver | 10 | 6 | +2 DR |
+| Forteresse de mort | 20 | 6 | – |
+| Harbinger | 2 | 4 | +2 DR |
+
+(TOS 24 l.45-47)
+
+| Navire | Taille | End. | Bless. | Porte |
+|---|---|---|---|---|
+| Navire-corbeau | 50 | 75 | 180 | 350 |
+| Barque des tempêtes | 60 | 75 | 210 | 450 |
+| Wrackhold | 40 | 65 | 150 | 450 |
+| Tidescourge | 15 | 35 | 25 | 120 |
+| Doomreaver | 30 | 60 | 100 | 300 |
+| Forteresse de mort | 50 | 60 | 200 | 600 |
+| Harbinger | 15 | 30 | 40 | 80 |
+
+(TOS 24 l.36-39, TOS 24 l.45-47)
+
+- **Blindage** : navire-corbeau, barque des tempêtes, forteresse de mort. *Clinfoc* : les deux premiers. (TOS 24 l.36-37, TOS 24 l.46)
+- **Balistes faucheuses** : 12 sur le navire-corbeau, 18 sur la barque des tempêtes, 3 sur la forteresse de mort, 2 sur le wrackhold. (TOS 23 l.9, TOS 23 l.13, TOS 23 l.17, TOS 24 l.19)
+
+***Bête captive*** : une bête marine tire ou porte le navire. Tous les Tests de manœuvre se font en Dressage, au lieu de Voile ou de Ramer. Si elle meurt, le navire ne bouge plus. (TOS 24 l.11)
+
+### Preuves
+
+> « \*All weapons in this chapter are available to buy on *Temple of Spite,* but only for those who appear to be dark elves. Prices are given in gold crowns, as traders on board will take them and change to the ark's 'silver moons' currency (8 GC = 1 silver moon). » — TOS 19 l.7
+
+| Weapon | Price* | Weapon Group | Reach | Damage | Qualities and Flaws | TOS 19 l.11 |
+|---|---|---|---|---|---|---|
+| Spineblade | 42 GC | Basic | Short | +SB + 3 | Fine 2, Impale, Precise | TOS 19 l.13 |
+| Soultaker | 126 GC | Two-handed | Long | +SB + 5 | Damaging, Fine 2, Impale | TOS 19 l.14 |
+| Vambrace Blades | 212 GC | Brawling | Personal | +SB + 2 | Fast, Fine 2, Slash | TOS 19 l.15 |
+| Net | 12 GC | Parrying | Short | +SB | Entangle, Fine 1, Defensive, Wrap, Slow, Undamaging | TOS 19 l.16 |
+
+> « **Sword.** Dark elf swords are fashioned with the distinctive barbed style of Naggaroth. Nobles traditionally wear two swords as a mark of rank, many favouring *vraith*: sleek blades intended for dual-wielding. » — TOS 19 l.18
+
+> « **Draich.** The *draich* is a class of heavy two-handed blade wielded by Khaine's anointed executioners. They may be an axe or vicious sword, treat as a Greataxe or Zweihänder. » — TOS 19 l.20
+
+> « **Spear.** A Naggarothi spear is a *drannach* or 'sky piercer', a long, heavy-bladed weapon. » — TOS 19 l.22
+
+> « **Spineblade.** A *ghlaith* is a short, archaic weapon with a hooked blade used for duelling, rarely used in recent centuries. The name means 'spineblade', properly used for paralysing blows to the lower back or limbs. » — TOS 19 l.24
+
+> « **Soultaker.** A *lakelui* is a long, barbed blade used to dispatch enemies in a duel. » — TOS 19 l.26
+
+> « **Vambrace blades.** Dark elves may wear fitted vambraces bearing razor sharp blades, used in combat to slash at an opponent's flesh. **Net.** Dark elf beastmasters and gladiators use nets to goad and entangle their opponents. **Note:** unlike the Weighted Net in **Up In Arms**, this is wielded one-handed. » — TOS 19 l.28
+
+> « **Repeater Crossbow**. Before the Sundering, the dwarfs supplied Malerion's armies with the first repeater crossbows, which eventually replaced traditional elven bows. What they lose in range and power, they make up for in rate of fire. They are called *uraithen*, meaning 'death rain'. » — TOS 19 l.30
+
+> « **Repeater Handbow.** A smaller version of the repeater crossbow, favoured by corsairs. Similar to a crossbow pistol, though able to fire 3 shots before reloading. Often carried in a brace of two, to unleash a rapid flurry of bolts at an enemy. » — TOS 19 l.32
+
+> « **Reaper Bolt Thrower.** Reapers are ballistae deployed on dark elf ships, fortifications, and on the battlefield. They can fire a hail of shots or a single missile with considerable force. Bolts are barbed to inflict horrific injuries. » — TOS 19 l.34
+
+> « **Sky Reaper**. A smaller reaper bolt thrower adapted to fire at aerial targets. Usually mounted on towers as defence against high elf dragons, great eagles, and griffons. » — TOS 19 l.36
+
+> « **Ravager Harpoon**. Beastmasters' scourgerunner chariots are armed with a light bolt thrower, which fires barbed harpoons on chains. » — TOS 19 l.38
+
+| Weapon | Price | Weapon Group | Range | Damage | Qualities and Flaws | TOS 19 l.42 |
+|---|---|---|---|---|---|---|
+| Repeater Crossbow | 12 GC | Crossbow | 48 | +8 | Reload 9, Repeater (3), Fine 1 | TOS 19 l.44 |
+| Repeater Handbow | 14 GC | Crossbow | 10 | +6 | Pistol, Reload 9, Repeater (3), Fine 1 | TOS 19 l.45 |
+| Reaper Bolt Thrower | 120 GC | Crossbow | 120 | +9 or +12 | Accurate, Salvo (6)\*, Crewed 2, Reload 12 | TOS 19 l.46 |
+| Sky Reaper | 160 GC | Crossbow | 90\*\* | +8 or +10 | Accurate, Salvo (6), Crewed 2, Reload 12 | TOS 19 l.47 |
+| Ravager Harpoon | 96 GC | Crossbow | 36 | +10 | Accurate, Barbed Bolt, Impale, Reload 3 | TOS 19 l.48 |
+
+> « \* If firing a Salvo, use +9 Damage. » — TOS 19 l.50
+
+> « \*\* Can fire directly upwards without losing range. » — TOS 19 l.52
+
+> « Slash weapons concentrate cutting power to open up gaping wounds. If you cause Critical Damage with the weapon, the target takes a *Bleeding* Condition in addition to any other effects of the critical hit. You may lose Advantage to have your opponent suffer 1 additional *Bleeding* Condition. » — TOS 19 l.56
+
+> « A Barbed Bolt can lodge in its target if they take Damage from the hit. Roll a **Challenging (+0) Dodge** Test to avoid. If failed, the Target falls *Prone* and is dragged towards the Scourgerunner 1d10 yards in the chariot's combat round. Take dragging Damage as page 26 of ***Enemy In Shadows Companion*.**  A **Hard (-20)** Test is required to pull the harpoon free, which inflicts an additional Wound. » — TOS 19 l.60
+
+> « Dark elf helmets are tall, with an open face, sometimes covered by a visor, bevor, or chainmail aventail to protect the face and neck (this removes the *Partial* Flaw). » — TOS 20 l.7
+
+> « **Sea Dragon Cloaks.** Dark elf corsairs wear cloaks fashioned from the hide of a sea dragon. These proclaim their calling and offer protection from the elements and hostile attacks. They provide 2 AP to the Body Hit Location, with the *Partial* Flaw. Wearers must treat their cloak with *vrasha* (see below), and if it is not slathered in the unguent, the cloak begins to disintegrate. Each untreated week, it loses 1 AP, which cannot be recovered. » — TOS 20 l.9
+
+> « **Barvalk.** A restorative liquor originally brewed by dwarfs, carried by dark riders to keep warm when travelling at night. Removes *Fatigued* Conditions and reduces the effects of Cold Exposure (see the page 181, **WFRP Core Rulebook**) by 1 failed Endurance Test. » — TOS 21 l.7
+
+> « **Hushalta.** Also known as 'mother's milk', a thick, acrid liquid which speeds healing. It induces deep sleep with vivid nightmares and lingering hallucinations after waking. High doses can cause memory loss. » — TOS 21 l.9
+
+> « For each dose, fall into a deep slumber for 1d10 hours, recover Toughness Bonus Wounds immediately and Toughness » — TOS 21 l.11
+
+> « Bonus Wounds each hour afterwards, along with +2 SL to the Endurance Test to avoid a *Minor Infection* or *Festering Wound*. For every dose, reduce Initiative and Intelligence by −20 for 2 hours after waking. If another dose is taken within 10 hours of waking, the Characteristic losses are doubled. » — TOS 21 l.13
+
+> « **Black Lotus.** Many dark elves use Black Lotus as blade venom (see the **WFRP Core Rulebook**). » — TOS 21 l.15
+
+> « **Manbane**. One of the most lethal venoms formulated, manbane is made from the *lathranoi* flower. It causes even the smallest cut to bleed copiously. If the target takes at least 1 Wound, take a **Difficult (−10) Endurance** Test or suffer 2 *Bleeding* Conditions and 3 *Poisoned* Conditions. » — TOS 21 l.17
+
+> « **Sildru.** Known as 'dark venom', a blade venom derived from spiders, assassins use *sildru* to cause drawn-out, agonising death. If a target takes at least 1 Wound, they must pass a **Hard (−20) Endurance** Test to avoid the *Unconscious* Condition and 2 *Poisoned* Conditions. » — TOS 21 l.19
+
+> « **Valikh.** A rare blade venom used by the Brides of Burning Blood subcult of witch elves. If a target takes at least 1 Wound, their blood starts to boil. At the end of every subsequent Round, they suffer 1d10 Damage, ignoring AP, with a minimum of 1 Wound. The effect is removed if the target passes a **Difficult (–10) Endurance** Test at the beginning of a Round. » — TOS 21 l.21
+
+> « **Vrasha.** A transparent, viscous fluid made from the saliva and slime oozing from the skin of a cold one or related reptile. Those who ride cold ones daub themselves in *vrasha* to mask their own scent, so tthat he beast will then accept them as a rider. The liquid also numbs their flesh and sense of smell and taste. If used once, lose all sense of smell, taste, and touch and gain the *Painless* Trait for 1d10 hours. After using 10 times, these effects are permanent. Poured onto an open wound, *vrasha* immediately removes all *Bleeding* Conditions and restores 2 Wounds, while inflicting 2 *Fatigued* Conditions. » — TOS 21 l.23
+
+> « **Witchbrew.** Distilled from the blood of hag queens, witchbrew is a rare libation used by Khainites to instill the ecstasy of destruction. Automatically induces *Frenzy* and *Hatred (All)* for 2d10 minutes. If all enemies are dead or gone, take a **Difficult (−10) Cool** Test or attack the nearest living creature. » — TOS 21 l.25
+
+> « **Zha'Kheril.** 'Ireleaf ' is the most common potion mixed by death hags for witch elves to imbibe before battle. It grants +5 WS and +5 Ag. After wearing off, reduce WS and Ag by −5 each for a further hour. **Duration**: 1 hour. » — TOS 21 l.27
+
+> « Beastmasters ride in scourgerunner chariots when hunting swift-moving beasts across the fens and plains. Built to resemble a sleek boat, they run on a single central wheel, pulled along by dark steeds. Charioteers are armed with barbed nets and a Ravager Harpoon which they use to snare and immobilise their prey. » — TOS 22 l.9
+
+> « Cold one chariots are traditionally a gift from Malerion to knights or nobles who please him with their devotion. To possess one is a sign of prestige, even if the cold ones' truculent nature can bring the chariot to a jarring halt at the most inopportune moments. » — TOS 22 l.13
+
+> « These are the most common warships in Druchii fleets, nimble galleys with two masts rigged with lateen sails. Their hulls are shaped into graceful lines with wing-like protrusions and timbers painted jet black. Ravenships mount two reaper batteries (6) on each side (12 in total) » — TOS 23 l.9
+
+> « Larger and faster than a ravenship, the storm barque forgoes oars for an additional mast and less maneuverability. Storm barques were once a common sight in the Sea of Malice, though they grow steadily obsolete as more versatile vessels take precedence. Most originate from cities with limited maritime interests, such as Har Ganeth. Storm barques mount three reaper bolt thrower batteries (9) on each side (18 in total). » — TOS 23 l.13
+
+> « Corsairs treat wrackholds with contempt, as unlovely galleys suited only for landlubbers and cargo. Nevertheless, they are elegant by human standards, with twin masts and a capacious hold used to transport cargo or troops. When carrying soldiers, a wrackhold is fitted with a spiked boarding ramp. Wrackholds mount one reaper bolt thrower fore and aft, and they usually sail with ravenship escorts. » — TOS 23 l.17
+
+> « Dark elf raiding parties are adept at landing these nimble sailing skiffs on beaches and hidden coves. They have one mast, oars, a shallow draft that allows them to beach safely or navigate rivers, and no weapons other than those carried by the crew. » — TOS 23 l.21
+
+> « **Captive Beast:** This ship is carried or pulled by a living sea creature. Any Boat Handling Tests (see **Sea of Claws**, page 103) use the Animal Training Skill rather than Sail or Row. Should the creature die, the ship is becalmed. » — TOS 24 l.11
+
+> « These spire-topped ships are pulled like chariots by helldrakes, controlled by a small crew of beastmasters. They guide the helldrake using magical lances that send explosive bursts of agony through the creatures. Doomreavers are not mounted with weapons and rely on the helldrake's ferocity to attack enemy ships. They usually swim in packs from the same brood, and attack together. » — TOS 24 l.15
+
+> « Death fortresses are rare vessels, the preserve of eccentrics who choose to take to the waves in a howdah mounted on the back of a sea dragon. The howdah is a large, crenellated construction with towers, armed with three reaper bolt throwers, facing to port, starboard, and aft. Some death fortresses are the homes of lone wolf beastmasters, sorceresses, or nobles with wanderlust. If the sea dragon is killed, the howdah sinks with its body. » — TOS 24 l.19
+
+> « Harbingers are small vessels pulled by a juvenile helldrake, like a large chariot. The boat itself is covered against the elements, better suited to the nobles and beastmasters who use them as personal transport. Harbingers are primarily used to travel between vessels in a fleet or for their owners to make landings. » — TOS 24 l.23
+
+| Scourgerunner | 15 | 26 | Exotic | 2 A | 50 | 18 | M | TOS 24 l.29 |
+|---|---|---|---|---|---|---|---|---|
+| Cold One Chariot | 20 | 30 | Scarce | 2 A | 60 | 20 | M+1 | TOS 24 l.30 |
+
+| Ravenship | 65 | 10 (18) | 4 (30) | + 1 SL | 50 | 75 | 180 | 350 | Armoured, Flying Jib | TOS 24 l.36 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Storm Barque | 80 | 11 (35) | – | – | 60 | 75 | 210 | 450 | Armoured, Flying Jib | TOS 24 l.37 |
+| Wrackhold | 35 | 8 (20) | 4 (20) | – | 40 | 65 | 150 | 450 | – | TOS 24 l.38 |
+| Tidescourge | 3 | 4 (2) | 3 (2) | + 1 SL | 15 | 35 | 25 | 120 | – | TOS 24 l.39 |
+
+| Doomreaver | 10 | 6 (2) | + 2 SL | 30 | 60 | 100 | 300 | Captive Beast | TOS 24 l.45 |
+|---|---|---|---|---|---|---|---|---|---|
+| Death Fortress | 20 | 6 (2) | – | 50 | 60 | 200 | 600 | Armoured, Captive Beast | TOS 24 l.46 |
+| Harbinger | 2 | 4 (1) | + 2 SL | 15 | 30 | 40 | 80 | Captive Beast | TOS 24 l.47 |
+
+---
+
+## Armes et reliques des Nains — DPG 24 à 26
+
+**Source :** DPG 24 l.9, DPG 24 l.11, DPG 24 l.15, DPG 24 l.17, DPG 24 l.19, DPG 24 l.25-27, DPG 25 l.11, DPG 25 l.41, DPG 25 l.64, DPG 26 l.5, DPG 26 l.11-12, DPG 26 l.19, DPG 26 l.21, DPG 26 l.23, DPG 26 l.29, DPG 26 l.31-37
+
+### Règle
+
+#### Les armes des Nains › Avec ce livre
+
+- **Ses armes remplacent** celles des *Archives de l'Empire*. (DPG 25 l.11)
+- **Une arquebuse ou un pistolet nain** ne connaît d'Incident de tir que sur 00. (DPG 25 l.64)
+- **12 balles et leur poudre** coûtent 3/3, 12 carreaux 5/–. Leurs effets sont déjà dans le profil de l'arme. (DPG 25 l.41)
+- **12 tirs de feu-drac** coûtent 1 CO, Rare. Tu peux aussi les préparer pendant une Activité. (DPG 25 l.41)
+
+#### Les armes des Nains › Leurs Atouts
+
+- ***Arme d'équipe*** : il faut autant de servants que son Indice, avec la bonne Compétence de Projectiles. Un seul tire par Round, les autres rechargent ou la déplacent. (DPG 24 l.9)
+- **S'il manque un servant**, la Recharge double. S'il en manque 2, l'arme devient *Imprécise*. S'il en manque 3, *Dangereuse*. (DPG 24 l.11)
+- **Elle avait déjà ce Défaut ?** −10 pour tirer, à chaque fois. (DPG 24 l.11)
+- **Un Incident de tir** blesse tous les servants, chacun à un endroit au hasard. (DPG 24 l.9)
+- ***Salve*** : tu tires autant de coups que tu veux, dans la limite de l'Indice. Chaque coup après le premier ajoute −10 : −10 au deuxième, −20 au troisième. (DPG 24 l.15)
+- **Recharger une *Salve*** : les DR de Recharge rendent un seul coup. (DPG 24 l.17)
+- **Une *Salve* qui a un Incident de tir sur 00** touche son équipe autant de fois qu'il reste de coups, au moins une. (DPG 24 l.19)
+- ***Tir de zone*** : à bout portant, une seule cible, et l'Indice s'ajoute aux Dégâts. (DPG 24 l.25)
+- **De courte à longue portée** : la cible, et autant d'autres que l'Indice, à moins de ce nombre de mètres les unes des autres. (DPG 24 l.26)
+- **À portée extrême** : pareil, mais l'Indice se retire des Dégâts. (DPG 24 l.27)
+
+#### Les reliques des Nains › Le pavois
+
+**Deux porteurs, et toi debout dessus.** Aucun clan ne vend le sien ; il vaut 15 CO et pèse 4. (DPG 26 l.11, DPG 26 l.5, DPG 26 l.19)
+
+- **Ils comptent comme ta monture**, de Taille Grande. (DPG 26 l.21)
+- **Chevaucher** ne les fait ni courir plus vite, ni sauter. Il sert à garder l'équilibre, si l'un d'eux est *Empêtré* par exemple. (DPG 26 l.21)
+- **Le poids** : ils se partagent le tien, 10 en général, celui de ton équipement et celui du pavois. (DPG 26 l.19)
+- **Ses runes** d'armure, de talisman ou de protection servent à vous trois. (DPG 26 l.23)
+- **Le prestige** : le MJ peut t'accorder un bonus en Commandement, en Perception ou ailleurs. (DPG 26 l.23)
+
+#### Les reliques des Nains › La pierre de serment
+
+**Pose-la et monte dessus**, à la place de ton Mouvement. Tant que tu y es debout : (DPG 26 l.31)
+
+- **+20** contre tout ce qui te ferait bouger, l'État *Brisé* compris. (DPG 26 l.33)
+- **Ni le nombre, ni une attaque de côté ou dans le dos** ne donnent de bonus contre toi. (DPG 26 l.34)
+- **−20 en Esquive.** (DPG 26 l.35)
+- **L'abandonner à l'ennemi** est une honte. Beaucoup prêtent alors le serment des Tueurs. (DPG 26 l.29)
+- **Elle vaut 25 CO** et pèse 3. Elle porte des runes de talisman ou de protection. (DPG 26 l.12, DPG 26 l.37)
+
+### Preuves
+
+> « For this weapon to operate optimally, it must be crewed by the number of characters equal to its Rating, all with the relevant Ranged skill (e.g. a *Crewed (3)* weapon requires 3 trained crew to operate efficiently). Only one crewmember can fire the weapon each Round, but additional crew can move or reload the weapon in their Turn. Misfires (**WFRP Core Rulebook**) damage all characters crewing the weapon, to a random hit location instead of the Primary Arm. » — DPG 24 l.9
+
+> « A *Crewed* weapon with insufficient crew doubles its *Reload* Rating. In addition, the weapon gains the *Imprecise* Flaw if it is short 2 or more crew, and the *Dangerous* Flaw if it is short 3 or more crew. If this effect would duplicate Flaws the weapon already has, it inflicts −10 on Ranged Tests per duplicated Flaw. » — DPG 24 l.11
+
+> « A *Salvo* weapon can be fired a number of times equal to its Rating before it needs to be reloaded. When shooting a *Salvo* weapon, you can choose to fire a single shot (reducing Salvo by 1), or a batch of missiles (reducing *Salvo* by the number of shots fired). Each missile fired after the first suffers a cumulative −10 on its Ranged Test (−10 for the second shot, −20 for the third shot, etc.). » — DPG 24 l.15
+
+> « The *Reload* Rating of a *Salvo* weapon indicates the SLs required to increase its *Salvo* by 1. A weapon's *Salvo* Rating cannot exceed the number listed in its profile. » — DPG 24 l.17
+
+> « If a Dwarf *Salvo* weapon Misfires (**WFRP Core Rulebook**) on a roll of 00, the crew suffers a number of hits equal to the weapon's remaining *Salvo* Rating (minimum 1). » — DPG 24 l.19
+
+> « **Point Blank**: The shot targets a single individual. Add (Rating) to the weapon's Damage. » — DPG 24 l.25
+
+> « **Short Range to Long Range**: The shot targets a single individual, and also the next (Rating) closest visible creatures. No two targets may be more than (Rating) yards apart. » — DPG 24 l.26
+
+> « **Extreme Range**: As for Short to Long Range but reduce the weapon's Damage by (Rating). » — DPG 24 l.27
+
+> « The weapons listed in this chapter supersede the Dwarf weapons previously published in **Archives of the Empire Volume I**. If you have access to both books, use the weapons printed here — they will better integrate with the new Careers and Talents included in this book. » — DPG 25 l.11
+
+> « For ease of use, the effects that ammunition have on the Range, Damage, Qualities, and Flaws of ranged weapons have been included in the weapon profiles listed in this chapter. When replacing spent ammunition for personal weapons, Dwarfs can buy 12 bullets and powder for 3/3, and 12 crossbow bolts for 5/- (both have Common Availability). 12 shots of Drakefire can either be purchased for 1GC (Rare Availability), or concocted as an Endeavour. » — DPG 25 l.41
+
+> « \*Despite being a Blackpowder weapon, this weapon is sufficiently reliable that it only Misfires (**WFRP Core Rulebook**) on a roll of 00. \*\*In addition to inflicting Damage, this weapon inflicts the *Ablaze* Condition on affected targets. \*\*\*Trollhammer Torpedoes are an alternative ammunition option for use with a Drakegun. » — DPG 25 l.64
+
+> « The following Trappings are rare treasures of the Dwarfs — few in number, and seldom used in battle, except by the most respected warriors. No Dwarf clan would ever willingly sell these heirlooms, though prices have been included for each, as a demonstration of their value in strictly material terms. » — DPG 26 l.5
+
+| Shield Platform | 15 GC | 4 | n/a | DPG 26 l.11 |
+|---|---|---|---|---|
+| Oathstone | 25 GC | 3 | n/a | DPG 26 l.12 |
+
+> « A Shield Platform requires three Characters to be effective — two bearers, of similar height, to carry the platform, and one rider to stand upon it. When determining if they are Overburdened (**WFRP Core Rulebook**), the bearers must split the Encumbrance of the rider (typically 10 Enc), their Trappings, and the Shield Platform itself (Enc 4) between them, in addition to the Encumbrance of their own Trappings. Consequently, Shield Platforms are usually borne by the strongest of a Dwarf Lord's warriors, and even they rarely have the luxury of an arm free to defend themselves. » — DPG 26 l.19
+
+> « Whilst atop the Shield Platform, the two bearers count as the rider's mount per the rules for Mounted Combat (**WFRP Core Rulebook**), with the mount counting as Large Size. Unlike normal steeds, the rider cannot use the Ride Skill to make their shieldbearers run faster or jump! But Ride Skill Tests may be appropriate when determining if the rider keeps their balance aboard the platform (for example, if a bearer becomes *Entangled*). » — DPG 26 l.21
+
+> « A Shield Platform can be inscribed with Armour, Talismanic, and Protection Runes. When fighting as a unit, both bearers and rider count as carrying those runes, with all corresponding benefits. The inspirational sight of a great warrior borne upon a Shield Platform may provide the rider a bonus to Perception, Leadership, or other Skill Tests, at the GM's discretion. » — DPG 26 l.23
+
+> « Once placed, a warrior vows to stand their ground upon the Oathstone, or die in the attempt. Many suffer the latter fate, and are rewarded for their sacrifice by having the Oathstone placed upon their grave, its power protecting their remains for eternity. In contrast, a warrior who abandons an Oathstone to the enemy has shamed themselves in the eyes of their ancestors, and will commonly take the Slayer Oath to atone. » — DPG 26 l.29
+
+> « In combat, a Character can sacrifice their Move for the Turn to place and stand upon an Oathstone. So long as you remain standing upon an Oathstone: » — DPG 26 l.31
+
+> « You also gain a +20 bonus on any Tests to resist forced movement, including Tests to resist gaining the *Broken* Condition; » — DPG 26 l.33
+
+> « Enemies do not gain bonus attack modifiers for outnumbering you in melee, or for attacking you in the side or rear; » — DPG 26 l.34
+
+> « You suffer a -20 penalty on all Dodge Skill Tests. » — DPG 26 l.35
+
+> « An Oathstone can be inscribed with Talismanic Runes and/or Protection Runes. » — DPG 26 l.37

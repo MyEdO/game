@@ -41,6 +41,52 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 
 ## Lire un profil du Bestiary
 
+### Règle
+
+#### Lire un profil › Les lignes
+
+- **Attributs** : les dix Caractéristiques, le Mouvement et les Blessures. (CRB 103 l.25)
+- **Une attaque** donne la Compétence, puis les Dégâts avec le Bonus de Force compris : *Lance (30/+7)*. (CRB 103 l.11)
+- **Un tir** donne en plus la portée en mètres : *Arc (30/+7) 50 mètres*. (CRB 103 l.13)
+- **Griffes, crocs et cornes** : Allonge Personnelle, sans Atout ni Défaut, sauf mention contraire. (CRB 103 l.15)
+- **Armure** rappelle le Bonus d'Endurance, l'armure habituelle et les armures en option. (CRB 103 l.17)
+- **Traits facultatifs** : ce que tu peux ajouter pour faire ta propre version. (CRB 102 l.13)
+
+**Une créature qui a des mains** peut porter n'importe quelle arme ou armure, et sait s'en servir sans malus. (CRB 103 l.19)
+
+#### Lire un profil › Où le coup porte
+
+- **Quadrupède** : les bras deviennent les pattes avant, les jambes les pattes arrière. (CRB 103 l.5)
+- **Oiseau** : les bras deviennent les ailes. (CRB 103 l.5)
+- **Deux Tailles de plus que toi** : pas de jet, tu touches ce qui est à ta portée, ou ce que tu vois si tu tires. (CRB 103 l.5)
+- **Queue, tentacule ou aile, sur une Blessure Critique** : lance sur le tableau du bras et adapte la description. (CRB 103 l.7)
+
+#### Lire un profil › Serpents et araignées
+
+| Serpent | Araignée | Touché |
+|---|---|---|
+| 01–19 | 01–09 | Tête |
+| – | 10–79 | Pattes |
+| 20–00 | 80–00 | Corps |
+
+(CRB 103 l.5)
+
+#### Changer une créature › Ajouter des Traits
+
+**N'importe quelle créature peut recevoir n'importe quel Trait.** C'est le moyen le plus rapide de faire un adversaire. (CRB 102 l.13)
+
+#### Changer une créature › La rendre unique
+
+**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. (CRB 102 l.19)
+
+**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (CRB 102 l.19)
+
+#### Changer une créature › Lui donner une Carrière
+
+**Le système des Carrières sert aussi aux adversaires** : tu choisis combien de PX tu leur donnes. (CRB 102 l.15)
+
+### Preuves
+
 Un profil donne l'exemple de base d'une espèce ; on l'adapte en changeant ses Caractéristiques et en ajoutant Compétences, Talents et *Creature Traits*. Tout profil porte un ou plusieurs *Creature Traits* standard ; ses *Optional Traits* sont des variantes courantes de l'espèce (`CRB 102 l.13`).
 
 > « The information presented is for the basic example of each particular individual. You can adapt these entries for variety, or to create more powerful creatures, by changing their Characteristics and adding Skills, Talents, and Creature Traits. The quickest way to create fast NPC adversaries is to use Creature Traits; all creatures come with one or more Creature Traits as standard, but additional ones can be added as required. The listed Optional Traits for a creature present common variants of the species, but you can apply any Trait to any creature if it fits your game. See page 356 for Creature Traits. » — `CRB 102 l.13`
@@ -583,6 +629,56 @@ Folio **323** (ancre `data-folio="323"`, `CRB 104 l.281`) ; profil `CRB 104 l.28
 
 ## Gabarits de créature
 
+### Règle
+
+#### Gabarits › S'en servir
+
+**Un gabarit fait d'une créature ordinaire un adversaire de rang.** Ajoute ses bonus au profil, puis refais le total des Blessures. (CRB 113 l.5, CRB 113 l.25)
+
+#### Gabarits › Soldat
+
+- **+10** en Capacité de Combat, Force, Endurance, Force Mentale. (CRB 113 l.55)
+- **Compétences** : +10 en Calme, Esquive, Corps à corps (Base ou Armes d'hast). (CRB 113 l.59)
+
+#### Gabarits › Tirailleur
+
+- **+10** en Capacité de Tir, Initiative, Agilité, Force Mentale. (CRB 113 l.71)
+- **Compétences** : +10 en Esquive, Projectiles (Arc, Fronde ou Lancer), Discrétion (Rurale ou Souterraine). (CRB 113 l.75)
+
+#### Gabarits › Élite
+
+- **+15** en Capacité de Combat, Force, Endurance, Initiative, Force Mentale. (CRB 113 l.87)
+- **Compétences** : +15 en Calme, Esquive, Corps à corps (deux au choix), Perception. +10 en Intimidation, +5 en Commandement. (CRB 113 l.91)
+- **Talents** : *Vigilance, Combat instinctif, Déterminé*. (CRB 113 l.95)
+
+#### Gabarits › Meneur
+
+- **+15** en Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Force Mentale. **+5** en Sociabilité. (CRB 113 l.15)
+- **Compétences** : +15 en Calme, Esquive, Intimidation, Commandement, Corps à corps (deux au choix), Perception. +10 en Savoir (Guerre). (CRB 113 l.19)
+- **Talents** : *Vigilance, Combat instinctif, Assaut féroce, Exaltant, Déterminé, Seigneur de guerre*. (CRB 113 l.23)
+
+#### Gabarits › Commandant
+
+- **+20** en Capacité de Combat, Capacité de Tir, Force, Initiative, Force Mentale. **+10** en Endurance et en Agilité. **+15** en Sociabilité. (CRB 113 l.35)
+- **Compétences** : +20 en Calme, Esquive, Intimidation, Savoir (Guerre), Corps à corps (deux au choix), Perception. +30 en Commandement. (CRB 113 l.39)
+- **Talents** : ceux du meneur, avec *Chanceux* et *Inébranlable*. (CRB 113 l.43)
+
+#### Gabarits › Lanceur de sorts
+
+- **+10** en Initiative, Intelligence, Force Mentale. (CRB 113 l.107)
+- **Compétences** : +10 en Focalisation, Calme, Esquive, Intuition, Corps à corps (Base ou Armes d'hast), Perception. +15 en Langue (Magick). (CRB 113 l.111)
+- **Talents** : *Harmonisation aethyrique* ou *Diction instinctive*, *Magie des Arcanes* ou *Magie du Chaos*, *Magie mineure, Seconde vue*. (CRB 113 l.115)
+- **Sorts** : 3 mineurs et 3 de son Domaine au plus. (CRB 113 l.119)
+
+#### Gabarits › Seigneur lanceur de sorts
+
+- **+20** en Initiative, Intelligence, Force Mentale. **+15** en Agilité. **+10** en Capacité de Combat et en Sociabilité. (CRB 113 l.131)
+- **Compétences** : +20 en Focalisation, Calme, Esquive, Intuition, Langue (Magick), Perception. +10 en Commandement, Corps à corps (Base ou Armes d'hast). (CRB 113 l.135)
+- **Talents** : ceux du lanceur de sorts, avec *Diction instinctive 2, Chanceux, Perception de la magie, Menaçant, Sixième sens*. (CRB 113 l.139)
+- **Sorts** : 6 mineurs et 9 de son Domaine au plus. (CRB 113 l.143)
+
+### Preuves
+
 Un gabarit ajoute à une créature de base des bonus de Caractéristiques, des Compétences à un bonus, des Talents, des dotations et des quotas de sorts ; les Blessures se recalculent (`CRB 113 l.5`, `TT 03 l.342`). Gabarits du cœur 5e : *Leader*, *Commander*, *Soldier*, *Skirmisher*, *Elite*, *Spellcaster*, *Spellcaster Lord* (`CRB 113 l.11-145`). Gabarits de *Tribes and Tribulations*, supplément sans cœur : *Soldier*, *Skirmisher*, *Elite*, *Chief*, *Shaman*, *Warlord*, *Shaman Lord* (`TT 03 l.365-483`). Le *Shaman* et le *Shaman Lord* retirent le Trait *Armour* (`TT 03 l.485-487`). Exclusions d'espèce : `TT 03 l.110`, `TT 03 l.220`, `TT 03 l.276`, `TT 03 l.324`.
 
 Exemples d'application : *Ungrakk's Brayherd* (`CRB 114 l.7-133`), *Night Goblin Chief* (`TT 03 l.345-359`). Aucun des deux ne départage, pour une Compétence que la créature tient déjà, le bonus qui s'ajoute de celui qui la remplace (`CRB 114 l.37`, `TT 03 l.355`) : valeur maison au code.
@@ -743,6 +839,14 @@ Il faut donc quatre humains pour mettre un ogre en sous-nombre à deux contre un
 ---
 
 ## Changer la Taille d'une créature
+
+### Règle
+
+#### Changer une créature › La grandir ou la rapetisser
+
+**Par Taille en plus** : 10 de plus en Force et en Endurance, 5 de moins en Agilité. L'inverse pour la rapetisser. Refais ensuite ses Blessures et ses Dégâts. (CRB 115 l.296, CRB 115 l.300)
+
+### Preuves
 
 Par cran de Taille ajouté : *Strength* et *Toughness* +10, *Agility* −5 ; l'inverse pour la rapetisser (`CRB 115 l.296`). L'Indice de Dégâts qui compte déjà le *Strength Bonus* suit la Force changée.
 

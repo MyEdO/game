@@ -4,7 +4,7 @@
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 import { echappe, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
-import { LIVRE_DE_COEUR, pourHumain } from './fiches.mjs'
+import { LIVRE_DE_COEUR } from './fiches.mjs'
 import { convertiEn5e, enFrancais, motsAnglais } from './traduction.mjs'
 
 const EDITIONS = Object.keys(LIVRE_DE_COEUR)
@@ -26,7 +26,8 @@ const RANGEES_DU_JEU = new Set(['fold', 'couleur', 'nb'])
 const REPLIEES = new Set(['Carrières accessibles', 'Âge, taille & apparence'])
 
 const cleDe = (categorie, id) => `${categorie}/${id}`
-const nu = (texte) => pourHumain(texte).replace(/\s*\((?:5e|AA|ADE ?\w*|EDOC|VDM|MDG|LDB|CRB|Lustrie)[^)]*\)/g, '').trim()
+/** Un texte sans ses renvois de livre ni la note de l'atelier. */
+const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').replace(/\s*\((?:5e|AA|ADE ?\w*|EDOC|VDM|MDG|LDB|CRB|Lustrie)[^)]*\)/g, '').trim()
 
 function rangeeHtml(r, lien, dire) {
   if (r.t === 'ref') return `${lien(r)}${r.badge ? ` <b>${echappe(r.badge)}</b>` : ''}`

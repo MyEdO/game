@@ -33,7 +33,7 @@ function termesDuCatalogue() {
 
 const { competences: COMPETENCES, difficultes: DIFFICULTES } = MOTS
 /** Tous les termes : ceux du catalogue, puis ceux de `termes.json`, qui l'emportent ; `null` y laisse un mot en VO. */
-export const TERMES = Object.fromEntries(Object.entries({ ...termesDuCatalogue(), ...COMPETENCES, ...DIFFICULTES, ...MOTS.termes }).filter(([, fr]) => fr))
+const TERMES = Object.fromEntries(Object.entries({ ...termesDuCatalogue(), ...COMPETENCES, ...DIFFICULTES, ...MOTS.termes }).filter(([, fr]) => fr))
 
 const TERME = new RegExp(`(?<![\\w-])(?:${alternationDe(Object.keys(TERMES))})(?![\\w-])`, 'g')
 
@@ -88,12 +88,6 @@ export function enFrancais(md) {
   const termes = md.replace(TEST_A_DEUX, testADeux).replace(TEST, testEnFrancais).replace(TERME, (mot) => TERMES[mot])
   return ELISIONS.reduce((t, [motif, par]) => t.replace(motif, par), termes).replace(PAGES_DU_LIVRE, `⟦${LIVRE_VO.coeur} p. $1⟧`)
 }
-
-/** Un texte dont la première lettre est une capitale. PURE. */
-export const majuscule = (texte) => texte.replace(/^([^\p{L}⟦]*)(\p{L})/u, (_, avant, lettre) => avant + lettre.toUpperCase())
-
-/** Le titre d'une fiche dont le livre de cœur est en VO : « Prone — à terre » donne son nom français. PURE. */
-export const titreEnFrancais = (titre) => majuscule(enFrancais(titre.replace(/^[^—]*[A-Za-z][^—]* — /, '')))
 
 /** La part de mots anglais d'un texte : ce qui reste d'une citation dans une synthèse. PURE. */
 const MOT_ANGLAIS = /(?<!\p{L})(?:the|of|and|your|you|with|when|from|that|this|if|is|are|for|their|any|must|may|which)(?!\p{L})/giu

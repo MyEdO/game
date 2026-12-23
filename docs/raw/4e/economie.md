@@ -26,6 +26,7 @@
 - [Mercenaires — Test de Commandement pour fuir](#mercenaires--test-de-commandement-pour-fuir)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
+- [Mercenaires sur mesure — AA 09](#mercenaires-sur-mesure--aa-09)
 
 ---
 
@@ -915,3 +916,234 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 
 **Règle optionnelle** : `src/engine/policy.ts` (mode marché `simplifie` → pas de Tests de Disponibilité)
 
+---
+
+## Mercenaires sur mesure — AA 09
+
+**Source :** AA 09 l.360-370, AA 09 l.375-381, AA 09 l.386-392, AA 09 l.397-399, AA 09 l.404-406, AA 09 l.411-415, AA 09 l.420-422, AA 09 l.427, AA 09 l.431-452, AA 09 l.456, AA 09 l.460-470, AA 09 l.475, AA 09 l.479-499
+
+### Règle
+
+#### Un mercenaire à part › Son passé
+
+| 1d100 | Variante |
+|---|---|
+| 01–25 | Aucune : il vaut ce qu'il annonce |
+| 26–40 | Vétéran des aventures |
+| 41–55 | Infirme, et il te le cache |
+| 56–69 | Esprit ingénieux |
+| 70–85 | Voyou repenti |
+| 86–95 | Vieux loup de mer |
+| 96–00 | Diamant brut |
+
+(AA 09 l.364-370)
+
+- **Vétéran des aventures** : 10 de plus en Initiative ; 5 en CC, Force et Endurance. (AA 09 l.375)
+- **Ses Compétences** : 10 de plus en Calme, Esquive et Corps à corps (Base ou Arme d'hast). (AA 09 l.377)
+- **Il a** *Combat instinctif*, une arme simple ou une lance, un bouclier et une armure de cuir. (AA 09 l.379, AA 09 l.381)
+- **Infirme** : 10 de moins en CC, CT, Initiative, Agilité et Dextérité ; 5 en Force et Endurance ; Mouvement −1. Toutes ses Compétences baissent de 10. (AA 09 l.397, AA 09 l.399)
+- **Esprit ingénieux** : 10 de plus en Initiative et Intelligence ; 5 en Force Mentale et Sociabilité. (AA 09 l.411)
+- **Ses Compétences** : 10 de plus en Intuition, Perception et Savoir (sa région). Il a une arme simple et une armure de mailles. (AA 09 l.413, AA 09 l.415)
+- **Voyou repenti** : 10 de plus en Agilité et Dextérité ; 5 en CC et Sociabilité. (AA 09 l.386)
+- **Ses Compétences** : 10 de plus en Discrétion (Urbaine), Escamotage et Perception. (AA 09 l.388)
+- **Il a** *Criminel* et *Savoir-vivre (Criminels)*, 10 mètres de corde, des crochets et un masque. (AA 09 l.390, AA 09 l.392)
+- **Vieux loup de mer** : 10 de plus en Force, Endurance et Agilité. (AA 09 l.404)
+- **Ses Compétences** : 10 de plus en Natation, Ramer, Résistance à l'alcool et Voile. (AA 09 l.406)
+- **Diamant brut** : 5 de plus partout, sauf en Endurance et en Intelligence. Et 3 Talents aléatoires. (AA 09 l.420, AA 09 l.422)
+
+#### Un mercenaire à part › Au travail
+
+| 1d100 | Il |
+|---|---|
+| 01–25 | Travaille honnêtement |
+| 26–30 | Refuse de quitter sa région |
+| 31–36 | Croit au long contrat que tu laisses espérer, et salit ton nom s'il s'arrête |
+| 37–40 | Fait bien, et en veut toujours plus |
+| 41–55 | Veut double paie les Marktags et les Festags |
+| 56–60 | Se fait payer d'avance, et ne vient pas |
+| 61–72 | Demande 10 % de plus |
+| 73–85 | En fait le moins possible : Test de Commandement (−20) à chaque ordre, ou il le bâcle |
+| 86–89 | Veut tout par écrit, même s'il ne sait pas lire |
+| 90–95 | Quitte son poste à la première distraction |
+| 96–00 | S'arrête dès que tu tournes le dos |
+
+(AA 09 l.460-470)
+
+#### Un mercenaire à part › Son allure
+
+| 1d100 | Il |
+|---|---|
+| 01–06 | N'a rien de spécial |
+| 07–08 | A un crochet au lieu d'une main † |
+| 09–10 | A une fausse jambe † |
+| 11–12 | A perdu un œil † |
+| 13 | Mute lentement. Cela se verra dans 1d10 mois |
+| 14–19 | Est petit et poilu, on le prend pour un nain |
+| 20–25 | Est grand et noble, on le prend pour un elfe |
+| 26–29 | Bave et postillonne |
+| 30–32 | A une voix aiguë et agaçante |
+| 33–38 | Est très beau |
+| 39–44 | Ricane sans arrêt |
+| 45–55 | Garde les traces d'une vérole |
+| 56–60 | Pue, et rien n'y fait |
+| 61–65 | Est imposant, sans être plus fort pour autant |
+| 66–70 | A perdu la moitié de ses dents |
+| 71–75 | A l'air furieux en toutes circonstances |
+| 76–79 | Paraît jeune et il est vieux, ou l'inverse |
+| 80–83 | Porte un tatouage magique, et refuse d'en parler |
+| 84–89 | A une moustache, une barbe ou une coiffure superbe |
+| 90–94 | Porte des bijoux en toc |
+| 95–99 | A une grosse excroissance au visage |
+| 00 | Ressemble à quelqu'un que vous connaissez |
+
+(AA 09 l.431-452)
+
+**†** : il subit les pénalités de cette amputation. (AA 09 l.427)
+
+#### Un mercenaire à part › Son caractère
+
+| 1d100 | Il |
+|---|---|
+| 01–05 | Est équilibré |
+| 06–10 | S'attribue les succès, et accuse les autres |
+| 11–14 | Est joyeux au début, morose ensuite |
+| 15–19 | Vole de petites choses, et accuse le premier halfling venu |
+| 20–24 | Est dévot, et quitte un employeur qui n'a pas ses valeurs |
+| 25–28 | Se colle aux gens et les touche |
+| 29–32 | Ne parle que de middenball |
+| 33–36 | Se croit grand stratège |
+| 37–40 | Se languit de sa famille |
+| 41–45 | A une Corruption mentale |
+| 46–50 | Est pingre avec ce qu'il gagne |
+| 51–55 | Est fiable, mais tombe dans la mystracine dès qu'il a l'État *Brisé* |
+| 56–60 | Cite des auteurs toutes les dix phrases |
+| 61–65 | Clame son avis sur une question du moment |
+| 66–71 | Joue d'un luth désaccordé |
+| 72–75 | Ment sans cesse, et n'avoue aucune faute |
+| 76–79 | Donne des conseils inutiles aux chefs |
+| 80–86 | A beaucoup d'idées, dont quelques bonnes |
+| 87–92 | Se moque de toute croyance |
+| 93–96 | Est insolent, et ne supporte aucune moquerie |
+| 97–00 | Reste de marbre devant le danger |
+
+(AA 09 l.479-499)
+
+### Preuves
+
+> « Les mercenaires sont différents les uns des autres en termes de capacités. Faites un jet dans le tableau des variantes pour savoir si le mercenaire possède des bonus ou des pénalités qui modifient son profil de base. Les mercenaires n'ont pas forcément l'air d'être particulièrement compétents ou incompétents pour leur employeur au premier abord, mais le MJ peut donner des indices appropriés si les Personnages font passer des « entretiens d'embauche » à leurs mercenaires. » — AA 09 l.360
+
+| Résultat du d100 | Variante | AA 09 l.362 |
+|---|---|---|
+| 01-25 | Le mercenaire a les performances attendues, n'appliquez pas de variante. | AA 09 l.364 |
+| 26-40 | Le mercenaire a de l'expérience dans le domaine de l'aventure et sait se débrouiller seul. Appliquez la variante ; Vétéran des aventures. | AA 09 l.365 |
+| 41-55 | Malheureusement, le mercenaire est infirme, faible ou a des capacités plus mauvaises que la moyenne pour toute autre raison, ; et il le cache à tout employeur potentiel. Appliquez la variante Infirme. | AA 09 l.366 |
+| 56-69 | Le mercenaire est inhabituellement intelligent. Appliquez la variante Esprit ingénieux. | AA 09 l.367 |
+| 70-85 | Le mercenaire a un passé criminel. Appliquez la variante Voyou repenti. | AA 09 l.368 |
+| 86-95 | Le mercenaire a passé beaucoup de temps en mer. Appliquez la variante Vieux loup de mer. | AA 09 l.369 |
+| 96-00 | Le mercenaire a peu d'expérience, mais beaucoup de potentiel. Appliquez la variante Diamant brut. | AA 09 l.370 |
+
+| – | +5 | – | +5 | +5 | +10 | – | – | – | – | – | – |  | AA 09 l.375 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+> « **Compétences :** Calme +10, Corps à Corps (Arme d'hast ou Base) +10, Esquive +10 » — AA 09 l.377
+
+> « **Talents :** Combat instinctif » — AA 09 l.379
+
+> « **Possessions :** arme simple ou lance, armure de cuir, bouclier » — AA 09 l.381
+
+| – | +5 | – | – | – | – | +10 | +10 | – | – | +5 | – |  | AA 09 l.386 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+> « **Compétences :** Discrétion (Urbaine) +10, Escamotage +10, Perception +10 » — AA 09 l.388
+
+> « **Talents :** Criminel, Savoir-vivre (Criminels) » — AA 09 l.390
+
+> « **Possessions :** 10 mètres de corde, jeu de crochets à serrure, masque » — AA 09 l.392
+
+| –1 | –10 | –10 | –5 | –5 | –10 | –10 | –10 | – | – | – | – |  | AA 09 l.397 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+> « **Compétences :** réduisez toutes les Compétences de 10 » — AA 09 l.399
+
+| – | – | – | +10 | +10 | – | +10 | – | – | – | – | – | AA 09 l.404 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+> « **Compétences :** Natation +10, Ramer +10, Résistance à l'alcool +10, Voile +10 » — AA 09 l.406
+
+| – | – | – | – | – | +10 | – | – | +10 | +5 | +5 | – | AA 09 l.411 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+> « **Compétences :** Intuition +10, Perception +10, Savoir (Région) +10 » — AA 09 l.413
+
+> « **Possessions :** arme simple, armure de mailles » — AA 09 l.415
+
+| – | +5 | +5 | +5 | – | +5 | +5 | +5 | – | +5 | +5 | – | AA 09 l.420 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+> « **Talents :** générez 3 Talents de départ aléatoires supplémentaires comme pour un nouveau Personnage. » — AA 09 l.422
+
+> « Les mercenaires ont tendance à avoir un peu roulé leur bosse et à avoir connu certaines épreuves dans leur vie. Faites un jet dans le tableau Particularités physiques pour savoir quelles marques cette existence a laissées sur le mercenaire. Le cas échéant, les mercenaires subissent les pénalités dues à une amputation décrites en page 180 de **WFJDR**. » — AA 09 l.427
+
+| 01-06 | Le mercenaire a une apparence tout à fait ordinaire. | AA 09 l.431 |
+|---|---|---|
+| 07-08 | A perdu une main et porte un crochet (voir page 308 de ; WFJDR). | AA 09 l.432 |
+| 09-10 | A perdu la partie inférieure de l'une de ses jambes et porte ; une fausse jambe (voir page 308 de WFJDR). | AA 09 l.433 |
+| 11-12 | A perdu un œil. | AA 09 l.434 |
+| 13 | Le mercenaire est lentement en train de développer une ; mutation. Le changement est subtil et progressif, mais ; dans 1d10 mois, il se sera tout à fait manifesté. | AA 09 l.435 |
+| 14-19 | Très petit, trapu et poilu. Parfois pris pour un nain. | AA 09 l.436 |
+| 20-25 | Plutôt grand, élancé et possédant une mystérieuse prestance ; aristocratique. Parfois pris pour un elfe. | AA 09 l.437 |
+| 26-29 | Bave beaucoup et a du mal à parler pendant longtemps ; sans postillonner sur tous ceux qui se trouvent à proximité. | AA 09 l.438 |
+| 30-32 | Timbre de voix aigu et agaçant. | AA 09 l.439 |
+| 33-38 | Très beau physiquement. | AA 09 l.440 |
+| 39-44 | Sourit d'un air mauvais et ricane constamment. Lui dire de ; garder son sérieux ne fait qu'empirer les choses. | AA 09 l.441 |
+| 45-55 | Il est évident à sa peau que cette personne a ; survécu à une vérole. | AA 09 l.442 |
+| 56-60 | Puanteur corporelle terrible qui semble défier toute ; tentative pour la masquer ou l'éliminer. | AA 09 l.443 |
+| 61-65 | Grand et imposant, même si sa taille apparente n'implique ; pas nécessairement qu'il est réellement fort et résistant. | AA 09 l.444 |
+| 66-70 | A perdu plus de la moitié de ses dents et celles qui restent ; sont plutôt décolorées et fragiles. | AA 09 l.445 |
+| 71-75 | A toujours une expression et un timbre de voix furieux ; quelle que soit son humeur réelle. | AA 09 l.446 |
+| 76-79 | Semble jeune alors qu'il est vieux ou vieux ; alors qu'il est jeune. | AA 09 l.447 |
+| 80-83 | Porte un tatouage de sceau magique sur le bras. Refuse de ; dire comment ou pourquoi il l'a reçu. | AA 09 l.448 |
+| 84-89 | Magnifique moustache, grosse barbe broussailleuse ou ; coupe de cheveux complexe et colorée. | AA 09 l.449 |
+| 90-94 | Porte beaucoup de bijoux en toc. | AA 09 l.450 |
+| 95-99 | Grosse excroissance brune sur le nez ou la joue. | AA 09 l.451 |
+| 00 | Ressemble énormément à quelqu'un que les Personnages ; connaissent. | AA 09 l.452 |
+
+> « La plupart des mercenaires se montrent raisonnables dans leur travail car ils savent que pour obtenir des contrats, ils doivent entretenir une réputation de travailleur fiable et rester en bons termes avec leurs employeurs. Cela dit, quand il passe un accord avec un mercenaire, l'employeur prend le risque de devoir supporter quelques réserves et pratiques douteuses. Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 09 l.456
+
+| 01-25 | Le mercenaire donne une journée de travail honnête en ; échange d'une paie journalière honnête. | AA 09 l.460 |
+|---|---|---|
+| 26-30 | Ne travaille que dans sa région locale et ne ; veut voyager nulle part. | AA 09 l.461 |
+| 31-36 | Si l'employeur indique ou suggère que le travail va se ; prolonger sur une longue période, mais cesse ensuite ; de faire appel au mercenaire, ce dernier lui en veut ; énormément et s'efforce de ternir sa réputation. | AA 09 l.462 |
+| 37-40 | Ambitieux et diligent. S'acquitte toujours bien de sa ; tâche et cherche des occasions d'accomplir des tâches ; supplémentaires et d'acquérir de l'expérience. | AA 09 l.463 |
+| 41-55 | N'aime pas que l'employeur lui demande de travailler les ; Marktags et les Festags. Exige d'être payé le double s'il ; doit être en service ces jours-là. | AA 09 l.464 |
+| 56-60 | Le mercenaire est un escroc qui exige d'être payé d'avance. ; Que les Personnages cèdent ou non, il ne sera pas là quand il ; aura réellement du travail à faire. | AA 09 l.465 |
+| 61-72 | Le mercenaire est quelque peu imbu de sa personne ; et demande 10 % de plus que le prix habituel ; pour ce type d'employé. | AA 09 l.466 |
+| 73-85 | Le mercenaire a pour philosophie d'en faire le ; moins possible. L'employeur doit réussir un Test de ; Commandement Difficile (–20) quand il lui donne des ; instructions, sinon l'employé bâcle tout ce qu'il peut. | AA 09 l.467 |
+| 86-89 | Horrible bureaucrate et extrêmement tatillon sur les ; procédures. Veut que tout soit couché par écrit avant ; d'accepter un travail, même s'il ne sait pas lire. | AA 09 l.468 |
+| 90-95 | A le sentiment que même si le travail est important, il ; passe après les expériences intéressantes et peut très bien ; abandonner son poste s'il est exposé à une distraction ; suffisante. | AA 09 l.469 |
+| 96-00 | Dès que l'employeur a le dos tourné, ce mercenaire arrête ; de travailler. | AA 09 l.470 |
+
+> « Les mercenaires peuvent se révéler un peu excentriques et difficiles à vivre, même si certains sont sociables et font d'excellents compagnons de voyage. Faites un jet dans le tableau Traits de personnalité pour déterminer le caractère du mercenaire. » — AA 09 l.475
+
+| 01-05 | Le mercenaire n'a pas d'habitude étrange et est doté d'une personnalité équilibrée. | AA 09 l.479 |
+|---|---|---|
+| 06-10 | Cherche constamment à être considéré en s'attribuant le mérite de toutes les actions réussies et en accusant les autres de ses échecs. | AA 09 l.480 |
+| 11-14 | Enjoué et animé lors de la première rencontre, mais devient morose et critique par la suite. | AA 09 l.481 |
+| 15-19 | Commet compulsivement de petits vols. S'il est accusé d'un délit, il affirme immédiatement que le halfling le plus proche est coupable. | AA 09 l.482 |
+| 20-24 | Croyances religieuses pieuses. Obéit aux commandements de sa divinité favorite avec davantage de diligence moralisatrice qu'un ; grand prêtre. Ne restera pas au service de quelqu'un dont les valeurs ne correspondent pas à celles de sa religion. | AA 09 l.483 |
+| 25-28 | Se tient toujours trop près des autres et les touche sans leur demander leur avis. | AA 09 l.484 |
+| 29-32 | Parle constamment, constamment de middenball. Devinez avec qui les Percuteurs de la Porte Sud ont signé pour la prochaine ; saison ? Vous vous rendez compte, Wolfgardt Hoffstedder ! Vous savez ce que ça va changer pour leurs célèbres quatre premières ; formations offensives ? Elles vont vraiment devenir inarrêtables ! Le coach des Ingénieurs va passer des nuits blanches à essayer de ; trouver comment contrer ça ! Middenball, middenball, middenball ! | AA 09 l.485 |
+| 33-36 | Obsédé par l'histoire de la guerre. Lit tout ce qu'il trouve sur les conflits, les généraux et les champs de bataille chaque fois qu'il ; en a l'occasion. Connaît le nom de 16 modèles de hallebarde différents. Se prend pour un stratège de génie, mais se révèle à peu ; près aussi stratégique qu'une brique jetée d'une fenêtre. | AA 09 l.486 |
+| 37-40 | Très attaché à sa famille. Ses enfants lui manquent. Il passe les moments calmes à contempler avec mélancolie le portrait de son ; conjoint niché dans son médaillon en argent. | AA 09 l.487 |
+| 41-45 | Souffre d'une Corruption mentale (voir page 185 de WFJDR). | AA 09 l.488 |
+| 46-50 | Pingre. Ne se préoccupe pas tellement de l'importance de son salaire, mais ne supporte pas de dépenser l'argent qu'il gagne. | AA 09 l.489 |
+| 51-55 | Très fiable sauf s'il subit un État Brisé pour quelque raison que ce soit. Il gère ce traumatisme en tombant dans une addiction à ; la mystracine qui était jusque-là sous contrôle. | AA 09 l.490 |
+| 56-60 | Plutôt prétentieux sur le plan intellectuel. Cite Leonardo da Miragliano et Jacopo Tarradasch toutes les dix phrases. Suggère de ; partir à l'aventure dans des pays étrangers pas parce qu'il pense que ce sera lucratif, mais parce qu'il a beaucoup entendu parler de ; la délicieuse et authentique gastronomie locale. | AA 09 l.491 |
+| 61-65 | Clame bruyamment son avis sur un problème social en vogue au sujet duquel son opinion est passionnée. | AA 09 l.492 |
+| 66-71 | Transporte avec lui un luth bon marché qui sonne constamment désaccordé. Le sort pour pousser la chansonnette à la moindre occasion. | AA 09 l.493 |
+| 72-75 | Mythomane terrifié à l'idée d'admettre qu'il a fait quoi que ce soit de mal et qui méprise tout le monde. | AA 09 l.494 |
+| 76-79 | Incapable d'occuper un poste de commandement, mais fournit constamment des conseils inutiles à ceux qui occupent ces postes. | AA 09 l.495 |
+| 80-86 | Enthousiaste et créatif avec beaucoup d'idées. Ces idées ne sont pas toutes constructives, mais certaines en valent la peine et il est ; satisfait si ses camarades les adoptent, sans pour autant désirer de louanges ou de récompense. | AA 09 l.496 |
+| 87-92 | Mécréant et fier de l'être. Ne respecte pas les croyances spirituelles des autres et fait pleuvoir un dédain cynique sur toute conversation ; parlant de principes ou de valeurs. | AA 09 l.497 |
+| 93-96 | Insolent et se moque de tous ceux qui l'entourent. Pense que les gens qui sont offensés devraient arrêter de pleurnicher pour rien. ; Cependant, il est lui-même très susceptible et trouve intolérables les taquineries même les plus gentilles envers lui. | AA 09 l.498 |
+| 97-00 | Imperturbable face au danger et aux épreuves. A déjà tout vu et son regard infiniment blasé le prouve. | AA 09 l.499 |

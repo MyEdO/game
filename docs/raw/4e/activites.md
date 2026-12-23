@@ -7,6 +7,7 @@
 > Conventions d'abréviation : voir [`sources.md`](../sources.md).
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 - [Activités de criminel — DSLF 40](#activités-de-criminel--dslf-40)
+- [Activités confiées à un mercenaire — HOW 02, 09, 14, 18](#activités-confiées-à-un-mercenaire--how-02-09-14-18)
 
 ---
 
@@ -1554,3 +1555,36 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 > « Whether a member of high society or the lowliest thief, the wrong word in the right ear can make or break a reputation. A Thief wishing a rival to come under suspicion may share news of a recent break-in. A Charlatan, hoping to make a mark reliant upon them, might whisper a few rumours about their fellow's recent run of ill luck. Whatever the reason, disinformation is power. » — DSLF 040 l.35
 
 > « Characters may attempt to raise or lower the Status of an individual by spreading rumours. After choosing the rumour they wish to spread, they must make a **Hard (-20) Charm** Test. On a success, the rumour spreads through the town, raising or lowering a target's Status by one level for a week. For every additional +2 SL the Test is achieved by, the Character may add an additional detail to the rumour as it grows in the telling. However, for each -2 SL the Test is failed by, people assume the opposite of whatever the rumours suggest, meaning if a Character tries to lower someone's Status, it is raised instead. On an Impressive Failure or worse, the Character gains a reputation for spreading gossip. » — DSLF 040 l.37
+
+---
+
+## Activités confiées à un mercenaire — HOW 02, 09, 14, 18
+
+**Source :** HOW 02 l.15-17, HOW 09 l.7, HOW 14 l.7, HOW 18 l.7
+
+### Règle
+
+#### Le déroulé › Confier une Activité
+
+**Un mercenaire peut t'aider à faire une Activité, ou la faire pour toi**, contre paiement. Même pendant que tu es en pleine aventure. (HOW 02 l.17)
+
+- **Le trouver** : il est toujours libre, sauf s'il est déjà pris. S'il te fait confiance, il peut demander moins. (HOW 02 l.17)
+- **Certains préfèrent** un service ou un objet à l'argent. (HOW 02 l.17)
+
+| Spécialiste | Activité | Ce que change son aide |
+|---|---|---|
+| **Espion** | *Observer une cible*, *Dernières nouvelles* | Accessible (+20) au lieu d'Intermédiaire (+0). Tu dois l'accompagner. Ou il la fait seul |
+| **Maître des bonnes manières** | *Réputation* | Moitié prix, et +10 au Test. Sur un Échec Stupéfiant, il prend ses distances |
+| **Pisteuse** | *Entraînement* en Pistage ou en Chevaucher | Le prix ordinaire, ou un service |
+
+(HOW 09 l.7, HOW 14 l.7, HOW 18 l.7)
+
+### Preuves
+
+> « Each NPC can help with, or even carry out, specific Endeavours on the Characters' behalf, for a price. Their services can be engaged both during the Between Adventures phase, or while the Characters are otherwise occupied with an adventure. The party can take care of business while, for example, Liriwen Amberbloom gathers information on a mark for them. As Hirelings make their living by their talents, you will always be able to hire them for this purpose, unless they are otherwise engaged, but gaining their trust may reduce the costs required. Some NPCs do not value coin as highly as others, preferring to trade goods or services in kind. » — HOW 02 l.17
+
+> « Liriwen can be hired to either help with the **Study a Mark** or **The Latest News** Endeavours (WFRP, page 201), or carry them out on the Characters' behalf. Having him assist changes them from a **Challenging (+0)** to an **Average (+20)** Test but requires the employing Character to accompany him. » — HOW 09 l.7
+
+> « Henrietta can be hired for etiquette training, assisting in the **Reputation** Endeavour. Doing so reduces the cost of the Endeavour to half the Character's maximum Earning income and changes the Career Skill Test from **Challenging (+0)** to **Easy (+10)**. Scoring an Astounding Failure, however, makes Henrietta try to distance herself from the Character. » — HOW 14 l.7
+
+> « Angela does not care for coin, and can only be hired on a favour-for-a-favour basis. However, she does accept payment as per the **Training** rules (WFRP, page 199) for the purpose of this Endeavour. » — HOW 18 l.7

@@ -120,6 +120,16 @@ Entrée de l'Atlas 4e qui correspond : [Ambitions](creation.md#ambitions) (Ambit
 
 **Source :** Lustria 82 l.3-35
 
+### Règle
+
+#### Un lieu saturé › En Lustrie
+
+**Tes DR de Focalisation comptent double** : *Ghur* dans la jungle, *Ghyran* sur les fleuves et dans les marais. (Lustria 82 l.13, Lustria 82 l.35)
+
+**Une Focalisation critique** y donne une Incantation Imparfaite Majeure au lieu d'une Mineure. Avec *Harmonisation aethyrique*, elle reste Mineure. (Lustria 82 l.13, Lustria 82 l.35)
+
+### Preuves
+
 Quatre habitats sont décrits : jungle (Lustria 82 l.5), montagnes (Lustria 82 l.15), plaines méridionales de Culchan (Lustria 82 l.21), marais et bassins fluviaux (Lustria 82 l.27). La jungle est dite hostile aux sang-chaud, avec des contraintes que le texte ne chiffre pas (Lustria 82 l.9) :
 
 > « The Lustrian jungle is a hostile environment for warmblooded Characters. The moisture makes it difficult to start campfires or light torches. Once successfully lit, the high oxygen causes fires to burn bright and quickly consume their fuel. High temperatures cause Characters to consume more liquid in order to maintain hydration. » — Lustria 82 l.9
@@ -145,6 +155,315 @@ Entrées de l'Atlas 4e qui correspondent : [Focalisation Critique](magie.md#foca
 ## Table lustrienne des Classes et Carrières
 
 **Source :** Lustria 82 l.37-122
+
+### Règle
+
+#### 2. Carrière › Tirage en Lustrie : Humain
+
+**Pour qui vit en Lustrie depuis un moment.** Un nouveau venu peut garder la table habituelle. (Lustria 82 l.41)
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02 | Ingénieur |
+| 03–04 | Interprète |
+| 05 | Nonne |
+| 06 | Médecin |
+| 07–11 | Prêtre |
+| 12–13 | Érudit |
+| 14 | Sorcier |
+| 15 | Agitateur |
+| 16–17 | Artisan |
+| 18–19 | Mendiant |
+| 20 | Enquêteur |
+| 21–22 | Marchand |
+| 23–24 | Ratier |
+| 25 | Bourgeois |
+| 26 | Milicien |
+| 27 | Conseiller |
+| 28 | Artiste |
+| 29 | Duelliste |
+| 30 | Émissaire |
+| 31 | Noble |
+| 32–34 | Serviteur |
+| 35 | Espion |
+| 36 | Intendant |
+| 37 | Bailli |
+| 38 | Sorcier de village |
+| 39 | Herboriste |
+| 40–41 | Chasseur |
+| 42 | Mineur |
+| 43 | Oracle |
+| 44 | Éclaireur |
+| 45–48 | Villageois |
+| 49 | Chasseur de primes |
+| 50–51 | Saltimbanque |
+| 52–53 | Flagellant |
+| 54 | Messager |
+| 55 | Colporteur |
+| 56–57 | Survivaliste |
+| 58–59 | Défricheur |
+| 60 | Répurgateur |
+| 61 | Batelier |
+| 62 | Nautonier |
+| 63–64 | Patrouilleur fluvial |
+| 65–66 | Femme du fleuve |
+| 67–70 | Marin |
+| 71 | Contrebandier |
+| 72–73 | Débardeur |
+| 74 | Naufrageur |
+| 75–76 | Entremetteur |
+| 77 | Charlatan |
+| 78 | Receleur |
+| 79–81 | Pilleur de tombes |
+| 82–84 | Hors-la-loi |
+| 85 | Rançonneur |
+| 86–87 | Voleur |
+| 88 | Sorcier dissident |
+| 89–90 | Cavalier |
+| 91 | Garde |
+| 92 | Chevalier |
+| 93–94 | Gladiateur |
+| 95 | Spadassin |
+| 96–99 | Soldat |
+| 00 | Prêtre guerrier |
+
+(Lustria 82 l.47-110)
+
+**Riverains** : avec *La Mer des Griffes*, remplace-les par les Côtiers. (Lustria 82 l.116)
+
+#### 2. Carrière › Tirage en Lustrie : Norse
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Interprète |
+| 02 | Nonne |
+| 03–04 | Érudit |
+| 05–06 | Agitateur |
+| 07–09 | Artisan |
+| 10–11 | Mendiant |
+| 12–13 | Marchand |
+| 14 | Ratier |
+| 15–16 | Conseiller |
+| 17 | Artiste |
+| 18 | Noble |
+| 19–24 | Serviteur |
+| 25–27 | Herboriste |
+| 28–31 | Chasseur |
+| 32 | Oracle |
+| 33–35 | Éclaireur |
+| 36–40 | Villageois |
+| 41–42 | Saltimbanque |
+| 43 | Messager |
+| 44 | Colporteur |
+| 45–47 | Survivaliste |
+| 48–51 | Défricheur |
+| 52–53 | Ratisseur de plages |
+| 54–56 | Nautonier côtier |
+| 57–64 | Marin côtier |
+| 65–69 | Naufrageur |
+| 70 | Charlatan |
+| 71–73 | Hors-la-loi |
+| 74–77 | Voleur |
+| 78–82 | Sorcier dissident |
+| 83–85 | Cavalier |
+| 86–89 | Gladiateur |
+| 90–92 | Spadassin |
+| 93–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### 2. Carrière › Tirage en Lustrie : Nain
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–04 | Ingénieur |
+| 05–06 | Interprète |
+| 07 | Médecin |
+| 08–09 | Érudit |
+| 10–11 | Agitateur |
+| 12–17 | Artisan |
+| 18 | Mendiant |
+| 19–20 | Enquêteur |
+| 21–25 | Marchand |
+| 26 | Ratier |
+| 27–28 | Bourgeois |
+| 29–30 | Milicien |
+| 31–32 | Conseiller |
+| 33 | Artiste |
+| 34 | Duelliste |
+| 35–36 | Émissaire |
+| 37 | Noble |
+| 38 | Serviteur |
+| 39 | Espion |
+| 40 | Intendant |
+| 41 | Bailli |
+| 42–43 | Chasseur |
+| 44–48 | Mineur |
+| 49 | Éclaireur |
+| 50–53 | Villageois |
+| 54–56 | Chasseur de primes |
+| 57–58 | Saltimbanque |
+| 59–60 | Messager |
+| 61 | Colporteur |
+| 62–65 | Survivaliste |
+| 66–67 | Défricheur |
+| 68 | Batelier |
+| 69 | Nautonier |
+| 70–71 | Femme du fleuve |
+| 72–74 | Marin |
+| 75 | Contrebandier |
+| 76–77 | Débardeur |
+| 78 | Naufrageur |
+| 79–80 | Receleur |
+| 81–82 | Hors-la-loi |
+| 83 | Rançonneur |
+| 84 | Voleur |
+| 85–86 | Garde |
+| 87–89 | Gladiateur |
+| 90–92 | Spadassin |
+| 93–95 | Soldat |
+| 96–00 | Tueur |
+
+(Lustria 82 l.47-110)
+
+#### 2. Carrière › Tirage en Lustrie : Halfling
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02 | Ingénieur |
+| 03–04 | Interprète |
+| 05–06 | Médecin |
+| 07–08 | Érudit |
+| 09–10 | Agitateur |
+| 11–15 | Artisan |
+| 16–19 | Mendiant |
+| 20–21 | Enquêteur |
+| 22–25 | Marchand |
+| 26–28 | Ratier |
+| 29–30 | Bourgeois |
+| 31–32 | Milicien |
+| 33 | Conseiller |
+| 34–35 | Artiste |
+| 36 | Émissaire |
+| 37–42 | Serviteur |
+| 43 | Espion |
+| 44 | Intendant |
+| 45 | Bailli |
+| 46–48 | Herboriste |
+| 49–50 | Chasseur |
+| 51 | Mineur |
+| 52 | Éclaireur |
+| 53–56 | Villageois |
+| 57 | Chasseur de primes |
+| 58–60 | Saltimbanque |
+| 61–62 | Messager |
+| 63 | Colporteur |
+| 64–65 | Survivaliste |
+| 66–68 | Défricheur |
+| 69 | Batelier |
+| 70 | Nautonier |
+| 71 | Patrouilleur fluvial |
+| 72–73 | Femme du fleuve |
+| 74–76 | Marin |
+| 77–79 | Contrebandier |
+| 80–82 | Débardeur |
+| 83–84 | Entremetteur |
+| 85 | Charlatan |
+| 86 | Receleur |
+| 87–89 | Pilleur de tombes |
+| 90 | Hors-la-loi |
+| 91 | Rançonneur |
+| 92–95 | Voleur |
+| 96 | Garde |
+| 97 | Gladiateur |
+| 98–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### 2. Carrière › Tirage en Lustrie : Haut elfe
+
+| 1d100 | Carrière |
+|---|---|
+| 01–02 | Apothicaire |
+| 03–05 | Interprète |
+| 06–07 | Médecin |
+| 08–11 | Érudit |
+| 12–15 | Sorcier |
+| 16–18 | Artisan |
+| 19 | Enquêteur |
+| 20–24 | Marchand |
+| 25–26 | Bourgeois |
+| 27 | Milicien |
+| 28–29 | Conseiller |
+| 30 | Artiste |
+| 31 | Duelliste |
+| 32–33 | Émissaire |
+| 34–36 | Noble |
+| 37–38 | Espion |
+| 39 | Intendant |
+| 40–41 | Herboriste |
+| 42–44 | Chasseur |
+| 45–46 | Oracle |
+| 47–52 | Éclaireur |
+| 53–54 | Chasseur de primes |
+| 55–57 | Saltimbanque |
+| 58 | Messager |
+| 59–60 | Survivaliste |
+| 61–63 | Défricheur |
+| 64 | Batelier |
+| 65–69 | Marin |
+| 70–79 | Contrebandier |
+| 80 | Débardeur |
+| 81–82 | Entremetteur |
+| 83–85 | Charlatan |
+| 86–88 | Hors-la-loi |
+| 89–91 | Cavalier |
+| 92–93 | Garde |
+| 94 | Chevalier |
+| 95–96 | Gladiateur |
+| 97 | Spadassin |
+| 98–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+#### 2. Carrière › Tirage en Lustrie : Elfe sylvain
+
+| 1d100 | Carrière |
+|---|---|
+| 01–02 | Interprète |
+| 03 | Érudit |
+| 04–07 | Sorcier |
+| 08–11 | Artisan |
+| 12–14 | Conseiller |
+| 15–17 | Artiste |
+| 18–23 | Émissaire |
+| 24–28 | Noble |
+| 29–31 | Espion |
+| 32–37 | Herboriste |
+| 38–46 | Chasseur |
+| 47–51 | Oracle |
+| 52–62 | Éclaireur |
+| 63–64 | Chasseur de primes |
+| 65–68 | Saltimbanque |
+| 69–70 | Messager |
+| 71–74 | Survivaliste |
+| 75–78 | Défricheur |
+| 79 | Naufrageur |
+| 80–85 | Hors-la-loi |
+| 86–89 | Cavalier |
+| 90–91 | Garde |
+| 92–93 | Chevalier |
+| 94–95 | Gladiateur |
+| 96–00 | Soldat |
+
+(Lustria 82 l.47-110)
+
+### Preuves
+
+**Coquilles du livre, corrigées dans la table :** Nain Débardeur 76–77, Halfling Débardeur 80–82, Haut elfe Contrebandier 70–79 : sans cela, des résultats du dé se recouvrent ou manquent.
 
 Pour un tirage aléatoire de Classe et de Carrière en Lustrie, la table du livre remplace celle du livre de base (Lustria 82 l.39) :
 
@@ -416,6 +735,25 @@ Défaut au Source : « If a Player generates of Coachman » (Lustria 82 l.454).
 ## Personnages ogres en Lustrie
 
 **Source :** Lustria 82 l.370-384
+
+### Règle
+
+#### 2. Carrière › Tirage en Lustrie : Ogre
+
+**Utilise la table des Ogres.** Tu peux ensuite changer de Carrière : (Lustria 82 l.374)
+
+| Tu as tiré | Tu peux prendre |
+|---|---|
+| Chasseur de primes | Défricheur |
+| Colporteur | Survivaliste |
+| Mendiant | Ratisseur de plages |
+| Saltimbanque | Chansonnier |
+| Marin | Marin côtier |
+| Débardeur | Artilleur de navire |
+
+(Lustria 82 l.376-384)
+
+### Preuves
 
 > « Rules for playing Ogre Characters can be found in **Archives of the Empire Volume II**. » — Lustria 82 l.372
 

@@ -71,6 +71,9 @@
 - [Voyage en pleine nature : ruines, monolithes et tombes — DSLF 114](#voyage-en-pleine-nature--ruines-monolithes-et-tombes--dslf-114)
 - [Voyage souterrain — LSS 34 à 37](#voyage-souterrain--lss-34-à-37)
 - [Véhicules à vapeur nains — DPG 21, 28 à 30](#véhicules-à-vapeur-nains--dpg-21-28-à-30)
+- [Voyager en Sylvanie — SYL 09, 10, 11](#voyager-en-sylvanie--syl-09-10-11)
+- [Piloter un dirigeable — EER 014](#piloter-un-dirigeable--eer-014)
+- [Le Carroburg, bateau de la Marine — EER 066](#le-carroburg-bateau-de-la-marine--eer-066)
 
 ---
 
@@ -2562,7 +2565,7 @@ Un Personnage tenant un rôle lance pour tous ceux du même rôle ; si les PJ ti
 
 **Il commence à 75**, et se recalcule une fois par semaine. Inutile si presque tout l'équipage est joué, ou dévoué à une cause. (MDG 14 l.137, MDG 14 l.141, MDG 14 l.143)
 
-| Moral | Commandement du capitaine | Tests d'équipage | Désertent à terre |
+| Moral | Test du capitaine | Test d'équipage | À terre, partent |
 |---|---|---|---|
 | 101 ou plus | +2 DR | +1 DR | |
 | 76 à 100 | +1 DR | | |
@@ -4191,6 +4194,20 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 - **Monitor** : un canon à flammes remplace souvent un Briseur, contre les navires en bois. (DPG 30 l.85)
 - **Cuirassé et Dreadnought** : à l'abordage, l'équipage tire par de petits sabords, à la couleuvrine, au canon à salves ou à l'arbalète. (DPG 30 l.95, DPG 30 l.103)
 
+#### Sur l'eau › Les torpilles
+
+- **Quatre par Nautilus**, à tirer en surface ou sous l'eau. (DPG 30 l.151)
+- **Une torpille** : portée 1 000 mètres, Dégâts +14, *Dévastatrice*, *Dangereuse*, Recharge 5. Elle vaut 500 CO, Exotique, et pèse 100. (DPG 30 l.157)
+- **Tirer** : Projectiles (Ingénierie) (+0). Un échec la fait manquer. Un échec sur un double, c'est un incident : (DPG 30 l.159)
+
+| 1d100 | Incident |
+|---|---|
+| 01–45 | Le moteur cale. Tu peux réessayer dans 1d3 Rounds |
+| 46–85 | Elle n'explose pas |
+| 86–00 | Elle se coince dans le tube, amorcée. L'équipage a 2d3 Rounds pour l'éjecter ou arrêter sa minuterie |
+
+(DPG 30 l.165-167)
+
 #### Sur l'eau › Plonger avec le Nautilus
 
 - **Jusqu'à 30 mètres, pendant une heure.** (DPG 30 l.115)
@@ -4291,3 +4308,475 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 > « A Nautilus Submersible can push itself to greater depths of 30 yards, but doing so places extraordinary pressure upon the vessel's hull. The Nautilus makes a **Challenging (+0) Toughness** Test every 10 minutes or so it spends at lower depths, with increased difficulties for extreme depths. If the Test is failed, the vehicle suffers 30 Wounds from springing leaks and the buckling hull. A trained crew can make Sail (Nautilus) and Trade (Engineer) Tests to anticipate the submersible's limits, safely resurfacing before Toughness Tests become necessary. » — DPG 30 l.119
 
 > « Submersibles normally have a crew complement of 20, but finding sufficient crew can sometimes be difficult. While the Dwarfs of Barak Varr can overcome the traditional Dawi aversion to not being on or under land, the idea of going under the water is too much for most. The assumption is that a Dwarf must be somewhat unhinged to actually want to do this. » — DPG 30 l.121
+
+---
+
+## Voyager en Sylvanie — SYL 09, 10, 11
+
+**Source :** SYL 09 l.35-47, SYL 09 l.51-76, SYL 09 l.102-106, SYL 09 l.130-145, SYL 10 l.25-40, SYL 11 l.29-44
+
+### Règle
+
+#### Quand lancer › Combien de fois par jour
+
+| Tu voyages | Événements |
+|---|---|
+| **À pied, sur la route** | 1 |
+| **En coche ou à cheval** | 2 |
+| **Sur un fleuve** | 1 |
+| **En forêt ou en vallée** | 2 |
+| **En marais** | 2 |
+
+(SYL 09 l.51-55, SYL 09 l.130, SYL 10 l.25, SYL 11 l.29)
+
+#### Événements › Sur la route
+
+| 1d10 | Événement |
+|---|---|
+| 1 | Un loup égorgé, plein de vers |
+| 2 | Une famille de marchands méfiants, arme à portée. Ils commercent et bavardent |
+| 3 | Des Nains de Zhufbar, armés et tendus. Ils donnent des nouvelles |
+| 4 | Une cabane en ruine : six squelettes de Gobelins autour d'un humain, et 2d10 pistoles dans la boue |
+| 5 | Morrsleib paraît, le sol brille de malepierre. S'attarder ou en prendre : Test de Résistance Intermédiaire (+0), ou 1 point de Corruption |
+| 6 | Un coche noir et six chevaliers. Dedans, un jeune noble arrogant |
+| 7 | Un corps confié à la rivière. Un Test de Savoir (Sylvanie) : c'est pour qu'il ne revienne pas |
+| 8 | Six pèlerins qui gardent leurs distances : des mutants en route pour Drakenhof |
+| 9 | Un sanctuaire brisé. Un fidèle de Taal, d'Ulric ou de Sigmar qui prie perd 1 point de Péché |
+| 10 | Des affamés qui mendient, peut-être en train de devenir goules |
+
+(SYL 09 l.67-76)
+
+#### Événements › Sur le fleuve
+
+| 1d10 | Événement |
+|---|---|
+| 1 | Des marécages : lance plutôt sur la table des marais |
+| 2 | La coque s'encrasse. −1 DR pour manœuvrer et −1 en Mouvement, jusqu'à un nettoyage au mouillage |
+| 3 | Un obstacle. Test de manœuvre Complexe (−10) du pilote ; raté, 12 Dégâts plus les DR, et 20 % de chances de s'échouer |
+| 4 | Échoué : 12 Dégâts à la coque. Pour repartir, un Test de Force réduit de l'Encombrement total du bateau. Bêtes et gens peuvent aider |
+| 5 | Des caisses dans les roseaux : 1d10 d'Encombrement de marchandise ordinaire, à 1 CO par point |
+| 6 | Une pieuvre des marais, ou 1 à 3 stirpikes ou trolls des rivières |
+| 7 | Deux barges emmêlées, deux équipages qui croient à une embuscade |
+| 8 | Quelqu'un suit depuis la rive. La nuit, il monte voler un petit objet |
+| 9 | Un filet d'algues plein de cadavres : 4d10 CO à fouiller. Sur 1 avec 1d10, 1d10 zombies montent à bord |
+| 10 | Une lueur sous l'eau. Qui s'approche fait un Test de Force Intermédiaire (+0) ; raté, il passe par-dessus bord, *Empêtré* autant que ses DR d'échec, et se noie. Force 45 en face |
+
+(SYL 09 l.136-145)
+
+#### Événements › En forêt et en vallée
+
+| 1d10 | Événement |
+|---|---|
+| 1 | Un tertre fermé d'une pierre runique, une voix qui supplie. Dedans, un cadavre et un pendentif d'or |
+| 2 | Un cercle de pierres levées, plein de magie |
+| 3 | Des fortifications en ruine, bonnes pour camper une fois fouillées |
+| 4 | Un camp de Striganis qui invitent pour la nuit. Leur nuire : 1 point de Corruption |
+| 5 | Des formes suivent entre les arbres |
+| 6 | Un homme fiévreux dans une cage. Mal surveillé, il mord : Test de Résistance Intermédiaire (+0), ou *Blessure Purulente* |
+| 7 | Un enfant pleure, toujours plus loin. Peut-être un spectre ou une banshee |
+| 8 | Des poupées de bois à vos visages, pendues à un arbre |
+| 9 | Une source noire et puante |
+| 10 | Un brouillard qui sépare le groupe, si personne n'agit tout de suite |
+
+(SYL 10 l.31-40)
+
+#### Événements › Dans les marais
+
+| 1d10 | Événement |
+|---|---|
+| 1 | Un coffre oublié, qui sent la mort |
+| 2 | Une armure sur un épouvantail : plastron et brassards, *Partielle* |
+| 3 | Des fleurs jaunes tachées de rouge. En cueillir une : 1 Blessure |
+| 4 | Une douzaine de squelettes dans la vase, immobiles |
+| 5 | Des esprits prennent leur dîme. Test opposé de Perception contre un Escamotage de 50 ; raté, un petit objet disparaît |
+| 6 | Un fantôme en grande armure, qui regarde et s'en va |
+| 7 | Un tapis de tritons mutants. Test d'Esquive Intermédiaire (+0), ou 1 point de Corruption |
+| 8 | Des yeux morts dans l'eau. Qui les croise : Test de Calme Intermédiaire (+0), ou Exposition Mineure à la Corruption |
+| 9 | Une statue brisée. Un Test d'Orientation Intermédiaire (+0) montre la route d'un village |
+| 10 | Un prêtre de Byorlak. Il indique la route et tient à une prière au sanctuaire |
+
+(SYL 11 l.35-44)
+
+#### Bateaux et auberges › Bateaux de Sylvanie
+
+| Bateau | Prix | Équip. | Voile | Rames | Man. |
+|---|---|---|---|---|---|
+| **Barque à perche** | 4 CO | 2 | – | 3 (1) | – |
+| **Barge à fond plat** | 335 CO | 4 | 3 (3) | 3 (4) | – |
+| **Péniche strigani** | 825 CO | 4 | 4 (3) | 4 (4) | +2 DR |
+
+(SYL 09 l.104-106)
+
+- **Barque à perche** : taille 12, Endurance 30, 10 Blessures, porte 40. (SYL 09 l.104)
+- **Barge à fond plat** : taille 25, Endurance 45, 75 Blessures, porte 400. (SYL 09 l.105)
+- **Péniche strigani** : taille 30, Endurance 45, 90 Blessures, porte 500. Sa coque est lissée. (SYL 09 l.106)
+
+#### Bateaux et auberges › Prix des auberges
+
+| Article | Prix | Disponibilité |
+|---|---|---|
+| Pinte de bière | 5 sous | Commune |
+| Tonnelet de bière | 5 pistoles | Commune |
+| Repas | 1 pistole 6 sous | Commune |
+| Rations, 1 jour | 3 pistoles 1 sou | Limitée |
+| Chambre commune, la nuit | 15 sous | Commune |
+| Chambre privée, la nuit | 1 pistole 10 sous | Limitée |
+| Écurie, la nuit | 1 pistole 3 sous | Commune |
+| Verre d'alcool | 6 sous | Commune |
+| Bouteille d'alcool | 2 pistoles | Limitée |
+| Verre de vin | 6 sous | Commune |
+| Bouteille de vin | 1 pistole | Limitée |
+
+(SYL 09 l.37-47)
+
+### Preuves
+
+| Item | Cost | Enc | Availability | SYL 09 l.35 |
+|---|---|---|---|---|
+| Ale, Pint | 5d | 0 | Common | SYL 09 l.37 |
+| Ale, Keg | 5/– | 2 | Common | SYL 09 l.38 |
+| Meal | 1/6 | 0 | Common | SYL 09 l.39 |
+| Rations, 1 day | 3/1 | 0 | Scarce | SYL 09 l.40 |
+| Room, common/night | 15d | – | Common | SYL 09 l.41 |
+| Room, private/night | 1/10 | – | Scare | SYL 09 l.42 |
+| Spirits, bottle | 2/– | 0 | Scarce | SYL 09 l.43 |
+| Spirits, drink | 6d | 0 | Common | SYL 09 l.44 |
+| Stables/night | 1/3 | – | Common | SYL 09 l.45 |
+| Wine, bottle | 1/– | 0 | Scarce | SYL 09 l.46 |
+| Wine, drink | 6d | – | Common | SYL 09 l.47 |
+
+> « When the Characters are travelling by road, roll on the Sylvania » — SYL 09 l.51
+
+> « Road Events Table for each day they are travelling on foot. If » — SYL 09 l.53
+
+> « travelling by coach or horse, roll twice instead. » — SYL 09 l.55
+
+> « The Characters arrive at The Crooked House coaching inn after a hard day's travel. Like many Sylvanian coaching inns, it is spread over two storeys with the lower storey beneath ground level. There is an unsettling feeling within — Characters with *Second Sight* can see a wisps of Shyish rising from the surfaces. The inn is half full of travellers and locals, all served by the Kruger family, headed by Ilsa and Siegfried. Despite the modest bustle, the atmosphere remains subdued, overshadowed by a rough-looking group occupying a corner. The locals know they are bandits but are unwilling to speak out against them for fear of violence. » — SYL 09 l.59
+
+> « The locals believe the inn is haunted by the spirit of a traveller, an Altdorf cloth merchant, killed in a recent fight. Some guests have gone missing since the death, but the Krugers have managed to keep this quiet from the travellers so far. In truth, the inn is built upon a barrow, and the cellar leads down into the tomb where a restless Cairn Wraith rises at night to take its due from the living — the Krugers are generational stewards of this restless spirit. » — SYL 09 l.61
+
+| D10 | Result | SYL 09 l.65 |
+|---|---|---|
+| 1 | **Carcass.** The maggot filled carcass of a wolf, its throat ripped out, lies on the side of the road. | SYL 09 l.67 |
+| 2 | **Traders.** Hailing the Characters warily, a family of itinerant traders passes by on their wagon. Made of thick wood, there are symbols of protection hidden in the brightly painted panels, and bunches of wild garlic and daemonsroot hang from the side. They are willing to trade and talk but weapons are always near to hand. | SYL 09 l.68 |
+| 3 | **Dwarfs Abroad.** A group of heavily armed dwarfs wearing the heraldry of the thanes of Zhufbar march towards the Characters, their hands on their weapons. They are tense and wary, but willing to share news of the road. | SYL 09 l.69 |
+| 4 | **Ruins.** The ruins of a woodsman’s cottage stand by the side of the road. The doorway has been blocked by debris, although it is easily pushed aside. The bones of six goblins lie scattered around a human skeleton, and 2D10 silver shillings can be seen in the dirt. | SYL 09 l.70 |
+| 5 | **Corrupted Land.** The afternoon sky suddenly turns dark, the ghost of Morrsleib appearing large, glaring balefully down. In its light, cracks of faint green can be seen running across the ground. The ground here is infused with warpstone. If a Character tries to obtain the warpstone or spends too long here, they must make a Challenging (+0) Endurance Test or gain 1 Corruption Point. | SYL 09 l.71 |
+| 6 | **Coach.** A black coach, its windows covered with thick red velvet, escorted by six knights, thunders past. Its occupant is a young noble, arrogant and aggressive, his head full of tales of the vampire counts, or the pressing need to deny their existence. | SYL 09 l.72 |
+| 7 | **Funeral.** A group of villagers, praying and holding religious icons, stand atop an old stone bridge crossing a fast-flowing river. Stopping their prayers, they lower a body, wrapped in linen, into the river where it is swept away. The villagers stand aside to let the Characters pass, staring at them. They do not move until the Characters are out of sight. Any Character who passes a Lore (Sylvania) Test knows this is a rite intended to send the spirit of the dead far away lest they rise again. | SYL 09 l.73 |
+| 8 | **Pilgrims.** Six pilgrims clad in heavy robes and waving censors pass the Characters on the road, but stay as far away as they can. These travellers, afraid and naïve, are mutants heading to Drakenhof for a new life. | SYL 09 l.74 |
+| 9 | **Shrine.** A roadside shrine, common outside of Sylvania, still stands by the side of the road. Its religious iconography has been smashed away, and the walls are cracked and broken. Even so, offerings have been left and those inside feel at peace — Characters pledged to Taal, Ulric, or Sigmar who stop and pray lose one Sin Point. | SYL 09 l.75 |
+| 10 | **A Penny Sir.** A pack of starving locals emerge from the side of the road, begging for alms — their drawn appearances and bloodstained clothes could be a result of the various sores… or they could be beginning to devolve into ghouls. | SYL 09 l.76 |
+
+| Boat | Cost | Crew | M (Sail) | M (Oar) | Man | Size | T | W | Carries | Traits | SYL 09 l.102 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Punt | 4 GC | 2 | - | 3 (1) | - | 12 | 30 | 10 | 40 | – | SYL 09 l.104 |
+| Flat Bottomed Barge | 335 GC | 4 | 3 (3) | 3 (4) | - | 25 | 45 | 75 | 400 | – | SYL 09 l.105 |
+| Strigani Narrowboat | 825 GC | 4 | 4 (3) | 4 (4) | +2 SL | 30 | 45 | 90 | 500 | Smoothing | SYL 09 l.106 |
+
+> « When the Characters are travelling by river, roll on the Sylvania River Events Table once for each day they are travelling. » — SYL 09 l.130
+
+| 1D10 | Result | SYL 09 l.134 |
+|---|---|---|
+| 1 | **Marshland.** The river widens across a wide flood plane and becomes choked with muddly shallows. Roll instead on the Sylvania Marshes and Fens Events Table (page 27). | SYL 09 l.136 |
+| 2 | **Fouling.** Heavy clumps of river weed and other less pleasant river detritus have begun to accumulate on the hull. The boat suffers -1 SL to Boat Handling Tests, and -1 Movement Characteristic until it can be properly cleaned at a suitable mooring. | SYL 09 l.137 |
+| 3 | **Collision.** A Character spots a sharp obstruction jutting out of the river channel. The pilot must pass an immediate Difficult (-10) Manoeuvre Test (a Row or Sail Test appropriate to the craft, modified by the boat’s Man rating). If failed, the boat suffers 12 + SL damage. In addition, there is a 20% chance of becoming Grounded (see below). | SYL 09 l.138 |
+| 4 | **Grounded.** The boat comes to a shuddering halt, taking 12 Damage to the hull (modified by Toughness and Armour). The vessel needs to be dragged clear of the obstruction in order to be refloated. This requires a successful Strength Test with a penalty equal to the total Encumbrance of the boat and its cargo. Any number of characters and draft animals can assist. | SYL 09 l.139 |
+| 5 | **Jetsam.** Some crates are spotted snared in reeds along the bank. If fished out they contain 1D10 Encumbrance of a common trade cargo (wool, timber, ore, or wine). These goods can be traded in a sufficiently large settlement at a value of 1 GC per Encumbrance. | SYL 09 l.140 |
+| 6 | **River Monsters.** The vessel comes under attack from a bog octopus. Alternatively, use 1-3 Stirpike or River Trolls (see Imperial Zoo, pages 36 and 49). | SYL 09 l.141 |
+| 7 | **Argy-Bargy.** Two barges have collided ahead and become entangled. Both crews are belligerent, paranoid, and convinced the other is setting them up for an ambush, which the arrival of the Characters appears to confirm. | SYL 09 l.142 |
+| 8 | **Observer.** Someone — or something — is following the boat along the riverbank. Whoever is watching them is content to watch for now, but when the characters stop for the night, they clamber aboard and try to make off with some small item. | SYL 09 l.143 |
+| 9 | **Ensnared.** The boat snags on a dense mesh of river weeds, which drags it to a sudden halt. As the tangled mass is pulled from the water, it reveals a grisly haul of decomposed body parts caught within the webbing. Freeing the vessel will take several minutes of cutting, though anyone with a strong stomach could use the time to sift through the remains and recover valuables worth 4d10 GC. Roll a d10 — on a result of 1, the dead do not lie still and 1d10 zombies begin to climb up through the mesh, hauling themselves aboard the vessel. | SYL 09 l.144 |
+| 10 | **Lighting the Depths.** A Character’s attention is drawn to what looks like a light beneath the surface. If they attempt to investigate, spectral hands reach out and grab the unlucky individual. The Character must pass a Challenging (+0%) Strength Test or be pulled overboard, receive a number of Entangled Conditions equal to the number of SL of the failed Test, and begin drowning. The Character must use the Grapple rules to attempt to free themselves, and other Characters can only assist by jumping overboard themselves. All opposed Tests are made against an entity with a Strength Characteristic of 45. | SYL 09 l.145 |
+
+> « When the Characters are travelling cross country roll twice on the Sylvania Forests and Valleys Events Table for each day they travel. » — SYL 10 l.25
+
+| 1D10 | Result | SYL 10 l.29 |
+|---|---|---|
+| 1 | **Barrow.** The Characters pass a small hill with an entrance barred by a rune-carved stone. A whispering voice calls out from within, pleading for help. If the Characters move the stone blocking the entrance and explore the barrow, they discover a withered corpse bearing a glistening gold pendant, seemingly untouched by time. | SYL 10 l.31 |
+| 2 | **Standing Stones.** The Characters notice an ancient circle of menhirs. Those who go near it can feel the crackle of magic on their fingertips, as if the land remembers the power within. | SYL 10 l.32 |
+| 3 | **Ruin.** The Characters notice the remains of an old fortification. The ruin would provide a reasonably defensible camp, but must be properly searched to ensure it is secure. | SYL 10 l.33 |
+| 4 | **Strigani Camp.** A number of brightly painted wagons are stopped in a circle around a roaring fire. Half a dozen armed but friendly Strigani invite the Characters to spend the night with them. The Strigani invoke Guest Rights, placing the Characters under their protection for the night. Should any Character abuse this protection to bring deliberate harm to the Strigani, they gain a Corruption Point. | SYL 10 l.34 |
+| 5 | **Dark Wildlife.** The Characters see shapes moving through the trees, trailing the party. They might attack, they might merely watch, but their presence is always felt. | SYL 10 l.35 |
+| 6 | **Victim?** A rusted iron gibbet hangs from a tall post, an emaciated man slumped within. He is feverish and incoherent, but if he can be kept safely restrained until the next settlement, someone recognises the individual and takes him in. Until then, however, if the Characters are lax with their security, he will attempt to bite an unwary victim. The recipient of such a bite must pass a Challenging (+0%) Endurance Test or contract a Festering Wound. | SYL 10 l.36 |
+| 7 | **Lost in the Dark.** A child’s sobbing can be heard in the darkness of the forest, just beyond sight. Whenever the Characters draw near, the sound seems to go further into the forest. This may only waste the Characters’ time, or lead to an encounter with a spectre or banshee. | SYL 10 l.37 |
+| 8 | **Cursed Effigies.** The Characters see a skeletal tree, hanging from which are wooden effigies in human shapes. Upon close inspection, the face of each resembles a party member contorted in pain. | SYL 10 l.38 |
+| 9 | **Tainted Spring.** A thick black liquid oozes from the ground, smelling of rotting vegetable matter and something bitter and alcoholic. It portends nothing good. | SYL 10 l.39 |
+| 10 | **Shapes in the Fog.** A thick mist descends, which deadens and misdirects sounds and reduces visibility to a few paces. Unless steps are immediately taken, the Characters become separated, following unknown shapes in the fog. | SYL 10 l.40 |
+
+> « When the Characters are travelling through marshes and fens roll twice on the Sylvania Marshes and Fens Events Table for each day they travel. » — SYL 11 l.29
+
+| 1D10 | Result | SYL 11 l.33 |
+|---|---|---|
+| 1 | **Lost Luggage.** Just off the beaten path and sunk into the swampy marsh is a chest — clearly a relic lost and forgotten after falling from a coach. It appears completely normal, though it reeks of death and decay. | SYL 11 l.35 |
+| 2 | **Knight Error.** A knight appears to loom out of the fog, until the Characters get closer and realise that it is merely a rusted suit of armour propped up by a scarecrow. The armour consists of a Breastplate and Bracers (see Warhammer Fantasy Roleplay Core Rulebook), but with the pitting and rust they have the Partial Armour Quality. | SYL 11 l.36 |
+| 3 | **Killer Flora.** All along the road are delightfully cheery looking yellow flowers. They look almost like a Talabecland daisy, aside from the red flecks on the petals. Picking one will cause a Wound as acid burns on the fingertips. | SYL 11 l.37 |
+| 4 | **Those Who Came Before.** There is a crunch underfoot and one of the Characters spots a humerus. Propped up in the muck are a dozen skeletons, eerily appearing as if they are reaching out of the mire, but they remain still even as the party passes them by. | SYL 11 l.38 |
+| 5 | **The Accursed Spirits.** Spites make the marshes their home and they take a tax when mortals cross into their realm. One Character must make an Opposed Awareness/Slight of Hand Test against an opponent with a Slight of Hand of 50. Upon a failure, they notice that one small item from their inventory has gone missing. | SYL 11 l.39 |
+| 6 | **The Fallen Dead.** Hel Fenn alone harbours the souls of countless dead who put their lives on the line against the undead, and millions more are scattered across the marshes and fens of Sylvania. A ghostly shape in once grand armour emerges seemingly from the groundwater, regarding the Characters before slinking away. | SYL 11 l.40 |
+| 7 | **Sylvanian Creatures.** Many creatures of the marshes have been morphed by the strange winds of magic that blow through the province. On the path before the party, a writhing mass of newt-like creatures carpets the ground. Characters must make a Challenging (+0) Dodge Test to navigate through without touching them. On a failure, a Character gains 1 Corruption Point. | SYL 11 l.41 |
+| 8 | **They See.** For the last hour, the party has felt watched. Nobody is following them, nobody is even around for as far as they can see, and yet each Character feels the itch of eyes locked right on the back of their head. As they peer into the waters below them, a pair of dead human eyes stare back. Any character who catches this thing’s gaze must make a Challenging (+0) Cool Test or be exposed to Minor Corruption. | SYL 11 l.42 |
+| 9 | **Time Claims All.** A broken stone statue emerges from the muck, marking some forgotten path or lost route. Characters can make a Challenging (+0) Navigation Test — on a success they discover the direction that leads to a nearby settlement. | SYL 11 l.43 |
+| 10 | **Death Devotee.** A stranger dressed in black and with a noose hanging around their neck is paused in prayer at a junction where the path through the marsh meets the last of a cobbled pathway. If interrupted, they introduce themself as a Priest of Byorlak. They give directions to the nearest town or village and insist that the Characters make peace with the god of marshes at the shrine there. | SYL 11 l.44 |
+
+---
+
+## Piloter un dirigeable — EER 014
+
+**Source :** EER 014 l.7-115
+
+### Règle
+
+#### Piloter › Tenir la barre
+
+**Test de Voile** pour diriger le dirigeable. Sans la Compétence Savoir (Ingénierie), −3 DR. (EER 014 l.7)
+
+**Trop chargé** : −1 DR par tranche de 10 % au-dessus de sa Contenance. (EER 014 l.37)
+
+**Il vole d'habitude à 30 mètres du sol.** (EER 014 l.11)
+
+#### Piloter › Le vent
+
+**Au départ**, lance 1d10 pour la direction et 1d10 pour la force. Le vent change la vitesse : (EER 014 l.13)
+
+| Force, 1d10 | De dos, 1–3 | De côté, 4–7 | De face, 8–10 |
+|---|---|---|---|
+| 1–2 Calme | – | – | – |
+| 3–4 Léger | 5 % de plus | – | 5 % de moins |
+| 5–6 Modéré | 10 % de plus | 5 % de plus † | 10 % de moins |
+| 7–8 Fort | 20 % de plus | 10 % de plus † | 20 % de moins |
+| 9–10 Très fort | 25 % de plus | Danger | Danger |
+
+(EER 014 l.17-23)
+
+**†** : seulement en louvoyant, avec un Test de Voile réussi. (EER 014 l.28)
+
+**À l'aube, à midi, au crépuscule et à minuit**, lance 1d10. Sur 1, la force change d'un cran, une fois sur deux vers le haut. Un Test de Perception Intermédiaire (+0) le voit venir. (EER 014 l.13)
+
+**Danger** : un Test de Voile pour atterrir et démonter ce qui est fragile. (EER 014 l.29)
+
+- **Sans pouvoir atterrir** : Test de Voile Complexe (−10). Raté, un Critique à un endroit au hasard, et 2d10 × 30 centimètres d'altitude en moins. (EER 014 l.29)
+- **Se tourner dos au vent** évite ces dégâts, mais il t'emporte jusqu'à ce qu'il faiblisse. (EER 014 l.29)
+
+#### Piloter › Le moteur à vapeur
+
+- **Sans moteur** : Mouvement 2, même face au vent. (EER 014 l.41)
+- **Avec** : Mouvement 6, pour 10 Enc de charbon toutes les 6 heures. (EER 014 l.43)
+- **Pour esquiver, ou tenir contre un vent Très fort** : 1 Enc de charbon par Round. (EER 014 l.43)
+- **Monter jusqu'à 600 mètres** : au-dessus de 150 mètres, 2 Enc de charbon par heure et par tranche de 150 mètres. (EER 014 l.45)
+
+#### Le dirigeable touché › Où le coup porte
+
+**Inverse le jet d'attaque**, ou lance 1d100. L'Endurance réduit les Dégâts. (EER 014 l.49)
+
+| 1d100 | De l'avant | De côté | De l'arrière |
+|---|---|---|---|
+| 01–50 | Coque | Ballon | Moteur |
+| 51–60 | Pont | Pont | Pont |
+| 61–70 | Moteur | Moteur | Coque |
+| 71–00 | Ballon | Coque | Ballon |
+
+(EER 014 l.53-58)
+
+#### Le dirigeable touché › Critiques
+
+**Un double**, ou n'importe quel coup quand il est à 0 Blessure : (EER 014 l.62)
+
+- **Coque** : une brèche. 1 Enc de cargaison tombe par Round et par Critique. (EER 014 l.66)
+- **Pont** : des éclats de bois. Test d'Athlétisme Intermédiaire (+0) pour qui s'y tient, ou une attaque à 6 Dégâts. (EER 014 l.83)
+- **Moteur** : 25 % de vitesse en moins, et −1 DR à tous les Tests de Voile. (EER 014 l.99)
+- **Ballon** : 150 mètres d'altitude maximum en moins. Au quatrième, il redescend au sol. (EER 014 l.103)
+
+**Une explosion sur le pont** : un Test d'Esquive pour y échapper, selon son Indice. (EER 014 l.85)
+
+| Indice d'Explosion | Esquive |
+|---|---|
+| 1 ou 2 | Accessible (+20) |
+| 3 ou 4 | Intermédiaire (+0) |
+| 5 ou plus | Complexe (−10) |
+
+(EER 014 l.89-93)
+
+#### Le dirigeable touché › Le feu
+
+1. **Un projectile enflammé sur une cargaison qui brûle** : autant d'États En Flammes que de Dégâts. (EER 014 l.68)
+2. **À chaque Round**, le dirigeable subit ce nombre en Dégâts, et le même Enc de charbon part en fumée. (EER 014 l.68)
+3. **À la fin du Round**, lance ici. Sur le pont ou le ballon, retire 1 au dé. (EER 014 l.68, EER 014 l.95, EER 014 l.105)
+
+| 1d10 | Le feu |
+|---|---|
+| 1 | Faiblit de 1d10 |
+| 2–4 | Reste stable |
+| 5–8 | Grandit de 1d10 |
+| 9–10 | Reste stable et prend sur le pont, avec 1d10 États En Flammes |
+
+(EER 014 l.72-77)
+
+- **Un bidon d'eau** : Test de Métier (Ingénieur) Accessible (+20), 2d10 de moins. Il sert une fois. (EER 014 l.79)
+- **Une bâche humide** : Test d'Athlétisme Complexe (−10), 1d10 de moins. Elle sert trois fois. (EER 014 l.79)
+- **Sur le ballon**, il faut d'abord grimper au gréement : Test d'Athlétisme Intermédiaire (+0). (EER 014 l.105)
+
+#### Le dirigeable touché › S'écraser
+
+**S'il perd de l'altitude au-dessus d'arbres ou de rochers**, il s'écrase. (EER 014 l.109)
+
+- **Chacun à bord** : Test de Dextérité Intermédiaire (+0), ou une chute de 20 mètres. Pour 1 Point de Destin, tu restes accroché sans mal, à 2d10 mètres du sol. (EER 014 l.109)
+- **Sous l'épave** : 1d10+2 Blessures. (EER 014 l.111)
+
+#### Le dirigeable touché › Réparer
+
+**Un Critique** : 15 minutes, des outils, et un Test de Métier (Ingénieur) Difficile (−20). À bord, il y a de quoi réparer trois fois. (EER 014 l.115)
+
+### Preuves
+
+> « Pour diriger le ballon, il faut manipuler des instruments près du moteur afin de contrôler plusieurs gouvernails qui modifient la direction et l'altitude du ballon. Cette procédure a des points communs avec le pilotage d'un bateau à voile, mais est plus complexe. Quelqu'un qui sait piloter un navire pourrait être capable de piloter le ballon. Cependant, le véhicule est aussi un appareil d'ingénierie sophistiqué. Pour représenter cet aspect, chaque fois qu'un Test de **Voile** est nécessaire pour diriger le ballon, vérifiez si le Personnage qui effectue le Test possède ou non la Compétence **Savoir (Ingénierie)** en plus de la Compétence Voile. Si ce n'est pas le cas, tous les Tests de **Voile** effectués pour contrôler le dirigeable subissent une pénalité de –3 DR. Cela simule le fait que quelqu'un qui s'y connaît en navigation à voile est certes capable de piloter le ballon, mais que pour une réelle maîtrise du processus, il faut des connaissances en ingénierie. » — EER 014 l.7
+
+> « L'aéronef est équipé de turbines à vapeur, mais compte également sur l'usage d'ailerons articulés pour louvoyer contre un vent de face. Le dirigeable avance à une allure assez lente, à peine plus rapidement que la vitesse de marche d'un homme, mais peut aller bien plus vite s'il a le vent en poupe. Sauf s'il est décidé de voler plus haut, partez du principe que le ballon vole à 30 mètres d'altitude. » — EER 014 l.11
+
+> « Faites un jet dans le Tableau des vents au début du voyage pour déterminer la force et la direction du vent ; ensuite, vérifiez s'il change à l'aube, à midi, au crépuscule et à minuit en lançant un d10. Un résultat de 1 indique que la force du vent a changé d'une catégorie, avec 50 % de chances de se renforcer et 50 % de chances de faiblir. Un vent *Calme* ne peut devenir que *Léger* et un vent *Très fort* ne peut devenir que *Fort*. Un observateur peut faire un Test de **Perception Intermédiaire (+0)** pour remarquer des phénomènes tels que les arbres qui oscillent ou les nuages qui se dispersent, indiquant que les vents augmentent ou diminuent. » — EER 014 l.13
+
+| Direction (d10) Force (d10) | 1-3 Vent arrière | 4-7 Vent latéral1 | 8-10 Vent de face | EER 014 l.17 |
+|---|---|---|---|---|
+| 1-2. Calme | – | – | – | EER 014 l.19 |
+| 3-4. Léger | +5 % | – | -5 % | EER 014 l.20 |
+| 5-6. Modéré | +10 % | +5 %2 | -10 % | EER 014 l.21 |
+| 7-8. Fort | +20 % | +10 %2 | -20 % | EER 014 l.22 |
+| 9-10. Très fort | +25 % | –3 | –3 | EER 014 l.23 |
+
+Notes : `EER 014 l.25`.
+
+> « 1. Les vents latéraux ont 50 % de chances de venir de bâbord et 50 % de venir de tribord. » — EER 014 l.27
+
+> « 2. L'augmentation de déplacement indiquée ne peut être obtenue qu'en louvoyant, ce qui nécessite un Test de **Voile** réussi. » — EER 014 l.28
+
+> « 3. Il faut réussir un Test de **Voile** pour faire atterrir le ballon et démonter ses composants les plus fragiles avant qu'il soit endommagé par les vents violents. Si le ballon ne peut pas atterrir, il faut réussir un Test de **Voile Complexe (–10)** pour le diriger de façon à ce qu'il ne subisse pas de dommages. En cas d'échec, faites un jet dans le tableau de Localisation des Dégâts du ballon et appliquez un Coup Critique à la Localisation en question. Le dirigeable perd aussi 2d10 x 30 centimètres d'altitude. Ce problème peut être atténué en tournant l'aéronef de façon à ce que le vent souffle sur sa poupe, mais dans ce cas, le dirigeable fonce dans la direction concernée jusqu'à ce que le vent faiblisse. » — EER 014 l.29
+
+| Objet | Encombrement du véhicule1 | Contenance1 | Force motrice | Mouvement | Endurance | Blessures | Longueur (mètres) | EER 014 l.33 |
+|---|---|---|---|---|---|---|---|---|
+| Dirigeable nain moyen | 180 | 120 | Ailettes et ailerons ou turbines à vapeur | 2 ou 6 | 40 | 20 | 30 | EER 014 l.35 |
+
+> « 1**L'Encombrement du véhicule** fait référence au poids et à la masse du dirigeable. Le terme **Contenance** indique le poids en marchandises qu'il peut contenir. Le Test de **Voile** subit une pénalité de -1 DR pour chaque tranche de 10% d'excédent de capacité. » — EER 014 l.37
+
+> « Grâce à sa conception ingénieuse, le ballon vole lentement (M 2), même face au vent, en raison de la forme de ses ailettes et de ses ailerons. Cependant, s'il veut gagner de la vitesse, il doit utiliser ses turbines. » — EER 014 l.41
+
+> « Le moteur à vapeur est puissant et peut augmenter la vitesse du dirigeable (M 6). Mais il consomme beaucoup de charbon. L'aéronef contient 90 Enc de charbon quand les Personnages embarquent à bord. Le moteur à vapeur consomme 10 Enc de charbon par tranche de 6 heures d'utilisation. Il brûle aussi du charbon plus rapidement si l'aéronef est forcé d'effectuer une manœuvre d'esquive ou de continuer de voler avec un vent latéral ou de face *Très fort*. S'il est poussé à ces extrémités, le moteur devient très peu efficace et brûle 1 Enc de charbon par Round. » — EER 014 l.43
+
+> « Le *Loup du Ciel* peut utiliser son moteur à vapeur pour chauffer le gaz dans son ballon, grimpant ainsi à une altitude de 600 mètres. Pour chaque heure passée au-dessus de 150 mètres, le moteur consomme 2 Enc de charbon par tranche de 150 mètres supplémentaire. » — EER 014 l.45
+
+> « L'aéronef possède un score d'Endurance qui modifie les Dégâts subis et un score de Blessures indiquant quelle quantité de Dégâts il peut encaisser. Pour déterminer la Localisation des Dégâts, inversez le résultat du dé d'attaque ou lancez 1d100 dans le tableau ci-dessous. La Localisation dépend en partie de la direction générale dont venait l'attaque. » — EER 014 l.49
+
+| d100 | Avant | Côté | Arrière | EER 014 l.53 |
+|---|---|---|---|---|
+| 01-50 | Coque | Ballon | Moteur | EER 014 l.55 |
+| 51-60 | Pont | Pont | Pont | EER 014 l.56 |
+| 61-70 | Moteur | Moteur | Coque | EER 014 l.57 |
+| 71-00 | Ballon | Coque | Ballon | EER 014 l.58 |
+
+> « Si l'attaquant obtient un double, l'aéronef subit un Coup Critique correspondant à la Localisation touchée. De plus, tous les coups qui touchent une fois que le score de Blessures du ballon est tombé à zéro infligent des Blessures Critiques. » — EER 014 l.62
+
+> « Les Coups Critiques ouvrent des brèches dans la coque et la cargaison commence à se déverser vers le sol en dessous. Elle sort des cales à un rythme d'1 Enc par Round par Coup Critique que la coque a subi. » — EER 014 l.66
+
+> « Une cargaison inflammable touchée par des projectiles enflammés se met aussi à brûler, et comme la cargaison du dirigeable est constituée de charbon, cela devient un problème majeur. Pour savoir à quel point le feu prend, déterminez l'intensité initiale de l'incendie : un nombre d'États *En flammes* égal à la quantité de Dégâts infligés par l'attaque. À chaque Round, le *Loup du Ciel* subit de nouveau cette quantité de Dégâts et le même Enc de charbon est consumé. À la fin de chaque Round, faites un jet sur le Tableau d'évolution du feu pour voir s'il empire. » — EER 014 l.68
+
+| d10 | Effet | Notes | EER 014 l.72 |
+|---|---|---|---|
+| 1 | Faiblissante | Lancez 1d10 et retirez le résultat de l'intensité de l'incendie. La nouvelle intensité est le nombre d'États *En flammes* à appliquer à partir du prochain Round. | EER 014 l.74 |
+| 2-4 | Stable | L'intensité de l'incendie se maintient. | EER 014 l.75 |
+| 5-8 | Intense | Lancez 1d10 et ajoutez le résultat à l'intensité de l'incendie. La nouvelle intensité est le nombre d'États *En flammes* à appliquer à partir du prochain Round. | EER 014 l.76 |
+| 9-10 | Se répand | L'intensité de l'incendie se maintient, mais le feu prend aussi sur le pont et y éclate avec 1d10 États *En flammes*. | EER 014 l.77 |
+
+> « Des précautions anti-incendie sont présentes à bord : deux bidons d'eau pressurisés et deux lourdes bâches humides avec un revêtement imperméable. Ces objets sont stockés près des moteurs. Un Personnage peut employer un bidon en réussissant un Test de **Métier (Ingénieur) Accessible (+20)**. Dans ce cas, le bidon réduit l'intensité d'un incendie de 2d10, mais il est désormais vide. Un Personnage peut utiliser une bâche en réussissant un Test d'**Athlétisme Complexe (–10)**. Dans ce cas, réduisez l'intensité de l'incendie d'1d10. Chaque bâche peut être utilisée trois fois avant de devenir inefficace. » — EER 014 l.79
+
+> « Des éclats de bois volent dans tous les sens, car le pont cède. Les Personnages qui se tiennent dessus doivent réussir un Test d'**Athlétisme Intermédiaire (+0)** sous peine de subir une attaque infligeant Dégâts +6 à cause des échardes projetées. » — EER 014 l.83
+
+> « Si une attaque portée avec une arme dotée de l'Atout *Explosion* touche le pont, les Personnages vont sans doute être pris dans le souffle. Ils peuvent effectuer des Tests d'**Esquive** pour éviter l'explosion, dont la Difficulté dépend de l'Indice de celle-ci. » — EER 014 l.85
+
+| Indice de l'explosion | Difficulté de l'Esquive | EER 014 l.89 |
+|---|---|---|
+| Explosion +1 à Explosion +2 | **Accessible (+20)** | EER 014 l.91 |
+| Explosion +3 à Explosion +4 | **Intermédiaire (+0)** | EER 014 l.92 |
+| Explosion +5 ou plus | **Complexe (–10)** | EER 014 l.93 |
+
+> « Les incendies sur le pont restent un problème, mais en raison de l'absence de charbon à cet endroit, ils sont plus faciles à contrôler. Si un incendie éclate sur le pont, faites un jet dans le Tableau d'évolution du feu, mais retirez 1 au résultat. Si le feu se répand, il ajoute un État *En flammes* à la coque. » — EER 014 l.95
+
+> « La partie arrière du pont est occupée par un moteur à vapeur qui actionne les deux turbines du vaisseau. Le moteur est composé d'une chaudière en fer et de mécanismes en cuivre. Les Coups Critiques infligés au moteur réduisent la vitesse du dirigeable de 25 % et imposent –1 DR à tous les Tests de Voile ultérieurs. Les incendies ne peuvent pas se répandre dans le moteur. Tout ce qui est inflammable ici est déjà en train de brûler. » — EER 014 l.99
+
+> « Le ballon est en fait composé de plusieurs sacs de taille plus modeste, remplis de gaz rassemblés à l'intérieur d'une énorme enveloppe en cuir renforcé. L'enveloppe est robuste et ignifugée. Pour chaque Coup Critique que subit le ballon, l'altitude maximum qu'il peut atteindre est réduite de 150 mètres. Ce qui signifie qu'après quatre Coups Critiques, le ballon redescend jusqu'au sol. » — EER 014 l.103
+
+> « Les feux dans cette zone restent problématiques, notamment parce qu'escalader le gréement pour les éteindre nécessite un Test d'**Athlétisme Intermédiaire (+0)**. Si un incendie éclate ici, faites un jet dans le Tableau d'évolution du feu, mais retirez 1 au résultat. » — EER 014 l.105
+
+> « Si une perte brutale d'altitude fait entrer le dirigeable en contact avec des cimes d'arbres ou des rochers pointus, le vaisseau s'écrase. Tous les Personnages et PNJ à bord doivent réussir un Test de **Dextérité Intermédiaire (+0)** sous peine de passer par-dessus bord quand la gondole heurte les cimes ou les rochers. Dans ce cas, ils font une chute de 20 mètres jusqu'au sol ou ils doivent dépenser un Point de Destin pour atterrir dans les branches (ou autres) sans se blesser, mais à 2d10 mètres du sol. » — EER 014 l.109
+
+> « Le sac à gaz dégonflé s'enroule autour de la gondole et des arbres environnants, faisant tomber des fragments de métal et de cuir un peu partout. Tous les Personnages et PNJ situés directement sous l'épave subissent d10+2 Blessures à cause des débris qui chutent. » — EER 014 l.111
+
+> « Les effets d'un Coup Critique peuvent être atténués si quelqu'un qui dispose des bons outils passe 15 minutes à réparer et réussit un Test de **Métier (Ingénieur) Difficile (–20)**. Le vaisseau contient assez de matériaux pour trois réparations maximum. » — EER 014 l.115
+
+---
+
+## Le Carroburg, bateau de la Marine — EER 066
+
+**Source :** EER 066 l.5-15, EER 066 l.81-100
+
+### Règle
+
+#### Le Carroburg › Sa fiche
+
+| Enc | Contenance | Mvt | E | B | Longueur |
+|---|---|---|---|---|---|
+| 180 | 120 | 10 | 60 | 140 | 35 m |
+
+(EER 066 l.87-89)
+
+- **Voiles et avirons** : jusqu'à 28 rameurs. (EER 066 l.5)
+- **Pas de chevaux à bord.** (EER 066 l.102)
+
+| Arme | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|
+| 2 petits canons | 100 | +10 | Dangereuse, Dévastatrice, Explosion 2, Recharge 4 |
+| 8 pierriers | 30 | +14 | Dangereuse, Explosion 2, Recharge 4 |
+
+(EER 066 l.91, EER 066 l.95-98)
+
+- **Vers l'avant** : 4 pierriers. **De chaque côté** : 4 pierriers et 1 canon. (EER 066 l.91)
+- **Ses servants** ont 55 en Projectiles (Ingénierie). (EER 066 l.100)
+
+#### Le Carroburg › Sans les règles des bateaux
+
+**Si tu n'as pas *Mort sur le Reik Compagnon***, reprends celles du dirigeable, avec ces changements : (EER 066 l.7)
+
+- **Le ballon** devient les voiles : un Critique retire 25 % de vitesse. (EER 066 l.9)
+- **Métier (Ingénieur)** devient Métier (Charpentier). (EER 066 l.11)
+- **Ce qui ferait perdre de l'altitude** ouvre une brèche. À chaque Round, l'eau monte d'autant que de brèches. À l'Endurance du navire, il coule. (EER 066 l.15)
+- **Écoper** : 1 de moins par Round et par personne. (EER 066 l.15)
+- **Boucher** : tous les 10 Rounds, Test de Métier (Charpentier) Accessible (+20), une brèche par DR. (EER 066 l.15)
+
+### Preuves
+
+> « Pour leur voyage jusqu'au col du Feu noir, les Personnages reçoivent les services du *Carroburg*, l'un des derniers modèles de bateau impérial de patrouille rapide. Ces navires, susceptibles d'entrer dans les cités, sont la fierté de la Marine impériale, peuvent compter jusqu'à 28 rameurs et seraient les vaisseaux les plus rapides sur le Reik, que ce soit par grand vent ou par calme plat. » — EER 066 l.5
+
+> « Vous trouverez les règles concernant les bateaux dans le **Mort sur le Reik - Compagnon** (pages 28-29). Si vous ne possédez pas cet ouvrage, vous pouvez utiliser des règles simplifiées en adaptant les règles concernant les dirigeables volants du *Chapitre 1* comme suit. » — EER 066 l.7
+
+> « Considérez les coups qui touchent le ballon comme des coups qui touchent les voiles. Les Coups Critiques touchant les voiles réduisent la vitesse de 25 %. » — EER 066 l.9
+
+> « Tout Test de **Métier (Ingénieur)** effectué pour réparer le vaisseau doit être remplacé par un Test de **Métier (Charpentier)**. » — EER 066 l.11
+
+> « Le vaisseau ne peut pas prendre de hauteur. » — EER 066 l.13
+
+> « Tout Coup Critique ou État qui devrait faire perdre de la hauteur au vaisseau doit être remplacé par une brèche dans la coque par laquelle l'eau inonde le bateau. L'eau augmente à un rythme égal au nombre de fois que la coque a subi une brèche. Tenez un total cumulé de ce chiffre et quand il devient supérieur ou égal à l'**Endurance** du navire, l'embarcation coule. N'importe quel Personnage peut écoper de l'eau hors du bateau, réduisant alors ce nombre de 1 par Round et par Personnage qui écope. Un Test de **Métier (Charpentier) Accessible (+20)** est réalisable tous les 10 Rounds et s'il est réussi, il répare autant de brèches que de DR. » — EER 066 l.15
+
+> « Le *Carroburg* est équipé de deux rangées de sept avirons de chaque côté. Cela lui donne une vitesse inégalée par temps calme. Une compagnie de soldats de la Marine sert de puissance de ramage et de puissance de feu à bord. Il est assez clair que les militaires préfèrent largement la deuxième tâche à la première. Le bateau est étroit et élancé et, pour sa taille, remarquablement rapide dans le vent. L'équipage redoute les jours de calme où il doit ramer. Les officiers peu expérimentés adorent faire la démonstration de la vitesse inégalée des bateaux de patrouille à rames par temps calme, et se mettent ainsi leurs hommes à dos, mais Grissen est assez intelligente pour ne donner l'ordre de ramer à fond qu'en cas d'urgence. » — EER 066 l.81
+
+> « Tous les navires susceptible d'entrer dans les cités, comme *Le Carroburg*, font partie de la Marine impériale. Et s'il y a bien une chose que son équipage déteste, c'est d'être confondu avec un détachement de la patrouille fluviale impériale, dont les vaisseaux sont similaires pour le profane, mais généralement plus petits et plus lents. Les soldats de la Marine impériale méprisent ceux de la patrouille fluviale impériale, de la même manière qu'un soldat professionnel pourrait mépriser un simple patrouilleur routier. » — EER 066 l.83
+
+| Objet | Encombrement du véhicule | Contenance | Force motrice | Mouvement | Endurance | Blessures | Longueur (mètres) | EER 066 l.87 |
+|---|---|---|---|---|---|---|---|---|
+| Bateau de patrouille rapide de la Marine impériale | 180 | 120 | Avirons/Voiles | 10 | 60 | 140 | 35 | EER 066 l.89 |
+
+> « *Le Carroburg* rappelle le bateau de patrouille lourd qu'utilisent certains patrouilleurs fluviaux locaux, sauf qu'il est légèrement plus petit et manifestement taillé pour la vitesse, plus élancé, mais sans réel blindage. Il est garni de deux sabords de chaque côté (et de deux canons), avec huit pierriers répartis sur le pont. Les ennemis à l'avant du bateau pourraient être ciblés par quatre d'entre eux et les ennemis sur chaque flanc par quatre pierriers et un canon, prénommé Bernard par les marins, ou Bernie, quand Bauermann n'est pas là pour écouter). Les avirons sont disposés en deux rangées de sept de chaque côté, et la grand-voile arbore fièrement une tête de mort impériale dorée. » — EER 066 l.91
+
+| Arme | Portée | Dégâts | Atouts/Défauts | EER 066 l.95 |
+|---|---|---|---|---|
+| Canon (petit) | 100 | +10 | Dangereuse, Dévastatrice, Explosion 2, Recharge 4 | EER 066 l.97 |
+| Pierrier | 30 | +14 | Dangereuse, Explosion 2, Recharge 4 | EER 066 l.98 |
+
+> « Ces armes appartiennent au groupe d'armes Ingénierie et tous les soldats de la Marine à bord sont formés à leur utilisation avec une Compétence **Projectiles (Ingénierie) de 55**. » — EER 066 l.100

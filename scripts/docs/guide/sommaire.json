@@ -1,5 +1,295 @@
 [
   {
+    "titre": "Le personnage",
+    "moment": "Avant de jouer",
+    "sujets": [
+      {
+        "titre": "Créer un personnage",
+        "sections": [
+          "4e/creation#étape-1--race-espèce",
+          "4e/creation#étape-2--classe-et-carrière",
+          "4e/creation#étape-3--attributs",
+          "4e/creation#étape-4--compétences-et-talents",
+          "4e/creation#étape-5--possessions-de-départ",
+          "4e/creation#étape-6--détails-supplémentaires",
+          "4e/creation#étape-7--groupe",
+          "4e/creation#étape-8--insuffler-la-vie",
+          "4e/creation#étape-9--progression",
+          "4e/creation#supplément-middenheim--3-origines-humaines",
+          "4e/creation#supplément-ade-i--nouvelles-carrières-de-départ",
+          "4e/creation#suppléments-aa-et-vdm--seconds-jets-de-carrière",
+          "5e/creation#1-espèce--choix-ou-tirage",
+          "5e/creation#random-talents--table-verbatim",
+          "5e/creation#humains-reiklanders",
+          "5e/creation#nains",
+          "5e/creation#halflings",
+          "5e/creation#hauts-elfes",
+          "5e/creation#elfes-sylvains",
+          "5e/creation#2-classe-et-carrière",
+          "5e/creation#random-class-and-career-table--table-verbatim",
+          "5e/creation#3-caractéristiques--méthodes-a-b-c",
+          "5e/creation#characteristic-table--table-verbatim",
+          "5e/creation#caractéristiques-dune-espèce-du-bestiaire",
+          "5e/creation#4-compétences--augmentations-de-départ",
+          "5e/creation#types-de-compétences",
+          "5e/creation#5-talent-de-carrière-et-dotations",
+          "5e/creation#beginning-trappings--table-verbatim",
+          "5e/creation#starting-wealth--table-verbatim",
+          "5e/creation#blessures-wounds",
+          "5e/creation#mouvement-movement",
+          "5e/creation#encombrement-maximal",
+          "5e/creation#oh-fickle-fate--1-fate",
+          "5e/creation#6-personnalité-et-histoire",
+          "5e/creation#créer-un-magicien-ou-un-prêtre",
+          "4e/carrieres#origines-norses-et-personnages-norses-mdg",
+          "4e/carrieres#classe-côtier-mdg",
+          "4e/lustrie#table-lustrienne-des-classes-et-carrières",
+          "4e/lustrie#personnages-ogres-en-lustrie",
+          "4e/creation#origines-du-nordland--salzenmund-73"
+        ],
+        "dites": [
+          "4e/creation#résumé-des-9-étapes",
+          "4e/creation#option-100-points",
+          "4e/creation#noms-nains--suffixes-patronymiques",
+          "4e/creation#noms-gnomes--prénoms-clans-et-pseudonymes",
+          "4e/creation#noms-ogres--nom-traditionnel-ou-reiklander",
+          "5e/creation#les-six-étapes",
+          "5e/creation#report-de-lespèce-sur-la-feuille",
+          "4e/creation#prétirés-officiels--fiches-imprimées",
+          "4e/creation#sources-raw",
+          "4e/creation#implémenté",
+          "4e/carrieres#classes",
+          "4e/carrieres#index-des-carrières",
+          "4e/carrieres#carrières-norses-mdg",
+          "4e/carrieres#trait-marque-de-khorne-mdg",
+          "4e/carrieres#nouvelles-carrières-arcaniques-vdm",
+          "4e/carrieres#obtenir-aléatoirement-les-nouvelles-carrières-vdm",
+          "4e/carrieres#10-compétences-de-départ-vdm",
+          "4e/carrieres#carrière-bedeau-vdm",
+          "4e/carrieres#carrière-devin-vdm",
+          "4e/carrieres#carrière-magister-vigilant-vdm",
+          "4e/lustrie#cadres-de-groupe-party-frameworks",
+          "4e/lustrie#carrière--interpreter-lettrés",
+          "4e/lustrie#carrière--oracle-ruraux",
+          "4e/lustrie#carrière--survivalist-itinérants",
+          "4e/lustrie#carrière--trailblazer-itinérants",
+          "4e/lustrie#dix-compétences-au-premier-niveau-de-carrière",
+          "5e/carrieres#index-des-carrières-du-livre-de-base",
+          "5e/carrieres#dotations-des-carrières-absentes-de-la-v4"
+        ]
+      },
+      {
+        "titre": "Être un Haut Elfe",
+        "sections": [
+          "4e/creation#être-un-haut-elfe--hepg-16-à-20",
+          "4e/creation#danse-de-lépée--hepg-30"
+        ]
+      },
+      {
+        "titre": "Origines des Hauts Elfes",
+        "sections": [
+          "4e/creation#origines-des-hauts-elfes--hepg-21-à-25"
+        ]
+      },
+      {
+        "titre": "Origines naines",
+        "sections": [
+          "4e/creation#origines-naines--dpg-17-dpg-19-dpg-20"
+        ]
+      },
+      {
+        "titre": "Jouer un Skink",
+        "sections": [
+          "4e/creation#jouer-un-skink--lustria-55-62-67"
+        ]
+      },
+      {
+        "titre": "Caractéristiques, Compétences et Talents",
+        "sections": [
+          "4e/caracteristiques#les-10-caractéristiques",
+          "4e/caracteristiques#bonus-de-caractéristique",
+          "4e/competences#mécanique-fondamentale--niveau-de-compétence",
+          "4e/competences#compétences-de-base-vs-avancées",
+          "4e/competences#compétences-groupées-et-spécialisations",
+          "4e/competences#règle-optionnelle--caractéristique-alternative",
+          "4e/competences#extension-ogre--langue-magick-sur-endurance",
+          "4e/competences#table-des-compétences--caractéristique-et-type",
+          "4e/competences#spécialisations--inventaire-complet-par-compétence",
+          "4e/competences#descriptions-individuelles-des-compétences",
+          "4e/talents#gagner-un-talent",
+          "5e/competences#characteristics--les-dix-et-leur-bonus",
+          "5e/competences#skills--valeur-base-avancées-et-spécialisations",
+          "5e/competences#complete-skill-list--caractéristique-et-spécialisations",
+          "5e/competences#talents--les-gagner-et-les-prendre-plusieurs-fois"
+        ],
+        "dites": [
+          "4e/competences#compétences-de-base--liste-complète",
+          "4e/competences#compétences-avancées--liste-complète",
+          "4e/caracteristiques#tableau-des-attributs",
+          "4e/caracteristiques#statistiques-dérivées--blessures",
+          "4e/caracteristiques#statistiques-dérivées--mouvement",
+          "4e/talents#section-a-----ldb-talents-livre-de-base",
+          "4e/talents#section-b-----talents-des-extensions",
+          "4e/talents#section-c-----refs-ldb-dans-talenteffectsts",
+          "4e/talents#section-e-----voir-aussi",
+          "4e/talents#section-f-----implémente"
+        ]
+      },
+      {
+        "titre": "Progresser",
+        "sections": [
+          "4e/avancement#gain-de-px--attribution-par-le-mj",
+          "4e/avancement#hommes-de-main--la-moitié-des-px-de-leur-joueur",
+          "4e/avancement#coût-des-augmentations--table-verbatim",
+          "4e/avancement#augmentation-de-talent",
+          "4e/avancement#augmentations-hors-carrière-coût-doublé",
+          "4e/avancement#compléter-un-niveau-de-carrière",
+          "4e/avancement#changer-de-niveau-au-sein-de-la-même-carrière",
+          "4e/avancement#ascension-vers-le-pouvoir-msrc",
+          "4e/avancement#changer-pour-une-nouvelle-carrière",
+          "5e/avancement#awarding-xp--barème-de-récompense",
+          "5e/avancement#ambitions--personnelle-et-de-groupe",
+          "5e/avancement#hommes-de-main-henchmen",
+          "5e/avancement#advancement-xp-costs--table-verbatim",
+          "5e/avancement#talents--100-px-niveaux-courant-et-inférieurs",
+          "5e/avancement#augmentations-hors-carrière",
+          "5e/avancement#cases-de-carrière-career-advancement-tracker",
+          "5e/avancement#advance-career--passer-au-niveau-suivant",
+          "5e/avancement#change-career--changer-de-carrière"
+        ],
+        "dites": [
+          "4e/avancement#vue-densemble",
+          "4e/avancement#augmentation-de-caractéristique",
+          "4e/avancement#augmentation-de-compétence",
+          "4e/avancement#table-de-synthèse-des-coûts-de-carrière",
+          "4e/avancement#règles-optionnelles-de-scénario-t3--attribution-événementielle",
+          "5e/avancement#augmentation-de-caractéristique--5-par-augmentation",
+          "5e/avancement#augmentation-de-compétence",
+          "5e/avancement#perte-dun-niveau-et-reprise",
+          "5e/avancement#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur",
+          "4e/carrieres#avancement-au-sein-dune-carrière",
+          "4e/carrieres#compléter-un-niveau-de-carrière",
+          "4e/carrieres#changer-de-carrière",
+          "4e/carrieres#carrières-hors-classe-et-changements-alternatifs",
+          "4e/carrieres#structure-dune-carrière",
+          "5e/carrieres#anatomie-dune-carrière"
+        ]
+      },
+      {
+        "titre": "Tenir un livre des rancunes",
+        "sections": [
+          "4e/forteresses-naines#rancunes--dpg-22"
+        ]
+      },
+      {
+        "titre": "Statut et train de vie",
+        "sections": [
+          "4e/carrieres#statut",
+          "4e/economie#le-coût-de-la-vie",
+          "5e/carrieres#statut-et-tests-sociaux",
+          "4e/carrieres#changer-de-statut-peu-à-peu--gmb-33"
+        ],
+        "dites": [
+          "4e/batiments#immeuble-de-bas-fond--galeries-et-une-pièce-par-famille",
+          "4e/batiments#échoppe-à-étages--boutique-logis-et-locataires",
+          "4e/batiments#entrepôt-de-quai--murs-étage-et-portes"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Argent et équipement",
+    "moment": "Avant de jouer",
+    "sujets": [
+      {
+        "titre": "Acheter et vendre",
+        "sections": [
+          "4e/economie#monnaie--conversions-et-nomenclature",
+          "4e/economie#disponibilité--tiers-et-table-de-stock",
+          "4e/economie#achat--procédure-et-disponibilité",
+          "4e/economie#option-membres-de-guildes",
+          "4e/economie#marchandage--test-opposé-réductions-négociateur",
+          "4e/economie#évaluation--identification-qualité-et-estimation-prix",
+          "4e/economie#vente--base-½-marchandage-baisse-des-prix-troc",
+          "5e/economie#money--les-pièces-et-leur-valeur",
+          "5e/economie#criminal-coinage--fausse-monnaie-et-rognage",
+          "5e/economie#availability--tiers-et-table-de-stock",
+          "5e/economie#guilders--relancer-la-disponibilité-par-sa-guilde",
+          "5e/economie#bargaining--marchander-et-évaluer",
+          "5e/economie#selling--vendre-baisser-son-prix-troquer"
+        ],
+        "dites": [
+          "4e/economie#possessions--ce-que-le-guide-de-léquipement-range-sous-ce-nom"
+        ]
+      },
+      {
+        "titre": "Porter son équipement",
+        "sections": [
+          "4e/equipement#encombrement--calcul-et-seuils",
+          "4e/equipement#encombrement--pénalités-surchargé",
+          "4e/equipement#encombrement--règles-spéciales",
+          "5e/equipement#encumbrance--encumbrance-points-et-capacité",
+          "5e/equipement#overburdened--paliers-de-pénalité",
+          "5e/equipement#beasts-of-burden--bêtes-de-trait-véhicules-et-passagers"
+        ],
+        "dites": [
+          "4e/combat#encombrement-et-surcharge",
+          "5e/equipement#small-items--la-monnaie",
+          "5e/equipement#oversized-items--4-enc-ou-plus",
+          "5e/equipement#worn-items--encumbrance-réduite-de-1",
+          "5e/equipement#encumbrance-and-attributes--retrait-des-pénalités",
+          "4e/equipement#qualités-dobjet--atouts-et-défauts-renvoi"
+        ]
+      },
+      {
+        "titre": "Outils, lumière et camp",
+        "sections": [
+          "4e/equipement#outils-et-nécessaires-à-effet-mécanique",
+          "4e/equipement#possessions-diverses-à-effet",
+          "5e/equipement#trappings--tables-de-prix-des-possessions"
+        ],
+        "dites": [
+          "4e/equipement#catalogue-banal--à-transcrire-séparément"
+        ]
+      },
+      {
+        "titre": "Marchés elfiques",
+        "sections": [
+          "4e/equipement#marchés-elfiques--hepg-09"
+        ]
+      },
+      {
+        "titre": "Équipement des Elfes noirs",
+        "sections": [
+          "4e/equipement#équipement-des-elfes-noirs--tos-19-à-24"
+        ]
+      },
+      {
+        "titre": "Équipement des Nains",
+        "sections": [
+          "4e/equipement#armes-et-reliques-des-nains--dpg-24-à-26"
+        ]
+      },
+      {
+        "titre": "Auberges et tavernes",
+        "sections": [
+          "4e/batiments#auberges-et-tavernes--tirer-un-établissement--tav-4-à-11",
+          "4e/batiments#auberges-et-tavernes--la-carte-les-lits-et-les-prix--tav-16-à-18",
+          "4e/batiments#auberges-et-tavernes--les-clients-les-jeux-et-le-spectacle--tav-19-à-25"
+        ]
+      },
+      {
+        "titre": "Engager des mercenaires",
+        "sections": [
+          "4e/economie#mercenaires--paie-au-statut-et-paie-double-du-danger",
+          "4e/economie#mercenaires--test-de-commandement-pour-fuir",
+          "5e/avancement#hirelings--paie",
+          "4e/economie#mercenaires-sur-mesure--aa-09"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "Les règles de base",
     "moment": "Pendant la partie",
     "sujets": [
@@ -61,7 +351,8 @@
           "5e/tests#fortune--spend-a-fortune-point-to-et-replenishing-fortune",
           "5e/tests#fate--nature-rareté-et-replenishing-fate",
           "5e/tests#cheating-death--how-did-that-miss-et-not-today",
-          "5e/tests#achieving-the-impossible--i-will-not-fail"
+          "5e/tests#achieving-the-impossible--i-will-not-fail",
+          "4e/destin#motivation-règles-du-mj--gmb-29-30"
         ],
         "dites": [
           "4e/destin#valeurs-de-départ-à-la-création",
@@ -83,6 +374,9 @@
           "4e/combat#structure-du-round-et-ordre-dinitiative",
           "5e/combat#combat--timing-combat-summary-et-rounds",
           "5e/combat#combat-initiative-order--lordre-dinitiative"
+        ],
+        "dites": [
+          "4e/combat#déroute-dune-bande-sous-commandement"
         ]
       },
       {
@@ -139,7 +433,19 @@
           "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
           "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
           "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
-          "5e/combat#scatter--la-déviation"
+          "5e/combat#scatter--la-déviation",
+          "4e/combat#armes-à-plusieurs-effets--aa-08"
+        ],
+        "dites": [
+          "4e/combat#tableau-de-localisation-humanoïde",
+          "4e/combat#armes-de-corps-à-corps-ldb--groupes-et-tables",
+          "4e/combat#armes-à-distance-et-munitions-ldb--groupes-et-tables",
+          "4e/combat#portée-allonge-et-dégradation-des-armes",
+          "4e/combat#atouts-et-défauts-darme",
+          "4e/combat#aa--armes-de-mêlée--tables-et-règles-spéciales",
+          "4e/combat#aa--armes-à-poudre-à-canon-et-munitions--tables",
+          "4e/combat#aa--talents-de-combat",
+          "4e/combat#armes-et-armures-des-ogres-ade-ii"
         ]
       },
       {
@@ -162,7 +468,8 @@
           "5e/combat#advantage-and-disadvantage-in-combat--inventaire-des-sources",
           "5e/combat#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum",
           "5e/combat#intimidate-in-combat--lintimidation",
-          "4e/combat#aa--système-davantage-de-groupe"
+          "4e/combat#aa--système-davantage-de-groupe",
+          "4e/combat#une-réserve-davantages-pour-un-groupe--gmb-19"
         ]
       },
       {
@@ -173,6 +480,10 @@
           "5e/combat#critical-hits-and-fumbles--oops-table-et-misfires",
           "4e/traumatisme#3-retenir-ses-coups",
           "5e/traumatisme#pulling-your-blows--retenir-ses-coups-et-assommer"
+        ],
+        "dites": [
+          "4e/combat#aa--système-alternatif-de-blessures-et-critiques",
+          "4e/combat#aa--état-hémorragique-et-nouveaux-atoutsdéfauts"
         ]
       },
       {
@@ -262,12 +573,85 @@
         ]
       },
       {
+        "titre": "Tank à vapeur",
+        "sections": [
+          "4e/combat#tank-à-vapeur--ew-16-à-20"
+        ]
+      },
+      {
         "titre": "Les grandes batailles",
         "sections": [
           "4e/combat#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre"
         ],
         "dites": [
           "4e/activites#activités-de-bataille--ade-ii-8"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Créatures et adversaires",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Le profil d'une créature",
+        "sections": [
+          "4e/bestiaire#structure-dun-profil-de-créature",
+          "4e/bestiaire#localisation-des-créatures-non-humaines",
+          "4e/bestiaire#localisations-alternatives",
+          "4e/bestiaire#largent-des-pnj-edo",
+          "4e/bestiaire#traits-standard-de-créature",
+          "4e/bestiaire#utiliser-les-tailles",
+          "4e/bestiaire#caractéristiques-aléatoires",
+          "4e/bestiaire#créez-le-vôtre--pnj-de-carrière-edo",
+          "4e/bestiaire#trait-redoutable--variante-de-formulation-mdg",
+          "5e/bestiaire#lire-un-profil-du-bestiary",
+          "5e/bestiaire#changer-la-taille-dune-créature"
+        ],
+        "dites": [
+          "4e/bestiaire#introduction-au-bestiaire",
+          "4e/bestiaire#traits-facultatifs-et-personnalisation",
+          "4e/bestiaire#taille--catégories-blessures-et-modificateurs",
+          "4e/bestiaire#modificateurs-de-taille-en-combat",
+          "4e/bestiaire#index-des-traits-de-créature",
+          "4e/bestiaire#catalogue-du-bestiaire",
+          "4e/bestiaire#trait-de-créature--créature-marine-mdg",
+          "4e/bestiaire#traits-de-créature-de-lempire-en-ruine-eer-eerc",
+          "5e/bestiaire#profils-despèce",
+          "5e/bestiaire#ungrakks-brayherd",
+          "5e/bestiaire#peuples-du-reikland",
+          "5e/bestiaire#attaques-naturelles-et-auras",
+          "5e/bestiaire#compétences-données-par-un-trait",
+          "5e/bestiaire#terrain-délection",
+          "4e/forteresses-naines#engloutisseur-ogre-gorger",
+          "4e/forteresses-naines#dragon-de-magma-et-son-feu-de-soufre",
+          "4e/forteresses-naines#idole-sauvage-de-gork-ou-mork-et-son-rituel",
+          "4e/combat#localisation-des-créatures-non-humaines",
+          "4e/combat#traits-dattaque-naturelle-des-créatures",
+          "4e/combat#souffle-et-attaques-de-zone-des-créatures",
+          "4e/combat#traits-de-défense-et-de-résilience-des-créatures",
+          "4e/combat#traits-de-comportement-et-de-psychologie-des-créatures",
+          "4e/combat#traits-de-mouvement-et-modificateurs-dattributs-des-créatures",
+          "4e/combat#trait-nuée"
+        ]
+      },
+      {
+        "titre": "Gabarits d'adversaires",
+        "sections": [
+          "5e/bestiaire#gabarits-de-créature"
+        ]
+      },
+      {
+        "titre": "Orques et Gobelins",
+        "sections": [
+          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03",
+          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03"
+        ]
+      },
+      {
+        "titre": "Gabarits de trolls",
+        "sections": [
+          "4e/bestiaire#gabarits-de-trolls--tt-10"
         ]
       }
     ]
@@ -395,6 +779,7 @@
   },
   {
     "titre": "Blessures et guérison",
+    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Perdre des Blessures et mourir",
@@ -509,7 +894,8 @@
           "5e/psychologie#frenzy--la-frénésie",
           "5e/psychologie#immune-to-psychology--immunités-et-neutralisations",
           "4e/psychologie#talents-liés-à-la-psychologie",
-          "5e/psychologie#talents--ce-qui-immunise-contre-la-psychologie-ou-la-modifie"
+          "5e/psychologie#talents--ce-qui-immunise-contre-la-psychologie-ou-la-modifie",
+          "4e/psychologie#mort-héroïque--gmb-23"
         ],
         "dites": [
           "4e/psychologie#vue-densemble",
@@ -554,6 +940,7 @@
   },
   {
     "titre": "Plantes, poisons et potions",
+    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Herbes et remèdes",
@@ -600,7 +987,8 @@
           "4e/competences#alchimie-ordinaire--métier-alchimiste-vdm",
           "4e/competences#le-laboratoire-alchimique-portatif-vdm",
           "4e/competences#produits-alchimiques--effets-en-jeu-vdm",
-          "4e/competences#haute-alchimie-vdm"
+          "4e/competences#haute-alchimie-vdm",
+          "4e/carrieres#carrière-alchimiste-ordinaire-vdm"
         ]
       }
     ]
@@ -695,6 +1083,12 @@
         ]
       },
       {
+        "titre": "Petits prodiges",
+        "sections": [
+          "4e/magie#petits-prodiges--ade3-79-à-87"
+        ]
+      },
+      {
         "titre": "Les Domaines",
         "sections": [
           "4e/magie#attributs-des-domaines-de-la-magie-des-couleurs-ldb-48",
@@ -702,7 +1096,8 @@
           "4e/magie#sorcellerie-domaine-hors-collège",
           "5e/magie#lore-of-beasts--attribut-ingrédients-et-sorts",
           "5e/magie#lore-of-hedgecraft--attribut-ingrédients-et-sorts",
-          "5e/magie#lore-of-witchcraft--attribut-ingrédients-et-sorts"
+          "5e/magie#lore-of-witchcraft--attribut-ingrédients-et-sorts",
+          "4e/magie#sorcellerie-des-campagnes--rm-48-ade3-56"
         ],
         "dites": [
           "4e/magie#magie-elfique-qhaysh",
@@ -730,6 +1125,42 @@
         ]
       },
       {
+        "titre": "Prêtres-mages des Hauts Elfes",
+        "sections": [
+          "4e/magie#prêtres-mages-des-hauts-elfes--hepg-44-à-47"
+        ]
+      },
+      {
+        "titre": "Magie noire des Elfes",
+        "sections": [
+          "4e/magie#magie-noire-des-elfes--tos-27-28"
+        ]
+      },
+      {
+        "titre": "Dhar et lieux du Chaos",
+        "sections": [
+          "4e/magie#focaliser-du-dhar-et-lieux-du-chaos--edoc-13"
+        ]
+      },
+      {
+        "titre": "Magie des peaux-vertes",
+        "sections": [
+          "4e/magie#magie-des-peaux-vertes--tt-11"
+        ]
+      },
+      {
+        "titre": "Magie des Ogres",
+        "sections": [
+          "4e/magie#magie-des-ogres--ade-ii-02-tt-09"
+        ]
+      },
+      {
+        "titre": "Slanns",
+        "sections": [
+          "4e/magie#slanns--lustria-52-53"
+        ]
+      },
+      {
         "titre": "Rituels",
         "sections": [
           "4e/magie#la-magie-rituelle-nouveau--vdm",
@@ -752,7 +1183,8 @@
           "4e/magie#corruption-des-lignes-de-force-et-pierres-gardiennes",
           "4e/magie#nexus-de-puissance-et-jonctions-telluriques",
           "4e/magie#appuis-arcaniques",
-          "4e/magie#corruption-des-nexus-et-appuis-arcaniques-morrslieb"
+          "4e/magie#corruption-des-nexus-et-appuis-arcaniques-morrslieb",
+          "4e/lustrie#habitats-de-lustrie-et-focalisation-ghur-ghyran"
         ],
         "dites": [
           "4e/magie#grand-vortex",
@@ -839,13 +1271,21 @@
         ],
         "dites": [
           "4e/religion#cultes--structure-générale-renvoi",
-          "5e/religion#blessings-by-cult--table"
+          "5e/religion#blessings-by-cult--table",
+          "4e/combat#aa--miracles-martiaux-myrmidia"
+        ]
+      },
+      {
+        "titre": "Dons de Khaine",
+        "sections": [
+          "4e/religion#dons-de-khaine--tos-29"
         ]
       }
     ]
   },
   {
     "titre": "Objets magiques",
+    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Trouver un objet magique",
@@ -1011,6 +1451,12 @@
         ]
       },
       {
+        "titre": "Voyager en Sylvanie",
+        "sections": [
+          "4e/deplacement#voyager-en-sylvanie--syl-09-10-11"
+        ]
+      },
+      {
         "titre": "Voyager sous terre",
         "sections": [
           "4e/deplacement#voyage-souterrain--lss-34-à-37"
@@ -1033,6 +1479,12 @@
         ]
       },
       {
+        "titre": "Piloter un dirigeable",
+        "sections": [
+          "4e/deplacement#piloter-un-dirigeable--eer-014"
+        ]
+      },
+      {
         "titre": "Naviguer sur un fleuve",
         "sections": [
           "4e/deplacement#ramer-et-tenir-la-voile",
@@ -1049,7 +1501,8 @@
           "4e/equipement#embarcations-de-lempire-msrc",
           "4e/deplacement#dégâts-et-coups-critiques-dun-bateau-fluvial-msrc",
           "4e/deplacement#réparer-des-bateaux-msrc",
-          "4e/equipement#améliorer-un-bateau-fluvial-msrc"
+          "4e/equipement#améliorer-un-bateau-fluvial-msrc",
+          "4e/deplacement#le-carroburg-bateau-de-la-marine--eer-066"
         ]
       },
       {
@@ -1083,10 +1536,14 @@
           "4e/combat-naval#tests-déquipage--les-types-et-leur-rôle-essentiel",
           "4e/deplacement#moral-de-léquipage-mdg",
           "4e/deplacement#maladies-et-provisions-en-mer-mdg",
-          "4e/deplacement#provisions-et-équipement-de-navigation-mdg"
+          "4e/deplacement#provisions-et-équipement-de-navigation-mdg",
+          "4e/carrieres#chansons-de-marins-mdg"
         ],
         "dites": [
-          "4e/deplacement#tests-déquipage-mdg"
+          "4e/deplacement#tests-déquipage-mdg",
+          "4e/carrieres#nouveaux-talents-de-la-classe-côtier-mdg",
+          "4e/combat-naval#moral-du-navire",
+          "4e/combat-naval#léquipage-comme-ressource--le-round-naval"
         ]
       },
       {
@@ -1116,6 +1573,20 @@
           "4e/combat-naval#infliger-des-dégâts-aux-navires",
           "4e/combat-naval#critiques-de-navire-éclats-voie-deau-en-flammes",
           "4e/deplacement#réparer-un-navire-mdg"
+        ],
+        "dites": [
+          "4e/combat-naval#manœuvre--navigation-du-navire",
+          "4e/combat-naval#stats-de-coque-e-b-contenance-man",
+          "4e/combat-naval#artillerie--pièces-et-munitions",
+          "4e/combat-naval#artillerie--arme-déquipe-et-sous-effectif",
+          "4e/combat-naval#munitions-à-aire-explosion--tir-de-zone--multi-cibles",
+          "4e/combat-naval#critiques-de-gréement-et-propulsion",
+          "4e/combat-naval#collision--éperonnage",
+          "4e/combat#mdg--combat-naval--endurance-blessures-et-localisation-des-dégâts-dun-navire",
+          "4e/combat#mdg--coups-critiques-sur-un-navire-voie-deau-éclats-incendies",
+          "4e/combat#mdg--collisions-indice-de-collision-et-béliers",
+          "4e/combat#mdg--artillerie-navale--pièces-portées-recharge-et-munitions",
+          "4e/combat#mdg--nouveaux-atouts-et-défauts-darme-arme-déquipe-tir-de-zone"
         ]
       },
       {
@@ -1143,6 +1614,10 @@
           "4e/lustrie#expédition-dans-la-jungle--voyage-fluvial-et-bateaux",
           "4e/lustrie#cités-temples--découverte-et-défenses",
           "4e/lustrie#cités-temples--butin-et-conséquences"
+        ],
+        "dites": [
+          "4e/lustrie#campagne-en-lustrie--cadre-du-chapitre",
+          "4e/lustrie#skeggi-et-ses-abords--cadre-de-campagne"
         ]
       },
       {
@@ -1166,241 +1641,8 @@
     ]
   },
   {
-    "titre": "Le personnage",
-    "moment": "Avant de jouer",
-    "sujets": [
-      {
-        "titre": "Créer un personnage",
-        "sections": [
-          "4e/creation#étape-1--race-espèce",
-          "4e/creation#étape-2--classe-et-carrière",
-          "4e/creation#étape-3--attributs",
-          "4e/creation#étape-4--compétences-et-talents",
-          "4e/creation#étape-5--possessions-de-départ",
-          "4e/creation#étape-6--détails-supplémentaires",
-          "4e/creation#étape-7--groupe",
-          "4e/creation#étape-8--insuffler-la-vie",
-          "4e/creation#étape-9--progression",
-          "4e/creation#supplément-middenheim--3-origines-humaines",
-          "4e/creation#supplément-ade-i--nouvelles-carrières-de-départ",
-          "4e/creation#suppléments-aa-et-vdm--seconds-jets-de-carrière",
-          "5e/creation#1-espèce--choix-ou-tirage",
-          "5e/creation#random-talents--table-verbatim",
-          "5e/creation#humains-reiklanders",
-          "5e/creation#nains",
-          "5e/creation#halflings",
-          "5e/creation#hauts-elfes",
-          "5e/creation#elfes-sylvains",
-          "5e/creation#2-classe-et-carrière",
-          "5e/creation#random-class-and-career-table--table-verbatim",
-          "5e/creation#3-caractéristiques--méthodes-a-b-c",
-          "5e/creation#characteristic-table--table-verbatim",
-          "5e/creation#caractéristiques-dune-espèce-du-bestiaire",
-          "5e/creation#4-compétences--augmentations-de-départ",
-          "5e/creation#types-de-compétences",
-          "5e/creation#5-talent-de-carrière-et-dotations",
-          "5e/creation#beginning-trappings--table-verbatim",
-          "5e/creation#starting-wealth--table-verbatim",
-          "5e/creation#blessures-wounds",
-          "5e/creation#mouvement-movement",
-          "5e/creation#encombrement-maximal",
-          "5e/creation#oh-fickle-fate--1-fate",
-          "5e/creation#6-personnalité-et-histoire",
-          "5e/creation#créer-un-magicien-ou-un-prêtre"
-        ],
-        "dites": [
-          "4e/creation#résumé-des-9-étapes",
-          "4e/creation#option-100-points",
-          "4e/creation#noms-nains--suffixes-patronymiques",
-          "4e/creation#noms-gnomes--prénoms-clans-et-pseudonymes",
-          "4e/creation#noms-ogres--nom-traditionnel-ou-reiklander",
-          "5e/creation#les-six-étapes",
-          "5e/creation#report-de-lespèce-sur-la-feuille",
-          "4e/creation#prétirés-officiels--fiches-imprimées",
-          "4e/creation#sources-raw",
-          "4e/creation#implémenté"
-        ]
-      },
-      {
-        "titre": "Être un Haut Elfe",
-        "sections": [
-          "4e/creation#être-un-haut-elfe--hepg-16-à-20",
-          "4e/creation#danse-de-lépée--hepg-30"
-        ]
-      },
-      {
-        "titre": "Caractéristiques, Compétences et Talents",
-        "sections": [
-          "4e/caracteristiques#les-10-caractéristiques",
-          "4e/caracteristiques#bonus-de-caractéristique",
-          "4e/competences#mécanique-fondamentale--niveau-de-compétence",
-          "4e/competences#compétences-de-base-vs-avancées",
-          "4e/competences#compétences-groupées-et-spécialisations",
-          "4e/competences#règle-optionnelle--caractéristique-alternative",
-          "4e/competences#extension-ogre--langue-magick-sur-endurance",
-          "4e/competences#table-des-compétences--caractéristique-et-type",
-          "4e/competences#spécialisations--inventaire-complet-par-compétence",
-          "4e/competences#descriptions-individuelles-des-compétences",
-          "4e/talents#gagner-un-talent",
-          "5e/competences#characteristics--les-dix-et-leur-bonus",
-          "5e/competences#skills--valeur-base-avancées-et-spécialisations",
-          "5e/competences#complete-skill-list--caractéristique-et-spécialisations",
-          "5e/competences#talents--les-gagner-et-les-prendre-plusieurs-fois"
-        ],
-        "dites": [
-          "4e/competences#compétences-de-base--liste-complète",
-          "4e/competences#compétences-avancées--liste-complète",
-          "4e/caracteristiques#tableau-des-attributs",
-          "4e/caracteristiques#statistiques-dérivées--blessures",
-          "4e/caracteristiques#statistiques-dérivées--mouvement",
-          "4e/talents#section-a-----ldb-talents-livre-de-base",
-          "4e/talents#section-b-----talents-des-extensions",
-          "4e/talents#section-c-----refs-ldb-dans-talenteffectsts",
-          "4e/talents#section-e-----voir-aussi",
-          "4e/talents#section-f-----implémente"
-        ]
-      },
-      {
-        "titre": "Progresser",
-        "sections": [
-          "4e/avancement#gain-de-px--attribution-par-le-mj",
-          "4e/avancement#hommes-de-main--la-moitié-des-px-de-leur-joueur",
-          "4e/avancement#coût-des-augmentations--table-verbatim",
-          "4e/avancement#augmentation-de-talent",
-          "4e/avancement#augmentations-hors-carrière-coût-doublé",
-          "4e/avancement#compléter-un-niveau-de-carrière",
-          "4e/avancement#changer-de-niveau-au-sein-de-la-même-carrière",
-          "4e/avancement#ascension-vers-le-pouvoir-msrc",
-          "4e/avancement#changer-pour-une-nouvelle-carrière",
-          "5e/avancement#awarding-xp--barème-de-récompense",
-          "5e/avancement#ambitions--personnelle-et-de-groupe",
-          "5e/avancement#hommes-de-main-henchmen",
-          "5e/avancement#advancement-xp-costs--table-verbatim",
-          "5e/avancement#talents--100-px-niveaux-courant-et-inférieurs",
-          "5e/avancement#augmentations-hors-carrière",
-          "5e/avancement#cases-de-carrière-career-advancement-tracker",
-          "5e/avancement#advance-career--passer-au-niveau-suivant",
-          "5e/avancement#change-career--changer-de-carrière"
-        ],
-        "dites": [
-          "4e/avancement#vue-densemble",
-          "4e/avancement#augmentation-de-caractéristique",
-          "4e/avancement#augmentation-de-compétence",
-          "4e/avancement#table-de-synthèse-des-coûts-de-carrière",
-          "4e/avancement#règles-optionnelles-de-scénario-t3--attribution-événementielle",
-          "5e/avancement#augmentation-de-caractéristique--5-par-augmentation",
-          "5e/avancement#augmentation-de-compétence",
-          "5e/avancement#perte-dun-niveau-et-reprise",
-          "5e/avancement#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur",
-          "4e/carrieres#avancement-au-sein-dune-carrière",
-          "4e/carrieres#compléter-un-niveau-de-carrière",
-          "4e/carrieres#changer-de-carrière",
-          "4e/carrieres#carrières-hors-classe-et-changements-alternatifs",
-          "4e/carrieres#structure-dune-carrière",
-          "5e/carrieres#anatomie-dune-carrière"
-        ]
-      },
-      {
-        "titre": "Tenir un livre des rancunes",
-        "sections": [
-          "4e/forteresses-naines#rancunes--dpg-22"
-        ]
-      },
-      {
-        "titre": "Statut et train de vie",
-        "sections": [
-          "4e/carrieres#statut",
-          "4e/economie#le-coût-de-la-vie",
-          "5e/carrieres#statut-et-tests-sociaux"
-        ],
-        "dites": [
-          "4e/batiments#immeuble-de-bas-fond--galeries-et-une-pièce-par-famille",
-          "4e/batiments#échoppe-à-étages--boutique-logis-et-locataires",
-          "4e/batiments#entrepôt-de-quai--murs-étage-et-portes"
-        ]
-      }
-    ]
-  },
-  {
-    "titre": "Argent et équipement",
-    "sujets": [
-      {
-        "titre": "Acheter et vendre",
-        "sections": [
-          "4e/economie#monnaie--conversions-et-nomenclature",
-          "4e/economie#disponibilité--tiers-et-table-de-stock",
-          "4e/economie#achat--procédure-et-disponibilité",
-          "4e/economie#option-membres-de-guildes",
-          "4e/economie#marchandage--test-opposé-réductions-négociateur",
-          "4e/economie#évaluation--identification-qualité-et-estimation-prix",
-          "4e/economie#vente--base-½-marchandage-baisse-des-prix-troc",
-          "5e/economie#money--les-pièces-et-leur-valeur",
-          "5e/economie#criminal-coinage--fausse-monnaie-et-rognage",
-          "5e/economie#availability--tiers-et-table-de-stock",
-          "5e/economie#guilders--relancer-la-disponibilité-par-sa-guilde",
-          "5e/economie#bargaining--marchander-et-évaluer",
-          "5e/economie#selling--vendre-baisser-son-prix-troquer"
-        ],
-        "dites": [
-          "4e/economie#possessions--ce-que-le-guide-de-léquipement-range-sous-ce-nom"
-        ]
-      },
-      {
-        "titre": "Porter son équipement",
-        "sections": [
-          "4e/equipement#encombrement--calcul-et-seuils",
-          "4e/equipement#encombrement--pénalités-surchargé",
-          "4e/equipement#encombrement--règles-spéciales",
-          "5e/equipement#encumbrance--encumbrance-points-et-capacité",
-          "5e/equipement#overburdened--paliers-de-pénalité",
-          "5e/equipement#beasts-of-burden--bêtes-de-trait-véhicules-et-passagers"
-        ],
-        "dites": [
-          "4e/combat#encombrement-et-surcharge",
-          "5e/equipement#small-items--la-monnaie",
-          "5e/equipement#oversized-items--4-enc-ou-plus",
-          "5e/equipement#worn-items--encumbrance-réduite-de-1",
-          "5e/equipement#encumbrance-and-attributes--retrait-des-pénalités",
-          "4e/equipement#qualités-dobjet--atouts-et-défauts-renvoi"
-        ]
-      },
-      {
-        "titre": "Outils, lumière et camp",
-        "sections": [
-          "4e/equipement#outils-et-nécessaires-à-effet-mécanique",
-          "4e/equipement#possessions-diverses-à-effet",
-          "5e/equipement#trappings--tables-de-prix-des-possessions"
-        ],
-        "dites": [
-          "4e/equipement#catalogue-banal--à-transcrire-séparément"
-        ]
-      },
-      {
-        "titre": "Marchés elfiques",
-        "sections": [
-          "4e/equipement#marchés-elfiques--hepg-09"
-        ]
-      },
-      {
-        "titre": "Auberges et tavernes",
-        "sections": [
-          "4e/batiments#auberges-et-tavernes--tirer-un-établissement--tav-4-à-11",
-          "4e/batiments#auberges-et-tavernes--la-carte-les-lits-et-les-prix--tav-16-à-18",
-          "4e/batiments#auberges-et-tavernes--les-clients-les-jeux-et-le-spectacle--tav-19-à-25"
-        ]
-      },
-      {
-        "titre": "Engager des mercenaires",
-        "sections": [
-          "4e/economie#mercenaires--paie-au-statut-et-paie-double-du-danger",
-          "4e/economie#mercenaires--test-de-commandement-pour-fuir",
-          "5e/avancement#hirelings--paie"
-        ]
-      }
-    ]
-  },
-  {
     "titre": "Parler, voler, enquêter",
+    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Convaincre, mentir, intimider",
@@ -1422,6 +1664,12 @@
         "titre": "Mener une intrigue",
         "sections": [
           "4e/contacts#mener-une-intrigue--hepg-51-52"
+        ]
+      },
+      {
+        "titre": "Le Statut d'un lieu",
+        "sections": [
+          "4e/contacts#un-lieu-et-son-statut--gmb-33"
         ]
       },
       {
@@ -1483,6 +1731,7 @@
   },
   {
     "titre": "Crime et justice",
+    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Être arrêté et jugé",
@@ -1616,7 +1865,8 @@
           "5e/activites#regional-events--table-d100",
           "5e/activites#character-events--table-d100",
           "5e/activites#money-to-burn",
-          "5e/activites#duties--responsibilities--burdens-of-power-elves-and-yenlui"
+          "5e/activites#duties--responsibilities--burdens-of-power-elves-and-yenlui",
+          "4e/activites#activités-confiées-à-un-mercenaire--how-02-09-14-18"
         ],
         "dites": [
           "4e/activites#règles-optionnelles-connexes",
@@ -1640,7 +1890,8 @@
           "4e/activites#activités-de-criminel--dslf-40"
         ],
         "dites": [
-          "4e/activites#activités-à-altdorf--ace-annexe-i"
+          "4e/activites#activités-à-altdorf--ace-annexe-i",
+          "4e/combat#aa--activités-guerrières"
         ]
       }
     ]
@@ -1856,6 +2107,9 @@
           "4e/entreprises#paiements-dintérêts-manqués",
           "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--atelier-dartisan-crafting-workshop"
+        ],
+        "dites": [
+          "4e/entreprises#entreprises--cadre-général"
         ]
       },
       {
@@ -1980,6 +2234,9 @@
           "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--temple-holy-temple",
           "4e/entreprises#temple--talents-par-dieu-religious-alternatives"
+        ],
+        "dites": [
+          "4e/entreprises#créancier-dexemple--grafina-griselda"
         ]
       },
       {

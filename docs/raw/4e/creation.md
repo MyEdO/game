@@ -6,6 +6,10 @@
 Ce fichier couvre le **processus complet de création de Personnage** (étapes 1 à 9 du LDB 04/05) avec toutes les tables verbatim. Il renvoie à [`carrieres.md`](carrieres.md) pour le contenu des Carrières (schémas, compétences/talents par niveau), à [`competences.md`](competences.md) et [`talents.md`](talents.md) pour leurs définitions, et à [`avancement.md`](avancement.md) pour la dépense des PX bonus obtenus à la création.
 - [Être un Haut Elfe — HEPG 16 à 20](#être-un-haut-elfe--hepg-16-à-20)
 - [Danse de l'épée — HEPG 30](#danse-de-lépée--hepg-30)
+- [Origines des Hauts Elfes — HEPG 21 à 25](#origines-des-hauts-elfes--hepg-21-à-25)
+- [Origines naines — DPG 17, DPG 19, DPG 20](#origines-naines--dpg-17-dpg-19-dpg-20)
+- [Origines du Nordland — Salzenmund 73](#origines-du-nordland--salzenmund-73)
+- [Jouer un Skink — Lustria 55, 62, 67](#jouer-un-skink--lustria-55-62-67)
 
 ---
 
@@ -2021,3 +2025,1723 @@ Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
 > « You unleash a cascade of strikes that flow seamlessly against those surrounding you. You may make a single attack against all enemies who are Engaged with you and within your weapon's reach. If any of these enemies have the Swarm Trait, you may make three attacks against them. » — HEPG 30 l.73
 
 > « With unnatural speed, you strike in a single fluid movement, the steel glinting in the light as it slices through the air. Your opponent must pass a Very Hard (–30) Dodge Test or be unable to avoid the blow that strikes with +4 to the Damage you cause. Each +1 SL on your Sword-dancing Test adds an extra +1 Damage. » — HEPG 30 l.77
+
+---
+
+## Origines des Hauts Elfes — HEPG 21 à 25
+
+**Source :** HEPG 21 l.11, HEPG 21 l.21-23, HEPG 21 l.31, HEPG 21 l.39, HEPG 21 l.47, HEPG 22 l.11, HEPG 22 l.19-23, HEPG 22 l.31-33, HEPG 22 l.41-43, HEPG 22 l.51, HEPG 24 l.27-28, HEPG 24 l.32-34, HEPG 24 l.38, HEPG 25 l.5, HEPG 25 l.7, HEPG 25 l.9, HEPG 25 l.27, HEPG 25 l.33-76
+
+### Règle
+
+#### Compétences et Talents › Royaume intérieur : Caledor
+
+- **Compétences** : Escalade, Calme, Divertissement (Chant), Évaluation, Intimidation, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Natation. (HEPG 21 l.11)
+- **Talents** : *Sens aiguisé* (Vue), *Présence imposante* ou *Déterminé*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Obstiné*. (HEPG 21 l.11)
+
+#### Compétences et Talents › Royaume intérieur : Ellyrion
+
+- **Compétences** : Soin aux animaux, Emprise sur les animaux, Calme, Divertissement (Chant), Évaluation, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Chevaucher (Cheval). (HEPG 21 l.21-23)
+- **Talents** : *Sens aiguisé* (Vue), *Affinité avec les animaux* ou *Sens de l'orientation*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Sixième sens*. (HEPG 21 l.21-23)
+
+#### Compétences et Talents › Royaume intérieur : Avelorn
+
+- **Compétences** : Athlétisme, Calme, Divertissement (Chant), Ragot, Intuition, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc). (HEPG 21 l.31)
+- **Talents** : *Sens aiguisé* (Vue), *Attirant* ou *Artiste*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue* ou *Sixième sens*. (HEPG 21 l.31)
+
+#### Compétences et Talents › Royaume intérieur : Saphery
+
+- **Compétences** : Calme, Divertissement (Chant), Évaluation, Langue (Eltharin), Savoir (au choix), Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Recherche. (HEPG 21 l.39)
+- **Talents** : *Sens aiguisé* (Vue) ou *Studieux*, *Imperturbable* ou *Perspicace*, *Vision nocturne*, *Lire/Écrire*, *Seconde vue*. (HEPG 21 l.39)
+
+#### Compétences et Talents › Royaume intérieur : Eataine
+
+- **Compétences** : Charme, Calme, Divertissement (Chant), Évaluation, Ragot, Langue (au choix), Langue (Eltharin), Commandement, Corps à corps (Base), Perception, Voile, Natation. (HEPG 21 l.47)
+- **Talents** : *Sens aiguisé* (Vue), *Négociateur* ou *Perspicace*, *Vision nocturne*, *Lire/Écrire*, *Intrigant* ou *Sixième sens*. (HEPG 21 l.47)
+
+#### Compétences et Talents › Royaume extérieur : Tiranoc
+
+- **Compétences** : Soin aux animaux, Calme, Résistance, Divertissement (Chant), Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Musicien (au choix), Projectiles (Arc), Natation. (HEPG 22 l.11)
+- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Haine* (Elfes noirs), *Vision nocturne*, *Lire/Écrire*, *Persévérant* ou *Sixième sens*. (HEPG 22 l.11)
+
+#### Compétences et Talents › Royaume extérieur : Nagarythe
+
+- **Compétences** : Athlétisme, Calme, Résistance, Divertissement (Chant), Langue (Eltharin), Corps à corps (Base), Orientation, Survie en extérieur, Perception, Projectiles (Arc), Discrétion (Rurale), Natation. (HEPG 22 l.19-23)
+- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Persévérant*, *Haine* (Elfes noirs), *Vision nocturne*, *Lire/Écrire*, *Nomade* ou *Sixième sens*. (HEPG 22 l.19-23)
+
+#### Compétences et Talents › Royaume extérieur : Chrace
+
+- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Guérison, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Survie en extérieur, Perception, Projectiles (Arc), Piégeage. (HEPG 22 l.31-33)
+- **Talents** : *Sens aiguisé* (Vue), *Dur à cuire* ou *Œil du chasseur*, *Vision nocturne*, *Lire/Écrire*, *Sixième sens*, *Bon marcheur* (Bois). (HEPG 22 l.31-33)
+
+#### Compétences et Talents › Royaume extérieur : Cothique
+
+- **Compétences** : Athlétisme, Calme, Divertissement (Chant), Évaluation, Marchandage, Langue (Eltharin), Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Voile, Natation. (HEPG 22 l.41-43)
+- **Talents** : *Sens aiguisé* (Vue), *Pied marin* ou *Dur à cuire*, *Vision nocturne*, *Lire/Écrire*, *Sens de l'orientation* ou *Sixième sens*. (HEPG 22 l.41-43)
+
+#### Compétences et Talents › Royaume extérieur : Yvresse
+
+- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Intuition, Langue (Eltharin), Commandement, Corps à corps (Base), Orientation, Perception, Projectiles (Arc), Natation. (HEPG 22 l.51)
+- **Talents** : *Sens aiguisé* (Vue), *Imperturbable* ou *Cœur vaillant*, *Vision nocturne*, *Lire/Écrire*, *Déterminé* ou *Endurci*, *Seconde vue* ou *Sixième sens*. (HEPG 22 l.51)
+
+#### Compétences et Talents › Elfe des mers
+
+- **Un Haut Elfe des comptoirs et des navires**, avec les Caractéristiques de tout Elfe. Choisis ton comptoir, puis le royaume d'Ulthuan d'où vient ta famille. (HEPG 24 l.27-28)
+- **Compétences** : Calme, Résistance, Divertissement (Chant), Évaluation, Ragot, Marchandage, Langue (Eltharin), Langue (au choix), Corps à corps (Base), Orientation, Voile, Natation. (HEPG 24 l.32)
+- **Talents** : *Sens aiguisé* (Vue), *Vision nocturne*, *Loup de mer* ou *Pied marin*, *Sens de l'orientation* ou *Sixième sens*, *Lire/Écrire*, *Uranai mal dégrossi*. (HEPG 24 l.34)
+- **Le Talent *Uranai mal dégrossi*** : devant un Haut Elfe de Caledor, d'Ellyrion, d'Avelorn ou de Saphery, ton Standing baisse de 1. Les autres royaumes n'ont pas ce préjugé. (HEPG 24 l.38)
+
+#### Carrière › Quelle table lancer
+
+- **La table du livre de base** est surtout celle des Hauts Elfes du Vieux Monde. Lance plutôt celle de ton origine. (HEPG 25 l.5)
+- **Serviteur, Villageois, Nautonier et Débardeur** : des métiers d'Ulthuan, qu'aucun Haut Elfe ne ferait pour des Humains. (HEPG 25 l.7)
+- **Pas de Prêtre comme première Carrière.** (HEPG 25 l.9)
+- **Un Elfe des mers** peut ensuite suivre toute Carrière ouverte aux Hauts Elfes. (HEPG 24 l.28)
+- **Avec *La Mer des Griffes***, la table de la Classe Côtier convient aussi, surtout à un Elfe des mers ou d'un royaume extérieur. (HEPG 25 l.27)
+
+#### Carrière › Tirage : royaumes extérieurs
+
+| 1d100 | Carrière |
+|---|---|
+| 01–03 | Apothicaire |
+| 04–05 | Juriste |
+| 06–08 | Mage |
+| 09–12 | Médecin |
+| 13–16 | Érudit |
+| 17–19 | Artisan |
+| 20–21 | Enquêteur |
+| 22–24 | Marchand |
+| 25–26 | Marchand aventurier |
+| 27–29 | Bourgeois |
+| 30 | Milicien |
+| 31–32 | Conseiller |
+| 33–34 | Esthète |
+| 35 | Artiste |
+| 36 | Duelliste |
+| 37–39 | Émissaire |
+| 40–42 | Noble |
+| 43–44 | Serviteur |
+| 45–46 | Espion |
+| 47–51 | Intendant |
+| 52 | Herboriste |
+| 53–55 | Chasseur |
+| 56–60 | Éclaireur |
+| 61–63 | Villageois |
+| 64–66 | Chasseur de primes |
+| 67 | Saltimbanque |
+| 68–69 | Messager |
+| 70–71 | Batelier |
+| 72–73 | Nautonier |
+| 74–77 | Marin |
+| 78 | Contrebandier |
+| 79 | Entremetteur |
+| 80–81 | Charlatan |
+| 82–84 | Hors-la-loi |
+| 85–88 | Cavalier |
+| 89–91 | Garde |
+| 92 | Chevalier |
+| 93 | Garde maritime |
+| 94–95 | Gladiateur |
+| 96 | Spadassin |
+| 97–99 | Soldat |
+| 00 | Maître des épées |
+
+(HEPG 25 l.33-76)
+
+#### Carrière › Tirage : Nagarythe
+
+| 1d100 | Carrière |
+|---|---|
+| 01–03 | Apothicaire |
+| 04–05 | Mage |
+| 06–07 | Médecin |
+| 08–09 | Érudit |
+| 10–12 | Artisan |
+| 13–15 | Enquêteur |
+| 16 | Marchand |
+| 17–18 | Marchand aventurier |
+| 19 | Conseiller |
+| 20 | Esthète |
+| 21 | Artiste |
+| 22–24 | Duelliste |
+| 25–27 | Émissaire |
+| 28–29 | Noble |
+| 30–32 | Serviteur |
+| 33–37 | Espion |
+| 38–39 | Intendant |
+| 40–43 | Herboriste |
+| 44–48 | Chasseur |
+| 49–56 | Éclaireur |
+| 57–59 | Villageois |
+| 60–64 | Chasseur de primes |
+| 65–67 | Saltimbanque |
+| 68–70 | Messager |
+| 71–74 | Guerrier fantôme |
+| 75 | Batelier |
+| 76 | Contrebandier |
+| 77–78 | Entremetteur |
+| 79–82 | Charlatan |
+| 83–86 | Hors-la-loi |
+| 87–90 | Cavalier |
+| 91 | Garde |
+| 92–93 | Chevalier |
+| 94–95 | Gladiateur |
+| 96–97 | Spadassin |
+| 98–99 | Soldat |
+| 00 | Maître des épées |
+
+(HEPG 25 l.33-76)
+
+#### Carrière › Tirage : royaumes intérieurs
+
+| 1d100 | Carrière |
+|---|---|
+| 01–03 | Apothicaire |
+| 04–06 | Juriste |
+| 07–09 | Mage |
+| 10–11 | Médecin |
+| 12–14 | Érudit |
+| 15–17 | Artisan |
+| 18–19 | Enquêteur |
+| 20–25 | Marchand |
+| 26–27 | Marchand aventurier |
+| 28–29 | Bourgeois |
+| 30–31 | Milicien |
+| 32–33 | Conseiller |
+| 34–36 | Esthète |
+| 37–38 | Artiste |
+| 39–41 | Duelliste |
+| 42–45 | Émissaire |
+| 46–47 | Noble |
+| 48–50 | Serviteur |
+| 51–53 | Espion |
+| 54–55 | Intendant |
+| 56 | Herboriste |
+| 57 | Chasseur |
+| 58–59 | Éclaireur |
+| 60 | Villageois |
+| 61 | Chasseur de primes |
+| 62–64 | Saltimbanque |
+| 65–66 | Messager |
+| 67–69 | Batelier |
+| 70–72 | Nautonier |
+| 73–77 | Marin |
+| 78–80 | Contrebandier |
+| 81–83 | Entremetteur |
+| 84–85 | Charlatan |
+| 86–87 | Cavalier |
+| 88–89 | Garde |
+| 90–91 | Chevalier |
+| 92–95 | Garde maritime |
+| 96 | Gladiateur |
+| 97 | Spadassin |
+| 98–99 | Soldat |
+| 00 | Maître des épées |
+
+(HEPG 25 l.33-76)
+
+#### Carrière › Tirage : Avelorn
+
+| 1d100 | Carrière |
+|---|---|
+| 01–04 | Apothicaire |
+| 05–09 | Mage |
+| 10–12 | Médecin |
+| 13–19 | Érudit |
+| 20–21 | Artisan |
+| 22 | Marchand |
+| 23 | Marchand aventurier |
+| 24–25 | Conseiller |
+| 26–28 | Esthète |
+| 29–33 | Artiste |
+| 34–35 | Duelliste |
+| 36–38 | Émissaire |
+| 39–41 | Noble |
+| 42–43 | Serviteur |
+| 44–45 | Espion |
+| 46–47 | Intendant |
+| 48–51 | Herboriste |
+| 52–55 | Chasseur |
+| 56–59 | Éclaireur |
+| 60–62 | Villageois |
+| 63 | Chasseur de primes |
+| 64–69 | Saltimbanque |
+| 70–73 | Messager |
+| 74 | Batelier |
+| 75–77 | Marin |
+| 78–79 | Contrebandier |
+| 80–83 | Entremetteur |
+| 84–86 | Charlatan |
+| 87 | Hors-la-loi |
+| 88–91 | Cavalier |
+| 92–93 | Garde |
+| 94–95 | Chevalier |
+| 96 | Spadassin |
+| 97–99 | Soldat |
+| 00 | Maître des épées |
+
+(HEPG 25 l.33-76)
+
+#### Carrière › Tirage : Elfe des mers
+
+| 1d100 | Carrière |
+|---|---|
+| 01–02 | Apothicaire |
+| 03–04 | Juriste |
+| 05–07 | Mage |
+| 08–11 | Médecin |
+| 12–14 | Érudit |
+| 15–17 | Artisan |
+| 18–20 | Enquêteur |
+| 21–25 | Marchand |
+| 26–27 | Marchand aventurier |
+| 28 | Bourgeois |
+| 29 | Milicien |
+| 30–32 | Conseiller |
+| 33 | Esthète |
+| 34 | Artiste |
+| 35 | Duelliste |
+| 36–39 | Émissaire |
+| 40–42 | Noble |
+| 43–44 | Serviteur |
+| 45–48 | Espion |
+| 49–51 | Éclaireur |
+| 52–55 | Chasseur de primes |
+| 56–58 | Saltimbanque |
+| 59–61 | Messager |
+| 62–65 | Batelier |
+| 66–69 | Nautonier |
+| 70–74 | Marin |
+| 75–77 | Contrebandier |
+| 78–79 | Débardeur |
+| 80–82 | Entremetteur |
+| 83–86 | Charlatan |
+| 87 | Hors-la-loi |
+| 88 | Cavalier |
+| 89–90 | Garde |
+| 91 | Chevalier |
+| 92–94 | Garde maritime |
+| 95 | Gladiateur |
+| 96 | Spadassin |
+| 97–00 | Soldat |
+
+(HEPG 25 l.33-76)
+
+### Preuves
+**Coquilles du livre, corrigées dans les tables :** Chevalier d’un royaume extérieur 92, Artisan d’Avelorn 20–21. Sans cela, des résultats du dé se recouvrent ou manquent.
+
+
+> « **Skills:** Climb, Cool, Entertain (Singing), Evaluate, Intimidate, Language (Elthárin), Leadership, Melee (Basic), Navigation, Perception, Ranged (Bow), Swim **Talents:** Acute Sense (Sight), Commanding Presence *or* Resolute, Night Vision, Read/Write, Second Sight *or* Strong-minded » — HEPG 21 l.11
+
+> « **Skills:** Animal Care, Charm Animal, Cool, Entertain (Singing), Evaluate, Language (Elthárin), Leadership, Melee (Basic), Navigation, Perception, Play (Any), Ranged (Bow), Ride (Horse) » — HEPG 21 l.21
+
+> « **Talents:** Acute Sense (Sight), Animal Affinity *or*  Orientation, Night Vision, Read/Write, Second Sight *or* Sixth Sense » — HEPG 21 l.23
+
+> « **Skills:** Athletics, Cool, Entertain (Singing), Gossip, Intuition, Language (Elthárin), Leadership, Melee (Basic), Navigation, Perception, Play (Any), Ranged (Bow) **Talents:** Acute Sense (Sight), Attractive *or* Artistic, Night Vision, Read/Write, Second Sight *or* Sixth Sense » — HEPG 21 l.31
+
+> « **Skills:** Cool, Entertain (Singing), Evaluate, Language (Elthárin), Lore (Any), Melee (Basic), Navigation, Perception, Play (Any), Ranged (Bow), Research **Talents:** Acute Sense (Sight) *or* Bookish, Coolheaded *or*  Savvy, Night Vision, Read/Write, Second Sight » — HEPG 21 l.39
+
+> « **Skills:** Charm, Cool, Entertain (Singing), Evaluate, Gossip, Language (Any), Language (Elthárin), Leadership, Melee (Basic), Perception, Sail, Swim **Talents:** Acute Sense (Sight), Dealmaker *or* Savvy, Night Vision, Read/Write, Schemer *or* Sixth Sense » — HEPG 21 l.47
+
+> « **Skills:** Animal Care, Cool, Endurance, Entertain (Singing), Language (Elthárin), Leadership, Melee (Basic), Navigation, Perception, Play (Any), Ranged (Bow), Swim **Talents:** Acute Sense (Sight), Coolheaded *or* Hatred (Dark Elves), Night Vision, Read/Write, Tenacious *or* Sixth Sense » — HEPG 22 l.11
+
+> « **Skills:** Athletics, Cool, Endurance, Entertain (Singing), Language (Elthárin), Melee (Basic), Navigation, Outdoor Survival, Perception, Ranged (Bow), Stealth (Rural), » — HEPG 22 l.19
+
+Swim : `HEPG 22 l.21`.
+
+> « **Talents:** Acute Sense (Sight), Coolheaded *or* Tenacious, Hatred (Dark Elves), Night Vision, Read/Write, Rover *or* Sixth Sense, » — HEPG 22 l.23
+
+> « **Skills:** Cool, Endurance, Entertain (Singing), Evaluate, Heal, Language (Elthárin), Leadership, Melee (Basic), Navigation, Outdoor Survival, Perception, Ranged (Bow), Set Trap » — HEPG 22 l.31
+
+> « **Talents:** Acute Sense (Sight), Hardy *or* Hunter's Eye, Night Vision, Read/Write, Sixth Sense, Strider (Woodlands) » — HEPG 22 l.33
+
+> « **Skills:** Athletics, Cool, Entertain (Singing), Evaluate, Haggle, Language (Elthárin), Melee (Basic), Navigation, Perception, Ranged (Bow), Sail, Swim » — HEPG 22 l.41
+
+> « **Talents:** Acute Sense (Sight), Sea Legs *or* Hardy, Night Vision, Read/Write, Orientation *or* Sixth Sense, » — HEPG 22 l.43
+
+> « **Skills:** Cool, Endurance, Entertain (Singing), Evaluate, Intuition, Language (Elthárin), Leadership, Melee (Basic), Navigation, Perception, Ranged (Bow), Swim **Talents:** Acute Sense (Sight), Coolheaded *or* Stout-hearted, Night Vision, Read/Write, Resolute *or* Implacable, Second Sight or Sixth Sense » — HEPG 22 l.51
+
+> « Roll for your Class and Career on the Sea Elf Careers column on page 59. Roll Attributes as any Elf (see page 33 of the **WFRP Rulebook**). Choose a home enclave where you originate or live. This may affect how you view other species and Human nations. Choose an Ulthuan kingdom as your place of origin » — HEPG 24 l.27
+
+> « although you may never have been there, this connection to the homeland is important to your heritage and allegiances. After your starting Career, a Sea Elf Character can follow any Career open to a High Elf. » — HEPG 24 l.28
+
+> « **Skills:** Cool, Endurance, Entertain (Singing), Evaluate, Gossip, Haggle, Language (Elthárin), Language (Any), Melee (Basic), Navigation, Sail, Swim » — HEPG 24 l.32
+
+> « **Talents:** Acute Sense (Sight), Night Vision, Old Salt *or* Sea Legs, Orientation *or* Sixth Sense, Read/Write, Uncouth Uranai » — HEPG 24 l.34
+
+> « High Elves from the Inner Kingdoms view Sea Elves with faint disapproval. When interacting with High Elves from Caledor, Ellyrion, Avelorn, or Saphery, reduce Standing by 1. Asur from the Outer Kingdoms and Eataine do not harbour such prejudice. » — HEPG 24 l.38
+
+> « When generating a High Elf Character, you can roll for a Career on the table in the **WFRP Rulebook** (which primarily represents High Elves in the Old World) or use the following tables to reflect different origins within Ulthuan. Different options are available for Elves of the relatively civilised Inner Kingdoms, the rather rougher Outer Kingdoms, the exceptional circumstances of life in arboreal Avelorn or the wastes of Nagarythe, and the Sea Elves. » — HEPG 25 l.5
+
+> « Note that certain careers (marked with an \*) are not normally available to High Elves. These are careers High Elves would not suffer to follow under a Human regime, but that play a vital role in Ulthuan. » — HEPG 25 l.7
+
+> « Elf Characters cannot become a Priest as a starting Career (see page 99). » — HEPG 25 l.9
+
+> « Players with access to **Sea of Claws** may prefer to roll on the Seafarer Career table for High Elves on page 63. These Careers are eminently suitable for High Elves, especially Sea Elves and Outer Kingdoms Characters. For the Ship's Gunner, use the alternate Skill for High Elves on page 77 of the book. » — HEPG 25 l.27
+
+| Academics | Apothecary | 01-03 | 01-03 | 01-03 | 01-04 | 01-02 | HEPG 25 l.33 |
+|---|---|---|---|---|---|---|---|
+| Academics | Lawyer | 04-05 | – | 04-06 | – | 03-04 | HEPG 25 l.34 |
+| Academics | Mage | 06-08 | 04-05 | 07-09 | 05-09 | 05-07 | HEPG 25 l.35 |
+| Academics | Physician | 09-12 | 06-07 | 10-11 | 10-12 | 08-11 | HEPG 25 l.36 |
+| Academics | Scholar | 13-16 | 08-09 | 12-14 | 13-19 | 12-14 | HEPG 25 l.37 |
+| Burghers | Artisan | 17-19 | 10-12 | 15-17 | 18-21 | 15-17 | HEPG 25 l.38 |
+| Burghers | Investigator | 20-21 | 13-15 | 18-19 | – | 18-20 | HEPG 25 l.39 |
+| Burghers | Merchant | 22-24 | 16 | 20-25 | 22 | 21-25 | HEPG 25 l.40 |
+| Burghers | Merchant Adventurer | 25-26 | 17-18 | 26-27 | 23 | 26-27 | HEPG 25 l.41 |
+| Burghers | Townsman | 27-29 | – | 28-29 | – | 28 | HEPG 25 l.42 |
+| Burghers | Watchman | 30 | – | 30-31 | – | 29 | HEPG 25 l.43 |
+| Courtiers | Advisor | 31-32 | 19 | 32-33 | 24-25 | 30-32 | HEPG 25 l.44 |
+| Courtiers | Aestheticist | 33-34 | 20 | 34-36 | 26-28 | 33 | HEPG 25 l.45 |
+| Courtiers | Artist | 35 | 21 | 37-38 | 29-33 | 34 | HEPG 25 l.46 |
+| Courtiers | Duellist | 36 | 22-24 | 39-41 | 34-35 | 35 | HEPG 25 l.47 |
+| Courtiers | Envoy | 37-39 | 25-27 | 42-45 | 36-38 | 36-39 | HEPG 25 l.48 |
+| Courtiers | Noble | 40-42 | 28-29 | 46-47 | 39-41 | 40-42 | HEPG 25 l.49 |
+| Courtiers | Servant* | 43-44 | 30-32 | 48-50 | 42-43 | 43-44 | HEPG 25 l.50 |
+| Courtiers | Spy | 45-46 | 33-37 | 51-53 | 44-45 | 45-48 | HEPG 25 l.51 |
+| Courtiers | Warden | 47-51 | 38-39 | 54-55 | 46-47 | – | HEPG 25 l.52 |
+| Peasants | Herbalist | 52 | 40-43 | 56 | 48-51 | – | HEPG 25 l.53 |
+| Peasants | Hunter | 53-55 | 44-48 | 57 | 52-55 | – | HEPG 25 l.54 |
+| Peasants | Scout | 56-60 | 49-56 | 58-59 | 56-59 | 49-51 | HEPG 25 l.55 |
+| Peasants | Villager* | 61-63 | 57-59 | 60 | 60-62 | – | HEPG 25 l.56 |
+| Rangers | Bounty Hunter | 64-66 | 60-64 | 61 | 63 | 52-55 | HEPG 25 l.57 |
+| Rangers | Entertainer | 67 | 65-67 | 62-64 | 64-69 | 56-58 | HEPG 25 l.58 |
+| Rangers | Messenger | 68-69 | 68-70 | 65-66 | 70-73 | 59-61 | HEPG 25 l.59 |
+| Rangers | Shadow Warrior | – | 71-74 | – | – | – | HEPG 25 l.60 |
+| Riverfolk | Boatman | 70-71 | 75 | 67-69 | 74 | 62-65 | HEPG 25 l.61 |
+| Riverfolk | Huffer* | 72-73 | – | 70-72 | – | 66-69 | HEPG 25 l.62 |
+| Riverfolk | Seaman | 74-77 | – | 73-77 | 75-77 | 70-74 | HEPG 25 l.63 |
+| Riverfolk | Smuggler | 78 | 76 | 78-80 | 78-79 | 75-77 | HEPG 25 l.64 |
+| Riverfolk | Stevedore* | – | – | – | – | 78-79 | HEPG 25 l.65 |
+| Rogues | Bawd | 79 | 77-78 | 81-83 | 80-83 | 80-82 | HEPG 25 l.66 |
+| Rogues | Charlatan | 80-81 | 79-82 | 84-85 | 84-86 | 83-86 | HEPG 25 l.67 |
+| Rogues | Outlaw | 82-84 | 83-86 | – | 87 | 87 | HEPG 25 l.68 |
+| Warriors | Cavalryman | 85-88 | 87-90 | 86-87 | 88-91 | 88 | HEPG 25 l.69 |
+| Warriors | Guard | 89-91 | 91 | 88-89 | 92-93 | 89-90 | HEPG 25 l.70 |
+| Warriors | Knight | 91-92 | 92-93 | 90-91 | 94-95 | 91 | HEPG 25 l.71 |
+| Warriors | Sea Guard | 93 | – | 92-95 | – | 92-94 | HEPG 25 l.72 |
+| Warriors | Pit Fighter | 94-95 | 94-95 | 96 | – | 95 | HEPG 25 l.73 |
+| Warriors | Protagonist | 96 | 96-97 | 97 | 96 | 96 | HEPG 25 l.74 |
+| Warriors | Soldier | 97-99 | 98-99 | 98-99 | 97-99 | 97-100 | HEPG 25 l.75 |
+| Warriors | Swordmaster | 100 | 100 | 100 | 100 | – | HEPG 25 l.76 |
+
+---
+
+## Origines naines — DPG 17, DPG 19, DPG 20
+
+**Source :** DPG 19 l.5, DPG 19 l.11-13, DPG 19 l.19-21, DPG 19 l.27-29, DPG 19 l.35-37, DPG 19 l.43-45, DPG 19 l.51-53, DPG 19 l.59-61, DPG 19 l.67-69, DPG 19 l.75-77, DPG 19 l.83-85, DPG 19 l.91-93, DPG 19 l.99, DPG 19 l.101, DPG 19 l.103, DPG 19 l.105, DPG 19 l.111-140, DPG 19 l.146-170, DPG 19 l.174, DPG 19 l.178, DPG 19 l.182, DPG 19 l.188-191, DPG 17 l.98, DPG 17 l.104-132, DPG 20 l.15
+
+### Règle
+
+#### Compétences et Talents › D'où vient ta famille
+
+**Choisis avec le MJ, ou lance le dé.** Une forteresse absente des listes ci-dessous suit le Nain impérial. (DPG 17 l.98, DPG 19 l.5)
+
+| 1d100 | Origine |
+|---|---|
+| 01–02 | Bretonnie, vers Parravon |
+| 03–04 | Barak Varr, Principautés frontalières |
+| 05–10 | Empire, Altdorf |
+| 11–13 | Empire, Nuln |
+| 14–15 | Empire, Middenheim |
+| 16–18 | Empire, Averland |
+| 19–24 | Karak Kadrin |
+| 25–31 | Karaz-a-Karak |
+| 32–35 | Zhufbar |
+| 36–38 | Karak Azul |
+| 39–40 | Montagnes du Bord du Monde, ailleurs |
+| 41–44 | Montagnes Grises, Karak Norn |
+| 45–49 | Montagnes Grises, Grim |
+| 50–55 | Montagnes Grises, Karak Azgaraz |
+| 56–59 | Montagnes Grises, Karak Ziflin |
+| 60–64 | Montagnes Grises, ailleurs |
+| 65–69 | Les Voûtes, Karak Grom |
+| 70–74 | Les Voûtes, Karak Izor |
+| 75–79 | Les Voûtes, Karak Bhufdar |
+| 80–82 | Les Voûtes, Karak Kaferkammaz |
+| 83–84 | Les Voûtes, Karak Eksfilaz |
+| 85–86 | Montagnes Noires, Karak Hirn |
+| 87–88 | Montagnes Noires, Karak Gantuk |
+| 89–90 | Montagnes Noires, Karak Angazbar |
+| 91–92 | Montagnes Noires, ailleurs |
+| 93–95 | Norsca, Kraka Dorden |
+| 96–97 | Norsca, Kraka Drak |
+| 98–99 | Norsca, Kraka Ornsmotek |
+| 00 | Norsca, Kraka Ravnsvake |
+
+(DPG 17 l.104-132)
+
+#### Compétences et Talents › Karaz-a-Karak
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Commandement, Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.11)
+- **Talents** : *Rancune ancestrale* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.13)
+
+#### Compétences et Talents › Barak Varr
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Orientation, Voile, Métier (une au choix). (DPG 19 l.19)
+- **Talents** : *Négociateur* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Costaud*. (DPG 19 l.21)
+
+#### Compétences et Talents › Karak Azul
+
+- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Évaluation, Marchandage, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.27)
+- **Talents** : *Haine* (Orques et Gobelins) ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.29)
+
+#### Compétences et Talents › Karak aux Huit Pics
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Évaluation, Intuition, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Guerre), Corps à corps (Base), Piégeage, Métier (une au choix). (DPG 19 l.35)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Obstiné* ou *Persévérant*, *Costaud*. (DPG 19 l.37)
+
+#### Compétences et Talents › Karak Kadrin
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Pari, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.43)
+- **Talents** : *Mâchoires d'acier* ou *Lire/Écrire*, *Résistance à la Magie*, *Vision nocturne*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.45)
+
+#### Compétences et Talents › Zhufbar
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Ingénierie), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.51)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Obstiné* ou *Bricoleur*, *Costaud*. (DPG 19 l.53)
+
+#### Compétences et Talents › Karak Hirn, montagnes Noires
+
+- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Musicien (Cor), Métier (une au choix). (DPG 19 l.59)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Grimpeur* ou *Obstiné*, *Costaud*. (DPG 19 l.61)
+
+#### Compétences et Talents › Karak Izor, les Voûtes
+
+- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Corps à corps (Base), Survie en extérieur, Métier (une au choix). (DPG 19 l.67)
+- **Talents** : *Combattant en espace clos* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.69)
+
+#### Compétences et Talents › Karak Norn, montagnes Grises
+
+- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Perception, Projectiles (Arbalète), Métier (une au choix). (DPG 19 l.75)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Brouet*, *Costaud*. (DPG 19 l.77)
+
+#### Compétences et Talents › Nain norse
+
+- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Langue (Norse), Savoir (Nains), Corps à corps (Base), Voile, Métier (une au choix). (DPG 19 l.83)
+- **Talents** : *Noctambule* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.85)
+
+#### Compétences et Talents › Nain impérial
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.91)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.93)
+
+#### Carrière › Quelle table lancer
+
+- **Celle de ta forteresse**, avec les Carrières propres aux Nains : Prêtre de la forge, Prêtre du foyer, Scribe des runes, Maître des runes, Brasseur, Thane, Ranger de karak, Prêtre de la mort, Marteleur et Brise-fer. (DPG 19 l.174)
+- **Certaines Carrières du livre de base ont des niveaux nains.** Choisis l'un ou l'autre à chaque montée, ou paie les deux. Sauf mention contraire, le niveau nain ouvre la même Caractéristique. (DPG 20 l.15)
+- **Pour une aventure en Lustrie** : Interprète au lieu de Juriste, Défricheur au lieu de Cocher, Survivaliste au lieu de Colporteur. (DPG 19 l.182)
+- **Pour une aventure en mer, avec *La Mer des Griffes***, prends une Carrière Côtière à la place : Nautonier et Naufrageur ont la leur, Batelier devient Officier, Femme du fleuve et Marin deviennent *Marin (Côtier)*, Contrebandier et Débardeur deviennent Artilleur de navire. (DPG 19 l.188-191)
+
+#### Carrière › Tirage : Karaz-a-Karak
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10–12 | Juriste |
+| 13 | Médecin |
+| 14–16 | Scribe des runes |
+| 17–18 | Maître des runes |
+| 19 | Agitateur |
+| 20–24 | Artisan |
+| 25 | Mendiant |
+| 26–27 | Brasseur |
+| 28 | Enquêteur |
+| 29–31 | Marchand |
+| 32 | Ratier |
+| 33–37 | Bourgeois |
+| 38 | Milicien |
+| 39–40 | Conseiller |
+| 41 | Artiste |
+| 42 | Duelliste |
+| 43–45 | Émissaire |
+| 46 | Serviteur |
+| 47 | Espion |
+| 48–49 | Thane |
+| 50–51 | Intendant |
+| 52 | Bailli |
+| 53 | Chasseur |
+| 54–57 | Mineur |
+| 58 | Éclaireur |
+| 59 | Villageois |
+| 60 | Chasseur de primes |
+| 61 | Cocher |
+| 62–63 | Saltimbanque |
+| 64–65 | Messager |
+| 66–67 | Colporteur |
+| 68–69 | Ranger de karak |
+| 70–71 | Batelier |
+| 72 | Nautonier |
+| 73 | Femme du fleuve |
+| 74 | Marin |
+| 75 | Contrebandier |
+| 76 | Débardeur |
+| 77 | Naufrageur |
+| 78 | Receleur |
+| 79 | Hors-la-loi |
+| 80 | Rançonneur |
+| 81 | Voleur |
+| 82–83 | Prêtre de la mort |
+| 84–85 | Garde |
+| 86–88 | Marteleur |
+| 89–90 | Brise-fer |
+| 91 | Gladiateur |
+| 92 | Spadassin |
+| 93–96 | Tueur |
+| 97–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Barak Varr
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10–11 | Juriste |
+| 12 | Médecin |
+| 13–14 | Scribe des runes |
+| 15 | Maître des runes |
+| 16–17 | Agitateur |
+| 18–22 | Artisan |
+| 23 | Mendiant |
+| 24–25 | Brasseur |
+| 26 | Enquêteur |
+| 27–30 | Marchand |
+| 31 | Ratier |
+| 32–36 | Bourgeois |
+| 37 | Milicien |
+| 38–39 | Conseiller |
+| 40 | Artiste |
+| 41 | Duelliste |
+| 42–43 | Émissaire |
+| 44 | Serviteur |
+| 45 | Espion |
+| 46 | Thane |
+| 47–48 | Intendant |
+| 49 | Bailli |
+| 50 | Chasseur |
+| 51–53 | Mineur |
+| 54 | Éclaireur |
+| 55 | Villageois |
+| 56 | Chasseur de primes |
+| 57 | Cocher |
+| 58–59 | Saltimbanque |
+| 60–61 | Messager |
+| 62–63 | Colporteur |
+| 64–65 | Ranger de karak |
+| 66–68 | Batelier |
+| 69–70 | Nautonier |
+| 71–72 | Femme du fleuve |
+| 73–74 | Marin |
+| 75–76 | Contrebandier |
+| 77–78 | Débardeur |
+| 79 | Naufrageur |
+| 80 | Receleur |
+| 81 | Hors-la-loi |
+| 82 | Rançonneur |
+| 83 | Voleur |
+| 84–85 | Prêtre de la mort |
+| 86–87 | Garde |
+| 88–89 | Marteleur |
+| 90–91 | Brise-fer |
+| 92 | Gladiateur |
+| 93 | Spadassin |
+| 94–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Karak Azul
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–08 | Prêtre de la forge |
+| 09–10 | Prêtre du foyer |
+| 11–12 | Juriste |
+| 13 | Médecin |
+| 14–15 | Scribe des runes |
+| 16–17 | Maître des runes |
+| 18 | Agitateur |
+| 19–24 | Artisan |
+| 25 | Mendiant |
+| 26–27 | Brasseur |
+| 28 | Enquêteur |
+| 29–31 | Marchand |
+| 32 | Ratier |
+| 33–37 | Bourgeois |
+| 38–39 | Milicien |
+| 40–41 | Conseiller |
+| 42 | Artiste |
+| 43 | Duelliste |
+| 44–45 | Émissaire |
+| 46 | Serviteur |
+| 47 | Espion |
+| 48 | Thane |
+| 49–50 | Intendant |
+| 51–52 | Bailli |
+| 53 | Chasseur |
+| 54–58 | Mineur |
+| 59 | Éclaireur |
+| 60 | Villageois |
+| 61 | Chasseur de primes |
+| 62 | Cocher |
+| 63 | Saltimbanque |
+| 64–65 | Messager |
+| 66–67 | Colporteur |
+| 68–69 | Ranger de karak |
+| 70–71 | Batelier |
+| 72 | Nautonier |
+| 73 | Femme du fleuve |
+| 74 | Marin |
+| 75 | Contrebandier |
+| 76 | Débardeur |
+| 77 | Naufrageur |
+| 78 | Receleur |
+| 79–80 | Hors-la-loi |
+| 81 | Rançonneur |
+| 82 | Voleur |
+| 83–84 | Prêtre de la mort |
+| 85–87 | Garde |
+| 88–89 | Marteleur |
+| 90–91 | Brise-fer |
+| 92 | Gladiateur |
+| 93 | Spadassin |
+| 94–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Karak aux Huit Pics
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10 | Juriste |
+| 11 | Médecin |
+| 12–13 | Scribe des runes |
+| 14 | Maître des runes |
+| 15 | Agitateur |
+| 16–20 | Artisan |
+| 21 | Mendiant |
+| 22–23 | Brasseur |
+| 24 | Enquêteur |
+| 25–27 | Marchand |
+| 28 | Ratier |
+| 29–32 | Bourgeois |
+| 33–34 | Milicien |
+| 35–36 | Conseiller |
+| 37 | Artiste |
+| 38 | Duelliste |
+| 39 | Émissaire |
+| 40 | Serviteur |
+| 41 | Espion |
+| 42 | Thane |
+| 43 | Intendant |
+| 44 | Bailli |
+| 45–46 | Chasseur |
+| 47–50 | Mineur |
+| 51–52 | Éclaireur |
+| 53 | Villageois |
+| 54 | Chasseur de primes |
+| 55 | Cocher |
+| 56 | Saltimbanque |
+| 57–59 | Messager |
+| 60–62 | Colporteur |
+| 63–65 | Ranger de karak |
+| 66 | Batelier |
+| 67 | Nautonier |
+| 68 | Femme du fleuve |
+| 69 | Marin |
+| 70 | Contrebandier |
+| 71 | Débardeur |
+| 72 | Naufrageur |
+| 73 | Receleur |
+| 74–75 | Hors-la-loi |
+| 76 | Rançonneur |
+| 77 | Voleur |
+| 78–79 | Prêtre de la mort |
+| 80–83 | Garde |
+| 84–85 | Marteleur |
+| 86–87 | Brise-fer |
+| 88 | Gladiateur |
+| 89 | Spadassin |
+| 90–94 | Tueur |
+| 95–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Karak Kadrin
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10–11 | Juriste |
+| 12 | Médecin |
+| 13–14 | Scribe des runes |
+| 15 | Maître des runes |
+| 16 | Agitateur |
+| 17–21 | Artisan |
+| 22 | Mendiant |
+| 23–25 | Brasseur |
+| 26 | Enquêteur |
+| 27–29 | Marchand |
+| 30 | Ratier |
+| 31–35 | Bourgeois |
+| 36 | Milicien |
+| 37 | Conseiller |
+| 38 | Artiste |
+| 39 | Duelliste |
+| 40–41 | Émissaire |
+| 42 | Serviteur |
+| 43 | Espion |
+| 44 | Thane |
+| 45–46 | Intendant |
+| 47–48 | Bailli |
+| 49–50 | Chasseur |
+| 51–54 | Mineur |
+| 55 | Éclaireur |
+| 56 | Villageois |
+| 57 | Chasseur de primes |
+| 58 | Cocher |
+| 59–60 | Saltimbanque |
+| 61–62 | Messager |
+| 63–64 | Colporteur |
+| 65–66 | Ranger de karak |
+| 67 | Batelier |
+| 68 | Nautonier |
+| 69 | Femme du fleuve |
+| 70 | Marin |
+| 71 | Contrebandier |
+| 72 | Débardeur |
+| 73 | Naufrageur |
+| 74 | Receleur |
+| 75–76 | Hors-la-loi |
+| 77 | Rançonneur |
+| 78 | Voleur |
+| 79–82 | Prêtre de la mort |
+| 83–84 | Garde |
+| 85–86 | Marteleur |
+| 87–88 | Brise-fer |
+| 89–90 | Gladiateur |
+| 91 | Spadassin |
+| 92–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Zhufbar
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–07 | Ingénieur |
+| 08–10 | Prêtre de la forge |
+| 11–12 | Prêtre du foyer |
+| 13–14 | Juriste |
+| 15 | Médecin |
+| 16–17 | Scribe des runes |
+| 18–19 | Maître des runes |
+| 20–21 | Agitateur |
+| 22–27 | Artisan |
+| 28 | Mendiant |
+| 29–30 | Brasseur |
+| 31 | Enquêteur |
+| 32–34 | Marchand |
+| 35 | Ratier |
+| 36–39 | Bourgeois |
+| 40 | Milicien |
+| 41 | Conseiller |
+| 42 | Artiste |
+| 43 | Duelliste |
+| 44–45 | Émissaire |
+| 46 | Serviteur |
+| 47 | Espion |
+| 48 | Thane |
+| 49–50 | Intendant |
+| 51 | Bailli |
+| 52 | Chasseur |
+| 53–57 | Mineur |
+| 58 | Éclaireur |
+| 59 | Villageois |
+| 60 | Chasseur de primes |
+| 61 | Cocher |
+| 62–63 | Saltimbanque |
+| 64–65 | Messager |
+| 66–67 | Colporteur |
+| 68–69 | Ranger de karak |
+| 70–71 | Batelier |
+| 72 | Nautonier |
+| 73–74 | Femme du fleuve |
+| 75 | Marin |
+| 76 | Contrebandier |
+| 77 | Débardeur |
+| 78 | Naufrageur |
+| 79 | Receleur |
+| 80–81 | Hors-la-loi |
+| 82 | Rançonneur |
+| 83 | Voleur |
+| 84–85 | Prêtre de la mort |
+| 86–87 | Garde |
+| 88–89 | Marteleur |
+| 90–91 | Brise-fer |
+| 92 | Gladiateur |
+| 93 | Spadassin |
+| 94–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Karak Hirn
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10–11 | Juriste |
+| 12 | Médecin |
+| 13–14 | Scribe des runes |
+| 15 | Maître des runes |
+| 16–17 | Agitateur |
+| 18–22 | Artisan |
+| 23 | Mendiant |
+| 24–25 | Brasseur |
+| 26 | Enquêteur |
+| 27–29 | Marchand |
+| 30 | Ratier |
+| 31–35 | Bourgeois |
+| 36 | Milicien |
+| 37–38 | Conseiller |
+| 39 | Artiste |
+| 40 | Duelliste |
+| 41–42 | Émissaire |
+| 43 | Serviteur |
+| 44 | Espion |
+| 45 | Thane |
+| 46–47 | Intendant |
+| 48–49 | Bailli |
+| 50–51 | Chasseur |
+| 52–55 | Mineur |
+| 56–57 | Éclaireur |
+| 58 | Villageois |
+| 59 | Chasseur de primes |
+| 60 | Cocher |
+| 61–62 | Saltimbanque |
+| 63–64 | Messager |
+| 65–66 | Colporteur |
+| 67–69 | Ranger de karak |
+| 70–71 | Batelier |
+| 72 | Nautonier |
+| 73–74 | Femme du fleuve |
+| 75 | Marin |
+| 76 | Contrebandier |
+| 77 | Débardeur |
+| 78 | Naufrageur |
+| 79 | Receleur |
+| 80–81 | Hors-la-loi |
+| 82 | Rançonneur |
+| 83 | Voleur |
+| 84–85 | Prêtre de la mort |
+| 86–87 | Garde |
+| 88–89 | Marteleur |
+| 90–91 | Brise-fer |
+| 92 | Gladiateur |
+| 93 | Spadassin |
+| 94–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Karak Izor
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10–11 | Juriste |
+| 12 | Médecin |
+| 13–14 | Scribe des runes |
+| 15 | Maître des runes |
+| 16–17 | Agitateur |
+| 18–22 | Artisan |
+| 23 | Mendiant |
+| 24–25 | Brasseur |
+| 26 | Enquêteur |
+| 27–29 | Marchand |
+| 30 | Ratier |
+| 31–35 | Bourgeois |
+| 36–37 | Milicien |
+| 38–39 | Conseiller |
+| 40 | Artiste |
+| 41 | Duelliste |
+| 42–43 | Émissaire |
+| 44 | Serviteur |
+| 45 | Espion |
+| 46 | Thane |
+| 47–48 | Intendant |
+| 49–50 | Bailli |
+| 51 | Chasseur |
+| 52–56 | Mineur |
+| 57 | Éclaireur |
+| 58 | Villageois |
+| 59 | Chasseur de primes |
+| 60 | Cocher |
+| 61–62 | Saltimbanque |
+| 63–64 | Messager |
+| 65–66 | Colporteur |
+| 67–69 | Ranger de karak |
+| 70–71 | Batelier |
+| 72 | Nautonier |
+| 73–74 | Femme du fleuve |
+| 75 | Marin |
+| 76 | Contrebandier |
+| 77 | Débardeur |
+| 78 | Naufrageur |
+| 79 | Receleur |
+| 80–81 | Hors-la-loi |
+| 82 | Rançonneur |
+| 83 | Voleur |
+| 84–85 | Prêtre de la mort |
+| 86–87 | Garde |
+| 88–89 | Marteleur |
+| 90–91 | Brise-fer |
+| 92 | Gladiateur |
+| 93 | Spadassin |
+| 94–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Karak Norn
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–05 | Ingénieur |
+| 06–07 | Prêtre de la forge |
+| 08–09 | Prêtre du foyer |
+| 10–11 | Juriste |
+| 12 | Médecin |
+| 13–14 | Scribe des runes |
+| 15 | Maître des runes |
+| 16–17 | Agitateur |
+| 18–22 | Artisan |
+| 23 | Mendiant |
+| 24–25 | Brasseur |
+| 26 | Enquêteur |
+| 27–29 | Marchand |
+| 30 | Ratier |
+| 31–34 | Bourgeois |
+| 35–36 | Milicien |
+| 37–38 | Conseiller |
+| 39 | Artiste |
+| 40 | Duelliste |
+| 41–42 | Émissaire |
+| 43 | Serviteur |
+| 44 | Espion |
+| 45 | Thane |
+| 46–47 | Intendant |
+| 48–49 | Bailli |
+| 50–51 | Chasseur |
+| 52–54 | Mineur |
+| 55–56 | Éclaireur |
+| 57 | Villageois |
+| 58 | Chasseur de primes |
+| 59 | Cocher |
+| 60–61 | Saltimbanque |
+| 62–63 | Messager |
+| 64–65 | Colporteur |
+| 66–67 | Ranger de karak |
+| 68–69 | Batelier |
+| 70 | Nautonier |
+| 71–72 | Femme du fleuve |
+| 73 | Marin |
+| 74 | Contrebandier |
+| 75 | Débardeur |
+| 76 | Naufrageur |
+| 77 | Receleur |
+| 78–80 | Hors-la-loi |
+| 81 | Rançonneur |
+| 82 | Voleur |
+| 83–84 | Prêtre de la mort |
+| 85–87 | Garde |
+| 88–89 | Marteleur |
+| 90–91 | Brise-fer |
+| 92 | Gladiateur |
+| 93 | Spadassin |
+| 94–97 | Tueur |
+| 98–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Nain norse
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–03 | Ingénieur |
+| 04–05 | Prêtre de la forge |
+| 06–07 | Prêtre du foyer |
+| 08 | Juriste |
+| 09 | Médecin |
+| 10 | Scribe des runes |
+| 11 | Maître des runes |
+| 12–14 | Agitateur |
+| 15–19 | Artisan |
+| 20 | Mendiant |
+| 21–23 | Brasseur |
+| 24 | Enquêteur |
+| 25–26 | Marchand |
+| 27 | Ratier |
+| 28–31 | Bourgeois |
+| 32–33 | Milicien |
+| 34 | Conseiller |
+| 35 | Artiste |
+| 36 | Duelliste |
+| 37–38 | Émissaire |
+| 39 | Serviteur |
+| 40 | Espion |
+| 41 | Thane |
+| 42 | Intendant |
+| 43–44 | Bailli |
+| 45–46 | Chasseur |
+| 47–50 | Mineur |
+| 51–52 | Éclaireur |
+| 53 | Villageois |
+| 54 | Chasseur de primes |
+| 55 | Cocher |
+| 56–57 | Saltimbanque |
+| 58–59 | Messager |
+| 60–61 | Colporteur |
+| 62–63 | Ranger de karak |
+| 64–65 | Batelier |
+| 66 | Nautonier |
+| 67–68 | Femme du fleuve |
+| 69–70 | Marin |
+| 71–72 | Contrebandier |
+| 73 | Débardeur |
+| 74–75 | Naufrageur |
+| 76 | Receleur |
+| 77–78 | Hors-la-loi |
+| 79 | Rançonneur |
+| 80 | Voleur |
+| 81–82 | Prêtre de la mort |
+| 83–84 | Garde |
+| 85–86 | Marteleur |
+| 87–88 | Brise-fer |
+| 89–91 | Gladiateur |
+| 92 | Spadassin |
+| 93–96 | Tueur |
+| 97–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Carrière › Tirage : Nain impérial
+
+| 1d100 | Carrière |
+|---|---|
+| 01 | Apothicaire |
+| 02–04 | Ingénieur |
+| 05 | Prêtre de la forge |
+| 06 | Prêtre du foyer |
+| 07–08 | Juriste |
+| 09 | Médecin |
+| 10–11 | Scribe des runes |
+| 12 | Maître des runes |
+| 13–14 | Agitateur |
+| 15–19 | Artisan |
+| 20 | Mendiant |
+| 21–22 | Brasseur |
+| 23–24 | Enquêteur |
+| 25–27 | Marchand |
+| 28 | Ratier |
+| 29–33 | Bourgeois |
+| 34–35 | Milicien |
+| 36–37 | Conseiller |
+| 38 | Artiste |
+| 39 | Duelliste |
+| 40–41 | Émissaire |
+| 42 | Serviteur |
+| 43 | Espion |
+| 44 | Thane |
+| 45–46 | Intendant |
+| 47–48 | Bailli |
+| 49–50 | Chasseur |
+| 51–54 | Mineur |
+| 55 | Éclaireur |
+| 56 | Villageois |
+| 57–58 | Chasseur de primes |
+| 59 | Cocher |
+| 60–61 | Saltimbanque |
+| 62–63 | Messager |
+| 64–65 | Colporteur |
+| 66–67 | Ranger de karak |
+| 68–69 | Batelier |
+| 70 | Nautonier |
+| 71–72 | Femme du fleuve |
+| 73 | Marin |
+| 74–75 | Contrebandier |
+| 76–77 | Débardeur |
+| 78 | Naufrageur |
+| 79 | Receleur |
+| 80–82 | Hors-la-loi |
+| 83 | Rançonneur |
+| 84 | Voleur |
+| 85 | Prêtre de la mort |
+| 86–87 | Garde |
+| 88 | Marteleur |
+| 89 | Brise-fer |
+| 90–91 | Gladiateur |
+| 92–93 | Spadassin |
+| 94–96 | Tueur |
+| 97–00 | Soldat |
+
+(DPG 19 l.111-140, DPG 19 l.146-170)
+
+#### Longue-barbe › Jouer un ancien
+
+- **Un Nain de plus de 120 ans**, si le MJ l'accepte. (DPG 19 l.99, DPG 19 l.101)
+- **Le prix** : 1 Point de Destin et 1 Point de Chance de moins. (DPG 19 l.99)
+- **Si tu n'as pas de Destin** : 1 Point de Résilience et 1 Point de Détermination de moins. (DPG 19 l.99) <!-- 4e -->
+- **Face à d'autres Nains**, ton Statut compte comme Or 1. S'il est déjà Or, il gagne 1 Standing. Tes revenus ne changent pas. (DPG 19 l.101)
+- **Têtu** : +10 aux Tests pour éviter un État, et pour s'en débarrasser. (DPG 19 l.103)
+- **En cours de campagne** : le MJ te donne un Point de Destin à la fin d'une longue aventure ? Tu peux y renoncer et devenir Longue-barbe, si ton âge convient. (DPG 19 l.105)
+
+### Preuves
+**Coquilles du livre, corrigées dans la table d’origine :** Middenheim 14–15, Karaz-a-Karak 25–31. Sans cela, des résultats du dé se recouvrent ou manquent.
+
+
+> « This section provides rules for Dwarfs from different homelands, and a new random Class and Career table that incorporates the new Careers in this book. If creating a Dwarf Character from a smaller hold not listed here, use the rules for an Imperial Dwarf, which is an all-round flexible choice for Dwarfs far from the influence of major Karaks. » — DPG 19 l.5
+
+> « **Skills**: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Language (Khazalid), Leadership, Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (Any One) » — DPG 19 l.11
+
+> « **Talents**: Ancestral Grudge\* *or* Resolute, Magic Resistance, Night Vision, Read/Write *or* Relentless, Sturdy » — DPG 19 l.13
+
+> « **Skills**: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Haggle, Language (Khazalid), Lore (Dwarfs), Melee (Basic), Navigation, Sail, Trade (Any One) » — DPG 19 l.19
+
+> « **Talents**: Dealmaker *or* Strong-minded, Magic Resistance, Night Vision, Read/Write *or* Resolute, Sturdy » — DPG 19 l.21
+
+> « **Skills**: Climb, Consume Alcohol, Cool, Endurance, Evaluate, Haggle, Intimidate, Language (Khazalid), Lore (Dwarfs), Lore (Metallurgy), Melee (Basic), Trade (Any One) » — DPG 19 l.27
+
+> « **Talents**: Hatred (Orcs and Goblins) *or* Resolute, Magic Resistance, Night Vision, Read/Write *or* Relentless, Sturdy » — DPG 19 l.29
+
+> « **Skills**: Consume Alcohol, Cool, Endurance, Evaluate, Intuition, Language (Khazalid), Lore (Dwarfs), Lore (Geology), Lore (Warfare), Melee (Basic), Set Traps, Trade (Any One) » — DPG 19 l.35
+
+> « **Talents**: Magic Resistance, Night Vision, Read/Write *or* Resolute, Strong-minded *or* Tenacious, Sturdy » — DPG 19 l.37
+
+> « **Skills**: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Gamble, Intimidate, Language (Khazalid), Lore (Dwarfs), Lore (Metallurgy), Melee (Basic), Trade (Any One) » — DPG 19 l.43
+
+> « **Talents**: Iron Jaw *or* Read/Write, Magic Resistance, Night Vision, Resolute *or* Strong-minded, Sturdy » — DPG 19 l.45
+
+> « **Skills**: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Language (Khazalid), Lore (Dwarfs), Lore (Engineering), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (Any One) » — DPG 19 l.51
+
+> « **Talents**: Magic Resistance, Night Vision, Read/Write *or* Relentless, Strong-minded *or* Tinker, Sturdy » — DPG 19 l.53
+
+> « **Skills**: Consume Alcohol, Climb, Cool, Endurance, Entertain (Storytelling), Evaluate, Haggle, Language (Khazalid), Lore (Dwarfs), Melee (Basic), Play (Horn), Trade (Any One) » — DPG 19 l.59
+
+> « **Talents**: Magic Resistance, Night Vision, Read/Write *or* Relentless, Scale Sheer Surface *or* Strong-minded, Sturdy » — DPG 19 l.61
+
+> « **Skills**: Consume Alcohol, Climb, Cool, Endurance, Entertain (Storytelling), Evaluate, Language (Khazalid), Lore (Dwarfs), Lore (Geology), Melee (Basic), Outdoor Survival, Trade (Any One) » — DPG 19 l.67
+
+> « **Talents**: Enclosed Fighter *or* Resolute, Magic Resistance, Night Vision, Read/Write *or* Relentless, Sturdy » — DPG 19 l.69
+
+> « **Skills**: Consume Alcohol, Climb, Cool, Endurance, Entertain (Storytelling), Evaluate, Language (Khazalid), Lore (Dwarfs), Melee (Basic), Perception, Ranged (Crossbow), Trade (Any One) » — DPG 19 l.75
+
+> « **Talents**: Magic Resistance, Night Vision, Read/Write *or* Relentless, Resolute *or* Stone Soup, Sturdy » — DPG 19 l.77
+
+> « **Skills**: Climb, Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Language (Khazalid), Language (Norse), Lore (Dwarfs), Melee (Basic), Sail, Trade (Any One) » — DPG 19 l.83
+
+> « **Talents**: Carouser *or* Strong-minded, Magic Resistance, Night Vision, Read/Write *or* Relentless, Sturdy » — DPG 19 l.85
+
+> « **Skills**: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Language (Khazalid), Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (Any One) » — DPG 19 l.91
+
+> « **Talents**: Magic Resistance, Night Vision, Read/Write *or* Relentless, Resolute *or* Strong-minded, Sturdy » — DPG 19 l.93
+
+> « At the GM's discretion, a player generating a Dwarf Character may choose to play a Longbeard, instead of using the usual age range detailed in **WFRP Core Rulebook**. The Character immediately reduces their Fate and Fortune scores by 1. If the Character has 0 Fate, they instead reduce their Resilience and Resolve scores by 1. » — DPG 19 l.99
+
+> « Longbeards have a good 120 years or more of life experience, and are afforded great prestige in Dwarf society. When interacting with other Dwarfs, Longbeards in the Brass or Silver Tier (**WFRP Core Rulebook**) count their Status as Gold 1, whilst Longbeards in the Gold Tier count their Standing as 1 higher. This modified Status affects what modifiers apply to social Skill Tests, but is not used whilst Earning. See page 133 for more detail about how Dwarfs view their elders. » — DPG 19 l.101
+
+> « In addition, Longbeards are notoriously stubborn, resistant to any person, monster, disease, or inanimate object that tries to tell them what to do. They gain +10 on all Tests to avoid gaining a Condition, and on Tests to remove any Conditions they already have. » — DPG 19 l.103
+
+> « During play, if a Dwarf Character is rewarded a Fate point to mark the completion of a long adventure or arc, they may choose to forgo the Fate point to become a Longbeard instead, if their Character is of suitable age. This is most appropriate if there is a significant time break before the start of the next adventure. » — DPG 19 l.105
+
+| Academics | Apothecary | 01 | 01 | 01 | 01 | 01 | 01 | 01 | 01 | 01 | 01 | 01 | DPG 19 l.111 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Academics | Engineer¹ | 02-05 | 02-05 | 02-05 | 02-05 | 02-05 | 02-07 | 02-05 | 02-05 | 02-05 | 02-03 | 02-04 | DPG 19 l.112 |
+| Academics | Forge Priest² | 06-07 | 06-07 | 06-08 | 06-07 | 06-07 | 08-10 | 06-07 | 06-07 | 06-07 | 04-05 | 05 | DPG 19 l.113 |
+| Academics | Hearth Priest² | 08-09 | 08-09 | 09-10 | 08-09 | 08-09 | 11-12 | 08-09 | 08-09 | 08-09 | 06-07 | 06 | DPG 19 l.114 |
+| Academics | Lawyer¹, ³ | 10-12 | 10-11 | 11-12 | 10 | 10-11 | 13-14 | 10-11 | 10-11 | 10-11 | 08 | 07-08 | DPG 19 l.115 |
+| Academics | Physician | 13 | 12 | 13 | 11 | 12 | 15 | 12 | 12 | 12 | 09 | 09 | DPG 19 l.116 |
+| Academics | Runescribe² | 14-16 | 13-14 | 14-15 | 12-13 | 13-14 | 16-17 | 13-14 | 13-14 | 13-14 | 10 | 10-11 | DPG 19 l.117 |
+| Academics | Runesmith² | 17-18 | 15 | 16-17 | 14 | 15 | 18-19 | 15 | 15 | 15 | 11 | 12 | DPG 19 l.118 |
+| Burghers | Agitator | 19 | 16-17 | 18 | 15 | 16 | 20-21 | 16-17 | 16-17 | 16-17 | 12-14 | 13-14 | DPG 19 l.119 |
+| Burghers | Artisan¹ | 20-24 | 18-22 | 19-24 | 16-20 | 17-21 | 22-27 | 18-22 | 18-22 | 18-22 | 15-19 | 15-19 | DPG 19 l.120 |
+| Burghers | Beggar | 25 | 23 | 25 | 21 | 22 | 28 | 23 | 23 | 23 | 20 | 20 | DPG 19 l.121 |
+| Burghers | Brewer² | 26-27 | 24-25 | 26-27 | 22-23 | 23-25 | 29-30 | 24-25 | 24-25 | 24-25 | 21-23 | 21-22 | DPG 19 l.122 |
+| Burghers | Investigator | 28 | 26 | 28 | 24 | 26 | 31 | 26 | 26 | 26 | 24 | 23-24 | DPG 19 l.123 |
+| Burghers | Merchant | 29-31 | 27-30 | 29-31 | 25-27 | 27-29 | 32-34 | 27-29 | 27-29 | 27-29 | 25-26 | 25-27 | DPG 19 l.124 |
+| Burghers | Rat Catcher | 32 | 31 | 32 | 28 | 30 | 35 | 30 | 30 | 30 | 27 | 28 | DPG 19 l.125 |
+| Burghers | Townsman | 33-37 | 32-36 | 33-37 | 29-32 | 31-35 | 36-39 | 31-35 | 31-35 | 31-34 | 28-31 | 29-33 | DPG 19 l.126 |
+| Burghers | Watchman | 38 | 37 | 38-39 | 33-34 | 36 | 40 | 36 | 36-37 | 35-36 | 32-33 | 34-35 | DPG 19 l.127 |
+| Courtiers | Advisor | 39-40 | 38-39 | 40-41 | 35-36 | 37 | 41 | 37-38 | 38-39 | 37-38 | 34 | 36-37 | DPG 19 l.128 |
+| Courtiers | Artist | 41 | 40 | 42 | 37 | 38 | 42 | 39 | 40 | 39 | 35 | 38 | DPG 19 l.129 |
+| Courtiers | Duellist | 42 | 41 | 43 | 38 | 39 | 43 | 40 | 41 | 40 | 36 | 39 | DPG 19 l.130 |
+| Courtiers | Envoy | 43-45 | 42-43 | 44-45 | 39 | 40-41 | 44-45 | 41-42 | 42-43 | 41-42 | 37-38 | 40-41 | DPG 19 l.131 |
+| Courtiers | Servant | 46 | 44 | 46 | 40 | 42 | 46 | 43 | 44 | 43 | 39 | 42 | DPG 19 l.132 |
+| Courtiers | Spy | 47 | 45 | 47 | 41 | 43 | 47 | 44 | 45 | 44 | 40 | 43 | DPG 19 l.133 |
+| Courtiers | Thane² | 48-49 | 46 | 48 | 42 | 44 | 48 | 45 | 46 | 45 | 41 | 44 | DPG 19 l.134 |
+| Courtiers | Warden | 50-51 | 47-48 | 49-50 | 43 | 45-46 | 49-50 | 46-47 | 47-48 | 46-47 | 42 | 45-46 | DPG 19 l.135 |
+| Peasants | Bailiff | 52 | 49 | 51-52 | 44 | 47-48 | 51 | 48-49 | 49-50 | 48-49 | 43-44 | 47-48 | DPG 19 l.136 |
+| Peasants | Hunter | 53 | 50 | 53 | 45-46 | 49-50 | 52 | 50-51 | 51 | 50-51 | 45-46 | 49-50 | DPG 19 l.137 |
+| Peasants | Miner¹ | 54-57 | 51-53 | 54-58 | 47-50 | 51-54 | 53-57 | 52-55 | 52-56 | 52-54 | 47-50 | 51-54 | DPG 19 l.138 |
+| Peasants | Scout | 58 | 54 | 59 | 51-52 | 55 | 58 | 56-57 | 57 | 55-56 | 51-52 | 55 | DPG 19 l.139 |
+| Peasants | Villager | 59 | 55 | 60 | 53 | 56 | 59 | 58 | 58 | 57 | 53 | 56 | DPG 19 l.140 |
+
+| Rangers | Bounty Hunter | 60 | 56 | 61 | 54 | 57 | 60 | 59 | 59 | 58 | 54 | 57-58 | DPG 19 l.146 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Rangers | Coachman³ | 61 | 57 | 62 | 55 | 58 | 61 | 60 | 60 | 59 | 55 | 59 | DPG 19 l.147 |
+| Rangers | Entertainer | 62-63 | 58-59 | 63 | 56 | 59-60 | 62-63 | 61-62 | 61-62 | 60-61 | 56-57 | 60-61 | DPG 19 l.148 |
+| Rangers | Messenger | 64-65 | 60-61 | 64-65 | 57-59 | 61-62 | 64-65 | 63-64 | 63-64 | 62-63 | 58-59 | 62-63 | DPG 19 l.149 |
+| Rangers | Pedlar³ | 66-67 | 62-63 | 66-67 | 60-62 | 63-64 | 66-67 | 65-66 | 65-66 | 64-65 | 60-61 | 64-65 | DPG 19 l.150 |
+| Rangers | Karak Ranger² | 68-69 | 64-65 | 68-69 | 63-65 | 65-66 | 68-69 | 67-69 | 67-69 | 66-67 | 62-63 | 66-67 | DPG 19 l.151 |
+| Riverfolk⁴ | Boatman | 70-71 | 66-68 | 70-71 | 66 | 67 | 70-71 | 70-71 | 70-71 | 68-69 | 64-65 | 68-69 | DPG 19 l.152 |
+| Riverfolk⁴ | Huffer | 72 | 69-70 | 72 | 67 | 68 | 72 | 72 | 72 | 70 | 66 | 70 | DPG 19 l.153 |
+| Riverfolk⁴ | Riverwoman | 73 | 71-72 | 73 | 68 | 69 | 73-74 | 73-74 | 73-74 | 71-72 | 67-68 | 71-72 | DPG 19 l.154 |
+| Riverfolk⁴ | Seaman | 74 | 73-74 | 74 | 69 | 70 | 75 | 75 | 75 | 73 | 69-70 | 73 | DPG 19 l.155 |
+| Riverfolk⁴ | Smuggler | 75 | 75-76 | 75 | 70 | 71 | 76 | 76 | 76 | 74 | 71-72 | 74-75 | DPG 19 l.156 |
+| Riverfolk⁴ | Stevedore | 76 | 77-78 | 76 | 71 | 72 | 77 | 77 | 77 | 75 | 73 | 76-77 | DPG 19 l.157 |
+| Riverfolk⁴ | Wrecker | 77 | 79 | 77 | 72 | 73 | 78 | 78 | 78 | 76 | 74-75 | 78 | DPG 19 l.158 |
+| Rogues | Fence | 78 | 80 | 78 | 73 | 74 | 79 | 79 | 79 | 77 | 76 | 79 | DPG 19 l.159 |
+| Rogues | Outlaw | 79 | 81 | 79-80 | 74-75 | 75-76 | 80-81 | 80-81 | 80-81 | 78-80 | 77-78 | 80-82 | DPG 19 l.160 |
+| Rogues | Racketeer | 80 | 82 | 81 | 76 | 77 | 82 | 82 | 82 | 81 | 79 | 83 | DPG 19 l.161 |
+| Rogues | Thief | 81 | 83 | 82 | 77 | 78 | 83 | 83 | 83 | 82 | 80 | 84 | DPG 19 l.162 |
+| Warriors | Doom Priest² | 82-83 | 84-85 | 83-84 | 78-79 | 79-82 | 84-85 | 84-85 | 84-85 | 83-84 | 81-82 | 85 | DPG 19 l.163 |
+| Warriors | Guard | 84-85 | 86-87 | 85-87 | 80-83 | 83-84 | 86-87 | 86-87 | 86-87 | 85-87 | 83-84 | 86-87 | DPG 19 l.164 |
+| Warriors | Hammerer² | 86-88 | 88-89 | 88-89 | 84-85 | 85-86 | 88-89 | 88-89 | 88-89 | 88-89 | 85-86 | 88 | DPG 19 l.165 |
+| Warriors | Ironbreaker² | 89-90 | 90-91 | 90-91 | 86-87 | 87-88 | 90-91 | 90-91 | 90-91 | 90-91 | 87-88 | 89 | DPG 19 l.166 |
+| Warriors | Pit Fighter | 91 | 92 | 92 | 88 | 89-90 | 92 | 92 | 92 | 92 | 89-91 | 90-91 | DPG 19 l.167 |
+| Warriors | Protagonist | 92 | 93 | 93 | 89 | 91 | 93 | 93 | 93 | 93 | 92 | 92-93 | DPG 19 l.168 |
+| Warriors | Slayer¹ | 93-96 | 94-97 | 94-97 | 90-94 | 92-97 | 94-97 | 94-97 | 94-97 | 94-97 | 93-96 | 94-96 | DPG 19 l.169 |
+| Warriors | Soldier¹ | 97-100 | 98-100 | 98-100 | 95-100 | 98-100 | 98-100 | 98-100 | 98-100 | 98-100 | 97-100 | 97-100 | DPG 19 l.170 |
+
+> « ² This is a new Career exclusive to Dwarf Characters, which can be found on pages 62 -79. » — DPG 19 l.174
+
+> « ⁴ If you have a copy of **Sea of Claws**, see the box on page 63 for replacing the Riverfolk Class with the Seafarer Class. » — DPG 19 l.178
+
+> « If you have a copy of **Lustria**, and expect your Dwarf to be exploring a hazardous locale, you can use the new careers in that supplement by replacing some results on the Dwarf Random Class and Career Table. Specifically, you can choose to play an Interpreter instead of a Lawyer; a Trailblazer instead of a Coachman; or a Survivalist instead of a Pedlar (an exception to the usual rule that Survivalists are replacements for Road Wardens). » — DPG 19 l.182
+
+> « The Huffer and Wrecker can be replaced with their Seafarer counterparts. » — DPG 19 l.188
+
+> « The Boatman can be replaced with the Officer. » — DPG 19 l.189
+
+> « The Riverwoman and Seaman can be replaced with the Sailor. » — DPG 19 l.190
+
+> « The Smuggler and Stevedore can be replaced with the Ship’s Gunner. » — DPG 19 l.191
+
+> « Gamemasters may decide without input from where a Dwarf Character hails when considering the needs of the campaign. Gamemasters might also opt to negotiate such as a decision with the Player of a Dwarf character. » — DPG 17 l.98
+
+| 01- 02 | Bretonnia | Parravon or nearby settlements | DPG 17 l.104 |
+|---|---|---|---|
+| 03-04 | Border Princes | Barrak Varr | DPG 17 l.105 |
+| 05-10 | The Empire | Altdorf | DPG 17 l.106 |
+| 11-13 | The Empire | Nuln | DPG 17 l.107 |
+| 13-15 | The Empire | Middenheim | DPG 17 l.108 |
+| 16-18 | The Empire | Averland | DPG 17 l.109 |
+| 19-24 | Worlds Edge Mountains | Karak Kadrin | DPG 17 l.110 |
+| 26-31 | Worlds Edge Mountains | Karaz-a-Karak | DPG 17 l.111 |
+| 32-35 | Worlds Edge Mountains | Zhufbar | DPG 17 l.112 |
+| 36-38 | Worlds Edge Mountains | Karak Azul | DPG 17 l.113 |
+| 39-40 | Worlds Edge Mountains | Other Settlements | DPG 17 l.114 |
+| 41-44 | Grey Mountains | Karak Norn | DPG 17 l.115 |
+| 45-49 | Grey Mountains | Grim Hold | DPG 17 l.116 |
+| 50-55 | Grey Mountains | Karak Azgaraz | DPG 17 l.117 |
+| 56- 59 | Grey Mountains | Karak Zilfin | DPG 17 l.118 |
+| 60 -64 | Grey Mountains | other settlements | DPG 17 l.119 |
+| 65-69 | The Vaults | Karak Grom | DPG 17 l.120 |
+| 70-74 | The Vaults | Karak Izor | DPG 17 l.121 |
+| 75-79 | The Vaults | Karak Bhufdar | DPG 17 l.122 |
+| 80 - 82 | The Vaults | Karak KaferKammaz | DPG 17 l.123 |
+| 83-84 | The Vaults | Karak Eksfilaz | DPG 17 l.124 |
+| 85-86 | Black Mountains | Karak Hirn | DPG 17 l.125 |
+| 87-88 | Black Mountains | Karak Gantuk | DPG 17 l.126 |
+| 89-90 | Black Mountains | Karak Angazbar | DPG 17 l.127 |
+| 91 -92 | Black Mountains | Other Settlements | DPG 17 l.128 |
+| 93 -95 | Norsca | Kraka Dorden | DPG 17 l.129 |
+| 96-97 | Norsca | Kraka Drak | DPG 17 l.130 |
+| 98-99 | Norsca | Kraka Ornsmotek | DPG 17 l.131 |
+| 100 | Norsca | Kraka Ravnsvake | DPG 17 l.132 |
+
+> « This section includes updates to the core Careers in **Warhammer Fantasy Roleplay**, which apply when a Dwarf Character enters that Career. It includes new Career levels to replace levels in the original Career, to reflect the unique way in which Dwarfs practise that Career. These alternate Career levels are optional — Dwarf Characters can still use the levels printed in **WFRP** if they choose, or even pay the usual XP cost to Change to a New Level (**WFRP Core Rulebook**) and acquire both the original and alternate versions of that Career level. Unless otherwise stated, alternate Career levels have the same corresponding Characteristic as the Career level they replace. » — DPG 20 l.15
+
+---
+
+## Origines du Nordland — Salzenmund 73
+
+**Source :** Salzenmund 73 l.7, Salzenmund 73 l.15, Salzenmund 73 l.19, Salzenmund 73 l.23, Salzenmund 73 l.31, Salzenmund 73 l.35, Salzenmund 73 l.39, Salzenmund 73 l.45, Salzenmund 73 l.47
+
+### Règle
+
+#### 1. Race › Venir du Nordland
+
+- **Compétences** : 3 à 5 Augmentations, et 3 autres à 3. **Talents** : un seul quand la liste propose un choix. (Salzenmund 73 l.7)
+- **Une bourgade isolée** peut n'avoir jamais vu d'Augure : ne prends *Destinée* que si tu le veux. (Salzenmund 73 l.15)
+- **Un Elfe** du Nordland est presque toujours un Eonir. (Salzenmund 73 l.39)
+- **Halflings et Ogres** suivent leurs règles habituelles. (Salzenmund 73 l.45, Salzenmund 73 l.47)
+
+#### 1. Race › Humain du Nordland
+
+- **Compétences** : Résistance à l’alcool, Évaluation, Ragot, Marchandage, Langue (Norse), Langue (Wastelander), Savoir (Nordland), Corps à corps (Base), Projectiles (Arc), Voile (au choix), Natation, Métier (une au choix). (Salzenmund 73 l.19)
+- **Talents** : *Destinée* ou 1 Talent au hasard, *Pêcheur* ou *Nomade*, *Cœur vaillant* ou *Très résistant*, 2 Talents au hasard. (Salzenmund 73 l.19)
+
+#### 1. Race › Humain de Salzenmund
+
+- **Compétences** : Charme, Calme, Divertissement (Narration), Évaluation, Ragot, Marchandage, Langue (Norse), Commandement, Savoir (Nordland), Corps à corps (Base), Projectiles (Arc), Métier (une au choix). (Salzenmund 73 l.23)
+- **Talents** : *Destinée*, *Perspicace* ou *Affable*, 3 Talents au hasard. (Salzenmund 73 l.23)
+
+#### 1. Race › Nain du clan Cragforge
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (Orfèvre). (Salzenmund 73 l.31)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Obstiné*, *Costaud*. (Salzenmund 73 l.31)
+
+#### 1. Race › Nain du clan Grumsson
+
+- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Intimidation, Langue (Norse), Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Voile, Métier (une au choix). (Salzenmund 73 l.35)
+- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Impitoyable* ou *Obstiné*, *Costaud*, 1 Talent au hasard. (Salzenmund 73 l.35)
+
+### Preuves
+
+> « Each Species has a variety of Skills and Talents to choose from. You may choose 3 Skills to gain 5 Advances each, and 3 Skills to gain 3 Advances each. If a Talent listing presents a choice, you select one Talent from the choices given. Any Random Talents are determined by the Random Talent table (**WFRP**, page 36). If you roll a Talent you already have, you may reroll. » — Salzenmund 73 l.7
+
+> « Doomings in Nordland are carried about by wandering Doomsayers. Though they work hard there are only so many of them, and many far-flung communities can go for decades without seeing one. As such, Characters from remote parts of the province may choose whether to have the *Doomed* Talent or not. » — Salzenmund 73 l.15
+
+> « **Skills:** Consume Alcohol, Evaluate, Gossip, Haggle, Language (Norscan), Language (Wastelander), Lore (Nordland), Melee (Basic), Ranged (Bow), Sail (Any), Swim, Trade (choose one) **Talents:** *Doomed* or Additional Random Talent, *Fisherman* or *Rover*, *Stout-hearted* or *Very Resilient*, 2 Random Talents » — Salzenmund 73 l.19
+
+> « **Skills:** Charm, Cool, Entertain (Storytelling), Evaluate, Gossip, Haggle, Language (Norscan), Leadership, Lore (Nordland), Melee (Basic), Ranged (Bow), Trade (choose one) **Talents:** *Doomed*, *Savvy* or *Suave*, 3 Random Talents » — Salzenmund 73 l.23
+
+> « **Skills:** Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Language (Khazalid), Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (Silversmith) **Talents:** *Magic Resistance*, *Night Vision*, *Read/Write* or *Relentless*, *Resolute* or *Strong-minded*, *Sturdy* » — Salzenmund 73 l.31
+
+> « **Skills:** Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Language (Norscan), Language (Khazalid), Lore (Dwarfs), Melee (Basic), Sail, Trade (any one) **Talents:** *Magic Resistance*, *Night Vision*, *Relentless* or *Strong-minded*, *Sturdy*, 1 Random Talent » — Salzenmund 73 l.35
+
+> « Elves in Nordland prefer to stick within the boundaries of the Laurelorn. The few encountered in the province are Eonir, venturing from their home for their own reasons. High Elves may occasionally visit Nordland's towns to trade or spy, but Wood Elves of the Loren Forest are virtually unknown. » — Salzenmund 73 l.39
+
+> « A handful of Halfling clans are found in Salzenmund (see page 37) and the province, but far fewer than in the south of the Empire. The Halfling Character rules from **Archives of the Empire Volume 1** can be used for these. » — Salzenmund 73 l.45
+
+> « Ogres are itinerant wanderers who rarely settle anywhere for long. So there are no particular Nordland variants of such characters. » — Salzenmund 73 l.47
+
+---
+
+## Jouer un Skink — Lustria 55, 62, 67
+
+**Source :** Lustria 67 l.7, Lustria 67 l.9, Lustria 67 l.17, Lustria 67 l.23-37, Lustria 67 l.41-45, Lustria 67 l.49-53, Lustria 67 l.57, Lustria 67 l.61-83, Lustria 67 l.87, Lustria 67 l.91, Lustria 67 l.95, Lustria 67 l.99, Lustria 67 l.103-105, Lustria 67 l.111-119, Lustria 67 l.123-133, Lustria 67 l.139-158, Lustria 62 l.15-17, Lustria 62 l.23-33, Lustria 55 l.35-44
+
+### Règle
+
+#### Créer un Skink › Avant de commencer
+
+- **Seulement si le MJ et les joueurs le veulent**, et pour une aventure en Lustrie. Ailleurs, un Skink souffre du froid, des maladies et de l'hostilité des gens. (Lustria 67 l.7, Lustria 67 l.9)
+- **Skink ou Skink caméléon** : le second se cache mieux, mais n'a pas de Destin et n'est presque jamais autre chose qu'Éclaireur. (Lustria 67 l.34, Lustria 67 l.70, Lustria 67 l.76)
+
+#### Créer un Skink › Caractéristiques
+
+| | Skink | Caméléon |
+|---|---|---|
+| CC | 2d10 + 10 | 2d10 + 10 |
+| CT | 2d10 + 25 | 2d10 + 35 |
+| Force | 2d10 + 20 | 2d10 + 20 |
+| Endurance | 2d10 + 15 | 2d10 + 15 |
+| Initiative | 2d10 + 30 | 2d10 + 30 |
+| Agilité | 2d10 + 30 | 2d10 + 35 |
+| Dextérité | 2d10 + 20 | 2d10 + 20 |
+| Intelligence | 2d10 + 20 | 2d10 + 20 |
+| Force Mentale | 2d10 + 15 | 2d10 + 15 |
+| Sociabilité | 2d10 + 15 | 2d10 + 10 |
+| Destin | 1 | 0 |
+| Résilience | 0 | 0 |
+| Points en plus | 2 | 2 |
+| Mouvement | 6 | 6 |
+
+(Lustria 67 l.23-37)
+
+**Blessures** : 2 fois ton Bonus d'Endurance, plus ton Bonus de Force Mentale. (Lustria 67 l.33)
+
+#### Créer un Skink › Compétences et Talents
+
+- **Choisis** : 2 Compétences à 5 Augmentations, 2 autres à 3, et 2 Talents. Tu as tous les Traits. (Lustria 67 l.17)
+- **Compétences** : Athlétisme, Corps à corps (Base), Discrétion (Rurale), Escalade, Esquive, Perception, Projectiles (Arc, Sarbacane ou Lancer), Survie en extérieur. (Lustria 67 l.41, Lustria 67 l.49)
+- **Talents** : *Doigts de fée*, *Guerrier né*, *Imperturbable*, *Perspicace*, *Réflexes foudroyants*, *Tir précis*. (Lustria 67 l.43)
+- **Traits** : *Amphibie*, *Arboricole*, *Armure 1*, *À sang-froid*, *Taille (Petite)*, *Vision nocturne*. (Lustria 67 l.45, Lustria 67 l.53)
+- **Un caméléon** a en plus les Traits *Caméléon*, *Furtif* et *Sens aiguisé (Vue)*. Il ne peut pas choisir *Guerrier né*. (Lustria 67 l.51, Lustria 67 l.53)
+
+#### Créer un Skink › Carrière
+
+**Un Skink naît pour une tâche et ne change jamais de Carrière.** (Lustria 67 l.57)
+
+| 1d100 | Carrière |
+|---|---|
+| 01–03 | Médecin |
+| 04–07 | Érudit |
+| 08 | Sorcier |
+| 09–13 | Artisan |
+| 14–16 | Marchand |
+| 17–33 | Bourgeois |
+| 34–36 | Émissaire |
+| 37 | Noble |
+| 38–50 | Serviteur |
+| 51–53 | Herboriste |
+| 54–60 | Chasseur |
+| 61–64 | Mineur |
+| 65 | Mystique |
+| 66–69 | Éclaireur |
+| 70–85 | Villageois |
+| 86–88 | Saltimbanque |
+| 89–92 | Messager |
+| 93–94 | Batelier |
+| 95 | Nautonier |
+| 96–97 | Hors-la-loi |
+| 98–00 | Soldat |
+
+(Lustria 67 l.63-83)
+
+- **Un caméléon** : Noble sur 01, Éclaireur sur tout le reste. (Lustria 67 l.70, Lustria 67 l.76)
+- **Érudit** peut devenir Interprète, et **Mystique** peut devenir Oracle. (Lustria 67 l.64, Lustria 67 l.75)
+- **Sorcier** est un prêtre skink. Avec *Les Vents de Magie*, préfère Astromancien, Druide ou Chaman. (Lustria 67 l.65)
+- **Noble** est un chef skink. (Lustria 67 l.70)
+- **Au premier niveau de toute Carrière**, tu peux ajouter Corps à corps (Base) et Projectiles (Arc, Sarbacane ou Lancer). (Lustria 67 l.91)
+- **Tes possessions** : une arme, ses munitions, une armure et les outils de ta tâche, rien de plus. Pour monter de niveau, celles de ta communauté comptent. (Lustria 67 l.103, Lustria 67 l.105)
+
+#### Créer un Skink › Marqué par un Ancien
+
+**Tu peux renoncer à tes 2 points en plus pour porter une marque.** Pas un caméléon. (Lustria 67 l.87)
+
+| Ancien | Tu es | Tu gagnes |
+|---|---|---|
+| Chotec | Vermillon ou orange | Initiative et Agilité : 10 de plus. *Combat instinctif* |
+| Huanchi | Noir | Initiative : 5 de plus, Agilité : 10. *Infravision*, *Furtif*, *Discret* |
+| Itzl | À grande crête | Agilité et Sociabilité : 5 de plus. *Affinité avec les animaux* |
+| Quetzl | Couvert d'os et de cuir épais | Endurance : 5 de plus, 1 PA de plus. *Endurant*, *Endurci* |
+| Sotek | Rouge sang | CC : 10 de plus, Force : 5. *Haine (Skavens)*, *Immunité (Poison)*, *Charge berserk* |
+| Tepok | Violet | Initiative : 5 de plus, Intelligence : 15. *Résistance à la Magie 1*, *Sixième sens* |
+| Tlazcotl | Jaune | Force Mentale : 10 de plus. *Sans peur (Morts-vivants, Sangs-chauds)* |
+| Tzunki | Vert d'eau | CT et Agilité : 5 de plus. *Amphibie*, *Sens aiguisé (Vue)* |
+| Les Anciens | Blanc | Sociabilité : 15 de plus. *Meneur*, *Chanceux* |
+
+(Lustria 62 l.23-31)
+
+**Le MJ peut marquer un Saurus ou un Kroxigor de la même façon.** Un Kroxigor ne porte ni la marque d'Huanchi, ni celle d'Itzl, ni celle de Tepok, ni la marque blanche. Deux marques s'additionnent. (Lustria 62 l.15, Lustria 62 l.17, Lustria 62 l.33)
+
+#### Vivre en Skink › Ce qui change pour toi
+
+| Compétence | Pour un Skink |
+|---|---|
+| Animaux | Soin, Dressage et Emprise ne valent que pour les bêtes à sang froid |
+| Résistance à l'alcool | Vaut pour le mezcal. −2 DR contre tout autre alcool |
+| Langue | Classique devient la langue des Anciens. Une langue étrangère s'apprend, mais tu la parles mal |
+| Savoir | Anatomie : celle des Hommes-lézards. Théologie : les Anciens. Empire : ta région |
+| Corps à corps | Base et Arme d'hast seulement |
+| Projectiles | Arbalète devient Arc, Fronde devient Lancer, Poudre noire et Ingénierie deviennent Sarbacane |
+| Chevaucher | Sang-froid, et seulement avec la marque d'Itzl |
+| Signes secrets | Chasseur : des nœuds dans une corde ou une liane |
+| Métier | Ni Barbier ni Explosifs |
+
+(Lustria 67 l.111-119)
+
+- **Ton Statut** compte peu. On obéit aux Slanns, puis à ceux qu'ils désignent. (Lustria 67 l.99)
+- **Corruption, mutations et ivresse** : comme un Humain. Tu n'attrapes que les maladies des créatures à sang froid. (Lustria 67 l.95)
+
+#### Vivre en Skink › Ta peau et tes armures
+
+- **Tes écailles** : 1 PA partout, sans Encombrement. Sacrifie-les pour ignorer un Critique, comme une armure ; elles repoussent en six mois environ. (Lustria 67 l.123)
+- **Un effet qui ronge une armure** ne les abîme pas. Pour le reste, elles comptent comme du cuir. (Lustria 67 l.125)
+- **Plates et mailles** pèsent le double sur toi, au lieu de la moitié. (Lustria 67 l.127)
+- **L'armure lustrienne**, d'os, de corde et de cuivre, protège comme du cuir et se porte sur les écailles. 1 Encombrement de plus par pièce. (Lustria 67 l.127)
+- **Le cuir pourrit** dans la jungle. Le bouclier sert normalement. (Lustria 67 l.129)
+- **Escrime, parade, cavalerie, fléau, armes à deux mains, arbalète et poudre** : il te faut une Activité, un maître et l'accord du MJ pour les apprendre. (Lustria 67 l.133)
+
+#### Vivre en Skink › Armes des Hommes-lézards
+
+| Arme | Prix | Dégâts | Atouts |
+|---|---|---|---|
+| Gourdin d'obsinite, Courte | 1 CO, Limitée | BF + 3 | Perforante |
+| Masse à pointes, Moyenne | 2 CO, Limitée | BF + 4 | Perforante, Assommante |
+| Sarbacane, portée 20 | 3 CO, Exotique | 0 | Recharge 1 |
+| 12 fléchettes | 10/–, Exotique | 1 de plus | – |
+
+(Lustria 67 l.145-158)
+
+- **Une fléchette porte du poison.** Celui de la rainette de Lustrie est le plus connu. (Lustria 67 l.139)
+- **Sans Projectiles (Sarbacane)**, tire avec ta Capacité de Tir, mais l'arme devient *Dangereuse*. (Lustria 67 l.139)
+
+#### Vivre en Skink › Blessé à la queue
+
+**Une attaque dans le dos qui touche ta jambe touche ta queue une fois sur deux.** Sur un Critique : (Lustria 55 l.37)
+
+| 1d100 | Effet |
+|---|---|
+| 01–40 | 1 Blessure, 1 État *Hémorragique* |
+| 41–60 | 2 Blessures, 2 États *Hémorragique* |
+| 61–80 | **Cassée.** 3 Blessures, 1 État *Sonné*. Agilité : 20 de moins jusqu'à la guérison |
+| 81–00 | **Coupée.** 5 Blessures, 5 États *Hémorragique*, 1 État *Sonné*. Agilité : 20 de moins pour toujours |
+
+(Lustria 55 l.41-44)
+
+**Tu as trois doigts et un pouce par main, et 50 à 100 dents.** Un Critique t'en fait perdre deux fois plus. (Lustria 55 l.35)
+
+### Preuves
+**Coquille du livre, corrigée dans la table :** Batelier 93–94. Sans cela, des résultats du dé se recouvrent ou manquent.
+
+
+> « Playable Skinks should only be allowed in games if both the Players and the GM are keen on the idea. **Warhammer Fantasy Roleplay** does lean on the Human experience of the world as a major theme, and fans of Skink Characters should not expect adventures and setting material to appear for such Characters. Skinks regard the settlements and nations of Old Worlders as alien and hostile places, and Old Worlders regard Skinks in the same way. » — Lustria 67 l.7
+
+> « Without the support of their own society, Skinks would find foreign lands just as hostile and unhealthy as visitors from the Old World find life in Lustria. The rules presented below assume that a Skink Character, or Characters, is involved in an adventure in Lustria. GMs should consider that Skinks abroad will suffer from the effects of cooler climates, diseases, and hostile social attitudes. » — Lustria 67 l.9
+
+> « You may choose 2 Skills in which to gain 5 Advances each, and 2 Skills to gain 3 Advances each. You may select 2 Talents from the choices listed. You begin with all the listed Creature Traits. » — Lustria 67 l.17
+
+| Weapon Skill | 2d10+10 | 2d10+10 | Lustria 67 l.23 |
+|---|---|---|---|
+| Ballistic Skill | 2d10+25 | 2d10+35 | Lustria 67 l.24 |
+| Strength | 2d10+20 | 2d10+20 | Lustria 67 l.25 |
+| Toughness | 2d10+15 | 2d10+15 | Lustria 67 l.26 |
+| Initiative | 2d10+30 | 2d10+30 | Lustria 67 l.27 |
+| Agility | 2d10+30 | 2d10+35 | Lustria 67 l.28 |
+| Dexterity | 2d10+20 | 2d10+20 | Lustria 67 l.29 |
+| Intelligence | 2d10+20 | 2d10+20 | Lustria 67 l.30 |
+| Willpower | 2d10+15 | 2d10+15 | Lustria 67 l.31 |
+| Fellowship | 2d10+15 | 2d10+10 | Lustria 67 l.32 |
+| Wounds | (2 × TB)+WPB | (2 × TB)+WPB | Lustria 67 l.33 |
+| Fate | 1 | 0 | Lustria 67 l.34 |
+| Resilience | 0 | 0 | Lustria 67 l.35 |
+| Extra Points | 2 | 2 | Lustria 67 l.36 |
+| Movement | 6 | 6 | Lustria 67 l.37 |
+
+> « **Skills:** Athletics, Climb, Dodge, Melee (Basic), Outdoor Survival, Perception, Ranged (Bow, Blowpipe, or Throwing), Stealth (Rural) » — Lustria 67 l.41
+
+> « **Talents:** Accurate Shot, Coolheaded, Lightning Reflexes, Nimble-Fingered, Savvy, Warrior Born » — Lustria 67 l.43
+
+> « **Creature Traits:** Amphibious, Arboreal, Armour 1 (Scaly Skin), Cold-blooded, Night Vision, Size (Small) » — Lustria 67 l.45
+
+> « **Skills:** Athletics, Climb, Dodge, Melee (Basic), Outdoor Survival, Perception, Ranged (Blowpipe, Bow, or Throwing), Stealth (Rural) » — Lustria 67 l.49
+
+Talents: Accurate Shot, Coolheaded, Lightning Reflexes, Nimble-Fingered, Savvy : `Lustria 67 l.51`.
+
+> « **Creature Traits:** Acute Sense (Sight), Amphibious, Arboreal, Armour 1 (Scaly Skin), Chameleon, Cold-blooded, Night Vision, Size (Small), Stealthy » — Lustria 67 l.53
+
+> « Careers are alien to Skinks; they are spawned with a particular role assigned to them and may not deviate during their lifetime. They may not change Career, no matter how experienced they become. » — Lustria 67 l.57
+
+| Career | Role in Lizardman Society | Skink | Chameleon Skink | Lustria 67 l.61 |
+|---|---|---|---|---|
+| Physician | The Skink equivalent to the regular career. | 01–03 | – | Lustria 67 l.63 |
+| Scholar | Skink scholars are less interested in innovating new understandings of a subject, or analysing existing schools of thought. They are more suited to the administration of temple-cities, but they can grow knowledgeable of local archives for the benefit of their Slann masters. Any Skink who generates a Scholar Character may choose to be an Interpreter instead. | 04–07 | – | Lustria 67 l.64 |
+| Wizard | This career can be used to represent the Skink Priest archetype. If you have access to Winds of Magic, you may prefer to use the Astromancer, Druid, or Shaman careers instead. | 08 | – | Lustria 67 l.65 |
+| Artisan | Skink Artisans maintain the temple cities and create artefacts of wood, beaten metal, and stone. They tend to find the smelting of metal an alien concept, but their own work is often of equivalent quality to Human smiths. | 09–13 | – | Lustria 67 l.66 |
+| Merchant | Accruing wealth is an alien concept to Lizardmen. However, they still need to manage the production and movement of goods, even if they do so in a spirit of altruism. Occasionally, a temple-city facing shortfalls will haggle with its neighbours, though usually for promises of future cooperation in return, rather than payment. Some rare Skinks also trade with warm-bloods. | 14–16 | – | Lustria 67 l.67 |
+| Townsman | Skinks in the barrios of the temple-cities tend to involve themselves in the distribution of food and other resources. | 17–33 | – | Lustria 67 l.68 |
+| Envoy | Rare Skinks may be allotted roles to approach the administrators of other temple-cities for news or favours. They may even appeal to warm-blooded creatures on occasion. | 34–36 | – | Lustria 67 l.69 |
+| Noble | This Career stands in for those rare individuals destined to be Skink chiefs. | 37 | 01 | Lustria 67 l.70 |
+| Servant | Many Skinks fulfil the role of Servant, and busy themselves with cleaning the temple-cities, attending to other Lizardmen, and carrying out simple administrative duties. | 38–50 | – | Lustria 67 l.71 |
+| Herbalist | These Skinks are typically tasked with finding ingredients for use by Physicians, but may learn a little healing art as they develop. | 51–53 | – | Lustria 67 l.72 |
+| Hunter | A common role for Skinks, tasked with acquiring meat in peace time, and forming cohorts of skirmishing troops in war. | 54–60 | – | Lustria 67 l.73 |
+| Miner | Skinks make use of copper and precious metals, and operate many mines in the Spine of Sotek and Grey Guardian mountain ranges. | 61–64 | – | Lustria 67 l.74 |
+| Mystic | An option for a more feral sort of Skink Priest that may be encountered in wilder Skink communities. Any Skink who generates a Mystic Character may choose to be an Oracle instead. | 65 | – | Lustria 67 l.75 |
+| Scout | Whilst they are at home in Lustria, even Lizardman forces and expeditions benefit from Scouts. | 66–69 | 02–100 | Lustria 67 l.76 |
+| Villager | Skinks in more isolated communities may either be cut off from the temple-cities, or support them through the raising of crops or livestock. | 70–85 | – | Lustria 67 l.77 |
+| Entertainer | Although Lizardmen find the concept of entertainment rather alien, they do still indulge in music, dance, and theatrics for ceremonial and martial purposes. | 86–88 | – | Lustria 67 l.78 |
+| Messenger | Communication between Lizardman sites is mostly carried out via telepathic contact, but a cadre of messengers is on call for less important messages, or as an emergency contingency. | 89–92 | – | Lustria 67 l.79 |
+| Boatman | Given that Skinks (and Kroxigor) are strong swimmers, much ferrying, fishing, and transportation is achieved without the need for a boat. However, a cadre of Skinks with the skills to manage a boat are kept by most large Lizardman communities. | 92–94 | – | Lustria 67 l.80 |
+| Huffer | A small cadre of Skinks will be tasked with ensuring that temple-cities are kept abreast of changes in the flows of local rivers, or condition of local coasts. | 95 | – | Lustria 67 l.81 |
+| Outlaw | To be outside the law has little meaning to Skinks, though there may be those who are spawned beyond the knowledge of the Slann, and whose feral lives bear some equivalence to Human bandits. | 96–97 | – | Lustria 67 l.82 |
+| Soldier | Committed Skink soldiery are rare, as it is the preserve of the Saurus, but some, particularly those marked by Sotek, devote themselves to the cohorts with military discipline. | 98–100 | – | Lustria 67 l.83 |
+
+> « Skinks (not Chameleon Skinks) may be marked by an Old One. This provides additional Traits, Talents, and Characteristics as explained on page 135. However, being marked in such a way also comes at a cost, in that the two extra points the Skink would otherwise be able to invest into Fate or Resilience must be given up in order to attain the mark. » — Lustria 67 l.87
+
+> « Whilst Skinks are intelligent, they are limited in their ability to learn by their psychological and social context. Certain skills available to Humans, Elves, Dwarfs, and Halflings make little sense to the Skinks. When generating a career, replace any listed skills as described. However, all Skinks possess a degree of instinct in terms of defending themselves. A Skink may add Melee (Basic) and Ranged (Blowpipe, Bow, or Throwing) to the First Tier Skill list of any Career they take. » — Lustria 67 l.91
+
+> « Skinks suffer from Corruption and mutation in the same way as Humans. They roll on the Stinking Drunk Table as Humans. They only suffer from Diseases described as affecting cold-blooded creatures. » — Lustria 67 l.95
+
+> « Status among Lizardmen is stricter than it is in Human society, but less bound by class and career. There is no real snobbery in Lizardmen society, but instinctive respect for authority of the Slann (in all matters) and whatever chain of command those Slann delegate through; Skink chiefs and Saurus officers are deferred to in times of war, Skink Priests are deferred to in matters of religion, and experience is deferred to at other times. Lizardmen do not tend to accept bribes, being less self-interested than Humans, Elves, or Dwarfs. » — Lustria 67 l.99
+
+> « Lizardmen do not tend to place much import on personal possessions, taking and using what they need, and willingly returning it once that need is fulfilled. The items and accoutrements a Human might assume are necessary to advance in a Career mean less to Lizardmen; provided that they are part of a community that holds a stock of a needed item, they can make use of it. » — Lustria 67 l.103
+
+> « A Skink's personal possessions are therefore usually little more than a weapon, ammunition, armour, and whatever tools it requires to fulfil its duties. » — Lustria 67 l.105
+
+| Animal Care, Animal Training, Charm Animal | Skinks may take these skills during the course of their careers, but they may only use them in regard to cold-blooded animals. | Lustria 67 l.111 |
+|---|---|---|
+| Consume Alcohol | Social drinking is limited to mezcal, the Skinks' mild, fermented cactus-juice. Consume Alcohol applies to this. Tests to resist other forms of alcohol suffer from a penalty of -2 SL. | Lustria 67 l.112 |
+| Language | Most languages have no meaning to Lizardmen, and should be ignored. Where a Skink has the opportunity to learn Language (Classical), this refers to Language (Old One), their ability to parse Old One plaques. When a Skink has the option to learn Language (Any), they may learn a foreign tongue, but will always struggle to speak it clearly. | Lustria 67 l.113 |
+| Lore | Lore (Anatomy) refers only to Lizardman anatomy. Treat Lore (Theology) as Lore (Old Ones). Replace Lore (Empire) with Lore (Local). | Lustria 67 l.114 |
+| Melee | Skinks may only take the Basic and Polearm specialisations. Treat other specialisations as Melee (Basic). | Lustria 67 l.115 |
+| Ranged | Treat Ranged (Crossbow) as Ranged (Bow). Treat Ranged (Sling) as Ranged (Throwing). Treat Ranged (Blackpowder) and Ranged (Engineering) as Ranged (Blowpipe). | Lustria 67 l.116 |
+| Ride (Horse) or Ride (Any) | Ride (Cold One) — only those marked by Itzl may take this Skill. | Lustria 67 l.117 |
+| Secret Signs | Secret Signs (Hunter) refers to patterns in knotted rope or creeper that are peculiar to Lizardmen. | Lustria 67 l.118 |
+| Trade | Trade (Barber) and Trade (Explosives) have no meaning to Lizardmen, and should be ignored. | Lustria 67 l.119 |
+
+> « Skinks possess scaly hides that provide them with 1 Point of Armour on all locations at all times. This does not impose encumbrance. The scaly armour can be sacrificed to ignore a Critical just like normal armour, with the assumption being that the blow has hewn off many of the scales on that part of the body, leaving a painful flesh wound in their place. This wound will heal over time, but will be soft and tender until it does so. It generally takes a Skink six months to regrow scales lost in this way. » — Lustria 67 l.123
+
+> « Spells and chemical effects that ruin armour through corrosive or caustic effects do not affect Lizardman scales. Count scales as leather for the purpose of other rules such as spell effects. » — Lustria 67 l.125
+
+> « Lizardmen do not like to wear steel plate or chainmail armour, finding the experience one to which they have a strong natural aversion. A Lizardman could conceivably be forced to wear such armour, but that armour would count twice its ENC (rather than half ) when worn by a Lizardman. They can and do sometimes wear armour constructed out of bone, rope, and beaten plates of copper. This 'Lustrian Armour' offers the same sort of protection as Leather Armour, and can be worn over Lizardmen scales. Each piece imposes an additional point of ENC compared to its Leather equivalent due to the heavier, bulkier components. Count Lustrian Armour as leather for the purpose of other rules such as spell effects. » — Lustria 67 l.127
+
+> « Leather Armour could also be worn, but tends to become distressed and rotten in the humid conditions of the Lustrian jungle. Lizardmen make use of shields normally. » — Lustria 67 l.129
+
+> « Skinks tend to wield short obsinite maces and clubs in battle, but may also use bronze or stone axes, machetes, and knives. » — Lustria 67 l.131
+
+> « Skinks tend not to adapt to weaponry for which special training is required. Fencing weapons, parrying weapons, cavalry weapons, flail weapons, double-handed weapons, and polearms other than spears involve techniques that are not understood by Skinks; likewise crossbows, blackpowder weapons, and engineering weapons. It is feasible that a Skink could develop skill with such weapons, but only as a result of an Endeavour, under the correct circumstances (willing teacher and so on), and only if the GM agrees that the Skink in question should be afforded such exceptional training. » — Lustria 67 l.133
+
+> « Blowpipes represent a new group of ranged weapons. If a Character lacks Ranged (Blowpipe) they may use the weapon with their Ballistic Skill, however, the weapon gains the Dangerous Weapon Quality if used by an untrained Character. Blowpipe darts do little physical damage. Rather, they deliver a dose of poison to their targets. There are a variety of poisons available in Lustria, most infamously the venom of the Lustrian Treefrog (see page 170). Other poisons used on blowpipe darts could be the equivalent to Black Lotus, Heartkill, Moonflower, or Spit (see **WFRP** page 306). » — Lustria 67 l.139
+
+| Weapon | Price | Enc | Availability | Reach | Damage | Qualities and Flaws | Lustria 67 l.143 |
+|---|---|---|---|---|---|---|---|
+| Obsinite Club | 1 GC | 1 | Scarce | Short | +SB+3 | Penetrating | Lustria 67 l.145 |
+| Obsinite Spiked Maul | 2GC | 2 | Scarce | Average | +SB+4 | Penetrating, Pummel | Lustria 67 l.146 |
+
+| Weapon | Price | Enc | Availability | Range | Damage | Qualities and Flaws | Lustria 67 l.150 |
+|---|---|---|---|---|---|---|---|
+| Blowpipe | 3 GC | 1 | Exotic | 20 | +0 | Reload 1 | Lustria 67 l.152 |
+
+| Ammunition | Price | Enc | Availability | Range | Damage | Qualities and Flaws | Lustria 67 l.156 |
+|---|---|---|---|---|---|---|---|
+| Blowpipe Dart (12) | 10/- | 0 | Exotic | As weapon | +1 | - | Lustria 67 l.158 |
+
+> « Rare Lizardmen are marked by the Old Ones, chosen for a great destiny. These spawnings can be represented by applying the following changes to the profile of Skinks, Saurus, or Kroxigor. For Skinks, these changes stack with any improvements from their caste (see page 139). » — Lustria 62 l.15
+
+> « It is possible, although extremely rare, for an individual or cohort of Lizardmen to spawn marked by more than one Old One. In that case, combine the bonuses. » — Lustria 62 l.17
+
+| Chotec | Vermilion or orange | Inspired by the Sun God | Initiative +10 ; Ag+10 | None | Combat Reflexes | Lustria 62 l.23 |
+|---|---|---|---|---|---|---|
+| Huanchi* | Black | Exceptional stealth | Initiative +5 ; Ag+10 | Dark Vision ; Stealthy | Shadow | Lustria 62 l.24 |
+| Itzl* | Great crest | Command over beasts | Ag+5 ; Fel+5 | None | Animal Affinity | Lustria 62 l.25 |
+| Quetzl | Bony protrusions and thick hide | Protective resilience | T+5 ; Armour +1 | Hardy | Implacable | Lustria 62 l.26 |
+| Sotek | Blood red | Relentless ferocity | WS+10 ; S+5 | Hatred (Skaven), Immunity (Poison) | Berserk Charge | Lustria 62 l.27 |
+| Tepok* | Purple | Profound understanding | Initiative +5 ; Int+15 | Magic Resistance 1 | Sixth Sense | Lustria 62 l.28 |
+| Tlazcotl | Yellow | Impassive determination | WP+10 | None | Fearless (Undead, Warm-bloods) | Lustria 62 l.29 |
+| Tzunki | Sea Green | Agility and keen eyesight | BS+5 ; Ag+5 | Amphibious | Acute Sense (Sight) | Lustria 62 l.30 |
+| Mark of the Old Ones* | White | Destined for greatness | Fel+15 | Leader | Luck | Lustria 62 l.31 |
+
+\*Skink and Saurus only : `Lustria 62 l.33`.
+
+> « For the purposes of injury and amputation, all species of Lizardmen have the following anatomical differences to Human Characters. Lizardmen have between 50 and 100 teeth. They lose twice as many teeth to Critical Hits which cause the loss of teeth. Lizardmen have three fingers and a thumb on each hand. Most Lizardmen possess four toes on each foot, but some variation exists, and certain spawnings may have three, or three forward-facing toes with a rear-facing toe or dewclaw. » — Lustria 55 l.35
+
+> « A Lizardman who takes a hit to the leg from an attack from the rear will be hit on the tail 50% of the time. Critical Hits to the Tail are handled as follows. » — Lustria 55 l.37
+
+| Roll | Additional Effects | Lustria 55 l.39 |
+|---|---|---|
+| 01–40 | **Tail Cut.** 1 Wound inflicted. Gain 1 *Bleeding* Condition. | Lustria 55 l.41 |
+| 41–60 | **Tail Sliced.** 2 Wounds inflicted. Gain 2 *Bleeding* Conditions. | Lustria 55 l.42 |
+| 61–80 | **Tail Broken.** 3 Wounds inflicted. Gain the *Stunned* Condition. The Lizardmen suffers a loss of 20 Ag until the tail is healed. | Lustria 55 l.43 |
+| 81–00 | **Tail Struck Off.** 5 Wounds inflicted. Gain 5 *Bleeding* Conditions and the *Stunned* Condition. Tail amputated, resulting in a permanent loss of 20 Ag. | Lustria 55 l.44 |

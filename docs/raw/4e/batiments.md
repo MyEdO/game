@@ -650,6 +650,29 @@ Fair Price: 1/- : `TAV 16 l.123`.
 - **Trouver un adversaire** : un Test de Charme, avec la difficulté du Ragot de ce client. (TAV 24 l.5)
 - **Là où c'est mal vu**, le personnel fait un Test de Perception tous les 10 Rounds, puis te demande d'arrêter ou de sortir. (TAV 24 l.13)
 
+#### La salle › Un jeu en quelques Tests
+
+| Jeu | Le Test | Qui gagne |
+|---|---|---|
+| Al-zahr | Aucun. Le premier choisit un nombre de 7 à 15, puis chacun lance 2 dés | Le premier à faire ce nombre, ou 20 |
+| Alvatafl | Intelligence ou Savoir (Guerre) (+0), à chaque tour | 10 DR en tout, ou un Critique |
+| Bras de fer | Force (+0), opposé et étendu | 10 DR |
+| Bête parmi les Tailleurs | 3 fois CT (+20) | Tes DR sont les quilles tombées, sur 16 |
+| Boules | 3 fois CT ou Projectiles (Lancer) (+0) | Le plus de DR |
+| Dominos | Pari (+20), opposé | Le plus de DR |
+| Fléchettes | 3 fois CT ou Projectiles (Lancer) (+0) par Round | 501 points : un Test réussi vaut le nombre du dé |
+| Impératrice écarlate | Pari (+20) | Le plus de DR. À égalité, remise ou abandon |
+| Moulins | Intelligence (+40), opposé et étendu, à deux | 9 DR |
+| Pierres | Intelligence (+20), opposé et étendu, de deux à quatre | 10 DR |
+
+(TAV 24 l.21, TAV 24 l.25, TAV 24 l.29, TAV 24 l.33, TAV 24 l.37, TAV 24 l.45, TAV 24 l.49, TAV 24 l.53, TAV 24 l.57, TAV 24 l.61)
+
+**Cerevis**, le jeu à boire : à chaque tour, un seul dé pour Pari et Initiative (+20). (TAV 24 l.41)
+
+- **Le plus bas en Pari** prend un hibou. (TAV 24 l.41)
+- **Le plus bas en Initiative** a oublié les mots du jeu, et boit une pinte. (TAV 24 l.41)
+- **Une pinte** efface aussi un hibou. À la fin, le moins de hiboux gagne. (TAV 24 l.41)
+
 #### La salle › Le spectacle
 
 | 1d10 | Bronze | Argent | Or |

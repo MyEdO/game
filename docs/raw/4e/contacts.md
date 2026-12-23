@@ -24,6 +24,7 @@
 - [Contacts en aventure (Contacts and the GM)](#contacts-en-aventure-contacts-and-the-gm)
 - [Avantages de gang et autres emplois des Contacts](#avantages-de-gang-et-autres-emplois-des-contacts)
 - [Mener une intrigue — HEPG 51, 52](#mener-une-intrigue--hepg-51-52)
+- [Un lieu et son Statut — GMB 33](#un-lieu-et-son-statut--gmb-33)
 
 ---
 
@@ -792,3 +793,52 @@ Il faut : (HEPG 51 l.17)
 | 87–92 | **Growing a Spine.** The Target girds themselves against the fears that may have led to the Intriguer exercising Leverage over them. In future, trying to use *Intimidate*-based Leverage provides no bonus . | HEPG 52 l.39 |
 | 93–97 | **Counter-intrigue.** Another Intriguer is on the scene, and is trying to bring the Target to their own point of view. Choose a suitable NPC with ambitions of their own who then goes on to make their own Persuasion Test against the Intriguer. | HEPG 52 l.40 |
 | 98–00 | **Determined Counter-intrigue.** Another Intriguer is on the scene, and is trying to bring the Target to their own point of view. Choose a suitable NPC with ambitions of their own who then goes on to make their own Persuasion Test against the Intriguer. This Intriguer will make a further 1d10 Persausion Tests unless exposed or found out. They do this at a rate of one Test per week. | HEPG 52 l.41 |
+
+---
+
+## Un lieu et son Statut — GMB 33
+
+**Source :** GMB 33 l.21-45
+
+### Règle
+
+#### Entrer là où l'on ne veut pas de toi › Le Statut d'un lieu
+
+**Pour une scène particulière, le MJ donne un Échelon à un lieu** : taverne de dockers, palais, loge de guilde. Les PNJ qui sont de cet Échelon réagissent à ceux qui n'en sont pas. (GMB 33 l.21, GMB 33 l.23)
+
+| Lieu | Toi : Bronze | Toi : Argent | Toi : Or |
+|---|---|---|---|
+| **Bronze** | – | Préjugé | Animosité |
+| **Argent** | Préjugé | – | Préjugé |
+| **Or** | Animosité | Préjugé | – |
+
+(GMB 33 l.41-45)
+
+- **Un lieu réservé à un groupe**, comme les criminels, les lettrés ou les nobles : sans le *Savoir-vivre* de ce groupe, tu comptes comme un Échelon plus loin. (GMB 33 l.23, GMB 33 l.25)
+- **À trois Échelons d'écart**, c'est de la Haine. (GMB 33 l.25)
+- **On n'attaque guère en public** quelqu'un d'un Échelon plus haut. Dehors, dans la ruelle, c'est autre chose. (GMB 33 l.37)
+- **Te faire accepter** dans un lieu précis est possible, mais rare. Et les gens de ton propre Échelon peuvent mal le prendre. (GMB 33 l.35)
+
+### Preuves
+
+> « Whilst upper class types might *think* they rule the Old World, the realities of the Empire**'**s cities and towns is far different. It**'**s certainly true that a Brass Status individual would have a hard time getting into a palace, a Gold Status patron might find themselves uncomfortable in a seedy docker**'**s pub. » — GMB 33 l.21
+
+> « In this way, places and situations can have a Status as well, and even have an Etiquette Social Group attached to them (**WFRP**, page 137), though these are only reserved for special scenes. When present, any NPCs who match the location**'**s Status count as being subject to a Psychology (**WFRP**, page 190) against non-members. » — GMB 33 l.23
+
+> « If the space includes an Etiquette that the Character lacks, count their Status as one step removed, in either direction, for the purposes of the above. If this would make a Status three steps removed (e.g. a Gold Status Character moving into a Brass Status space with the Criminal Etiquette), then the occupants of that space gain Hatred instead. » — GMB 33 l.25
+
+> « Changing Status and Standing in the Old World is more difficult than merely finding a new job. To reflect this, you might have achieving new Status and Standing be a gradual process, counting a Career**'**s stated Status and Standing as its upper limit, rather than its new default. » — GMB 33 l.31
+
+> « When a Character changes Careers, the Status and Standing of their new Career is their upper limit, rather than their new default, with their current Status and Standing remaining where it was. Characters must act according to the rules laid out in **Keeping Up Appearances** on page 51 of **Warhammer Fantasy Roleplay** to raise their Status to its new maximum. » — GMB 33 l.33
+
+> « Characters who comport themselves well, and strive to fit into the new crowd, may eventually develop a reputation with a specific space, and forgo these penalties, but this is rare and unlikely. Additionally, if members of the Character**'**s Status discover these transgressions, there may be negative effects within one**'**s own community. » — GMB 33 l.35
+
+> « Also note that people of lower Status are unlikely to publicly attack people of higher Status, as this brings with it a lot of dangerous complications. So whilst a Gold Status Character moving into a Brass Status space with the Criminal Etiquette might find themselves getting murderous glances, they**'**re unlikely to get hurt when eyes are on them**…** however, as soon as they step outside into the alley, things might be very different, indeed. » — GMB 33 l.37
+
+Visitor's Status : `GMB 33 l.39`.
+
+| Location's Status | Brass | Silver | Gold | GMB 33 l.41 |
+|---|---|---|---|---|
+| Brass | - | Prejudice | Animosity | GMB 33 l.43 |
+| Silver | Prejudice | - | Prejudice | GMB 33 l.44 |
+| Gold | Animosity | Prejudice | - | GMB 33 l.45 |

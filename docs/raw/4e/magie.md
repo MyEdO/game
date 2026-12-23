@@ -97,6 +97,14 @@
   - [Lieux magiques de *L'Empire en Ruine* (EER)](#lieux-magiques-de-lempire-en-ruine-eer) — `EER 040 l.15`, `EER 084 l.7-423`
   - [Résumé des phénomènes arcaniques (table verbatim)](#résumé-des-phénomènes-arcaniques-table-verbatim) — `VDM 14 l.282-305`
 - [Haute Magie — HEPG 35, 38 à 41](#haute-magie--hepg-35-38-à-41)
+- [Magie noire des Elfes — TOS 27, 28](#magie-noire-des-elfes--tos-27-28)
+- [Magie des peaux-vertes — TT 11](#magie-des-peaux-vertes--tt-11)
+- [Magie des Ogres — ADE II 02, TT 09](#magie-des-ogres--ade-ii-02-tt-09)
+- [Slanns — Lustria 52, 53](#slanns--lustria-52-53)
+- [Petits prodiges — ADE3 79 à 87](#petits-prodiges--ade3-79-à-87)
+- [Sorcellerie des campagnes — RM 48, ADE3 56](#sorcellerie-des-campagnes--rm-48-ade3-56)
+- [Prêtres-mages des Hauts Elfes — HEPG 44 à 47](#prêtres-mages-des-hauts-elfes--hepg-44-à-47)
+- [Focaliser du Dhar et lieux du Chaos — EDOC 13](#focaliser-du-dhar-et-lieux-du-chaos--edoc-13)
 
 ---
 
@@ -3016,3 +3024,783 @@ Reroll a Miscast result : `HEPG 40 l.11`.
 > « Normally if a spellcaster bears an Enchanted Staff, they reduce the CN of spells from the associated Lore by 1 to a minimum of 0. Such staffs are awarded by institutions such as the Colleges of Magic. » — HEPG 41 l.33
 
 > « A High Elf Mage who studies at the White Tower of Hoeth receives a staff decorated with the crescent tokens of Lileath, goddess of dreams and visions, when they reach the level of Mage. Such staffs reduce the CN of spells from any Colour Magic Lore and the Lore of High Magic by 1. These are precious artefacts made to exacting processes by priests of Vaul, and if a mage were to lose one, they will not find it easy to earn another. » — HEPG 41 l.35
+
+---
+
+## Magie noire des Elfes — TOS 27, 28
+
+**Source :** TOS 27 l.11-46, TOS 28 l.5-15
+
+### Règle
+
+#### Lancer › Plus dangereuse que les autres
+
+**Avec un sort du Domaine de la Magie noire, ou en focalisant du *Dhar*** : (TOS 27 l.11)
+
+- **Toute Incantation Imparfaite est Majeure**, sauf avec *Diction instinctive*. Un composant ne l'adoucit pas. (TOS 27 l.11)
+- **Un 8 au dé des unités** : une Incantation Imparfaite Majeure et 1 point de Corruption. (TOS 27 l.13)
+- **Un Elfe** glisse vers le Yenlui sombre. (TOS 27 l.13)
+
+**Le Trait du Domaine** : qui prend des Dégâts d'un de ces sorts subit ton dépit. Avec 3 DR ou plus au-dessus du NI, choisis un effet d'un de tes pactes, en plus de la Surincantation. (TOS 28 l.5)
+
+#### Lancer › Contrecoups
+
+**Quand un sort de Magie noire est dissipé, un Rituel interrompu, ou le NI dépassé de plus de 4 DR**, lance ici : (TOS 27 l.19)
+
+| 1d100 | À ton Bonus de Force Mentale en mètres |
+|---|---|
+| 01–11 | Tout devient gris. La chair reprend ses couleurs en quelques jours, les objets jamais |
+| 12–24 | Malaise. Test de Calme Intermédiaire (+0) : raté d'au moins 1 DR, on a *Peur* de toi ; raté de moins, on te voue de la *Haine* |
+| 25–36 | La gravité vacille. −1 DR à tout Test de mouvement pendant 8 Rounds |
+| 37–48 | La matière se défait. Test de Calme Intermédiaire (+0), ou un objet prend 1 Dégât et un Défaut. 1d10 : 1–3 *Laid*, 4–7 *Bâclé*, 8–0 *Peu fiable* |
+| 49–61 | À deux fois cette distance, un liquide noir coule des orifices. −2 DR en Perception et en Langue pendant 2d10 Rounds |
+| 62–74 | Un seul Vent, au choix du MJ, souffle pendant 1d10 Rounds. Aucun autre sort ne part |
+| 75–87 | Des diablotins chuchotent pendant 8 Rounds. −2 DR à tous les Tests, sauf pour les *Morts-vivants* |
+| 88–00 | Un éclat de malepierre s'enracine. +2 DR en Incantation et en Focalisation pour la Magie noire, et Exposition Majeure à la Corruption à chaque Round |
+
+(TOS 27 l.39-46)
+
+#### Pactes de l'âme › Le Talent *Pacte de l'âme*
+
+**Réservé aux Elfes, jusqu'à 4 fois** : un pacte à chaque fois, payé en rituels et en sacrifices. (TOS 27 l.31, TOS 27 l.33)
+
+**En lançant un sort de Magie noire**, dépense tes DR de Surincantation pour te protéger de la Corruption. (TOS 27 l.33)
+
+| Pacte avec | Effet au choix |
+|---|---|
+| **Hekarti** | Un coup de plus au corps, avec le NI du sort en Dégâts, sans compter l'armure. Ou : annule l'Incantation Imparfaite et la Corruption |
+| **Un démon de Slaanesh** | 3 personnes à ton Bonus de Force Mentale en mètres : Test de Calme Difficile (−20), ou envoûtées 2d10 Rounds. Pour agir contre toi, il leur faut ce même Test, ou elles sont *Surprises* |
+| **Un démon de Tzeentch** | Une Incantation Imparfaite Mineure, tirée sur la table, frappe quelqu'un d'autre à ton Bonus de Force Mentale en mètres |
+| **Un démon sans maître** | Tu as *Démoniaque 8+* jusqu'au prochain Round |
+
+(TOS 28 l.11-15)
+
+### Preuves
+
+> « When making a Casting Test for a Spell from the Lore of Dark Magic, or when using Channelling (*Dhar*), treat all Miscast results as Major Miscasts, unless the caster has the *Instinctive Diction* Talent. Ingredients have no effect on reducing the severity of a Miscast. » — TOS 27 l.11
+
+> « A Lore of Dark Magic Spell is a Corrupting Influence in itself, so any roll of an 8 on the units die when making a casting test for a Spell from the Lore of Dark Magic, or when using Channelling (*Dhar*), results in a Major Miscast and the caster gains 1 Corruption Point. The act of casting a Spell from the Lore of Dark Magic moves an elf towards Dark Yenlui (see **High Elf Players' Guide**, page 46). » — TOS 27 l.13
+
+> « Dark elf sorceresses and sorcerers use soul pacts to offset the risk of using dark magic. » — TOS 27 l.15
+
+> « Wizards who meddle with dark magic find that excess *Dhar*  soaks into reality and warps the world around them. When a Lore of Dark Magic Spell is dispelled, a Ritual interrupted without completion, or every time a Casting Test exceeds +4 SL above the Casting Number, roll for a Complication. » — TOS 27 l.19
+
+> « Many dark magic spells are tightly controlled acts of daemonology. Sorceresses call on sinister entities to devour their enemies, manifest vortexes of dark energy, or hurl storms of wicked shards at their foes. » — TOS 27 l.23
+
+> « Sorceresses mitigate Corruption and Major Miscasts by brokering pacts with beings that have mastery over the essence of dark magic. For most sorceresses, this is Hekarti, who has dominion over sorcery, though others try to invoke a Chaos Power or daemon prince through their heralds and daemonic agents. More often than not, the hidden hand behind these agents is the Dark Prince, Slaanesh. Sorceresses make pacts with multiple entities, often to protect themselves from the claim made by other daemons on their soul. The most exalted sorceresses' souls are held together only by dark bargains and sheer willpower. » — TOS 27 l.25
+
+> « All daemons and gods demand sacrifices as part of their bargain: Hekarti desires victims slain by magic, and prefers such victims to be spellcasters themselves, while other entities have peculiar and diverse demands. Sorceresses are arrogant, and most do not see themselves as worshippers or followers, though even then they know they must eventually pay their side of the bargain. » — TOS 27 l.27
+
+Max: 4 : `TOS 27 l.31`.
+
+> « Only elves may take this Talent. Using rituals, sacrifice, and careful negotiation, the magic user has bargained with a dark entity to protect them from the worst effects of *Dhar* on their body and soul. They must continue to placate the entity, who hungers for their soul and demands ever more sacrifice with each passing year. When they cast Spells from the Lore of Dark Magic, they can invest any Overcast SL in protecting themself from Corruption, see **Sorceress Pacts** on page 64. Each time they take this Talent, they can make another pact. » — TOS 27 l.33
+
+| 1d100 | Result | TOS 27 l.37 |
+|---|---|---|
+| 01–11 | Tongues of enervating force lash the world, leaving desaturated, branching scars on everything within WPB yards. Flesh regains its colour over several days, but inanimate objects are now permanently grey. | TOS 27 l.39 |
+| 12–24 | A sensation of wrongness suffuses the souls of all living creatures within WPB yards. They must make a **Challenging (+0) Cool** Test, if they fail by −1 SL or more, they now *Fear* the caster. Any other failure, they gain *Hatred* towards the caster. | TOS 27 l.40 |
+| 25–36 | Gravity shifts and skews. Liquids drip upward, small objects levitate, and the ground and air within WPB yards roils and pulsates. Tests related to physical movement suffer a −1 SL penalty for 8 Rounds. | TOS 27 l.41 |
+| 37–48 | The natural cohesion of the world comes undone, twisting matter into tendrils and fractal patterns. Characters must take a **Challenging (+0) Cool** Test or their Trappings take 1 Damage and deteriorate to gain a Flaw. Roll 1d10: ; 1–3 Ugly ; 4–7 Shoddy ; 8–0 Unreliable | TOS 27 l.42 |
+| 49–61 | Thick black ichor pours from the orifices of all living creatures within WPB x 2 yards. Affected Characters make Perception and Language tests at −2 SL for 2D10 Rounds. | TOS 27 l.43 |
+| 62–74 | The clashing energies disperse and leave a single dominant wind of magic for 1d10 Rounds. Only Spells from that Lore can be cast. | TOS 27 l.44 |
+| 75–87 | Imps of Chaos flicker in and out of existence for 8 Rounds. They whisper sweet promises and terrible threats, penalising all Tests within WPB yards of the sorceress by −2 SL. This does not affect creatures with the *Undead* Trait. | TOS 27 l.45 |
+| 88–00 | A shard of warpstone takes root in the world, clinging to reality like tar. The area within WPB yards of the shard becomes a source malign magical power (+2 SL to all Casting or Channelling Tests for the Lore of Dark Magic) and exposes all in the area to Major Corruption each Round they stay in the area of effect. | TOS 27 l.46 |
+
+> « **Lore Attribute:** Any target who takes damage from a Lore of Dark Magic Spell experiences the sorceress's spite. If the sorceress causes Damage and casts with 3+ SL over the CN, she can choose an additional effect based on her soul pacts. She may use these abilities in conjunction with Overcasting Effects. » — TOS 28 l.5
+
+| Soul Pact | Effects | TOS 28 l.9 |
+|---|---|---|
+| Hekarti | Spiteful Conjuration. Inflict an additional hit to the Body Hit Location with Damage equal to the base CN of the spell that ignores Armour Points. …or… | TOS 28 l.11 |
+| Daemon of Slaanesh | Object of Desire. The caster chooses 3 Characters within WPB yards who must take a Hard (−20) Cool Test. Those who fail are enchanted by the charm and beauty of the caster. For 2d10 Rounds, if they make any hostile actions against the caster, they must first pass a Hard (−20) Cool Test or receive the Surprised Condition. | TOS 28 l.13 |
+| Daemon of Tzeentch | Reality Warp. Roll on the Minor Miscast Table, inflicting results on any one Character within WPB yards other than the caster. | TOS 28 l.14 |
+| Unaligned Daemon | Infernal Influence. Caster gains the Daemonic 8+ Trait until the next Round. | TOS 28 l.15 |
+
+---
+
+## Magie des peaux-vertes — TT 11
+
+**Source :** TT 11 l.17-23, TT 11 l.27, TT 11 l.59-84, TT 11 l.92-112, TT 11 l.116-124, TT 11 l.276-294
+
+### Règle
+
+#### Lancer › D'où vient la force
+
+**Les chamans suivent les règles ordinaires de la magie**, avec ce qui suit. Leur énergie est la Waaagh!, tirée des Orques et des Gobelins autour d'eux. (TT 11 l.17, TT 11 l.19)
+
+- **En focalisant** : +1 DR par Orque, par Hobgobelin et par paire de Gobelins à ta Force Mentale en mètres. (TT 11 l.22)
+- **Isolé**, sans peau-verte en vue ni dans les environs : −2 DR en Focalisation et en Incantation. (TT 11 l.21)
+
+**Ce que chacun connaît, par le Talent *Magie des Arcanes*** : (TT 11 l.27, TT 11 l.39, TT 11 l.57)
+
+- **Orques et Orques sauvages** : la Grande Waaagh!. (TT 11 l.27, TT 11 l.31)
+- **Gobelins, Gobelins de la nuit, Gobelins des forêts** : la Petite Waaagh!. (TT 11 l.39, TT 11 l.45, TT 11 l.51)
+- **Hobgobelins** : l'une ou l'autre. Un seigneur chaman peut avoir les deux, avec 2 sorts au plus dans l'une d'elles. (TT 11 l.57)
+
+**Petite Waaagh!** : avec au moins 1 DR à l'Incantation, dépense-les en Surincantation, ou contre un point de Chance. Il peut dépasser ton maximum et se perd à la fin de la rencontre. (TT 11 l.124)
+
+#### Lancer › Quand le sort dérape
+
+**Une seule table remplace les Incantations Imparfaites Mineures et Majeures.** Ajoute 2 au dé par Orque, par Hobgobelin et par paire de Gobelins à ton Bonus de Force Mentale en mètres. (TT 11 l.23)
+
+| 1d100 | Effet |
+|---|---|
+| 01–10 | Un brouillard vert qui sent le moisi |
+| 11–15 | Tu bredouilles pendant 1d10 Rounds : ni parole, ni Incantation, ni Focalisation |
+| 16–20 | Un beuglement. Tu es *Assourdi*, comme tous ceux qui ont *Sens aiguisé (Ouïe)* à 10 mètres |
+| 21–25 | Des champignons te poussent dessus : *Exténué*. Un Gobelin de la nuit sous champichamans fait un Test de Résistance Intermédiaire (+0) ; raté, il devient un carré de champichamans |
+| 26–30 | Des éclairs par les oreilles : *Sonné* |
+| 31–35 | 2 Blessures, sans compter Endurance ni armure. Test de Résistance Accessible (+20), ou *Sonné* |
+| 36–40 | Un Squig sort du sol et t'attaque |
+| 41–45 | Le sort part sur une cible au hasard à 10 mètres, toi compris |
+| 46–50 | *Sonné* autant de fois que les DR de ton dernier Test de Focalisation ou d'Incantation, au moins 1 |
+| 51–55 | 3 Blessures sans compter Endurance ni armure. Les peaux-vertes à 5 mètres : Test de Résistance Intermédiaire (+0), ou 1 Blessure et la *Frénésie* |
+| 56–60 | Des cailloux volent : 1d10 coups à 2 Dégâts pour toi, un seul pour chacun à 10 mètres |
+| 61–65 | *Aveuglé* pendant 2 Rounds et *Exténué* |
+| 66–70 | *En Flammes* |
+| 71–75 | Une gifle divine : 1d10 Blessures sans compter Endurance ni armure, et *À Terre* |
+| 76–80 | Tu vomis partout : 3 *Sonné* |
+| 81–85 | 2 *Sonné*. À 1d10 mètres, chacun fait un Test d'Esquive Intermédiaire (+0) ; raté, 3 Dégâts à une Localisation au hasard |
+| 86–90 | 2 *Sonné* et 1d10 Blessures à la tête, sans compter Endurance ni armure |
+| 91–95 | Tu oublies un sort à jamais, au hasard. *Aveuglé* |
+| 96–100 | *Inconscient*. Les Orques et les Gobelins à 10 mètres sont *Sonnés* |
+| 101–105 | Tes yeux fondent : les deux sont perdus, et 1d10+3 Blessures à la tête |
+| 106–110 | Ta tête explose. Tu es mort |
+| 111 et plus | Pareil, et chaque peau-verte à 10 mètres explose aussi si elle rate un Test de Calme Très Difficile (−30) |
+
+(TT 11 l.63-84)
+
+#### Champignons, araignées et babioles › Se doper
+
+**Champichamans des Gobelins de la nuit** : manger un morceau prend une Action. Pendant 2d10 Rounds, tu focalises et tu lances comme avec 2d10 Gobelins de plus autour de toi. Ajoute aussi ce nombre au dé quand le sort dérape. (TT 11 l.276)
+
+**Morsure de l'araignée à crâne violet** : (TT 11 l.290, TT 11 l.292)
+
+- **Un chaman des Gobelins des forêts** prend les Dégâts et teste contre le poison. Qu'il soit *Empoisonné* ou non, il gagne 2d10 en Focalisation et en Langue (Magick) pendant 2d10 heures, et peut relancer la table des dérapages. (TT 11 l.292, TT 11 l.294)
+- **Quelqu'un d'autre**, blessé puis *Empoisonné* : Test de Calme Accessible (+20), ou 1 point de Corruption. (TT 11 l.290)
+
+#### Champignons, araignées et babioles › Objets de chaman
+
+| Objet | Effet |
+|---|---|
+| **Bâton de cuivre** | En main, tu comptes comme isolé (−2 DR), et les peaux-vertes proches n'ajoutent rien à la table des dérapages |
+| **Bâton de chaman** | Lance 1d10 pour ce bâton : c'est le nombre d'Orques toujours comptés à tes côtés, pour focaliser, lancer et déraper |
+| **Babioles qui pendouillent** | Relance une Incantation réussie. Le second jet compte |
+| **Effigie de Mork** | Relance un Test d'Esquive ou de Corps à corps pour te défendre. Le second jet compte |
+| **Effigie de Gork** | Relance un Test de Corps à corps pour attaquer. Le second jet compte |
+| **Amulette verte qui brille** | *Résistance à la Magie 2*. À chaque sort qui te vise, 1d100 : sur 01, 1d10 Blessures sans compter Endurance ni armure, et *À Terre* |
+
+(TT 11 l.92, TT 11 l.96, TT 11 l.100, TT 11 l.104, TT 11 l.108, TT 11 l.112)
+
+**Un autre mage qui étudie un de ces objets ou apprend un de ces sorts** risque la Corruption et la table des dérapages à chaque erreur. Le MJ en fixe le détail. (TT 11 l.118, TT 11 l.120)
+
+### Preuves
+
+> « Their spellcasters use magic rules from the rulebook, with the following additions: » — TT 11 l.17
+
+> « Orc and Goblin Shamans draw power from the Waaagh! — the psychic energy of massed Orcs and Goblins. » — TT 11 l.19
+
+> « Provided there are Orcs and Goblins in the general vicinity, the Shaman may make Channelling and Casting Tests as usual and may benefit from tools such as Staffs or other magic items. » — TT 11 l.20
+
+> « If the Shaman is isolated from other Orcs and Goblins (meaning that there are no such creatures visible to it, and that the population is scarce in the surrounding environment) they suffer –2 SL to any Channelling or Casting Tests. » — TT 11 l.21
+
+> « When Channelling, the Shaman benefits by +1 SL for every Orc, Hobgoblin, and 2 Goblins within Willpower yards. » — TT 11 l.22
+
+> « However, if a miscast occurs, use the Waaagh! Miscast Table on page 96 rather than the Major or Minor Miscast Tables, and add 2 to the result for every Orc, Hobgoblin, and 2 Goblins within Willpower Bonus yards. » — TT 11 l.23
+
+> « Orc Shamans are ostracised by most bosses, who would rather they prance about somewhere out of sight. Their spells are brutal, bludgeoning affairs — all Orc Shamans have the *Arcane Magic (Big Waaagh!)* Talent. » — TT 11 l.27
+
+| Roll | Effect | TT 11 l.61 |
+|---|---|---|
+| 01–10 | Green Haze: The Shaman is surrounded by a cloud of green fog with a horrible musty smell. | TT 11 l.63 |
+| 11–15 | Mad Yatterin’: The Shaman’s eyes roll back, and he gabbles unintelligibly for 1d10 Rounds. During this period, he cannot communicate verbally or make any Casting or Channelling Tests. | TT 11 l.64 |
+| 16–20 | Ungodly Racket: The Shaman vents Waaagh! Energy as a deafening bellow. He gains the Deafened Condition, as does anyone with Acute Sense (Hearing) Talent within 10 yards. | TT 11 l.65 |
+| 21–25 | Shroom Spurt: A crop of fungi grows over the Shaman’s skin, sapping their vitality. Gain a Fatigued Condition. If a Night Goblin Shaman suffers a Shroom Spurt under the influence of Shaman Shrooms, he must make a Challenging (+0) Endurance Test. Those who fail transform into a patch of Shaman Shrooms themselves. | TT 11 l.66 |
+| 26–30 | Fzzzaap!: Bolts of energy rocket from the Shaman’s ears, nose, and mouth, and he gains a Stunned Condition. | TT 11 l.67 |
+| 31–35 | Body Shock: The Shaman is rocked by uncontrolled magical energy. Suffer two Wounds, ignoring Toughness Bonus and Armour Points. Pass an Average (+20) Endurance Test, or also gain a Stunned Condition. | TT 11 l.68 |
+| 36–40 | Squig Magnet: A snarling squig claws itself out of the ground at the Shaman’s feet… seemingly from nowhere. It attacks the Shaman (use profile on page 318 of WFRP). | TT 11 l.69 |
+| 41–45 | Whoops!: The spell casts at a random target within 10 yards, including the Shaman himself. | TT 11 l.70 |
+| 46–50 | Yuuurgh!: Weird lights flash from the Shaman’s head as he struggles for control. He gains 1 Stunned Condition for every SL gained from his last Channelling Test or Casting Test, to a minimum of 1. | TT 11 l.71 |
+| 51–55 | Get Angry!: Energy arcs from the Shaman’s head to other Orcs, Goblins, and Hobgoblins. The Shaman takes 3 Wounds (ignoring TB and Armour Points) and any Orcs, Goblins, and Hobgoblins within 5 yards must pass a Challenging (+0) Endurance Test or take 1 Wound (ignore TB and Armour) and become subject to Frenzy. | TT 11 l.72 |
+| 56–60 | Flying Rocks: Small rocks and pebbles lift off the ground and fly around. The Shaman is hit 1d10 times with a Weapon Damage of 2 and anyone within 10 yards is hit once with a Weapon Damage of 2. | TT 11 l.73 |
+| 61–65 | Pretty Colours!: Mesmerising technicoloured shapes and lights float around the Shaman’s head. Gain the Blinded Condition for 2 Rounds and 1 Fatigued Condition. | TT 11 l.74 |
+| 66–70 | I’z Gone on Fire!: The Shaman bursts into flames and gains an Ablaze Condition. | TT 11 l.75 |
+| 71–75 | Gertcha!: Gork (or possibly Mork) takes offence at the Shaman’s spellcasting and delivers a mystical slap. Take 1d10 Wounds (ignore TB and Armour) and the Prone Condition. | TT 11 l.76 |
+| 76–80 | Sorcerous Spew: The Shaman projectile vomits everywhere. Gain 3 Stunned Conditions. | TT 11 l.77 |
+| 81–85 | Weird Flailing: Mork (or possibly Gork) grabs the Shaman and shakes him about. Gain 2 Stunned Conditions. Anyone within 1d10 yards of the Shaman must make a Challenging (+0) Dodge Test or suffer a hit of 3 Damage to a random Hit Location. | TT 11 l.78 |
+| 86–90 | Me ‘Ead ‘Urts!: The Shaman’s head swells with pressure and his eyes bulge. Gain 2 Stunned Conditions and suffer 1d10 Wounds to the head (ignoring TB and Armour). | TT 11 l.79 |
+| 91–95 | I’ve Forgot!: The Shaman suffers a catastrophic brainstorm and permanently forgets one of his spells, determined at random. He also gains a Blinded Condition. | TT 11 l.80 |
+| 96–100 | I Fink I’m Gonna…: An explosive blast of green energy erupts from the Shaman’s head, and he falls to the ground. Gain the Unconscious Condition. Orcs and Goblins within 10 yards gain a Stunned Condition. | TT 11 l.81 |
+| 101–105 | Eye Melta: The Waaagh! energy escapes through the Shaman’s eyes, melting them out of their sockets. The Shaman loses both eyes as if they were amputated and suffers 1d10+3 Wounds to the head. | TT 11 l.82 |
+| 106–110 | ‘EADBANG!: The Shaman’s head explodes with the force of raw magic power. He is very dead. | TT 11 l.83 |
+| 111 or more | ‘EADBANGERZ!: The Shaman’s head explodes. Any Orc, Hobgoblin, or Goblin within 10 yards failing a Very Hard (–30) Cool Test suffers the same messy fate. | TT 11 l.84 |
+
+> « Some of the more cunning and cautious Shamans have discovered that copper provides a suitable vector for excess Waaagh! energy. Whilst holding the staff, they count as isolated from other Orcs and Goblins (with a –2 SL penalty to Channelling or Casting Tests) and they ignore the presence of Orcs, Hobgoblins, and Goblins when rolling on the Waaagh! Miscast Table. » — TT 11 l.92
+
+> « Many Orc and Goblin Shamans wear bangles and pendants bedecked with bones, teeth, and petty fetishes. These items are imbued with Waaagh! power and help regulate the magical power gathered by the Shaman for the purpose of working magic. A Shaman in possession of Dangly Wotnotz may reroll a successful Casting Test in the hope of getting a better result if they wish. They must accept the results of the second roll. » — TT 11 l.96
+
+> « Formed from dried and enchanted Orc dung, the Effigy of Mork provides a Shaman with insights into how to avoid the blows of his enemies. A Shaman in possession of an Effigy of Mork may reroll any Dodge Tests or Melee Tests made to oppose an attack. The results of the rerolled test must stand as the final result, even if they produce worse consequences for the Shaman. » — TT 11 l.100
+
+> « The Effigy of Gork provides insights into how to inflict harm. A Shaman in possession of an Effigy of Gork may reroll any Melee Tests made to attack an opponent. The results of the rerolled test must stand as the final result, even if they produce worse consequences for the Shaman. » — TT 11 l.104
+
+> « This small and unobtrusive amulet grows with green power every time the wearer is made the target of a hostile spell. The enchantment upon the amulet is powerful but unstable. The bearer is granted the Magic Resistance 2 Talent. However, every time the bearer is targeted by a spell roll 1d100. On the result of a 01 the amulet violently vents its energies. The Shaman suffers 1d10 Wounds (ignore TB and Armour) and the *Prone* Condition. » — TT 11 l.108
+
+> « The most common magic item possessed by a Shaman is a staff adorned with all manner of gruesome trophies and shiny trinkets. These staffs attract Waaagh! energy even when other Orcs and Goblins are nowhere to be seen. Roll 1d10 for any given staff. The Shaman always counts as being within Willpower Bonus yards of this many Orcs when Channelling, Casting, or rolling on the Waaagh! Miscast Table. » — TT 11 l.112
+
+> « Orcs and Goblins employ designs of magical artefacts that do not derive energy from the Winds of Magic, but the Waaagh! energy derived from the innate nature of Orcs, Goblins, and related creatures. If a Witch, Wizard, or other sort of magic user wishes to learn an Orc spell or employ a magic item that uses Waaagh! energy, they are embarking on a very dangerous course of action. » — TT 11 l.118
+
+> « Exactly how this risk manifests is left up to the GM, but any investigation of an Orc or Goblin artefact ought to be an exacting process where any missteps result not only in corruption exposure, but also judicious use of the Waaagh! Miscasts Table. » — TT 11 l.120
+
+> « The spells of Goblin (and some Hobgoblin) Shamans tend to manifest the Waaagh! as spiteful tricks and hexes. Goblin Shamans grow in confidence as their spells work. If they generate any SL on their Casting Tests, they may spend it on Overcasting or may use it to buy a single Fortune Point. Fortune Points earned in this way can take the Shaman's normal Fortune above it's maximum, but must be spent by the end of the encounter, or are lost. » — TT 11 l.124
+
+> « Despite the risk, the consumption of Shaman Shrooms by Night Goblin Shamans is common practice, as they grant the Shaman a powerful infusion of Waaagh! energy. A Shaman may eat a piece of Shaman Shroom as an Action. For the next 2d10 Rounds, they make Channelling Tests and Casting Tests as if there are 2d10 additional Goblins within Willpower Bonus yards. However, they also must also add this number to any results they score on the Waaagh! Miscast Table. » — TT 11 l.276
+
+> « Shaman Shrooms may also influence the result of the Waaagh! » — TT 11 l.278
+
+> « Miscast Table if the Shroom Spurt result is unfortunate enough to occur. » — TT 11 l.280
+
+| M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W | TT 11 l.284 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 35 | – | 5 | 5 | 20 | 35 | 30 | 5 | 5 | – | 1 | TT 11 l.286 |
+
+> « **Traits:** Arboreal, Night Vision, Size (Tiny), Venom (Challenging), Wallcrawler, Weapon (Fangs) +2 » — TT 11 l.288
+
+> « **Bite of the Purple Skullback:** If a Character suffers from a Wound and subsequently takes a *Poisoned* Condition as a result of a bite by a Purple Skullback, they must pass an **Average (+20) Cool** Test or gain 1 Corruption point as they are haunted by disturbing magical hallucinations. » — TT 11 l.290
+
+> « Forest Goblin Shamans are an exception to this. When they are bitten by a Purple Skullback, they must still take damage and test to avoid being poisoned, but whether or not they gain a *Poisoned* Condition, their connection to the realm of the Spider-God grants them heightened magical abilities. For the next 2d10 hours, the Shaman benefits from an additional 2d10 bonus to their Channelling Skill and Language (Magick) Skill. » — TT 11 l.292
+
+> « During this time, the Shaman may also reroll any results they generate on the Waaagh! Miscast Table. » — TT 11 l.294
+
+---
+
+## Magie des Ogres — ADE II 02, TT 09
+
+**Source :** ADE II 02 l.757, ADE II 02 l.761, ADE II 02 l.769-776, TT 09 l.232-234, TT 09 l.258-288
+
+### Règle
+
+#### Lancer › Ce qu'un Ogre peut apprendre
+
+**Quatre Domaines** : la Gueule, les Cieux, la Mort et la Bête, avec les sorts d'Arcane ordinaires. Le Domaine de la Gueule est réservé aux Ogres. (ADE II 02 l.757, ADE II 02 l.776)
+
+**Un Ventre-Feu** suit la Carrière Sorcier, avec *Magie des Arcanes (Feu)*. (ADE II 02 l.761)
+
+**La Langue (Magick) d'un Ogre se base sur l'Endurance**, au lieu de l'Intelligence. (ADE II 02 l.771)
+
+#### Lancer › La viande
+
+**Chaque sort demande son ingrédient**, de la viande le plus souvent. Il coûte 1 pistole par NI du sort, ou se chasse. (ADE II 02 l.767, ADE II 02 l.769)
+
+- **Sans ingrédient** : perds 1 Blessure par NI du sort. (ADE II 02 l.769)
+- **Il n'adoucit pas une Incantation Imparfaite.** Pour cela, il faut un morceau plus exotique. (ADE II 02 l.769)
+
+**Sans ingrédient, aucun sort de la Gueule ne part.** Cette règle prend la place de la perte de Blessures. (TT 09 l.282)
+
+**Après un sort de la Gueule réussi**, lance 1d10. Sur un 10, ou au moins le NI du sort, récupère autant de Blessures que ce NI. Compte le NI d'origine, sans la Focalisation ni le grimoire. (ADE II 02 l.776)
+
+#### Lancer › Incantation Imparfaite d'un boucher
+
+**Une table remplace les deux autres pour les bouchers.** Ajoute 20 au dé pour une Incantation Imparfaite Majeure. (TT 09 l.234)
+
+| 1d100 | Effet |
+|---|---|
+| 01–15 | *Souillé* : −2 DR en Sociabilité jusqu'à ce que tu te laves |
+| 16–20 | Tu te mords la langue. Test de Résistance Difficile (−20) ; raté, ni parole ni sort pendant 1d10 Rounds |
+| 21–30 | *Frénésie* |
+| 31–35 | *Nausée* pendant 1d10 heures |
+| 36–40 | Tu perds une dent |
+| 41–45 | Tu attrapes le *Flux Sanglant* |
+| 46–50 | Une livre de chair à manger d'ici 2d10 Rounds, ou tu souffres comme après 2 jours sans nourriture |
+| 51–55 | Tous à 3d10 mètres gagnent *Affamé*. Qui l'a déjà fait un Test de Calme Intermédiaire (+0), ou se jette sur ce qui se mange de plus proche |
+| 56–60 | Pendant 1d10 Rounds : Trait *Vomissement*, et à chaque Tour un Test de Résistance Intermédiaire (+0), ou 1 Blessure |
+| 61–65 | Un nuage de gaz. À 20 mètres, Test de Résistance Intermédiaire (+0), ou *Nausée* pendant 1d10 heures |
+| 66–70 | Tu perds 1d10 dents |
+| 71–75 | 3 *Empoisonné*. Le dernier parti, le nuage de gaz de 61–65 |
+| 76–80 | Un coup de 1d10 Dégâts au corps |
+| 81–85 | Pendant 1d10 Tours, Test de Résistance Complexe (−10), ou tu vomis : à 5 mètres, Test d'Esquive Difficile (−20), ou des Dégâts égaux à ton Bonus d'Endurance et 4 de plus, et *Sonné* |
+| 86–90 | Un bout de langue en moins : 1 Blessure, ni parole ni sort pendant 1d10 jours, puis −2 DR à tout Test de parole |
+| 91–95 | Un coup de 2d10 Dégâts au corps |
+| 96–100 | Mâchoire cassée : 3 *Sonné*, Fracture Majeure, et Test de Résistance Intermédiaire (+0), ou *Inconscient* |
+| 101–115 | Un coup de 3d10 Dégâts au corps |
+| 116–120 | Tu éclates et tu meurs. À 10 mètres, Test d'Esquive Difficile (−20), ou des Dégâts égaux à ton Bonus d'Endurance et 6 de plus, et *Sonné* |
+
+(TT 09 l.288)
+
+### Preuves
+
+> « Les ogres ne pratiquent pas la magie de la même manière que les autres Races. Bien qu'ils canalisent les mêmes Vents de Magie qui alimentent tous les sorts, ils le font d'une manière très particulière. Les ogres peuvent uniquement apprendre les Domaines de la Gueule, des Cieux, de la Mort et de la Bête. La Gueule comprend ces aspects de la nature et les accorde à ses adeptes les plus dévoués. La seule exception concerne les Ventres-Feu, qui tirent leurs pouvoirs de la Bouche de Feu, une autre divinité ogre. Les ogres peuvent lancer les sorts d'Arcane qui figurent à la page 242 de **WFJDR**, comme n'importe quel autre Sorcier. » — ADE II 02 l.757
+
+> « Bien que de nature arcanique, la magie des ogres est inextricablement liée à leur croyance. Certains ogres, appelés Ventres-Feu, rendent hommage à un grand dieu du feu volcanique connu sous le nom de la Bouche de Feu. À travers de terribles épreuves, ils parviennent à focaliser l'*Aqshy*, le Vent rouge du Feu, dans leurs entrailles. Si vous souhaitez incarner un Ventre-Feu, il vous suffit de modifier la Carrière Sorcier et de choisir le Talent Magie des Arcanes (Feu), moyennant quelques modifications. » — ADE II 02 l.761
+
+> « Attention : ces ingrédients ne sont pas pris en compte dans la réduction du risque d'Incantation Imparfaite (**WFJDR** p. 236). Pour obtenir ces avantages, le lanceur de sorts doit utiliser un morceau de viande plus exotique. Les sorts peuvent faire appel à des ingrédients, comme la bile de troll ou la moelle de rhinox. L'ogre doit les acquérir lui-même ou les acheter pour le coût de 1 pistole par NI du sort en question. Si un lanceur de sorts ogre n'a pas d'ingrédient approprié à portée de main, il perd 1 Blessure pour chaque NI du sort qu'il lance. » — ADE II 02 l.769
+
+> « Enfin, les ogres peuvent apprendre la Compétence Langue (Magick) si elle est disponible pour leur Carrière. Ils peuvent l'utiliser pour les Tests d'Incantation, comme tout autre lanceur de sorts. Cependant, la magie des ogres est bien plus instinctive qu'intellectuelle (après tout, ils font appel à leurs entrailles même dans ces moments-là). Les lanceurs de sorts ogres utilisent l'Endurance au lieu de l'Intelligence pour leur Compétence Langue (Magick). » — ADE II 02 l.771
+
+> « Parfois appelé Gastromancie ou simplement Magie des Entrailles, le Domaine de la Gueule n'est disponible que pour les ogres (voir la Carrière Boucher ogre p. 37). Cette magie met en avant une faim intense, des festins sanglants et une énergie effrénée. Chaque fois qu'un boucher ogre réussit à lancer un sort du Domaine de la Gueule, l'offrande qu'il consomme peut lui permettre de restaurer sa propre santé. Lancez 1d10. Si le résultat est un 10, ou s'il est égal ou supérieur au NI du sort lancé, sans modification de Focalisation et sans utiliser un Grimoire, le Boucher récupère un nombre de Blessures égal au NI non modifié du sort. » — ADE II 02 l.776
+
+> « Whenever an Ogre Butcher successfully casts a spell from the Lore of The Great Maw, the offering they consume may restore their health. Roll 1d10. If the result is a 10, or if it is equal to or higher than the CN of the spell being cast, the Butcher recovers Wounds equal to the CN. » — TT 09 l.232
+
+> « When Butchers suffer a miscast they do not roll on the normal miscasts table. Instead, roll 1d100 on the Gut Magic Miscast Table on the facing page. If the miscast is a Major Miscast, add 20 to the roll. » — TT 09 l.234
+
+> « The butcher places a disembodied limb into trheir mouth and sucks out all the blood and marrow. As the Butcher gulps down the cocktail of juices, their gut gurgles with magical energy, either healing them or, if the maw is displeased, ravaging their insides. If the spell is cast, the Butcher should make an **Easy (+40) Endurance** Test. If the test is passed, the Butcher heals 1 Wound plus 1 Wound for every +1 SL scored on the test. If the test is failed, the Butcher contracts the Bloody Flux. » — TT 09 l.258
+
+> « **Target:** Ogres within AoE (Willpower Bonus Yards) **Duration:** Willpower Bonus Rounds The Butcher consumes the large intestine of a male Mournfang. For the duration of the spell any targets may ignore *Broken* Conditions. » — TT 09 l.266
+
+> « **Target:** AoE (Willpower Yards) » — TT 09 l.274
+
+Duration: Willpower Bonus Rounds : `TT 09 l.276`.
+
+> « The Butcher grinds his way through a lump of earthencrusted bedrock taken from the peak of a mountain, imbuing themself and their charges with supernatural resilience. The Butcher must take a **Challenging (+0) Endurance** Test, and if they fail they lose 1 tooth for every –1 SL they score on the test. If the spell is cast successfully, the Butcher and all friendly Ogres within the Area of Effect benefit from +20 to any Endurance and Cool Tests they are called on to make, and +1 AP to all Hit Locations, for the duration of the spell. » — TT 09 l.278
+
+> « Unlike most other forms of magic, Gut Magic requires ingredients. These ingredients are mentioned in the description of the spell. The ingredients do not provide any additional benefit to spellcasting, such as mitigating miscasts, they are simply needed to make the spell work, and a Butcher without ingredients may not work Gut Magic. » — TT 09 l.282
+
+> « Several further Gut Magic Spells are included in **Archives of the Empire Volume 2**. They are *Bonecrusher, Bullgorger, Braingobbler, Feast of the Fallen, The Maw, Taste Death,* and *Troll Guts*. » — TT 09 l.284
+
+> « **1d100 Effect** 01–15 **Besmirched.** The Butcher loses control of their bowels, with predictably messy results. Ogres, a crude folk, do not set much store by cleanliness, but this is embarrassing nevertheless. The Butcher suffers –2 SL to all Fellowship Tests until they clean themselves up. 16–20 **Gobstopper.** The Butcher bites their tongue. They must make a **Hard (–20) Endurance** Test. If the test is failed they may not speak (so may not cast Gut Magic) as they struggle with the pain. This lasts for 1d10 Rounds. 21–30 **Rage of the Maw.** A part of the Great Maw possesses the Butcher as they open up a direct channel to the power of their god. The Butcher becomes subject to *Frenzy*. 31–35 **Green Around the Gills.** The Butcher suffers from the *Nausea* symptom for the next 1d10 hours. 36–40 **Dental Mishap.** The Butcher loses a single tooth. 41–45 **Runny Guts.** The Butcher immediately contracts the Bloody Flux. 46–50 **Famishing.** The Butcher is wracked by excruciating pangs of hunger. Within the next 2d10 Rounds, they must consume a pound of flesh or suffer the effects of Starvation as if they had gone 2 days without food. 51–55 **Rampant Ravenous Rage.** All creatures and Characters within 3d10 yards gain the *Hungry* Creature Trait. If a creature or Character within range already has the *Hungry* Creature Trait, it must make a **Challenging (+0) Cool** Test or immediately try to consume the nearest edible item or creature. 56–60 **Roiling Reflux.** The Butcher vurps up caustic gobbets of stomach acid. For the next 1d10 Rounds they must take a **Challenging (+0) Endurance** Test each Turn and suffer 1 Wound every time they fail the test. During this time they benefit from the *Vomit* Creature Trait. 61–65 **Flatulent Eruption.** The Butcher's gut churns and writhes, emitting a great cloud of magical by-product. Any Character within 20 yards of the Butcher must take a **Challenging (+0) Endurance** Test. Those who fail suffer from the *Nausea* symptom for the next 1d10 hours. 66–70 **Shattered Teeth.** The Butcher loses 1d10 teeth. 71–75 **Trapped Wind.** A painful build-up of gas causes crippling pain. The Butcher suffers from three *Poisoned* Conditions. These are removed in the normal way. When the last *Poisoned* Condition is removed, the gas is vented, with the same effect as the **Flatulent Eruption** result above. 76–80 **Displeasure of the Maw.** Iridescent light shines from the Butcher's mouth and eyes and they bellow in pain as their god shows his displeasure. The Butcher suffers a hit of 1d10 Damage to their Body Location. 81–85 **Corpomantic Maelstrom.** The Butcher reels and retches. For the next 1d10 Turns, the Butcher must take a **Difficult (-10) Endurance** Test. If the test is failed, they vomit copiously. Any Characters (friend or foe) within 5 Yards of the Butcher must succeed a **Hard (–20) Dodge** Test to avoid the vomit. Those who fail are hit with a Weapon Damage of the Butcher's Toughness Bonus +4 and must take a *Stunned* Condition. 86–90 **Maimed Tongue.** The Butcher bites off a chunk of their own tongue. They suffer a Wound and may not speak (and thus may not cast Gut Magic) for 1d10 days after the miscast. After this time, the wound heals, but the Butcher suffers –2 SL to Language Tests or any other tests involving speech. 91–95 **Gastromantic Ravaging.** The Butcher turns white, emitting a thin wail as their system is ravaged. The Butcher suffers a hit of 2d10 Damage to their Body Location. 96–100 **Jawbreaker.** The Butcher suffers the *Broken Jaw* Critical Wound: They gain 3 *Stunned* Conditions, must pass a **Challenging (+0) Endurance** Test or gain an *Unconscious* Condition, and suffer a **Broken Bone (Major)** injury. 101–115 **Suppurating Ulcers.** The Butcher drops to their knees, blood pouring from their mouth as the Great Maw eats away at them from the inside. The Butcher suffers a hit of 3d10 Damage to their Body Location. 116–120 **Thaumaphagic Catastrophe.** The Butcher spasms and squeals as their magic goes horribly awry before bursting apart in an explosion of stinking offal. The Butcher is killed. Any Characters (friend or foe) within 10 yards of the Butcher must succeed a **Hard (–20) Dodge** Test to avoid the explosion. Those who fail are hit with a Weapon Damage of the Butcher's Toughness Bonus +6 and must take a *Stunned* Condition. » — TT 09 l.288
+
+---
+
+## Slanns — Lustria 52, 53
+
+**Source :** Lustria 52 l.21-31, Lustria 52 l.127-167, Lustria 52 l.171, Lustria 53 l.11, Lustria 53 l.13, Lustria 53 l.31
+
+### Règle
+
+#### Sorts › Ce qu'un Slann connaît
+
+**Tous les sorts de Magie mineure et tous les sorts d'Arcane**, et en plus, au moins : (Lustria 52 l.19, Lustria 52 l.21)
+
+| Génération | Magie des couleurs | Haute Magie |
+|---|---|---|
+| Cinquième | 8 à 20 | 2 |
+| Quatrième | 16 à 32 | 4 |
+| Troisième | 20 à 40 | 8 |
+| Deuxième | 25 à 50 | 10 |
+| Première | 30 et plus | 10 et plus |
+
+(Lustria 52 l.21, Lustria 52 l.23, Lustria 52 l.25, Lustria 52 l.27, Lustria 52 l.29)
+
+**Le MJ peut lui donner n'importe quel autre sort.** Ceux qu'un Slann refuse, comme la Magie noire, prennent une autre forme avec le même effet. (Lustria 52 l.31)
+
+**Il lance la Haute Magie sans parler.** (Lustria 53 l.31)
+
+**Divination et psychométrie** : il s'en sert comme d'une Compétence de base, tout en restant mage. (Lustria 52 l.127)
+
+#### Sorts › Selon la génération
+
+- **Deuxième et première** : un Test d'Incantation réussi est Critique sur un double, ou avec un 0 au dé des unités. En Lustrie, relance les Tests pour percevoir les Vents. (Lustria 52 l.103, Lustria 52 l.144)
+- **De la quatrième à la première** : une Incantation Imparfaite Majeure devient Mineure, sauf en lançant par un autre. (Lustria 52 l.67, Lustria 52 l.146)
+
+#### Au combat › Contemplation
+
+**Quand personne ne lui parle, un Slann s'égare dans ses pensées.** Si la situation change autour de lui, Test de Perception : (Lustria 52 l.131)
+
+- **D'ordinaire** : Complexe (−10). (Lustria 52 l.131)
+- **Bruit fort, lumière vive** : un nouveau Test, Intermédiaire (+0). (Lustria 52 l.142)
+- **Armes ou magie contre lui** : Facile (+40). (Lustria 52 l.142)
+- **Prévenu par un autre Slann ou un prêtre Skink** : il s'éveille sans Test. (Lustria 52 l.142)
+
+| DR | Le Slann est |
+|---|---|
+| +2 ou plus | Éveillé, sans pénalité |
+| 0 à +1 | Distrait : Trait *Stupide* jusqu'à la fin de la rencontre |
+| −0 à −3 | Dans la brume : 2 *Exténué*, et un Mouvement ou une Action, pas les deux |
+| −4 ou moins | Absent : il ne perçoit rien et ne réagit pas |
+
+(Lustria 52 l.137-140)
+
+#### Au combat › Palanquin
+
+**Dessus** : *Vol 16* et *Protection 8+*. Contre les tirs, couvert dur de dos et de côté, couvert léger de face. (Lustria 52 l.165, Lustria 52 l.167)
+
+**Tombé au sol** : −3 DR en Focalisation et en Incantation. (Lustria 53 l.11)
+
+#### Au combat › Téléportation d'urgence
+
+**À 10 Blessures ou moins, ou sur une Blessure Critique avec fracture, déchirure musculaire ou pire**, il lance *Téléportation* gratuitement et aussitôt. Réussi, il part à la chambre des étoiles de la cité-temple la plus proche. (Lustria 52 l.148)
+
+#### Au combat › Télépathie
+
+**Son réseau** : les Slanns et les prêtres Skinks à sa Force Mentale en mètres. Si une ligne de la Toile géomantique passe à cette distance, il touche aussi tout Slann aussi proche d'une autre ligne. (Lustria 52 l.158)
+
+**En Action ou en Mouvement**, un Test d'Intelligence Intermédiaire (+0) permet : (Lustria 52 l.160)
+
+- **De parler** : l'équivalent de 5 minutes de discussion en un Tour. (Lustria 52 l.162)
+- **De lancer un sort par un prêtre Skink**, avec les Caractéristiques, Compétences et Talents du Slann. Les Incantations Imparfaites frappent le Skink. (Lustria 52 l.163)
+
+#### Au combat › Prêtre-relique
+
+**L'esprit momifié d'un Slann de la première génération** : (Lustria 52 l.123, Lustria 52 l.152)
+
+- **L'esprit** reste à son Bonus de Force Mentale en mètres du corps. Il lance jusqu'à 2 sorts par Tour s'il ne fait rien d'autre. Il pare, mais ne blesse pas. (Lustria 52 l.152, Lustria 52 l.154, Lustria 52 l.156)
+- **Le corps** a autant de Blessures que l'esprit et reste *À Terre*. Il ne peut que diriger un palanquin. Détruit, il emporte l'esprit. (Lustria 52 l.152, Lustria 52 l.156)
+- **Des Dégâts à l'un ou à l'autre** peuvent déclencher la téléportation d'urgence. (Lustria 52 l.152)
+
+### Preuves
+
+> « **Fifth Generation:** Most Slann of the Fifth Generation know all Petty Magic and all Arcane Magic not associated with a particular lore. They also know between 8 and 20 spells from any Colour Magic Lores of the GM's choice, and 2 High Magic spells. » — Lustria 52 l.21
+
+> « **Fourth Generation:** All Petty Magic and all Arcane Magic not associated with a particular Lore. They also know between 16 and 32 spells from any Colour Magic Lores of the GM's choice, and 4 High Magic spells. » — Lustria 52 l.23
+
+> « **Third Generation:** All Petty Magic and all Arcane Magic not associated with a particular Lore. They also know between 20 and 40 spells from any Colour Magic Lores of the GM's choice, and 8 High Magic spells. » — Lustria 52 l.25
+
+> « **Second Generation:** All Petty Magic and all Arcane Magic not associated with a particular Lore. They also know between 25 and 50 spells from any Colour Magic Lores of the GM's choice, and 10 High Magic spells. » — Lustria 52 l.27
+
+> « **First Generation:** All Petty Magic and all Arcane Magic not associated with a particular Lore. They also know at least 30 spells from any Colour Magic Lores of the GM's choice, and at least 10 High Magic spells. » — Lustria 52 l.29
+
+> « Should the GM wish, a Slann may know any spell from any spell list. Whilst they would not be so reckless as to work Dark Magic in a direct way, and whilst the WAAAGH! Magics of Orcs and Goblins and the peculiar spells of the Skaven are inscrutable to the Slann, they could easily formulate spells that have equivalent effects, such as spells that summon elementals or dream spirits rather than Daemons and Undead creatures, or which conjure forth swarms of lizards rather than swarms of rats. » — Lustria 52 l.31
+
+> « **Auger and Scryer:** GMs with access to **Altdorf: Crown of the Empire** or **Winds of Magic** may make use of the Psychometry and Augury rules in relation to the Slann. They are also capable of using the Psychometry Skill as if it were a Basic Skill and may ignore the usual prohibition on being both a magician and a Scryer. » — Lustria 52 l.127
+
+> « **Contemplation:** Slann often appear distant and detached. They are not lacking in awareness, but their contemplations into distant events or future likelihoods often take priority over their appreciation of the here and now. » — Lustria 52 l.129
+
+> « When a Slann is not being interacted with, they are likely to become lost in contemplation. Should circumstances in the vicinity of the Slann change, the Slann should make a **Difficult (–10) Perception** Test to see if they realise what is going on. » — Lustria 52 l.131
+
+| SL | Result | Lustria 52 l.135 |
+|---|---|---|
+| +2 or More | Alive to the Moment. The Slann is alert and may react to happenings in their surroundings with no penalty. | Lustria 52 l.137 |
+| 0 to +1 | Detached. The Slann is subject to distraction but has at least some appreciation of what is occurring in their vicinity. They suffer from the Stupid Creature Trait for the rest of the encounter, and then either become fully alert or drift back into meditation depending on the circumstances. | Lustria 52 l.138 |
+| –0 to –3 | Thought Fog. The Slann is dimly aware of goings on around them. They suffer from two Fatigued Conditions. On their turn they can either Move or take an Action, but not both. | Lustria 52 l.139 |
+| –4 or less | Lost in Thought. The Slann has no awareness of what is going on around them and does not react to actions taken by nearby characters. | Lustria 52 l.140 |
+
+> « Unresponsive Slann may be forced to take their Perception Test again. If loud noises, bright lights, or other stimuli are used to alert the Slann, they may Test again with a **Challenging (+0) Perception** Test to see if they are stirred into awareness. If the Slann is assailed with weapons or magic, this becomes an **Easy (+40) Perception** Test. Also note that because of their Telepathy rule, a Slann who is alerted to dangers by another Slann or a Skink magic-user will become Alive to the Moment. » — Lustria 52 l.142
+
+> « **Knack for Total Power:** These ancient Slann are gifted magicians who can summon overwhelming magical energies where lesser spellcasters might struggle. Such Slann count as scoring a Critical on their successful Casting Tests when rolling a double or when their roll includes a '0' on the units die. Whilst in Lustria, they may also reroll any Tests to perceive the Winds of Magic. » — Lustria 52 l.144
+
+> « **Master of Magical Mishaps:** Experienced Slann rarely make mistakes when casting spells. If such a Slann suffers a Major Miscast, it becomes a Minor Miscast instead. This rule does not apply if the Slann is casting a spell through another spellcaster using their Telepathy rule. » — Lustria 52 l.146
+
+> « **Emergency Teleportation:** Slann are routinely provided with protective amulets that transport them away from harm if they face the risk of injury and death. Whenever a Slann is reduced to 10 Wounds or less, or receives a Critical Wound resulting in broken bones, torn muscles, or worse, they can immediately take a free action to cast the Arcane Spell *Teleport* (**WFRP**, page 244). If the spell is cast successfully, the Slann is immediately transported to the star chamber within a pyramid-temple of the nearest temple-city (or a neighbouring temple-city if that star chamber is not safe). » — Lustria 52 l.148
+
+> « It is plausible that a wizard of another species could adapt such amulets to their own use, but the vast energies of the Geomantic Web are involved in this teleportation, and only the Slann have been known to use them and survive the experience. » — Lustria 52 l.150
+
+> « **Relic Priest:** Relic Priests are the mummified remains of truly ancient Slann. The profile given is for the spirit form of such priests, which must remain within Willpower Bonus yards of their bodies. The bodies possess the same number of Wounds as the spirits. Destroying the body will destroy the spirit with it. Damage to either the body or the spirit may trigger the Emergency Teleportation rule. The spirit may possess its body and use it to direct a palanquin, but other than this, the body itself may not move or take actions. » — Lustria 52 l.152
+
+> « The spirit may cast a spell for either of its actions, meaning it may cast up to two spells per turn if it does not move or take other actions. » — Lustria 52 l.154
+
+> « The body of the Relic Priest counts as having the *Prone* Condition at all times. The spirit may have some meagre ability to fight in melee, though this is just for the purpose of determining defence against attacks; it cannot inflict damage of its own. » — Lustria 52 l.156
+
+> « **Telepathy:** The Slann are in constant contact with each other and their favoured servants via telepathic communication. A Slann may share their thoughts with others in their network, which is defined as those Slann and Skink Priests within Willpower Yards, and, provided that the Slann is within Willpower Yards of a flow of energy in the Geomantic Web, any other Slann within Willpower Yards of a similar flow of energy. » — Lustria 52 l.158
+
+> « As their Action or Move, a Slann may concentrate on telepathic communication by passing a **Challenging (+0) Intelligence** Test. If this Test is passed, the Slann may perform one of the following Actions. » — Lustria 52 l.160
+
+> « **Share Intelligence:** The Slann may ask questions of, and provide answers to, another within their network. This is not an exact process, as Slann are alien in their thinking and given to pondering tangential thoughts even when pressed. However, in a single Turn, a Slann could have the equivalent of a five minute conversation in this manner. » — Lustria 52 l.162
+
+> « **Cast a Spell:** A Slann may seize the consciousness of a Skink Priest in their network for the purpose of casting a spell. The Slann may use their own Characteristics, Skills, and Talents when casting the spell. Any Miscasts are applied to the unfortunate Skink Priest. » — Lustria 52 l.163
+
+> « **Palanquin:** On those occasions when Slann travel abroad, or accompany forces of Lizardmen, they sit atop stone palanquins that float above the earth thanks to ancient devices of forgotten design. These palanquins afford the following Creature Traits to the Slann: Fly 16, Ward 8+. » — Lustria 52 l.165
+
+> « In addition, the palanquin means that the Slann benefits from hard cover from missile fire originating from behind or to either side of the Slann, and soft cover from missile fire originating from in front of the Slann. » — Lustria 52 l.167
+
+> « High Magic is fuelled by a combination of the Winds of Magic, called *Quaysh*. *Quaysh* can be accessed by those who have learned to channel it wherever the other winds blow. A benefit of *Quaysh* is that in areas were a particular wind blows weakly High Magic may still be worked, though a drawback is that it is no easier to work in an area where a Wind blows strong. If several Winds are impaired in a particular area the GM may impose a -1 SL or -2 SL penalty to Channelling Tests using *Quaysh* depending on the number of Winds impaired, and the severity of the impairment. Equivalent bonuses may be granted where several Winds blow strongly. » — Lustria 52 l.171
+
+> « The most powerful Slann spells and meditative techniques rely upon the Geomantic Web. The corpulent Mage-Priests therefore remain ensconced in their Star Chambers most of the time. When they must venture outdoors, Slann usually travel parallel to lines of power and take precautions not to touch the earth (tainted since the Coming of Chaos). Should a Slann fall from their floating palanquin for any reason, their magic is greatly diminished on the ground (-3 SL to Channelling and Casting Tests). » — Lustria 53 l.11
+
+> « High Magic spells used by Slann and Elves are essentially the same, though each species uses different arcane and divine foci to cast them. The Slann also know unique High Magic spells that are unavailable to Elves. Slann Mage-Priests have learned how to telepathically share spells with each other by 'trading' the mental space occupied by High Magic for a spell from another Lore. This means that Slann NPCs with time to meditate could potentially know any spell that your game requires. » — Lustria 53 l.13
+
+> « Slann are capable of casting High Magic spells without speaking, instead using their Language (Magick) Skill telepathically. Physical gestures are minimal, often just the slightest movement of a finger, though some Slann do wave their spindly arms when channelling great quantities of magic. Elves cast High Magic spells with the usual verbal requirements. » — Lustria 53 l.31
+## Petits prodiges — ADE3 79 à 87
+
+**Source :** ADE3 79 l.7-15, ADE3 80 l.7-15, ADE3 81 l.7-15, ADE3 82 l.7-15, ADE3 83 l.7-15, ADE3 84 l.7-15, ADE3 85 l.7-15, ADE3 86 l.7-15, ADE3 87 l.7-15
+
+### Règle
+
+#### Petits prodiges › Apprendre et utiliser
+
+**Des effets rapides, payés avec les DR que tu as accumulés en focalisant**, au lieu de les garder pour un sort. (ADE3 79 l.7)
+
+- **Tu en apprends gratuitement un par Domaine** avec ton premier sort, un deuxième au troisième sort, un troisième au sixième. Aucun cours officiel ne les enseigne. (ADE3 79 l.13, ADE3 79 l.15)
+- **Un seul par Round**, sans Action sauf mention contraire. (ADE3 79 l.9)
+- **En dépenser au moins 1 DR** t'évite de perdre le DR qu'un Round sans focaliser coûte d'ordinaire. (ADE3 79 l.7)
+
+**Sauf mention contraire, l'effet dure jusqu'à ton prochain Tour.** BFM est ton Bonus de Force Mentale. (ADE3 80 l.7, ADE3 84 l.7)
+
+#### Petits prodiges › Bête
+
+- **Visage sauvage, 1 DR** : *Peur 1*. (ADE3 80 l.7)
+- **Griffes de Ghur, 1 DR ou plus, au plus ton BFM** : autant de Dégâts en plus à mains nues, même décidé après le jet. (ADE3 80 l.11)
+- **Cuir épais, 3 DR** : +1 PA là où tu portes du cuir. (ADE3 80 l.15)
+
+#### Petits prodiges › Mort
+
+- **Yeux de la mort, 1 DR** : le MJ te dit à peu près combien de Blessures il reste à une créature en vue. (ADE3 81 l.7)
+- **Murmures funestes, 2 DR** : tu apprends la *Destinée* d'une créature que tu as blessée depuis BFM minutes au plus. (ADE3 81 l.11)
+- **Visage de la tombe, 3 DR** : pour ce Round, tu ne respires plus et tu ignores *Exténué*, *Empoisonné* et la maladie. Les *Morts-vivants* t'ignorent, sauf si tu les attaques ou s'ils sont assez malins. (ADE3 81 l.15)
+
+#### Petits prodiges › Feu
+
+- **Attiser, 1 DR** : un feu ordinaire en vue, à ta Force Mentale en mètres, grandit d'un cran. Le MJ peut mettre *En Flammes* ceux qui sont tout près. (ADE3 82 l.7)
+- **Embraser, 2 DR** : ton coup de Corps à corps met la cible *En Flammes*. (ADE3 82 l.11)
+- **Cri ardent, 3 DR** : un allié qui t'entend perd un *Brisé*. (ADE3 82 l.15)
+
+#### Petits prodiges › Cieux
+
+- **Vision du coup, 1 DR** : +1 DR pour esquiver ou parer une attaque. (ADE3 83 l.7)
+- **Lame crépitante, 1 DR ou plus, au plus ton BFM** : autant de Dégâts en plus avec une arme en métal, même décidé après le jet. (ADE3 83 l.11)
+- **Vision propice, 3 DR** : un allié qui t'entend gagne +2 DR à un Test de son prochain Tour. (ADE3 83 l.15)
+
+#### Petits prodiges › Métal
+
+- **Renfort, 1 DR** : +1 PA là où tu portes du métal. (ADE3 84 l.7)
+- **Cœur de fer, 2 DR** : quand tu reçois une Blessure Critique, l'ennemi lance deux fois et garde la moins grave. (ADE3 84 l.11)
+- **Lame de vif-argent, 3 DR** : ce Round, ton arme en métal ignore les PA de métal, et les ajoute à ses Dégâts. (ADE3 84 l.15)
+
+#### Petits prodiges › Vie
+
+- **Étancher, 1 DR** : enlève tous tes *Exténué* et *Hémorragique*. (ADE3 85 l.7)
+- **Vigueur, 2 DR et une Action** : touche quelqu'un. Il a +1 DR aux Tests de Force ou d'Endurance, et résiste d'office à la maladie et au poison. (ADE3 85 l.11)
+- **Régénérer, 3 DR au début de ton Tour** : Trait *Régénération* jusqu'au Round suivant. (ADE3 85 l.15)
+
+#### Petits prodiges › Lumière
+
+- **Yeux brillants, 1 DR** : tu vois dans le noir, et *Aveuglé* ne compte plus tant que l'effet dure. (ADE3 86 l.7)
+- **Lumière qui purge, 2 DR** : ton arme ou une munition. Qui est touché fait un Test de Résistance Intermédiaire (+0), ou devient *Aveuglé*. Un *Démoniaque* prend 3 Dégâts de plus. (ADE3 86 l.11)
+- **Perfection de soi, 3 DR** : ignore tes maladies, poisons, Blessures Critiques et mutations. Un membre coupé revient, en pure lumière. (ADE3 86 l.15)
+
+#### Petits prodiges › Ombres
+
+- **Touche d'Ulgu, 1 DR** : ajoute jusqu'à ton BFM en DR à tes Tests de Discrétion de ce Round, après le jet. (ADE3 87 l.7)
+- **Pas ton affaire, 2 DR** : un ennemi qui peut viser quelqu'un d'autre le vise à ta place. (ADE3 87 l.11)
+- **Ombre qui passe, 3 DR** : rien ne te retient, ni liens, ni prise, ni terrain difficile. Tu te glisses entre des barreaux. (ADE3 87 l.15)
+
+### Preuves
+
+> « In addition to using channelled power to cast difficult or particularly spectacular spells, practised wizards can carefully shape small motes of this power to achieve minor though not insignificant effects. With power gathered from Channelling, a spellcaster with the appropriate *Lore* Talent may learn to use any of the Cants listed below. If they expend at least 1 SL of gathered power using a Cant, they do not lose the SL they normally would for spending a Round without Channelling. » — ADE3 79 l.7
+
+> « These effects are varied, and in most cases do not require an Action to make use of except where explicitly stated. Even if a Cant does not require an Action, a magic-user may make use of no more than one each Round. » — ADE3 79 l.9
+
+> « Cants are taught only informally, and are often discovered and rediscovered in parallel with learning more codified techniques. A Character may learn one Cant for free when they learn their first spell of that Lore. » — ADE3 79 l.13
+
+> « They master a second Cant when they learn their third spell, and a third Cant when they learn their sixth spell. For example, as soon as they learn any one spell from the Lore of Beasts, a Character may choose a Cant such as *Faces of the Wild* (below) and may use that effect as they wish. On learning a third spell of the Lore of Beasts, a Character could learn either *Talons of Ghur* or *Thick Hide*. » — ADE3 79 l.15
+
+> « By expending 1 SL of gathered power, you sprout fangs, fur, claws, or other intimidating features. You gain the *Fear (1)*  Creature Trait until your next turn. » — ADE3 80 l.7
+
+> « You may expend a number of SL of gathered power, up to a maximum of your Willpower Bonus, to add +1 Damage for each to any unarmed attack you make until your next turn. You may decide to apply this effect after you have made your **Melee** Test, but before the GM has described the results. » — ADE3 80 l.11
+
+> « By expending 3 SL of gathered power, you reinforce leather armour you are wearing. Add 1 AP to any hit location protected by leather armour until your next turn. » — ADE3 80 l.15
+
+> « By expending 1 SL of gathered power, you are granted a vision of another creature's death. You may ask how close a creature you can see is to death. The GM must describe, in relative terms, how many Wounds that creature has remaining. » — ADE3 81 l.7
+
+> « By expending 2 SL of gathered power, you can learn the Dooming of any creature you inflicted at least 1 Wound on during the previous Willpower Bonus minutes. » — ADE3 81 l.11
+
+> « By expending 3 SL of gathered power, you can take on the aspect of the grave. For this round, you no longer need to breathe, and can ignore the effects of *Fatigued*, disease, and *Poisoned*. Creatures with the *Undead* Trait will ignore you unless you attack them directly, or if they are intelligent enough to see through your ruse. » — ADE3 81 l.15
+
+> « By expending 1 SL of gathered power, any non-magical fire you can see within Willpower yards grows in intensity. A candle flame burns as violently as a torch, a torch as brightly as a campfire, and so on. This both increases the illumination provided, and may cause nearby creatures to gain an *Ablaze* Condition if the GM rules they were standing close enough to be caught in the enlarged fire. » — ADE3 82 l.7
+
+> « Any time you strike an opponent with a Melee attack, you may expend 2 SL of gathered power to inflict one *Ablaze* Condition upon them. » — ADE3 82 l.11
+
+> « By shouting your encouragement and expending 3 SL of gathered power, one ally who can hear your voice loses one *Broken* Condition. » — ADE3 82 l.15
+
+> « You may expend 1 SL of gathered power to gain +1 SL on any Dodge or Melee Test you make to avoid or parry an attack. » — ADE3 83 l.7
+
+> « You may expend a number of SL of gathered power, up to a maximum of your Willpower Bonus, to add +1 Damage for each to any Melee attack you make with a metal weapon. You may decide to apply this effect after you have made your Melee Test, but before the GM has described the results. » — ADE3 83 l.11
+
+> « By expending 3 SL of gathered power, you peer into what is to come and shout a warning or advice to an ally who can hear your voice. They receive a +2 SL bonus to use on any one Test during their next turn. You may not use this cant on yourself. » — ADE3 83 l.15
+
+> « By expending 1 SL of gathered power, you strengthen metal armour you are wearing. Add 1 AP to any hit location protected by metal armour until your next turn. » — ADE3 84 l.7
+
+> « In response to receiving a Critical Wound, you may choose to expend 2 SL of gathered power. The struck location toughens unnaturally, resisting a potentially mortal blow. Your attacker must roll twice on the appropriate Critical Wound chart, choosing the least harmful result. » — ADE3 84 l.11
+
+> « By expending 3 SL of gathered power, one metal weapon you are holding begins to flow like water. Melee attacks you make this Round count as spells of Chamon and enjoy the benefits listed for spells of the Lore of Metal described on **WFRP**  page 249 — ignoring the AP of metal armour, and inflicting additional Damage equal to the AP of metal armour worn on that Hit Location. » — ADE3 84 l.15
+
+> « By expending 1 SL of gathered power, you remove all *Fatigued*  and *Bleeding* Conditions from yourself. » — ADE3 85 l.7
+
+> « As an Action, you may expend 2 SL of gathered power and touch another creature. Until your next turn, that creature gains +1 SL to all Tests involving their Strength or Toughness, and automatically passes any Test to resist the effects of disease or poison. » — ADE3 85 l.11
+
+> « At the start of your turn, you may expend 3 SL of gathered power to immediately gain the *Regenerate* Creature Trait (**WFRP** page 341) until the start of the next Round. » — ADE3 85 l.15
+
+> « By expending 1 SL of gathered power, your eyes begin to give off a faint light. You gain the Dark Vision Creature Trait until the beginning of your next turn. Additionally, you become immune to the *Blinded* Condition while the effect persists. Blinded Conditions you already have are ignored for the duration of this effect but return once it ends. » — ADE3 86 l.7
+
+> « By expending 2 SL of gathered power, a melee weapon you are holding or a single piece of ammunition begins to glow with furious light. Until your next turn, targets struck by a weapon or piece of ammunition under the effects of this Cant must make a **Challenging (+0) Endurance** Test or gain a *Blinded* Condition. If the target has the *Daemonic* Trait, they take an additional +3 Damage from the attack as well. » — ADE3 86 l.11
+
+> « By expending 3 SL of gathered power, you are engulfed in a cleansing light. Until your next turn, you may ignore the effects of any Diseases, Poisons, Critical Wounds, or Mutations that afflict you. Even severed limbs are temporarily replaced by airy constructions of pure *Hysh*. » — ADE3 86 l.15
+
+> « By expending 1 SL of gathered power, you cloak yourself in raw *Ulgu*. You may add a number of SL up to your Willpower Bonus to any Stealth Tests you make this Round, adding them after the dice have been rolled but before the GM has described the result. » — ADE3 87 l.7
+
+> « By expending 2 SL of gathered power you become less of a threat in the eyes of others. If there is at least one other viable target which a hostile enemy can attack on their next turn, they will attack that target instead. » — ADE3 87 l.11
+
+> « By expending 3 SL of gathered power, you become impossible to restrain. You may slip free of any existing bonds, and all attempts to grab, hold, or otherwise prevent your movement fail. You may pass through difficult terrain without hindrance, and your almost insubstantial form may even slip past barred windows and through other tight spaces. » — ADE3 87 l.15
+
+---
+
+## Sorcellerie des campagnes — RM 48, ADE3 56
+
+**Source :** RM 48 l.5-7, ADE3 56 l.9-13
+
+### Règle
+
+#### Lancer › Les herbes du sorcier de village
+
+**Un sort de sorcellerie de village ne part jamais sans son ingrédient.** (RM 48 l.5)
+
+- **En cueillir** : un Test réussi de Savoir (Plantes), comme pour chercher des herbes, en donne 1 et 1 de plus par DR. (RM 48 l.7)
+- **En acheter** : 5 sous pièce. (RM 48 l.7)
+
+#### Lancer › Autres façons d'être sorcier de village
+
+**Guérisseur de bêtes** : dans ta Carrière, remplace : (ADE3 56 l.9)
+
+| À la place de | Prends |
+|---|---|
+| Savoir (Plantes) | Soin aux animaux |
+| Métier (Herboriste) | Dressage |
+| Métier (Charmes) | Emprise sur les animaux |
+
+(ADE3 56 l.9)
+
+**Et deux Talents** : *Dur à cuire* à la place de *Travailleur qualifié*, *Robuste* à la place de *Maître artisan (Herboriste)*. (ADE3 56 l.9)
+
+**Au premier niveau de Carrière**, ajoute Signes secrets et Langue (Belthani). Un sorcier de passage repère ainsi les autres, et se fait prévenir des dangers. (ADE3 56 l.11)
+
+### Preuves
+
+> « The Hedgefolk believe their Lore is a gift from the Gods, referring to their spellcasters as the Blessed Few. Due to their ancient traditions and ingrained belief, their spells cannot be cast without ingredients, which are an integral part of their spellcasting process. » — RM 48 l.5
+
+> « Fortunately, the ingredients they use are easily found on the fringes of settlements and are usually herbs or plants. You receive 1 + SL ingredients on a successful foraging roll, using Lore (Herbalism), as described under Gathering Food and Herbs on page 127, or you can buy them for 5 brass pennies. » — RM 48 l.7
+
+> « The Hedge Witch Career emphasises herbalism. You could also consider a Hedge Witch to be an animal doctor. Players who want to demonstrate this can swap Lore (Herbs) for Animal Care, Trade (Herbalist) for Animal Training, Trade (Charms) for Charm Animal, *Craftsman* for *Hardy*, and *Master Craftsman (Herbalist)* for *Robust*. » — ADE3 56 l.9
+
+> « A first tier Hedge Witch should have Secret Signs (Hedge Witch) and Language (Belthani) along with other Skills. This enables a travelling hedge witch to spot local ones and vice versa, impart warnings of dangers, and share information such as where useful herbs grow and where dangers might lurk. » — ADE3 56 l.11
+
+> « Other Hedgefolk are expert craftsmen, able to fashion elaborate charms and talismans for various purposes. Lastly, the relatively unknown hedge walkers are masters of the spirit world, known for their ability to 'walk the hedge', the boundary between the physical and the immaterial. » — ADE3 56 l.13
+
+---
+
+## Prêtres-mages des Hauts Elfes — HEPG 44 à 47
+
+**Source :** HEPG 44 l.11, HEPG 45 l.69-77, HEPG 46 l.63-73, HEPG 46 l.83, HEPG 47 l.61-75
+
+### Règle
+
+#### Lancer › Ce qui les distingue
+
+**Un prêtre haut elfe est un mage** : il se sert des Vents de Magie. Sa Carrière commence au niveau 3. On y entre depuis Mage, ou une Carrière proche de son dieu. (HEPG 44 l.11)
+
+**Le sacrifice** paie certaines Surincantations : (HEPG 46 l.63, HEPG 47 l.61)
+
+- **Mathlann, la mer** : des *Exténué* et des Blessures, tout de suite. (HEPG 46 l.63)
+- **Hoeth, le savoir** : un Test étendu de Recherche, réussi dans la semaine qui précède. Plus vieux, il faut un Test de Recherche Très Difficile (−30) sur place. Raté, pas de Surincantation avant un nouveau sacrifice. +2 DR dans une bonne bibliothèque, +5 DR à la Tour Blanche. (HEPG 47 l.61, HEPG 47 l.63, HEPG 47 l.65)
+
+**Un prêtre de Mathlann à bord**, dont le *Yenlui* n'est pas sombre, ajoute 5 et 1d10 à l'humeur de Manann. (HEPG 46 l.83)
+
+#### Lancer › Méditer
+
+**20 minutes au calme, puis un Test de Prière Intermédiaire (+0).** Réussi, les effets de tous tes niveaux du Talent durent 1d10 heures, et 1d10 de plus par DR. (HEPG 45 l.69, HEPG 46 l.69, HEPG 47 l.71)
+
+| Dieu | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|
+| **Vaul** | *Insensible à la douleur*, sans État dû à la douleur | Tu vois les formes sans tes yeux. Plus d'*Aveuglé* | La Détermination efface la gêne d'une Blessure Critique sur un Test étendu |
+| **Mathlann** | Rien n'interrompt ta Focalisation | *Exténué* part deux fois plus vite et ne gêne plus ta magie | 1 de plus ou de moins à chaque dé de météo |
+| **Hoeth** | Aucune Corruption due à tes sorts | +1 DR en Recherche | Plus de malus dû au *Yenlui* |
+
+(HEPG 45 l.71-73, HEPG 46 l.71-73, HEPG 47 l.73-75)
+
+**Vers la lumière** : médite une heure par jour, puis Test de Prière Accessible (+20). Réussi, ton *Yenlui* se tourne vers la lumière. (HEPG 45 l.77)
+
+### Preuves
+
+> « The High Elves' pantheonic worship blurs the line between what Humans would consider priests and mages. All High Elven spellcasters use the Winds of Magic as well as seeking inspiration from their gods. Humans often consider the Elven priests covered in this chapter to be wizards, and in a sense, they are not wrong to do so. Elven Priest Careers are Advanced Careers that only cover levels 3–5, and they can only be entered from the Mage Career or a handful of Careers related to their respective gods. » — HEPG 44 l.11
+
+> « This meditative technique enables an Elf spellcaster to endure physical suffering and even allows them to see after they have been permanently blinded. To make use of this Talent, you must spend no less than twenty minutes in quiet contemplation before making a **Challenging (+0) Pray** Test. If you pass, you gain the following benefits for 1d10 + SLd10 hours. » — HEPG 45 l.69
+
+> « **1 level:** You gain the *Painless* Creature Trait and do not receive Conditions caused by pain. » — HEPG 45 l.71
+
+> « **2 levels:** You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects. You make Trade (Smith) Tests without penalty for blindness, and you are immune to the *Blinded* Condition, even from magical or divine sources. » — HEPG 45 l.72
+
+> « **3 levels:** You can use Resolve to ignore Critical Wound penalties on Extended Tests (such as *Crafting* Endeavours). » — HEPG 45 l.73
+
+> « You have learned the basic divine meditation techniques for better achieving a State of Yenlui (Light). Each day during which you meditate for at least an hour and then make an **Average (+20) Pray** Test. If the Test is successful you can adjust your Yenlui State to *Yenlui (Light)*. » — HEPG 45 l.77
+
+> « When performing certain High Elf Sea Magic spells, you must make a sacrifice to benefit from certain Overcasting options. Sacrifices are paid immediately when the spell is cast, in the form of gaining *Fatigued* Conditions and Wounds as your breath joins the storm. » — HEPG 46 l.63
+
+> « This meditative technique improves the focus and resilience of an Elf spellcaster, and those who fully master it can influence the weather. To make use of this Talent, you must spend no less than twenty minutes in quiet contemplation before making a **Challenging (+0) Pray**  Test. If you pass, you gain the following benefits for 1d10 + SLd10 hours. » — HEPG 46 l.69
+
+> « **1 level:** You are immune to any distractions that would normally interrupt Channelling. » — HEPG 46 l.71
+
+> « **2 levels:** You recover *Fatigued* Conditions in half the normal time that has been decided by the GM (**WFRP**, page 169). In addition, you can ignore penalties to Channelling and Casting Tests from *Fatigued* Conditions. » — HEPG 46 l.72
+
+> « **3 levels:** When rolling on a Weather table (see **Sea of Claws**, page 106 or **Deft Steps Light Fingers**, page 114), you may add or subtract 1 from all die rolls. » — HEPG 46 l.73
+
+> « While aboard a ship, Storm Weavers add +5 + 1d10 to Manann's Mood (see **Sea of Claws**, page 130) while their Yenlui State is Light or Balanced. » — HEPG 46 l.83
+
+> « When performing certain spells of Hoeth, you must make a sacrifice to benefit from certain Overcasting options. Sacrifices come in the form of the deep research and contemplation that it takes to fully comprehend the mysteries of Hoeth. To benefit from the Overcasting options for these spells, you must first pass an Extended Research Test. This Research Test must be made at some point during the week leading up to the spell being performed. If you pass the required Research Test but wait longer than a week before casting the spell, you may make a Very Hard (–30) Research Test on the spot to see if you recall the required information and techniques. » — HEPG 47 l.61
+
+> « If you pass the Test, you may access the Overcasting options. If you fail, you may not access the Overcasting options until you make the required sacrifice again. » — HEPG 47 l.63
+
+> « Extended Research Tests made in a well-stocked spellcaster's library benefit from +2 SL. Those made with access to the libraries at the White Tower of Hoeth benefit from +5 SL. » — HEPG 47 l.65
+
+> « Hoeth's meditative techniques are used by Elf spellcasters to shield their minds from corruption and insanity. To make use of this Talent, you must spend no less than twenty minutes in quiet contemplation before making a **Challenging (+0) Pray** Test. if you pass, you gain the following benefits for 1d10 + SLd10 hours. » — HEPG 47 l.71
+
+> « **1 level:** You are immune to any Corruption points that result from spellcasting. » — HEPG 47 l.73
+
+> « **2 levels:** You can add +1 SL to any Research Tests you make. » — HEPG 47 l.74
+
+> « **3 levels:** You are exempt from the negative modifiers that result from Yenlui States (see page 47). » — HEPG 47 l.75
+
+---
+
+## Focaliser du Dhar et lieux du Chaos — EDOC 13
+
+**Source :** EDOC 13 l.215-222, EDOC 13 l.226, EDOC 13 l.230, EDOC 13 l.232, EDOC 13 l.250, EDOC 13 l.254-258
+
+### Règle
+
+#### Focaliser du Dhar › Où le trouver
+
+**À côté d'une source, +1 à +3 DR** à tous les Tests de Focalisation (Dhar). Le MJ choisit selon sa puissance. (EDOC 13 l.215)
+
+- **De la malepierre.** (EDOC 13 l.217)
+- **Un sort** de Magie noire, des Skavens ou du Chaos. (EDOC 13 l.218)
+- **Un lieu sacré du Chaos** : temple, monolithe ou autre. (EDOC 13 l.219)
+- **Une pierre gardienne brisée**, ou la pierre d'une harde d'hommes-bêtes. (EDOC 13 l.220)
+- **Une créature ou un artefact** imprégné de *Dhar*. (EDOC 13 l.221)
+- **Un repaire** de Skavens, de nécromancien ou de vampire. (EDOC 13 l.222)
+
+#### Focaliser du Dhar › Lancer un sort avec
+
+- **Plus fort** : une Surincantation à chaque DR au-dessus du NI, au lieu de tous les 2 DR. (EDOC 13 l.230) <!-- 4e -->
+- **Un double** en Focalisation ou en Langue (Magick) : une Influence corruptrice mineure de plus. (EDOC 13 l.230)
+- **Un 8 au dé**, comme 08, 18 ou 82 : tous les vivants à moins de ta Force Mentale en mètres subissent une Influence corruptrice mineure et la même Incantation imparfaite mineure. (EDOC 13 l.232)
+- **Un 88** : la Corruption et l'Incantation imparfaite deviennent majeures. (EDOC 13 l.232)
+- **Pris, tu finis au bûcher.** (EDOC 13 l.226)
+
+#### Les lieux du Chaos › Le chiffre du dieu
+
+**Dans un temple, près d'un démon, sous un sort ou pendant un rituel du Chaos**, un dé qui montre le chiffre du dieu l'attire. (EDOC 13 l.250)
+
+| Chez Tzeentch | En Incantation ou en Focalisation |
+|---|---|
+| Un 9, comme 09, 29 ou 92 | Une Incantation imparfaite mineure, et *Empreint de Magie* jusqu'à ton prochain tour |
+| Un 99 | Une Incantation imparfaite majeure, et une Horreur rose apparaît à 1d10 mètres |
+
+(EDOC 13 l.258)
+
+***Empreint de Magie*** : tout sort lancé à moins de ton Bonus de Force Mentale en mètres gagne +1 DR, une seule fois même si vous êtes plusieurs à l'avoir. (EDOC 13 l.254, EDOC 13 l.256)
+
+### Preuves
+
+> « Voici une brève liste d'exemples de sources de *Dhar*, qui offrent généralement un Bonus de +1 à +3 DR (déterminé par le MJ) à tous les Tests de **Focalisation (***Dhar***)** à proximité, selon la puissance de la source. » — EDOC 13 l.215
+
+Malepierre : `EDOC 13 l.217`.
+
+> « Sort de Magie noire, skaven ou Chaos » — EDOC 13 l.218
+
+> « Temple, monolithe ou site sacré du Chaos » — EDOC 13 l.219
+
+> « Pierre gardienne brisée (ou pierre des hardes des hommes bêtes) » — EDOC 13 l.220
+
+> « Créatures ou artefacts imprégnés de *Dhar* » — EDOC 13 l.221
+
+> « Repaire de skavens, de nécromancien ou de vampire » — EDOC 13 l.222
+
+> « Certains sorciers méprisent les enseignements limités des Collèges de Magie. Au lieu d'utiliser un seul des Vents de Magie pour alimenter leurs Sorts, ils canalisent sauvagement tous les Vents de Magie disponibles en même temps, les fusionnant en des flux d'énergie corrosive extrêmement puissants et dangereux connus sous le nom de *Dhar*, également appelé Magie noire ou Vent noir de la Magie. Canaliser *Dhar* confère un pouvoir brut extraordinaire, mais si incroyablement dangereux, qu'utiliser son pouvoir est considéré comme hérétique, comme si cela revenait à traiter avec les Puissances de la Ruine. Les personnes reconnues coupables de cet usage sont systématiquement condamnées à la mort par le feu. » — EDOC 13 l.226
+
+> « Lorsque vous lancez des Sorts avec *Dhar*, des Surincantations se produisent pour chaque +1 DR obtenu au-dessus du Niveau d'Incantation du Sort, et non pour chaque +2 DR. Cependant, un double sur les Tests de **Focalisation** ou de **Langage (Magick)** associés compte également comme une Influence corruptrice mineure lorsque les énergies nauséabondes traversent le corps du lanceur de sorts. » — EDOC 13 l.230
+
+> « De plus, tout résultat de Test de **Focalisation** ou de **Langue (Magick)** contenant un 8 (comme 08, 18, 81 ou 82), symbolisant donc l'Étoile à huit branches du Chaos, est particulièrement néfaste. La Magie noire se déchaîne et échappe alors massivement au contrôle du lanceur de sorts. Tous les êtres vivants qui se trouvent à une distance de Force Mentale en mètres subissent une Influence corruptrice mineure et une Incantation imparfaite mineure ; un résultat unique s'applique à tous ceux qui se trouvent dans la zone affectée. Si un 88 est obtenu, l'effet passe à une Influence corruptrice majeure et une Incantation imparfaite majeure. » — EDOC 13 l.232
+
+> « Dans les zones où l'influence des dieux du Chaos est forte, comme, par exemple, dans leurs temples, où leurs démons se manifestent, où leurs sorts font effet, où les cultistes exécutent des rituels en leur honneur, le pouvoir des Puissances de la Ruine peut se manifester. Chaque fois qu'un Test réalisé dans de tels endroits fournit comme résultat le nombre sacré du dieu en question, la marée de la corruption monte et cette divinité du Chaos se rapproche. » — EDOC 13 l.250
+
+> « **Empreint de Magie** Max : 1 » — EDOC 13 l.254
+
+> « Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce Bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent. » — EDOC 13 l.256
+
+> « Si vous obtenez un 9 à un Test d'**Incantation** ou de **Focalisation** effectué dans une zone influencée par Tzeentch (comme 09, 19, 29, 90, 92, etc), vous subissez : 1 Incantation imparfaite mineure, et vous gagnez le Talent Empreint de Magie jusqu'au début de votre prochain tour. Si vous obtenez 99, vous subissez une Incantation imparfaite majeure et une Horreur rose de Tzeentch se manifeste à 1d10 mètres de votre position (voir page 85). » — EDOC 13 l.258

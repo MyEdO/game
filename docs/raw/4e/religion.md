@@ -12,6 +12,7 @@
 > texte de chaque miracle par culte (→ *catalogue séparé*), commandements culte par culte (→ ch. 26-39).  
 > **ZÉRO invention** — tout ce qui n'est pas citable est absent.
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
+- [Dons de Khaine — TOS 29](#dons-de-khaine--tos-29)
 
 ---
 
@@ -970,3 +971,55 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 - L'entrée 88 (démons inférieurs) est journalisée et laissée à l'arbitrage MJ (comportement documenté dans `miscast.ts` : le texte canonique est journalisé sans spawn automatique). Conforme au commentaire source.
 - L'entrée 121-125 (Trait Psychologique personnalisé) est journalisée MJ-only. Pas d'automation possible sans discussion table. Conforme.
 - Les entrées 141-145 (Serviteur divin), 146-150 (Je te chasse permanente), 151+ (convocation) sont journalisées MJ-only. Conforme.
+
+---
+
+## Dons de Khaine — TOS 29
+
+**Source :** TOS 29 l.9-43
+
+### Règle
+
+#### Dons de Khaine › S'en servir
+
+**Avec le Talent *Dons de Khaine***, dès que tu fais couler le sang au corps à corps : (TOS 29 l.9)
+
+1. **Test de Capacité de Combat Intermédiaire (+0)**, sans dépenser d'Action. +2 DR si le coup a tué. (TOS 29 l.9)
+2. **Atteins les DR du Don** que tu veux. Ou dépense 1 point de Chance, sans Test. (TOS 29 l.9)
+
+**Un Haut Elfe** qui s'en sert passe aussitôt en Yenlui sombre. (TOS 29 l.11)
+
+| Don | DR | Effet |
+|---|---|---|
+| **Danse du destin** | 1 | +2 DR en Esquive jusqu'à ton prochain Tour |
+| **Dague de Khaine** | 1 | L'arme devient *Dévastatrice*, *Magique* et *Précise* jusqu'à la fin de ton prochain Tour |
+| **Main de Khaine** | 1 | Test opposé, ta Représentation (Danse) contre son Calme : gagne, et la cible est *Surprise* |
+| **Lame cachée** | 2 | Une attaque gratuite de plus à la dague, avec ton Corps à corps (Base) |
+| **Dard dans la queue** | 2 | Pendant 6 Rounds, ton arme donne 1 État *Empoisonné* chaque fois qu'elle blesse |
+| **Toucher de Khaine** | 2 | +3 DR au corps à corps jusqu'à la fin de ton prochain Tour |
+| **Tourment éternel** | 3 | Seulement après un coup mortel. Le mort ne peut plus être relevé ni contacté. Tu gagnes 1 point de Chance |
+| **Cri de guerre** | 4 | Tu causes la *Terreur* à tout ennemi à portée de ton arme |
+
+(TOS 29 l.13-43)
+
+### Preuves
+
+> « The acolyte of Khaine is so devoted that they can invoke his secret names to channel his unholy influence against their victims, confusing and terrifying them before their inevitable evisceration. If this Character draws blood from an opponent using a Melee Skill, they can take a **Challenging (+0) Weapon Skill** Test to use a Gift of Khaine as a Free Action. They must succeed by the appropriate SL to use the gift. Blows that kill an opponent add +2 SL. By spending a Fortune Point, they may invoke a Gift without a Test. » — TOS 29 l.9
+
+> « Using a Gift of Khaine puts any high elf automatically into the Dark Yenlui state (**High Elf Players Guide**, page 46). » — TOS 29 l.11
+
+> « The Khainite shrieks one of the hidden names of Khaine, terrifying their foes with primal dread of their impending doom. They gain the *Terror* Trait against any opponent within weapon range. » — TOS 29 l.15
+
+> « The Khainite makes a dramatic flourish to cast the gore from their weapon into the air. They dance through the blood and flesh as it falls upon them. They add +2 SL to any Dodge Tests they make until their next Turn. » — TOS 29 l.19
+
+> « The Khainite whispers one of Khaine's secret names to their blade, granting its edge fresh and death-dealing sacrament. The imbued weapon gains the *Damaging*, *Magical*, and *Precise* Qualities until the end of its wielder's next turn. » — TOS 29 l.23
+
+> « The Khainite wipes lifeblood from their blade, dragging their victim's soul into the clutches of Khaine. This Gift can only be used following an attack that kills. The body cannot be revived by necromancy, nor can their soul be contacted using magic. It is in Khaine's realm, where they will scream for eternity. The Khainite gains 1 Fortune Point. » — TOS 29 l.27
+
+> « Fresh blood drips as the Khainite traces a complex pattern with their blade. Their victim, enthralled by the sight, begins to welcome evisceration. Make an **Opposed Perform (Dancing)/ Cool** Test. If the Khainite wins, the target is *Surprised*. » — TOS 29 l.31
+
+> « Partly-obscured by the spray of blood, a dagger strikes from an impossible angle. Counts as an additional free attack from a dagger using the Khainite's Melee (Basic) Skill. » — TOS 29 l.35
+
+> « Invoking Khaine in his aspect of the scorpion, the Khainite licks blood from their weapon. Their saliva mingles with the fresh blood, creating a vicious poison. For the next 6 Rounds, the Khainite's weapon inflicts a *Poisoned* Condition every time it causes Damage. » — TOS 29 l.39
+
+> « The Khainite's blood rushes hot as the god's will propels their hand. Until the end of their next Turn, they add +3 SL to any Melee Tests they make. » — TOS 29 l.43

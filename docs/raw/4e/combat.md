@@ -70,6 +70,9 @@
 - [Combat souterrain — LSS 38](#combat-souterrain--lss-38)
 - [Se battre en char — SWC 05](#se-battre-en-char--swc-05)
 - [Artillerie naine — DPG 27](#artillerie-naine--dpg-27)
+- [Tank à vapeur — EW 16 à 20](#tank-à-vapeur--ew-16-à-20)
+- [Une réserve d'Avantages pour un groupe — GMB 19](#une-réserve-davantages-pour-un-groupe--gmb-19)
+- [Armes à plusieurs effets — AA 08](#armes-à-plusieurs-effets--aa-08)
 
 ---
 
@@ -787,7 +790,7 @@ Conditions et limites :
 - Nombre maximum d'enchaînements = **Bonus de Capacité de Combat (BCC)** de l'attaquant.
 - **Exception « grandes créatures »** : certaines créatures de grande Taille activent Frappe Mortelle **sans avoir à tuer** — il leur suffit de **toucher** un adversaire sans le tuer pour se déplacer dans sa zone et frapper une autre cible le même Round. Le basilic en donne l'exemple :
 
-> « Frappe mortelle (WFJDR, page 160). En raison de sa taille, le basilic peut se déplacer dans la zone d'un adversaire qu'il a touché, mais n'a pas réussi à tuer, puis attaquer immédiatement une autre cible dans le même Round. » — `AU1 04 l.18` <!-- réécrit en 5e -->
+> « Frappe mortelle (WFJDR, page 160). En raison de sa taille, le basilic peut se déplacer dans la zone d'un adversaire qu'il a touché, mais n'a pas réussi à tuer, puis attaquer immédiatement une autre cible dans le même Round. » — `AU1 04 l.18`
 
 ### 5. Déviation Critique par l'armure (LDB 63)
 
@@ -823,7 +826,7 @@ Ces tables **remplacent** celles du LDB. Les **quatre tableaux complets** (Tête
 ### 7. Interactions multi-livres (Critiques en pratique)
 
 - **Trait *Dédoublement*** (Horreur Rose de Tzeentch) : « Si la créature subit une Blessure Critique, ou perd toutes ses Blessures, elle est remplacée par **deux horreurs bleues** […] et ne sont pas blessées. » — `EDO 11 l.239-240`. Donc subir un seul Critique scinde la créature.
-- **Frappe mortelle des grandes créatures** : le **basilic** illustre l'exception « grandes créatures » du LDB 14 (se déplacer dans la zone d'une cible **touchée mais non tuée** puis frapper une autre) — `AU1 04 l.18`. <!-- réécrit en 5e -->
+- **Frappe mortelle des grandes créatures** : le **basilic** illustre l'exception « grandes créatures » du LDB 14 (se déplacer dans la zone d'une cible **touchée mais non tuée** puis frapper une autre) — `AU1 04 l.18`.
 - **Critiques multiples par explosion** (bombe de l'Opéra, *Une nuit à l'Opéra*) : « Celles réduites à 0 Blessure souffrent d'une Blessure critique à une **localisation aléatoire par tranche de 2 Blessures en dessous de 0**, en arrondissant à la hausse. Ainsi, si un Personnage est réduit à −5 Blessures […], cela occasionne **3 Blessures critiques**. » — `NADJ 08 l.263`. (Bombe : Atout *Explosion 10*, 1d10+15 Dégâts, BonusAg −1d10 États *En Flammes* ; survivants : *Athlétisme Complexe (−10)* sinon chute de 7 m.)
 
 **Sources RAW** :
@@ -5603,11 +5606,11 @@ Une monture possède **à la fois un Mouvement et une Action** (c'est un combatt
 - **Talent Cavalier émérite** : permet de diriger l'Action d'une monture **sans Test et sans dépenser d'Action**.
 
 ### Attaquer et se défendre monté
-- **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**. <!-- redite -->
-- **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps. <!-- redite -->
+- **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**.
+- **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps.
 - **La pénalité de ciblage du cavalier** est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
-- **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps. <!-- redite -->
-- **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité). <!-- redite -->
+- **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps.
+- **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité).
 
 ### Restrictions de tir depuis une monture
 À cheval, avec une arme à distance :
@@ -5627,7 +5630,7 @@ Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combatta
 
 ### Montures et Avantages partagés
 - Un animal chevauché **sans Dressé (Guerre)** ne peut **pas bénéficier d'un Avantage**.
-- **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place. <!-- réécrit en 5e -->
+- **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place.
 
 ### Peur / Terreur monté et État Brisé
 Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent aussi les subir. Si une monture reçoit un ou plusieurs États *Brisé*, elle fuit l'ennemi à toute vitesse.
@@ -5639,10 +5642,10 @@ Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent au
 - **Apprendre** : ceux qui possèdent la Compétence **Dressage** peuvent utiliser l'**Activité** correspondante pour apprendre de nouvelles compétences à une monture, ce qui lui confère de nouveaux **Traits Dressé**. La plupart des montures doivent au minimum posséder **Dressé (Monture)**.
 
 ### Trait Dressé (Guerre)
-L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable. <!-- réécrit en 5e -->
+L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable.
 
 ### Trait Dressé (Magie)
-La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers). <!-- réécrit en 5e -->
+La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers).
 
 ### Nouveau Trait : Dressé (Cavalerie de Choc)
 Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerre)**. La monture a été dressée pour **ignorer le péril de charger en bon ordre au milieu d'une unité ennemie bien armée** et foncer droit sur une masse d'ennemis.
@@ -5669,7 +5672,7 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 ### Tomber d'une monture
 Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166). Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
 
-Cette chute inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**. <!-- réécrit en 5e -->
+Cette chute inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**.
 
 Le MJ peut autoriser l'animal à un Test de **Perception Accessible (+20)** pour remarquer que son cavalier est tombé ; le MJ décide ensuite du comportement de la bête (généralement elle s'arrête quelques minutes plus tard, ou moins si elle repère un bon endroit où brouter).
 
@@ -6327,22 +6330,22 @@ Le supplément *Aux Armes* (« La Poursuite de l'Excellence ») clarifie et éte
 
 ### Rompre le Combat — les trois méthodes
 
-Un combattant peut **se désengager sans risque** de trois manières (AA résume ici les règles du LDB p. 165) : <!-- redite -->
+Un combattant peut **se désengager sans risque** de trois manières (AA résume ici les règles du LDB p. 165) :
 
-- **Utiliser l'Avantage** : si vous disposez de **plus d'Avantages que votre adversaire**, vous pouvez faire **tomber vos Avantages à 0** et vous éloigner **sans pénalité**. <!-- redite -->
-- **Utiliser Esquive** : réussissez un **Test opposé d'Esquive / Corps à corps**. En cas de **succès**, vous gagnez **+1 Avantage** et pouvez utiliser votre **Mouvement** pour vous déplacer n'importe où selon les règles normales. En cas d'**échec**, **chaque adversaire** gagne **+1 Avantage** et vous êtes **cloué sur place**. <!-- redite -->
-- **Fuir** : avec votre Mouvement, vous tournez les talons et fuyez. Votre adversaire gagne **+1 Avantage** et peut tenter une **attaque gratuite**. Cette attaque gratuite est un **Test de Corps à corps non opposé** avec l'arme que l'ennemi tient actuellement, **avec +20 pour toucher**. **Si vous êtes touché**, l'opposant gagne **+1 Avantage** et vous devez réussir un **Test de Calme Intermédiaire (+0)** sous peine de recevoir **1 État _Brisé_, plus 1 État _Brisé_ supplémentaire par DR en dessous de 0**. Une fois l'attaque gratuite résolue, vous pouvez vous déplacer jusqu'à la **limite de votre Mouvement de Course** dans la direction opposée à votre adversaire. <!-- redite -->
+- **Utiliser l'Avantage** : si vous disposez de **plus d'Avantages que votre adversaire**, vous pouvez faire **tomber vos Avantages à 0** et vous éloigner **sans pénalité**.
+- **Utiliser Esquive** : réussissez un **Test opposé d'Esquive / Corps à corps**. En cas de **succès**, vous gagnez **+1 Avantage** et pouvez utiliser votre **Mouvement** pour vous déplacer n'importe où selon les règles normales. En cas d'**échec**, **chaque adversaire** gagne **+1 Avantage** et vous êtes **cloué sur place**.
+- **Fuir** : avec votre Mouvement, vous tournez les talons et fuyez. Votre adversaire gagne **+1 Avantage** et peut tenter une **attaque gratuite**. Cette attaque gratuite est un **Test de Corps à corps non opposé** avec l'arme que l'ennemi tient actuellement, **avec +20 pour toucher**. **Si vous êtes touché**, l'opposant gagne **+1 Avantage** et vous devez réussir un **Test de Calme Intermédiaire (+0)** sous peine de recevoir **1 État _Brisé_, plus 1 État _Brisé_ supplémentaire par DR en dessous de 0**. Une fois l'attaque gratuite résolue, vous pouvez vous déplacer jusqu'à la **limite de votre Mouvement de Course** dans la direction opposée à votre adversaire.
 
 ### Poursuite simple (résumé du LDB p. 166)
 
-La **Cible** est la personne (ou le groupe) poursuivie ; le **Poursuivant** est celui qui tente de l'atteindre. Quatre étapes : <!-- redite -->
+La **Cible** est la personne (ou le groupe) poursuivie ; le **Poursuivant** est celui qui tente de l'atteindre. Quatre étapes :
 
-1. **Déterminer la Distance** : le MJ choisit un nombre représentant l'avance de la Cible sur le Poursuivant. La **Distance va de 0 (Cible attrapée) à 10 (Cible échappée)**. Repères : **1** = presque à portée ; **4** = avance confortable ; **8** = il faudra beaucoup d'efforts pour se rapprocher. <!-- redite -->
-2. **Effectuer un Test** : chaque participant effectue un Test pour son Mouvement — **Athlétisme** à pied, **Chevaucher** sur monture, **Conduite d'attelage** dans un véhicule (diligence, chariot…). <!-- redite -->
-3. **Actualiser la Distance** : on compare le **DR le plus petit de la Cible** au **DR le plus haut du Poursuivant** ; la différence est **ajoutée** à la Distance si la Cible l'emporte, **retranchée** si le Poursuivant l'emporte. Égalité → Distance inchangée. <!-- redite -->
-4. **Déterminer l'issue** : si la Distance tombe à **0 ou moins**, le Poursuivant rejoint la Cible (celle-ci peut, ce Round, sacrifier le plus lent de son groupe pour ralentir le Poursuivant, ou un membre peut se porter volontaire pour s'arrêter et l'affronter ; un Poursuivant en groupe décide qui s'arrête et qui continue). Si la Distance atteint **10 ou plus**, le Poursuivant a perdu sa Cible et la Poursuite s'achève. <!-- redite -->
+1. **Déterminer la Distance** : le MJ choisit un nombre représentant l'avance de la Cible sur le Poursuivant. La **Distance va de 0 (Cible attrapée) à 10 (Cible échappée)**. Repères : **1** = presque à portée ; **4** = avance confortable ; **8** = il faudra beaucoup d'efforts pour se rapprocher.
+2. **Effectuer un Test** : chaque participant effectue un Test pour son Mouvement — **Athlétisme** à pied, **Chevaucher** sur monture, **Conduite d'attelage** dans un véhicule (diligence, chariot…).
+3. **Actualiser la Distance** : on compare le **DR le plus petit de la Cible** au **DR le plus haut du Poursuivant** ; la différence est **ajoutée** à la Distance si la Cible l'emporte, **retranchée** si le Poursuivant l'emporte. Égalité → Distance inchangée.
+4. **Déterminer l'issue** : si la Distance tombe à **0 ou moins**, le Poursuivant rejoint la Cible (celle-ci peut, ce Round, sacrifier le plus lent de son groupe pour ralentir le Poursuivant, ou un membre peut se porter volontaire pour s'arrêter et l'affronter ; un Poursuivant en groupe décide qui s'arrête et qui continue). Si la Distance atteint **10 ou plus**, le Poursuivant a perdu sa Cible et la Poursuite s'achève.
 
-**Modificateurs de Mouvement** : un participant avec un Mouvement supérieur gagne **autant de DR bonus que la différence de Mouvement** (Mouvement 5 poursuivant un Mouvement 4 → **+1 DR**). <!-- redite -->
+**Modificateurs de Mouvement** : un participant avec un Mouvement supérieur gagne **autant de DR bonus que la différence de Mouvement** (Mouvement 5 poursuivant un Mouvement 4 → **+1 DR**).
 
 ### Poursuite complexe
 
@@ -6621,8 +6624,8 @@ Le Trait de créature **Instable** est réécrit pour ce système :
 
 Ce système modifie aussi la liste des Actions de combat :
 
-- **Attaquer** : attaque au corps à corps ou à distance, résolue selon les règles page 158 du Livre de Règles (inchangée). <!-- redite -->
-- **Courir** : à votre tour, votre Action peut être Courir. Nécessite un **Test d'Athlétisme Accessible (+20)** ; la distance parcourue **s'ajoute** à votre Mouvement pour ce Round. Vous courez sur votre **Mouvement de Course + DR en mètres** (Mouvement de Course = Tableau des Mouvements, page 165 du Livre de Règles). *Exemple :* un Personnage de Mouvement 4 qui obtient -2 DR sprinte sur **14 mètres supplémentaires** (16 - 2 = 14). <!-- redite -->
+- **Attaquer** : attaque au corps à corps ou à distance, résolue selon les règles page 158 du Livre de Règles (inchangée).
+- **Courir** : à votre tour, votre Action peut être Courir. Nécessite un **Test d'Athlétisme Accessible (+20)** ; la distance parcourue **s'ajoute** à votre Mouvement pour ce Round. Vous courez sur votre **Mouvement de Course + DR en mètres** (Mouvement de Course = Tableau des Mouvements, page 165 du Livre de Règles). *Exemple :* un Personnage de Mouvement 4 qui obtient -2 DR sprinte sur **14 mètres supplémentaires** (16 - 2 = 14).
 - **Charger** : confère désormais un bonus de **+10 sur le premier Test de Corps à Corps** déclenché après avoir terminé votre Mouvement.
 - **Évaluer** : vous utilisez une Compétence pour gagner un avantage en combat ; décrivez l'application et effectuez un **Test spectaculaire** (le MJ peut appliquer un malus/bonus selon la pertinence). **Succès → 2 Avantages** ; **Succès avec 6 DR ou plus → 3 Avantages**.
 - **Se Défendre** : choisissez une Compétence ou une Caractéristique défensive appropriée (ex. : Esquive ou Agilité). Vous gagnez **+20 sur tous vos Tests défensifs** employant cette Compétence/Caractéristique **jusqu'au début de votre prochain Tour**.
@@ -8639,3 +8642,456 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 Barak Varr makes use of a somewhat larger version on its heavy ships, called the 'Tempest' cannon, with 50% greater range and an additional D+2 : `DPG 27 l.129`.
 
 > « The thunder cannon is the largest gun Karaz Ankor produces, so heavy that it cannot travel with an army. Instead, this cannon guards the gates and mountain passes leading to the Dwarf Empire's holds. Mounted in fortified casements on the sides of mountains, its crew of five operates carefully engineered clockworks and steam-powered hydraulics to control its aim and elevation. In addition to the Ranged (Engineering) Skill to fire, properly operating the aiming mechanisms requires a successful **Challenging (+0) Trade (Engineering)** Test. On a failure, each -1 SL counts as a -10 penalty to the **Ranged (Engineering)** Test. » — DPG 27 l.133
+
+---
+
+## Tank à vapeur — EW 16 à 20
+
+**Source :** EW 16 l.9-41, EW 17 l.5-40, EW 18 l.5-41, EW 19 l.5-34, EW 19 l.39-50, EW 19 l.66, EW 19 l.114-145, EW 20 l.5-76
+
+### Règle
+
+#### Le tank › Monter à bord
+
+- **Dedans** : 5 personnes de Taille Moyenne ou moins, si elles se serrent. **Dessus** : 5 de plus. (EW 16 l.13)
+- **Sans tourelle** : 4 dedans, 6 dessus. (EW 16 l.15)
+- **Charge** : 2 d'Encombrement dedans, 50 dessus. (EW 16 l.17)
+
+**Trois postes à tenir** : (EW 16 l.21)
+
+| Poste | Ce qu'on y fait |
+|---|---|
+| **Conduite** | Avancer, tourner, écraser |
+| **Armes** | Tirer et recharger |
+| **Chaudière** | Monter ou baisser la pression |
+
+(EW 16 l.23-27)
+
+- **Chaque poste sert une fois par Round**, même à plusieurs. Chaque arme tire une fois, mais tous ceux qui veulent peuvent recharger. (EW 16 l.29)
+- **Changer de poste** en combat te coûte ton Mouvement. (EW 16 l.31)
+
+#### Le tank › En voyage
+
+**Un ingénieur**, avec des Augmentations en Métier (Ingénierie), doit s'occuper de la chaudière. (EW 16 l.35)
+
+- **Allure normale** : celle d'un marcheur de Mouvement 4, 12 heures durant. Puis Test de Métier (Ingénierie) Intermédiaire (+0), ou une Avarie. Un tank ne court jamais. (EW 16 l.35)
+- **Pousser l'allure** : au bout d'une heure, ce Test, ou une Avarie. (EW 16 l.37)
+
+| Test au bout d'une heure | Ingénieur et conducteur | Un seul pour les deux |
+|---|---|---|
+| Intermédiaire (+0) | – | – |
+| Complexe (−10) | Mouvement 5 ou 6 | Mouvement 5 |
+| Difficile (−20) | Mouvement 7 ou 8 | Mouvement 6 |
+| Très Difficile (−30) | Mouvement 9 ou 10 | Mouvement 7 |
+
+(EW 16 l.37, EW 16 l.39)
+
+**Un terrain difficile ou le mauvais temps ralentissent**, mais il traverse feuillages et ruines sans rien perdre. (EW 16 l.41)
+
+#### Se battre › La pression
+
+**Bouger et tirer dépense des points de Vapeur.** (EW 18 l.9)
+
+- **Au début du combat** : autant que tu veux, si quelqu'un qui a des Augmentations en Métier (Ingénierie) tient la chaudière. Sinon, 0. (EW 18 l.9)
+- **Pression maximale** : 10. (EW 18 l.11)
+- **Avarie** : dès que la Vapeur passe sous 0 ou au-dessus du maximum, et encore au début de chaque Round où elle y reste. (EW 18 l.13)
+
+**Régler la chaudière**, une fois par Round, avec une Action : (EW 18 l.17)
+
+1. **Annonce** combien de points tu ajoutes ou retires. (EW 18 l.17)
+2. **Teste Métier (Ingénierie)** : Intermédiaire (+0) pour monter, Accessible (+20) pour baisser. (EW 18 l.19)
+3. **Réussi** : c'est fait, et tu peux changer ce nombre de tes DR, en plus ou en moins. (EW 18 l.21)
+4. **Raté** : c'est fait aussi, mais le MJ change ce nombre de tes DR d'échec, 1 au moins, en plus ou en moins. Jamais au point d'inverser le sens. (EW 18 l.23, EW 18 l.25)
+
+#### Se battre › Avancer et écraser
+
+**Une fois par Round, avec une Action**, le conducteur dépense autant de Vapeur qu'il veut : (EW 18 l.31)
+
+| 1 point de Vapeur | Puis, s'il veut |
+|---|---|
+| 3 mètres tout droit | Tourner de 45° |
+| 2 mètres en arrière | Tourner de 45° |
+
+(EW 18 l.33)
+
+- **Marais et terrains lourds** : moitié moins vite. Clôtures, murets et buissons ne l'arrêtent pas. (EW 18 l.35)
+- **Rouler sur un ennemi** : Test opposé, un seul Test de Conduite d'attelage contre l'Esquive de chacun. Dégâts +10, et la Taille Énorme compte. Chaque cible une fois par Tour. (EW 18 l.37, EW 18 l.39)
+- **Personne n'y gagne ni n'y perd** d'Avantage, et le tank repart sans se désengager. (EW 18 l.37)
+- **Rouler sur un allié** : le tank fait 0 DR. À égalité, l'allié s'écarte. (EW 18 l.41)
+
+#### Se battre › Tirer
+
+**Toutes ces armes** se tirent avec Projectiles (Ingénierie), et seulement sur le tank, chaudière allumée. (EW 19 l.5, EW 19 l.19)
+
+- **L'arme principale** coûte 4 points de Vapeur, et ne vise que devant. (EW 19 l.7, EW 19 l.9)
+- **L'arme de tourelle** en coûte 2, et vise partout. (EW 19 l.7, EW 19 l.9)
+- **Pas de tir** qui ferait passer la Vapeur sous 0. (EW 19 l.7)
+
+| Arme | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|
+| **Canon triple feu d'enfer**, principale d'origine | 130 | +9 | Dangereuse, Recharge 4†, Salve 3 |
+| **Canon à vapeur**, tourelle d'origine | 20 | +6 | Dangereuse, Explosion 5 |
+| **Canon moyen** à vapeur | 120 | +12 | Dangereuse, Recharge 6, Arme d'équipe 2 |
+| **Mortier** | 160 | selon la bombe | Recharge 4, Arme d'équipe 2 |
+| **Pierrier** | 60 | +14 | Dangereuse, Recharge 4 |
+
+(EW 19 l.28-32)
+
+- **†** : la Recharge ne rend qu'un point de Salve à la fois. (EW 19 l.34)
+- **Le canon à vapeur** touche la cible, tout ce qui est à 5 mètres d'elle et entre elle et le tank : Test opposé, un seul jet contre l'Esquive de chacun. L'armure ne compte pas, et personne n'y gagne ni n'y perd d'Avantage. (EW 19 l.66)
+
+| Munition | Prix | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|---|
+| **Boulet**, canon moyen ou triple | 8/– | entière | – | Explosion +2, Dévastatrice |
+| **Mitraille**, canon moyen | 6/6 | un quart | −5 | Tir de zone +5 |
+| **Bombe**, mortier | 3 CO | entière | +12 | Explosion +5, Dangereuse, Percutante |
+| **Incendiaire**, mortier | 1 CO | moitié | *En Flammes*, 1 de plus par DR | Explosion +4, Dangereuse |
+| **Balles**, pierrier | 2/2 | entière | +1 | Empaleuse, Perforante, Tir de zone +3 |
+| **Grenaille**, pierrier | 2/2 | entière | – | Tir de zone +6 |
+
+(EW 19 l.39, EW 19 l.40, EW 19 l.42, EW 19 l.43, EW 19 l.45, EW 19 l.46, EW 19 l.48, EW 19 l.50)
+
+**Sortir par la trappe** : un Mouvement pour monter à mi-corps, un autre pour rentrer. Tu tires alors avec tes propres armes, et on a −30 pour te toucher de loin. (EW 19 l.13, EW 19 l.15)
+
+#### Se battre › Attaquer un tank
+
+**Il cause *Terreur 1*** à tous ses ennemis. (EW 19 l.114)
+
+| Endurance | Blessures | Taille |
+|---|---|---|
+| 80 | 80 | Énorme |
+
+(EW 19 l.118, EW 19 l.120)
+
+- **Au corps à corps** : contre la Conduite d'attelage du conducteur, avec +10 si tu es Grand ou plus petit. (EW 19 l.116, EW 19 l.118)
+- **À distance** : +40. (EW 19 l.118)
+- **Monter dessus** : Test d'Athlétisme Intermédiaire (+0). Le tank fait alors −10 DR à sa défense, comme si personne ne conduisait. (EW 19 l.116)
+- **Aucune Localisation.** Il a une Avarie à chaque coup qui lui prend 20 Blessures ou plus, ou qui serait une Blessure Critique. (EW 19 l.120, EW 19 l.124)
+- **À 0 Blessure**, c'est une épave, jusqu'à l'atelier. (EW 19 l.122)
+
+**Viser un endroit**, avec −20, change l'Avarie que tu causes : (EW 19 l.126)
+
+| Endroit | Avarie changée |
+|---|---|
+| **Roues** | « Arme hors d'usage » devient « Immobilisé » |
+| **Une arme** | « Fou furieux » et « Immobilisé » deviennent « Arme hors d'usage » |
+| **Chaudière** | « Fuite » et « Surchauffe » comptent double |
+| **Trappe ou porte** | Pas d'Avarie : elle saute, et on peut frapper l'équipage |
+
+(EW 19 l.128-131)
+
+#### Se battre › Avaries
+
+| 1d100 | Avarie |
+|---|---|
+| 01–24 | **Fou furieux.** Au Tour du conducteur, le tank dépense toute sa Vapeur pour aller où veut le MJ. À 0 Vapeur, une autre Avarie. Le conducteur le reprend avec une Action et un Test de Conduite d'attelage Intermédiaire (+0) |
+| 25–49 | **Fuite.** Quelqu'un à bord, au hasard, prend 1d10 Dégâts. Puis 1 point de Vapeur perdu à la fin de chaque Round |
+| 50–74 | **Surchauffe.** 1d10 Dégâts à tous. Pression maximale −1 |
+| 75–94 | **Arme hors d'usage.** Une arme au hasard. 1d10 Dégâts à ses servants |
+| 95–99 | **Immobilisé.** 1d10 Dégâts à la conduite et à la chaudière. Le tank ne bouge plus. Relance les prochains « Fou furieux » et « Immobilisé » |
+| 00 | **Explosion.** 2d10 Dégâts à tous. Plus aucune Vapeur. Le tank est une épave |
+
+(EW 17 l.11-16, EW 17 l.20, EW 17 l.24, EW 17 l.28, EW 17 l.32, EW 17 l.36, EW 17 l.40)
+
+- **Endurance et armure** réduisent ces Dégâts. Ceux qui sont montés dessus les prennent aussi. (EW 17 l.5, EW 17 l.24)
+- **Fuite et Surchauffe** ralentissent aussi le voyage, de 1,6 km par heure chacune. (EW 17 l.24, EW 17 l.28)
+
+#### Réparer et modifier › Réparer
+
+**Toujours un Test de Métier (Ingénierie) Intermédiaire (+0)**, avec outils et matériel : (EW 19 l.135)
+
+| Réparer | Temps |
+|---|---|
+| 1d10 + DR Blessures | 1 heure |
+| Une fuite, une surchauffe | 1 heure |
+| Une arme | 12 heures |
+| Un tank immobilisé | Des jours en atelier, sauf idée de génie |
+| Une épave | En atelier. À remorquer, elle pèse 450 d'Encombrement |
+
+(EW 19 l.135, EW 17 l.24, EW 17 l.28, EW 17 l.32, EW 17 l.36, EW 19 l.139)
+
+#### Réparer et modifier › Modifications
+
+**À l'École impériale d'Ingénierie d'Altdorf**, il faut surtout obtenir l'accord des maîtres. Ailleurs : des outils, du matériel, et un Test étendu de Métier (Ingénierie), si le MJ l'accepte. (EW 19 l.143)
+
+| Modification | À la place de | Effet |
+|---|---|---|
+| **Canon** ou **mortier** | l'arme principale | Le mortier demande le toit ouvert |
+| **Proue renforcée** | l'arme principale | Endurance +10. Écraser fait +12 Dégâts |
+| **Deux pierriers** | rien | Toit ouvert. Ils visent partout, sans Vapeur |
+| **Couronne de Bazalgette** | le canon à vapeur | Une arquebuse avec Explosion 2, Percutante au lieu de Dévastatrice, À Répétition 2, Recharge 12 |
+| **Tourelle ôtée** | la tourelle | Voir « Monter à bord » |
+| **Plateforme de combat** | la tourelle | −30 pour toucher ceux du dessus. Au corps à corps, il leur faut une arme Longue au moins, avec +20 |
+| **Toit ouvert** | la tourelle | Endurance et Blessures −20. On peut frapper l'équipage, avec −30 |
+| **Purge d'urgence** | rien | Baisser la pression brûle tout ce qui est à 3 mètres et dessus : 1d10 Dégâts, sans compter l'armure |
+| **Seconde chaudière** | rien | Pression maximale +5, vitesse divisée par deux, plus de −20 pour viser la chaudière |
+| **Autodestruction** | rien | Une Action et un Test de Métier (Ingénierie) Intermédiaire (+0) : « Explosion », et ses Dégâts à tous à 3 mètres |
+
+(EW 20 l.26-38, EW 20 l.11, EW 20 l.15, EW 20 l.44, EW 20 l.48, EW 20 l.54, EW 20 l.58, EW 20 l.66, EW 20 l.72, EW 20 l.76)
+
+### Preuves
+
+> « The first step in learning to pilot a Steam Tank is coaxing the boiler's steam pressure to propel locomotive systems. Outside of battle this is far less taxing, but never without risk, even for veteran engineers. » — EW 16 l.9
+
+> « The interior of a Steam Tank is extremely cramped, but if all occupants are cooperating to share the space, it can fit up to five Characters of Size Medium or smaller. Five additional Size Medium Characters can ride atop the Steam Tank's exterior. » — EW 16 l.13
+
+> « If the Steam Tank is without a turret, only four Size Medium Characters can fit inside the Steam Tank, but six Size Medium Characters can ride on top of it. » — EW 16 l.15
+
+> « Despite their formidable locomotive power, Steam Tanks are rarely used to transport cargo, to avoid placing stress upon their delicate systems. If obliged to do so, a Steam Tank can transport 2 Encumbrance inside the vehicle (usually Trade Tools and replacement components), and up to 50 Encumbrance on top of it. » — EW 16 l.17
+
+> « Whilst inside a Steam Tank, a Character has access to the following systems: » — EW 16 l.21
+
+> « Locomotion (for driving the Steam Tank). » — EW 16 l.23
+
+> « Weaponry (for operating one of the Steam Tank's weapons, as a gunner or loader). » — EW 16 l.25
+
+> « Engineering (for working the Steam Tank's boiler to build up Steam Points). » — EW 16 l.27
+
+> « Each of these Steam Tank systems can only be used once per combat round, even if multiple Characters are operating the system. The exceptions are the Steam Tank's weapons, each of which can only be fired once per round but can be loaded by any number of Characters whether the weapon fired that round or not. » — EW 16 l.29
+
+> « During combat, swapping places with an allied Character operating a different Steam Tank system, or taking up position beside an unoccupied Steam Tank system, requires a Character to use their Move for the turn. » — EW 16 l.31
+
+> « Undertaking a journey aboard a Steam Tank requires at least one Character to have Advances in the Trade (Engineering) Advanced Skill and fulfil the role of engineer commander. Whilst so occupied, a Steam Tank can move at a speed equivalent to the walking speed for a Character with M of 4, for up to 12 hours, without placing undue stress upon its boiler. Steam Tanks may not run. After every 12 hours of travel, the engineer commander must make a **Challenging (+0) Trade (Engineering)** Test. If they fail, the vehicle suffers a Steam Tank Mishap (see below). » — EW 16 l.35
+
+> « When time is of the essence, a Steam Tank can move up to five times this speed, assuming the engineer commander can manage to regulate the boiler pressure. After an hour of moving at accelerated speed, the Steam Tank commander must succeed on a **Challenging (+0) Trade (Engineering)** Test, or the vehicle suffers a Steam Tank Mishap. The difficulty of this Test increases to **Difficult (–10)** if moving the equivalent of M 5–6, **Hard (–20)** if moving M 7–8, or **Very Hard (–30)** if moving M 9–10. Again, these Movement scores only relate to walking speed; Steam Tanks may not run. » — EW 16 l.37
+
+> « If a single Character is operating a Steam Tank as both driver and engineer commander, the vehicle's maximum movement speeds listed above are reduced. In this case the difficulty of this Test increases to **Difficult (–10)** if moving the equivalent of M 5, **Hard (–20)** if moving M 6, or **Very Hard (–30)** if moving M 7. Again, these Movement scores only relate to walking speed; Steam Tanks may not run. » — EW 16 l.39
+
+> « Difficult terrain and bad weather can also slow a Steam Tank's travel speed, though some environments obstructive to travellers on foot (such as light foliage and urban ruins) can be demolished by a Steam Tank without slowing down. » — EW 16 l.41
+
+> « A Steam Tank suffers Mishaps from battle damage or system stress. When prompted, roll a d100, and consult the chart one page 22 for the Mishap's effects. Note that Mishap effects which injure all Characters inside the Steam Tank also injure Characters riding on top of it. For this reason, warriors do not usually ride atop a Steam Tank once battle begins! » — EW 17 l.5
+
+| D100 Roll | Effect | EW 17 l.9 |
+|---|---|---|
+| 01-24 | Out of Control | EW 17 l.11 |
+| 25-49 | Leaking Steam | EW 17 l.12 |
+| 50-74 | Overheating | EW 17 l.13 |
+| 75-94 | Weapon Disabled | EW 17 l.14 |
+| 95-99 | Immobilised | EW 17 l.15 |
+| 00 | Meltdown | EW 17 l.16 |
+
+> « A rocking jolt shakes the Steam Tank, and its locomotion systems jerk into overdrive. At the start of the driver's turn (or at the end of the turn, if no Character is occupying the locomotion systems), the Steam Tank spends all available Steam Points to move in a direction of the GM's choosing. GMs are encouraged to sadistically direct the Steam Tank towards an unbreakable obstacle, towards unsuspecting allies, away from support, or over a cliff edge. If the Steam Tank has no Steam Points when making this involuntarily movement, it instead grinds its gears, and suffers an additional Steam Tank Mishap (re-roll additional Out of Control results). The driver cannot move the Steam Tank of their own accord until they spend an Action and succeed on a **Challenging (+0) Drive** Test. » — EW 17 l.20
+
+> « The Steam Tank's pipes violently vent a thin, uncontrolled stream of water vapour from out of the closed system. A random Character inside the tank suffers +d10 Damage from the sudden discharge, reduced by Toughness and Armour. At the end of each combat round, the Steam Tank loses 1 Steam Point per Leaking Steam Mishap. When moving outside combat, the tank reduces its speed 1 mph per Leaking Steam Mishap suffered. Repairing a Leaking Steam Mishap requires an hour of work and a successful **Challenging (+0) Trade (Engineering)** Test. » — EW 17 l.24
+
+> « The boiler buckles against its restraints, and scorching water gushes from the container, suffocating the tank's occupants in a cloud of steam. Every Character aboard the tank suffers +d10 Damage, reduced by Toughness and Armour. The Steam Tank's Maximum Pressure (see page 23) is reduced by 1 per Overheating Mishap. When moving outside combat, the tank reduces its speed 1 mph per Overheating Mishap suffered. Repairing an Overheating Mishap requires an hour of work and a successful **Challenging (+0) Trade (Engineering)** Test. » — EW 17 l.28
+
+> « The pipes connecting one of the Steam Tank's weapons to the boiler shears off. Choose one of the Steam Tank's operational weapons at random. Every Character operating the weapon as a gunner or loader suffers +d10 Damage from the steam backwash, reduced by Toughness and Armour. The weapon becomes unusable until the Mishap is repaired, which requires 12 hours of work and a successful **Challenging (+0) Trade (Engineering)** Test. If the Steam Tank does not have any operational weapons when this Mishap is rolled, re-roll until you receive a different Steam Tank Mishap. » — EW 17 l.32
+
+> « The pistons that turn the Steam Tank's wheels explode, bringing the vehicle to a screeching halt as its prow buries itself in the dirt. Every Character operating the Steam Tank's locomotive and engineering systems suffers +d10 Damage from the blast of searing vapour, reduced by Toughness and Armour. Whilst Immobilised, the vehicle cannot move, and any Out of Control and Immobilised results on the Mishap table are re-rolled. Repairing this Mishap usually requires days of work in a dedicated workshop, but ingenious engineers may jury-rig a solution in the field. » — EW 17 l.36
+
+> « The pressure on the boiler proves unsustainable, resulting in a catastrophic explosion that douses the crew in boiling water. All Characters aboard the Steam Tank suffer +2d10 Damage, reduced by Toughness and Armour. The vehicle's Steam Points are reset to 0, and the Steam Tank's systems can neither generate nor spend Steam Points. The vehicle is Wrecked (see page 27), and must be returned to an engineering workshop before it can be repaired. » — EW 17 l.40
+
+> « Steam Tanks do not take their own actions in combat, but Characters crewing the vehicle can use its systems on their turn: to manage the boiler pressure, drive the tank forward, and fire its assortment of artillery. » — EW 18 l.5
+
+> « To move a Steam Tank and use its weapons in combat, the vehicle must spend Steam Points, which are built up within the steam boiler and directed to relevant systems. If at the start of combat a Character with Advances in the Trade (Engineering) Skill is operating the vehicle's boiler, that Character may choose how many Steam Points the vehicle begins with. Otherwise the vehicle begins combat with 0 Steam Points. » — EW 18 l.9
+
+> « Steam Tanks have a Maximum Pressure rating, which determines the highest number of Steam Points the Steam Tank can store without suffering a Mishap. By default, a Steam Tank's Maximum Pressure is 10. Mishaps or modifications can affect this rating. » — EW 18 l.11
+
+> « Steam Points can drop below 0 (into negative numbers) and have no upper limit (they can exceed the tank's Maximum Pressure). However, if during a Character's turn a vehicle's Steam Points are reduced below 0, or become higher than the tank's Maximum Pressure rating, it immediately rolls for a Steam Tank Mishap. A Steam Tank also suffers a Mishap if, at the start of a combat round, its Steam Points are lower than 0, or higher than the tank's Maximum Pressure rating. » — EW 18 l.13
+
+> « Once per round, a Character operating the Steam Tank's engineering systems can spend an Action to adjust the boiler pressure. Before making their Test, the Character must declare exactly how many Steam Points they want the vehicle to gain or lose. » — EW 18 l.17
+
+> « Increasing the number of Steam Points is a **Challenging (+0) Trade (Engineering)** Test. Decreasing the number of Steam Points is an **Average (+20) Trade (Engineering)**  Test. » — EW 18 l.19
+
+> « If the Test succeeds, the vehicle gains the number of Steam Points specified. If the Test generates positive SLs, the Character may optionally choose to increase or decrease the Steam Point adjustment beyond what they originally specified, so long as the value of this adjustment does not exceed the number of SLs generated. » — EW 18 l.21
+
+> « If the Test fails, the Character still adjusts the number of Steam Points, but the value of this adjustment is modified by the number of negative SLs generated. GMs may choose to increase or decrease the amount of Steam Points generated, so long as the value of their adjustment does not exceed the number of negative SLs generated. Tests which fail but generate 0 negative SLs are assumed to generate 1 negative SL for purposes of this adjustment. » — EW 18 l.23
+
+> « No matter how badly the Test fails, an attempt to increase Steam Points can never result in a net reduction of Steam Points, and an attempt to decrease Steam Points can never result in a net increase of Steam Points. Enough negative SLs can however reduce the effects of the Action to 0 Steam Points gained or lost. » — EW 18 l.25
+
+> « As usual, if a Character working the boiler adjusts the vehicle's Steam Points so they are less than 0, or greater than the Maximum Pressure rating, it suffers a Steam Tank Mishap. » — EW 18 l.27
+
+> « Once per round, a Character operating the Steam Tank's locomotion systems can spend Steam Points to move the vehicle as an Action. The driver declares how many Steam Points are being to spent to move the vehicle; they cannot choose to spend more Steam Points than the vehicle currently has. » — EW 18 l.31
+
+> « For each Steam Point spent, the vehicle moves 3 yards directly forward. After each section of 3 yard movement, the driver may choose to rotate the vehicle 45 degrees in either direction. Alternatively, for each Steam Point spent, the vehicle can move 2 yards directly backwards, and the driver can choose to rotate the vehicle 45 degrees after every 2 yards reversed. » — EW 18 l.33
+
+> « If driving through terrain that impedes the Steam Tank's movement, such as marshland, the Steam Tank's speed is halved. GMs may rule that many inanimate obstacles, such as fences, walls, and foliage, can simply be demolished by the Steam Tank as it moves through without slowing. » — EW 18 l.35
+
+> « If a Steam Tank is driven through any enemy Characters as part of this movement, the driver resolves a melee attack against each target. This is an **Opposed Drive/Dodge**  Test — the driver makes a single Drive Test that applies against all targets, but each defender Tests to Dodge separately. If the defender succeeds, they avoid the Steam Tank's rampage. If the defender fails, they suffer Damage as usual, with the Steam Tank's Weapon Damage rated at +10. Because Steam Tanks have Enormous Size, this Damage may gain Qualities or be multiplied per the rules for Size (see **WFRP**, page 341). Attackers do not gain or lose Advantage during a ramming Action, and do not have to Disengage to leave a rammed Character's melee range. » — EW 18 l.37
+
+> « Whilst multiple Characters can be attacked as part of a Steam Tank's movement, a single Character can only be targeted once per turn. If a Character would be impacted multiple times, all subsequent attacks are assumed to be dodged without Testing. » — EW 18 l.39
+
+> « If a Steam Tank drives into an ally (most likely due to the Out of Control Mishap), the target is attacked as above, except the driver does not Test themself. Instead, the attack is assumed to automatically score 0 SLs. If the defender's Dodge Test also scores 0 SLs, ties are resolved in the defender's favour. » — EW 18 l.41
+
+> « The Emperor's Wrath is equipped with a Helblaster tri-gun (main weapon) and a steam gun (turret weapon). Any Character operating a weapon can attack with it, though each weapon can only be used to attack once per combat round. All Steam Tank weapons belong to the Ranged (Engineering) group. » — EW 19 l.5
+
+> « Firing a Steam Tank's main weapon costs 4 Steam Points. Firing a Steam Tank's turret weapon costs 2 Steam Points. A gunner cannot choose to use a Steam Tank weapon if attacking would reduce the vehicle to below 0 Steam Points. » — EW 19 l.7
+
+> « As part of making an attack with a turret weapon, the turret can be turned to face in any direction. Main weapons can only be fired at targets directly in front of the Steam Tank. » — EW 19 l.9
+
+> « A Character inside a Steam Tank may spend a Move to open the hatch on top of the turret and climb halfway out. From this position, a Character can make an attack with any ranged weapons they are carrying, whilst enjoying the benefit of hard cover (–30 to Tests made to target them with missiles) from any return attacks. However, if a Character standing within the turret hatch is incapacitated, enemies who climb atop the Steam Tank (a Challenging (+0) Athletics Test) can attack crew inside the tank directly through the open hatch. » — EW 19 l.13
+
+> « A Character who appears from the top hatch may spend a Move in future turns to climb back inside and close the hatch. » — EW 19 l.15
+
+> « Steam Tank weapons are all large and powerful, but their operation is dependent on pressurised steam- and/ or water-driven systems integral to the Steam Tank on which they are fitted. As such they cannot be used if removed from the Steam Tank, or if the boiler of the Steam Tank is not operational. » — EW 19 l.19
+
+> « Because they are designed to be carried about upon a Steam Tank these weapons are often lighter and shorter than serious artillery weapons of the same type, and the range and force of projectiles fired by such weapons is less than optimal. » — EW 19 l.21
+
+> « Note: Steam Tank weapons must use special ammunition as detailed in the table below. » — EW 19 l.23
+
+| WEAPON | PRICE | ENC | AVAILABILITY | RANGE | DAMAGE | QUALITIES AND FLAWS | EW 19 l.25 |
+|---|---|---|---|---|---|---|---|
+| Steam-Powered Cannon (medium) | 100 GC | 45 | Exotic | 120 | +12 | Blackpowder, Dangerous, Reload 6, Crewed 2 | EW 19 l.28 |
+| Mortar | 50 GC | 45 | Exotic | 160 | — | Blackpowder, Reload 4, Crewed 2 | EW 19 l.29 |
+| Swivel Gun | 20 GC | 5 | Rare | 60 | +14 | Blackpowder, Dangerous, Reload 4 | EW 19 l.30 |
+| Steam Gun | 50 GC | 10 | Exotic | 20 | +6 | Dangerous, Blast 5 | EW 19 l.31 |
+| Helblaster Tri-Gun | 500 GC | 75 | Exotic | 130 | +9 | Blackpowder, Dangerous, Reload 4\*, Salvo 3 | EW 19 l.32 |
+
+> « \*Reloading a weapon with the *Salvo* Quality is a laborious process. The Reload number does not fully reload the weapon, but it increases the *Salvo* number by 1 each time it is achieved (so an empty Helstorm Rocket Battery would be *Salvo* 0, requiring Reload 6 to reach *Salvo* 1 and 9 times Reload 6 before it was fully loaded and *Salvo* 9). » — EW 19 l.34
+
+| Ball and Powder | 8/– | 1 | Scarce | As Weapon | — | Blast +2, Damaging | EW 19 l.39 |
+|---|---|---|---|---|---|---|---|
+| Grapeshot and Powder | 6/6 | 0 | Exotic | Quarter Weapon | -5 | Spread +5 | EW 19 l.40 |
+| Bomb | 3 GC | 0 | Rare | As Weapon | +12 | Blast +5, Dangerous, Impact | EW 19 l.42 |
+| Incendiary | 1 GC | 0 | Scarce | Half Weapon | Special* | Blast +4, Dangerous | EW 19 l.43 |
+| Bullets and Powder for 1 shot | 2/2 | 0 | Common | As Weapon | +1 | Impale, Penetrating, Spread +3 | EW 19 l.45 |
+| Small Shot and Powder for 1 shot | 2/2 | 0 | Common | As Weapon | — | Spread +6 | EW 19 l.46 |
+| Ball and Powder | 8/– | 1 | Scarce | As Weapon | — | Blast +2, Damaging | EW 19 l.48 |
+
+> « \*An Incendiary gives every affected target +1 SL *Ablaze* Condition. » — EW 19 l.50
+
+> « A steam gun vents super-heated water from the tank's boiler in an arcing spray. The attacker designates a single target within 20 yards. All Characters within 5 yards of the target, or between the Steam Tank and the target, are struck. The attacker Tests against each struck Character with an **Opposed Ranged (Engineering)/Dodge** Test — the attacker rolls once, and compares their result to each defender in turn. Each defender who fails to Dodge suffers +6 Damage, modified by the attack's SL and the defender's Toughness Bonus, but ignoring deductions from AP. Attackers do not generate or lose Advantage when making an attack with a steam gun. » — EW 19 l.66
+
+> « Steam Tanks are cacophonous, smog-belching monstrosities of industrial warfare, the likes of which are rarely seen in the Old World. They cause *Terror 1* in all enemies who confront one in combat. » — EW 19 l.114
+
+> « If an enemy can overcome their fear, they may attempt to destroy a Steam Tank. Attacking a Steam Tank is resolved like an attack against a Character, except a Character operating the Steam Tank's locomotion systems defends against melee attacks using their Drive Skill. If no-one is operating the Steam Tank's locomotion systems when it is attacked in melee, or if the Steam Tank is attacked by a Character who successfully boarded the vehicle with a **Challenging (+0) Athletics** Test, the Steam Tank counts as automatically scoring –10 SL on its Drive Test. » — EW 19 l.116
+
+> « Because Steam Tanks have Enormous Size, ranged attacks against them gain a +40 modifier, and melee attacks against them by Characters of Size Large or smaller gain a +10 modifier. » — EW 19 l.118
+
+> « For purposes of absorbing Damage, Steam Tanks have 80 Toughness (reducing all incoming Damage by their Toughness Bonus of 8), and 80 Wounds. Steam Tanks do not have Hit Locations and have special rules for resolving Critical Wounds (see below). » — EW 19 l.120
+
+> « If a Steam Tank is reduced to 0 Wounds, it is Wrecked. It cannot use or generate Steam Points and is functionally unusable until it is returned to an engineering workshop for repairs. » — EW 19 l.122
+
+> « In addition, if a Steam Tank suffers 20 or more Wounds from a single attack (after deductions from its Toughness Bonus), or if it would suffer a Critical Wound on an attack that inflicted at least 1 Wound, it must immediately roll on the **Steam Tank Mishaps** table (see page 21). » — EW 19 l.124
+
+> « As part of an attack against a Steam Tank, an attacker may make a called shot (–20 attack modifier), to single out a vulnerable target. If a called shot attack successfully inflicts a Steam Tank Mishap, apply the additional effects below, corresponding to the targeted component: » — EW 19 l.126
+
+> « Wheels: If you roll a Weapon Disabled Mishap, count it as an Immobilised Mishap instead. » — EW 19 l.128
+
+> « Weapon (choose one): If you roll an Out of Control or Immobilised Mishap, count it as a Weapon Disabled Mishap instead. » — EW 19 l.129
+
+> « Rear Boiler: If you roll a Leaking Steam or Overheating Mishap, count it as applying the same Mishap twice. » — EW 19 l.130
+
+> « External Access (top hatch or side door): Instead of rolling for a Steam Tank Mishap, the attack destroys the access panel, allowing other enemies to make attacks against the Steam Tank's crew directly. » — EW 19 l.131
+
+> « Outside of combat, a Character can make a **Challenging (+0) Trade (Engineer)** Test to repair a Steam Tank as long as they have access to relevant materials and tools. A repair Test takes one hour, with successful Tests restoring (1d10+SL) Wounds. » — EW 19 l.135
+
+> « Each Steam Tank Mishap (see page 21) provides guidance for how to undo its negative effects. » — EW 19 l.137
+
+> « If a Steam Tank is Wrecked, the vehicle must be towed to an engineering workshop to undergo repairs. For purposes of transportation whilst Wrecked, a Steam Tank has an Encumbrance rating of 450. » — EW 19 l.139
+
+> « The engineers of the Empire are tinkerers by nature, and every Steam Tank in their care has been modified countless times over its long, glorious history. Where possible, these alterations are undertaken with great care inside the School's extensive workshop facilities in Altdorf — arranging for modifications is less a matter of expense or engineering skill than a social challenge to secure consent from the School's leadership. However, circumstances may force Characters to modify a Steam Tank 'in the field', which will surely require tools, materials, and an Extended **Trade (Engineering)** Test, assuming it is possible at all. » — EW 19 l.143
+
+> « The alternate Steam Tank load-outs listed below can be used for making modifications to the Emperor's Wrath, or to represent the configurations of other Steam Tanks listed on pages 4-5. » — EW 19 l.145
+
+> « Aside from swivel guns,which are mounted to the sides, each of these weapons replaces the Helblaster tri-gun installed on the Emperor's Wrath by default. Steam cannons and steam mortars are described in the table on page 25. » — EW 20 l.5
+
+> « This crude weapon, little more than a glorified battering ram, is typically only used when all available steam-power artillery has been destroyed or run out of ammunition. Nonetheless, it has a celebrated history, first adopted by Leonardo's favourite student Heinrich Woolendurst centuries ago. Nowadays, this variant of Steam Tank is known as the Sigmar's Hammer, after the most recent Steam Tank to adopt the configuration. » — EW 20 l.9
+
+> « Steam Tanks with a reinforced prow gain +10 Toughness, and increase the Weapon Damage for ramming attacks to +12. » — EW 20 l.11
+
+> « If a Steam Tank is open-topped, it may install two guns atop its side barriers, as an additional form of anti-personnel protection. Unlike other main weapons, swivel guns do not cost Steam Points to fire, do not replace the Steam Tank's existing main weapon, and can be turned to fire in any direction. » — EW 20 l.15
+
+> « Each of these modifications alters the top of the Steam Tank, where the steam gun turret of the Emperor's Wrath is usually installed. » — EW 20 l.19
+
+| Modification | Requirements | EW 20 l.23 |
+|---|---|---|
+| Steam cannon | Replaces Helblaster tri-gun | EW 20 l.26 |
+| Steam mortar | Replaces Helblaster tri-gun, requires open-top (below) | EW 20 l.27 |
+| Reinforced prow | Replaces Helblaster tri-gun | EW 20 l.28 |
+| Swivel guns | Requires open top (below) | EW 20 l.29 |
+| Bazalgette gun-ring | Replaces steam gun | EW 20 l.31 |
+| Install fighting platform | Replaces turret and steam gun | EW 20 l.33 |
+| Open top | Replaces turret and steam gun | EW 20 l.34 |
+
+> « Properly known as 'Bazalgette's exalted-velocity fusillade of ultra-rotary unleashment', this extraordinarily impractical weapon consists of a circular mount with 24 handguns in concentric circles, all fired within seconds by turning a crank which spins the firing mechanism. Its devastating rate of fire cannot compensate for its appalling reload time, but the maverick engineers under Baron von Helsing labour tirelessly to devise a solution. » — EW 20 l.42
+
+> « Bazalgette gun-rings use the profile of a handgun (**WFRP**, page 295), with the *Blast 2*, *Impact* (replaces Damaging), *Repeater 2*, and *Reload 12* (replaces *Reload 3*) Qualities and Flaws. » — EW 20 l.44
+
+> « A Steam Tank's turret may be removed to reduce its weight, remove a target for boarders, or improve its exterior transport capacity (at the cost of interior transport capacity — see page 21 for details). » — EW 20 l.48
+
+> « Inspired by the design of the horse-drawn Imperial war wagon, a fighting platform erects a defensive perimeter around the edge of a Steam Tank's topside. As well as providing cover, it gives mounted engineers something to brace against, allowing them to stand atop the Steam Tank without falling off when it moves. » — EW 20 l.52
+
+> « Characters riding upon a fighting platform gain the benefit of hard cover (–30 to hit) from enemy attacks. Characters atop a fighting platform cannot make melee attacks against an enemy on foot unless they are wielding a weapon with Reach Long or greater, but gain +20 to hit when using those weapons. » — EW 20 l.54
+
+> « Removing the roof of a Steam Tank entirely exposes its crew to much greater dangers, but also permits the vehicle to mount indirect-fire weaponry that shoots in a high arc. This modification reduces the Steam Tank's Toughness and Wounds by 20, and permits enemies to make attacks against its crew directly. Crew targeted by attacks from outside the Steam Tank gain the benefit of hard cover (–30 to hit). » — EW 20 l.58
+
+> « Each of these modifications applies tweaks to a Steam Tank's boiler, its most essential component. » — EW 20 l.62
+
+> « Instead of directing excess steam through the vehicle's chimney (producing its signature 'whistle'), this modification blasts superheated water out the Steam Tank's flanks, leading to screaming, scalding death for any foe who gets too close. When a Character operating the Steam Tank's engineering systems successfully Tests to reduce the Steam Tank's Steam Points, all creatures within 3 yards of the vehicle (including those on top, but excluding those inside) suffer d10 Damage, modified by the defender's Toughness Bonus, but ignoring deductions from Armour. » — EW 20 l.66
+
+> « This modification, most renowned for its attachment to the Steam Tank Deliverance, couples a second carriage to the back of the vehicle. This carriages contains an overflow water tank, allowing the Steam Tank to consume greater quantities of steam power for the operation of more powerful weaponry. » — EW 20 l.70
+
+> « A Steam Tank with an additional boiler carriage raises its Maximum Pressure rating by +5, but reduces its movement speed (in and out of combat) by 50%. In addition, called shots against the Steam Tank's boiler do not suffer a –20 penalty on attack Tests. » — EW 20 l.72
+
+> « This tool of last resort is used by vengeful engineer commanders who are determined to take as many foes as possible with them, and to protect the Empire's technological secrets from falling into enemy hands. As an Action, a Character operating a Steam Tank's engineering system may make a **Challenging (+0) Trade (Engineering)** Test to immediately inflict the Meltdown Steam Tank Mishap on the vehicle. The Damage inflicted by this Mishap is also inflicted on all creatures within 3 yards of the vehicle. » — EW 20 l.76
+
+---
+
+## Une réserve d'Avantages pour un groupe — GMB 19
+
+**Source :** GMB 19 l.15-18
+
+### Règle
+
+#### Grands combats › Une réserve pour un groupe d'ennemis
+
+**Dès une dizaine de combattants**, mets en commun les Avantages d'un groupe qui se bat ensemble. Tous ses membres en profitent. (GMB 19 l.15, GMB 19 l.18) <!-- 4e -->
+
+- **On les gagne comme d'habitude**, mais pas plus par Round que le Bonus d'Initiative du groupe. (GMB 19 l.18) <!-- 4e -->
+- **Quand un membre devrait tout perdre**, le groupe en perd 2 et garde le reste. (GMB 19 l.18) <!-- 4e -->
+
+**Ou change plusieurs créatures en une seule *Nuée***, même des paysans ou des guerriers des clans. (GMB 19 l.17) <!-- 4e -->
+
+### Preuves
+
+> « The Advantage system works well when there are only a handful of combatants, but it quickly becomes unmanageable when there are ten or more Characters and Creatures all fighting together. In such situations, here are two approaches that work well: » — GMB 19 l.15
+
+> « Convert multiple Creatures into a Swarm. The Swarm rules (**WFRP**, page 342) are purposefully vague enough that they can be applied to any group of combatants, whether they are actually swarming creatures like rats, or just a rabble of peasants. Two Swarms of Clanrats backed up by a single Rat Ogre is a much more manageable encounter than managing 20 Clanrats individually. » — GMB 19 l.17
+
+> « Use Group Advantage. When there are multiple combatants working together as a group, you may abstract their Advantage into one single pool of Advantage that they all use. When you do this, generate Advantage as normal, but with a limit of Initiative Bonus gained per Round of combat, regardless of the source. Additionally, whenever a member of the group would lose all of their Advantage, the group loses 2 instead, keeping the remainder. » — GMB 19 l.18
+
+---
+
+## Armes à plusieurs effets — AA 08
+
+**Source :** AA 08 l.69-77, AA 08 l.212, AA 08 l.264, AA 08 l.272, AA 08 l.314, AA 08 l.343
+
+### Règle
+
+#### L'arme de mêlée › Choisir ce que fait ton arme
+
+**Si ses Atouts sont séparés par « ou »**, dis lequel tu prends avant de lancer les dés. Sans choix de ta part, c'est le premier. (AA 08 l.77)
+
+Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est toujours *Déséquilibré*, et tu frappes de la tête plate ou de la pointe. (AA 08 l.75)
+
+#### L'arme de mêlée › Cas à part
+
+- **Lance ou demi-lance de cavalerie**, un Round où tu n'as pas chargé : une arme improvisée. (AA 08 l.212)
+- **Fléau, sans sa Compétence** : *Dangereux*, et tous ses autres Atouts sont perdus. (AA 08 l.264)
+- **Parer de l'autre main** : avec Corps à corps (Parade) et une arme *Défensive* à une main, sans le malus de 20. (AA 08 l.272)
+- **Main gauche, sans Corps à corps (Parade)** : une simple dague. (AA 08 l.314)
+- **Épée bâtarde à une main**, avec Corps à corps (Base) : elle devient *Épuisante* et *Lente*. (AA 08 l.343)
+
+### Preuves
+
+> « Certaines armes ont un effet très différent selon la manière dont elles sont maniées. Par exemple, un marteau de guerre a généralement une face de tête contondante (ce qui lui permet d'utiliser l'Atout *Assommante*) et une autre face de tête pointue (ce qui lui permet d'utiliser l'Atout *Perforante*). Ces deux Atouts ne peuvent pas être employés simultanément, car celui qui tient l'arme essaie de frapper soit avec une face, soit avec l'autre. » — AA 08 l.69
+
+> « Les armes de ce type énumèrent leurs Atouts de manière particulière. Les Atouts qui s'appliquent systématiquement à l'arme sont indiqués en premier, puis viennent les Atouts optionnels entre lesquels le Personnage doit choisir. Les Atouts du marteau de guerre sont donc les suivants : » — AA 08 l.71
+
+> « *Déséquilibrée*, *Assommante* ou *Perforante* » — AA 08 l.73
+
+> « Cela signifie que l'arme est toujours *Déséquilibrée*, mais que celui qui la manie peut choisir d'utiliser *Assommante* ou *Perforante*. » — AA 08 l.75
+
+> « Ce choix doit être effectué avant tout jet effectué pour déterminer le Succès de l'attaque. Si pour une raison quelconque, le Joueur ne choisit pas quel Atout employer, l'attaque applique le premier des Atouts optionnels (*Assommante* dans le cas du marteau de guerre). » — AA 08 l.77
+
+> « \* Les lances de cavalerie et les demi-lances de cavalerie sont considérées comme des armes improvisées si vous les utilisez lors d'un Round où vous n'avez pas Chargé. » — AA 08 l.212
+
+> « Les fléaux sont des armes puissantes, mais sans entraînement spécialisé, celui qui en manie un peut finir par se frapper lui-même aussi souvent que son adversaire. Les Personnages dépourvus de la Compétence Corps à Corps (Fléau) ajoutent le Défaut d'arme *Dangereuse* à leurs fléaux, et perdent tout autre Atout d'arme que le fléau peut posséder. » — AA 08 l.264
+
+> « Toute arme à une main dotée de l'Atout *Défensive* peut être utilisée avec Corps à Corps (Parade). Quand vous utilisez Corps à Corps (Parade), vous pouvez vous opposer à une attaque portée avec une arme sans la pénalité habituelle de -20 liée à l'utilisation de votre main secondaire (voir page 161 de **WFJDR**). » — AA 08 l.272
+
+> « Un combattant qui ne possède pas la Compétence Corps à Corps (Parade) peut tout de même utiliser une main gauche, mais dans ce cas, elle devient une dague et perd l'Atout *Défensive*. » — AA 08 l.314
+
+> « **Épée bâtarde :** aussi appelée épée à une main et demie, l'épée bâtarde est plus longue et plus lourde qu'une lame ordinaire, mais plus courte et plus légère qu'une zweihänder. Un combattant possédant la Compétence Corps à Corps (Base) peut utiliser une épée bâtarde comme une arme à une main, mais elle acquiert alors les Défauts *Épuisante* et *Lente*. » — AA 08 l.343

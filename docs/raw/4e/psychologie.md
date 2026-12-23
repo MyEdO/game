@@ -42,6 +42,7 @@
 - [État Brisé — lien avec la Psychologie](#état-brisé--lien-avec-la-psychologie)
 - [Détermination contre la Psychologie](#détermination-contre-la-psychologie)
 - [Table récapitulative](#table-récapitulative)
+- [Mort héroïque — GMB 23](#mort-héroïque--gmb-23)
 
 ---
 
@@ -829,3 +830,25 @@ Cette immunité ne supprime pas les afflictions déjà actives de façon permane
 Les créatures qui portent les traits Peur, Terreur, Immunité Psychologique, Frénésie, Haine ou Animosité dans leur statbloc sont listées dans le bestiaire du jeu. Ce document couvre la **règle** ; les **instances** (quelle créature porte quel Indice) appartiennent au futur `bestiaire.md`.
 
 **Voir aussi** : futur `bestiaire.md`
+
+---
+
+## Mort héroïque — GMB 23
+
+**Source :** GMB 23 l.5, GMB 23 l.23-25
+
+### Règle
+
+#### Tenir bon › Le souvenir d'une mort héroïque, règle optionnelle
+
+**Tu as vu un compagnon mourir en héros**, par exemple en se sacrifiant pour vous. Dans une situation qui y ressemble, tu as +20 à tes Tests de Psychologie. (GMB 23 l.23)
+
+**Exemple :** Daenar a retenu seule des peaux-vertes pour laisser fuir le groupe. Des mois plus tard, les siens sont de nouveau encerclés par des peaux-vertes : ils ont le bonus. (GMB 23 l.25)
+
+### Preuves
+
+> « There are a few instances where Character death is the most interesting thing that could happen to them. These moments should come with buy-in from the Player controlling that Character. In this case, a Player should feel empowered, if they so wish, to ignore their Fate Points, and accept that their Character's story has come to an end. The three most obvious examples are: **self-sacrifice**, **prophetic**, and **no-way-out** deaths. » — GMB 23 l.5
+
+> « Characters who witness a heroic death, such as through self-sacrifice, are changed forever and that memory works to embolden their spirits in times of greater peril. When a Character encounters a situation similar to the heroic death, they gain a +20 bonus to Psychology Tests as they recall the heroic deed. » — GMB 23 l.23
+
+> « **Example:** *Daenar, seeing the inevitability of the on-coming Greenskin charge, and the perilous situation her companions are in, decides to hold them back long enough for the rest of her party to cross a rope bridge, cut it loose, and escape. Daenar stands her ground, draws her bow, and shouts at her companions to run. Months later, surrounded by Greenskins once more, Nils, Ezra, and Adelheidi recall the bravery of their fallen comrade, and are encouraged to press on because of it*. » — GMB 23 l.25
