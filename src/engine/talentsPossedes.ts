@@ -130,6 +130,11 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
+/** Les Domaines arcaniques que `c` pratique : la spécialisation de chacun de ses Talents de lanceur `arcane`, dans leur ordre.
+ *  LDB 46 l.12-14 */
+export const domainesPratiques = (c: PorteurDeTalents, cat: Catalogue): string[] =>
+  effectiveTalents(c, cat).flatMap((t) => (t.spec && entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'arcane' ? [t.spec] : []));
+
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).

@@ -65,7 +65,7 @@ function rendu() {
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard/i],
-    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^tirageDeDivinite\b/i],
+    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^tirageDeDivinite\b|^muet\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort/i],
     ['Monnaie, bourse, argent', /monnaie|bourse|sous? de cuivre|pistole|couronne d'or/i],

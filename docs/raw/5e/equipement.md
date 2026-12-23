@@ -277,6 +277,8 @@ La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX
 
 Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
 
+Ces objets se lient au Domaine d’un Collège et ne servent que lui, sans malus pour un autre (`CRB 099 l.9-11`).
+
 > « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-protheses-et-objets-magiques-regles-d-objet)

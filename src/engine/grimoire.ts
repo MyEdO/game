@@ -23,6 +23,7 @@ import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
+import { domainesPratiques } from './talentsPossedes';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
@@ -152,7 +153,7 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const sp = entreeDe('spells', spell.id, cat);
   const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : [];
-  const pratiques = casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : []));
+  const pratiques = domainesPratiques(c, cat);
   return (admis === null ? pratiques[0] : admis.find((d) => pratiques.includes(d))) ?? spell.domainId?.id;
 }
 

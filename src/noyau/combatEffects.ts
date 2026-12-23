@@ -198,14 +198,11 @@ import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt }
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, embarquerDesVivres, rationsDuVivre, retirerDuVivre, type Besoin } from '../engine/provisions';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
-import { formatMoney, toBrass, fromBrass } from '../engine/money';
+import { toBrass, fromBrass } from '../engine/money';
 import {
-  metaDuPrix,
   payerLePrix,
   prixDeLEtape,
   prixHorsChoix,
-  refusDuPrix,
-  resoudreLePrix,
   condCtx,
   conditionCtxDe,
   totalDesBourses,
@@ -237,6 +234,7 @@ import {
   leafOpsCtx,
   lierLesTirages,
   EMPTY_FLOW,
+  optionDOffice,
   testFlow,
   type ArretDeFlow,
   type ResteDuFlow,
@@ -319,7 +317,8 @@ import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
-import { composerLeJet, ouiOuNon, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
+import { offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type OptionDuNoeud, type OptionPortee } from './choixDeFlow';
+import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { flowStakeRef } from '../data';
 import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
@@ -1878,9 +1877,8 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         if (differe) return differe;
         const after = reste();
         return ouvrir(() => demanderLesVolontaires(get, set, groupeDuFlow(), volontaires, {
-          choiceYes: { kind: 'effet', effet: node.effet },
           ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
-        }, label, undefined, issue), after, after);
+        }, ouiOuNon({ kind: 'effet', effet: node.effet }), label, undefined, issue), after, after);
       }
       batch.push(node.effet);
       return undefined;
@@ -1918,7 +1916,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     },
     choix: (node, reste) => {
       const after = reste();
-      return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, porteur, issue), after, { kind: 'sequence', etapes: [node.non ?? EMPTY_FLOW, after] });
+      return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, conditions(), porteur, issue), after, { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] });
     },
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
@@ -1941,40 +1939,39 @@ const refusDuBienALaisser = (f: Flow | undefined, decideur: Combatant, cat: Cata
 
 /**
  * Ouvre la DÉCISION d'un nœud `choix` d'un Flow de scène (`runFlow`) : une étape de choix `choixDeFlux`
- * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient, résolu par `membreParId`), sinon au MENEUR du groupe, oui / renoncer,
- * porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. Un porteur qu'aucun siège ne tient
- * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
- * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), un
- * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
- * la branche « non » se joue alors. Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
+ * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient, résolu par `membreParId`), sinon au MENEUR du groupe, ses
+ * options ouvertes (`optionsOuvertes`, sous les Conditions `cc` du Flow, sans coût d'Avantage, LDB 14 l.219),
+ * porteuse de la suite (`differeLaSuite`), dont l'applier joue l'option. Un porteur qu'aucun siège ne tient
+ * (`tenuParUnHumain`) se résout d'office et prend la première (`defaultChoice`), comme la décision automatique d'un choix de
+ * combat (`resolveFlowChoice`). `false` quand rien ne se choisit : la dernière option seule ouverte, ou personne pour
+ * décider — elle se joue alors (`optionDOffice`). Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
  * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
  * ouvert (`perHero`), dans l'ordre des héros placés. ADE3 09 l.139
  */
-function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
+function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
   if (node.unanime) {
     const s = get();
     const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
     const investi = (ref && entrepriseDe(s, ref)?.investi) ?? {};
     const votants = herosPlaces(s).filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
     return demanderLesVolontaires(get, set, votants, node.invite, {
-      choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowUnanime: true,
+      flowUnanime: true,
       ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
-    }, label, node.icon, issue);
+    }, node.options, label, node.icon, issue);
   }
   const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
-  if (node.coutEnAvantage != null || !decideur) return false;
-  const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
-  if (prix && refusDuPrix(get(), prix)) return false;
-  const [oui, non] = ouiOuNon(prix && formatMoney(prix.montant));
+  if (!decideur) return false;
+  const { catalogue } = get();
+  const derniere = optionDOffice(node.options);
+  const ouvertes = optionsOuvertes(get(), node, decideur.id, (o) => o === derniere || (o.coutEnAvantage == null && (!o.quand || evalCondition(o.quand, cc, catalogue))));
+  if (ouvertes.length < 2) return false;
+  const { options, optionsDuChoix } = offreDesOptions(ouvertes, catalogue);
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
-    options: [
-      { ...oui, ...detailDeBranche(node.oui, get().catalogue) },
-      { ...non, ...detailDeBranche(node.non, get().catalogue), ...refusDuBienALaisser(node.non, decideur, get().catalogue) },
-    ],
-    defaultChoice: 'oui',
-    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(issue !== undefined ? { issue } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
+    options: options.map((o, i) => ({ ...o, ...detailDeBranche(optionsDuChoix[i].flow, catalogue), ...(o.key === derniere.id ? refusDuBienALaisser(derniere.flow, decideur, catalogue) : {}) })),
+    defaultChoice: options[0].key,
+    meta: { differeLaSuite: true, optionsDuChoix, flowLabel: label, ...(issue !== undefined ? { issue } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
   });
   return true;
 }
@@ -2097,24 +2094,25 @@ export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: Pl
 }
 
 /**
- * Pose la question `question` à chacun des `votants`, en série, à son siège (étapes `volontaireDeFlux`, « non » par
- * défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de `suite`, en
- * joue l'agrégat : la feuille `choiceYes` sur ceux qui ont dit oui, ou, au vote unanime (`flowUnanime`), la branche
- * `choiceYes` si tous l'ont dit, `choiceNo` sinon. `false` sans votant. MDG 15 l.196 ; ADE3 09 l.139
+ * Pose la question `question` à chacun des `votants`, en série, à son siège (étapes `volontaireDeFlux`, la dernière des
+ * `options` par défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de
+ * `suite`, en joue l'agrégat : la feuille de la première option sur ceux qui l'ont prise, ou, au vote unanime
+ * (`flowUnanime`), l'option que tous ont prise, sinon la dernière. `false` sans votant. MDG 15 l.196 ; ADE3 09 l.139
  */
 function demanderLesVolontaires(
   get: Get, set: SetFn, votants: readonly Combatant[], question: string,
-  suite: Pick<CascadeStepMeta, 'choiceYes' | 'choiceNo' | 'flowUnanime' | 'flowPorteur'>,
+  suite: Pick<CascadeStepMeta, 'flowUnanime' | 'flowPorteur'>, options: readonly OptionDuNoeud[],
   label: string, icon: IconId | undefined, issue?: IssueDeTest,
 ): boolean {
   if (!votants.length) { get().ecrireAuJournal(entreeDeSansObjet(dataLabel(question), { motif: 'sansVolontaire' })); return false; }
-  const meta = { differeLaSuite: true as const, ...suite, flowLabel: label, ...(issue !== undefined ? { issue } : {}) };
+  const offre = offreDesOptions(options.map((option) => ({ option })), get().catalogue);
+  const meta = { differeLaSuite: true as const, ...suite, optionsDuChoix: offre.optionsDuChoix, flowLabel: label, ...(issue !== undefined ? { issue } : {}) };
   const serie = idDansLaSequence(get, `volontaireDeFlux-${question}`, 'test');
   const etapes = votants.map((h, i) => choiceStep({
     id: `${serie}-${h.id}`, kind: 'volontaireDeFlux', actorId: h.id, icon: icon ?? 'interface/reflexion',
     label: stepPrecision(dataLabel(question), nomDe(h)),
-    options: ouiOuNon(),
-    defaultChoice: 'non',
+    options: offre.options,
+    defaultChoice: optionDOffice(options).id,
     ...(i === votants.length - 1 ? { meta } : {}),
   }));
   openSequence(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
@@ -3963,15 +3961,16 @@ export const TABLES = {
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
     },
-    /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et l'issue
+    /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : l'option choisie, sous le libellé et l'issue
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */
     choixDeFlux: (get, set, step) => {
-      if (step.chosen !== 'oui' && step.chosen !== 'non') return;
+      const prise = optionPrise(step);
+      if (!prise) return;
       const porteur = step.meta?.flowPorteur;
-      const prix = step.chosen === 'oui' ? prixDeLEtape(get(), step.meta, porteur?.heroId ?? step.actorId) : undefined;
+      const prix = prixDeLEtape(get(), prise, porteur?.heroId ?? step.actorId);
       const refus = prix ? payerLePrix(get, set, prix, { libelle: dataLabel(step.meta?.flowLabel ?? step.label) }) : null;
       if (refus) refuserGeste(get, set, refus);
-      const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
+      const branche = (refus ? optionDOffice(step.meta!.optionsDuChoix!) : prise).flow ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, porteur, step.meta?.issue));
       return { applique: [] };
     },
@@ -4000,22 +3999,23 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
-     *  sur chaque héros qui a dit oui, ou, au vote unanime (`flowUnanime`), la branche « oui » si tous l'ont dit, « non »
-     *  sinon ; la continuation est la suite confiée à l'étape. MDG 15 l.196 ; ADE3 09 l.139 */
+     *  de la première option sur chaque héros qui l'a prise, ou, au vote unanime (`flowUnanime`), l'option que tous ont
+     *  prise, sinon la dernière ; la continuation est la suite confiée à l'étape. MDG 15 l.196 ; ADE3 09 l.139 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
-      if (step.chosen !== 'oui' && step.chosen !== 'non') return;
+      if (step.chosen === undefined) return;
       const meta = step.meta;
       if (!meta?.differeLaSuite) return { applique: [] };
       const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
       const voix = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(serie));
-      const feuilles = (feuille: Flow | undefined): Flow => {
+      const offertes = meta.optionsDuChoix ?? [];
+      const feuilles = ({ id, flow: feuille }: OptionPortee): Flow => {
         if (feuille?.kind !== 'effet' || feuille.effet.type !== 'ops') return EMPTY_FLOW;
         const e = feuille.effet;
-        const oui = voix.filter((x) => x.chosen === 'oui' && x.actorId).map((x) => x.actorId!);
+        const oui = voix.filter((x) => x.chosen === id && x.actorId).map((x) => x.actorId!);
         if (!oui.length) get().ecrireAuJournal(entreeDeSansObjet(dataLabel((e.on as CibleDeVolontaires).volontaires), { motif: 'sansVolontaire' }));
         return { kind: 'sequence', etapes: oui.map((heroId) => ({ kind: 'effet', effet: { ...e, on: 'heros', heroId } })) };
       };
-      const branche = meta.flowUnanime ? (voix.every((x) => x.chosen === 'oui') ? meta.choiceYes : meta.choiceNo) : feuilles(meta.choiceYes);
+      const branche = meta.flowUnanime ? (offertes.find((o) => voix.every((x) => x.chosen === o.id)) ?? optionDOffice(offertes)).flow : feuilles(offertes[0]);
       const porteur = meta.flowPorteur;
       jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, porteur, meta.issue));
       return { applique: [] };

@@ -60,18 +60,11 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
 }
 
-/** Modificateur COURANT des Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`), lu par le jet
- *  naturel d'Incantation (`jetNaturelDIncantation`) et l'étape de Focalisation (`etapeDeFocalisation`). 0 hors combat
- *  ou option inactive (`battle.windsOfMagic` absent). */
-export function windsMagicModOf(battle: Jeu['battle']): number {
-  return battle?.windsOfMagic?.mod ?? 0;
-}
-
-/** La ligne des Vents COURANTS qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement révélés
- *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
-export function ventsAnnonces(battle: Jeu['battle'], jete: boolean): ModLine | null {
+/** La ligne des Vents COURANTS qu'annonce un jet d'Incantation ou de Focalisation : au `lanceur` qui les a
+ *  perçus avant le dé, à tous une fois le dé tombé. `null` sans Vents actifs. LDB 46 l.179-190 */
+export function ventsAnnonces(battle: Jeu['battle'], lanceur: string, jete: boolean): ModLine | null {
   const vents = battle?.windsOfMagic;
-  return vents && (jete || vents.revealed) ? windsModLine(vents) : null;
+  return vents && (jete || vents.revealed.includes(lanceur)) ? windsModLine(vents) : null;
 }
 
 /**

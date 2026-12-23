@@ -6,7 +6,7 @@
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
 import { Combatant, ItemInstance, type EffectSource } from './types';
-import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
+import { avecLArgument, parOption, type Flow, type EffectOp, walkFlow } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { resolveFormula } from './formule';
 import { RNG } from './dice';
@@ -199,7 +199,7 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(bake) };
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
-      case 'choix': return { kind: 'choix', invite: f.invite, ...(f.coutEnAvantage != null ? { coutEnAvantage: f.coutEnAvantage } : {}), ...(f.prix ? { prix: f.prix } : {}), ...(f.icon ? { icon: f.icon } : {}), oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
+      case 'choix': return parOption(f, bake);
     }
   };
   return bake(flow);

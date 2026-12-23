@@ -314,6 +314,7 @@ import {
   spellTargetCount,
   consignerLaPriere,
   castBlockedBy,
+  muetPar,
   prayerSinLock,
   prayerTalentMissing,
   prayerBannedOn,
@@ -416,7 +417,8 @@ import {
   testFlow,
   type FlowTest,
 } from '../engine/flowCore';
-import { combatConditionCtx } from './combat/flowEval';
+import { combatConditionCtx, optionsAdmises } from './combat/flowEval';
+import { ouiOuNon } from './choixDeFlow';
 import {
   applyOps,
   opSansObjet,
@@ -514,7 +516,7 @@ import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge, roundsDeFocalisationAttendus } from './progresEtendu';
-import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
+import { touchActors, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
@@ -855,7 +857,7 @@ import {
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, meilleureOption, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import { deMax, type DiceSpec, type RNG } from '../engine/dice';
@@ -2308,7 +2310,7 @@ export function casesDeLaFuite(scene: Scene, battle: BattleState, mover: Combata
  *  `coutEnAvantage: 1` (`acheterUneAttaque`). CRB 035 l.57 ; CRB 037 l.21 */
 const creneauDeFuite = (): Flow => ({
   kind: 'choix', invite: tr('cs.fuiteCreneau'), icon: 'action/attaque-gratuite',
-  oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } },
+  options: ouiOuNon({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } }),
 });
 
 /** L'attaque de l'autre main qui suit le coup de `attacker` à l'arme `arme` contre `cible`, au cœur qui la joue : un
@@ -2322,7 +2324,7 @@ function offrirLaSecondeArme(get: Get, set: SetFn, attacker: Combatant, cible: C
   const fa: FreeAttackFreeze = { targetId: cible.id, cap: (attacker.freeAttacksThisRound?.['secondeArme'] ?? 0) + 1, key: 'secondeArme', apresLeCoup: { armeUid: arme.uid, touche } };
   const creneau: Flow = {
     kind: 'choix', invite: tr('cs.secondeArme'), icon: 'action/attaque-gratuite',
-    oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'autreMain', when: 'immediate', coutEnAvantage: secondeArmeSansMomentum(attacker, cat) ? 0 : 1 }] } },
+    options: ouiOuNon({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'autreMain', when: 'immediate', coutEnAvantage: secondeArmeSansMomentum(attacker, cat) ? 0 : 1 }] } }),
   };
   if (!flowOffreUneAttaqueGratuite(get, attacker, creneau, fa)) return false;
   runCombatFlow({ get, set, target: attacker, caster: attacker, label: tr('cs.secondeArme'), freeAttack: fa }, creneau);
@@ -6802,7 +6804,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
  *  (`castContextMods` et Vents Tourbillonnants), la mer, la magie du lieu, et sa résolution en Projectile (`missile`). Une ZdE
  *  non posée n'a ni cible désignée (aucun ward individuel) ni Projectile : ses Dégâts se dérivent du même jet à la pose
  *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR), et
- *  avant le dé (`jete` faux : les seuls Vents révélés, `ventsAnnonces`) par l'aperçu (`previewCast`) et l'estimation de
+ *  avant le dé (`jete` faux : les seuls Vents que `lanceur` a perçus, `ventsAnnonces`) par l'aperçu (`previewCast`) et l'estimation de
  *  l'IA (`buildAiInput`).
  *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 */
 export function jetNaturelDIncantation(
@@ -6810,7 +6812,7 @@ export function jetNaturelDIncantation(
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagicEnvironment; missile: boolean } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible }, cat);
-  const vents = ventsAnnonces(s.battle, jete);
+  const vents = ventsAnnonces(s.battle, lanceur.id, jete);
   const missile = p.missile && !sansCible;
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
   return {
@@ -6854,12 +6856,14 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), verrou de Péché du
- *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.402), mains prises pour lire au grimoire (`refusDeLireAuGrimoire`,
+ *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), privation de parole (`muetPar`), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.402), mains prises pour lire au grimoire (`refusDeLireAuGrimoire`,
  *  LDB 47 l.21), en combat celles du set actif comprises (`enCombat`). */
 function refusDIncanter(caster: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue): RaisonDuRefus | null {
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
+  const muet = muetPar(caster, cat);
+  if (muet) return { motif: 'muet', qui: nomDe(caster), par: dataLabel(muet) };
   const blocked = castBlockedBy(caster, priere ? 'priere' : 'langue', cat);
   if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
   if (!priere && spell.cn === null) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
@@ -6876,6 +6880,15 @@ export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Co
   return refusDIncanter(lanceur, spell, !!s.battle, cat)
     ?? castTargetBlock(() => s, lanceur, spell, cible)?.refus
     ?? null;
+}
+
+/** L'option de l'effet racine `choix` retenue à l'ouverture de l'incantation : la première admise, la meilleure pour un
+ *  lanceur que le moteur conduit (`meilleureOption`). VDM 09 l.311 */
+function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<PendingCast, 'effetAuChoix'> {
+  if (spell.effects?.kind !== 'choix') return {};
+  const admises = optionsAdmises(spell.effects.options, caster, target, catalogueDu(s));
+  const retenue = aiDriven(s, caster) ? meilleureOption(caster, admises, (o) => o.flow, [target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: catalogueDu(s) }) : admises[0];
+  return { effetAuChoix: retenue.id };
 }
 
 /** Ouvre la modale d'incantation (jet différé, façon attaque) : pose `pendingCast` sans lancer. */
@@ -6899,7 +6912,7 @@ export function castSpell(
   set({
     pendingCast: {
       casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(spell),
-      result: null, ...(canCastFromGrimoire(caster, spell, get().catalogue) ? { grimoire: true } : {}),
+      result: null, ...optionDeDepart(get(), caster, target, spell), ...(canCastFromGrimoire(caster, spell, get().catalogue) ? { grimoire: true } : {}),
     },
   });
   openCastCascade(get, set, caster); // « Une situation = une modale » : hôte la situation d'incantation dans la cascade
@@ -6957,9 +6970,10 @@ const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetDuJet => {
   return { skill: test.skill, characteristic: castingCharKey(c, test, cat) };
 };
 
-/** Qui peut jeter le Test de Contre-sort ou de dissipation : la définition de l'incantation. LDB 46 l.156, l.160 ;
+/** Qui peut jeter le Test de Contre-sort ou de dissipation : la définition de l'incantation, la parole (`muetPar`), et nul
+ *  effet qui l'interdit (`castBlockedBy`). LDB 46 l.156, l.160 ; ADE3 56 l.137 ;
  *  https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717 */
-const tenteLeContreSort = (cat: Catalogue) => (c: Combatant): boolean => knowsCastingSkill(c, incantationArcane().skill, cat);
+const tenteLeContreSort = (cat: Catalogue) => (c: Combatant): boolean => knowsCastingSkill(c, incantationArcane().skill, cat) && !muetPar(c, cat) && !castBlockedBy(c, 'dissipation', cat);
 
 /** Ce que la valeur du Contre-sort de `c` fond hors du Test (`castingValue`) : ses contrecoups et son Avantage. LDB 46 l.125 */
 const lignesDuContreSort = (cat: Catalogue) => (c: Combatant): ModLine[] =>
@@ -7140,7 +7154,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   set({
     pendingCast: {
       casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: toucheParLIncantation(spell),
-      result: null, ...(canCastFromGrimoire(caster, spell, get().catalogue) ? { grimoire: true } : {}),
+      result: null, ...optionDeDepart(get(), caster, caster, spell), ...(canCastFromGrimoire(caster, spell, get().catalogue) ? { grimoire: true } : {}),
       zone: { center: null },
     },
   });
@@ -7408,7 +7422,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
     const rounds = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue)
-      ? roundsDeFocalisationAttendus(enemy, data, jetNaturelDeFocalisation(get(), enemy, data, get().catalogue), get().catalogue) : null;
+      ? roundsDeFocalisationAttendus(enemy, data, jetNaturelDeFocalisation(get(), enemy, data, get().catalogue, false), get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
       : rounds !== null ? { rounds, landProbNI0: chancesContre({ ...enemy, focus: { spell: data.id, dr: garanti(niSansFocalisation(data, enemy, lieu, get().catalogue), data.id, 'NI du Sort focalisable') } }) }
         : 'none';
@@ -7653,13 +7667,13 @@ export function overcastTargetCandidates(
   });
 }
 
-/** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : la branche de son effet racine `choix`
- *  qu'il retient (`effetAuChoix`, `oui` par défaut ; VDM 09 l.311), les options de Surincantation prises (`options` : leurs
+/** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son effet racine `choix`
+ *  qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.311), les options de Surincantation prises (`options` : leurs
  *  valeurs, sur les valeurs imprimées gardées en `initiales`, et leurs effets ; LDB 47 l.15-17), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427). */
 function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'> = {}, options: readonly OptionDuLancement[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
-  const retenu = e?.kind === 'choix' ? (choix.effetAuChoix === false ? e.non : e.oui) : e;
+  const retenu = e?.kind === 'choix' ? (e.options.find((o) => o.id === choix.effetAuChoix) ?? e.options[0]).flow : e;
   type Effets = NonNullable<SpellData['effects']>;
   const joues: Effets[] = [options.some((o) => o.remplace) ? undefined : retenu, ...options.map((o) => o.effects)].flatMap((f) => f ?? []);
   const compose: Effets | undefined = joues.length > 1 ? { kind: 'sequence', etapes: joues.flatMap((f) => (f.kind === 'sequence' ? f.etapes : [f])) } : joues[0];
@@ -10880,19 +10894,16 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   return [...lignes, ...payerLesActions(get, set, [String(step.meta?.lanceur), ...participantsDuJet(step)], step.meta?.source)];
 }
 
-/** Le contexte du jet naturel de Focalisation de `spell` par `lanceur`, avant le dé : la mer, la magie du lieu, les lignes annoncées et leur
- *  somme (`castContextMods` sans cible, Vents Tourbillonnants révélés), et les Vents tus que le seul jet compte. Lu par
- *  l'étape (`etapeDeFocalisation`), le Round d'un Rituel d'interlude (`preJetDActivite`) et l'estimation de l'IA
- *  (`buildAiInput`). LDB 48 l.203, l.690 ; LDB 46 l.179-190 */
+/** Le contexte du jet naturel de Focalisation de `spell` par `lanceur` : la mer, la magie du lieu, ses lignes et leur somme
+ *  (`castContextMods` sans cible, Vents Tourbillonnants). Lu par l'étape (`etapeDeFocalisation`), le Round d'un Rituel d'interlude
+ *  (`preJetDActivite`), et avant le dé (`jete` faux :
+ *  les seuls Vents que `lanceur` a perçus) par l'estimation de l'IA (`buildAiInput`). LDB 48 l.203, l.690 ; LDB 46 l.179-190 */
 export function jetNaturelDeFocalisation(
-  s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue,
-): { sea: ReturnType<typeof seaMagicContext>; env: MagicEnvironment; mods: ModLine[]; extraMod: number; ventsTus: number } {
+  s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
+): { sea: ReturnType<typeof seaMagicContext>; env: MagicEnvironment; mods: ModLine[]; extraMod: number } {
   const ctx = castContextMods(s, lanceur, lanceur, spell, { skipWard: true }, cat);
-  const vents = ventsAnnonces(s.battle, false);
-  return {
-    sea: seaMagicContext(s), env: magieDuLieu(s), mods: vents ? [...ctx.mods, vents] : ctx.mods, extraMod: ctx.total + (vents?.value ?? 0),
-    ventsTus: windsMagicModOf(s.battle) - (vents?.value ?? 0),
-  };
+  const vents = ventsAnnonces(s.battle, lanceur.id, jete);
+  return { sea: seaMagicContext(s), env: magieDuLieu(s), mods: vents ? [...ctx.mods, vents] : ctx.mods, extraMod: ctx.total + (vents?.value ?? 0) };
 }
 
 /** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
@@ -10904,13 +10915,13 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const s = get();
   const cat = s.catalogue;
   const skill = garanti(focalisationTestee(lanceur, spell), lanceur.id, 'Compétence Focalisation du lanceur');
-  const { sea, env, mods, ventsTus } = jetNaturelDeFocalisation(s, lanceur, spell, cat);
+  const { sea, env, mods } = jetNaturelDeFocalisation(s, lanceur, spell, cat);
   const ni = garanti(niSansFocalisation(spell, lanceur, env, cat), spell.id, 'NI du Sort focalisé');
   const ctx = { spell, sea, env };
   const contrecoups = castPenaltyLine(lanceur, 'focalisation', undefined, cat);
   return monoStep({
     id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + ventsTus, dansLaValeur: contrecoups ? [contrecoups] : [], surLaCible: mods, ...(ventsTus ? { valeurEtrangere: true as const } : {}),
+    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat), dansLaValeur: contrecoups ? [contrecoups] : [], surLaCible: mods,
       surLeDR: lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),

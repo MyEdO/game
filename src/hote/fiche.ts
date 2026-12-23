@@ -1028,6 +1028,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
       : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
+    g.lier && listeDObjet('lier', t('ecran.objet.lier'), g.lier, cat),
     simple('sortir'),
     g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat),
     simple('poser'),

@@ -29,6 +29,6 @@ export function blocNeuf(kind: Exclude<FlowDeScene['kind'], 'sequence' | 'effet'
   switch (kind) {
     case 'si': return { kind: 'si', condition: { kind: 'flag', expr: '' }, alors: EMPTY_FLOW };
     case 'test': return noeudTestNeuf();
-    case 'choix': return { kind: 'choix', invite: '', oui: EMPTY_FLOW };
+    case 'choix': return { kind: 'choix', invite: '', options: [{ id: 'oui', label: 'Oui', flow: EMPTY_FLOW }, { id: 'non', label: 'Non' }] };
   }
 }

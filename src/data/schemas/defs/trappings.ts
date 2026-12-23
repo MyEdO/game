@@ -33,7 +33,7 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
+import { flowHasFreeAttack, flowHasTest, optionDOffice } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import {
@@ -151,10 +151,17 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche, site) => {
   const refus = refusDeLObjetHorsInventaire(branche.parent?.valeur);
   if (refus) return refus;
-  const chemin = site.chemin.slice(branche.chemin.length);
-  const feuille = chemin.indexOf('effet');
-  if (feuille >= 0 && chemin.slice(0, feuille).includes('oui'))
-    return 'La branche Oui d’un choix de consommation ne se joue pas hors combat.';
+  let valeur = branche.valeur;
+  let optionsLues: unknown[] | undefined;
+  for (const cle of site.chemin.slice(branche.chemin.length)) {
+    const porteur = valeur as Record<string | number, unknown>;
+    valeur = porteur[cle];
+    if (cle === 'options' && porteur.kind === 'choix') optionsLues = valeur as unknown[];
+    else if (optionsLues) {
+      if (valeur !== optionDOffice(optionsLues)) return 'Un choix de consommation ne joue hors combat que sa dernière option.';
+      optionsLues = undefined;
+    }
+  }
 });
 
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({

@@ -207,6 +207,8 @@ import {
   castAfterCrit,
   castInfoIsPrayer,
   incantationArcane,
+  castBlockedBy,
+  muetPar,
   knowsCastingSkill,
 } from '../engine/magic';
 import { type OvercastAxis, overcastSourceOf, overcastDurationParts } from '../engine/overcast';
@@ -367,6 +369,7 @@ import {
   refusDuChoixCritique,
   refusDuChoixDeCibles,
   refusDesOptionsDeSurincantation, refusDuPasDeSurincantation,
+  refusDeLOptionDuSort,
 } from './fenetreDIncantation';
 import { estCapDePoussee, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { optionsPrises } from '../engine/optionsDuLancement';
@@ -2450,6 +2453,10 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // LDB 46 l.160 ; LDB 09 l.30
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
+      const muet = muetPar(lanceur, s.catalogue);
+      if (muet) return void refuserGesteDuSiege(get, set, { motif: 'muet', qui: nomDe(lanceur), par: dataLabel(muet) });
+      const interdit = castBlockedBy(lanceur, 'dissipation', s.catalogue); // ADE3 56 l.137
+      if (interdit) return void refuserGesteDuSiege(get, set, { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) });
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
@@ -2752,9 +2759,10 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
         set({ pendingCast: { ...pc, choixDeCibles: id } });
       },
-      effetAuChoix: (oui) => {
-        const pc = get().pendingCast;
-        if (pc) set({ pendingCast: { ...pc, effetAuChoix: oui } });
+      effetAuChoix: (id) => {
+        if (refuseSi(get, set, (s) => refusDeLOptionDuSort(s, id))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'option du sort');
+        set({ pendingCast: { ...pc, effetAuChoix: id } });
       },
       directionDePoussee: (cap) => {
         if (refuseSi(get, set, (s) => refusDuCapDePoussee(s, cap)) || !estCapDePoussee(cap)) return;

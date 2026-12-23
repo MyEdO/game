@@ -235,7 +235,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
         ['effet', 'Effet', { kind: 'effet', effet: effet }],
         ['si', 'Si', { kind: 'si', condition: { kind: 'always' }, alors: vide }],
         ['test', 'Test', { kind: 'test', test: {}, reussite: vide, echec: vide }],
-        ['choix', 'Choix', { kind: 'choix', oui: vide, invite: '' }],
+        ['choix', 'Choix', { kind: 'choix', invite: '', options: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] }],
       ]);
       for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur, CAT), v.cle).toEqual([]);
     }

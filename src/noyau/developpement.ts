@@ -34,6 +34,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
+import { ouiOuNon } from './choixDeFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { avecLaPosition, avecLaReserve, effectifDeLaCompagnie } from './compagnies';
 import { carteQuittee } from './adhesions';
@@ -201,9 +202,9 @@ export function choixDesDestructions(s: Jeu & Partial<CatalogueDeLaPartie>, o: E
   const invite = t(o.substitution === 'unique' ? 'eff.destructions.aLaPlaceDeToutes' : 'eff.destructions.aLaPlace', {
     aLaPlace: aLaPlace.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
   });
-  if (o.substitution === 'unique') return { kind: 'choix', invite, oui: detruire(1, aLaPlace), non: detruire(o.n, o.sortes) };
+  if (o.substitution === 'unique') return { kind: 'choix', invite, options: ouiOuNon(detruire(1, aLaPlace), detruire(o.n, o.sortes)) };
   const lesDeux: Condition = { kind: 'all', of: [{ kind: 'etablissements', sortes: aLaPlace, min: 1 }, { kind: 'etablissements', sortes: o.sortes, min: 1 }] };
-  const uneSeule: Flow = { kind: 'si', condition: lesDeux, alors: { kind: 'choix', invite, oui: detruire(1, aLaPlace), non: detruire(1, o.sortes) }, sinon: detruire(1, o.sortes) };
+  const uneSeule: Flow = { kind: 'si', condition: lesDeux, alors: { kind: 'choix', invite, options: ouiOuNon(detruire(1, aLaPlace), detruire(1, o.sortes)) }, sinon: detruire(1, o.sortes) };
   return { kind: 'sequence', etapes: Array.from({ length: o.n }, () => uneSeule) };
 }
 

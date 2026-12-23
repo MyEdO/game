@@ -101,16 +101,16 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
   }
 }
 
-/** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque héros en action à
- *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun. LDB 46 l.179-190 */
+/** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque combattant en action
+ *  à Seconde vue, dont une réussite la révèle à lui seul ; rend le jet de chacun. LDB 46 l.179-190 */
 export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant }[] {
   const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
   const jets: { entree: EntreeDuJournal; porteur: Combatant }[] = [];
-  let revealed = false;
+  const revealed: string[] = [];
   for (const c of battle.combatants) {
-    if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
+    if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
     const res = rollTest({ porteur: c.id, teste: PERCEPTION }, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
-    revealed ||= res.success;
+    if (res.success) revealed.push(c.id);
     jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c });
   }
   battle.windsOfMagic = { roll, mod, revealed };

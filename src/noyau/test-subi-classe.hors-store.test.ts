@@ -113,7 +113,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
   if (f.kind === 'sequence') { f.etapes.forEach((s) => opsDesBranches(s, out)); return out; }
   if (f.kind === 'si') { opsDesBranches(f.alors, out); opsDesBranches(f.sinon, out); return out; }
   if (f.kind === 'test') { opsDesBranches(f.reussite, out); opsDesBranches(f.echec, out); return out; }
-  opsDesBranches(f.oui, out); opsDesBranches(f.non, out);
+  for (const o of f.options) if (o.flow) opsDesBranches(o.flow, out);
   return out;
 }
 

@@ -1783,40 +1783,50 @@
           "kind": "choix",
           "invite": "Renverser",
           "icon": "etat/a-terre",
-          "coutEnAvantage": 2,
-          "oui": {
-            "kind": "test",
-            "test": {
-              "characteristic": "force",
-              "skill": {
-                "id": "athletisme"
-              },
-              "opposed": {
-                "attacker": "force",
-                "attackerSkill": "athletisme",
-                "attackerLabel": "Force/Athlétisme"
-              }
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "a-terre"
-                    }
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "coutEnAvantage": 2,
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force",
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "opposed": {
+                    "attacker": "force",
+                    "attackerSkill": "athletisme",
+                    "attackerLabel": "Force/Athlétisme"
                   }
-                ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],
@@ -1880,22 +1890,32 @@
               "kind": "choix",
               "invite": "Ouvrir la plaie",
               "icon": "etat/hemorragique",
-              "coutEnAvantage": "$indice",
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "hemorragique"
-                      }
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "coutEnAvantage": "$indice",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "hemorragique"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           ]
         }

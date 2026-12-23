@@ -9,6 +9,7 @@
 import type { CodexRow, CodexSection } from './registry';
 import { opRows } from './opRows';
 import type { GameOp } from '../../engine/ops';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
@@ -21,7 +22,7 @@ import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import { libelleDElan } from '../../engine/elan';
-import { humanizeFlow, humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
+import { humanizeFlow, humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, optionsDites } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -60,13 +61,13 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return t(f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
-      const cout = coutAvantageTexte(f.coutEnAvantage);
-      return t('codex.tech.choix', {
-        cout: cout ? t('codex.tech.choix.cout', { cout: libelleDElan('cout', { cout }, cat) }) : '',
-        invite: f.invite,
-        oui: flowSummary(f.oui, etats, cat),
-        non: flowMuet(f.non) ? '' : t('codex.tech.choix.non', { non: flowSummary(f.non!, etats, cat) }),
-      });
+      return t('codex.tech.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
+        const cout = coutAvantageTexte(o.coutEnAvantage);
+        return t('codex.tech.choix.option', {
+          label: o.label, cout: cout ? t('codex.tech.choix.cout', { cout: libelleDElan('cout', { cout }, cat) }) : '',
+          effet: o.flow ? flowSummary(o.flow, etats, cat) : t('codex.flow.rien'),
+        });
+      }).join(' / ') });
     }
   }
 }
@@ -129,14 +130,10 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       return rows;
     }
     case 'choix': {
-      const rows: CodexRow[] = [];
-      const yes = flowOpRows(f.oui, etats, cat);
-      if (yes.length) rows.push({ t: 'sub', label: t('codex.describe.oui') }, ...yes);
-      if (f.non) {
-        const no = flowOpRows(f.non, etats, cat);
-        if (no.length) rows.push({ t: 'sub', label: t('codex.describe.non') }, ...no);
-      }
-      return rows;
+      return f.options.flatMap((o) => {
+        const rows = o.flow ? flowOpRows(o.flow, etats, cat) : [];
+        return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
+      });
     }
   }
 }

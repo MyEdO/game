@@ -44,7 +44,7 @@ export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProces
 
 /** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`), nées pour son héros
  *  `porteur`. */
-export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, porteur: Pick<Combatant, 'species' | 'career' | 'size'>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, porteur: Parameters<typeof contexteDeNaissanceDObjet>[0], rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   return buildInventory(possessionsAuxDes(d), rng, idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
 }
 

@@ -1706,22 +1706,32 @@
     "suiteDesRevenus": {
       "kind": "choix",
       "invite": "Tenter aussi un coup sur les routes ? Un jet sur la table du hors-la-loi en dira la suite, bonne ou mauvaise.",
-      "oui": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "tirageCommun",
-              "table": {
-                "id": "complications-des-revenus-de-hors-la-loi"
-              },
-              "cible": "heros"
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "complications-des-revenus-de-hors-la-loi"
+                  },
+                  "cible": "heros"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "id": "non",
+          "label": "Non"
         }
-      }
+      ]
     }
   },
   {
@@ -4848,22 +4858,32 @@
     "suiteDesRevenus": {
       "kind": "choix",
       "invite": "Tenter aussi un coup sur les routes ? Un jet sur la table du hors-la-loi en dira la suite, bonne ou mauvaise.",
-      "oui": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "tirageCommun",
-              "table": {
-                "id": "complications-des-revenus-de-hors-la-loi"
-              },
-              "cible": "heros"
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "complications-des-revenus-de-hors-la-loi"
+                  },
+                  "cible": "heros"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "id": "non",
+          "label": "Non"
         }
-      }
+      ]
     }
   },
   {

@@ -23,7 +23,7 @@ const SORT_A_CHOIX = {
   id: idDeFixture('spell', 'sort-a-choix'), type: 'spells', label: 'Sort à choix', ecole: 'sort', subType: null, family: 'arcane',
   cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   source: { book: 'livre-de-base', page: 1 },
-  effects: { kind: 'sequence', etapes: [poser('aveugle'), { kind: 'choix', invite: 'Assommer', oui: poser('sonne'), non: poser('a-terre') }] },
+  effects: { kind: 'sequence', etapes: [poser('aveugle'), { kind: 'choix', invite: 'Assommer', options: [{ id: 'oui', label: 'Oui', flow: poser('sonne') }, { id: 'non', label: 'Non', flow: poser('a-terre') }] }] },
 } as EntreeVivante<SpellData>;
 poserLeDataset('spells', (livre) => [...livre, SORT_A_CHOIX]);
 
@@ -48,7 +48,7 @@ describe('choix d’un Sort lancé hors combat', () => {
 
 describe('choix à coût d’Avantage hors combat (LDB 14 l.219)', () => {
   const flux: Flow = { kind: 'sequence', etapes: [
-    { kind: 'choix', invite: 'Dépenser un Avantage', coutEnAvantage: 1, oui: poser('a-terre'), non: poser('sonne') },
+    { kind: 'choix', invite: 'Dépenser un Avantage', options: [{ id: 'oui', label: 'Oui', coutEnAvantage: 1, flow: poser('a-terre') }, { id: 'non', label: 'Non', flow: poser('sonne') }] },
     poser('aveugle'),
   ] };
 

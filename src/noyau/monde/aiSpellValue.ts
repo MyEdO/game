@@ -32,6 +32,8 @@ import {
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
+import { garanti } from '../../lib/garanti';
+import { maxBy } from '../../engine/pick';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG, type RNG } from '../../engine/dice';
@@ -41,14 +43,15 @@ import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { evalCondition, spellOps } from '../../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, reecrireFlow, spellOps, type Flow } from '../../engine/flowCore';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
-import { combatConditionCtx } from '../combat/flowEval';
+import { combatConditionCtx, optionsAdmises } from '../combat/flowEval';
 import { etatExige } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 
 type SpellData = EntreeDuDataset<'spells'>;
+type FlowDeSort = Flow<unknown>;
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 const AVG_DR = 1;
@@ -197,7 +200,8 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat, undefined, drDOption);
+  const { effects } = sortDecide(caster, spell, [target], { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
+  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, spellOps(effects, 'target'), cat, undefined, drDOption);
 }
 
 /** MAL des ops `ops` de `caster` sur UNE cible (Blessures-équivalent) : leurs Dégâts et la menace de leur contrôle hostile ;
@@ -292,7 +296,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
     case 'blessureCritique':
       return 4;
-    case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
+    case 'castPenalty': case 'muet': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
       return formulaExpectation(op.amount, caster, cat, subject) !== 0 ? 2.5 : 0;
@@ -336,6 +340,39 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
   return Math.max(0.1, Math.min(0.95, 0.5 + (cc - def) / 200));
 }
 
+/** Valeur des effets `flow` joués par `caster` sur `sujets`, ses ops « au lanceur » comptées une fois. Une op de dégât ou
+ *  de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035 */
+function valeurDesEffets(caster: Combatant, flow: FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+  const cat = catalogueDu(ctx);
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
+  const hostile = (op: GameOp): boolean => opIsDamage(op) || opIsHostileControl(op, cat);
+  const surSesCibles = spellOps(flow, 'target');
+  let raw = 0;
+  for (const s of sujets) {
+    const sonCamp = !effectivelyHostile(caster, s);
+    for (const op of surSesCibles) if (!sonCamp || !hostile(op)) raw += opValue(op, caster, s, opCtx);
+  }
+  for (const op of spellOps(flow, 'caster')) if (!hostile(op)) raw += opValue(op, caster, caster, opCtx);
+  return raw;
+}
+
+/** De `options`, celle dont les effets (`flowDe`) valent le plus pour `caster` sur `sujets` ; à égalité, la première. */
+export function meilleureOption<O>(caster: Combatant, options: readonly O[], flowDe: (o: O) => FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): O {
+  const valeur = (o: O): number => valeurDesEffets(caster, effetsDecides(caster, flowDe(o), sujets, ctx), sujets, ctx);
+  return garanti(maxBy(options, valeur)?.item ?? options[0], 'choix', 'option ouverte');
+}
+
+/** Les effets `flow`, chaque nœud `choix` réduit à la meilleure de ses options admises. */
+function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): F | undefined {
+  return flow && reecrireFlow(flow as FlowDeSort, (n) => (n.kind === 'choix'
+    ? meilleureOption(caster, optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx)), (o) => o.flow, sujets, ctx).flow ?? EMPTY_FLOW
+    : n)) as F;
+}
+
+/** Le sort `spell` sous les décisions de `caster` sur `sujets` (`effetsDecides`). */
+const sortDecide = (caster: Combatant, spell: SpellData, sujets: readonly Combatant[], ctx: OpEvalCtx): SpellData =>
+  ({ ...spell, effects: effetsDecides(caster, spell.effects, sujets, ctx) });
+
 /**
  * Valeur d'un SORT lancé à `placement` : `(Σ_op opValue + composante missile) × landProb ×
  * oppositionDiscount`. Route chaque op par son `on` (`caster` → le lanceur ; `target` → le(s) sujet(s)
@@ -343,28 +380,11 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
-  const tgtOps = spellOps(spell.effects, 'target');
-  let raw = 0;
-  // Par sujet : DÉGÂTS (Projectile + ops de dégâts) via `expectedSpellOutput` (couverture réelle d'une
-  // ZdE = Σ sur les couverts) + valeur des ops NON-dégât « à la cible » (contrôle/soin/buff). Une op de dégât ou
-  // de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
-  for (const s of targetSubjects) {
-    const sonCamp = !effectivelyHostile(caster, s);
-    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat, drsAttendus(ctx));
-    for (const op of tgtOps) {
-      if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
-      raw += opValue(op, caster, s, opCtx);
-    }
-  }
-  // Ops « au lanceur » (invocation, vol de vie, auto-buff) — appliquées une seule fois, sous la même règle.
-  for (const op of spellOps(spell.effects, 'caster')) {
-    if (opIsDamage(op) || opIsHostileControl(op, cat)) continue;
-    raw += opValue(op, caster, caster, opCtx);
-  }
+  const projectile = targetSubjects.reduce((n, s) => n + (effectivelyHostile(caster, s) ? missileComponent(caster, s, spell, cat, drsAttendus(ctx)) : 0), 0);
+  const raw = projectile + valeurDesEffets(caster, effetsDecides(caster, spell.effects, targetSubjects, ctx), targetSubjects, ctx);
   const primary = targetSubjects[0] ?? null;
   return raw * ctx.landProb * oppositionDiscount(spell, caster, primary, cat);
 }
@@ -375,6 +395,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
 export function valeurNetteDeZone(caster: Combatant, spell: SpellData, adverses: Combatant[], siens: Combatant[], ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
   if (!spellIsOffensive(spell, cat)) return spellActionValue(caster, spell, { kind: 'area', covered: siens }, ctx);
-  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, spell, cat, ctx.drDOption), 0), 0);
-  return spellActionValue(caster, spell, { kind: 'area', covered: adverses }, ctx) - FRIENDLY_FIRE_AVERSION * tirAmi;
+  const decide = sortDecide(caster, spell, adverses, ctx);
+  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, decide, cat, ctx.drDOption), 0), 0);
+  return spellActionValue(caster, decide, { kind: 'area', covered: adverses }, ctx) - FRIENDLY_FIRE_AVERSION * tirAmi;
 }
