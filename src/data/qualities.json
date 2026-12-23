@@ -3943,5 +3943,73 @@
       "sansPenaliteDePortee": true
     },
     "maison": "Le livre décrit l’effet sans le nommer (LSS 32 l.43) : le nom est maison."
+  },
+  {
+    "id": "trait-barbele",
+    "type": "qualities",
+    "label": "Trait barbelé",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-barbed-bolt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dba5f074428b36ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.58-60"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 ]

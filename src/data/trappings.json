@@ -1487,7 +1487,14 @@
         ]
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 57,
+        "quote": "Draich"
+      }
+    ]
   },
   {
     "id": "marteau-de-guerre",
@@ -2544,6 +2551,13 @@
           "silver": 0,
           "brass": 0
         }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 57,
+        "quote": "Draich"
       }
     ]
   },
@@ -36891,5 +36905,575 @@
     "reutilisable": true,
     "payeDuMouvement": true,
     "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
+  },
+  {
+    "type": "trappings",
+    "id": "lame-epineuse",
+    "label": "Lame épineuse",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "pointue"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9fe39949b1869fc2"
+        }
+      ]
+    },
+    "price": {
+      "gold": 42,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.13, l.24"
+    },
+    "shape": {
+      "id": "dague"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une arme à une main, Exotique hors des étals elfes noirs."
+  },
+  {
+    "type": "trappings",
+    "id": "faucheuse-d-ames",
+    "label": "Faucheuse d’âmes",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "5c2b6e6797ed18ac"
+        }
+      ]
+    },
+    "price": {
+      "gold": 126,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.14, l.26"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’un Zweihänder (CRB 086 l.94), Exotique hors des étals elfes noirs."
+  },
+  {
+    "type": "trappings",
+    "id": "lames-de-brassard",
+    "label": "Lames de brassard",
+    "accord": "femininPluriel",
+    "categorie": "melee",
+    "subType": {
+      "id": "bagarre"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": "Personnelle",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "taillade",
+        "value": 1
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ab77d1eeeaa4e7a3"
+        }
+      ]
+    },
+    "price": {
+      "gold": 212,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.15, l.28, l.54-56"
+    },
+    "shape": {
+      "id": "gantelet_pointes"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement nul, l’arme se portant au bras, Exotique hors des étals elfes noirs. L’Indice de Taillade, laissé vide, vaut 1."
+  },
+  {
+    "type": "trappings",
+    "id": "filet-a-une-main",
+    "label": "Filet à une main",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "parade"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 0
+    },
+    "qualities": [
+      {
+        "id": "immobilisante"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "a-enroulement"
+      },
+      {
+        "id": "lente"
+      },
+      {
+        "id": "inoffensive"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ab77d1eeeaa4e7a3"
+        }
+      ]
+    },
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.16, l.28"
+    },
+    "shape": {
+      "id": "filet_leste"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’un Filet (CRB 086 l.183), Exotique hors des étals elfes noirs."
+  },
+  {
+    "type": "trappings",
+    "id": "arbalete-a-repetition",
+    "label": "Arbalète à répétition",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "range": 48,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 8
+    },
+    "qualities": [
+      {
+        "id": "recharge",
+        "value": 9
+      },
+      {
+        "id": "a-repetition",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "59b9231266131bd9"
+        }
+      ]
+    },
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.30, l.44"
+    },
+    "shape": {
+      "id": "arbalete"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "organicProjectile": true,
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une Arbalète (CRB 086 l.173), Exotique hors des étals elfes noirs."
+  },
+  {
+    "type": "trappings",
+    "id": "arbalete-de-poing-a-repetition",
+    "label": "Arbalète de poing à répétition",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": 10,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "recharge",
+        "value": 9
+      },
+      {
+        "id": "a-repetition",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "fd1fdf964e94e0a1"
+        }
+      ]
+    },
+    "price": {
+      "gold": 14,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.32, l.45"
+    },
+    "shape": {
+      "id": "arbalete_poing"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "organicProjectile": true,
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une Arbalète de poing (CRB 086 l.174), Exotique hors des étals elfes noirs."
+  },
+  {
+    "type": "trappings",
+    "id": "etoiles-dechirantes",
+    "label": "Étoiles déchirantes",
+    "accord": "femininPluriel",
+    "categorie": "distance",
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": {
+      "bf": 4
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      }
+    ],
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rending-stars",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0fa851c9f1e78d1a"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 75,
+      "note": "SWC 04 l.131, l.155"
+    },
+    "shape": {
+      "id": "couteau_lancer"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    }
+  },
+  {
+    "type": "trappings",
+    "id": "cape-de-dragon-des-mers",
+    "label": "Cape de dragon des mers",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "cuir-souple"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      }
+    ],
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-dragon-cloaks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b24ad8466f88e20f"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 6,
+      "note": "CCF 06 l.21"
+    },
+    "shape": {
+      "id": "cape"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 58,
+          "note": "TOS 20 l.9"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "20",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "armour",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "74c62a25ca878a88"
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "Du cuir souple, qui s’ajoute à toute autre armure (« an additional 2 AP », CCF 06 l.21). Encombrement d’une veste de cuir et Disponibilité Exotique, que nul livre n’imprime."
+  },
+  {
+    "type": "trappings",
+    "id": "heaume-elfe-noir",
+    "label": "Heaume elfe noir à visière",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9747311c13ce716b"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 20 l.7"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "maison": "Un heaume ouvert (CRB 087 l.80) que sa visière, sa bavière ou son camail délivre de Partielle ; Exotique, le livre n’imprimant pas sa Disponibilité."
   }
 ]
