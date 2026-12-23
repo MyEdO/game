@@ -160,12 +160,18 @@ describe('le moteur rend la raison, la table la rédige', () => {
 const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerme.')).map((cle) => cle.slice('refus.jetFerme.'.length) as FermetureDuJet);
 /** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
+  magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { id: 'mot-de-commande' } }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
   sansOutils: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
+  metierHorsDeLOuvrage: [{ qui: HILDA, objet: { id: 'protection-du-cerf' }, metiers: [{ id: 'metier', spec: 'alchimiste' }, { id: 'metier', spec: 'apothicaire' }] }],
+  composantManquant: [
+    { qui: HILDA, objet: { id: 'remede-de-lurek' }, creatures: ['rhinox', 'loup'], unites: 1 },
+    { qui: HILDA, objet: { id: 'broyeur-d-os' }, creatures: ['stegadon'], unites: 3 },
+  ],
   sansAtelier: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
@@ -215,6 +221,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   planHorsCarriere: [{ plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
   aucuneEspece: [{ carriere: { id: 'chasseur' } }],
   noFocusSkill: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'boule-de-feu' } }],
+  preparationPerimee: [{ objet: DAGUE, preparation: 'potion' }],
   preparationSansCompetence: [{ objet: DAGUE, competence: { id: 'metier', spec: 'herboriste' } }],
   offreAbsente: [{ action: { id: 'pied-a-terre' } }, { action: CALFATAGE }, { action: null }],
   pasAvecLeGroupe: [{}, { geste: 'embarquer' }],
@@ -378,6 +385,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   artefactSansTarif: [{ objet: { id: 'corde' } }],
   inventionSansRecette: [{ objet: { id: 'corde' } }],
   ouvrageHorsDuRegistre: [{ objet: { id: 'corde' } }],
+  sortHorsCommande: [{ sort: { id: 'reanimation' } }],
   artefactSansCeGroupe: [{ objet: { id: 'anneau-de-protection' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],

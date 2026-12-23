@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { editer, emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
+import type { PionDuPlacement } from '../../src/hote/editeur';
 import type { DessinsDeLHote } from '../kit/elements';
 import { centre, pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
 import { monterLaSceneDEdition } from './sceneDEdition';
@@ -16,12 +17,12 @@ const dessins: DessinsDeLHote = {
 const dimensions = { w: 6, h: 12 };
 const fermetures: (() => void)[] = [];
 
-function monter(placementDePersonnages = false) {
+function monter(placementDePersonnages = false, pions: readonly PionDuPlacement[] = []) {
   const projet = { id: 'test', scenes: [emptyScene('arene', dimensions.w, dimensions.h)], narratif: emptyNarratif() } as ProjetDEdition;
   const session = ouvrirLEdition(projet, { duDepot: false, placementDePersonnages });
   const surface = document.body.appendChild(document.createElement('div'));
   const jouer = vi.fn();
-  const scene = monterLaSceneDEdition(surface, dessins, jouer);
+  const scene = monterLaSceneDEdition(surface, dessins, jouer, placementDePersonnages ? () => pions : undefined);
   fermetures.push(scene.fermer);
   scene.rendre(session);
   const champ = surface.querySelector<HTMLElement>('.champ-de-la-scene')!;
@@ -76,6 +77,25 @@ it('glisse le champ au milieu seul et détache le pointeur et le redimensionneme
   window.dispatchEvent(new Event('resize'));
   expect(jouer).toHaveBeenCalledTimes(1);
   expect(champ.scrollLeft).toBe(80);
+});
+
+it('au placement, le vide glisse le plateau de tout bouton, un pion se prend sans le glisser', () => {
+  const pion: PionDuPlacement = { id: 'a', nom: 'Anna', camp: 'heros', x: 2, y: 2, z: 0, empreinte: 1, choisi: false, portee: null, forme: null };
+  const { jouer, plateau, champ } = monter(true, [pion]);
+  const glisser = (cible: Element, [x, y]: readonly [number, number]) => {
+    const [cx, cy] = [x + 300, y - 120];
+    cible.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, buttons: 1, clientX: cx, clientY: cy }));
+    cible.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 2, buttons: 1, clientX: cx + 20, clientY: cy + 10 }));
+    cible.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2, clientX: cx + 20, clientY: cy + 10 }));
+  };
+  champ.scrollLeft = 100;
+  champ.scrollTop = 90;
+  glisser(plateau.querySelector('.pion .corps')!, centre(2, 2, dimensions));
+  expect([champ.scrollLeft, champ.scrollTop]).toEqual([100, 90]);
+  expect(jouer.mock.calls.map(([j]) => j.edition.geste)).toEqual(['appui', 'glisse', 'relache']);
+  glisser(plateau, centre(4, 8, dimensions));
+  expect([champ.scrollLeft, champ.scrollTop]).toEqual([80, 80]);
+  expect(jouer).toHaveBeenCalledTimes(3);
 });
 
 it('termine une peinture annulée au dernier point connu et ignore le relâché d’un autre doigt', () => {

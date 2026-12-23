@@ -66,7 +66,7 @@ export function tempsDuJour(z: Zones, d: DessinsDeLHote): string {
   const ciel = de(corps, 'paysage').find((e) => e.id === 'scene/ciel');
   const meteo = de(corps, 'icone').find((e) => e.id === 'scene/meteo');
   return cadre(`<div>${ciel ? calque(d.paysage(ciel.paysage)) : '<i></i>'}<div><div class="n gothique" data-texte="jour">${esc(jour)}</div>${sousTitre({ texte: auxSeparateurs(texteDe(corps, 'scene/date')) })}
-    <div class="m">${meteo ? picto(d.icone(meteo.icone), 14, '#c9b995') : ''}<i>${esc(texteDe(corps, 'scene/moment'))}</i></div></div></div>`,
+    <div class="m">${meteo ? picto(d.icone(meteo.icone), 14, 'var(--creme-2)') : ''}<i>${esc(texteDe(corps, 'scene/moment'))}</i></div></div></div>`,
   { fond: 'bois', classe: 'de-titre temps', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` });
 }
 

@@ -4,6 +4,7 @@
  * un multiplicateur ou un ajout (#4056, #841). LDB 08 l.238, l.965, l.1667
  */
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { dotationDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { champsOfferts } from '../noyau/codex/editFields';
 import { avecLaValeur } from '../noyau/edition/formulaire';
@@ -17,12 +18,12 @@ const CAT = catalogueDuProcessus();
 const fixe = { id: 'carreau', count: { fixed: 10 } };
 const tire = { id: 'carreau', count: { roll: { n: 2, sides: 10 } } };
 const ecrivain: EcrivainDuFormulaire<string> = { porteur: 'dotation', emballe: ({ porteur: _, ...g }) => ({ compendium: g as GesteDuCompendium }) };
-const elements = (d: Record<string, unknown>) => elementsDuFormulaireTire(ecrivain, champsOfferts(dotationDeCatalogueSchema, d), d, () => false, []);
+const elements = (d: Record<string, unknown>, schema: z.ZodType = dotationDeCatalogueSchema) => elementsDuFormulaireTire(ecrivain, champsOfferts(schema, d), d, () => false, []);
 
 /** Les saisies des éléments du formulaire de la dotation, par chemin écrit. */
-function saisiesParChemin(d: Record<string, unknown>): Map<string, { type: string; min?: number; pas?: number }> {
+function saisiesParChemin(d: Record<string, unknown>, schema?: z.ZodType): Map<string, { type: string; min?: number; pas?: number }> {
   const lues = new Map<string, { type: string; min?: number; pas?: number }>();
-  for (const e of elements(d)) {
+  for (const e of elements(d, schema)) {
     if (e.type !== 'formulaire' || e.verbe !== 'valeur') continue;
     const [, chemin, valeur] = e.champs;
     if (chemin.type === 'fixe') lues.set((chemin.valeur as string[]).join('/'), valeur as { type: string; min?: number; pas?: number });
@@ -55,4 +56,10 @@ describe('quantité d’une dotation au formulaire (`count`)', () => {
     expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'sides'], 2.5, () => undefined, CAT)).toMatchObject({ ok: false });
     expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'plus'], 3, () => undefined, CAT)).toMatchObject({ ok: false });
   });
+});
+
+it('un nombre absent s’ouvre dans ses bornes', () => {
+  const schema = z.strictObject({ diviseur: z.number().int().min(2).optional(), malus: z.number().int().max(-1).optional(), ajout: z.number().int().optional() });
+  const saisies = saisiesParChemin({ diviseur: undefined, malus: undefined, ajout: undefined }, schema);
+  expect(['diviseur', 'malus', 'ajout'].map((c) => saisies.get(c))).toMatchObject([{ valeur: 2 }, { valeur: -1 }, { valeur: 0 }]);
 });

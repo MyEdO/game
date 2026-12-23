@@ -219,6 +219,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/scenes/test-scenarios/voyage.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/noyau/tourDeCampagne.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['tirerUn'] } }],
   ['src/noyau/stationABord.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
+  ['src/noyau/bandeDeRencontre.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['tirerUn'] } }],
 ]);
 
 /**

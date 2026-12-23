@@ -109,6 +109,29 @@
     "marqueVisuel": "mire"
   },
   {
+    "id": "visiere",
+    "type": "actions",
+    "label": "Ouvrir ou fermer la visière",
+    "icon": "objet/armure",
+    "surface": "situation",
+    "gate": [
+      "casque-a-visiere",
+      "action-libre-hors-frenesie"
+    ],
+    "run": "basculerLaVisiere",
+    "coutAction": "action",
+    "rule": {
+      "id": "visiere",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "rendu": null
+  },
+  {
     "id": "rechargement",
     "type": "actions",
     "label": "Recharger",

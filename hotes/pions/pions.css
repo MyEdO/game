@@ -244,7 +244,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 /* les plaques d'une même place se partagent sa rangée (`#jet .place>.plaque`, `jet.css`, en pose une seule) */
 .fenetre-du-tour .duel #suites > .place > .plaque { width: auto; flex: 1 1 auto; }
 .fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
-.fenetre-du-tour .enjeu-du-jet strong { font-variant:small-caps; color:var(--sang); margin-right:4px; }
+.fenetre-du-tour .enjeu-du-jet strong { font-variant:small-caps; color:var(--encre-rouge); margin-right:4px; }
 .fenetre-du-tour .enjeu-du-jet + .enjeu-du-jet { margin-top:5px; }
 .fenetre-du-tour .duel .glose { margin: 0; }
 .fenetre-du-tour .duel .plaque.armee { order: -1; }
@@ -254,7 +254,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .camp-du-jet :is(.nom-propre, .lecture-du-jet > .rub) { white-space: normal; }
 .camp-du-jet .des-du-jet { display: flex; gap: 4px; align-items: center; font-size: 18px; }
 .camp-du-jet .issue-du-jet { font-weight: bold; }
-.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--sang); }
+.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--encre-rouge); }
 .fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet { direction: rtl; text-align: right; }
 .fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet > * { direction: ltr; }
 .fenetre-du-tour .duel [data-place="fenetre/droite"] .des-du-jet { justify-content: flex-end; }
@@ -293,11 +293,11 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .fenetre-du-tour .verdict-jet { display:block; font: bold 22px/1.15 "Fell",serif; margin-top:5px; }
 /* l'issue tirée d'une table se lit, elle ne se proclame pas */
 .fenetre-du-tour .verdict-jet[data-ton="neutre"] { font: 16px/1.15 "Fell",serif; }
-.fenetre-du-tour .verdict-jet[data-ton="echec"] { color:var(--sang); }
-.fenetre-du-tour .verdict-jet[data-ton="reussite"], .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] strong { color:#284b2e; }
+.fenetre-du-tour .verdict-jet[data-ton="echec"] { color:var(--encre-rouge); }
+.fenetre-du-tour .verdict-jet[data-ton="reussite"], .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] strong { color:var(--encre-verte-3); }
 .fenetre-du-tour .enjeu-du-jet { border-left:3px solid var(--trait-encre); padding-left:9px; font-size:15px; line-height:1.15; }
 .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] { border-color:#42643d; }
-.fenetre-du-tour .enjeu-du-jet:is([data-genre="echec"],[data-genre="echecCritique"]) { border-color:var(--sang); }
+.fenetre-du-tour .enjeu-du-jet:is([data-genre="echec"],[data-genre="echecCritique"]) { border-color:var(--encre-rouge); }
 .fenetre-du-tour .enjeu-du-jet strong::after { content:" —"; }
 .fenetre-du-tour .duel #suites .plaque.armee > div { font-size:16px; font-weight:bold; padding-inline:16px; }
 .fenetre-du-tour .duel #suites .plaque.armee { min-width:118px; }
@@ -330,4 +330,4 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .fenetre-du-tour [data-zone="fenetre.corps"]:has(> [data-enjeu]) { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
 .fenetre-du-tour [data-zone="fenetre.corps"]:has(> [data-enjeu]) > :not([data-enjeu]) { flex-basis:100%; }
 .fenetre-du-tour [data-enjeu] .etiquette { white-space:normal; }
-.fenetre-du-tour [data-zone="fenetre.corps"] del { color:var(--sang); }
+.fenetre-du-tour [data-zone="fenetre.corps"] del { color:var(--encre-rouge); }

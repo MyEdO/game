@@ -316,7 +316,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const r = resolveCritique('ldb', cible(30), 'jambeD', seq(5)); // 5 = crit « Orteil contusionné »
     const n = r.testFlow as Extract<typeof r.testFlow, { kind: 'test' }>;
     expect(n.kind).toBe('test');
-    expect(n.test.skill).toEqual({ id: 'resistance' }); // LDB 18 l.164 : « Test de Résistance » (la COMPÉTENCE)
+    expect(n.test.skill).toEqual({ id: 'resistance' }); // LDB 18 l.167 : « Test de Résistance » (la COMPÉTENCE)
     expect(spellOps(n.echec, 'target')).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 });
     expect(spellOps(n.reussite, 'target')).toEqual([]); // Test réussi : aucune pénalité
     expect(r.ops.some((o) => o.op === 'charMod')).toBe(false); // l'issue vient de la porte, pas du moteur

@@ -29,7 +29,8 @@ import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -178,6 +179,22 @@ export function clore(banc: Banc, choisir?: ChoisitCle): string[] {
   const etapes = draineCascade(banc.getState, 200, poseSansEffet, choisir);
   if (banc.getState().interlude) throw new Error('interlude non clos');
   return etapes;
+}
+
+/** Les pièces de créature que porte le héros `id`. */
+export const piecesDe = (get: Banc['getState'], id: string): ItemInstance[] =>
+  (get().party.find((h) => h.id === id)?.items ?? []).filter((i) => entreeDe('trappings', i.trappingId, get().catalogue)?.specsSource === 'creatures');
+
+/** Le héros `pour` reçoit les pièces fraîches de `creature`, dépecée à l'écran de victoire. */
+export function depecer(banc: Banc, creature: string, pour: string): void {
+  banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: creature, count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
+  banc.actions.fenetreChoisir('victoire', 'depecer', creature);
+  banc.actions.jetLancer('test');
+  if (!banc.getState().pendingTest?.success) throw new Error(`Dépeçage de ${creature} raté`);
+  banc.actions.jetValider('test');
+  const [ligne] = banc.getState().pendingLoot!.gear!;
+  banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
+  banc.setState({ pendingVictory: null, pendingLoot: null });
 }
 
 /** Le mercenaire de scène de `auMercenaire`, son prix et la bourse de chaque héros, en sous. */

@@ -6,13 +6,13 @@
 .case-du-heros .qui{flex:1;min-width:0}
 .case-du-heros .l2{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:1px}
 .case-du-heros .l2>:first-child{min-width:0}
-.case-du-heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
+.case-du-heros .pv{font-size:10.5px;color:var(--creme-3);white-space:nowrap}
 .case-du-heros .jauge{margin-top:5px}
 .case-du-heros :is(.suite,.puces-en-ligne){margin-top:5px}
 .case-du-heros .qui>.etiquette{margin-top:9px}
 /* ce qu'un héros fait, son dessin en tête ; au-delà de quatre héros, sur une ligne */
 .case-du-heros .dit{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
-.case-du-heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:#e6dabd}
+.case-du-heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:var(--creme-3)}
 .case-du-heros .dit .bouton-rond,.case-du-heros .dit .sceau{margin-top:2px}
 .case-du-heros .suite{display:flex;gap:4px;min-width:0;overflow:hidden}
 .case-du-heros .suite>*{flex:none}
