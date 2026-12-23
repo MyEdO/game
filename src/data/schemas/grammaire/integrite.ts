@@ -77,8 +77,9 @@ export type Integrite = z.output<typeof integriteSchema>;
 export type RisqueDIntegrite = Integrite['risques'][number];
 
 /** L'Intégrité d'un lieu : la règle qui la tient et son score. LSS 38 l.80-94 ; LSS 35 l.41-79 */
-export const integriteDuLieuSchema = nommerChamps(z.strictObject({ regle: ref('regle'), score: z.number().int().min(0) }), {
+export const integriteDuLieuSchema = nommerChamps(z.strictObject({ regle: ref('regle'), score: z.number().int().min(0), effondre: z.literal(true).optional() }), {
   regle: { label: 'Règle d’Intégrité' },
   score: { label: 'Score d’instabilité' },
+  effondre: { label: 'Effondré', hint: 'Son plafond est tombé : plus aucun geste ne le risque' },
 });
 export type IntegriteDuLieu = z.output<typeof integriteDuLieuSchema>;

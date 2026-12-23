@@ -86,6 +86,15 @@ describe('courir sans voir (LSS 38 l.47)', () => {
     expect(declarerLaCharge(banc.getState, banc.setState, de('e'), de('d'), 1)).toBe(true);
     expect(hasCondition(de('e'), A_TERRE, CAT)).toBe(true);
   });
+
+  it('y tomber risque le plafond du même lieu (LSS 38 l.110)', () => {
+    const cat = catalogueDuProcessus();
+    const { banc, de } = ouvrir({ regle: { id: 'souterrain' }, sol: 'pave', cat }, mk('e', 4, { kind: 'ennemi', aiControlled: true }), mk('d', 5));
+    des(99, 99, 99);
+    declarerLaCharge(banc.getState, banc.setState, de('e'), de('d'), 1);
+    expect(hasCondition(de('e'), A_TERRE, cat)).toBe(true);
+    expect(banc.getState().pendingCascade?.participants.map((e) => [e.kind, e.actorId])).toEqual([['perilDuLieu', 'e']]);
+  });
 });
 
 describe('porter la seule lumière (LSS 38 l.76)', () => {

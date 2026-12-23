@@ -1859,7 +1859,9 @@ export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique
     }
     return;
   }
-  if (!porteEtat(c, COND.aTerre)) a.push(...poserLEtat(c, COND.aTerre, 1, cat));
+  const aTerre = c.conditions.find((x) => x.id === COND.aTerre);
+  if (aTerre) lierLePionUnique(aTerre, undefined, true);
+  else a.push(...poserLEtat(c, COND.aTerre, 1, cat));
   if (pionsPortes(c, COND.hemorragique) > 0 && regime === 'ldb') a.push(...poserInconscientDeSaignement(c, auteur, cat));
 }
 

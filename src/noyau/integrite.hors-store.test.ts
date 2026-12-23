@@ -17,7 +17,7 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -159,7 +159,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
     expect(score()).toBe(10);
   });
 
-  it('être mis À Terre le risque, même d’une Blessure critique, sauf du fait de l’effondrement', () => {
+  it('être mis À Terre le risque, même du fait d’une règle, celle du lieu comprise', () => {
     const coucher = (regle?: string) => {
       const { banc, de, score } = ouvrir(0, mk('h', 1));
       des(90, 90);
@@ -168,7 +168,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
       avanceEtapeCascade(banc.getState);
       return [hasCondition(de('h'), A_TERRE, CAT), score()];
     };
-    expect([coucher(), coucher(ORDINAIRE.id), coucher(VOUTE.id)]).toEqual([[true, 10], [true, 10], [true, 0]]);
+    expect([coucher(), coucher(ORDINAIRE.id), coucher(VOUTE.id)]).toEqual([[true, 10], [true, 10], [true, 10]]);
   });
 });
 
@@ -192,6 +192,15 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
     draineCascade(banc.getState, 20, creusent('h', 'v'));
     expect(['h', 'v'].map((id) => !!de(id).dead)).toEqual([false, false]);
     expect(banc.getState().battle?.over ?? null).toBeNull();
+  });
+
+  it('ne se risque pas lui-même, que ses victimes soient déjà À Terre ou tombent à 0 Blessure', () => {
+    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9), mk('m', 5, { wounds: { ...blessuresDeBase(30), current: 3 } }));
+    poserLEtat(de('v'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: ORDINAIRE.id } } });
+    draineCascade(banc.getState, 20);
+    risquer('secousse', 100);
+    const { participants } = avanceJusquAuGenre(banc.getState, 'perilDegagement') && banc.getState().pendingCascade!;
+    expect([de('m').wounds.current, participants.filter((e) => e.kind === 'perilDuLieu').map((e) => e.actorId)]).toEqual([0, ['h']]);
   });
 
   it('manqué, il étouffe les ensevelis ; à qui a du Destin, sa fenêtre s’ouvre', () => {

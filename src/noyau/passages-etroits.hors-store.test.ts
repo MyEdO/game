@@ -17,6 +17,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import {
+  applyZeroWounds,
   hasCondition,
   poserLEtat,
   raisonVerrouEtat,
@@ -149,6 +150,12 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
       banc.setState({ battle: { ...battle() } });
       expect(allure('f')).toBe(pleine / 2);
     }
+    retirerLEtat(de('f'), A_TERRE, 'tous', CAT);
+    poserLEtat(de('f'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: 'boyau-du-banc' } } });
+    de('f').wounds.current = 0;
+    applyZeroWounds(de('f'), null, [], CAT);
+    banc.setState({ battle: { ...battle() } });
+    expect(allure('f'), 'à 0 Blessure, il est À Terre d’une autre cause').toBe(pleine / 2);
   });
 });
 

@@ -75,9 +75,9 @@ export const integritesDeLieu = (cat: Catalogue, courante?: IntegriteDuLieu) =>
     tenu: !!integrite && courante?.regle.id === id && palierDuLieu(integrite, courante.score) === palier,
   })));
 
-/** Écrit le score `score` du lieu fragile. */
-function ecrireLeScore(set: Set, { lieu, etape }: LieuFragile, score: number): void {
-  const integrite = { ...lieu, score };
+/** Écrit ce que `change` fait du lieu fragile : son score, ou son effondrement. */
+function ecrireLeLieu(set: Set, { lieu, etape }: LieuFragile, change: Partial<Pick<IntegriteDuLieu, 'score' | 'effondre'>>): void {
+  const integrite = { ...lieu, ...change };
   if (etape) ecrireLEtatDEtape(set, etape, (e) => (e.stage ? { ...e, stage: { ...e.stage, integrite } } : e));
   else set((s) => ({ scene: s.scene && { ...s.scene, integrite } }));
 }
@@ -100,9 +100,9 @@ const tablesDesRisques = memoParIdentite((cat: Catalogue) => new Map(collectionD
  *  dont il relève. LSS 38 l.98-118 ; LSS 35 l.65 */
 export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: GesteRisque, plus = 0): void {
   const fragile = lieuFragile(get(), auteur.id);
-  if (!fragile) return;
+  if (!fragile || fragile.lieu.effondre) return;
   const { integrite, lieu: { regle } } = fragile;
-  if (plus) ecrireLeScore(set, fragile, fragile.lieu.score + plus);
+  if (plus) ecrireLeLieu(set, fragile, { score: fragile.lieu.score + plus });
   const risque = risqueDe(integrite, geste);
   if (!risque) return;
   pushStep(set, (index) => tableStep({
@@ -115,9 +115,9 @@ export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: Gest
 function subirLIssue(get: Get, set: Set, auteur: Combatant, regle: string, { label, issue, jet, score }: { label: PlayerText; issue: IssueDuRisque; jet: number; score: number }): Applique {
   const integrite = integriteDe(regle, get().catalogue);
   const fragile = lieuFragile(get(), auteur.id);
-  const suite = issue === 'degradation' ? degradation(integrite, score) : issue;
+  const suite = fragile?.lieu.effondre ? 'aucune' : issue === 'degradation' ? degradation(integrite, score) : issue;
   const apres = typeof suite === 'object' ? suite.score : score;
-  if (fragile && apres !== score) ecrireLeScore(set, fragile, apres);
+  if (fragile && apres !== score) ecrireLeLieu(set, fragile, { score: apres });
   if (suite === 'eboulement') ebouler(get, set, auteur, regle, integrite);
   if (suite === 'effondrement') offrirLaFuite(get, set, regle, presents(get(), auteur).map((c) => c.id), []);
   return [entreeDeDonnee({ category: 'regles', id: regle }, {
@@ -160,10 +160,12 @@ function offrirLaFuite(get: Get, set: Set, regle: string, restants: readonly str
 
 const integriteDe = (regle: string, cat: Catalogue): Integrite => garanti(entreeDe('regles', regle, cat)?.integrite, regle, 'Intégrité de la règle');
 
-/** Le plafond tombe sur ceux que `epargnes` ne nomme pas, ensevelis ensemble. LSS 38 l.102-104 */
+/** Le plafond tombe sur ceux que `epargnes` ne nomme pas, ensevelis ensemble : rien ne le fait plus tomber ensuite. LSS 38 l.102-104 */
 function effondrer(get: Get, set: Set, regle: string, epargnes: readonly string[]): void {
   const victimes = presents(get()).filter((c) => !epargnes.includes(c.id));
   if (!victimes.length) { if (get().battle) checkBattleOver(get, set); return; }
+  const fragile = lieuFragile(get(), victimes[0].id);
+  if (fragile) ecrireLeLieu(set, fragile, { effondre: true });
   jouerSurChacun(get, set, victimes, integriteDe(regle, get().catalogue).effondrement.flow, regle);
   pushStep(set, (index) => displayStep({
     id: `${CHUTE}-${index}`, kind: CHUTE, worldOwner: true, icon: 'journal/chute', label: t('integrite.chute'), meta: { regleDuLieu: regle, ensevelis: victimes.map((c) => c.id) },
@@ -234,14 +236,13 @@ const sortRisque: CombatHook = {
   },
 };
 
-/** La mise À Terre subie, hors celle prise au passage étroit et celle de l'effondrement. LSS 38 l.15, l.102, l.110, l.113 */
+/** La mise À Terre subie, hors celle prise au passage étroit. LSS 38 l.15, l.110, l.113 */
 const renversementRisque: CombatHook = {
   id: 'integrite-renversement',
   phase: 'onGainCondition',
   run: ({ get, set, self, etat }) => {
     if (!self || etat !== COND.aTerre) return;
-    const regle = regleDeLaPose(self.conditions.find((x) => x.id === etat), get().catalogue);
-    if (regle?.passage || regle?.integrite) return;
+    if (regleDeLaPose(self.conditions.find((x) => x.id === etat), get().catalogue)?.passage) return;
     risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['renversement'] });
   },
 };
