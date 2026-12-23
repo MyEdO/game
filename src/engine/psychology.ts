@@ -628,7 +628,7 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
   traits.filter((p) => !deja.some((q) => q.cible && p.cible && identiteDeCiblage(q.type, q.cible) === identiteDeCiblage(p.type, p.cible)));
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
- *  la lecture des maladies actives (`diseasePsychTraits`), des Talents et des objets tenus (`traitsPortes`), que masque un effet
+ *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
  *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
