@@ -585,7 +585,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
     ...(second ? { second } : {}),
   };
   if (!cadenceAuto() && jetSurfaced(get(), h)) return row;
-  return { ...row, interactive: false, result: rollBatchParticipant(get(), row, battleRng()) };
+  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
 }
 
 // Jeux d'équipe (Middenball) — NADJ 16 l.117-119 ; #1279
@@ -637,7 +637,7 @@ function figurantRow(get: Get, id: string, label: string, valeur: number, opt: T
     teste: testDeSequence(opt.test),
     ...rollStep({ valeur, valeurEtrangere: true, difficulty, ...(surLaCible.length ? { surLaCible } : {}), ...sourcesDuCamp(opt, avantage, cat) }, cat),
   };
-  return { ...row, result: rollBatchParticipant(get(), row, battleRng()) };
+  return { ...row, result: rollBatchParticipant(row, battleRng()) };
 }
 
 /** L'option de Test retenue pour un héros : son CHOIX s'il en a fait un, sinon la PREMIÈRE option que
@@ -714,7 +714,7 @@ function equipierRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame,
     ...rollStep({ actor: h, test, difficulty, ...(surLaCible.length ? { surLaCible } : {}) }, cat),
   };
   if (!cadenceAuto() && jetSurfaced(get(), h)) return row;
-  return { ...row, interactive: false, result: rollBatchParticipant(get(), row, battleRng()) };
+  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
 }
 
 /** LA BANDE d'un tour d'équipe : les héros (rangées à jouer), puis les figurants des DEUX camps
@@ -816,7 +816,7 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
   const jouable = !!heros && !cadenceAuto() && jetSurfaced(get(), heros);
   // Un héros qu'aucun siège ne tient reste monté sur SA fiche (`equipierRow` l'a déjà roulé) : seule
   // sa rangée devient témoin. Il ne passe jamais par la porte des figurants, dont la fiche ne suit pas la séquence.
-  const rows: BatchParticipant[] = [jouable ? lanceurRow : { ...lanceurRow, interactive: false, result: lanceurRow.result ?? rollBatchParticipant(get(), lanceurRow, rng) }];
+  const rows: BatchParticipant[] = [jouable ? lanceurRow : { ...lanceurRow, interactive: false, result: lanceurRow.result ?? rollBatchParticipant(lanceurRow, rng) }];
   // LE DANSEUR : tiré AU SORT parmi les 11 du cercle d'en face (l.111), il ESQUIVE (témoin). Le RANG
   // tiré est COSMÉTIQUE, et c'est fidèle : la source ne distingue les 11 danseurs par AUCUN trait —
   // ni valeur propre, ni effet de cible (l.109-111). Il ne sert donc qu'à nommer la rangée ; c'est
@@ -940,7 +940,7 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
     : figurantRow(get, id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL);
-  const jete = pinte.result ?? rollBatchParticipant(get(), pinte, battleRng());
+  const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
   const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
   return [...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
 }
@@ -2205,7 +2205,7 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
     }
     : figurantRow(get, lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...enOption(test).test, difficulty } }, ELAN_NUL);
   const rows: BatchParticipant[] = [
-    surface ? rowJet : { ...rowJet, interactive: false, result: rowJet.result ?? rollBatchParticipant(get(), rowJet, rng) },
+    surface ? rowJet : { ...rowJet, interactive: false, result: rowJet.result ?? rollBatchParticipant(rowJet, rng) },
   ];
   const band = bandStep({
     id: `${TAVERN_THROW_KIND}-${seq.manche}`,

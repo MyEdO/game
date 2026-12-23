@@ -1411,7 +1411,7 @@
             "spec": "cheval"
           },
           "when": {
-            "kind": "engaged"
+            "kind": "roundDeCombat"
           }
         }
       ]
@@ -1448,7 +1448,7 @@
                 "id": "chevaucher"
               },
               "when": {
-                "kind": "engaged"
+                "kind": "roundDeCombat"
               }
             }
           ]

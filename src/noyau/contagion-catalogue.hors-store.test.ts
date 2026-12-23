@@ -63,7 +63,7 @@ it.each([
   expect(bande.participants).toHaveLength(1);
   const rangee = bande.participants![0];
   expect(rangee).toMatchObject({ id: temoin.id, target: cas.cible });
-  rangee.result = rollBatchParticipant(get(), rangee, deFixe(99));
+  rangee.result = rollBatchParticipant(rangee, deFixe(99));
   expect(rangee.result).toMatchObject({ roll: 99, target: cas.cible, success: false });
 
   applierDe(bande.kind)!(get, set, bande, undefined, { steps: bandes, index: 0 });

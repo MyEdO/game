@@ -1612,7 +1612,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
       set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
       const etape = etapeDEquipage(get, 'progression', 'equipage-progression', stakeRef('voyage', 'equipage-voyage-rapide', undefined, get().catalogue))!;
       const rangee = etape.participants!.find((r) => r.id === capitaine.id)!;
-      return rollBatchParticipant(get(), rangee, deFixe(1)).sl - evaluateTest(1, cibleDe(rangee)).sl;
+      return rollBatchParticipant(rangee, deFixe(1)).sl - evaluateTest(1, cibleDe(rangee)).sl;
     };
     expect([dr(0), dr(2)]).toEqual([0, 2]);
   });

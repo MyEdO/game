@@ -521,7 +521,7 @@ function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: strin
   // LDB 12 l.160, l.166
   const aT = entrave && (entrave.value !== undefined
     ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));
+    : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   const step = monoStep({
     id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
     ligne: { test: rt.teste }, difficulty: rt.difficulty,
@@ -599,6 +599,7 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
       roleId: a.roleId,
       essential: a.roleId === essentialRoleId,
       navigation,
+      cadreDuTest: { equipage: true }, // MDG 09 l.54
       cumul: (battle.crewActed?.[ship.id] ?? []).includes(a.crew.id), // déjà engagé dans un Test ce Round → cumul +2 crans (l.53)
       ...(refus != null ? ligneSansJet(refus) : { result: null }),
     });

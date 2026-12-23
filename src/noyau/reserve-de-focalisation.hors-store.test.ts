@@ -81,7 +81,7 @@ describe('DR de réussite borné à un Domaine, à l’étape de Focalisation (L
       const w = sorciere();
       if (domaine) w.activeEffects = [{ label: 'Affinité', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'focalisation' }, domaine, bonus: 2 }] }] as never;
       banc.setState({ party: [w] });
-      return roulerDeEtape(banc.getState(), garanti(etapeDeFocalisation(banc.getState, w, grand()), w.id, 'étape de Focalisation') as Parameters<typeof roulerDeEtape>[1], deFixe(5)).sl;
+      return roulerDeEtape(garanti(etapeDeFocalisation(banc.getState, w, grand()), w.id, 'étape de Focalisation') as Parameters<typeof roulerDeEtape>[0], deFixe(5)).sl;
     };
     expect([dr(DOMAINE_A.id) - dr(), dr('autre-domaine') - dr()]).toEqual([2, 0]);
   });

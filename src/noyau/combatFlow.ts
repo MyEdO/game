@@ -425,7 +425,6 @@ import {
   sansObjetDeLaRangee,
   resolveFormula,
   SELF_REF,
-  skillDRBonus,
   sourceDuCtx,
   type GameOp,
   type OpsCtx,
@@ -465,6 +464,7 @@ import {
   cibleMesuree,
   estJete,
   verdictNaturel,
+  avecModificateur,
   reverseRoll,
   type VainqueurOppose,
   type TestResult,
@@ -1000,6 +1000,7 @@ import {
   jouerPourLIA,
   denouerLaRangee,
   traceDeLaRangee,
+  marquerLeChefDeGuerre,
   bornerLaSequenceOuverte,
   oppositionDeLEtape,
   libererLesPnjsHeberges,
@@ -1092,7 +1093,6 @@ import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 import { effetsAgissants } from '../engine/suspension';
 import { chancesDuJet, conditionsTenues, soldeAttendu } from './soldeDuJet';
-import { milieuxDuTest } from './milieuxDeLaCarte';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
@@ -1372,7 +1372,7 @@ export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combata
  *  les deux voies : les guetteurs pilotés par un humain forment UNE bande (étape BATCH `testDeclencheEnBande`,
  *  une rangée influençable par guetteur dans la MÊME fenêtre) ; les autres (ennemi embusqué, héros en cadence
  *  auto) passent par l'exécuteur cadence-aware (`runCombatFlow`, jet inline) avec le MÊME freeze en
- *  `opposedFreeze`. L'embusqueur (`sneak`) est le `caster` ; Furtif (LDB 85) est baké en `attackerBonusSL`.
+ *  `opposedFreeze`. L'embusqueur (`sneak`) est le `caster` ; Furtif (LDB 85 l.152-154) est compté à la porte des jets.
  *  Sur défaite d'un guetteur (branche `echec`) : Vigilance (talent, LDB 10) interpose un Test de Perception
  *  (+0) pour ignorer la Surprise, sinon l'État `Surpris` — la branche est jouée PAR RANGÉE, donc ce second
  *  Test n'est appendu à la cascade que pour le porteur concerné. Appelée APRÈS la pose du `battle` (sujet
@@ -1385,9 +1385,8 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   const surprised = battle.combatants.filter((c) => (campOf(c) === 'groupe') === groupeSurpris && !isOutOfAction(c, cat));
   const ambushers = battle.combatants.filter((c) => (campOf(c) === 'groupe') !== groupeSurpris && !isOutOfAction(c, cat));
   if (!surprised.length || !ambushers.length) return;
-  // LDB 13 l.77 ; LDB 85 l.152-154 (Furtif → `attackerBonusSL`)
+  // LDB 13 l.77
   const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
-  const sneakDR = skillDRBonus(sneak, { id: 'discretion' }, { milieux: milieuxDuTest(get(), sneak.id, { skill: { id: 'discretion' } }) }, cat); // LDB 85 l.29, l.152-154
   // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
   // Test de Perception (+0) cadence-aware — réussite = pas de Surprise, échec = Surpris.
   // `sense` NON posé sur les deux Tests ci-dessous (Surprise ET Vigilance) — DÉCISION, pas un oubli :
@@ -1403,13 +1402,13 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   };
   // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
   const difficulty: Difficulty = 'intermediaire';
-  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: 'discretion', attackerBonusSL: sneakDR };
+  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: 'discretion' };
   const test: FlowTest = {
     skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
   };
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
-  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, conditionsTenues(get()), opposition.attackerBonusSL, cat);
+  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, conditionsTenues(get()), cat);
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
@@ -1760,10 +1759,10 @@ export function resolveAttack(
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
         const rescued = !!cm && !('sens' in cm) && !rejeuSansLaLigne(ad, cm, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
-        const atk = {
-          ...evaluateTest(res.attackerRoll, cibleDuJetDeCombat(rescued ? res.attackerRoll : ad.target), undefined, getTestPolicy(cat)),
-          ...(ad.sources ? { sources: ad.sources } : {}), ...(ad.soldeDAvantage ? { soldeDAvantage: ad.soldeDAvantage } : {}), // CRB 024 l.50-54
-        };
+        const tir = hydrateAttackTR(ad, cat);
+        const atk = rescued
+          ? { ...tir, clamped: undefined, ...evaluateTest(tir.roll, avecModificateur(cibleBrute(tir), tir.roll - tir.target + (tir.clamped ?? 0)), tir.base, getTestPolicy(cat)) }
+          : tir;
         const stray = resolveStrayRangedHit(attacker, victim, weapon, atk, { catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim, defenseEnv: lignesDeDefense };
@@ -2049,11 +2048,11 @@ export function previewCast(
     surLaCible: jet.mods,
   }, cat);
   // Sans la Compétence, aucun jet ne compte de DR (`resolveCasting`). LDB 09 l.17
-  const lignes = (part: 'toujours' | 'reussite'): LigneDeDR[] => (knowsCastingSkill(lanceur, ci.skill, cat)
+  const lignes = (part: 'toujours' | 'porteur' | 'reussite'): LigneDeDR[] => (knowsCastingSkill(lanceur, ci.skill, cat)
     ? lignesDuTestDeMagie(lanceur, 'incantation', part, { spell, sea: jet.sea, env: jet.env }, cat) : []);
   const surReussite = !jete ? lignes('reussite').map((l) => ({ ...l, label: tr('incantation.dr.surReussite', { ligne: l.label }) }))
     : jete.success ? lignes('reussite') : [];
-  const modsDR = [...lignes('toujours'), ...surReussite];
+  const modsDR = [...lignes('toujours'), ...lignes('porteur'), ...surReussite];
   return { base, mods, difficulty, target, ...(clamped ? { clamped } : {}), ...(modsDR.length ? { modsDR } : {}) };
 }
 
@@ -11332,10 +11331,11 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
 function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDecl, row: BatchParticipant): void {
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
-    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleDe(row),
-      (tr) => drDuJetDeCascade(get(), row.id, row, hydrateTR({ ...tr, base: row.base })))
+    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleBrute(jet),
+      (tr) => drDuJetDeCascade(row, hydrateTR({ ...cibleMesuree(jet), roll: tr.roll, sl: tr.sl, success: tr.success, base: row.base })))
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
+  if (inv?.success) marquerLeChefDeGuerre(get, set, c.id, row.teste);
   const trace = traceDeLaRangee(get, { ...row, result: r });
   journaliserPsy(get, set, c, decl.kind, [...(trace ? [trace] : []), ...recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree)]);
 }

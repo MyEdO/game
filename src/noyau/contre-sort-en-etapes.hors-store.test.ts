@@ -297,9 +297,9 @@ describe('#6586 — Contre-sort en étapes : les témoins', () => {
     const [rangee] = bande.participants!;
     expect(bande.participants!.map((p) => [p.id, p.interactive])).toEqual([['e1', false]]);
     seedBattleRng(5);
-    expect(rangee.result).toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true, result: null }, battleRng(), stepOpposedFreeze(bande)));
+    expect(rangee.result).toEqual(rollBatchParticipant({ ...rangee, interactive: true, result: null }, battleRng(), stepOpposedFreeze(bande)));
     seedBattleRng(5);
-    expect(rangee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true, result: null }, battleRng()));
+    expect(rangee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant({ ...rangee, interactive: true, result: null }, battleRng()));
     expect([combattant('e1').dispelledThisRound, combattant('e2').dispelledThisRound ?? null]).toEqual([true, null]);
     g().jetValider('cascade');
     expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'e1' });
@@ -313,9 +313,9 @@ describe('#6586 — Contre-sort en étapes : les témoins', () => {
     sortirDeLHote(g, banc.setState, { pendingCast: { ...g().pendingCast! } }, () => pushBand(g, banc.setState, { id: 'bande', kind: cleDeFixture('sonde-6586-bande'), meta, rows: [rangee] }));
     const roulee = courante().participants![0];
     seedBattleRng(9);
-    expect(roulee.result).toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true }, battleRng(), stepOpposedFreeze({ meta })));
+    expect(roulee.result).toEqual(rollBatchParticipant({ ...rangee, interactive: true }, battleRng(), stepOpposedFreeze({ meta })));
     seedBattleRng(9);
-    expect(roulee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true }, battleRng()));
+    expect(roulee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant({ ...rangee, interactive: true }, battleRng()));
   });
 });
 
@@ -381,7 +381,7 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
     const rangee = courante().participants![0];
-    const dr = (de: number) => rollBatchParticipant(g(), rangee, deFixe(de)).sl - evaluateTest(de, cibleDe(rangee)).sl;
+    const dr = (de: number) => rollBatchParticipant(rangee, deFixe(de)).sl - evaluateTest(de, cibleDe(rangee)).sl;
     expect([dr(1), dr(95)]).toEqual([bonus, 0]);
   });
 });

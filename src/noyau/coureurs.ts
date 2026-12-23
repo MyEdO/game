@@ -131,7 +131,7 @@ export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite
     ...rollStep({ actor: h, test: teste, difficulty: DIFFICULTE_DE_LA_COURSE, ...(surLeDR.length ? { surLeDR } : {}) }, cat),
   };
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
-  return { ...row, interactive: false, result: rollBatchParticipant(s, row, battleRng()) };
+  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
 }
 
 /** Un coureur dans la course : qui il est, son porteur s'il en a un, et son Mouvement. */

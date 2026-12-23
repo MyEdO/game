@@ -15,7 +15,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
-import { marquerLeChefDeGuerre, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
+import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -163,8 +163,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
       // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
       sortirDeLHote(get, set, { pendingTest: null }, () => {
-        // Le DR d'un Chef de guerre en vue, pris par le Test réussi, ne se reprend pas ce Round. LDB 10 l.1085
-        if (pt.success) marquerLeChefDeGuerre(get, set, pt.actorId, pt.sujet ?? {});
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
         // LDB 60 l.50

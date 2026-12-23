@@ -107,7 +107,7 @@ describe('G4 — BANDE OPPOSÉE : le départage suit la NUE sur le résolveur de
       seedBattleRng(seed);
       const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION);
       const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION)!.participants![0];
-      const roll = rollBatchParticipant(banc.getState(), row, makeRNG(seed), { aT });
+      const roll = rollBatchParticipant(row, makeRNG(seed), { aT });
       const verdict = resolveOpposed(aT, { roll: roll.roll, target: roll.target, success: roll.success, sl: roll.sl, isDouble: false, base: row.base });
       if (verdict.decidedBy !== 'valeur') continue;
       joue = true;
@@ -126,7 +126,7 @@ describe('G4 — BANDE OPPOSÉE : le départage suit la NUE sur le résolveur de
     const externe: TestResult = evaluateTest(41, cibleDuTest(testValue(att, { characteristic: 'force' })));
     expect(externe.base).toBeUndefined();
     const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, externe, SANS_CONDITION)!.participants![0];
-    const roll = rollBatchParticipant(banc.getState(), row, makeRNG(9), { aT: externe });
+    const roll = rollBatchParticipant(row, makeRNG(9), { aT: externe });
     const verdict = resolveOpposed(externe, { roll: roll.roll, target: roll.target, success: roll.success, sl: roll.sl, isDouble: false, base: row.base });
     if (verdict.decidedBy === 'valeur') {
       // Le tout-ou-rien a bien joué : les grandeurs comparées sont les CIBLES des deux camps.

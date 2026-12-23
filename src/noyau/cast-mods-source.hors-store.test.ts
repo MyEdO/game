@@ -207,7 +207,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
 
   it('la fenêtre d’incantation d’un sorcier en armure, porteur d’un objet et sous une aura, donne trois lignes liées', () => {
     const op = { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 } as const;
-    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), equipped: true, passive: [op] };
+    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), equipped: true, passive: [{ ...op, surReussite: true }] };
     const sorcier = mage({ talents: [], items: [...(mk('A').items ?? []), medaille] });
     const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
     applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],
@@ -217,7 +217,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     const sort = garanti(findSpellById(SPELL_ID), SPELL_ID, 'sort');
     expect(previewCast(banc.getState(), { missile: false }, lu('M'), lu('E'), sort, null, banc.getState().catalogue).modsDR?.map((l) => [l.label, l.dr, l.ref])).toEqual([
       ['Armure', -PA, { category: 'regles', id: 'repousser-les-vents' }],
-      [`${garanti(findSpellById('waaagh'), 'waaagh', 'sort').label}, si le Test réussit`, 1, { category: 'spells', id: 'waaagh' }],
+      [garanti(findSpellById('waaagh'), 'waaagh', 'sort').label, 1, { category: 'spells', id: 'waaagh' }],
       [`${medaille.label}, si le Test réussit`, 1, { category: 'trappings', id: 'medaille-magique' }],
     ]);
   });
@@ -229,10 +229,10 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
       { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
     ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
-      expect(SUR(augure, kind, { spell: SORT('cieux'), env: {} }) - SUR(NU(), kind, { spell: SORT('cieux'), env: {} }), `${kind} d’un sort des Cieux`).toBe(1);
-      expect(SUR(augure, kind, { spell: SORT('feu'), env: {} }) - SUR(NU(), kind, { spell: SORT('feu'), env: {} }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
+      expect(INC(augure, kind, { spell: SORT('cieux'), env: {} }) - INC(NU(), kind, { spell: SORT('cieux'), env: {} }), `${kind} d’un sort des Cieux`).toBe(1);
+      expect(INC(augure, kind, { spell: SORT('feu'), env: {} }) - INC(NU(), kind, { spell: SORT('feu'), env: {} }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
     }
-    expect(SUR(augure, 'dissipation', { env: {} }), 'le Contre-sort n’a pas de Domaine').toBe(0);
+    expect(INC(augure, 'dissipation', { env: {} }), 'le Contre-sort n’a pas de Domaine').toBe(0);
   });
 });
 

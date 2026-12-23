@@ -4,7 +4,7 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Combatant, ItemInstance } from './types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from './types';
 import type { RNG } from './dice';
 import {
   hasArcaneTalent,
@@ -486,8 +486,8 @@ describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 
   it('les deux bonus tiennent la même durée, tirée une fois', () => {
     const w = mk({ id: 'w' });
     domainCasterOps(w, { domainId: { id: 'ruine' } }, seq([4, 9]), idsDeTest, RUINE);
-    expect(charDRBonusOf(w, 'initiative', RUINE)).toBe(1);
-    expect(charDRBonusOf(w, 'agilite', RUINE)).toBe(1);
+    expect(sommeDesModificateursDR(charDRBonusOf(w, 'initiative', RUINE))).toBe(1);
+    expect(sommeDesModificateursDR(charDRBonusOf(w, 'agilite', RUINE))).toBe(1);
     expect(w.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 4 }, { scale: 'rounds', left: 4 }]);
   });
 });

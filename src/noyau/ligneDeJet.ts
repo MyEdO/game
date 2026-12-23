@@ -14,7 +14,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
-import type { PairedSense } from '../engine/ops';
+import { charDRBonusOf, offTerrainTestDRLines, skillDRBonusLines, type PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
@@ -97,12 +97,24 @@ export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], 
   return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
-/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
- *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`) et ce que sa ligne en dit
- *  (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 */
-export function drDuPorteur(c: Combatant, { teste, contexte, psych }: Pick<JetDeTest, 'contexte' | 'psych'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
-  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych };
-  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
+/** Les modificateurs de DR de toute issue que le porteur `c` ajoute à son Test `jet`, fait aux `milieux` : ses États et
+ *  ses passifs (`drDesEtats`, `drPassifs`), hors attaque et parade (`combat`), puis, hors d'un jet qui les compose
+ *  (`composeSonDR`), ses Traits hors de leur terrain et ses bonus de DR par Compétence et par Caractéristique. Ce que la
+ *  porte des jets compte (`apportsDuPorteur`) et ce que sa ligne en dit (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 ;
+ *  MDG 16 l.17 ; MDG 09 l.236 ; LDB 85 l.154 */
+export function drDuPorteur(
+  c: Combatant, { teste, contexte, psych, cadre, composeSonDR, combat }: Omit<JetDeTest, 'porteur'> & { teste: TestDesigne; combat?: boolean }, milieux: readonly string[], cat: Catalogue,
+): LigneDeDR[] {
+  const characteristic = effectiveSkillCharKey(c, teste, undefined, cat);
+  const ctx = { skill: teste.skill?.id, characteristic, contexte, psych };
+  return [
+    ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)]),
+    ...(composeSonDR ? [] : [
+      ...offTerrainTestDRLines(c, cat),
+      ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine: cadre?.domaine, milieux }, cat) : []),
+      ...charDRBonusOf(c, characteristic, cat),
+    ]),
+  ];
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,

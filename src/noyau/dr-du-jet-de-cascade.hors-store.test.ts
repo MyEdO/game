@@ -39,7 +39,7 @@ const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
   Object.assign(combattantDeTest({ id, label: id, kind: 'heros', characteristics: { endurance: 43 } }), over);
 
 /** Un effet qui ajoute 2 DR aux Tests réussis de la Caractéristique de fixture (`TESTE_DE_TEST`). */
-const DEUX_DR: Partial<Combatant> = { activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus: 2 }] }] as never };
+const DEUX_DR: Partial<Combatant> = { activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus: 2, surReussite: true }] }] as never };
 
 /** Le jet figé d'un adversaire : dé `de` contre 50. */
 const fige = (de: number, defenderMustWin = false): CascadeStepMeta =>
@@ -126,7 +126,7 @@ describe('cœur 5e : la réussite se juge après `meta.modificateurDR`', () => {
     expect(evaluateTest(55, cibleDuTest(50)).success, 'prémisse : le dé nu échoue').toBe(false);
     expect(jetDe('b').success, 'prémisse : le modificateur fait réussir le jet').toBe(true);
     expect(jetDe('a').success).toBe(true);
-    expect((jetDe('a').drComptes ?? 0) - (jetDe('b').drComptes ?? 0), 'le bonus d’une réussite s’ajoute au jet modifié').toBe(2);
+    expect([jetDe('a').drComptes, jetDe('a').drDeReussite, jetDe('b').drDeReussite], 'la part de réussite, hors du verdict').toEqual([1, 2, undefined]);
   });
 
   it('le dé fixé égal au dé naturel rend la même issue : les modificateurs ne se recomptent pas', () => {
@@ -134,9 +134,9 @@ describe('cœur 5e : la réussite se juge après `meta.modificateurDR`', () => {
     imposerLesD100(55);
     startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [bande([rangee('a', { meta: { modificateurDR: 1 } })])] });
     lancerLesRangees('a');
-    const issue = (r: CascadeRoll) => ({ sl: r.sl, success: r.success, drComptes: r.drComptes ?? 0 });
+    const issue = (r: CascadeRoll) => ({ sl: r.sl, success: r.success, drComptes: r.drComptes ?? 0, drDeReussite: r.drDeReussite ?? 0 });
     const naturel = issue(jetDe('a'));
-    expect(naturel.drComptes, 'prémisse : le modificateur et le bonus d’une réussite sont comptés').toBe(3);
+    expect([naturel.drComptes, naturel.drDeReussite], 'prémisse : le modificateur et le bonus d’une réussite sont comptés').toEqual([1, 2]);
     setDesFixes(true);
     g().jetImposerLeResultat('cascadeEnBande', 55, 'a');
     expect(issue(jetDe('a'))).toEqual(naturel);

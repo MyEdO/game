@@ -64,7 +64,7 @@ describe('Faim et soif au cœur 5e', () => {
     const bandes = nightBands(deferredUpkeepSteps(banc.getState(), differes, 0, cat));
     const lignes = bandes.map((b) => b.participants![0]);
     expect(lignes.map((l) => l.modsDR?.[0]?.dr ?? 0)).toEqual([0, -1, -2]);
-    expect(lignes.map((l) => rollBatchParticipant(banc.getState(), l, des(30)))).toMatchObject([
+    expect(lignes.map((l) => rollBatchParticipant(l, des(30)))).toMatchObject([
       { target: 30, success: true, sl: 0 }, { target: 30, success: false, sl: -1 }, { target: 30, success: false, sl: -2 },
     ]);
   });
