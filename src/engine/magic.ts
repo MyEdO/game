@@ -241,7 +241,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   for (const { label, ops } of sources) {
     for (const op of ops) {
       if (op.op !== 'castPenalty') continue;
-      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}) });
+      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}), ...(op.sort ? { sort: op.sort } : {}), ...(op.domaine ? { domaine: op.domaine.id } : {}) });
     }
   }
   return out;
@@ -256,11 +256,13 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
 
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
- *  `sortOuvert` l'ouvre, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
-export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
+ *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.196) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
+ *  se lance le sort (`domaineDuLancement`) est le leur, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
+export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): number {
   const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);
   let m = 0;
-  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length)) m += p.mod;
+  const duDomaine = (domaine: string): boolean => domaine === (sort === undefined ? vent : domaineDuLancement(c, entreeDe('spells', sort, cat) ?? {}, cat));
+  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length) && (!p.domaine || duDomaine(p.domaine))) m += p.mod;
   if (sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort)) for (const o of ouverts) m += o.mod ?? 0;
   return m;
 }
@@ -380,12 +382,12 @@ export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'carac
 
 /** Valeur TESTÉE d'une Focalisation : celle de tout Test (`testValue`) et les contrecoups, sans l'Avantage. LDB 46 l.125 */
 export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spec?: string }, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, { skill }, undefined, cat) + castPenaltyMod(c, skill.id, undefined, cat);
+  return testValue(c, { skill }, undefined, cat) + castPenaltyMod(c, skill.id, undefined, cat, skill.spec);
 }
 
-/** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort`, `null` sans contrecoup. */
-export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
-  const value = castPenaltyMod(c, skill, sort, cat);
+/** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort` ou focalise `vent`, `null` sans contrecoup. */
+export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): ModLine | null {
+  const value = castPenaltyMod(c, skill, sort, cat, vent);
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 

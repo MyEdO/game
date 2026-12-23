@@ -25,7 +25,7 @@
  */
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
-import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
@@ -43,6 +43,7 @@ import type {
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Offre } from '../data/schemas/grammaire/offre';
+import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
@@ -752,11 +753,6 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  */
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
-/** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
- *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
- *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
-export const ARG_TEMPLATE = '$arg';
-
 /** Le NŒUD `test` seul — la forme UNIQUE du jet en donnée (jet + conséquence des deux branches), telle
  *  qu'un porteur l'épingle hors d'un Flow complet (rangée de Critique, cycle de maladie). */
 export type FlowTestNode<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'test' }>;
@@ -1189,9 +1185,10 @@ export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => G
 }
 
 /** Le paramètre d'INSTANCE d'une entité porteuse que lisent ses gabarits : son argument (`ARG_TEMPLATE`), son Indice
- *  (`INDICE_TEMPLATE`) et la Difficulté que son porteur résout pour son argument (`argDifficulty`). */
+ *  (`INDICE_TEMPLATE`), le Trait posé que son option propose et la Difficulté que son porteur résout pour son argument (`argDifficulty`). */
 export interface ArgumentDInstance {
   readonly arg?: string;
+  readonly trait?: TraitPose;
   readonly valeur?: number;
   readonly difficulte?: Difficulty;
 }
@@ -1202,6 +1199,7 @@ const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_T
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
   op.op === 'polymorph' ? designeLArgument(op.creature)
+    : op.op === 'grantTrait' ? designeLArgument(op.trait)
     : op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
       : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
         : op.op === 'grantTalent' && op.talent.choix === true;
@@ -1209,7 +1207,7 @@ export const attendUnArgument = (op: GameOp): boolean =>
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
  *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
-export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
+export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, trait, valeur, difficulte }: ArgumentDInstance): Flow<E> {
   const remplir = <I extends string>(ids: readonly I[]): I[] => ids.flatMap((id) => (id !== ARG_TEMPLATE ? [id] : arg === undefined ? [] : [arg as I]));
   const substOp = (op: GameOp): GameOp | null => {
     if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
@@ -1230,6 +1228,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
       return arg === undefined ? null : { ...op, origine: { id: arg } };
     }
     if (op.op === 'polymorph' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg } };
+    if (op.op === 'grantTrait' && designeLArgument(op.trait)) return trait === undefined ? null : { ...op, trait: { ...op.trait, ...trait } };
     if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
     if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
       return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };

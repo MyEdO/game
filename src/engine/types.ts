@@ -587,6 +587,8 @@ export interface CastPenalty {
   maxZeroDR?: boolean;
   /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 */
   sort?: 'ouvert';
+  /** Domaine dont se sert le Test que `mod` vise. LDB 48 l.196 */
+  domaine?: string;
   /** Vaut pour la prochaine aventure, purgée à l'ouverture de l'intermède suivant (`purgeAdventureEffects`). */
   aventure?: true;
   roundsLeft?: number;

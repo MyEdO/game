@@ -27,7 +27,7 @@ import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
-import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -126,7 +126,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   };
   const premier = invoquer(0);
   const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
-  const placed: Combatant[] = [];
+  const venues: EntreeDuJournal[] = [];
+  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
@@ -138,12 +139,10 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
     };
     inscrireEnBataille(battle, c, caster.id);
-    placed.push(c);
+    venues.push(entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })));
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
-  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
-  return placed.map((c) => entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source));
+  return venues.length ? venues : [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
 }
 
 /**

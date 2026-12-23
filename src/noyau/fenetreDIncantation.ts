@@ -264,17 +264,18 @@ const seMontre = (s: EtatDIncantation, reglage: ReglageDu<'incantation'>): boole
   return !f || f === 'rangeeTemoin';
 };
 
-/** La Surincantation en vue, `null` quand le jet n'ouvre aucun pas et que le Sort lancé n'a aucune option. */
+/** La Surincantation en vue, `null` quand le jet n'ouvre aucun pas et que le Sort lancé n'a ni option, ni cible au-delà de la première. LDB 47 l.15-17 */
 function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): SurincantationEnVue | null {
   const e = etatDeLaSurincantation(s, cat);
   // Le moteur alloue seul la Surincantation du lanceur qu'il conduit (`aiOvercastPlan`).
   const aOption = !!e && e.axes.includes('option') && valeursDeLAxe(e, 'option', cat).length > 1;
   if (!e || aiDriven(s, e.lanceur)) return null;
-  const aPrixFixe = castAfterCrit(e.resultat, e.pc.critChoice) && e.groupes.some((g) => g.options.length);
-  if (!aPrixFixe && ((e.budget <= 0 && !aOption) || !e.axes.length)) return null;
   const { pc, sort, lanceur, oc } = e;
+  const lance = castAfterCrit(e.resultat, pc.critChoice);
+  const aPrixFixe = lance && e.groupes.some((g) => g.options.length);
+  const capacite = lance ? capaciteDeCibles(sort, oc.targets, lanceur, cat) : 0;
+  if (!aPrixFixe && !capacite && ((e.budget <= 0 && !aOption) || !e.axes.length)) return null;
   const source = overcastSourceOf(sort);
-  const capacite = capaciteDeCibles(sort, oc.targets, lanceur, cat);
   const pool = acteursEnJeu(s);
   const tableau = refusDuReglage(s, 'jetsDeTable');
   const choisis = pc.chosenTableRolls ?? oc.duration;

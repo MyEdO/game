@@ -2724,6 +2724,11 @@
                 "maxBounces": {
                   "bonusOf": "force-mentale"
                 },
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                },
                 "hopMeters": {
                   "bonusOf": "force-mentale"
                 }
@@ -2739,28 +2744,7 @@
     },
     "family": "arcane",
     "missile": true,
-    "damage": 4,
-    "surincantation": [
-      {
-        "options": [
-          {
-            "id": "cible",
-            "label": "Cibler une cible supplémentaire",
-            "dr": 2,
-            "chaque": true,
-            "sort": {
-              "target": {
-                "kind": "count",
-                "n": 1
-              }
-            },
-            "ajoute": {
-              "cibles": 1
-            }
-          }
-        ]
-      }
-    ]
+    "damage": 4
   },
   {
     "id": "aura-ordinaire",
@@ -4078,10 +4062,6 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                },
-                {
                   "op": "muet"
                 },
                 {
@@ -4140,10 +4120,6 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                    },
-                    {
                       "op": "muet"
                     },
                     {
@@ -4158,6 +4134,50 @@
             }
           ]
         }
+      }
+    ],
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "facultatif",
+            "label": "Intégrer un des Traits facultatifs de la créature",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "choix",
+              "invite": "Quel Trait facultatif intégrer ?",
+              "options": [
+                {
+                  "id": "facultatif",
+                  "label": "Trait facultatif",
+                  "parmi": {
+                    "de": "traitsFacultatifs"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "$arg"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "aucun",
+                  "label": "Aucun autre"
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },
@@ -6020,7 +6040,10 @@
               },
               {
                 "op": "castPenalty",
-                "mod": 10
+                "mod": 10,
+                "domaine": {
+                  "id": "feu"
+                }
               }
             ]
           }
@@ -12742,19 +12765,6 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Réanimation : Ils entrent en jeu avec l'État À Terre."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
                 "op": "summon",
                 "creature": {
                   "id": "zombie"
@@ -12767,7 +12777,10 @@
                   "amount": 1
                 },
                 "allyOfCaster": true,
-                "despawnIfCasterDown": true
+                "despawnIfCasterDown": true,
+                "etats": [
+                  "a-terre"
+                ]
               }
             ]
           }
@@ -12810,7 +12823,10 @@
                       "amount": 1
                     },
                     "allyOfCaster": true,
-                    "despawnIfCasterDown": true
+                    "despawnIfCasterDown": true,
+                    "etats": [
+                      "a-terre"
+                    ]
                   }
                 ]
               }
@@ -12868,19 +12884,6 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Relever les morts : Ils entrent tous en jeu avec l'État *À Terre*."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
                 "op": "summon",
                 "creature": {
                   "id": "squelette"
@@ -12891,7 +12894,10 @@
                   "amount": 1
                 },
                 "allyOfCaster": true,
-                "despawnIfCasterDown": true
+                "despawnIfCasterDown": true,
+                "etats": [
+                  "a-terre"
+                ]
               }
             ]
           }
@@ -12931,7 +12937,10 @@
                       "amount": 1
                     },
                     "allyOfCaster": true,
-                    "despawnIfCasterDown": true
+                    "despawnIfCasterDown": true,
+                    "etats": [
+                      "a-terre"
+                    ]
                   }
                 ]
               }
@@ -18295,6 +18304,14 @@
             {
               "id": "maladie",
               "label": "Une maladie",
+              "quand": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "maladie"
+                }
+              },
               "flow": {
                 "kind": "sequence",
                 "etapes": [
@@ -18449,6 +18466,14 @@
                     {
                       "id": "maladie",
                       "label": "Une maladie",
+                      "quand": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "maladie"
+                        }
+                      },
                       "flow": {
                         "kind": "sequence",
                         "etapes": [

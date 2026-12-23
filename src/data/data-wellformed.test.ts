@@ -17,7 +17,7 @@
  * `grammaire/mecanique.ts`), lié à l'expansion par `engine/miscast.ts::lierLesOps`. Ses `op` restent
  * vérifiés (famille 2).
  */
-import { INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +25,6 @@ import { isValidFormula } from '../engine/ops';
 import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique';
 import { ACTIVITIES } from './index';
-import { ARG_TEMPLATE } from '../engine/flowCore';
 import { ruleDef } from '../engine/policy';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 

@@ -439,9 +439,8 @@ export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan'> & Catalog
 /** Les rôles des figures d'autorité à bord : ceux qu'un officier tient, sous le profil du Capitaine. MDG 09 l.252 ;
  *  MDG 14 l.342 */
 function rolesDAutorite(cat: Catalogue): string[] {
-  const roles = collectionDuCatalogue('crewRoles', cat);
-  const profil = roles.find((r) => r.id === 'capitaine')?.profil.id;
-  return roles.filter((r) => r.profil.id === profil).map((r) => r.id);
+  const profil = entreeDe('crewRoles', 'capitaine', cat)?.profil.id;
+  return collectionDuCatalogue('crewRoles', cat).filter((r) => r.profil.id === profil).map((r) => r.id);
 }
 
 /** Les passifs que les paliers des jauges du navire de campagne donnent aux titulaires de ses rôles, par id de marin : ceux de

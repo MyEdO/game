@@ -772,10 +772,6 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                  },
-                  {
                     "op": "muet"
                   },
                   {
@@ -825,10 +821,6 @@
                     "type": "ops",
                     "on": "target",
                     "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                      },
                       {
                         "op": "muet"
                       },
@@ -1618,7 +1610,10 @@
                 },
                 {
                   "op": "castPenalty",
-                  "mod": 10
+                  "mod": 10,
+                  "domaine": {
+                    "id": "feu"
+                  }
                 }
               ]
             }
@@ -4864,19 +4859,6 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Réanimation : Ils entrent en jeu avec l'État À Terre."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
                   "op": "summon",
                   "creature": {
                     "id": "zombie"
@@ -4889,7 +4871,10 @@
                     "amount": 1
                   },
                   "allyOfCaster": true,
-                  "despawnIfCasterDown": true
+                  "despawnIfCasterDown": true,
+                  "etats": [
+                    "a-terre"
+                  ]
                 }
               ]
             }
@@ -4913,19 +4898,6 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Relever les morts : Ils entrent tous en jeu avec l'État *À Terre*."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
                   "op": "summon",
                   "creature": {
                     "id": "squelette"
@@ -4936,7 +4908,10 @@
                     "amount": 1
                   },
                   "allyOfCaster": true,
-                  "despawnIfCasterDown": true
+                  "despawnIfCasterDown": true,
+                  "etats": [
+                    "a-terre"
+                  ]
                 }
               ]
             }
@@ -6936,6 +6911,14 @@
               {
                 "id": "maladie",
                 "label": "Une maladie",
+                "quand": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "maladie"
+                  }
+                },
                 "flow": {
                   "kind": "sequence",
                   "etapes": [
