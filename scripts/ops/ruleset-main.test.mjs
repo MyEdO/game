@@ -261,9 +261,11 @@ test('`suite.yml` joue le job `suite` de `ci.yml` sur la tête d’une PR hors b
   const [enFile, enTete] = [JOBS, blocsDeJobs({ texte })].map((jobs) => jobs.find((b) => b.job === JOB_DE_LA_SUITE))
   assert.equal(enTete.cles.if, '${{ !github.event.pull_request.draft }}')
   assert.deepEqual(contextesDuJob(enTete), contextesDuJob(enFile))
-  /** Le job hors de ce qui distingue sa course : commentaires, `if:` du job, `ref:` du checkout, ligne vide finale. */
-  const commun = (bloc) => bloc.texte.split('\n').filter((l) => l.trim() && !/^\s*#/.test(l) && !/^ {4}if: /.test(l) && !/^ {10}ref: /.test(l))
+  /** Le job hors de ce qui distingue sa course : commentaires, `if:` et plafond du job, `ref:` du checkout, ligne
+   *  vide finale. */
+  const commun = (bloc) => bloc.texte.split('\n').filter((l) => l.trim() && !/^\s*#/.test(l) && !/^ {4}(?:if|timeout-minutes): /.test(l) && !/^ {10}ref: /.test(l))
   assert.deepEqual(commun(enTete), commun(enFile))
+  assert.ok(Number(enTete.cles['timeout-minutes']) > TIMEOUT_JOB_MINUTES, 'hors file, aucune entrée n’attend cette course : son plafond couvre une machine lente')
   assert.match(enTete.texte, /^ {10}ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}$/m, 'la tête de la PR, jamais sa fusion d’essai')
 })
 
