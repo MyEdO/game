@@ -20,7 +20,10 @@
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { navireAmarreAilleurs } from './compagnies';
+import {
+  avecLaRouteFinie,
+  navireAmarreAilleurs,
+} from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
@@ -81,7 +84,7 @@ import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import { shipLocationLabel, rollShipCritical, appliquerCritiqueDeNavire, exposedCrew } from '../engine/shipCritical';
+import { shipLocationLabel, lireCritiqueDeNavire, appliquerCritiqueDeNavire, exposedCrew } from '../engine/shipCritical';
 import { jeuDesCritiquesFluviales } from '../data/schemas/catalogue/shipCriticals';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
@@ -258,7 +261,7 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   const { travelPlan, vessel, catalogue } = get();
   const plan = garanti(travelPlan, to.id, 'descente qui accoste');
   const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
-  set({ travelPlan: null, ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
+  set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime), ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
   log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fluvial' })]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
@@ -602,7 +605,7 @@ function redresserOuCouler(get: Get, set: Set, source: CascadeStep, round: numbe
 function applyBoatCritical(get: Get, set: Set, coque: Combatant, location: RiverCritLocation, tell: (l: EntreeDuJournal[]) => void, rng: RNG, idPrefix: string): BuiltCascadeStep[] {
   const { catalogue } = get();
   const jeu = jeuDesCritiquesFluviales(catalogue);
-  const resolu = rollShipCritical(location, rng, undefined, jeu, catalogue);
+  const resolu = lireCritiqueDeNavire(location, null, jeu, catalogue);
   const voiesAvant = stacks(coque, VOIE_D_EAU, catalogue);
   const equipage = exposedCrew(get().party);
   const issue = appliquerCritiqueDeNavire(coque, equipage, resolu, rng, get().forgerUnId, null, { set: jeu }, catalogue);

@@ -86,11 +86,15 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `reussiteDeMenaceSchema` : quand se prend la réussite d'office d'une menace. LDB 10 l.1016-1020 ; CRB 021 l.514
+  'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
+  'dense|ouvert',
   'dr|desavantage|avantage',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
+  'fleeing|pursuing',
   'planned|scouted',
   'dr|avantage',
   'couvert',
@@ -101,7 +105,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|gros-bras|menace-sur-la-route|poudre-de-veine',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|gros-bras|menace-sur-la-route|poudre-de-veine|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -231,6 +235,7 @@ const NOMMES = [
   // Lustria 79 l.126
   'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
+  'fluvial|maritime',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
@@ -367,6 +372,8 @@ const NOMMES = [
   'attaque|sortDeZone|maladresse|course|renversement|traversee|secousse|seisme',
   'aucune|degradation|eboulement|effondrement',
   'available|immediate',
+  // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
+  'a|b|c',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
@@ -385,6 +392,8 @@ const NOMMES = [
   // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
   // l'Entreprise ou l'établissement du héros (ADE3 10 l.31 ; ADE3 17 l.37 ; DSLF 060 l.15).
   'cloture|aventure',
+  // `marques[].duree.borne` d'une sorte d'établissement (#7472). DSLF 060 ; Salzenmund 65 l.111
+  'cloture|aventure|semaine|mois',
   'cout|interet|dernierCout',
   // `condition.pourLaProchaineAventure`, `suiteDEvenement.quand`, `tirageCommun.cible` (#5481) : l'État posé au début de
   // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du héros visé ou d'un autre (ADE3 12 l.35 ;
@@ -409,7 +418,7 @@ const NOMMES = [
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions|remedes|poisons|lieuxDeLaCarte',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
-  'soi|victime|engages|empoigne',
+  'soi|victime|engages|empoigne|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`
@@ -423,7 +432,7 @@ const NOMMES = [
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema` (#5628, #5630) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, nommés par `libellesDesMotifs`.
-  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
+  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs',
   'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
@@ -505,14 +514,19 @@ const NOMMES = [
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
   'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
   'ambitionCourte|ambitionLongue',
+  // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.58 ; LDB 40 l.54.
+  'mineure|majeure|colere',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
-  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette et le remplissage d'ossature d'une maison marchande.
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes et le degré d'usure d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
-  'fieldstone|clay|worn',
+  'mortar|fieldstone|clay|worn',
+  'croixDeSaintAndre',
+  'hautesPointues',
+  'legere|forte',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
   'ferme|ouvert',
@@ -566,7 +580,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'current|ever',
   'dangereuse|tresDangereuse|extreme',
   'dechirure|fracture',
-  'dechirure|fracture|amputation',
   'declare|tirage',
   'action|situation|gestes|geste-d-etat|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
   'defense|attaque|lesDeux',
@@ -578,7 +591,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'equipage|avirons|greement|coque|equipements|cargaison|gouvernail|superstructure',
   'exact|correct|derive-mineure|derive|derive-majeure',
   'etendu|terreur|simple',
-  'fleeing|pursuing',
   'froid|chaleur',
   'tirImmobile|dansLeTas',
   'heure|minute|round',
@@ -592,7 +604,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'ladder|surface',
   'le-plus-lent|aucun',
   'localisation|porteur',
-  'majeure|mineure-x2',
   'mineure|arcane|invocation|beni|chaos',
   'mineur|majeur',
   'minutes|hours|days',

@@ -172,6 +172,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
     { qui: HILDA, quoi: { kind: 'competence', competence: { id: 'savoir' } }, raison: { motif: 'pxInsuffisants' } },
   ],
+  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
+  poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
@@ -217,6 +219,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   horsListes: [{ sort: { id: 'drain' } }],
   horsImprimes: [{ sort: { id: 'drain' } }],
   parcoursNiveauInconnu: [{ carriere: 'medecin', niveau: 5 }],
+  parcoursCarriereAProlonger: [{ carriere: 'medecin', prolongee: 'chasseur', niveau: 2 }],
   parcoursTalentsHorsParcours: [{ carriere: 'medecin' }],
   parcoursCompetencesHorsParcours: [{ carriere: 'medecin' }],
   parcoursTalentNonOffert: [{ ref: 'chirurgie', carriere: 'medecin' }],
@@ -267,6 +270,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
+  carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
   prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2 }],
   herosInconnu: [{ id: 'absent' }],
   lanceurAbsent: [{ id: 'absent' }],
@@ -331,6 +335,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
   sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
   sceneSansRencontre: [{ lieu: MULE, scene: 'absente', rencontre: 'absente' }],
+  enceinteSansAssaut: [{ lieu: MULE, scene: 'absente' }],
   departProfilInconnu: [{ lieu: MULE, compagnie: HILDA, profil: 'absent' }],
   ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
@@ -487,7 +492,7 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
 
   it('poursuite sans adversaire : `poursuiteSansParticipant`', () => {
     poserLeGroupe();
-    startGroundPursuit(banc.getState, banc.setState, banc.getState().party, { foes: [], distance: 3, skill: 'athletisme' });
+    startGroundPursuit(banc.getState, banc.setState, { foes: [], distance: 3, skill: 'athletisme' });
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'poursuiteSansParticipant' })]);
   });
 });

@@ -51,7 +51,7 @@ function castAndCount(spellId: string, sl: number, opts: { foes?: number; focuse
   const spell = findSpellById(spellId)!;
   const caster = setup(opts.foes ?? 1);
   if (opts.focused ?? true) caster.focus = { spell: spell.id, dr: spell.cn ?? 0 };
-  const res = evaluateCasting(caster, spell, frozen(sl));
+  const res = evaluateCasting(caster, spell, frozen(sl), undefined, {});
   if (!res.cast) return -1; // incantation non aboutie (DR < NI)
   banc.setState({
     pendingCast: {

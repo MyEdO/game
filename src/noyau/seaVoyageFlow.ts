@@ -41,6 +41,7 @@ import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { calculerLePasDExposition } from './expositionAMaladie';
 import { bandesDeContagion } from './contagion';
+import { avecLaRouteFinie } from './compagnies';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import {
   caleSecheDuLieu,
@@ -122,7 +123,7 @@ import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } fr
 import { deMonde, formatDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute, auDRRequis } from '../engine/tests';
+import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -192,22 +193,18 @@ import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
-  appliquerCritiqueDeNavire,
   avarieDeVoile,
   drDuCritiqueDeNavire,
   opsDuCritiqueDeNavire,
   propulsionAvarieeDuNavire,
   reparationDeVoile,
-  rollShipCritical,
   voileImproviseeDuNavire,
-  type ShipCriticalResolved,
 } from '../engine/shipCritical';
-import { bandeTriggeredTest } from './combat/triggeredTest';
+import { issueDeLEtape } from './combat/triggeredTest';
 import {
-  drainPendingLog,
   jouerFlowEntier,
+  jouerLaBranche,
   nePeutPasDifferer,
-  revealPurpose,
   runFlow,
   indiceDeMembreDuBord,
   comptePorteursDeSuite, MAIN_RENDUE,
@@ -260,7 +257,8 @@ import { designeGaranti } from './ligneDeJet';
 import { progresDeLEtape } from './progresEtendu';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
-import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
+import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { accueilDuMonde, startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { exposureWaveBand } from './nightBands';
@@ -1503,13 +1501,16 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     openAuthoredSeaAmbush(get, set, route, false); // reprise post-combat → ce finalize s'exécute à nouveau (ambushFired le saute)
     return;
   }
-  const { catalogue } = get();
-  const palier = entreeDe('seaFastVoyage', fast.palierId, catalogue);
-  if (palier) {
-    tell(get, set, [entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' })]);
-    if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
-  }
   patchSea(get, set, { fast: { ...fast, pendingFinalize: false } });
+  const palier = entreeDe('seaFastVoyage', fast.palierId, get().catalogue);
+  if (palier) tell(get, set, [entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' })]);
+  cloturer(get, set, palier?.consequence ? runFlow(get, set, palier.consequence, palier.label) : undefined, [{ verbe: 'acheverLeVoyageRapide' }]);
+}
+
+/** Le palier de la traversée rapide appliqué : l'eau des tonneaux, puis le temps de mer jusqu'à l'accostage. MDG 15 l.21-37 */
+function acheverLeVoyageRapide(get: Get, set: Set): void {
+  const plan = garanti(get().travelPlan, 'acheverLeVoyageRapide', 'traversée rapide');
+  const fast = garanti(plan.sea?.fast, plan.routeId, 'traversée rapide');
   // Eau douce des tonneaux (MDG 14 l.242) : POPULATION EMBARQUÉE (héros + effectif PNJ, `shipboardSouls`)
   // × régime médian × jours — MÊME couture que le détaillé (`continueSeaDayAfterCascade`), le voyage
   // rapide ne tirant pas la Température jour par jour.
@@ -1533,7 +1534,7 @@ function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours
 /** L'accostage de la traversée `plan` à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme
  *  une arrivée à terre ou au fleuve, puis le port s'ouvre (`openPortAt`). */
 function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | undefined, jours: TravelRecapDay[], ligne: EntreeDuJournal): void {
-  set({ travelPlan: null });
+  set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
   log(get, set, [ligne]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   if (to) openPortAt(get, set, to);
@@ -2123,11 +2124,9 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 //    câblé par `buildSeaDayCascade`/`buildPostProgressionSteps`/`runSeaDay`) ────────────────────
 
 /** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
-function affalerConsequence(get: Get, set: Set, step: CascadeStep): void {
+function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
   if (!step.result || step.result.success) return;
-  const rng = battleRng();
-  const crit = rollShipCritical(affalerDe(get().catalogue).failCritLocation as ShipCritKey, rng, undefined, undefined, get().catalogue);
-  applyVesselCritical(get, set, crit);
+  return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation as ShipCritKey] }) };
 }
 
 /** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
@@ -2231,9 +2230,9 @@ const panneDeLEtape = (step: CascadeStep, cat: Catalogue): SteamBreakdownEntry =
   garanti(entreeDe('steamBreakdowns', String(step.meta?.panneId), cat), step.id, 'panne de vapeur');
 
 /** La panne `panne` frappe : l'explosion blesse la personne au moteur, détruit la propulsion à vapeur et inflige un
- *  Critique à la Coque. Rend ses faits et ses étapes : la sauvegarde d'Initiative, les dés de durée, les Tests de
+ *  Critique à la Coque. Rend ses faits et ouvre ses étapes : la sauvegarde d'Initiative, les dés de durée, les Tests de
  *  redémarrage ; sans étape, la suite du jour. MDG 12 l.313-352 */
-function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { applique: Applique; insert: BuiltCascadeStep[] } {
+function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): Applique {
   const { catalogue: cat } = get();
   const rng = battleRng();
   const applique: Applique = [];
@@ -2249,7 +2248,9 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { appliqu
   if (panne.engineDestroyed && get().vessel) {
     set({ vessel: { ...get().vessel!, upgrades: (get().vessel!.upgrades ?? []).filter((u) => u.id !== 'propulsion-a-vapeur') } });
   }
-  if (panne.hullCritical) applyVesselCritical(get, set, rollShipCritical('coque', rng, undefined, undefined, cat));
+  const avant = comptePorteursDeSuite(get());
+  if (panne.hullCritical) applique.push(...ouvrirLesCritiques(get, set, { file: ['coque'] }));
+  const signal = comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
   // MDG 12 l.326-328
   if (panne.failDamage && auMoteur) {
     pousseSi(insert, monoStep({
@@ -2269,7 +2270,10 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { appliqu
     if (essai) insert.push(essai);
     else applique.push(...redemarrageImpossible(panne, 0));
   }
-  return { applique, insert: insert.length ? insert : cloreLaPanne(get, set, panne, []) };
+  // Poussées derrière le Critique, dont chaque étape s'insère à la sienne.
+  if (insert.length) for (const etape of insert) pushStep(set, etape, accueilDuMonde);
+  else cloturer(get, set, signal, [{ verbe: 'cloreLaPanne', panneId: panne.id }]);
+  return applique;
 }
 
 /** Le refus du Test de redémarrage de rang `rang` que personne ne peut tenter. LDB 09 l.30 */
@@ -2551,43 +2555,7 @@ function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): v
   });
 }
 
-/** MDG 13 l.664-688 ; MDG 15 l.49-51, l.152-153 */
-export function applyVesselCritical(
-  get: Get, set: Set, crit: ShipCriticalResolved, equipageEpargne?: true, coqueVisee?: Combatant, rng: RNG = battleRng(),
-): void {
-  const { vessel, travelPlan, party, forgerUnId } = get();
-  if (!vessel) return;
-  const coqueEnVoyage = coqueDuNavireDeCampagne(travelPlan, vessel);
-  const coque = coqueVisee ?? coqueEnVoyage ?? voyageShip(get)?.hull;
-  if (!coque) return;
-  coque.critEntriesSuffered = vessel.criticals;
-  const outcome = appliquerCritiqueDeNavire(coque, party, crit, rng, forgerUnId, null, { equipageEpargne }, get().catalogue);
-  const prochain = { ...vessel, criticals: coque.critEntriesSuffered };
-  set({
-    vessel: prochain,
-    ...(travelPlan && coqueEnVoyage === coque ? { travelPlan: { ...travelPlan } } : {}),
-    ...(outcome.shrapnel.length || outcome.crewHit?.hits.length ? { party: [...party] } : {}),
-  });
-  tell(get, set, outcome.lines);
-  const coup = outcome.crewHit;
-  if (!coup?.testFlow) return;
-  const victimes = coup.victims.flatMap((id) => party.find((c) => c.id === id) ?? []);
-  pushStep(set, (index) => bandeTriggeredTest(
-    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: forgerUnId, rng, auteurId: null, label: crit.label, hull: coque },
-  ), revealPurpose('travelDay', false));
-  // Voie INLINE (personne à bord sans siège) : ses lignes partent dans la file différée — la mer n'a
-  // pas de `battle.log`, on les déverse dans le journal du voyage (source unique `drainPendingLog`).
-  const lignes = drainPendingLog(get, set).map((e) => e.entree);
-  if (lignes.length) { set({ party: [...get().party] }); tell(get, set, lignes); }
-}
-
 // ── Événements de bord (ch.15 l.132-236) — application MÉCANIQUE par `consequence` ──
-
-/** Localisation TIRÉE d'un Coup Critique de coque (MDG 15 l.153, MDG 15 l.33-37). */
-export function localisationAleatoire(rng: RNG): ShipCritKey {
-  const locs: ShipCritKey[] = ['greement', 'coque', 'avirons', 'equipements', 'cargaison'];
-  return locs[rng.int(0, locs.length - 1)];
-}
 
 /** Applique l'événement de bord `event` : le pose au jour (`noteEvent`), puis joue sa conséquence. MDG 15 l.134 */
 function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: CascadeTableResult | null | undefined): void {
@@ -3314,6 +3282,11 @@ export const INTERRUPTIONS_DE_PERIL = [SEA_PERIL_INTERRUPT] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
+    acheverLeVoyageRapide: (get, set) => acheverLeVoyageRapide(get, set),
+    cloreLaPanne: (get, set, { panneId }) => {
+      const panne = garanti(entreeDe('steamBreakdowns', panneId, get().catalogue), panneId, 'panne de vapeur');
+      for (const etape of cloreLaPanne(get, set, panne, [])) pushStep(set, etape, accueilDuMonde);
+    },
     reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
     ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
       jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().gameTime, get().catalogue), label)),
@@ -3433,10 +3406,9 @@ export const TABLES = {
     [PANNE_DE_VAPEUR]: (get, set, step) => {
       if (!step.table?.result) return;
       const panne = garanti(entreeDe('steamBreakdowns', step.table.result.id, get().catalogue), step.id, 'panne de vapeur');
-      const { applique, insert } = subirLaPanne(get, set, panne);
-      const j = [entreeDeDonnee({ category: 'steamBreakdowns', id: panne.id }, { nature: 'prose' }), ...applique];
+      const j = [entreeDeDonnee({ category: 'steamBreakdowns', id: panne.id }, { nature: 'prose' }), ...subirLaPanne(get, set, panne)];
       noteSeaLine(get, set, j);
-      return { applique: j, insert: insert.length ? insert : undefined };
+      return { applique: j };
     },
     [DUREE_DE_LA_PANNE]: (get, set, _step, _hero, { steps, index }) => apresLEtapeDeLaPanne(get, set, steps, index),
     /** Un Test de redémarrage du moteur : manqué, il se retente ; réussi, le suivant s'ouvre, puis la panne se clôt. MDG 12 l.329-348 */
@@ -3590,13 +3562,11 @@ export const TABLES = {
     },
     'equipage-affaler': affalerConsequence,
     /** Test d'équipage d'un nœud `test` de Flow (`navireOps.ouvrirLeTestDEquipage`) : cascade AUTONOME
-     *  (`purpose:'test'`), dont la branche du verdict se joue ici, sous le libellé et le DR du Flow qui l'a
-     *  ouverte ; la suite du Flow est celle confiée à l'étape. MDG 14 l.13 */
+     *  (`purpose:'test'`), dont la branche du verdict se joue ici ; la suite du Flow est celle confiée à l'étape. MDG 14 l.13 */
     testDEquipage: (get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
-      const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
+      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311) → Repères / Changement de cap. */

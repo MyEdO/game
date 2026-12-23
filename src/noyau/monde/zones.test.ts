@@ -145,21 +145,21 @@ describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a p
 });
 
 describe('immunité au Domaine du sort qui pose une zone', () => {
-  it('le catalogue du flux décide de la traversée et du Round', () => {
+  it('le Domaine figé sur la zone décide de la traversée et du Round', () => {
     const ops: NonNullable<BattleZone['onCross']> = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
     const zone: BattleZone = {
       label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source: { kind: 'sort', id: SORT_DE_ZONE },
-      onCross: ops, perRound: ops,
+      domainId: { id: 'bete' }, onCross: ops, perRound: ops,
     };
-    const catSansSort = catalogueDeTest({ 'traits.json': TRAITS_DE_GHUR });
+    const zoneDuFeu: BattleZone = { ...zone, domainId: { id: 'feu' } };
     const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
     crossZones([zone], protege, zone.tiles, () => undefined, rng, idsDeTest, undefined, CAT);
     zonesRoundTick([zone], [protege], rng, idsDeTest, undefined, CAT);
     expect(protege.wounds.current).toBe(12);
 
     const expose = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
-    crossZones([zone], expose, zone.tiles, () => undefined, rng, idsDeTest, undefined, catSansSort);
-    zonesRoundTick([zone], [expose], rng, idsDeTest, undefined, catSansSort);
+    crossZones([zoneDuFeu], expose, zone.tiles, () => undefined, rng, idsDeTest, undefined, CAT);
+    zonesRoundTick([zoneDuFeu], [expose], rng, idsDeTest, undefined, CAT);
     expect(expose.wounds.current).toBe(6);
   });
 });

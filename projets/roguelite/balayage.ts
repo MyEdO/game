@@ -33,6 +33,7 @@ import {
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
 import { bilanDesCombats } from '../../src/hote/combat';
 import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, suivreLePlan, type Catalogue, type Combatant } from './src/noyau';
+import { levelsForCareer } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
@@ -133,8 +134,9 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   const parSort = new Map<string, Map<string, Lancers>>();
   console.log(`${N} combats par case, rencontres tournantes parmi ${rencontres.length} ; case : tentatives (par combat) · réussis · avec effet\n`);
   console.log('| Voie | Niveau | Avec magie-vdm-incantation | Sans |\n|---|---|---|---|');
+  const base = composerLeJeu(JEU_DU_ROGUELITE.composition);
   for (const { p, dieu, spec } of voies) {
-    for (let niveau = p.niveau; niveau <= 4; niveau++) {
+    for (const { level: niveau } of levelsForCareer(p.id, base).filter((l) => l.level >= p.niveau)) {
       const cases = [true, false].map((vdm) => {
         const cat = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': vdm } });
         const par = new Map<string, Lancers>();
@@ -142,7 +144,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.etat.forgerUnId))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }

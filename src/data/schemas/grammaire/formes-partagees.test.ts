@@ -181,13 +181,13 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     const ref: CareerLevelData['trappings'][number] = { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] };
     const resolues = avecDotations(CARRIERE_FIXTURE, { classe: [], niveau: [ref] }, () =>
       resolveTrappingChoices(dotationsDuHeros(CARRIERE_FIXTURE), { [adresseDeCreation.dotation([0])]: 1 }));
-    expect(resolues).toEqual([{ id: 'pistolet' }]);
+    expect(resolues.map(({ ref }) => ref)).toEqual([{ id: 'pistolet' }]);
   });
 });
 
 // LDB 05 l.552 ; #4053
 describe('classes.json — une Classe ne porte que des dotations sans texte', () => {
-  const classe = classesDuDisque[0];
+  const classe = versDisque(classesDuDisque[0]);
   const classeDotee = (trappings: unknown[]) => [{ ...classe, trappings }];
 
   it('une Classe nommée qui porte un `{text}`, à la racine ou dans un `{pick, of}`, est refusée', () => {
@@ -260,7 +260,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['mutationTables.json', mutationTables],
     ['obsessions.json', obsessions],
     ['miscast.json', miscast],
-    ['arcane-phenomena.json', arcanePhenomena],
+    ['arcane-phenomena.json', versDisque(arcanePhenomena)],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],
     ['drunkenness.json', drunkenness],
@@ -322,7 +322,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
   };
 
 
-  for (const [fichier, data, sous = []] of SITES) {
+  for (const [fichier, servie, sous = []] of SITES) {
+    const data = versDisque(servie);
     it(`${fichier}${sous.length ? ` › ${sous.join('.')}` : ''} : sa donnée réelle passe, la MÊME rangée sans \`min\` est REFUSÉE`, () => {
       const relatif = premiereFourchette(auChemin(data, sous));
       const chemin = relatif && [...sous, ...relatif];

@@ -2140,6 +2140,23 @@
     }
   },
   {
+    "id": "main-ensanglantee-test",
+    "type": "stakes",
+    "label": "Main ensanglantée",
+    "cascade": "flux",
+    "template": "Réussi : l’Action se poursuit. Raté : l’objet glisse de la main, et l’Action n’a pas lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 84,
+      "note": "AA 07 l.117"
+    }
+  },
+  {
     "id": "mer-panne-de-vapeur",
     "type": "stakes",
     "label": "Panne de Vapeur",
@@ -2833,6 +2850,57 @@
     }
   },
   {
+    "id": "poursuite-oppose",
+    "type": "stakes",
+    "label": "Test opposé de la poursuite",
+    "cascade": "combat",
+    "template": "Le plus rapide des poursuivants contre le plus lent des poursuivis : six DR d’écart terminent la poursuite, sinon chaque personnage affronte un Obstacle.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 158,
+      "note": "CRB 032 l.81-83"
+    }
+  },
+  {
+    "id": "poursuite-obstacle",
+    "type": "stakes",
+    "label": "Obstacle de la poursuite",
+    "cascade": "combat",
+    "template": "Un d10 dit l’Obstacle qui barre la route.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.108-110"
+    }
+  },
+  {
+    "id": "poursuite-franchir",
+    "type": "stakes",
+    "label": "Franchir son Obstacle",
+    "cascade": "combat",
+    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.103-114"
+    }
+  },
+  {
     "id": "taverne-partie",
     "type": "stakes",
     "label": "Partie de jeu de taverne",
@@ -2926,6 +2994,55 @@
     }
   },
   {
+    "id": "navire-localisation",
+    "type": "stakes",
+    "label": "Localisation d’un Critique de navire",
+    "cascade": "combat",
+    "template": "Un d100 tire la Localisation du navire que le Critique endommage, dans la colonne de son gréement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "critiques-de-bateau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "navire-critique",
+    "type": "stakes",
+    "label": "Critique de navire",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du navire et ce qu’elle fait subir à son équipage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "critiques-de-bateau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.664"
+    }
+  },
+  {
+    "id": "maladresse",
+    "type": "stakes",
+    "label": "Maladresse",
+    "cascade": "combat",
+    "rule": {
+      "id": "maladresse-tableau-des-oups",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 160,
+      "note": "LDB 14 l.17-30"
+    }
+  },
+  {
     "id": "artillerie-salve-incident",
     "type": "stakes",
     "label": "Incident de Tir par Salve",
@@ -2992,7 +3109,7 @@
     "cascade": "combat",
     "template": "Un d100 sur le tableau de la Colère des dieux, +10 par Point de Péché déjà accumulé : la ligne tirée dit la sanction divine. Après le lancer, les Points de Péché baissent de 1, jusqu’à un minimum de 0.",
     "form": "descripteur",
-    "entryCategory": "colereDesDieux",
+    "entryCategory": "imparfaiteRows",
     "source": {
       "book": "livre-de-base",
       "page": 218,
@@ -3152,6 +3269,20 @@
       "book": "livre-de-base",
       "page": 192,
       "note": "LDB 22 l.5"
+    }
+  },
+  {
+    "id": "offre-test",
+    "type": "stakes",
+    "label": "Test de l’offre d’un établissement",
+    "cascade": "combat",
+    "template": "Le Test que l’offre exige : la fiche de l’établissement dit ce que valent la réussite et l’échec.",
+    "form": "descripteur",
+    "entryCategory": "lieuxServices",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.131"
     }
   },
   {
@@ -3749,6 +3880,20 @@
     }
   },
   {
+    "id": "talent-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Talents aléatoires",
+    "cascade": "flux",
+    "template": "Un jet sur le Tableau des Talents aléatoires : la rangée atteinte est le Talent tiré.",
+    "form": "descripteur",
+    "entryCategory": "talents",
+    "source": {
+      "book": "livre-de-base",
+      "page": 36,
+      "note": "LDB 05 l.484, l.514-531"
+    }
+  },
+  {
     "id": "signe-astrologique",
     "type": "stakes",
     "label": "Tableau des Signes astrologiques",
@@ -4068,6 +4213,20 @@
       "book": "lords-of-stone-and-steel",
       "page": 56,
       "note": "LSS 37 l.22"
+    }
+  },
+  {
+    "id": "reaction-de-l-idole",
+    "type": "stakes",
+    "label": "Réaction de l’idole sauvage",
+    "cascade": "combat",
+    "template": "Un d10 sur la table de réaction : ce que devient l’idole privée de son chaman.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.49"
     }
   }
 ]

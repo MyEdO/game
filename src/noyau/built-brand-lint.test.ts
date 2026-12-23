@@ -14,8 +14,10 @@ import { marquesDOrigine } from '../../scripts/guards/lib/marques.mjs';
 import { virtualProgram, libererSessions } from '../../scripts/guards/lib/tsProgram.mjs';
 import { readFileSync } from 'node:fs';
 
-/** Fichier de test SOUS le périmètre de la règle (jamais un minteur, qui est exempté). */
-const SOUS_LA_REGLE = 'src/noyau/__sonde-verrou-marque.ts';
+/** Un fichier SOUS le périmètre de la règle (jamais un minteur, qui est exempté) : chaque sonde le sien, pour une passe
+ *  commune (`creerBancLint`). */
+let sondes = 0;
+const sousLaRegle = () => `src/noyau/__sonde-verrou-marque-${++sondes}.ts`;
 
 const eslint = creerBancLint();
 
@@ -23,21 +25,21 @@ const eslint = creerBancLint();
 const MURS_DE_MARQUE = new Set(['murs/marques', 'murs/conteneur']);
 
 async function messagesDeVerrou(code: string): Promise<string[]> {
-  const [res] = await eslint.lintText(code, { filePath: SOUS_LA_REGLE });
+  const [res] = await eslint.lintText(code, { filePath: sousLaRegle() });
   return selectionnerMessages(res, (m) => MURS_DE_MARQUE.has(m.ruleId ?? '')).map((m) => `${m.line}:${m.column}`);
 }
 
 const ENTETE = "import type { BuiltCascadeStep } from '../noyau/stepBrand';\ndeclare const o: unknown;\n";
 
 /** TOUTE marque d'origine déclarée (#5509) est murée : la liste du mur se dérive des déclarations (`marques.mjs`). */
-describe('#5509 — le mur `murs/marques` couvre chaque marque d’origine déclarée', () => {
+describe.concurrent('#5509 — le mur `murs/marques` couvre chaque marque d’origine déclarée', () => {
   it.each(marquesDOrigine())('`o as %s` est refusé', async (marque) => {
-    const [res] = await eslint.lintText(`declare const o: unknown;\nexport const a = o as ${marque};\n`, { filePath: SOUS_LA_REGLE });
+    const [res] = await eslint.lintText(`declare const o: unknown;\nexport const a = o as ${marque};\n`, { filePath: sousLaRegle() });
     expect(selectionnerMessages(res, (m) => m.ruleId === 'murs/marques')).toHaveLength(1);
   });
 });
 
-describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
+describe.concurrent('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
   it('`x as BuiltCascadeStep` — la forme directe', async () => {
     expect(await messagesDeVerrou(`${ENTETE}export const a = o as BuiltCascadeStep;\n`)).toHaveLength(1);
   });
@@ -145,13 +147,15 @@ describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
   });
 
   it('la fabrique `adresseDeCreation.ts` lint propre : son unique cast et ses fabriques portent leur exemption AU SITE', async () => {
-    const [res] = await eslint.lintFiles(['src/engine/adresseDeCreation.ts']);
+    const reel = readFileSync('src/engine/adresseDeCreation.ts', 'utf8');
+    const [[res], [cast], [texte]] = await Promise.all([
+      eslint.lintFiles(['src/engine/adresseDeCreation.ts']),
+      eslint.lintText(`${reel}\nexport const forge = (s: string) => s as AdresseDeCreation;\n`, { filePath: 'src/engine/adresseDeCreation.ts' }),
+      eslint.lintText(`${reel}\nexport const ecrite = 'signe:3';\n`, { filePath: 'src/engine/adresseDeCreation.ts' }),
+    ]);
     expect(selectionnerMessages(res, (m) => MURS_DE_MARQUE.has(m.ruleId ?? ''))).toHaveLength(0);
     expect(res.errorCount).toBe(0);
-    const reel = readFileSync('src/engine/adresseDeCreation.ts', 'utf8');
-    const [cast] = await eslint.lintText(`${reel}\nexport const forge = (s: string) => s as AdresseDeCreation;\n`, { filePath: 'src/engine/adresseDeCreation.ts' });
     expect(selectionnerMessages(cast, (m) => MURS_DE_MARQUE.has(m.ruleId ?? '')), 'un SECOND cast dans la fabrique doit rougir').toHaveLength(1);
-    const [texte] = await eslint.lintText(`${reel}\nexport const ecrite = 'signe:3';\n`, { filePath: 'src/engine/adresseDeCreation.ts' });
     expect(selectionnerMessages(texte, (m) => MURS_DE_MARQUE.has(m.ruleId ?? '')), 'une adresse écrite hors des fabriques doit rougir').toHaveLength(1);
   });
 
@@ -165,7 +169,7 @@ describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
     const apres = lignes.findIndex((l) => l.trimStart().startsWith('especeTirage:'));
     expect(lignes[apres + 1], 'la fixture tombe entre `especeTirage` et la fabrique suivante').toMatch(/eslint-disable-next-line murs\/marques/);
     lignes.splice(apres + 1, 0, insere);
-    const [res] = await eslint.lintText(lignes.join('\n'), { filePath: 'src/engine/adresseDeCreation.ts' });
+    const [res] = await eslint.lintText(lignes.join('\n'), { filePath: `src/engine/__sonde-adresse-${++sondes}.ts` });
     expect(selectionnerMessages(res, (m) => m.ruleId === 'murs/marques').map((m) => m.line)).toEqual([apres + 2]);
   });
 
@@ -204,7 +208,7 @@ describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
  *  `ciblePsy` (`engine/psych/ciblage.ts`), dont l'unique cast porte son exemption AU SITE. */
 const ENTETE_CIBLE = "import type { CiblePsy } from '../engine/psych/ciblage';\ndeclare const o: string;\n";
 
-describe('#3045 — le lint mure les ROUTES DE FORGE de la Cible d’un Trait psy', () => {
+describe.concurrent('#3045 — le lint mure les ROUTES DE FORGE de la Cible d’un Trait psy', () => {
   it.each([
     ['`x as CiblePsy`', 'export const a = o as CiblePsy;'],
     ['`<CiblePsy>x`', 'export const a = <CiblePsy>o;'],
@@ -232,7 +236,7 @@ describe('#3045 — le lint mure les ROUTES DE FORGE de la Cible d’un Trait ps
  *  `deDeLaTableTiree` (`engine/tables.ts`), dont l'unique cast porte son exemption AU SITE. */
 const ENTETE_DE = "import type { DeDeTable } from '../engine/tables';\ndeclare const o: { n: number; sides: number };\n";
 
-describe('#1667 — le lint mure les ROUTES DE FORGE du dé d’une table tirée', () => {
+describe.concurrent('#1667 — le lint mure les ROUTES DE FORGE du dé d’une table tirée', () => {
   it.each([
     ['`x as DeDeTable`', 'export const a = o as DeDeTable;'],
     ['`<DeDeTable>x`', 'export const a = <DeDeTable>o;'],
@@ -269,7 +273,7 @@ export const m = 5 as Combatant['wounds']['max'];
 `;
 const ENTETE_MAXIMUM = "import type { MaximumDesBlessures } from '../engine/types';\ndeclare const o: number;\n";
 
-describe('#1463 — le lint mure les ROUTES DE FORGE du maximum des Blessures', () => {
+describe.concurrent('#1463 — le lint mure les ROUTES DE FORGE du maximum des Blessures', () => {
   it.each([
     ['`x as MaximumDesBlessures`', 'export const a = o as MaximumDesBlessures;'],
     ['`<MaximumDesBlessures>x`', 'export const a = <MaximumDesBlessures>o;'],
@@ -441,7 +445,7 @@ describe('#1262 V4 M2 — le murage du CHOIX DE GROUPE est TUEUR', () => {
  */
 const ENTETE_TEXTE = "import type { PlayerText } from '../i18n/playerText';\ndeclare const o: unknown;\n";
 
-describe('#1318 V8a₀ — le lint mure les ROUTES DE FORGE du texte joueur', () => {
+describe.concurrent('#1318 V8a₀ — le lint mure les ROUTES DE FORGE du texte joueur', () => {
   it('`x as PlayerText` — la forme directe', async () => {
     expect(await messagesDeVerrou(`${ENTETE_TEXTE}export const a = o as PlayerText;\n`)).toHaveLength(1);
   });
@@ -571,7 +575,7 @@ describe('#1318 V8a₀ — les PORTES du seam refusent un littéral (le cast int
  * décroissants (`player-text-ratchet.test.ts`), là où le code de PRODUCTION n'en a aucun (mesuré).
  * Le dernier volet le prouve — sans lui, « les tests sont exclus » serait une affirmation, pas un fait.
  */
-describe('#1318 V8a₀ T1/T2 — le lint mure les CONTENEURS qui blanchissent le libellé', () => {
+describe.concurrent('#1318 V8a₀ T1/T2 — le lint mure les CONTENEURS qui blanchissent le libellé', () => {
   it('T1 : `Object.assign(step, { label: "…" })` est REFUSÉ dans un fichier de flux', async () => {
     const code = "declare const step: object;\nObject.assign(step, { label: 'Hop' });\n";
     expect(await messagesDeVerrou(code)).toHaveLength(1);

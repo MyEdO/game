@@ -14,19 +14,16 @@ import {
   careerCharKeys,
   withCareer,
   caracteristiquesTirees,
-  rollDraftTalents,
-  rollDraftWealth,
+  ilManqueUnDe,
   withEvenCareerSkillAdvances,
   withSpeciesSkillDefaults,
   withDefaultCareerTalent,
-  specialisationAuDe,
   withEtatCivil,
   careerSkillEntries,
   careerAdvTotal,
-  speciesTalentRandomCount,
-  speciesTalentRandomDrawn,
-  withRandomTalentSpec,
-  withGrantedTalentSpec,
+  tiragesDeTalentAFaire,
+  tiragesSansUtilisation,
+  specialisationsLibres,
   utilisationsOctroyees,
   pettySpellQuota,
   speciesSkillRefs,
@@ -43,20 +40,18 @@ import {
   quotasDEspece,
   validateStep,
   rangeesDuTirageDEspece,
-  rollDraftName,
+  nomATirer,
 } from './brouillon';
-import { hashSeed } from '../../engine/dice';
 import { garanti } from '../../lib/garanti';
-import { rubriquesDeLaPage, type GesteDuBrouillon } from './vueDeLaCreation';
+import { gesteDeSpecialisation, rubriquesDeLaPage, tirerLaBourse, type GesteDuBrouillon } from './vueDeLaCreation';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { designer, libreDEspece } from '../../engine/character';
-import { deFamille } from '../../engine/adresseDeCreation';
+import { deFamille, type AdresseDeCreation, type FamilleDAdresse } from '../../engine/adresseDeCreation';
 import {
   emplacementsDeDotation,
   emplacementTranche,
@@ -72,7 +67,7 @@ export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouill
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
-function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 'star', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
+function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 'star' | 'skills.talents' | 'details', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
   for (const r of rubriquesDeLaPage(d, page, undefined, cat)) if (r.genre === 'geste' && r.geste.geste === nom && r.refus === null) return r.geste;
   return undefined;
 }
@@ -84,14 +79,13 @@ function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempl
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
 }
 
-/** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte qui a un niveau 1. */
+/** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte. */
 function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp || draftLevel(d, 1, cat)) return d;
   if (!d.careerRolls.length) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
-  const pool = carrieresOffertes(d, cat);
-  const withLevel = pool.find((c) => levelsForCareer(c.id, cat).some((l) => l.level === 1)) ?? pool[0];
-  return withLevel ? withCareer(d, withLevel.id) : d;
+  const [premiere] = carrieresOffertes(d, cat);
+  return premiere ? withCareer(d, premiere.id) : d;
 }
 
 /** Les Caractéristiques : les dix 2d10 tirés (LDB 05 l.337), les Augmentations de carrière réparties, le Destin. */
@@ -118,21 +112,22 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
   return cur;
 }
 
-/** Le brouillon `d` à l'utilisation du Talent octroyé `ref` à `adresse` (`utilisationsOctroyees`) que `createHero` désigne
- *  sans choix ; une utilisation déjà choisie reste. LDB 09 l.40 ; LDB 10 l.17 */
-function utilisationOctroyeeParDefaut(d: CreatorDraft, { adresse, ref }: ReturnType<typeof utilisationsOctroyees>[number], cat: Catalogue): CreatorDraft {
-  if (d.specChoices[adresse]) return d;
-  return withGrantedTalentSpec(d, adresse, designer('talent', ref, undefined, undefined, specialisationAuDe(d, adresse), cat).spec ?? '');
-}
+/** Le pas qui attend la spécialisation du Talent `cible` de `d` (`gesteDeSpecialisation`). LDB 09 l.40 ; LDB 10 l.17 */
+const aSpecialiser = (d: CreatorDraft, cible: 'talentDeCarriere' | AdresseDeCreation): PasDuRemplissage => ({ brouillon: d, tirage: gesteDeSpecialisation(cible) });
 
-/** Le signe : le tirage accepté (ADE II 03 l.36), puis l'utilisation de chaque Talent qu'il octroie
- *  (`utilisationOctroyeeParDefaut`). ADE II 03 l.53 */
+/** L'adresse du premier Talent octroyé de la famille `famille` dont personne n'a choisi l'utilisation
+ *  (`utilisationsOctroyees`). LDB 09 l.40 */
+const octroiSansUtilisation = (d: CreatorDraft, famille: FamilleDAdresse, cat: Catalogue) =>
+  utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, famille) && !d.specChoices[u.adresse])?.adresse;
+
+/** Le signe : le tirage accepté (ADE II 03 l.36), puis l'utilisation de chaque Talent qu'il octroie. ADE II 03 l.53 */
 function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (!d.star) return { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
-  return utilisationsOctroyees(d, cat).reduce((cur, u) => (deFamille(u.adresse, 'signe') ? utilisationOctroyeeParDefaut(cur, u, cat) : cur), d);
+  const octroi = octroiSansUtilisation(d, 'signe', cat);
+  return octroi ? aSpecialiser(d, octroi) : d;
 }
 
-function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp) return d;
   let cur = d;
@@ -155,11 +150,13 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   const speciesTalentChoices = { ...cur.speciesTalentChoices };
   for (const e of speciesTalentChoiceEntries(cur, cat)) speciesTalentChoices[e.adresse] ??= e.options[0];
   cur = { ...cur, speciesTalentChoices };
-  cur = utilisationsOctroyees(cur, cat).reduce((b, u) => (deFamille(u.adresse, 'espece') ? utilisationOctroyeeParDefaut(b, u, cat) : b), cur);
+  const octroi = octroiSansUtilisation(cur, 'espece', cat);
+  if (octroi) return aSpecialiser(cur, octroi);
 
-  if (speciesTalentRandomCount(cur, cat) > 0 && !cur.talentsRolled) cur = rollDraftTalents(cur);
-  // Utilisation d'un Talent tiré : celle que `rollRandomTalent` désigne sans choix.
-  for (const t of speciesTalentRandomDrawn(cur, cat)) if (t.utilisations.length && t.utilisationChoisie == null) cur = withRandomTalentSpec(cur, t.adresse, t.ref.spec ?? t.utilisations[0]);
+  // Les Talents tirés, puis l'utilisation de chacun. LDB 05 l.484 ; LDB 10 l.17
+  if (tiragesDeTalentAFaire(cur, cat).length) return { brouillon: cur, tirage: garanti(tirageOffert(cur, 'skills.talents', 'tirerLesTalents', cat), d.seed, 'tirage des Talents offert') };
+  const [sansUtilisation] = tiragesSansUtilisation(cur, cat);
+  if (sansUtilisation) return aSpecialiser(cur, sansUtilisation.adresse);
 
   // 5b — Compétences de carrière : répartition égale des Augmentations, 1re spécialisation libre des jokers dotés.
   if (careerAdvTotal(cur, cat) !== procedureDe(cur).competencesDeCarriere.quota) cur = withEvenCareerSkillAdvances(cur, cat);
@@ -168,8 +165,9 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
     if (!c.designee && (cur.skillAdvances[c.cle] ?? 0) > 0) cur = withCareerSkillSpec(cur, c, designer('skill', c.ref, undefined, c.libre, undefined, cat).spec ?? '', cat);
   }
 
-  // 5c — Talent de carrière : `withDefaultCareerTalent`.
+  // 5c — Talent de carrière : `withDefaultCareerTalent`, puis sa spécialisation.
   cur = withDefaultCareerTalent(cur, cat);
+  if (specialisationsLibres(cur, 'talentDeCarriere', cat).length) return aSpecialiser(cur, 'talentDeCarriere');
 
   // Sorts de Magie mineure inclus au Talent : les sorts retenus encore ouverts, complétés des premiers ouverts. LDB 10 l.714
   const quota = pettySpellQuota(cur, cat);
@@ -190,20 +188,20 @@ function emplacementOuvert(d: CreatorDraft, cat: Catalogue): EmplacementDeDotati
   return e;
 }
 
-/** La bourse tirée, puis chaque emplacement de dotation ouvert (`emplacementOuvert`) à la première de ses valeurs pour
- *  le porteur du brouillon (`valeursDeLEmplacement`). */
-function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft {
-  const cur = rollDraftWealth(d);
-  const e = emplacementOuvert(cur, cat);
-  const v = e && valeursDeLEmplacement(e, draftPorteur(cur, cat), cat)[0];
-  return e && v !== undefined ? fillTrappings(withTrappingChoice(cur, e.adresse, v), cat) : cur;
+/** Chaque emplacement de dotation ouvert (`emplacementOuvert`) à la première de ses valeurs pour le porteur du brouillon
+ *  (`valeursDeLEmplacement`), puis le tirage des dés qui manquent à la bourse et aux dotations (`ilManqueUnDe`). */
+function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
+  const e = emplacementOuvert(d, cat);
+  const v = e && valeursDeLEmplacement(e, draftPorteur(d, cat), cat)[0];
+  if (e && v !== undefined) return fillTrappings(withTrappingChoice(d, e.adresse, v, cat), cat);
+  return ilManqueUnDe(d, 1, cat) ? { brouillon: d, tirage: tirerLaBourse() } : d;
 }
 
-/** Le nom : tiré à la banque de la race (ADE II 02 l.327), à la graine du brouillon ; « Aventurier » sans banque. */
-function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+/** Le nom : tiré à la banque de la race (LDB 05 l.590-633 ; ADE II 02 l.327) ; « Aventurier » sans banque. */
+function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (d.label.trim()) return d;
-  const nomme = rollDraftName(d, hashSeed(`${d.seed}/nom`), false, cat);
-  return nomme.label.trim() ? nomme : withEtatCivil(d, { label: 'Aventurier' });
+  if (nomATirer(d, false, cat) === d) return withEtatCivil(d, { label: 'Aventurier' });
+  return { brouillon: d, tirage: garanti(tirageOffert(d, 'details', 'tirerUnNom', cat), d.seed, 'tirage du nom offert') };
 }
 
 const STEP_FILLERS: Record<StepId, Remplisseur> = {

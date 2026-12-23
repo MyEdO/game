@@ -669,10 +669,10 @@ Rejoindre les rangs d'une Guilde de manouvriers est relativement facile. Il y a 
 
 Les Guildes professionnelles et les Guildes d'artisans limitent toujours leurs effectifs à un certain nombre de membres. Quand une place se libère (suite à un décès ou parce que la personne en question a quitté la cité), un nouveau membre est recruté parmi les postulants, en respectant strictement l'ordre de priorité établi :
 
-- 0 Les enfants de membres actuels.
-- 0 Les apprentis de membres actuels.
-- 0 Les candidats recommandés par des membres actuels.
-- 0 Les candidats recommandés par d'autres guildes.
+- Les enfants de membres actuels.
+- Les apprentis de membres actuels.
+- Les candidats recommandés par des membres actuels.
+- Les candidats recommandés par d'autres guildes.
 
 ### REJOINDRE UNE GUILDE PROFESSIONNELLE OU UNE GUILDE D'ARTISANS
 
@@ -732,10 +732,10 @@ Les Chevaliers en eux-mêmes sont généralement issus de la noblesse, mais une 
 
 Les Chevaliers sont réputés pour le fanatisme avec lequel ils traquent les mutants. Leur code d'honneur impose quatre obligations aux chevaliers, aux écuyers et aux hommes d'armes :
 
-- 0 Protéger et obéir au graf Todbringer, à sa famille et à ses officiers, jusqu'à ce qu'il abdique le trône ou jusqu'à ce que la mort l'emporte.
-- 0 Servir avec dévouement ses supérieurs au sein de l'Ordre.
-- 0 Ne jamais tolérer que survive un porteur de la marque du Chaos.
-- 0 Préserver l'intégrité de l'Empire et défier ceux qui prêchent la division ou la sécession.
+- Protéger et obéir au graf Todbringer, à sa famille et à ses officiers, jusqu'à ce qu'il abdique le trône ou jusqu'à ce que la mort l'emporte.
+- Servir avec dévouement ses supérieurs au sein de l'Ordre.
+- Ne jamais tolérer que survive un porteur de la marque du Chaos.
+- Préserver l'intégrité de l'Empire et défier ceux qui prêchent la division ou la sécession.
 
 ### **Le Chevalier éternel**
 
@@ -797,12 +797,12 @@ Middenheim abrite actuellement quatre personnes qui revendiquent le titre de Pet
 
 Voici quelques-unes des nombreuses raisons de se rendre à Middenheim :
 
-- 0 Avant le règne de Magnus le Pieux, l'Empire était profondément divisé. Les différends religieux entre les adeptes d'Ulric et de Sigmar ont contribué à ces troubles civils. Au sein de ces deux cultes, certaines personnes veillent à ce que de telles tensions ne puissent plus jamais perturber l'Empire, tandis que d'autres rêvent d'une reprise des hostilités. Ainsi, un commanditaire sigmarite pourrait demander à des aventuriers de promouvoir l'harmonie entre les deux cultes dans la cité d'Ulric, tandis qu'un autre les recruterait pour exacerber les tensions entre les deux religions.
-- 0 Les répurgateurs sigmarites ne sont pas les bienvenus à Middenheim. Les membres de l'Ordre du Marteau d'argent peuvent entrer dans la cité, mais ils recevront toujours un accueil glacial, et les habitants de la ville sont souvent hostiles à leur égard. Les répurgateurs soupçonnent Middenheim d'abriter de nombreux sorciers dissidents, mais ils n'ont jamais réussi à en rassembler des preuves. Un répurgateur pourrait ainsi solliciter des aventuriers pour enquêter dans la cité, voire leur demander de l'accompagner sur place.
-- 0 Les provinces du Nordland et du Middenland ont une histoire longue et compliquée avec Middenheim. On trouve ainsi dans les deux provinces des nobles qui aimeraient renforcer les liens entre leur domaine et la cité-État, ou bien au contraire légitimer leur volonté d'indépendance. Ils sont toujours à la recherche d'agents pour espionner les dirigeants de Middenheim, déceler leurs intentions et rassembler des informations pertinentes.
-- 0 Deux grands ordres de chevaliers possèdent d'importantes bases d'opérations dans la cité : les Loups Blancs, au Grand Temple d'Ulric, et les Chevaliers Panthères. Ces ordres sont toujours à la recherche de nouveaux membres pour remplacer les chevaliers tombés pendant les campagnes menées contre les gobelins et les hommes-bêtes de la Drakwald. Un Personnage noble ou un adepte d'Ulric sachant manier l'épée pourrait être invité à rejoindre leurs rangs.
+- Avant le règne de Magnus le Pieux, l'Empire était profondément divisé. Les différends religieux entre les adeptes d'Ulric et de Sigmar ont contribué à ces troubles civils. Au sein de ces deux cultes, certaines personnes veillent à ce que de telles tensions ne puissent plus jamais perturber l'Empire, tandis que d'autres rêvent d'une reprise des hostilités. Ainsi, un commanditaire sigmarite pourrait demander à des aventuriers de promouvoir l'harmonie entre les deux cultes dans la cité d'Ulric, tandis qu'un autre les recruterait pour exacerber les tensions entre les deux religions.
+- Les répurgateurs sigmarites ne sont pas les bienvenus à Middenheim. Les membres de l'Ordre du Marteau d'argent peuvent entrer dans la cité, mais ils recevront toujours un accueil glacial, et les habitants de la ville sont souvent hostiles à leur égard. Les répurgateurs soupçonnent Middenheim d'abriter de nombreux sorciers dissidents, mais ils n'ont jamais réussi à en rassembler des preuves. Un répurgateur pourrait ainsi solliciter des aventuriers pour enquêter dans la cité, voire leur demander de l'accompagner sur place.
+- Les provinces du Nordland et du Middenland ont une histoire longue et compliquée avec Middenheim. On trouve ainsi dans les deux provinces des nobles qui aimeraient renforcer les liens entre leur domaine et la cité-État, ou bien au contraire légitimer leur volonté d'indépendance. Ils sont toujours à la recherche d'agents pour espionner les dirigeants de Middenheim, déceler leurs intentions et rassembler des informations pertinentes.
+- Deux grands ordres de chevaliers possèdent d'importantes bases d'opérations dans la cité : les Loups Blancs, au Grand Temple d'Ulric, et les Chevaliers Panthères. Ces ordres sont toujours à la recherche de nouveaux membres pour remplacer les chevaliers tombés pendant les campagnes menées contre les gobelins et les hommes-bêtes de la Drakwald. Un Personnage noble ou un adepte d'Ulric sachant manier l'épée pourrait être invité à rejoindre leurs rangs.
 
-- 0 Les elfes de la Laurelorn et les nains des Montagnes du Bord du Monde considèrent eux aussi Middenheim comme un champ de bataille politique. La reine de la Laurelorn tient à s'assurer que le peuple du Nordland ne vienne pas s'impliquer dans les affaires des elfes, tandis que le roi des nains a pour ambition de libérer les Monts du Milieu des griffes des orcs et des gobelins. Consultez **Archives de l'Empire Volume I** pour plus d'informations sur les habitants de la Laurelorn et leur reine.
-- 0 Les Petits Rois offrent de nombreuses opportunités d'emploi aux voleurs et aux rançonneurs, à condition d'atteindre les quotas exigés. Un Personnage criminel qui souhaite travailler pour un Petit Roi peut bénéficier de la protection et des opportunités d'entraînement proposées par quelques-uns des réseaux criminels les mieux organisés dans le Vieux Monde.
-- 0 Les nécromanciens connaissent l'histoire de la chose liche Babrakkos, qui hantait autrefois les terres autour de Middenheim. Des icônes et des artefacts associés au culte de Babrakkos ont commencé à apparaître entre les mains de personnes ne réalisant pas leur terrible pouvoir. Certains experts des morts-vivants craignent le retour de cette infâme créature.
-- 0 Quoi de mieux pour passer du bon temps que le célèbre Carnaval de Middenheim ? (Surtout si les rumeurs concernant les Todbringer s'avèrent exactes.) Même les aventuriers les plus endurcis apprécieront de se plonger dans l'ambiance avec certains des plus beaux spectacles en extérieur de l'Empire, tandis que les Personnages plus pragmatiques pourront essayer de se faire une réputation en affrontant des minotaures ou bien en participant à un tournoi de tir à l'arc.
+- Les elfes de la Laurelorn et les nains des Montagnes du Bord du Monde considèrent eux aussi Middenheim comme un champ de bataille politique. La reine de la Laurelorn tient à s'assurer que le peuple du Nordland ne vienne pas s'impliquer dans les affaires des elfes, tandis que le roi des nains a pour ambition de libérer les Monts du Milieu des griffes des orcs et des gobelins. Consultez **Archives de l'Empire Volume I** pour plus d'informations sur les habitants de la Laurelorn et leur reine.
+- Les Petits Rois offrent de nombreuses opportunités d'emploi aux voleurs et aux rançonneurs, à condition d'atteindre les quotas exigés. Un Personnage criminel qui souhaite travailler pour un Petit Roi peut bénéficier de la protection et des opportunités d'entraînement proposées par quelques-uns des réseaux criminels les mieux organisés dans le Vieux Monde.
+- Les nécromanciens connaissent l'histoire de la chose liche Babrakkos, qui hantait autrefois les terres autour de Middenheim. Des icônes et des artefacts associés au culte de Babrakkos ont commencé à apparaître entre les mains de personnes ne réalisant pas leur terrible pouvoir. Certains experts des morts-vivants craignent le retour de cette infâme créature.
+- Quoi de mieux pour passer du bon temps que le célèbre Carnaval de Middenheim ? (Surtout si les rumeurs concernant les Todbringer s'avèrent exactes.) Même les aventuriers les plus endurcis apprécieront de se plonger dans l'ambiance avec certains des plus beaux spectacles en extérieur de l'Empire, tandis que les Personnages plus pragmatiques pourront essayer de se faire une réputation en affrontant des minotaures ou bien en participant à un tournoi de tir à l'arc.

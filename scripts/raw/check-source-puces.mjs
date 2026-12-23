@@ -50,10 +50,10 @@ const OUVERTURE = 60
 // `|` répété d'une rangée à l'autre nommerait toutes les tables du corpus.
 const STRUCTURE = '-*+>|#='
 const ITEM = new RegExp(`^[ \\t]*(?:- )?([^\\s${STRUCTURE.replace(/[-*+|]/g, '\\$&')}]) (\\S.*)$`)
-// Le jeton est HORS DE LA PHRASE : ce qui le suit OUVRE un item (majuscule, chiffre, ou habillage
-// Markdown d'un intitulé). Sans cette borne, toute prose anglaise ouvrant deux paragraphes par
+// Le jeton est HORS DE LA PHRASE : ce qui le suit OUVRE un item (majuscule, nombre, citation ou incise,
+// ou habillage Markdown d'un intitulé). Sans cette borne, toute prose anglaise ouvrant deux paragraphes par
 // « A … » se lirait comme un item à jeton `A`, et aucune de ces suites n'est un glyphe.
-const OUVRE_UN_ITEM = /^(?:\*|\[|\d|\p{Lu})/u
+const OUVRE_UN_ITEM = /^(?:\*|\+?\d|\p{Pi}|\p{Ps}|\p{Lu})/u
 // Le jeton lui-même n'est jamais une PONCTUATION OUVRANTE. Un caractère de catégorie Unicode `Pi`
 // ou `Ps` (`«`, `“`, `‹`, `(`, `[`…) ouvre une citation ou une incise dont la page IMPRIME le
 // signe : ce qui suit est du texte cité, pas un item. Propriété de la catégorie, aucune liste de

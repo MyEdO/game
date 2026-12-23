@@ -108,7 +108,10 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
   Panser (Guérison, LDB 09 l.260), Recoudre (Chirurgie, LDB 10 l.184, LDB 18 l.314).
 - Payer : chaque acte se paie au lancer du Test (`src/noyau/medicFlow.ts:182`), par le bénéficiaire (#3004) :
   « À payer », « Bourse de Greta », « Payer et soigner ». La page des soins est celle des soins entre héros
-  (état `soins-entre-heros`, `exploration-et-recit.md`), `sources/lieux-et-nuit/soins.js`, `soins.css`.
+  (état `soins-entre-heros`, `exploration-et-recit.md`).
+- Monté par le gabarit `soins` du kit (`hotes/kit/soins.ts`) sur les zones `soins.*`, `fenetre.*` et `groupe.heros` que
+  l'hôte projette (`infirmerie`, `src/hote/ecran.ts`) : la page de campagne montre le même écran. Le soin demandé, son jet
+  prend la place du bandeau (LDB 09 l.256-269).
 - La Chirurgie à 15/– est dite « valeur maison » sur l'image : aucun prix aux livres (LDB 75 l.19 ne donne que la
   visite, « 4-6 pistoles »).
 - À valider : visite à 5/– dans la fourchette du livre, à tracer en valeur maison elle aussi ; le noyau débite le
@@ -121,6 +124,10 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 ## interlude
 
 ### interlude-en-ville
+- Monté par le gabarit `lieu` du kit (`hotes/kit/lieu.ts`) sur les zones `fenetre.*` et `groupe.heros` que l'hôte projette
+  (`herosDeLInterlude`, `src/hote/ecran.ts`) : la page de campagne montre le même écran. Chaque Activité dit son lieu dans la
+  donnée (`service` de `src/data/activities.json`, un lieu de `src/data/lieux-services.json`) ; le décor n'ajoute que les noms
+  de la ville sur le plan (`sources/lieux-et-nuit/carte-de-la-ville.js`). Au-delà de huit lieux, deux enseignes par rang.
 - Le plan de Bögenhafen ; sept lieux épinglés, chacun une Activité (LDB 23 l.132-240) ; le lieu choisi à droite, son
   hôte (le tenancier et sa réplique), ses seules activités et « Envoyer Mira à la taverne ».
 - À gauche, par héros : l'Événement de sa période (LDB 22 l.5, LDB 23 l.15, `evenement`) et le compteur de ses
@@ -128,8 +135,8 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
   (LDB 23 l.13-19). La sortie est la pastille « Reprendre la route » (le noyau ne tient pas de semaine courante).
   « Semer la dissension » dit ses deux Activités (LDB 23 l.240).
 - Le même écran porte la préparation d'une bataille de masse (`bataille-de-masse-preparation`, `combat-suite.md`).
-- À valider : rattacher chaque Activité à un lieu et à un PNJ est une adaptation de scénario ; restriction par
-  Classe (LDB 23 l.195) ; plusieurs Activités absentes du plan ; l'effet de l'Événement n'est pas montré.
+- À valider : le PNJ d'un lieu est une adaptation de scénario ; restriction par
+  Classe (LDB 23 l.195) ; l'effet de l'Événement n'est pas montré.
 - À valider (#4585) : les Activités restantes et le lieu choisi sur la grille commune des colonnes, « Envoyer » au
   pied fixe ; sur la carte, la place du héros tenue vide à chaque étiquette où personne ne va : une étiquette garde sa
   largeur quel que soit son occupant.

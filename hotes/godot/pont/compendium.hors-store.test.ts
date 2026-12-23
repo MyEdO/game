@@ -18,6 +18,7 @@ import { datasetArray, datasetObject, setDataset, setEnTete } from '../../../src
 import { hash32 } from '../../../src/lib/hash';
 import { rangee } from '../../../src/data/schemas/defs/mutationTables';
 import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/traits';
+import { versDisque } from '../../../src/data/schemas/grammaire/prose';
 import { validateDataset } from '../../../src/data/schemas/validate';
 import { categoryByKey } from '../../../src/noyau/index';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
@@ -397,7 +398,7 @@ describe('compendium', () => {
         categorie: 'celestialHouses', id: 'demeure-test', chemin: '', max: 10,
         poser: () => {
           setDataset('celestialHouses', [{
-            id: 'demeure-test', type: 'astrology', label: 'Demeure de test', min: 1, max: 10, desc: 'Une demeure.', source: signe.source,
+            ...versDisque(datasetArray('celestialHouses')[0]), id: 'demeure-test', label: 'Demeure de test', min: 1, max: 10,
           }]);
         },
       },

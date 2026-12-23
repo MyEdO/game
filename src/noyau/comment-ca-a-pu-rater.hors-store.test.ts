@@ -8,7 +8,7 @@ import { poserLElan } from '../engine/elan';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
-import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { draineCascade, avanceEtapeCascade, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -43,7 +43,8 @@ function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => 
   const avant = { ...etatDuPorteur(H), fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
   frapper(banc, E, H, des, MELEE);
-  // Les deux fenêtres de Blessure critique, chaque sévérité posée, puis « Subir ».
+  // La Localisation, puis les deux fenêtres de Blessure critique, chaque sévérité posée, puis « Subir ».
+  tirerLesLocalisations(banc.getState);
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
   expect(H.critEntriesSuffered, 'chemin : les deux Critiques subis').toHaveLength(2);
@@ -66,6 +67,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
   it('mort-auto d’un Inconscient qui portait déjà un Critique (LDB 16 l.113) : son Critique et ses séquelles d’avant restent', () => {
     const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
     frapper(banc, E, H, [22, 12, 1, 53]);
+    draineCascade(banc.getState);
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
@@ -168,6 +170,7 @@ const blinde = (c: Combatant) => { c.armour = { tete: 6, brasG: 6, brasD: 6, cor
 function subirJusquAuDestin(banc: ReturnType<typeof ouvrirLeBanc>): number {
   let self = 0;
   for (let i = 0; i < 8 && banc.getState().pendingCascade && !banc.getState().pendingFateSave; i++) {
+    tirerLesLocalisations(banc.getState);
     const p = banc.getState().pendingCascade!;
     if (p.participants[p.cursor]?.deviation?.mode === 'self') self++;
     avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
@@ -242,6 +245,7 @@ describe('« Comment ça a pu rater ? » : un lien vers un combattant tombé dan
     setEngaged(H, T!);
     H.wounds.current = 1;
     frapper(banc, E, H, [11, 90, 1], MELEE);
+    tirerLesLocalisations(banc.getState);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });

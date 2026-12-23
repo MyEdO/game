@@ -43,7 +43,12 @@ import { deDuTableauDeCouleur } from './schemas/catalogue/creation';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { crewMorale, jauges } from './index';
+import { versDisque } from './schemas/grammaire/prose';
+import {
+  crewMorale,
+  jauges,
+  celestialHouses,
+} from './index';
 
 /** Les DEUX racines de donnée du projet, comme le scan des structures (`scripts/docs/lib/structures-scan.mts`) :
  *  une graphie de bornes qui n'apparaîtrait que dans un document de SCÈNE échapperait sinon à la mesure.
@@ -348,7 +353,7 @@ describe('Couverture des tables de création', () => {
   const source = { book: 'livre-de-base', page: 40 };
   const repere = (id: string, min: number, max: number) => ({ id, label: id, min, max });
   const demeure = (id: string, min: number, max: number) => ({
-    ...repere(id, min, max), type: 'astrology', desc: 'Une demeure.', source,
+    ...versDisque(celestialHouses[0]), ...repere(id, min, max),
   });
 
   it('les repères des demeures couvrent 1 à 10 dans tout ordre (ADE II 03 l.504-512)', () => {

@@ -134,7 +134,7 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     const hero = banc.getState().party[0];
-    expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, sl: 2 } }]);
+    expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, issue: { reussi: true, sl: 2, maladresse: false } } }]);
     expect(pointsDesEffets(hero), 'posé avant la prochaine aventure').toEqual([]);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before);
   });

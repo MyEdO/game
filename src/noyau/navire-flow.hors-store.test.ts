@@ -9,7 +9,6 @@ import { emptyScene } from './monde/scene';
 import { portDuLieu, type WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
-  applyVesselCritical,
   buildSeaPlan,
   continueSeaDayAfterCascade,
   devisDAmelioration,
@@ -23,7 +22,9 @@ import {
 import { quitterLeLieu } from './lieuFlow';
 import { navireVise, opsDeRetourDEquipage } from './navireOps';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { rollShipCritical } from '../engine/shipCritical';
+import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
+import { setDesFixes } from '../engine/fixedDie';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -71,9 +72,12 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalogue';
 import { texteRedige } from '../hote/journal.testkit';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
+import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { cibleBrute, evaluateTest } from '../engine/tests';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -160,6 +164,18 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
 
   const surLeNavire = (ops: unknown[]): Effect => ({ type: 'ops', on: 'navire', ops } as never);
 
+  it('l’op qui suit un Coup critique attend le dernier dé de sa file (#6389)', () => {
+    applyEffects(get, set, [surLeNavire([
+      { op: 'shipCritical', location: 'coque', count: 2 },
+      { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
+    ])]);
+    const moral = (): number => moralDe(get().vessel).score;
+    const vus = [moral()];
+    while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
+    expect(vus).toEqual([75, 75, 72]);
+    expect(get().vessel!.criticals).toHaveLength(2);
+  });
+
   it('à quai : Blessures, Moral et Coup critique sur le navire de campagne, persistés sur `vessel`', () => {
     applyEffects(get, set, [surLeNavire([
       { op: 'wounds', amount: 5 },
@@ -167,6 +183,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
       { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
       { op: 'shipCritical', location: 'coque', count: 1 },
     ])]);
+    expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
     expect(v.wounds!.max - v.wounds!.current).toBe(5);
     expect(moralDe(v).score).toBe(72);
@@ -274,7 +291,10 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     jour('ouragan');
     expect(etape('testDEquipage')?.label).toBe('Affaler les voiles');
     avanceEtapeCascade(get, () => 99);
+    setDesFixes(true);
+    expect(jouerLaFile(get, { critique: 2 })).toEqual(['critiqueDeNavire', 'critiqueDeNavire', 'critiqueDeNavire']);
     expect(get().vessel!.criticals).toHaveLength(3);
+    expect(critiquesDeNavireDe(get().travelPlan!.sea!.lines), 'le relevé du jour les dit').toHaveLength(3);
   });
 
   it('Ouragan : chaque membre jette son Test individuel Difficile (–20), aucun DR plat sur le total (l.144 ; MDG 14 l.13)', () => {
@@ -303,6 +323,38 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     jour('ouragan');
     expect(etape('testDEquipage')).toBeUndefined();
     expect(get().vessel!.criticals).toHaveLength(3);
+  });
+
+  describe('la branche d’un Test d’équipage lit l’issue de ce Test (#6204 ; MDG 14 l.13)', () => {
+    const si = (condition: object, flag: string): Flow => ({ kind: 'si', condition, alors: drapeau(flag) }) as Flow;
+    const lit = (nom: string): Flow => ({ kind: 'sequence', etapes: [
+      drapeau(nom), si({ kind: 'maladresse' }, `${nom}-maladresse`), si({ kind: 'slThreshold', op: '<=', value: -4 }, `${nom}-dr`),
+    ] });
+    /** Joue le Test d'équipage de l'Ouragan puis `lit('suite')` sous un parent maladroit à DR −4, chaque marin au dé `de` ;
+     *  rend les drapeaux levés. */
+    function sousUnParentMaladroit(de: number, echec: Flow = lit('echec')): string[] {
+      const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: plan });
+      const { test } = seaEvents.boardEvents.entries.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
+      const parent = issueDeTest(evaluateTest(66, cibleBrute({ roll: 66, target: 20 })), { requis: 0 }, get().catalogue);
+      runFlow(get, set, { kind: 'sequence', etapes: [{ kind: 'test', test, reussite: lit('reussite'), echec }, lit('suite')] }, 'Parent', undefined, parent);
+      while (get().pendingCascade) avanceEtapeCascade(get, () => de, () => 'oui');
+      return Object.keys(get().flags).sort();
+    }
+    const SUITE = ['suite', 'suite-dr', 'suite-maladresse'];
+
+    it('réussi, ou raté de loin sur des doubles : son total, jamais une Maladresse ; la suite garde le parent', () => {
+      expect(sousUnParentMaladroit(1)).toEqual(['reussite', ...SUITE]);
+      etatFrais();
+      expect(sousUnParentMaladroit(99)).toEqual(['echec', 'echec-dr', ...SUITE]);
+    });
+
+    it('sans marin apte : échec à DR 0, sans Maladresse ; la suite garde le parent, même derrière un choix de la branche', () => {
+      set({ party: get().party.map((h) => ({ ...h, outOfRencontre: true })) });
+      expect(sousUnParentMaladroit(1)).toEqual(['echec', ...SUITE]);
+      set({ flags: {} });
+      expect(sousUnParentMaladroit(1, { kind: 'choix', invite: 'Tenir', oui: lit('echec') })).toEqual(['echec', ...SUITE]);
+    });
   });
 
   it('Crabes boxeurs : M −1 et Man −1 DR jusqu’au carénage (l.184-185)', () => {
@@ -1013,13 +1065,12 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
 
   it('`shipCritical.equipageEpargne` : le Critique tombe sans Dégâts à l’équipage exposé (l.49-51)', () => {
     set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, shipStation: 'pont' } : h)) });
-    const crit = () => rollShipCritical('coque', makeRNG(1), 3);
-    expect(crit().crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
-    applyVesselCritical(get, set, crit(), true);
+    expect(lireCritiqueDeNavire('coque', 3).crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'], equipageEpargne: true }, { critique: 3 });
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.criticals).toHaveLength(1);
-    applyVesselCritical(get, set, crit());
-    expect(get().pendingCascade).not.toBeNull();
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'] }, { critique: 3 });
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, 'le pont passe son Test').toBe('testDeclencheEnBande');
   });
 });
 
@@ -1335,7 +1386,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   const bandeDeLEquipage = () => get().pendingCascade?.participants.find((s) => s.kind === 'maladieDeLEquipage');
   const maladiesDeLEquipage = () => (get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
   const feuilleAuHasard = (ops: GameOp[], sl?: number) =>
-    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', sl));
+    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', undefined, sl === undefined ? undefined : issueDeMarge(sl)));
   /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 15 l.161 */
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
     { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },

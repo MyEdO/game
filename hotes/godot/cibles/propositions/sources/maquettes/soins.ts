@@ -4,35 +4,62 @@
  * (`../../lieux-et-nuit.md`, section `soins`) ; entre héros, la même page posée sur la salle de La Diligence, sans
  * prix, le soigneur choisi au bandeau du jet (`../../exploration-et-recit.md`, section `soins-entre-heros`).
  */
-import { BOURSES, groupe } from './compagnie.ts';
-import type { Ecran } from './maquette.ts';
+import type { Bouton, Choix, Element, Entite } from '../../../../../../src/hote/elements.ts';
+import { groupeAuBandeau } from './compagnie.ts';
+import { bouton, choix, entite, jauge, ligne, puce } from './elements.ts';
+import type { Ecran, Soins } from './maquette.ts';
+
+/** Un acte de soin : son dessin, son nom, le Test qu'il demande, son prix, la raison qui le ferme. */
+interface Acte { id: string; nom: string; dessin: string; test: string; prix?: string; refus?: string }
+const acte = (a: Acte, pris: boolean): Bouton => ({
+  ...bouton(`jetRegler@soins#mode/${a.id}`, a.nom, { type: 'jetRegler', args: ['soins', 'mode', a.id] }, pris, a.refus ?? null),
+  dessin: a.dessin, exige: a.test, ...(a.prix ? { prix: a.prix } : {}),
+});
+/** Le choix de Greta pour patiente, parmi le groupe. */
+const patiente = choix('fenetreChoisir@infirmerie#patient', 'Patiente', groupeAuBandeau().map((h) => {
+  const id = h.id.slice('heros/'.length);
+  return bouton(`patient/${id}`, h.nom, { type: 'fenetreChoisir', args: ['infirmerie', 'patient', id] }, id === 'greta');
+}));
+/** La page ouverte sur Greta : son lieu, le premier des `actes` choisi, le geste qui la ferme, ce que `zones` ajoute. */
+const zones = (lieu: Entite, attentes: Element[], actes: Acte[], fermer: { libelle: string; icone: string }, reglages: Choix[] = []): Soins['zones'] => ({
+  'exploration.lieu': [lieu], 'soins.praticien': [], 'soins.compte': [],
+  'soins.patient': [entite('greta', 'Greta Hartmann', [jauge('blessures', 'Blessures', 8, 14), ...attentes])],
+  'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [],
+  'fenetre.reglages': [patiente, choix('jetRegler@soins#mode', 'Acte', actes.map((a, k) => acte(a, k === 0)), 'liste'), ...reglages],
+  'fenetre.gestes': [{ ...bouton('fenetreFermer@infirmerie', fermer.libelle, { type: 'fenetreFermer', args: ['infirmerie'] }), icone: fermer.icone }],
+  'groupe.heros': groupeAuBandeau(),
+});
 
 export default {
   etats: [{
-    nom: 'services-du-lieu-medecin', gabarit: 'lieu-et-voyage', decor: 'cabinet',
-    titre: { nom: 'Guilde des Médecins', sous: 'Teuerberg, Bögenhafen' },
-    rail: {
-      titre: 'Services de Teuerberg', ouvert: 'medecins', pied: 'On passe de l’un à l’autre sans ressortir',
-      services: [{ id: 'auberge', nom: 'La Fin du Voyage' }, { id: 'taverne', nom: 'Les Piques croisées' }, { id: 'joailliers', nom: 'Guilde des Joailliers' }, { id: 'medecins', nom: 'Guilde des Médecins' }, { id: 'guet', nom: 'Caserne du Guet' }],
+    nom: 'services-du-lieu-medecin', gabarit: 'lieu-et-voyage', decor: 'cabinet', kit: 'soins',
+    zones: {
+      ...zones(
+        entite('lieu', 'Guilde des Médecins', [ligne('sous', 'Teuerberg, Bögenhafen')]),
+        [ligne('plaie/cuisse', 'Cuisse lacérée, jambe gauche : la plaie attend d’être recousue.', 'neutre', 'Cuisse lacérée, à recoudre')],
+        [{ id: 'blessures', nom: 'Panser les Blessures', dessin: 'journal/soin', test: 'Guérison', prix: '5/–' }, { id: 'chirurgie', nom: 'Recoudre la cuisse lacérée', dessin: 'medical/scalpel', test: 'Chirurgie', prix: '15/–' }],
+        { libelle: 'Retour au quartier', icone: 'interface/sortir' },
+      ),
+      'fenetre.corps': [
+        choix('maison/services', 'Services de Teuerberg', ([['auberge', 'La Fin du Voyage', 'repos/lit'], ['taverne', 'Les Piques croisées', 'repos/chope'], ['joailliers', 'Guilde des Joailliers', 'interface/balance'], ['medecins', 'Guilde des Médecins', 'journal/soin'], ['guet', 'Caserne du Guet', 'objet/bouclier']] as const)
+          .map(([id, nom, icone]) => ({ ...bouton(id, nom, { type: 'frequenterLeService', args: ['quartier', id] }, id === 'medecins'), icone }))),
+        ligne('maison/pied', 'On passe de l’un à l’autre sans ressortir'),
+      ],
+      'soins.praticien': [entite('praticien', 'Le docteur de la guilde', [
+        ligne('soins', 'Les soins du docteur'), ligne('sous', 'Docteur en médecine · Guérison 62'), ligne('accueil', 'Asseyez-vous sous la fenêtre et montrez-moi cela. Et ne bougez plus.'),
+      ])],
+      'soins.compte': [puce('aPayer', 'À payer', '5/–'), puce('bourse', 'Bourse de Greta', '1 CO 3/–')],
     },
-    hote: { icone: 'soin', nom: 'Le docteur de la guilde', qualite: 'Docteur en médecine', competence: { nom: 'Guérison', seuil: 62 }, dit: 'Asseyez-vous sous la fenêtre et montrez-moi cela. Et ne bougez plus.' },
-    patient: { qui: 'greta', mal: 'Cuisse lacérée, jambe gauche : la plaie attend d’être recousue.' },
-    actes: [
-      { id: 'soin', nom: 'Panser les Blessures', test: 'Guérison', texte: 'Lui rend le Bonus d’Intelligence du docteur, plus ses degrés de réussite.', prix: 60, prise: true },
-      { id: 'scalpel', nom: 'Recoudre la cuisse lacérée', test: 'Chirurgie', texte: 'Longue opération : chaque passe lui coûte 1d10 Blessures et une Hémorragie.', prix: 180 }],
-    paiement: { aPayer: 60, avoir: BOURSES.greta },
-    action: 'Payer et soigner',
-    retour: 'Retour au quartier',
-    groupe: groupe({ greta: { texte: 'Cuisse lacérée, à recoudre', mal: true } }, 'greta'),
   }, {
-    nom: 'soins-entre-heros', gabarit: 'lieu-et-voyage', decor: 'salle', titre: { nom: 'La Diligence', sous: 'Auberge-relais · salle commune' },
-    patient: { qui: 'greta' },
-    actes: [
-      { id: 'soin', nom: 'Panser les Blessures', test: 'Guérison', texte: 'Lui rend le Bonus d’Intelligence du soigneur, plus ses degrés de réussite.', prise: true },
-      { id: 'goutte', nom: 'Arrêter l’Hémorragie', test: 'Guérison', refus: 'Greta ne saigne pas.' }],
-    action: 'Soigner',
-    note: 'Le soigneur se choisit dans le bandeau du jet, avant le dé.',
-    retour: 'Explorer',
-    groupe: groupe({ greta: { attend: 'Patiente' }, aldric: { id: 'soigner', texte: 'possède Guérison' } }, 'greta'),
+    nom: 'soins-entre-heros', gabarit: 'lieu-et-voyage', decor: 'salle', kit: 'soins',
+    zones: zones(
+      { ...entite('lieu', 'La Diligence', [ligne('sous', 'Auberge-relais · salle commune')]), icone: 'repos/lit' }, [],
+      [{ id: 'blessures', nom: 'Panser les Blessures', dessin: 'journal/soin', test: 'Guérison' }, { id: 'hemorragie', nom: 'Arrêter l’Hémorragie', dessin: 'etat/hemorragique', test: 'Guérison', refus: 'Greta ne saigne pas.' }],
+      { libelle: 'Explorer', icone: 'scenario/voyage' },
+      [
+        choix('jetRegler@soins#test', 'Test', [bouton('jetRegler@soins#test/guerison', 'Guérison', { type: 'jetRegler', args: ['soins', 'test', 'guerison'] }, true)]),
+        choix('jetRegler@soins#soigneur', 'Soigneur', [bouton('jetRegler@soins#soigneur/aldric', 'Aldric', { type: 'jetRegler', args: ['soins', 'soigneur', 'aldric'] }, true)]),
+      ],
+    ),
   }],
 } satisfies Ecran;

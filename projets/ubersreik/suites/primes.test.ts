@@ -25,7 +25,7 @@ const issues = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour.flatMap(({ fai
 const tenueParLeJoueur = ({ pilotage: _ia, ...c }: Compagnie): Compagnie => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, lieu: null })) });
 
 /** La partie où un voyou du Baron, au poste pour un délit Grave, s'en échappe au premier jour : hors la loi, il est affiché
- *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`. */
+ *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`, sinon seuls en jeu avec sa bande. */
 function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; chasseurs: string } {
   const neuve = ouvrir(1);
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
@@ -34,7 +34,8 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   const { gameTime, scheduledEffects } = save.data;
   const bande = save.data.compagnies!.find((c) => c.faction === 'gangs-du-baron')!;
   const [{ heros }, ...reserve] = bande.reserve;
-  save.data.compagnies = save.data.compagnies!.map((c) => {
+  const enScene = new Set([save.data.compagnieDuGroupe, chasseurs, bande.id]);
+  save.data.compagnies = save.data.compagnies!.filter((c) => parLeJoueur || enScene.has(c.id)).map((c) => {
     const sienne = c.id === bande.id ? { ...c, reserve } : c;
     return parLeJoueur && (c.id === chasseurs || c.id === bande.id) ? tenueParLeJoueur(sienne) : sienne;
   });
@@ -47,9 +48,9 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   return { o: recharger(lue), cible: heros.id, chasseurs };
 }
 
-/** La compagnie `id` marche, quartier après quartier, jusqu'au lieu `vers`. */
+/** La compagnie `id` marche, de lieu en lieu et par les routes de terre, jusqu'au lieu `vers`. */
 function marcher(o: PartieAuGroupe, id: string, vers: string): void {
-  const { routes } = o.partie.etat().worldMap!;
+  const routes = o.partie.etat().worldMap!.routes.filter((r) => r.modes.includes('pied'));
   const avant = new Map<string, string>([[lieuDe(o, id)!, '']]);
   for (const ici of avant.keys()) for (const r of routes) for (const [a, b] of [[r.a.id, r.b.id], [r.b.id, r.a.id]]) if (a === ici && !avant.has(b)) avant.set(b, r.id);
   const pas: { route: string; lieu: string }[] = [];
@@ -60,18 +61,32 @@ function marcher(o: PartieAuGroupe, id: string, vers: string): void {
   }
   for (const { route, lieu } of pas) {
     o.partie.envoyer({ type: 'ordonner', args: [id, { verbe: 'deplacer', route, vers: { lieu }, mode: 'pied' }], siege: o.partie.etat().net.mySeat } as never);
-    jouerLeTour(o);
+    do jouerLeTour(o); while (lieuDe(o, id) === undefined);
   }
 }
 
-/** La partie `save` où les chasseurs de primes sont au joueur. */
+/** La partie réduite à la ville (`enVille`) où les chasseurs de primes sont au joueur. */
 function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
-  const neuve = ouvrir(1);
+  const neuve = enVille();
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
   save.data.compagnies = save.data.compagnies!.map((c) => (c.id === chasseurs ? tenueParLeJoueur(c) : c));
   return { o: recharger(save), chasseurs };
+}
+/** La partie de graine 1 réduite à la ville, ses quartiers, ses rues et leurs compagnies : un recherché ne s'y cache pas au
+ *  fond du duché. */
+function enVille(): PartieAuGroupe {
+  const neuve = ouvrir(1);
+  const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
+  neuve.partie.fermer();
+  const carte = save.data.worldMap!;
+  const ville = carte.regions!.find((r) => r.plan)!.id;
+  const places = carte.places.filter((p) => p.region?.id === ville);
+  const quartiers = new Set<string>(places.map((p) => p.id));
+  save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: carte.regions!.filter((r) => r.plan || !r.parent) };
+  save.data.compagnies = save.data.compagnies!.filter((c) => !c.position || quartiers.has(c.position.lieu));
+  return recharger(save);
 }
 const LA_TRAQUE_REUSSIT = { ...LA_SOMMATION_REUSSIT, ragot: 1, perception: 1, pistage: 1 };
 const recherchesDe = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.faction === 'recherches');
@@ -140,7 +155,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       jouerLeTour(o);
       marcher(o, chasseurs, recherche.position!.lieu);
       for (let jour = 0; jour < 4 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
-      expect(issues(o).map((i) => i.issue)).toEqual(['piste', 'debusque', 'pris']);
+      expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);
       const avant = bourse(o, chasseurs);
@@ -152,8 +167,8 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
     }
   }, 180_000);
 
-  it('les chasseurs de primes de l’IA se renseignent, débusquent un recherché du tribunal et touchent la prime sans le joueur', () => {
-    const o = ouvrir(1);
+  it('les chasseurs de primes de l’IA se renseignent, débusquent un recherché du tribunal en ville et touchent la prime sans le joueur', () => {
+    const o = enVille();
     try {
       poserLesDes(LA_TRAQUE_REUSSIT);
       const chasseurs = compagnieDe(o, 'chasseurs-de-primes').id;
@@ -169,7 +184,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
         actes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait.issue] : [])));
         if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 ? [fait.paye] : [])));
       }
-      expect(actes).toEqual(['piste', 'debusque', 'pris']);
+      expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       expect(soldes).toHaveLength(1);
       expect(recherchesDe(o).length).toBeLessThanOrEqual(4);
     } finally {

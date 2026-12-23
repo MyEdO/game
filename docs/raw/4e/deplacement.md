@@ -806,9 +806,6 @@ imprévisible. `EDO 12 l.13`, `EDO 12 l.17`
 **Mois** (`EDO 12 l.36-47`), dans l'ordre : Nachhexen, Jahrdrung, Pflugzeit, Sigmarzeit, Sommerzeit,
 Vorgeheim, Nachgeheim, Erntezeit, Brauzeit, Kaldezeit, Ulriczeit, Vorhexen.
 
-> L'extraction des deux listes ouvre chaque item par `0` (`- 0 Wellentag …`) : c'est la puce imprimée
-> lue comme un jeton (site au stock `scripts/raw/source-puces-stock.json`), pas du texte.
-
 **Jours intercalés, place dans la table** (`EDO 12 l.60-203`) :
 
 | Jour | Titre imprimé | Place |

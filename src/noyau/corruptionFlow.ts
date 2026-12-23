@@ -133,7 +133,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
       return [
         { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
-        ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl)),
+        ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
       ];
     },
   };
@@ -149,8 +149,8 @@ function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number
 
 /** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil.
  *  LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
-export function gainDeLExposition(pc: PendingCorruption): number {
-  return pc.kind === 'seuil' || pc.roll == null ? 0 : corruptionGain(pc.level ?? 'mineure', !!pc.success, pc.sl ?? 0);
+export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number {
+  return pc.kind === 'seuil' || pc.roll == null ? 0 : corruptionGain(pc.level ?? 'mineure', !!pc.success, pc.sl ?? 0, cat);
 }
 
 /** Le fait du gain de `n` Points de Corruption par `hero` sur l'état `s`, sans rien appliquer : aucun pour qui ne la
@@ -509,7 +509,7 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
     set({ ...touchActors(get()) });
     return;
   }
-  for (const l of denouementDExposition(get, set, hero, gainDeLExposition(pc), pc.align)) get().ecrireAuJournal(l);
+  for (const l of denouementDExposition(get, set, hero, gainDeLExposition(pc, get().catalogue), pc.align)) get().ecrireAuJournal(l);
   set({ ...touchActors(get()) });
 }
 

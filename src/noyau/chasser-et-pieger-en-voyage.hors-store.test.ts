@@ -1,7 +1,7 @@
 /**
  * Chasser, pêcher et piéger en voyage : l'Activité d'Étape que ferme l'équipement manquant, et le gibier qu'elle vise,
  * offerts, refusés ou joués au banc, sur un catalogue de fixture. LDB 09 l.562-564 ; EDOC 08 l.131-133, l.145 ;
- * CRB 030 l.25-27 ; DSLF 121 l.13-15 ; DSLF 124 l.7-22, l.30-39
+ * CRB 030 l.25-27 ; DSLF 121 l.13-15 ; DSLF 124 l.7-22, l.30-39 ; les bêtes de chasse qui y aident, DSLF 126 l.61
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
@@ -24,7 +24,8 @@ import { emptyScene, type Scene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { lireSave, snapshotSave } from './persistance/save';
 import { marcheursEnVue } from './travelPostes';
-import { jetsEnVue } from './jetsEnVue';
+import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
+import { APPRIVOISEE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
 import type { BatchParticipant } from './pendings';
 
 const SOURCE = { book: 'livre-du-fourrage', page: 1 };
@@ -57,6 +58,7 @@ const objet = (id: string, extra: Partial<ObjetDeTest> = {}): ObjetDeTest => ({ 
 const CERF = 'cerf-de-fixture';
 const LAPIN = 'lapin-de-fixture';
 const OURS = 'ours-de-fixture';
+const TRUITE = 'truite-de-fixture';
 /** Le cerf de la forêt, le lapin de la prairie, l'ours de l'une et de l'autre. */
 const GIBIER: ObjetDeTest[] = [
   objet(CERF, { gibier: { jours: 10, difficulty: 'difficile' }, milieux: [FORET] }),
@@ -69,6 +71,16 @@ const FOURRAGE = {
 } satisfies RegleDeTest;
 const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', ref: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
 
+const TRAQUEUR = 'traqueur-de-fixture';
+/** Le Talent de fixture dont la ligne « Tests » compte la chasse, hors du cerf. LDB 10 l.19, l.864 */
+const TALENT = {
+  id: TRAQUEUR, type: 'talents', label: 'Traqueur', source: SOURCE, max: 5, specs: [],
+  test: { raw: 'La chasse, sauf au cerf', matches: [{ skill: { id: 'survie-en-exterieur' }, when: { kind: 'all', of: [
+    { kind: 'testDActivite', activite: { id: 'chasse' }, milieux: [CONIFERES] },
+    { kind: 'not', of: { kind: 'testDActivite', activite: { id: 'chasse' }, gibier: { id: CERF } } },
+  ] } }] },
+} as unknown as NonNullable<LivreDeTest['talents.json']>[number]; // ids de fixture hors de l'index des ids
+
 /** La rencontre « Temps libre » de fixture : chaque héros choisit une Activité de voyage supplémentaire. EDOC 08 l.195 */
 const TEMPS_LIBRE: RangeeDEtape['consequence'] = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] } };
 
@@ -76,7 +88,7 @@ const TEMPS_LIBRE: RangeeDEtape['consequence'] = { kind: 'effet', effet: { type:
 const ENJEU: NonNullable<Exclude<ActiviteDeTest['stake'], string>> = [{ genre: 'reussite', titre: 'Réussite', effet: 'Des rations.' }, { genre: 'echec', titre: 'Échec', effet: 'Rien.' }];
 
 /** Compose le catalogue du banc : Beau temps, une Rencontre sans suite ou le Temps libre, les seules Activités de fixture. */
-function composer({ coeur = '4e', outils, tempsLibre, enjeu }: { coeur?: '4e' | '5e'; outils?: boolean; tempsLibre?: boolean; enjeu?: boolean } = {}): void {
+function composer({ coeur = '4e', outils, tempsLibre, enjeu, betes }: { coeur?: '4e' | '5e'; outils?: boolean; tempsLibre?: boolean; enjeu?: boolean; betes?: boolean } = {}): void {
   const fond = livreDe(get().catalogue);
   banc.recomposer(catalogueDeTest({
     ...fond, ...LIVRE_DES_PROFILS, coeur,
@@ -84,7 +96,12 @@ function composer({ coeur = '4e', outils, tempsLibre, enjeu }: { coeur?: '4e' | 
     'books.json': [...fond['books.json']!, { id: SOURCE.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', language: 'VF', folder: null }],
     'activities.json': enjeu ? ACTIVITES.map((a) => ({ ...a, stake: ENJEU, stakeForm: 'descripteur' })) : ACTIVITES,
     'milieux.json': [...(fond['milieux.json'] ?? []), ...LIVRE_DES_MILIEUX['milieux.json']],
-    'trappings.json': [...fond['trappings.json']!, objet(ARC), objet(PIEGE), ...GIBIER],
+    'trappings.json': [...fond['trappings.json']!, objet(ARC), objet(PIEGE), ...GIBIER, ...(betes ? [objet(TRUITE, { gibier: { jours: 1, difficulty: 'intermediaire', peche: true }, milieux: [FORET] })] : [])],
+    ...(betes ? {
+      'creatures.json': [...fond['creatures.json'] ?? [], ...LIVRE_DE_LA_BETE['creatures.json']!], 'planDeBestiaire.json': [...fond['planDeBestiaire.json'] ?? [], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+      'traits.json': [...fond['traits.json'] ?? [], ...TRAITS_DE_DRESSAGE],
+    } : {}),
+    'talents.json': [...(fond['talents.json'] ?? []), TALENT],
     'regles.json': [...fond['regles.json']!.filter((r) => r.id !== FOURRAGE.id), FOURRAGE],
     'reglesOptionnelles.json': [...fond['reglesOptionnelles.json']!.filter((r) => r.id !== OUTILS.id), OUTILS],
     'weather.json': { ...fond['weather.json']!, seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }], { n: 1, sides: 100 }) },
@@ -184,6 +201,41 @@ describe('l’Étape joue la méthode de l’Activité tenue', () => {
     expect(rangeeDuPoste()?.meta?.activityId).toBe('recherche');
     jouer(30);
     expect([rationsRecues(), extenues()]).toEqual([[3], 0]);
+  });
+});
+
+describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau en DR au Test réussi (LDB 10 l.19, l.864)', () => {
+  // Survie 50 au dé de 30 : 2 DR, 4 au Traqueur de niveau 2.
+  for (const { poste, attendu } of [
+    { poste: { activityId: 'chasse' }, attendu: 2 + 2 * 4 },
+    { poste: { activityId: 'recherche' }, attendu: 1 + 2 },
+  ]) it(`${poste.activityId} : ${attendu} rations`, () => {
+    composer();
+    poser({ ...heros([ARC], poste), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    partir();
+    jouer(30);
+    expect(rationsRecues()).toEqual([attendu]);
+  });
+
+  it.each([[CERF, undefined], [OURS, 2]])('la chasse qui vise %s : +DR %s', (gibier, bonus) => {
+    composer();
+    poserAu('bois', 'bois', { ...heros([ARC], { activityId: 'chasse', gibier }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    partir();
+    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBe(bonus);
+  });
+
+  it('hors de son terrain, aucun bonus', () => {
+    composer();
+    poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    partir();
+    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBeUndefined();
+  });
+
+  it('un effet qui donne des DR à la Compétence compte aussi (`drDeReussiteDuTest`)', () => {
+    composer();
+    poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), activeEffects: [{ label: 'Pisteur', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'survie-en-exterieur' }, bonus: 1 }] }] as never });
+    partir();
+    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBe(1);
   });
 });
 
@@ -357,5 +409,102 @@ describe('le gibier que vise la chasse (DSLF 121 l.15)', () => {
     expect(etapeEnCours()?.participants?.map((p) => [p.meta, p.difficulty])).toEqual([[vise(CERF), 'difficile']]);
     jouer(20);
     expect(prises().slice(1)).toEqual([[CERF, 1]]);
+  });
+});
+
+describe('les bêtes de chasse aident au Test de la chasse (DSLF 126 l.61 ; DSLF 127 l.43)', () => {
+  const chasseur = (id: string, travelRole: Combatant['travelRole'] = { activityId: 'chasse' }): Combatant =>
+    ({ ...heros([ARC, PIEGE], travelRole), id, label: id, items: [ARC, PIEGE].map((o) => ({ ...porte(o), uid: `${id}-${o}` })) });
+  /** Pose les héros au bois, leurs bêtes avec eux, et rend l'id de chaque bête. */
+  const poserAvec = (party: Combatant[], betes: Parameters<typeof beteDressee>[]): string[] => {
+    poserAu('bois', 'bois', ...party);
+    banc.setState({ possessions: [] });
+    return betes.map((b) => banc.actions.ajouterLaPossession(beteDressee(...b)));
+  };
+  /** Chaque rangée de la bande ouverte : le héros, sa cible et les bêtes qui l'aident. */
+  const rangees = () => etapeEnCours()?.participants?.map((p) => [p.id, p.target, p.support?.ids ?? []]);
+  const enRoute = () => { partir(); rangeeDuPoste(); return rangees(); };
+  const changer = (uid: string, champs: object) => banc.setState((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, ...champs } as typeof p : p)) }));
+
+  it('à deux chasseurs, la bête aide son maître seul', () => {
+    composer({ betes: true });
+    const [rex] = poserAvec([chasseur('h'), chasseur('b')], [['b', 'Rex']]);
+    expect(enRoute()).toEqual([['h', 50, []], ['b', 60, [rex]]]);
+  });
+
+  it('la bête de qui ne chasse pas aide le premier chasseur, et l’aide décide du Test', () => {
+    composer({ betes: true });
+    const [rex] = poserAvec([chasseur('m', { activityId: 'recherche' }), chasseur('h'), chasseur('b')], [['m', 'Rex']]);
+    expect(enRoute()).toEqual([['m', 50, []], ['h', 60, [rex]], ['b', 50, []]]);
+    jouer(55);
+    expect(get().party.map((h) => stacks(h, 'extenue')), 'au dé de 55, le seul chasseur aidé réussit').toEqual([1, 0, 1]);
+  });
+
+  it('au plafond du chasseur (Bonus d’Intelligence 3), la bête de trop aide le suivant ; seul, il n’en compte que trois', () => {
+    composer({ betes: true });
+    const meute: [string, string][] = ['A', 'B', 'C', 'D'].map((n) => ['h', n]);
+    const [a, b, c, d] = poserAvec([chasseur('h'), chasseur('b')], meute);
+    expect(enRoute()).toEqual([['h', 80, [a, b, c]], ['b', 60, [d]]]);
+    const seules = poserAvec([chasseur('h')], meute);
+    expect(enRoute()).toEqual([['h', 80, seules.slice(0, 3)]]);
+  });
+
+  it('la bête du chasseur passe avant celle d’un compagnon qui ne chasse pas', () => {
+    composer({ betes: true });
+    const [w, x, y, z] = poserAvec([chasseur('m', { activityId: 'recherche' }), chasseur('h')], [['m', 'W'], ['m', 'X'], ['m', 'Y'], ['h', 'Z']]);
+    expect([enRoute()?.[1], y]).toEqual([['h', 80, [z, w, x]], expect.any(String)]);
+  });
+
+  it('la bête de trop d’un chasseur ne prend pas la place de celle d’un autre', () => {
+    composer({ betes: true, coeur: '5e' });
+    const [b1, b2, a1] = poserAvec([chasseur('b'), chasseur('a'), chasseur('c')], [['b', 'B1'], ['b', 'B2'], ['a', 'A1']]);
+    expect(enRoute()).toEqual([['b', 50, [b1]], ['a', 50, [a1]], ['c', 50, [b2]]]);
+  });
+
+  it('au cœur 5e, l’aide est l’Avantage de la rangée « aide », et une seconde bête aide le chasseur suivant (CRB 024 l.144)', () => {
+    composer({ betes: true, coeur: '5e' });
+    const [a, b] = poserAvec([chasseur('h'), chasseur('b')], [['h', 'Ace'], ['h', 'Rex']]);
+    expect(enRoute()).toEqual([['h', 50, [a]], ['b', 50, [b]]]);
+    const lignes = jetsEnVue(get()).flatMap((v) => v.lignes).flatMap((l) => (l.genre === 'test' ? [l.sources?.map(libelleDeLaLigne)] : []));
+    expect(lignes).toEqual([[expect.stringContaining('(Ace)')], [expect.stringContaining('(Rex)')]]);
+  });
+
+  it('la ligne Soutien nomme la bête par son nom', () => {
+    composer({ betes: true });
+    poserAvec([chasseur('h')], [['h', 'Rex']]);
+    enRoute();
+    const lignes = jetsEnVue(get()).flatMap((v) => v.lignes).flatMap((l) => (l.genre === 'test' ? l.mods ?? [] : []));
+    expect(lignes.map((m) => [libelleDeLaLigne(m), m.value])).toEqual([[expect.stringMatching(/ \(Rex\)$/), 10]]);
+  });
+
+  it.each([
+    ['le petit gibier', { activityId: 'chasse' }, 1], ['le cerf', { activityId: 'chasse', gibier: CERF }, 1],
+    ['le poisson', { activityId: 'chasse', gibier: TRUITE }, 0], ['le piégeage', { activityId: 'piegeage' }, 0], ['la recherche', { activityId: 'recherche' }, 0],
+  ] as const)('au poste visant %s, la bête aide ou non', (_nom, poste, aides) => {
+    composer({ betes: true });
+    poserAvec([chasseur('h', poste)], [['h', 'Rex']]);
+    partir();
+    expect([rangeeDuPoste()?.meta, rangeeDuPoste()?.support?.ids.length ?? 0]).toEqual([poste, aides]);
+  });
+
+  it.each([
+    ['non dressée', [], {}], ['apprivoisée seulement', [APPRIVOISEE], {}], ['morte', undefined, { destroyed: true }],
+    ['inconsciente', undefined, { corps: { conditions: [{ id: 'inconscient', value: 1 }] } }],
+    ['restée ailleurs', undefined, { location: { kind: 'au-lieu', ref: { lieu: 'pb' } } }],
+  ] as const)('une bête %s n’aide pas', (_nom, appris, champs) => {
+    composer({ betes: true });
+    const [rex, ace] = poserAvec([chasseur('h')], [['h', 'Rex', appris], ['h', 'Ace']]);
+    changer(rex, champs);
+    expect(enRoute()).toEqual([['h', 60, [ace]]]);
+  });
+
+  it('la bête qui a aidé à l’Étape n’aide plus à l’Activité supplémentaire ; l’autre, oui (EDOC 08 l.195)', () => {
+    composer({ betes: true, tempsLibre: true });
+    const [rex] = poserAvec([chasseur('h'), chasseur('b', { activityId: 'recherche' })], [['h', 'Rex']]);
+    expect(enRoute()?.[0]).toEqual(['h', 60, [rex]]);
+    jouer(5, () => etapeEnCours()?.kind === 'choixDActiviteSupplementaire');
+    const ace = banc.actions.ajouterLaPossession(beteDressee('b', 'Ace'));
+    for (const _ of ['h', 'b']) avanceEtapeCascade(get, undefined, () => 'chasse');
+    expect(rangees()).toEqual([['h', 50, []], ['b', 60, [ace]]]);
   });
 });

@@ -169,9 +169,9 @@ Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le ter
 
 **Talents :** Bricoleur, Persévérant, Robuste, Savant (Forteresses
 
-et routes naines) **Possessions :** 4 apprentis Coureurs des forts, cartes, souvenirs
+et routes naines) **Possessions :** 4 apprentis Coureurs des forts, cartes, souvenirs de nombreux voyages
 
-de nombreux voyages
+
 
 
 <span id="page-91-0" data-folio="91"></span>Les forêts antiques et mortelles du Vieux Monde sont un véritable refuge pour bandits et autres dangereux parias. Elles regorgent de prédateurs naturels comme des ours, des loups et des araignées géantes. Et si ces dangers ne sont pas suffisants pour pousser les voyageurs à y écourter leur séjour, alors les créatures contre nature qui y résident aussi, comme les infâmes trolls, les hardes d'hommes-bêtes ou même les morts-vivants, le seront peut-être. Mais les Rôdeurs fantômes sont sans doute la plus mortelle de toutes ces menaces. Si les hauts elfes d'Ulthuan admirent et respectent la beauté de la nature, les elfes sylvains, eux, sont renommés pour la férocité dont ils peuvent faire preuve pour défendre leurs terres. Les Rôdeurs fantômes l'illustrent parfaitement. La détermination et le savoir-faire avec lesquels ces maîtres archers traquent tout ce qui menace la nature terrifieraient n'importe qui, si leur vitesse et leur silence presque surnaturels ne les rendaient pas pratiquement indécelables. L'harmonie des Rôdeurs fantômes avec la nature est telle que celle-ci semble presque cacher les traces de leur passage aux yeux indiscrets. Ils sont tellement

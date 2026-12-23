@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-/** Le couchage, le repas et la fiche ont des gestes distincts. MyEdO/game#5236, #6497. */
+/** La halte, l'auberge, le bord et les jeux de sa salle. MyEdO/game#5236, #6497, #7160. */
 import { expect, it } from 'vitest';
-import { bouton, choix, ligne, type Plan, type Entite } from '../../src/hote/elements';
+import { bouton, choix, entite, ligne, type Element, type Entite, type Plan } from '../../src/hote/elements';
 import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
-import { halteDeNuit } from './nuit';
+import { nuitDuPanneau, type TenueDeLaNuit } from './nuit';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '<svg data-bord></svg>', portrait: () => '<i></i>',
@@ -13,91 +13,77 @@ const dormir = bouton('fenetreValider@repos', 'Passer la nuit', { type: 'fenetre
 const partir = bouton('fenetreFermer@repos', 'Reprendre la route', { type: 'fenetreFermer', args: ['repos'] });
 const chambre = (id: string) => bouton('0', 'Chambre', { type: 'fenetreChoisir', args: ['repos', 'couchage', 'chambre', id] }, id === 'a', id === 'b' ? 'Pleine' : null);
 const ration = (id: string) => bouton('1', 'Ration', { type: 'fenetreChoisir', args: ['repos', 'pitance', 'ration', id] });
-const heros = (id: string): Entite => ({
-  type: 'entite', id: 'heros/' + id, nom: id, ton: 'neutre', elements: [
-    { type: 'portrait', id: 'portrait', combattant: id },
-    bouton('fiche/' + id, 'Fiche', { fiche: { porteur: id } }),
-    choix('couchage', 'Couchage', [chambre(id)], 'liste'),
-    choix('pitance', 'Pitance', [ration(id)], 'liste'),
-  ],
-});
+const fiche = (id: string) => bouton('fiche/' + id, 'Fiche', { fiche: { porteur: id } });
+const heros = (id: string): Entite => entite('heros/' + id, id, [
+  { type: 'portrait', id: 'portrait', combattant: id }, fiche(id),
+  choix('couchage', 'Couchage', [chambre(id)], 'liste'), choix('pitance', 'Pitance', [ration(id)], 'liste'),
+]);
 
-function zones(couche: 'halte-feu' | 'halte-toit' | 'lanterne-navire'): Parameters<typeof halteDeNuit>[0] {
-  return {
-    'fenetre.titre': [ligne('titre', 'La halte')], 'fenetre.etape': [],
-    'fenetre.corps': [{ type: 'paysage', id: 'scene/paysage', paysage: [couche] }, ligne('repos/note', 'Prix du repas')],
-    'fenetre.gestes': [partir, dormir], 'fenetre.reglages': [], 'groupe.heros': [heros('a'), heros('b')], 'groupe.gestes': [],
-  };
-}
+type Couche = 'halte-feu' | 'halte-toit' | 'lanterne-navire';
+const zones = (couche: Couche, ids: readonly string[] = ['a', 'b'], ...corps: Element[]): Parameters<typeof nuitDuPanneau>[0] => ({
+  'fenetre.titre': [ligne('titre', 'La halte')], 'fenetre.etape': [],
+  'fenetre.corps': [{ type: 'paysage', id: 'scene/paysage', paysage: [couche] }, ligne('repos/note', 'Prix du repas'), ...corps],
+  'fenetre.gestes': [partir, dormir], 'fenetre.reglages': [], 'groupe.heros': ids.map(heros), 'groupe.gestes': [],
+});
+const montrer = (z: Parameters<typeof nuitDuPanneau>[0], disposition = 'repos', avis = '', tenue: TenueDeLaNuit = {}): HTMLElement => {
+  const page = document.createElement('main');
+  page.innerHTML = nuitDuPanneau(z, dessins, disposition, avis, tenue);
+  return page;
+};
+const jeux = (page: ParentNode, dans = '') => [...page.querySelectorAll(`${dans} [data-jeu]`)].map(jeuDuClic);
 
 it.each(['halte-feu', 'halte-toit'] as const)('conserve tous les gestes et le refus du second dormeur sous %s', (couche) => {
-  const page = document.createElement('main');
-  page.innerHTML = halteDeNuit(zones(couche), dessins, 'repos', '<div role="alert">Avis</div>');
-  expect(page.querySelectorAll('.decor-de-nuit path').length).toBeGreaterThan(20);
-  expect(page.textContent).toContain('Prix du repas');
+  const page = montrer(zones(couche), 'repos', '<div role="alert">Avis</div>');
+  expect(page.querySelector('#dortoir')?.textContent).toContain('Prix du repas');
   expect(page.querySelector('[role=alert]')?.textContent).toBe('Avis');
-  expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] .armee'))).toEqual(dormir.jeu);
-  expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] .retour'))).toEqual(partir.jeu);
-  const cibles = page.querySelectorAll('[data-zone="groupe.heros"] [data-element="bouton"]');
-  expect([cibles.length, [...cibles].filter((c) => c.hasAttribute('data-jeu')).length], 'le geste refusé montré, sans jeu (#7525)').toEqual([6, 5]);
-  expect(jeuDuClic(page.querySelector('.dormeur[aria-pressed=true] span'))).toEqual(chambre('a').jeu);
-  expect(page.querySelector('.dormeur:disabled')?.getAttribute('data-bulle')).toBe('Pleine');
-  expect([...cibles].map(jeuDuClic)).toContainEqual(ration('b').jeu);
+  expect(jeux(page)).toEqual(expect.arrayContaining([dormir.jeu, partir.jeu, chambre('a').jeu, ...['a', 'b'].flatMap((id) => [ration(id).jeu, fiche(id).jeu])]));
+  expect(jeux(page)).toHaveLength(7);
+  expect(jeuDuClic(page.querySelector('.dormeur[aria-pressed=true]'))).toEqual(chambre('a').jeu);
+  expect(page.querySelector('.dormeur:disabled')?.getAttribute('data-bulle')).toBe('b : Pleine');
   expect(page.querySelector('button button')).toBeNull();
 });
 
+it('au-delà de quatre dormeurs, la pitance passe en rangées et garde ses gestes', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'], page = montrer(zones('halte-toit', ids));
+  expect(jeux(page, '#dortoir')).toEqual(expect.arrayContaining(ids.map((id) => ration(id).jeu)));
+  expect(page.querySelectorAll('.pitance')).toHaveLength(0);
+});
+
 it('à bord garde le paysage de la route et hors repos cède la scène', () => {
-  expect(halteDeNuit(zones('lanterne-navire'), dessins, 'repos', '')).toContain('data-bord');
-  expect(halteDeNuit(zones('halte-feu'), dessins, 'voyage', '')).toBe('');
+  expect(montrer(zones('lanterne-navire')).querySelector('[data-bord]')).not.toBeNull();
+  expect(nuitDuPanneau(zones('halte-feu'), dessins, 'voyage', '')).toBe('');
 });
 
-it('cadre les deux lieux de la halte, avec le repère du groupe et la frise', () => {
-  const z = zones('halte-feu');
+it('en route, garde la frise et le moment du soir', () => {
   const plan: Plan = {
-    type: 'plan', id: 'voyage/carte', cadre: null, emprise: { x: 0, y: 0, largeur: 1, hauteur: 1 },
-    noms: null, ecran: null, niveaux: [1], pions: [], symbole: 1, decor: { fragments: [], poses: [] },
-    esquisse: null, surligne: null, traits: [],
-    points: ['Le comptoir', 'Pyramides des Lianes', ''].map((nom, i) => ({
-      type: 'point', id: nom || 'ici', nom, x: [.5, .52, .51][i], y: .5, ton: 'neutre', elements: [],
-    })),
+    type: 'plan', id: 'voyage/frise', cadre: null, emprise: { x: 0, y: 0, largeur: 1, hauteur: 1 },
+    noms: null, ecran: null, niveaux: [1], pions: [], symbole: 1, decor: { fragments: [], poses: [] }, esquisse: null, surligne: null, traits: [],
+    points: ([['depart', 'Le comptoir', 0], ['ici', '', .5], ['arrivee', 'Pyramides des Lianes', 1]] as const).map(([id, nom, x]) => ({ type: 'point', id, nom, x, y: .5, ton: 'neutre', elements: [] })),
   };
-  z['fenetre.corps'].push(plan, { ...plan, id: 'voyage/frise' }, ligne('scene/moment', 'Le comptoir → Pyramides des Lianes'));
-  const page = document.createElement('main');
-  page.innerHTML = halteDeNuit(z, dessins, 'repos', '');
-  expect(page.querySelector('.trace-route')?.getAttribute('viewBox')).toBe('0 0 308 120');
-  expect(page.querySelector('.trace-route .ici')?.getAttribute('cx')).toBe('154');
-  expect(page.querySelector('.trace-route text:last-of-type')?.textContent).toBe('Pyramides des Lianes');
-  expect(page.querySelector('.moment-du-soir')?.textContent).toBe('Le comptoir → Pyramides des Lianes');
-  expect(page.querySelectorAll('.jalons-route span')).toHaveLength(3);
+  const page = montrer(zones('halte-feu', ['a'], plan, ligne('scene/moment', 'Le comptoir → Pyramides des Lianes')));
+  for (const dit of ['Le comptoir', 'Pyramides des Lianes']) expect(page.querySelector('#frise')?.textContent).toContain(dit);
+  expect(page.querySelector('#recit')?.textContent).toBe('Le comptoir → Pyramides des Lianes');
 });
 
-it.each(['pietre', 'normale', 'grande'])('la salle %s conserve son décor et indique les couchages par nom', (qualite) => {
-  const z = zones('halte-toit');
-  z['fenetre.corps'].push(ligne('repos/qualite/' + qualite, qualite));
-  const d = { ...dessins, figurine: (id: string) => `<svg data-pion="${id}"></svg>` };
-  const page = document.createElement('main');
-  page.innerHTML = halteDeNuit(z, d, 'repos', '');
-  expect(page.firstElementChild?.getAttribute('data-decor')).toBe(qualite);
-  expect(!!page.querySelector('path[d="M1060,46v70"]')).toBe(qualite === 'grande');
-  expect(!!page.querySelector('rect[fill="#2b2a28"]')).toBe(qualite === 'pietre');
-  expect(page.querySelector('[data-pion]')).toBeNull();
-  expect(page.querySelector('.dormeur')?.textContent?.trim()).toBe('a');
+it('chaque qualité de salle a son décor', () => {
+  const decors = ['pietre', 'normale', 'grande'].map((qualite) => nuitDuPanneau(zones('halte-toit', ['a'], ligne('repos/qualite/' + qualite, 'Hôte')), dessins, 'repos', ''));
+  expect(new Set([...decors, nuitDuPanneau(zones('halte-feu', ['a'], ligne('repos/qualite/normale', 'Hôte')), dessins, 'repos', '')]).size).toBe(4);
 });
 
-it('à la table conserve le réglage de la partie et la sortie', () => {
-  const z = zones('halte-toit');
-  const reglage = { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } };
-  z['fenetre.corps'] = [{ type: 'entite', id: 'taverne/jeu/dominos', nom: 'Les dominos', ton: 'neutre', elements: [
-    { type: 'formulaire', verbe: 'jouerALaTaverne', id: 'dominos/a', libelle: 'Jouer', refus: null, focus: false, champs: [
-      { type: 'fixe', nom: 'heroId', id: 'heros', optionnel: false, valeur: 'a' },
-      { type: 'fixe', nom: 'partie', id: 'partie', optionnel: false, valeur: reglage },
-    ] },
-  ] }];
+const reglage = { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } };
+const table = (jeu: string, ...joueurs: string[]): Entite => entite(`taverne/jeu/${jeu}`, `Les ${jeu}`, joueurs.map((id) => ({
+  type: 'formulaire' as const, verbe: 'jouerALaTaverne' as const, id: `${jeu}/${id}`, libelle: 'Jouer', refus: null, focus: false, champs: [
+    { type: 'fixe' as const, nom: 'heroId', id: 'heros', optionnel: false, valeur: id },
+    { type: 'fixe' as const, nom: 'partie', id: 'partie', optionnel: false, valeur: { ...reglage, gameId: jeu } },
+  ] })));
+it('à la table, le jeu et le joueur ouverts portent le réglage de la partie, et la sortie reste', () => {
   const quitter = bouton('fenetreFermer@jeuxDeTaverne', 'Quitter', { type: 'fenetreFermer', args: ['jeuxDeTaverne'] });
-  z['fenetre.gestes'] = [quitter];
-  const page = document.createElement('main');
-  page.innerHTML = halteDeNuit(z, dessins, 'jeuxDeTaverne', '');
-  expect(page.querySelector('[data-decor=taverne] details[open] summary')?.textContent).toBe('Les dominos');
+  const z = { ...zones('halte-toit'), 'fenetre.corps': [table('dominos', 'a', 'b'), table('dés', 'a')], 'fenetre.gestes': [quitter] };
+  const page = montrer(z, 'jeuxDeTaverne');
+  expect(page.querySelector('[data-nuit-table][aria-pressed=true]')?.textContent).toBe('Les dominos');
+  expect(page.querySelectorAll('[data-nuit-joueur]')).toHaveLength(2);
   expect(appelDuFormulaire(page.querySelector('form')!)).toEqual({ type: 'jouerALaTaverne', args: ['a', reglage] });
-  expect(jeuDuClic(page.querySelector('.retour'))).toEqual(quitter.jeu);
+  expect(jeux(page)).toContainEqual(quitter.jeu);
+  expect(appelDuFormulaire(montrer(z, 'jeuxDeTaverne', '', { joueur: 'dominos/b' }).querySelector('form')!)).toEqual({ type: 'jouerALaTaverne', args: ['b', reglage] });
+  expect(appelDuFormulaire(montrer(z, 'jeuxDeTaverne', '', { table: 'taverne/jeu/dés' }).querySelector('form')!)).toEqual({ type: 'jouerALaTaverne', args: ['a', { ...reglage, gameId: 'dés' }] });
 });

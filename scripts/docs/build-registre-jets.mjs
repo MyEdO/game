@@ -214,7 +214,8 @@ function rendu() {
     }
     for (const [rel, dec] of stock) {
       if (!mesure.has(rel)) couverture.push(`${label} — ${rel} : entrée PÉRIMÉE (0 site mesuré, ${dec.n} déclaré)`)
-      if (!dec.why?.trim()) couverture.push(`${label} — ${rel} : entrée SANS justification`)
+      if (dec.kind !== 'dette' && !dec.why?.trim()) couverture.push(`${label} — ${rel} : entrée SANS justification`)
+      if (dec.kind !== 'canonique' && !dec.porteurs) couverture.push(`${label} — ${rel} : dette SANS porteur`)
       if (!['dette', 'canonique', 'mixte'].includes(dec.kind)) couverture.push(`${label} — ${rel} : kind « ${dec.kind} » inconnu`)
     }
   }
@@ -226,6 +227,11 @@ function rendu() {
 
   // --- rendu -------------------------------------------------------------------------------------
   const esc = (s) => (s ?? '—').split('|').join('\\|')
+  /** Ce qui justifie une entrée : le ticket de chaque nom en dette, puis la raison du canonique. */
+  const raison = (dec) => esc([
+    ...Object.entries(dec.porteurs ?? {}).map(([ticket, noms]) => `${noms.map((n) => `\`${n}\``).join(', ')} -> ${ticket}`),
+    ...(dec.why ? [dec.why] : []),
+  ].join(' ; '))
   const total = (m) => [...m.values()].reduce((n, v) => n + v.length, 0)
 
   /** Répartition des SITES par nature d'entrée — c'est elle qui dit ce qui doit tomber à zéro. */
@@ -290,7 +296,7 @@ function rendu() {
   out += `| Fichier | Sites | Nature | Lignes | Justification |\n|---|---|---|---|---|\n`
   for (const [rel, dec] of PENDING_JET_FABRICATION_STOCK) {
     // Ancrage par NUMÉROS DE LIGNE dans le contenu comparé : churn à chaque édition au-dessus d'un site
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${fabrication.get(rel).map((s) => s.line).join(', ')} | ${esc(dec.why)} |\n`
+    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${fabrication.get(rel).map((s) => s.line).join(', ')} | ${raison(dec)} |\n`
   }
   out += `\n_${total(fabrication)} sites mesurés dans ${fabrication.size} fichiers — par nature : ${parNature(PENDING_JET_FABRICATION_STOCK)}._\n\n`
 
@@ -311,7 +317,7 @@ function rendu() {
   for (const [rel, dec] of ENGINE_DELEGATED_ROLL_STOCK) {
     // Idem (F) : les justifications de cette section citent des `:ligne` -> #1110.
     const noms = [...new Set(delegue.get(rel).map((s) => s.name))].sort()
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${esc(dec.why)} |\n`
+    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${raison(dec)} |\n`
   }
   out += `\n_${total(delegue)} call-sites mesurés dans ${delegue.size} fichiers, pour ${rollers.size} exports rouleurs dérivés de \`src/engine\` — par nature : ${parNature(ENGINE_DELEGATED_ROLL_STOCK)}._\n\n`
   out += `> **Nature** (\`kind\`) : \`dette\` = tous les sites doivent disparaître · \`canonique\` = aucun site ne bouge ·\n`
@@ -329,13 +335,13 @@ function rendu() {
   out += `Un SITE = un appel **où le dé tombe** : une primitive de \`engine/dice\` IMPORTÉE dans ce fichier, un\n`
   out += `\`.int(\` de RNG, ou un export de \`src/engine\` derrière lequel le dé tombe (\`engineDiceRollers\` : corps\n`
   out += `de l'export, helper module-local ou autre export du moteur qu'il appelle — \`rollStock\` → \`fullStock\` →\n`
-  out += `\`rollDice\`, \`tirerLesDetails\` → \`rollAge\` → \`rollDice\`). Le moteur n'est pas scanné : l'appel consommateur\n`
+  out += `\`rollDice\`, \`tirerLesDetails\` → \`rollAge\` → \`roll\`). Le moteur n'est pas scanné : l'appel consommateur\n`
   out += `de l'export qui compose est le seul site où ce dé se voit (#3725).\n`
   out += `Périmètre : hors \`src/engine/**\` et hors \`ROLL_SEAM_CORE\`.\n\n`
   out += `| Fichier | Sites | Nature | Primitives / rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
   for (const [rel, dec] of DES_HORS_PORTE_STOCK) {
     const noms = [...new Set(desHorsPorte.get(rel).map((s) => s.name))].sort()
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${esc(dec.why)} |\n`
+    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${raison(dec)} |\n`
   }
   out += `\n_${total(desHorsPorte)} dés mesurés dans ${desHorsPorte.size} fichiers, pour ${exportsQuiTirent.size} exports de \`src/engine\` derrière lesquels un dé tombe — par nature : ${parNature(DES_HORS_PORTE_STOCK)}._\n\n`
 

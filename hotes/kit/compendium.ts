@@ -9,9 +9,9 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Puce } from '../../src/hote/elements';
 import { CADRES, ecran, place } from './ecran';
-import { designe, gesteDuBouton, saisieALaPlace, type DessinsDeLHote } from './elements';
+import { designe, dessinerLesElements, gesteDuBouton, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
-import { cadre, croix, esc, medaillon, rond, type DessinDIcone } from './kit';
+import { cadre, croix, esc, medaillon, picto, plaque, rond, type DessinDIcone } from './kit';
 import { filet, ligneDeListe, separateur } from './listes';
 import { defile, prose, type LecteurDeTable } from './pages';
 import { champ } from './saisies';
@@ -23,7 +23,7 @@ export const COMPENDIUM = {
   cadres: [
     { role: 'barre-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.historique', 'compendium.gestes', 'compendium.recherche'] },
     { role: 'liste-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.liste'] },
-    { role: 'fiche-du-compendium', ruban: '', zones: ['compendium.fiche', 'compendium.etat'] },
+    { role: 'fiche-du-compendium', ruban: '', zones: ['compendium.fiche', 'compendium.atelier', 'compendium.etat'] },
     { role: 'index-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.familles', 'compendium.categories'] },
   ],
 } as const satisfies Gabarit;
@@ -40,12 +40,14 @@ const MOTS = {
   rien: 'Choisir une entrée de la liste.',
   replier: 'moins',
   resultats: 'Résultats',
+  atelier: 'Atelier',
+  absents: 'Champs que l’entrée ne porte pas',
+  designee: 'Désignent cette entrée : « Supprimer » est fermé',
 };
 
-/** Le renvoi vers une entrée : son texte (HTML), en lien ; `survole` : l'allure de son survol ; `attrs`, ceux du geste
- *  qui le suit. */
-export const renvoi = (texte: string, { attrs = '', survole = false } = {}) =>
-  `<span class="renvoi-du-codex${survole ? ' survol' : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="renvoi">${texte}</span>`;
+/** Le renvoi vers une entrée : son texte (HTML), en lien ; `attrs`, ceux du geste qui le suit. */
+export const renvoi = (texte: string, { attrs = '' } = {}) =>
+  `<span class="renvoi-du-codex"${attrs ? ` ${attrs}` : ''} data-primitive="renvoi">${texte}</span>`;
 
 /** La barre du Compendium, à son rôle : le médaillon du `livre`, le `titre`, ses `pas` (retour et suivant, HTML), la
  *  `recherche` (son champ rendu, dans un formulaire quand `attrs` le nomme), le `fil` (HTML), la `bascule` de l'atelier
@@ -102,14 +104,13 @@ export const renvoisDeFiche = ({ groupes, ouvert, legende, noms }: RenvoisDeFich
       ${defile(`<div class="noms">${noms.map((n) => ligneDeListe({ nom: n.nom, fin: n.note ? `<em class="chiffres">${n.note}</em>` : '' })).join('')}</div>`, { liste: true })}</div>`;
 
 /** La fiche du Compendium, à son rôle : sa tête (`nom`, `genre`, `source`, `epingle` rendue) ; son corps à `gauche`
- *  (HTML), ses `renvois` rendus à droite ; `atelier` : le corps est celui de l'atelier, son `pied` dessous ; `apercu` :
- *  celui du renvoi survolé, rendu ; sans `nom`, la fiche n'a que son corps. */
-export interface FicheDuCompendium { nom?: string; genre?: string; source?: string; epingle?: string; gauche: string; renvois?: string; atelier?: boolean; pied?: string; apercu?: string }
+ *  (HTML), ses `renvois` rendus à droite ; `atelier` : le corps est celui de l'atelier, son `pied` dessous ; sans `nom`,
+ *  la fiche n'a que son corps. */
+export interface FicheDuCompendium { nom?: string; genre?: string; source?: string; epingle?: string; gauche: string; renvois?: string; atelier?: boolean; pied?: string }
 const ficheDuCompendium = (f: FicheDuCompendium) => cadre(`${f.nom === undefined ? '' : `<div class="tete">${titre({ texte: f.nom, cle: 'entrée' })}${f.genre ? sousTitre({ texte: f.genre }) : ''}${f.source ? `<span class="source chiffres">${f.source}</span>` : ''}
     ${f.epingle ?? ''}</div>${filet()}`}
     <div class="corps-de-fiche${f.atelier ? ' atelier' : ''}${f.renvois ? '' : ' sans-renvois'}"><div class="gauche">${f.gauche}</div>${f.renvois ?? ''}</div>
-    ${f.pied ? `<div class="pied">${f.pied}</div>` : ''}
-    ${f.apercu ?? ''}`, { fond: 'parchemin', attrs: aSonRole('fiche-du-compendium') });
+    ${f.pied ? `<div class="pied">${f.pied}</div>` : ''}`, { fond: 'parchemin', attrs: aSonRole('fiche-du-compendium') });
 
 /** Une ligne de l'Index : une catégorie, son compte ; ou l'intertitre d'un sous-groupe. */
 export type LigneDeLIndex = { nom: string; compte?: number; tenue?: boolean; attrs?: string } | { rubrique: string };
@@ -166,7 +167,7 @@ function corpsDeFiche(els: readonly Element[]): string {
       faits.push({ rubrique: esc(e.libelle), valeur: esc(e.valeur ?? '') });
     } else if (e.type === 'bouton' && e.id.startsWith('meta/')) {
       if (liens.length) clore();
-      faits.push({ valeur: renvoi(esc(e.libelle), { attrs: gesteDuBouton(e) }) });
+      faits.push({ ...(e.couple ? { rubrique: esc(e.couple.rubrique) } : {}), valeur: renvoi(esc(e.couple?.valeur ?? e.libelle), { attrs: gesteDuBouton(e) }) });
     } else if (e.type === 'bouton') {
       if (faits.length) clore();
       liens.push(ligneDeListe({ nom: renvoi(esc(e.libelle), { attrs: gesteDuBouton(e) }), fin: e.detail ? `<em class="chiffres">${esc(e.detail)}</em>` : '' }));
@@ -179,15 +180,59 @@ function corpsDeFiche(els: readonly Element[]): string {
   return blocs.join('');
 }
 
+type Atelier = NonNullable<ZonesDeLEcran['compendium.atelier']>;
+/** Les gestes de l'atelier ouvert, hors de son formulaire : au pied de la fiche, ou à la bascule. */
+const GESTES_DE_L_ATELIER = ['enregistrer', 'abandonner', 'supprimer'];
+
+/** Le formulaire de l'atelier ouvert `els`, sous son titre : ses champs courts par paires, l'identifiant après le premier ;
+ *  un champ sur plusieurs lignes à sa largeur, sur la hauteur qui reste ; l'aide d'un champ, sa `page`, dessous ; tout
+ *  autre élément à sa largeur ; puis ce que l'entrée ne porte pas, en étiquettes qui l'ajoutent. `enSaisie` : le premier
+ *  champ se remplit. */
+function formulaireDeLAtelier(els: Atelier, d: DessinsDeLHote, enSaisie = false): string {
+  const champs = els.filter((e) => e.id !== 'titre' && !GESTES_DE_L_ATELIER.includes(e.id));
+  const ajouts = champs.filter((e): e is Bouton => e.type === 'bouton' && e.id.endsWith('/ajouter'));
+  const identifiant = champs.filter((e) => e.id === 'identifier');
+  const corps = champs.filter((e) => !identifiant.includes(e) && !ajouts.includes(e as Bouton));
+  const premier = corps.findIndex((e) => e.type === 'formulaire');
+  const ranges = [...corps.slice(0, premier + 1), ...identifiant, ...corps.slice(premier + 1)];
+  const aide = (page: Entite | undefined) => (page ? glose({ texte: page.elements.map((x) => (x.type === 'bouton' ? renvoi(esc(x.libelle), { attrs: gesteDuBouton(x) }) : x.type === 'ligne' ? esc(x.texte) : '')).join(' ') }) : '');
+  const surPlusieursLignes = (f: Formulaire) => f.champs.some((c) => c.type === 'saisieMultiligne');
+  const champDe = (f: Formulaire, premierChamp: boolean) =>
+    `<form class="${surPlusieursLignes(f) ? 'long' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${f.champs.map((c) => (enSaisie && premierChamp && c.type === 'saisieTexte' ? saisieALaPlace(c, champ(esc(c.libelle), '', { valeur: c.valeur, enSaisie })) : saisie(c))).join('')}${aide(f.page)}</form>`;
+  const rangs: string[] = [];
+  let paire: string[] = [];
+  const clore = () => {
+    if (paire.length) rangs.push(`<div class="deux">${paire.join('')}</div>`);
+    paire = [];
+  };
+  for (const [k, e] of ranges.entries()) {
+    if (e.type === 'formulaire' && !surPlusieursLignes(e)) {
+      paire.push(champDe(e, k === premier));
+      if (paire.length === 2) clore();
+      continue;
+    }
+    clore();
+    rangs.push(e.type === 'formulaire' ? `<div class="un long">${champDe(e, false)}</div>` : `<div class="un">${dessinerLesElements([e], d)}</div>`);
+  }
+  clore();
+  return `<div class="formulaire">${rangs.join('')}${ajouts.length ? `${rubrique({ texte: MOTS.absents })}<div class="facettes">${ajouts.map((b) => etiquette({ texte: esc(b.libelle), attrs: gesteDuBouton(b) })).join('')}</div>` : ''}</div>`;
+}
+
+/** Un geste de l'atelier `b` au pied de la fiche : « Enregistrer » armé, à son dessin ; refusé, fermé, sa raison en bulle. */
+const gesteAuPied = (b: Bouton, d: DessinsDeLHote) =>
+  plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: b.id === 'enregistrer' && b.refus === null, fermee: b.refus !== null, titre: esc(b.refus ?? ''), ...(b.id === 'enregistrer' ? { icone: d.icone('fichier/enregistrer') } : {}) });
+
 /** L'écran du Compendium sur les zones `compendium.*` de l'hôte, aux dessins `d`, à ce que l'hôte en tient (`o`) : la
  *  barre (« Précédent » et « Suivant » en ronds, le formulaire de recherche écrit, le fil de la famille, de la catégorie
- *  et de l'entrée, qui ouvre l'Index, ou le compte des résultats d'une recherche, « Fermer » en croix) ; la liste de la
+ *  et de l'entrée, qui ouvre l'Index, ou le compte des résultats d'une recherche, la bascule de l'atelier quand l'hôte
+ *  l'offre, « Fermer » en croix) ; la liste de la
  *  catégorie, sa tête qui ouvre l'Index, ses facettes en filtres comptés, le livre de chaque entrée, son rail aux
  *  initiales de ses entrées, ou les résultats d'une recherche par catégorie ; la fiche de l'entrée montrée (sa tête et
  *  son genre, ses sections, sa prose aux liens suivis, ses renvois par groupe, ce que leur titre tait en légende, la
- *  note de chacun au bout) ; l'Index, ouvert par l'hôte ou faute de catégorie consultée et de refus à dire, ses
+ *  note de chacun au bout), ou l'atelier ouvert (`formulaireDeLAtelier`), ses gestes au pied, ce qui la désigne quand
+ *  « Supprimer » est fermé ; l'Index, ouvert par l'hôte ou faute de catégorie consultée et de refus à dire, ses
  *  comptes et son filtre. */
-export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: TenueDuCompendium = {}): string {
+export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: TenueDuCompendium & { enSaisie?: true } = {}): string {
   const boutons = (cs: readonly Choix[]) => cs.flatMap((c) => c.valeurs);
   const zoneFamilles = z['compendium.familles'] ?? [];
   const familles = boutons(zoneFamilles.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste'));
@@ -203,22 +248,29 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   const entites = z['compendium.fiche'] ?? [];
   const tete = entites.find((e) => e.id === 'tete');
   const ouvrir = 'data-a="index"';
-  const saisie = recherche?.champs.find((c) => c.type === 'saisieTexte');
+  const terme = recherche?.champs.find((c) => c.type === 'saisieTexte');
   const fermer = (z['compendium.gestes'] ?? []).find((b) => b.id === 'fermer');
+  const epingler = (z['compendium.gestes'] ?? []).find((b) => b.id === 'epingler');
+  const atelier: Atelier = z['compendium.atelier'] ?? [];
+  const gesteDeLAtelier = (id: string) => atelier.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
+  const enTeteDeLAtelier = atelier.find((e) => e.type === 'ligne' && e.id === 'titre');
+  const titreDeLAtelier = enTeteDeLAtelier?.type === 'ligne' ? enTeteDeLAtelier.texte : undefined;
+  const bascule = gesteDeLAtelier(titreDeLAtelier === undefined ? 'modifier' : 'abandonner');
   const pas = z['compendium.historique'] ?? [];
-  const champDuFormulaire = (f: Formulaire) => {
+  const champDuFormulaire = (f: Formulaire, enSaisie = false) => {
     const c = f.champs.find((x) => x.type === 'saisieTexte');
-    return c?.type === 'saisieTexte' ? { champ: saisieALaPlace(c, champ('', '', { valeur: c.valeur, attente: `${esc(f.libelle)}…` })), attrs: `${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit"` } : undefined;
+    return c?.type === 'saisieTexte' ? { champ: saisieALaPlace(c, champ('', '', { valeur: c.valeur, attente: `${esc(f.libelle)}…`, enSaisie })), attrs: `${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit"` } : undefined;
   };
   const trouves = resultats.reduce((n, c) => n + c.valeurs.length, 0);
 
   const barre: BarreDuCompendium = {
     livre: d.icone('navigation/compendium'), titre: MOTS.titre,
     pas: pas.map((b) => rond(d.icone(b.icone!), esc(b.libelle), gesteDuBouton(b), 'petit', { ferme: b.refus !== null })).join(''),
-    ...(recherche && saisie?.type === 'saisieTexte' ? { recherche: champDuFormulaire(recherche)! } : {}),
+    ...(recherche && terme?.type === 'saisieTexte' ? { recherche: champDuFormulaire(recherche, !!o.enSaisie && titreDeLAtelier === undefined)! } : {}),
     fil: resultats.length
       ? `${pluriel(trouves, 'résultat')} dans ${pluriel(resultats.length, 'catégorie')}`
-      : [...[famille?.libelle, entrees?.libelle ?? categorie?.libelle].flatMap((l) => (l ? [renvoi(esc(l), { attrs: ouvrir })] : [])), ...(tete ? [`<b>${esc(tete.nom)}</b>`] : [])].join(' › '),
+      : [...[entrees?.famille ?? famille?.libelle, entrees?.libelle ?? categorie?.libelle].flatMap((l) => (l ? [renvoi(esc(l), { attrs: ouvrir })] : [])), ...(tete ? [`<b>${esc(tete.nom)}</b>`] : [])].join(' › '),
+    ...(bascule ? { bascule: plaque(MOTS.atelier, gesteDuBouton(bascule), { icone: d.icone('interface/editer'), armee: titreDeLAtelier !== undefined, fermee: bascule.refus !== null, titre: esc(bascule.refus ?? ''), taille: 'petite' }) } : {}),
     ...(fermer ? { fermer: croix(d.icone('interface/fermer'), gesteDuBouton(fermer)) } : {}),
   };
 
@@ -237,14 +289,16 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   const libelles = (entrees?.valeurs ?? []).map((b) => b.libelle);
   /** Une liste dans l'ordre alphabétique porte son rail ; une table au dé ou une échelle, dans l'ordre imprimé, n'en a pas. */
   const alphabetique = libelles.every((l, i) => i === 0 || libelles[i - 1].localeCompare(l, 'fr') <= 0);
-  const lettres = [...new Set(libelles.map(initiale))].sort((x, y) => x.localeCompare(y, 'fr'));
+  const lettresDe = (noms: readonly string[]) => [...new Set(noms.map(initiale))].sort((x, y) => x.localeCompare(y, 'fr'));
+  const rail = (noms: readonly string[], lue: string) => railDeLettres(lettresDe(noms).map(esc), esc(initiale(lue)), (l) => `data-a="lettre" data-k="${l}"`);
+  const filtres = facettes.map(filtre).join('');
   const liste: ListeDuCompendium = resultats.length
-    ? { titre: MOTS.resultats, compte: trouves, filtres: facettes.map(filtre).join(''), groupes: resultats.map((c) => ({ nom: esc(c.libelle), rangees: c.valeurs.map(rangee) })) }
+    ? { titre: MOTS.resultats, compte: trouves, filtres, groupes: resultats.map((c) => ({ nom: esc(c.libelle), rangees: c.valeurs.map(rangee) })), rail: rail(resultats.flatMap((c) => c.valeurs.map((b) => b.libelle)), '') }
     : {
         titre: esc(entrees?.libelle ?? famille?.libelle ?? ''), compte: entrees?.valeurs.length ?? '', attrs: ouvrir,
-        filtres: facettes.map(filtre).join(''),
+        filtres,
         rangees: (entrees?.valeurs ?? []).map(rangee),
-        ...(alphabetique ? { rail: railDeLettres(lettres.map(esc), esc(initiale(tete?.nom ?? '')), (l) => `data-a="lettre" data-k="${l}"`) } : {}),
+        ...(alphabetique ? { rail: rail(libelles, tete?.nom ?? '') } : {}),
       };
 
   const refus = (z['compendium.etat'] ?? []).map((l) => glose({ texte: esc(l.texte), variante: 'avertissement' })).join('');
@@ -261,11 +315,14 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   }).join('');
   const note = texteDe(ouvert, 'note');
   const fiche: FicheDuCompendium = tete ? {
-    nom: esc(tete.nom), genre: esc(texteDe(tete, 'genre')), source: esc(texteDe(tete, 'source')),
-    gauche: defile(`${refus}${corpsDeFiche(tete.elements.filter((x) => x.id !== 'genre' && x.id !== 'source'))}${corps}`),
+    nom: esc(tete.nom), genre: titreDeLAtelier === undefined ? esc(texteDe(tete, 'genre')) : entrees ? `${MOTS.atelier}${separateur()}${esc(entrees.libelle)}` : esc(titreDeLAtelier), source: esc(texteDe(tete, 'source')),
+    ...(epingler ? { epingle: `<span class="epingle rubrique" ${gesteDuBouton(epingler)}>${picto(d.icone('outil-de-carte/epingle'), 15, '', 1.8)}${esc(epingler.libelle)}</span>` } : {}),
+    ...(titreDeLAtelier === undefined
+      ? { gauche: defile(`${refus}${corpsDeFiche(tete.elements.filter((x) => x.id !== 'genre' && x.id !== 'source'))}${corps}`) }
+      : { atelier: true, gauche: `${refus}${formulaireDeLAtelier(atelier, d, !!o.enSaisie)}`, pied: GESTES_DE_L_ATELIER.flatMap((id) => { const b = gesteDeLAtelier(id); return b ? [gesteAuPied(b, d)] : []; }).join('') }),
     ...(ouvert ? { renvois: renvoisDeFiche({
       groupes: renvois.map((e) => ({ cle: e.id, rubrique: esc(e.nom), compte: renvoisDe(e).length, attrs: `data-a="renvois" data-k="${esc(e.id)}" aria-pressed="${e === ouvert}"` })),
-      ouvert: ouvert.id, legende: note ? `${esc(note)}${separateur()}${MOTS.toutes}` : MOTS.toutes,
+      ouvert: ouvert.id, legende: titreDeLAtelier !== undefined && gesteDeLAtelier('supprimer')?.refus ? MOTS.designee : note ? `${esc(note)}${separateur()}${MOTS.toutes}` : MOTS.toutes,
       noms: renvoisDe(ouvert).map((x) => ({ nom: renvoi(esc(x.libelle), { attrs: gesteDuBouton(x) }), ...(x.detail ? { note: esc(x.detail) } : {}) })),
     }) } : {}),
   } : { gauche: `${refus}${entrees || resultats.length ? glose({ texte: MOTS.rien, variante: 'consigne' }) : ''}` };

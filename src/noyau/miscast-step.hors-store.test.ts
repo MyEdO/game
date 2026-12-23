@@ -20,6 +20,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { brancherLeCatalogue } from '../engine/policy';
+import type { Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteRedige } from '../hote/journal.testkit';
@@ -78,6 +79,9 @@ const stepAt = (i: number) => steps()[i];
 const poser = (id: string, roll: number) => banc.getState().jetImposerLeResultat('cascadeTirage', roll, id);
 const suivant = () => banc.getState().jetValider('cascade');
 
+/** Une Condition vraie sous le livre comme sous VDM. */
+const JAMAIS_FAUSSE: Condition = { kind: 'any', of: [true, false].map((valeur) => ({ kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' }, valeur })) };
+
 /** La rangée de tête que la graine `seed` tire sur la table Mineure en vigueur : le dé authoré de la table, sur
  *  `battleRng`, comme l'étape le tire. */
 function rangeeDeTete(seed: number) {
@@ -129,6 +133,52 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     expect(miscastTableId('colere', vdm), 'la Colère des dieux n’est pas révisée par VDM').toBe('miscast-colere');
   });
 
+  it('une table à `remplace` vrai est tirée à la place des quatre, dans les deux ordres du document ; levée, la table en vigueur revient', () => {
+    const cat = banc.getState().catalogue;
+    const [mineure] = miscastTables(cat);
+    const remplacante = {
+      ...mineure, id: 'table-de-remplacement', gravite: undefined,
+      remplace: { tables: miscastTables(cat).filter((t) => t.gravite !== 'colere').map((t) => t.id), quand: JAMAIS_FAUSSE },
+    };
+    for (const vdm of [false, true]) {
+      for (const tables of [[...miscastTables(cat), remplacante], [remplacante, ...miscastTables(cat)], [...miscastTables(cat), remplacante].reverse()]) {
+        const compose = catalogueDeTest({ ...livreDe(cat), 'miscast.json': tables, regles: { ...cat.composition.regles, 'magie-vdm-incantation': vdm } });
+        expect((['mineure', 'majeure', 'colere'] as const).map((g) => miscastTableId(g, compose))).toEqual([remplacante.id, remplacante.id, 'miscast-colere']);
+        expect((['mineure', 'majeure'] as const).map((g) => miscastTableId(g, compose, [remplacante.id])), 'seul SON remplacement est levé')
+          .toEqual(vdm ? ['miscast-mineure-vdm', 'miscast-majeure-vdm'] : ['miscast-mineure', 'miscast-majeure']);
+      }
+    }
+  });
+
+  it('`fois: 2, sansRemplacement` : deux étapes sur la table normale de la gravité en cours, et leur cascade lit la Majeure normale', () => {
+    setDesFixes(true);
+    try {
+      const lanceur = mageSolo();
+      const cat = banc.getState().catalogue;
+      const remplacante = 'miscast-majeure-vdm';
+      const tables = miscastTables(cat).map((t) => t.id === remplacante ? {
+        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure' as const, 'miscast-majeure' as const], quand: JAMAIS_FAUSSE },
+        entries: [{ id: 'relance-normale', label: 'Relance normale', min: 1, max: 100, relance: { fois: 2, sansRemplacement: true as const } }],
+      } : t);
+      banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'miscast.json': tables }));
+      applyMiscast(banc.getState, banc.setState, lanceur, 'mineure');
+      expect(stepAt(0).table!.tableId).toBe(remplacante);
+      poser(stepAt(0).id, 80);
+      suivant();
+      expect(steps().slice(1).map((s) => s.table?.tableId)).toEqual(['miscast-mineure', 'miscast-mineure']);
+      poser(stepAt(1).id, 96);
+      suivant();
+      expect(stepAt(2).incantationImparfaite).toMatchObject({ severity: 'majeure', sansRemplacement: [remplacante] });
+      expect(stepAt(2).table!.tableId, 'le remplacement est revenu dans la descendance').toBe('miscast-majeure');
+      poser(stepAt(2).id, 26);
+      suivant();
+      const seconde = steps().find((s) => s.kind === 'tableDIncantationImparfaite' && !s.table!.result)!;
+      expect(seconde.table!.tableId).toBe('miscast-mineure');
+    } finally {
+      resetDesFixes();
+    }
+  });
+
   it('le dé affiché et son application lisent la table déclarée dans le catalogue de la partie', () => {
     setDesFixes(true);
     const lanceur = mageSolo();
@@ -153,7 +203,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       poser(stepAt(0).id, 2);
       expect(stepAt(0).table?.result).toMatchObject({ id: rowId, lines: [label] });
       suivant();
-      expect(banc.getState().journal, 'le journal désigne la rangée de la table du jet').toContainEqual(expect.objectContaining({ sorte: 'fiasco', tirage: expect.objectContaining({ rangee: { category: 'imparfaiteMineureVdm', id: rowId } }) }));
+      expect(banc.getState().journal, 'le journal désigne la rangée de la table du jet').toContainEqual(expect.objectContaining({ sorte: 'fiasco', tirage: expect.objectContaining({ rangee: { category: 'imparfaiteRows', id: rowId } }) }));
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
       resetDesFixes();
@@ -162,15 +212,15 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
 
   it('`rollMiscast` : le dé POSÉ résout la ligne et s’ARRÊTE avant la relance', () => {
     const casc = tirerAuDe('mineure', 96);
-    expect(casc.reroll, 'la relance a été jouée d’office au lieu d’être rendue').toBe('majeure');
-    expect(casc.tirage, 'le tirage arrêté ne porte que sa rangée').toEqual({ gravite: 'mineure', jet: 96, rangee: { category: 'imparfaiteMineure', id: 'mineure-chaos-en-cascade' } });
+    expect(casc.relance, 'la relance a été jouée d’office au lieu d’être rendue').toEqual({ gravite: 'majeure' });
+    expect(casc.tirage, 'le tirage arrêté ne porte que sa rangée').toEqual({ gravite: 'mineure', jet: 96, rangee: { category: 'imparfaiteRows', id: 'mineure-chaos-en-cascade' } });
     expect(casc.ops, 'une ligne à relance n’applique RIEN').toEqual([]);
     // 91-95 : la MULTIPLICATION est rendue de la même façon (deux lancers à piloter).
-    expect(tirerAuDe('mineure', 91).reroll).toBe('mineure-x2');
+    expect(tirerAuDe('mineure', 91).relance).toEqual({ fois: 2, relancerDes: 91 });
     // Ligne TERMINALE : le dé posé donne son contrecoup, sans relance.
     const feu = tirerAuDe('majeure', 26);
     expect(feu.tirage.rangee.id).toBe('majeure-feu-de-l-ame');
-    expect(feu.reroll).toBeUndefined();
+    expect(feu.relance).toBeUndefined();
     expect(feu.ops.length).toBeGreaterThan(0);
   });
 
@@ -192,7 +242,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
           .toBe(miscastRowAt(miscastTableId(sev, banc.getState().catalogue), des[0], banc.getState().catalogue).id);
         // Une ligne de tête qui PRESCRIT une relance a bien reçu une étape de plus — et une ligne
         // terminale n'en a pas reçu : les relances se pilotent, elles ne se jouent pas d'office.
-        const prescrit = !!tirerAuDe(sev, des[0]).reroll;
+        const prescrit = !!tirerAuDe(sev, des[0]).relance;
         expect(lignes.length > 1, `${sev}/${seed} : la relance de la ligne de tête`).toBe(prescrit);
       }
     }
@@ -277,13 +327,13 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     suivant();
     const filles = steps().slice(1, 3);
     expect(filles.map((s) => s.kind)).toEqual(['tableDIncantationImparfaite', 'tableDIncantationImparfaite']);
-    expect(filles.every((s) => s.incantationImparfaite!.severity === 'mineure' && s.incantationImparfaite!.rerollHigh)).toBe(true);
+    expect(filles.every((s) => s.incantationImparfaite!.severity === 'mineure' && s.incantationImparfaite!.relancerDes === 91)).toBe(true);
     expect(new Set(filles.map((s) => s.id)).size, 'deux étapes au même id').toBe(2);
     // « en relançant tous les résultats entre 91-00 » : la fille qui retombe haut insère UNE relance.
     poser(filles[0].id, 96);
     suivant();
     const relance = steps()[2];
-    expect(relance.incantationImparfaite!.rerollHigh, 'un 96 d’une relance bornée a basculé sur la Majeure').toBe(true);
+    expect(relance.incantationImparfaite!, 'un 96 d’une relance bornée a basculé sur la Majeure').toMatchObject({ severity: 'mineure', relancerDes: 91 });
     expect(relance.table!.tableId).toBe('miscast-mineure');
     expect(relance.table!.result).toBeUndefined();
     // Dé terminal : le contrecoup de CETTE ligne s'applique (36-40 « Secousse spirituelle » → À Terre).
@@ -439,7 +489,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     // ce qu'on mesure : autant de Points que d'étapes jouées, et jamais un gain groupé « +2 ».
     resetDesFixes();
     banc.setState({ pendingCascade: null, suspendedCascades: [] });
-    const graine = [...Array(80)].map((_, i) => i + 1).find((s) => !!rangeeDeTete(s).reroll)!;
+    const graine = [...Array(80)].map((_, i) => i + 1).find((s) => !!rangeeDeTete(s).relance)!;
     expect(graine, 'aucune graine à DEUX jets : le cas multi-jets n’est pas exercé').toBeDefined();
     const inline = mageSolo();
     inline.resilience = 0;
@@ -506,8 +556,8 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     // Graines RETENUES : celles dont le flux CASCADE réellement (sinon la sonde ne mesurerait que le
     // cas à un seul jet et laisserait passer un agrégat) + une graine mono comme témoin.
     const toutes = [...Array(80)].map((_, i) => i + 1);
-    const multi = toutes.filter((s) => !!rangeeDeTete(s).reroll).slice(0, 3);
-    const mono = toutes.find((s) => !rangeeDeTete(s).reroll)!;
+    const multi = toutes.filter((s) => !!rangeeDeTete(s).relance).slice(0, 3);
+    const mono = toutes.find((s) => !rangeeDeTete(s).relance)!;
     expect(multi.length, 'aucune graine ne cascade : le cas multi-jets n’est pas exercé').toBeGreaterThan(0);
     for (const seed of [...multi, mono]) {
       const sans = mageSolo(); sans.corruption = 0; sans.resilience = 0;

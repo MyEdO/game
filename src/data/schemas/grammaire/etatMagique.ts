@@ -1,0 +1,31 @@
+/**
+ * L'ÉTAT MAGIQUE D'UN LIEU : son palier de Saturation, ses Vents prépondérants et ses phénomènes arcaniques, que
+ * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`. VDM 14 l.7-24 ; EER 084 l.7
+ *
+ * Structures du domaine (`structureDuDomaine`) : la scène seule les compose.
+ */
+import { z } from 'zod';
+import { listeCle } from './collection-cle';
+import { nommerChamps, nommerNoeud } from './meta';
+import { idDe, ref, refs } from './ref';
+import { structureDuDomaine } from './interne/domaine';
+
+const DU_LIEU = { raison: 'l’état magique d’un lieu, que seule la scène compose', ticket: 7422 } as const;
+
+/** Un phénomène présent au lieu : `dr`, le DR retenu dans la fourchette `[dr, drMax]` du phénomène, absent = sa borne
+ *  basse ; `winds`, les Vents que le site réfracte, qui restreignent les seuls modificateurs `windRestricted`. */
+const phenomeneDuLieuSchema = structureDuDomaine(ref('phenomeneArcanique', {
+  dr: nommerNoeud(z.number().int().optional(), { nom: 'DR retenu' }),
+  winds: nommerNoeud(refs('domain').optional(), { nom: 'Vents réfractés' }),
+}), DU_LIEU);
+
+/** L'état magique d'un lieu, chaque axe absent quand rien ne le pose ; un phénomène n'y est présent qu'une fois. */
+export const etatMagiqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  saturationLevelId: idDe('palierDeSaturation', undefined, { nue: true }).optional(),
+  dominantWinds: refs('domain').optional(),
+  phenomena: listeCle(phenomeneDuLieuSchema, 'id').optional(),
+}), {
+  saturationLevelId: { label: 'palier de Saturation', texte: { regime: 'technique' } },
+  dominantWinds: { label: 'Vents dominants', texte: { regime: 'technique' } },
+  phenomena: { label: 'phénomènes arcaniques' },
+}), DU_LIEU);

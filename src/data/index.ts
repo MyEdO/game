@@ -337,7 +337,7 @@ import type * as seaEventsDef from './schemas/defs/sea-events';
 import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
 
-/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.sl = DR` par
+/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
 export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 
@@ -450,12 +450,16 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // La RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux.
+  imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // Le temps d'Étape qui porte l'épreuve de traversée (`epreuve`) : le foyer de son enjeu. EDOC 08 l.86 ; LSS 35 l.65
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
+  // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
+  lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -1292,7 +1296,7 @@ export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
-export function levelsForCareer(careerId: string): readonly CareerLevelData[] {
+export function levelsForCareer(careerId: string): readonly porteursSousCatalogue.NiveauDeCarriere[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
 export function skillIdByLabel(label: string, cat: Catalogue): string {

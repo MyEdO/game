@@ -54,7 +54,7 @@ const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combata
   },
   { nom: 'mealParty', effet: () => ({ type: 'mealParty' }), ecrit: (c) => c.hunger?.coveredDay === true },
   { nom: 'inflictDisease', effet: (id) => ({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id }), ecrit: (c) => (c.diseases ?? []).some((d) => d.id === 'vers-de-carie') },
-  { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
+  { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', trauma: { id: 'dechirure-autre-mineure' }, location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
   { nom: 'inflictNightmares', effet: (id) => ({ type: 'inflictNightmares', heroId: id }), ecrit: (c) => c.nightmares === true },
   { nom: 'giveSin', effet: (id) => ({ type: 'giveSin', amount: 2, heroId: id }), ecrit: (c) => c.sinPoints },
   { nom: 'money au groupe', effet: () => effetDArgentDuGroupe({ gold: 3 }), ecrit: (c) => bourseOf(c).gold },

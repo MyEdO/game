@@ -211,8 +211,9 @@ describe('la bande du groupe', () => {
     expect(etapeDeDeroute(banc)).toBeUndefined();
   });
 
-  it('Test raté : le groupe fuit', () => {
+  it('Test raté : le groupe fuit, devant des adversaires qui ne courent pas', () => {
     const banc = rencontre();
+    for (const id of mutants(banc)) combattant(banc, id).movement = 0;
     abattre(banc, 'b2');
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(['b1', 'b2', 'b3', 'b4']);

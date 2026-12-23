@@ -34,7 +34,7 @@ Bien qu'il n'existe aucun rapport officiel indiquant que le Grand Hospice serait
 
 ## L'HORRIBLE VÉRITÉ
 
-0 Cette quête conviendrait mieux à un groupe comprenant au moins un Personnage doué de compétences de guérison ou de magie. Les Personnages sont engagés par un sorcier, un prêtre ou un répurgateur. Un ancien collègue de leur employeur menait des recherches très dangereuses, mais vitales, sur le Chaos lorsqu'une expérience a mal tourné. L'expérimentateur a acquis des connaissances cruciales, mais est devenu fou dans le processus et réside maintenant à l'hospice. Les informations cachées dans les tréfonds de son esprit dément doivent être récupérées à tout prix... Mais comment ? Lesquelles de ses divagations sont vraies, et lesquelles ne sont que délires ?
+- Cette quête conviendrait mieux à un groupe comprenant au moins un Personnage doué de compétences de guérison ou de magie. Les Personnages sont engagés par un sorcier, un prêtre ou un répurgateur. Un ancien collègue de leur employeur menait des recherches très dangereuses, mais vitales, sur le Chaos lorsqu'une expérience a mal tourné. L'expérimentateur a acquis des connaissances cruciales, mais est devenu fou dans le processus et réside maintenant à l'hospice. Les informations cachées dans les tréfonds de son esprit dément doivent être récupérées à tout prix... Mais comment ? Lesquelles de ses divagations sont vraies, et lesquelles ne sont que délires ?
 
 
 # <span id="page-79-0" data-folio="78"></span>**Seigneur des mers, Adalmann von Hopfberg**
@@ -61,7 +61,7 @@ Il rappelle aux patients catatoniques qu'ils ne lui ont toujours pas donné le r
 
 **Possessions :** vêtements de bonne qualité, collection de livres sur l'histoire de la marine, manuscrit inachevé de ses Mémoires
 
-0 Il est possible que le Seigneur Amiral soit exactement ce qu'il semble être : un haut dignitaire impérial âgé, mais à qui la mémoire fait défaut, et dont l'esprit décline peu à peu. Ou bien, les choses pourraient ne pas être tout à fait ce qu'elles *semblent* être.
+- Il est possible que le Seigneur Amiral soit exactement ce qu'il semble être : un haut dignitaire impérial âgé, mais à qui la mémoire fait défaut, et dont l'esprit décline peu à peu. Ou bien, les choses pourraient ne pas être tout à fait ce qu'elles *semblent* être.
 
 Il y a un peu plus de 15 ans, le seigneur Adalmann s'est fait un ennemi politique. Peut-être s'agissait-il de quelqu'un ayant des vues sur son poste, ou peut-être leur querelle portait-elle sur un tout autre sujet. Toujours est-il que son rival engagea un assassin pour administrer au Seigneur Amiral un puissant mélange de drogues qui troublèrent sa mémoire et rendirent son esprit confus. L'objectif était de l'embarrasser au point qu'il n'ait d'autre choix que de démissionner de son poste et de laisser la place à son rival.
 
@@ -162,10 +162,10 @@ Il n'y a pas vraiment de patient type au Grand Hospice. Chaque individu a l'espr
 
 #### COMMENT AVOIR UN CORPS DE FOU
 
-0 Les Personnages sont engagés pour enquêter sur un gang de trafiquants de cadavres. La piste les mène au Grand Hospice, où un aide-soignant corrompu vend les corps de patients morts à des médecins, des nécromanciens ou toute autre partie intéressée. Certains parmi ces malheureux ont même été « aidés » à passer de l'autre côté, en vue d'un profit rapide. Le gang comprend un certain nombre d'individus de bonne réputation qui auraient beaucoup à perdre si leurs activités étaient dévoilées au grand jour, et s'ils s'aperçoivent que les Personnages sont sur leur piste, ils essaieront de les faire interner (voir *Hors d'état de nuire* p. 74), en s'arrangeant très probablement pour qu'ils meurent rapidement.
+- Les Personnages sont engagés pour enquêter sur un gang de trafiquants de cadavres. La piste les mène au Grand Hospice, où un aide-soignant corrompu vend les corps de patients morts à des médecins, des nécromanciens ou toute autre partie intéressée. Certains parmi ces malheureux ont même été « aidés » à passer de l'autre côté, en vue d'un profit rapide. Le gang comprend un certain nombre d'individus de bonne réputation qui auraient beaucoup à perdre si leurs activités étaient dévoilées au grand jour, et s'ils s'aperçoivent que les Personnages sont sur leur piste, ils essaieront de les faire interner (voir *Hors d'état de nuire* p. 74), en s'arrangeant très probablement pour qu'ils meurent rapidement.
 
 ### AMOUR FRATERNEL
 
-0 Il n'est pas rare que des patients du Grand Hospice soient issus de maisons nobles, et les enfants cadets de ces familles sont connus pour s'abaisser à presque n'importe quoi afin de chiper droits de succession et héritages à leurs frères et sœurs aînés. C'est le cas ici : l'aîné des héritiers d'une maison noble a été faussement déclaré fou et est interné au Grand Hospice. Le groupe est engagé par un fidèle serviteur pour libérer le jeune maître ou la jeune maîtresse, révéler le complot et traduire le responsable en justice.
+- Il n'est pas rare que des patients du Grand Hospice soient issus de maisons nobles, et les enfants cadets de ces familles sont connus pour s'abaisser à presque n'importe quoi afin de chiper droits de succession et héritages à leurs frères et sœurs aînés. C'est le cas ici : l'aîné des héritiers d'une maison noble a été faussement déclaré fou et est interné au Grand Hospice. Le groupe est engagé par un fidèle serviteur pour libérer le jeune maître ou la jeune maîtresse, révéler le complot et traduire le responsable en justice.
 
 Le frère cadet machiavélique, quant à lui, se fait alors un plaisir de payer des coupe-jarrets, des assassins, etc. pour rendre la vie des Personnages plus palpitante. Ou bien, peut-être que le patient est vraiment fou et que le jeune frère a décidé de s'en débarrasser discrètement afin d'éviter les désagréments qu'occasionneraient la guérison et le retour soudain de son aîné. Ou peut-être est-ce simplement ce qu'on raconte aux Personnages : quand il s'agit des combines des familles nobles, la vérité peut devenir assez changeante.

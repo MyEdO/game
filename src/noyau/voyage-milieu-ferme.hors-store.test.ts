@@ -230,7 +230,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
       poser(galerie, { epreuve: passer }, TROIS.map((id) => heros(id)));
       voyager(deDeLEtape(1, reussissent(reussites)), () => !!pursuitOf(get()));
       const p = pursuitOf(get());
-      expect([p?.distance, p?.coureurs, p?.foes.length]).toEqual(distance === undefined ? [undefined, undefined, undefined] : [distance, TROIS, 3]);
+      expect([p?.distance, p?.fuyards.map((c) => c.id), p?.poursuivants.length]).toEqual(distance === undefined ? [undefined, undefined, undefined] : [distance, TROIS, 3]);
     });
   }
 

@@ -279,7 +279,20 @@
     "abr": "B",
     "label": "Blessure",
     "nature": "wounds",
-    "desc": "Vos Points de Blessure indiquent le nombre de Dégâts que vous pouvez endurer en fonction de votre puissance physique et de votre force de volonté pour éviter les blessures. Voir le Chapitre 5 : Règles pour en savoir plus sur la façon d'utiliser les Points de Blessures pour calculer les Dégâts.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "points-de-blessures-b",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "71801fdb6ceb5f9c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -422,7 +435,20 @@
     "abr": "",
     "label": "Chance",
     "nature": "compteur",
-    "desc": "Le Destin est directement lié à vos Points de Chance. Les Points de Chance sont dépensés pour recevoir un bonus mineur, y compris la possibilité de pouvoir relancer un Test qui s'est soldé par un échec ou de prendre l'avantage lorsque la chance vous sourit, et leur nombre ne va pas cesser de fluctuer au cours du jeu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "destin-et-chance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1ead3ed29e01d7c9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -632,7 +658,20 @@
     "abr": "",
     "label": "Détermination",
     "nature": "compteur",
-    "desc": "Tout comme le Destin, la Résilience est directement liée à une réserve de Points, cette fois appelée Détermination. Les Points de Détermination sont dépensés afin de passer outre des contrariétés mineures, comme le fait d'ignorer les effets négatifs des Blessures critiques pendant un Round ou de retirer un État.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resilience-et-determination",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f1bb90ed402697e6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 171,
@@ -776,7 +815,20 @@
     "abr": "",
     "label": "Extra Points",
     "nature": "points",
-    "desc": "Vous commencez avec une valeur de base pour le Destin et la Résilience, puis vous disposez d'un nombre de Points supplémentaires à répartir entre ces Attributs, comme bon vous semble. Les nombres de Points supplémentaires sont indiqués dans le Tableau des Attributs. Plus vous attribuez de Points à votre Destin, plus vous êtes chanceux. En comparaison, une plus haute Résilience indique que vous pouvez faire face à n'importe quelle situation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-le-destin-et-la-resilience",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "af7daa7dfde1ea66"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -788,7 +840,20 @@
     "abr": "M",
     "label": "Mouvement",
     "nature": "mv",
-    "desc": "Le Mouvement est utilisé pour déterminer vos vitesses de marche et de course. Le Mouvement humain standard est de 4. Si vous utilisez une grille pour le déplacement, cela indique le nombre de cases que vous pouvez parcourir en un Round, ou de centimètres sur une table. À plus long terme, il indique combien de kilomètres par heure vous pouvez aisément parcourir à pied. Pour plus de détails sur le Mouvement, voir page 164.\n\n| Mouvement | Marche | Charge |\n| --- | --- | --- |\n| 3 | 6 | 12 |\n| 4 | 8 | 16 |\n| 5 | 10 | 20 |",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mouvement-m",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c769a14b01d96122"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 35
@@ -800,7 +865,20 @@
     "abr": "",
     "label": "Corruption",
     "nature": "compteur",
-    "desc": "Les Points de Corruption sont utilisés pour représenter la lente dérive de votre âme vers les Dieux Sombres du Chaos. Chaque fois que vous êtes exposé à une potentielle source de Corruption, vous risquez d'accumuler des Points. Plus ce total est important, plus vous vous rapprochez du Chaos et plus votre âme s'assombrit, jusqu'à ce qu'éventuellement, vous changiez...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corruption",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "43cb0dc656c4db7f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 182

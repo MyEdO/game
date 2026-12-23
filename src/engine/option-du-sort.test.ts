@@ -14,6 +14,7 @@ import { desDuTest } from './dice.testkit';
 import { evalCondition, type FlowTest } from './flowCore';
 import { slBonus } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { cransDOption, overcastAxesFor, type OvercastSpell } from './overcast';
 import type { Combatant } from './types';
@@ -24,7 +25,7 @@ const ALLOUES = [[0, 0], [1, 0], [2, 1], [4, 2], [5, 2]] as const;
 
 /** Le DR du Test (9) et celui d'Incantation (7) restent là : seule l'allocation compte. */
 const ctx = (drDOption: number | undefined, plus: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 9, drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
+  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
 const porteur = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'c', label: 'C', kind: 'ennemi', pos: { x: 0, y: 0 }, ...p });
 const jouer = (op: GameOp, drDOption: number, p: Partial<Combatant> = {}, plus: Partial<OpsCtx> = {}): Combatant => {
   const c = porteur(p);
@@ -35,12 +36,12 @@ const PAR_2 = { every: 2, amount: 1, de: 'option' } as const;
 
 describe('Option du Sort — chaque canal lit les DR alloués', () => {
   it.each(ALLOUES)('slBonus : %i DR alloués, %i cran(s)', (dr, crans) => {
-    expect(slBonus({ sl: 9, drDIncantation: 7, drDOption: dr }, PAR_2)).toBe(crans);
+    expect(slBonus({ issue: issueDeMarge(9), drDIncantation: 7, drDOption: dr }, PAR_2)).toBe(crans);
   });
 
   it('hors d’un lancer, la lecture lève', () => {
-    expect(() => slBonus({ sl: 9, drDIncantation: 7 }, PAR_2)).toThrow(/OpsCtx\.drDOption/);
-    expect(() => evalCondition({ kind: 'slThreshold', op: '>=', value: 2, de: 'option' }, { flags: {}, gameTime: 0, sl: 9 }, cat)).toThrow(/OpsCtx\.drDOption/);
+    expect(() => slBonus({ issue: issueDeMarge(9), drDIncantation: 7 }, PAR_2)).toThrow(/OpsCtx\.drDOption/);
+    expect(() => evalCondition({ kind: 'slThreshold', op: '>=', value: 2, de: 'option' }, { flags: {}, gameTime: 0, issue: issueDeMarge(9) }, cat)).toThrow(/OpsCtx\.drDOption/);
   });
 
   it.each(ALLOUES)('valuePerSL (État) : %i DR, +%i pion(s)', (dr, crans) => {

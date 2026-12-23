@@ -107,7 +107,9 @@ export type RuleId =
   /** MSRC 7 l.109-111 */
   | 'reparer-des-bateaux'
   /** LDB 22 l.5 */
-  | 'evenements-d-intermede';
+  | 'evenements-d-intermede'
+  /** LDB 46 l.150-152 ; CRB 070 l.143 */
+  | 'repousser-les-vents';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -191,6 +193,7 @@ export const TESTS_DE_REGLE = {
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
+  poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
   'traitement-des-maladies': ['protection-du-soignant'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
@@ -227,4 +230,5 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },
   'evenements-d-intermede': { category: 'regles', id: 'evenements-d-intermede' },
+  'repousser-les-vents': { category: 'regles', id: 'repousser-les-vents' },
 } satisfies Record<Exclude<RuleId, RegleChiffree>, RenvoiCodex | RenvoiCodexSansEspace>); // #2097

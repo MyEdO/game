@@ -22,6 +22,7 @@ import {
   cibleDe,
   cibleMesuree,
   bumpSL,
+  drCompte,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -94,7 +95,7 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 

@@ -44,6 +44,9 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
+/** Chaque tirage rend la borne haute de sa plage. */
+export const deMax: RNG = { int: (_min, max) => max };
+
 export const d10 = (rng: RNG) => rng.int(1, 10);
 export const d100 = (rng: RNG) => rng.int(1, 100);
 export const roll = (n: number, sides: number, rng: RNG) => {
@@ -89,6 +92,12 @@ export interface DiceSpec {
   /** Multiplicateur du total des dés, avant `plus` (NADJ 15 l.112). */
   fois?: number;
   plus?: number;
+}
+/** PLAGE des dés NATURELS que ce `DiceSpec` peut sortir : `n` dés de `sides` faces, totalisés — de `n`
+ *  à `n × sides`. C'est elle qui borne toute SAISIE de dé posé : les faces seules mentiraient dès
+ *  qu'un tirage en compte plusieurs (un 2d10 sort 17, aucun d10 ne le fait). PURE. */
+export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
+  return { min: spec.n, max: spec.n * spec.sides };
 }
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);

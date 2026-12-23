@@ -1,13 +1,14 @@
 /**
- * LE DRESSAGE D'UN GROUPE DE BÊTES (#7465) : la voie qu'une Activité de Dressage ouvre aux bêtes d'un Groupe
- * (`activities.json › voiesParGroupe`), et l'harmonie qui apprend un Trait à une bête (`traits.json › harmonie`).
- * ADE3 70 l.5, l.7
+ * LE DRESSAGE DES BÊTES : la voie qu'une Activité de Dressage ouvre aux bêtes d'un Groupe (`activities.json ›
+ * voiesParGroupe`), l'harmonie qui apprend un Trait à une bête (`traits.json › harmonie`), et ce qui fait d'un Trait une
+ * discipline de chasse (`traits.json › disciplineDeChasse`). ADE3 70 l.5, l.7 ; DSLF 126 l.45 ; #7465 ; #7466
  *
  * Structures du domaine (`structureDuDomaine`) : chacune n'a qu'un def.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refOuSpec } from './ref';
+import { specialisationDeDressageSchema } from './reference';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { difficultySchema, dureeEnJoursSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
@@ -39,3 +40,13 @@ export const harmonieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prerequis: { label: 'discipline déjà apprise' },
   duree: { label: 'durée ensemble' },
 }), { raison: 'l’harmonie d’une bête et de son propriétaire : seul un Trait la compose', ticket: 7465 });
+
+/** La discipline de chasse d'un Trait : les Spécialisations de Dressage des bêtes qui l'apprennent, et la Difficulté de
+ *  son apprentissage. DSLF 126 l.45 ; DSLF 127 l.33 */
+export const disciplineDeChasseSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  specialisations: z.array(specialisationDeDressageSchema).min(1),
+  difficulty: difficultySchema,
+}), {
+  specialisations: { label: 'spécialisations de Dressage' },
+  difficulty: { label: 'difficulté de l’apprentissage' },
+}), { raison: 'la discipline de chasse d’une bête : seul un Trait la compose', ticket: 7466 });

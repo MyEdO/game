@@ -14,7 +14,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { bus, EVT } from './bus';
-import { draineCascade, type ChoisitCle } from './cascade.testkit';
+import { draineCascade, type ChoisitCle, tirerLesLocalisations } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -70,6 +70,7 @@ function frappeMortelle(seed: number, cle: 'devier' | 'subir'): { H2: Combatant;
   const off = bus.on(EVT.ANIM_ATTACK, (e: { to: string }) => frappes.push(e.to === H2.id ? 'H2' : e.to === H3.id ? 'H3' : e.to));
   try {
     expect(autoCleave(banc.getState, banc.setState, E, H1, { hit: true, cleave: false } as AttackResult), 'la chaîne suspend sur l’étape').toBe(true);
+    tirerLesLocalisations(banc.getState);
     expect(etapesDeDeviation().map((s) => s.actorId), 'une étape, celle de H2').toEqual([H2.id]);
     expect(isOutOfAction(enJeu(H2.id)), 'rien d’appliqué avant la décision').toBe(false);
     draineCascade(banc.getState, 200, undefined, voie(cle));

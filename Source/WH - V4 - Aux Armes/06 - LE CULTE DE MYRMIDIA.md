@@ -241,11 +241,11 @@ Encore un commandement suscitant des débats, car les myrmidéens font remarquer
 
 En plus des commandements, plusieurs superstitions sont communes à tout le culte. Elles ont tendance à être associées à sa branche tiléenne et sont considérées comme assez rustiques et inutiles par les myrmidéens d'Estalie.
 
-- 0 Tuer un aigle, assister à sa mort ou trouver un cadavre d'aigle est censé porter malheur. L'aigle est le symbole de Myrmidia et les bergers tiléens préfèrent même perdre des agneaux plutôt que d'abattre l'un de ces grands oiseaux de proie.
-- 0 Au réveil, un prêtre de Myrmidia revêt souvent son armure et prend le temps de vérifier minutieusement que chaque pièce est toujours bien ajustée aux autres et exempte de failles. Ensuite, s'il n'est pas véritablement à la guerre, il l'enlève.
-- 0 Tous les myrmidéens (tiléens, estaliens et autres) considèrent qu'il est bon de toujours avoir une arme à portée de main.
-- 0 Respecter des chaînes de commandement et des plans d'action clairs, même dans les situations informelles comme une soirée passée à faire la tournée des tavernes des quais, est courant chez les myrmidéens.
-- 0 Les myrmidéens considèrent qu'entrer dans un espace où ils sont tactiquement désavantagés, par exemple une impasse ou une pièce n'ayant qu'une seule entrée, porte malheur.
+- Tuer un aigle, assister à sa mort ou trouver un cadavre d'aigle est censé porter malheur. L'aigle est le symbole de Myrmidia et les bergers tiléens préfèrent même perdre des agneaux plutôt que d'abattre l'un de ces grands oiseaux de proie.
+- Au réveil, un prêtre de Myrmidia revêt souvent son armure et prend le temps de vérifier minutieusement que chaque pièce est toujours bien ajustée aux autres et exempte de failles. Ensuite, s'il n'est pas véritablement à la guerre, il l'enlève.
+- Tous les myrmidéens (tiléens, estaliens et autres) considèrent qu'il est bon de toujours avoir une arme à portée de main.
+- Respecter des chaînes de commandement et des plans d'action clairs, même dans les situations informelles comme une soirée passée à faire la tournée des tavernes des quais, est courant chez les myrmidéens.
+- Les myrmidéens considèrent qu'entrer dans un espace où ils sont tactiquement désavantagés, par exemple une impasse ou une pièce n'ayant qu'une seule entrée, porte malheur.
 
 ## **RELATIONS AVEC LES AUTRES CULTES**
 

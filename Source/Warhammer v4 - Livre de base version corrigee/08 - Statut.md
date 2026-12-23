@@ -844,7 +844,7 @@ Savoir (Politique), Subornation
 
 Les Espions sont des personnes courageuses (ou imprudentes) qui, en secret, partent à la pêche aux informations pour leurs clients. Un espion bien infiltré devient un atout considérable pour quiconque cherche à obtenir des informations sur les activités d'un adversaire. Ils passent des mois, voire des années, à se façonner une identité des plus banales et à établir des liens avec un ou plusieurs groupes d'individus. Chacune de leurs actions est risquée. Même s'ils sont capturés, il est rare que les Espions soient immédiatement exécutés ; le plus souvent, ils sont longuement torturés. De nombreux Informateurs sont contraints, par chantage ou autre forme de menace, à pratiquer l'espionnage. Un espion talentueux va bien gagner sa vie, mais il s'avère encore plus difficile de mettre fin à ce genre d'activités que d'en poursuivre la pratique. Du fait que les Espions vont tout faire pour éviter d'attirer l'attention, ils sont très rarement précédés par leur réputation, à moins que cette dernière ne se révèle aussi anonyme qu'eux-mêmes.
 
-*« Trahison ? C'est tout ? Pour l'amour de… ne suis-je pas inculpé de*  **haute** *trahison ? J'ai accompli tout un tas de choses terribles. Doisje vous en faire une liste ? Ça n'a rien de personnel ? Eh bien ça l'est maintenant, espèce de crétin moralisateur »*
+*« Trahison ? C'est tout ? Pour l'amour de… ne suis-je pas inculpé de*  **haute** *trahison ? J'ai accompli tout un tas de choses terribles. Dois-je vous en faire une liste ? Ça n'a rien de personnel ? Eh bien ça l'est maintenant, espèce de crétin moralisateur »*
 
 – Sieben Dietmund, accusé de trahison et de mépris.
 

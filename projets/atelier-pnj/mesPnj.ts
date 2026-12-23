@@ -15,7 +15,7 @@ import {
   aLaBourse,
   auNomFixe,
   bourseDuPersonnage,
-  carrieresOuvertes,
+  etapeFermee,
   catalogue,
   duSexe,
   fauteLisible,
@@ -85,8 +85,8 @@ export const brouillonPerdu = (ent: SceneEntity, raison: string | null): string 
 
 /** Le brouillon suivi que `ent` garde, lu de `brut` et de sa divinité `divinite`, ou la raison qui le refuse (`brouillonPerdu`) : la porte du
  *  brouillon écrit (`brouillonALaForme`), son édition et ses étapes (`refusDeLEdition`, `refusDuBrouillon`), puis
- *  l'espèce et la première carrière de `ent`, dont les carrières suivantes sont ouvertes à l'espèce
- *  (`carrieresOuvertes`). MyEdO/game#7427 */
+ *  l'espèce et la première carrière de `ent`, dont rien ne ferme les carrières suivantes
+ *  (`etapeFermee`). MyEdO/game#7427 */
 function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefined): BrouillonSuivi | { raison: string | null } {
   if (!ent.heros) return { raison: 'ce PNJ n’est pas créé façon PJ' };
   const lu = brouillonALaForme(brut, catalogue());
@@ -95,11 +95,9 @@ function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefin
   if (refus !== null) return { raison: refus };
   const { species, carrieres } = ent.heros;
   if (lu.brouillon.speciesId !== species.id) return { raison: 'son brouillon est d’une autre espèce que sa fiche' };
-  const [premiere, ...suivantes] = Object.keys(carrieres);
-  if (lu.brouillon.careerId !== premiere) return { raison: 'son brouillon est d’une autre carrière que sa fiche' };
-  const ouvertes = carrieresOuvertes(species.id, false);
-  const fermee = suivantes.find((id) => !ouvertes.some((c) => c.id === id));
-  if (fermee !== undefined) return { raison: `${libelleDe('careers', fermee)} : ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}` };
+  if (lu.brouillon.careerId !== Object.keys(carrieres)[0]) return { raison: 'son brouillon est d’une autre carrière que sa fiche' };
+  const fermee = etapeFermee(species.id, carrieres);
+  if (fermee) return { raison: `${libelleDe('careers', fermee.id)} : ${fermee.raison}` };
   return suiviALaDivinite(lu.brouillon, divinite);
 }
 
@@ -266,7 +264,7 @@ export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 
     const v = lire(apres);
     return avant && JSON.stringify(lire(avant)) === JSON.stringify(v) ? undefined : { v };
   };
-  const bourseDe = (d: CreatorDraft) => (d.wealthRoll ? etatCivilDuBrouillon(d, catalogue()).bourse : undefined);
+  const bourseDe = (d: CreatorDraft) => etatCivilDuBrouillon(d, catalogue()).bourse ?? undefined;
   const [sexe, nom, physique, bourse] = [change((d) => d.apparence.sex), change((d) => d.label.trim()), change(physiqueEnUneLigne), change(bourseDe)];
   let entite = nomme(sexe ? duSexe(ent, sexe.v) : ent, nom?.v ?? ent.label ?? apres.label);
   const { apparence = '', apparenceDansLEncadre, bourseDansLEncadre, notes: tenues = '', ...reste } = enveloppe;

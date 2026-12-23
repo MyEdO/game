@@ -8,12 +8,14 @@ import { describe, it, expect } from 'vitest';
 import {
   newDraft, draftPorteur, withSpecies, withCareer, withCharMode, withAssignment, withIgnoreRestrictions, withStar, withGrantedTalentSpec,
   withSpeciesSkillDefaults, withEvenCareerSkillAdvances, withCareerTalent, withCareerTalentSpec, careerTalentOptions,
-  withPettySpellToggled, pettySpellQuota, withTrappingChoice, withEtatCivil, withSexeSuivant, rollDraftName, rollDraftDetails,
+  withPettySpellToggled, pettySpellQuota, withTrappingChoice, withEtatCivil, withSexeSuivant, nomATirer, physiqueATirer,
   validateStep,
 } from './brouillon';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
+import { makeRNG } from '../../engine/dice';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
+import { avecLeNom, avecLePhysique } from './remplir.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const page = () => newDraft(7, cat);
@@ -139,16 +141,16 @@ describe('état civil', () => {
   });
 
   it('le physique tiré (graine 7, Reiklander) ; sans espèce, inchangé', () => {
-    expect(rollDraftDetails(pret(), cat)).toMatchObject({
+    expect(avecLePhysique(pret(), cat)).toMatchObject({
       age: 25, height: 172, eyes: [{ id: 'gris', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' },
     });
     const vide = page();
-    expect(rollDraftDetails(vide, cat)).toBe(vide);
+    expect(physiqueATirer(vide, cat)).toBe(vide);
   });
 
-  it('le nom tiré au générateur (graine 42, Reiklander, Masculin) ; sans espèce, inchangé', () => {
-    expect(rollDraftName(pret(), 42, undefined, cat).label).toBe('Lupold Kalberer');
+  it('le nom tiré à sa banque (graine 42, Reiklander, Masculin) ; sans espèce, inchangé', () => {
+    expect(avecLeNom(pret(), cat, makeRNG(42)).label).toBe('Lupold Kalberer');
     const vide = page();
-    expect(rollDraftName(vide, 42, undefined, cat)).toBe(vide);
+    expect(nomATirer(vide, false, cat)).toBe(vide);
   });
 });

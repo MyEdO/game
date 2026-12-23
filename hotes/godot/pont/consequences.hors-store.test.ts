@@ -19,7 +19,7 @@ import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { seedBattleRng } from '../../../src/noyau/battleRng';
-import { cascadeDeTest } from '../../../src/noyau/cascade.testkit';
+import { cascadeDeTest, tirerLesLocalisations } from '../../../src/noyau/cascade.testkit';
 import type { Weapon } from '../../../src/engine/types';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { emptyScene } from '../../../src/noyau/monde/scene';
@@ -98,6 +98,7 @@ describe('projection.fenetre.etape.consequences', () => {
       cible.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
       seedBattleRng(7);
       applyCoupCritiqueSec(g, banc.setState, cible, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(cible));
+      tirerLesLocalisations(g);
       const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
       expect(etape.deviation?.mode, 'la fenêtre du Critique pré-tiré, sans table').toBe('self');
       return { sauvegarde: snapshotSave(g(), '2026-11-23T10:00:00Z'), heros: cible.id, lieu: etape.deviation!.mode === 'self' ? etape.deviation!.location : null };
@@ -131,7 +132,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
   it('l’Exposition Mineure ratée (LDB 19 l.35), avant sa validation : +1 Point et son total', () => {
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
-      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101, talentsRolled: false })]);
+      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 })]);
       applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
       banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);

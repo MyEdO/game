@@ -42,11 +42,11 @@ import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
-import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
+import { evalCondition, type ActorView, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
-import { actorStatus, coteDesStatuts, type IssueDeReaction } from './social';
+import { coteDesStatuts, statutAuTest, type IssueDeReaction } from './social';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -136,8 +136,9 @@ export function testValue(
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
  *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
-function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGroups' | 'vsStatus' | 'monde'>, cat: Catalogue): ConditionCtx {
-  const vue = buildActorView(c, cat);
+function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGroups' | 'vsStatus' | 'monde'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
+  const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
+  if (statut && vue.statut) vue.statut = statut;
   return {
     flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
     interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus },
@@ -360,12 +361,13 @@ type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begg
 export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (!test.vsStatus || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
-  const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat), roundDeCombat: test.roundDeCombat };
+  const statut = (devant: readonly string[]) => statutAuTest(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, cat, devant);
+  const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
   const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
     && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
   const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
   if (!ligne) return m;
-  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(actorStatus(testeur, cat, test.vsGroups), test.vsStatus) });
+  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), test.vsStatus) });
   verser(m, { ...(hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne), label });
   return m;
 }
@@ -583,6 +585,9 @@ export interface OptionsDuGroupe {
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
+  /** Les aidants que la règle du Test tient pour formés, par id, comptés avant les autres : ni Augmentation, ni valeur, ni
+   *  géométrie ne les écartent. Qui les fournit juge leur état (`betesDeChasse`). DSLF 126 l.61 */
+  dresses?: readonly string[];
   /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
   aidantsMax?: number;
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
@@ -597,14 +602,16 @@ export interface OptionsDuGroupe {
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
- *  Test), et les modificateurs qu'il pose sur la cible. CRB 040 l.5 */
+ *  Test), les modificateurs qu'il pose sur la cible, et ses propres sources d'Avantage. CRB 040 l.5 ; CRB 032 l.114 */
 export interface VoieDuTest {
   test: SujetDuJet;
   difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
+  sources?: readonly LigneDeSource[];
 }
 
-/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat. LDB 12 l.189, l.195-196 */
+/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat, 0 pour un aidant dressé (`OptionsDuGroupe.dresses`),
+ *  qui ne jette jamais. LDB 12 l.189, l.195-196 ; DSLF 126 l.61 */
 export interface AidantPossible { id: string; valeur: number }
 
 /** Un membre qui peut jeter un Test de groupe : la voie qu'il prend, sa valeur seule (`valeur`), sa chance (`chance`,

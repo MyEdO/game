@@ -3,7 +3,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import { removeActiveEffects } from './conditions';
-import { attachMutation } from './corruption';
+import { attacherLaMutation } from './items';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -13,6 +13,7 @@ import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
+import { issueDeMarge } from './issueDeTest';
 
 /**
  * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
@@ -85,7 +86,7 @@ describe('op rollTable — variante table (tables.json)', () => {
   it('addNegativeSL décale le jet vers le bas de |DR| (parité avec la forme inline)', () => {
     // die=3, |DR|=3 → lookup à 6 (Nurgle 6 = Peur (3))
     const c = dummy();
-    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, addNegativeSL: true }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), sl: -3 });
+    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, addNegativeSL: true }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), issue: issueDeMarge(-3) });
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff[0].grantedTrait!.id).toBe('peur');
     expect(eff[0].grantedTrait!.value).toBe(3);
@@ -173,9 +174,9 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect((c.traits ?? []).some((t) => t.id === 'sang-corrosif')).toBe(false);
   });
 
-  it('chemin CORRUPTION (attachMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
+  it('chemin CORRUPTION (attacherLaMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
     const c = dummy();
-    attachMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, catalogue);
+    attacherLaMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, [], catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false); // permanent : pas de porteur
     removeActiveEffects(c, () => true, [], catalogue); // aucune expiration ne l'atteint

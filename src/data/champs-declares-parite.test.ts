@@ -1,7 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { skills, traits, talents, trappings, crewTestTypes, lieuxServices, categorieDeLaNiche } from './index';
-import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
+import { skills, traits, talents, trappings, crewTestTypes, lieuxServices } from './index';
 import { activityById } from '../engine/activities';
 import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
 import { CHAR_KEYS } from '../engine/types';
@@ -139,23 +138,15 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ou ne se prend qu’à l’interlude ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
+  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, ou sert le héros dont il est le bien ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
     const ecrans = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).flatMap((o) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? [`${o.id}:${o.flow.effet.ecran}`] : []));
     const dInterlude = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).filter((o) => o.when !== undefined && exigeLInterlude(o.when)).length;
     expect(ecrans(lieuxServices.find((s) => s.id === 'chantier')!)).toEqual(['entrer:port']);
-    expect(lieuxServices.filter((s) => (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran ou attend l’interlude').toEqual([]);
+    expect(lieuxServices.filter((s) => !s.bienDeHeros && (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude ou sert le tenant').toEqual([]);
   });
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {
     for (const def of lieuxServices) expect(def.icon, def.id).toBeTruthy();
-  });
-
-  it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {
-    const tables = catalogueDuProcessus()['miscast.json'];
-    expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({
-      'miscast-mineure': 'imparfaiteMineure', 'miscast-majeure': 'imparfaiteMajeure',
-      'miscast-mineure-vdm': 'imparfaiteMineureVdm', 'miscast-majeure-vdm': 'imparfaiteMajeureVdm', 'miscast-colere': 'colereDesDieux',
-    });
   });
 
   it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {

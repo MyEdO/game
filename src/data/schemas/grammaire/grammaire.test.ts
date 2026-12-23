@@ -649,13 +649,12 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     return Array.isArray(brut) && brut.length ? (brut as Record<string, unknown>[]) : undefined;
   };
 
-  const premiereEntree = (fichier: string): Record<string, unknown> | undefined => dataset(fichier)?.[0];
-
   /**
-   * `source` RÉELLE empruntée à `classes.json` — jamais un folio inventé : elle ne sert qu'à
+   * `source` RÉELLE empruntée à `creatures.json` — jamais un folio inventé : elle ne sert qu'à
    * satisfaire le refine de provenance quand la sonde ampute `maison` d'une entrée sans livre.
+   * Son livre est sans extraction : la `desc` de l'entrée n'y est pas une prose recopiée (V3, `./prose.ts`).
    */
-  const SOURCE_TEMOIN = premiereEntree('classes.json')!.source;
+  const SOURCE_TEMOIN = dataset('creatures.json')!.find((e) => (e.source as { book?: string } | undefined)?.book === 'guide-frenchy')!.source;
 
   /** La compensation de `source` pose un `maison` que chaque variante COMPLÈTE doit redéclarer (#7047) : elle le retire
    *  (`null`). Seconde lecture seulement, une variante d'un autre document ne déclarant pas `maison`. */
@@ -734,7 +733,6 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'profils-de-voyage.json · source',
     'croissances.json · source',
     'contacts.json · source',
-    'doctrines.json · maison',
     'mutations.json · desc',
     'qualities.json · desc',
     'qualities.json · source',
