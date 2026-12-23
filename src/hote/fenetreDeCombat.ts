@@ -91,7 +91,7 @@ function doubleRate(etat: Partie): { libelle: string; resultat: string } | null 
 function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[]): Element[] {
   const lu = e.verdict ? capitale(e.verdict) : null;
   const porteur = (elements: Element[]) => entite(`heros/${e.combattant ?? e.id}`, e.qui ?? e.libelle, [...(e.combattant ? visage(etat, e.combattant) : []), ...elements], table ? 'alerte' : 'neutre');
-  if (!table) return [porteur([ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
+  if (!table) return [porteur(e.qui === null ? [] : [ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
   const rate = doubleRate(etat);
   const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
   const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
@@ -200,7 +200,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[]
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]);
+    return tirage(etat, premier, table, [...autres.map((e) => [e.libelle, e.resultat].filter(Boolean).join(' · ')), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]);
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;

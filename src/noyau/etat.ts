@@ -1131,6 +1131,8 @@ export interface EtatDeJeu {
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 13 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
   landMarket: import('./landMarketFlow').LandMarketState | null;
+  /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 13 l.26 */
+  etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 15 l.268 */
   pendingSeaActivities: import('./seaActivities').PendingSeaActivities | null;
   /** Permission de RELÂCHE À TERRE en attente de CHOIX, posée à l'accostage AVANT l'événement de
@@ -1158,6 +1160,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tradeRumours: [],
     alterationsDuMarche: [],
     landMarket: null,
+    etalsDuJour: [],
     worldMap: null,
     tenants: {},
     entreprises: {},

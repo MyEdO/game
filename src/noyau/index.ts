@@ -52,7 +52,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, toMoney, type Money } from '../engine/money';
 export { rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
@@ -824,6 +824,7 @@ export { seanceEnVue } from './seanceEnVue';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
+export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { compagnieTenante, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';

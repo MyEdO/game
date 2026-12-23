@@ -18,7 +18,7 @@ import { rollMerchantOpposition } from '../engine/seaVoyage';
 import type { Combatant } from '../engine/types';
 import type { Applique } from '../engine/faits';
 import { type RNG } from '../engine/dice';
-import { ouvrirEtal } from './etalLotFlow';
+import { ouvrirEtal, rangerLEtal, type EtalPose, type EtatDeLEtal } from './etalLotFlow';
 import { chainStep } from './enchainerEtape';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { t } from '../i18n';
@@ -55,7 +55,7 @@ import {
   perHead, porteursDeLaCotisation,
 } from './bourseFlow';
 import {
-  type LandMarketProfile, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
+  type LandMarketProfile, availabilityPct, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
   sellDemandTarget, sellOfferPct, landDumpingPct, rollMerchantSkill, partialSurchargePct, minCargoEnc,
   wineEvalDifficulty, wineEvalReveal, rollTradeRumour, gossipRule,
   type TradeRumour, tradeRumourMult, type QualiteSecreteDuVin,
@@ -121,7 +121,7 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
 
 /** Lieu de commerce terrestre courant (place de la carte dont la scène EST la scène courante + `market`), son profil à la
  *  Taille et à la Richesse en jeu du lieu (`marcheDuLieu`). */
-export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; market: LandMarketProfile } | null {
+export function currentMarket(get: () => EtatDeLEtal): { placeId: IdDeLieu; label: string; market: LandMarketProfile } | null {
   const place = lieuDuGroupe(get());
   const market = place && marcheDuLieu(place, conditionCtxDe(get()));
   if (!market) return null;
@@ -134,7 +134,8 @@ export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; mar
 export function ouvrirLeMarche(get: Get, set: Set): void {
   const refus = refusDuMarche(get());
   if (refus) return void refuserGeste(get, set, refus);
-  ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
+  const { placeId, label } = garanti(currentMarket(get), 'marche', 'marché du lieu');
+  ouvrirEtal(get, set, 'land', placeId, `Halle — ${label}`);
 }
 
 /** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`MapPlace.market`), ou ne commerce pas
@@ -147,13 +148,13 @@ export function refusDuMarche(s: Jeu): RaisonDuRefus | null {
 
 /** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide
  *  (`phase`) — c'est ce qui le rend posable dans la fenêtre de lot (#1426), sans rien changer d'autre. */
-function genererHalle(get: Get, set: Set, rng: RNG, phase: (label: string) => void): void {
+function genererHalle(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void): void {
   const cur = currentMarket(get);
   if (!cur) return;
   const { catalogue: cat, gameTime } = get();
   const season = currentSeason(gameTime, cat);
   const { market } = cur;
-  phase('Marchand présent');
+  phase(`Présence d’un marchand (≤ ${availabilityPct(market, cat)})`);
   const find = rollFindMerchant(market, rng, cat);
   const offers: LandOffer[] = [];
   const addOffer = (cargoId: string) => {
@@ -593,8 +594,8 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   ]);
 }
 
-export function sortiesDuMarcheTerrestre(_get: Get, set: Set) {
-  return { marcheDeTerre: () => set({ landMarket: null }) } satisfies Partial<SortiesDeFenetre>;
+export function sortiesDuMarcheTerrestre(get: Get, set: Set) {
+  return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {

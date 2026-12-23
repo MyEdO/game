@@ -20,7 +20,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
-import { ouvrirEtal } from './etalLotFlow';
+import { ouvrirEtal, rangerLEtal, type EtalPose, type EtatDeLEtal } from './etalLotFlow';
 import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
@@ -130,7 +130,7 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
 
 /** Lieu portuaire courant (place de la carte dont la scène EST la scène courante + `port`), son profil de marché à la
  *  Taille et à la Richesse en jeu du lieu (`portDuLieu`) sous les altérations actives (`profilDuMarche`). */
-export function currentPort(get: Get): { placeId: IdDeLieu; label: string; ref?: string; port: PortProfile; cosmopolite: boolean } | null {
+export function currentPort(get: () => EtatDeLEtal): { placeId: IdDeLieu; label: string; ref?: string; port: PortProfile; cosmopolite: boolean } | null {
   const s = get();
   const place = lieuDuGroupe(s);
   const duLieu = place && portDuLieu(place, conditionCtxDe(s));
@@ -230,7 +230,8 @@ export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compag
 export function ouvrirLePort(get: Get, set: Set): void {
   const refus = refusDuPort(get());
   if (refus) return void refuserGeste(get, set, refus);
-  ouvrirEtal(get, set, 'port', `Port — ${garanti(currentPort(get), 'port', 'port du lieu').label}`);
+  const { placeId, label } = garanti(currentPort(get), 'port', 'port du lieu');
+  ouvrirEtal(get, set, 'port', placeId, `Port — ${label}`);
 }
 
 /** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis le navire
@@ -241,7 +242,7 @@ export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'compagn
 }
 
 /** Le GÉNÉRATEUR de l'étal portuaire : même contrat que la halle (aléa injecté, dés nommés). */
-function genererEtalPort(get: Get, set: Set, rng: RNG, phase: (label: string) => void): void {
+function genererEtalPort(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void): void {
   const cur = currentPort(get);
   if (!cur || !get().vessel) return;
   const { gameTime, catalogue } = get();
@@ -747,8 +748,8 @@ export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeViv
   return lines;
 }
 
-export function sortiesDuPort(_get: Get, set: Set) {
-  return { port: () => set({ port: null }) } satisfies Partial<SortiesDeFenetre>;
+export function sortiesDuPort(get: Get, set: Set) {
+  return { port: () => { const { port } = get(); set({ port: null, ...(port && { etalsDuJour: rangerLEtal(get(), { cible: 'port', etal: { ...port, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDuPort(get: Get, set: Set) {

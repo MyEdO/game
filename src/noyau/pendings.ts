@@ -1379,7 +1379,7 @@ export interface PendingDesignationHeros {
  *  le dé courant (naturel à l'ouverture, reposé si le siège le fixe) ; `min`/`max` sont ses faces
  *  RÉELLES, pour que le champ ne propose pas un 73 sur un d10. */
 export interface EtalLotRow extends RollParticipant {
-  /** Ce que CE dé décide, en clair (« Marchand présent », « Quantité — Vin »). */
+  /** Ce que CE dé décide, en clair (« Présence d’un marchand (≤ 40) », « Quantité — Vin »). */
   label: string;
   min: number;
   max: number;

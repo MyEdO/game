@@ -74,6 +74,8 @@ import {
   pursuitOf,
   taverneEnVue,
   fromBrass,
+  toMoney,
+  offresDuLot,
   totalDesBourses,
   libelleDuStatut,
   faitsDeLEtape,
@@ -684,6 +686,13 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   }];
 }
 
+/** Ce que les dés de l'arrivage mettent à l'étal (`offresDuLot`), une ligne par cargaison. */
+const arrivage = (etat: Jeu & { readonly catalogue?: Catalogue }): Element[] => {
+  const offres = offresDuLot({ ...etat, catalogue: catalogueDu(etat) });
+  if (!offres) return [];
+  return offres.length ? offres.map((o, k) => ligne(`issue/${k}`, `${o.label} · ${t('ecran.commerce.encA', { enc: o.enc, prix: formatMoney(toMoney({ gold: o.basePrice })) })}`)) : [ligne('issue', t('ecran.marche.vide'))];
+};
+
 /** Le corps de la fenêtre qui tient la main : sur l'étape d'attaque de la cascade, la fenêtre d'attaque
  *  (`fenetreDAttaque`) ; sur son étape de Défense, qui attaque qui (`fenetreDeDefense`) et le jet de sa réaction avant
  *  le dé ; puis les jets de la fenêtre (`jetsEnVue`), l'issue de la Défense, ce que l'étape de la cascade révèle ou
@@ -721,6 +730,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...nuitDuRepos(p, cle),
     ...(cle === 'jeuxDeTaverne' ? tablesDeJeu(etat) : []),
     ...jetsRestants,
+    ...(cle === 'etalLot' ? arrivage(etat) : []),
     ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
