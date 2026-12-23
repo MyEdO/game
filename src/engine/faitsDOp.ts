@@ -207,17 +207,18 @@ export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'att
  *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
  *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
  *    (passif) ;
- *  - `interruptFocus`, `breakBlade` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
+ *  - `breakBlade` : marqueur du Flow que le combat construit (`runCombatFlow`), jamais d'auteur. */
 export const estNomDOpDifferee = (op: string): boolean => op === 'delayed';
 export const estNomDeZone = (op: string): boolean => op === 'zone';
 export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFreeAttack';
-const MARQUEURS_DE_COMBAT = ['interruptFocus', 'breakBlade'] as const satisfies readonly GameOp['op'][];
+const MARQUEURS_DE_COMBAT = ['breakBlade'] as const satisfies readonly GameOp['op'][];
 export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
 /** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/combatEffects.ts`) :
  *  - `summon` : `onInvocation` (`crochetsDInvocation`) ;
- *  - `scheduleRespawn` : programmée par `onReconstitution` (`crochetsDInvocation`). #5698 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn'] as const satisfies readonly GameOp['op'][];
+ *  - `scheduleRespawn` : programmée par `onReconstitution` (`crochetsDInvocation`) ;
+ *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow`. #5698 ; VDM 02 l.326 */
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `push` : jouée par `onPoussee` (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. #5698 */

@@ -5407,7 +5407,16 @@
                 "id": {
                   "id": "a-terre"
                 }
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
                 "op": "narrative",
                 "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20)."
@@ -31551,8 +31560,8 @@
       "invite": "Que flétrir ?",
       "options": [
         {
-          "id": "bras",
-          "label": "Un bras de la cible",
+          "id": "bras-gauche",
+          "label": "Le bras gauche",
           "flow": {
             "kind": "effet",
             "effet": {
@@ -31560,16 +31569,20 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "maxWeaponHands",
-                  "hands": 1
+                  "op": "amputer",
+                  "sequels": [
+                    "main-bras-ampute"
+                  ],
+                  "loc": "brasG",
+                  "temporary": true
                 }
               ]
             }
           }
         },
         {
-          "id": "jambe",
-          "label": "Une jambe de la cible",
+          "id": "bras-droit",
+          "label": "Le bras droit",
           "flow": {
             "kind": "effet",
             "effet": {
@@ -31577,16 +31590,54 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "moveScale",
-                  "num": 1,
-                  "den": 2
-                },
+                  "op": "amputer",
+                  "sequels": [
+                    "main-bras-ampute"
+                  ],
+                  "loc": "brasD",
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "jambe-gauche",
+          "label": "La jambe gauche",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
                 {
-                  "op": "skillMod",
-                  "skill": {
-                    "id": "esquive"
-                  },
-                  "mod": -20
+                  "op": "amputer",
+                  "sequels": [
+                    "membre-inferieur-ampute"
+                  ],
+                  "loc": "jambeG",
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "jambe-droite",
+          "label": "La jambe droite",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "amputer",
+                  "sequels": [
+                    "membre-inferieur-ampute"
+                  ],
+                  "loc": "jambeD",
+                  "temporary": true
                 }
               ]
             }
@@ -36035,44 +36086,44 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Perturber la Magie : Si vous lancez avec succès *Perturber la Magie* avant que l'autre lanceur n'ait terminé, vous pouvez décider de faire un Test opposé de **Force Mentale** contre lui."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "characteristic": "force-mentale",
-            "opposed": {
-              "attacker": "force-mentale"
-            },
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Perturber la Magie : Si vous l'emportez, son sort échoue et il subit une Incantation Imparfaite Mineure."
+          "kind": "choix",
+          "invite": "Opposer votre Force Mentale à sa Focalisation ?",
+          "options": [
+            {
+              "id": "opposer",
+              "label": "Opposer la Force Mentale",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force-mentale",
+                  "opposed": {
+                    "attacker": "force-mentale"
+                  },
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "interruptFocus"
+                      }
+                    ]
+                  }
                 }
-              ]
+              }
+            },
+            {
+              "id": "renoncer",
+              "label": "Renoncer"
             }
-          }
+          ]
         }
       ]
     },

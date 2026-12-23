@@ -131,6 +131,28 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
   return [entreeDePose(c, [fiche(tete), ...reste.map(fiche)], tete.location)];
 }
 
+/** La séquelle `uid` n'est-elle portée par `c` que le temps d'un effet (`ActiveEffect.sequellesPretees`) ? */
+const estPretee = (c: Combatant, uid: string): boolean => (c.activeEffects ?? []).some((e) => e.sequellesPretees?.includes(uid));
+
+/** Porte `neuves` sur `c` le temps d'un effet, sans plaie ni perte de base : rend les uid que l'effet tient. Une séquelle déjà
+ *  prêtée à la même Localisation se partage ; une séquelle portée pour de bon n'est pas doublée. VDM 09 l.414 ; LDB 18 l.263 */
+export function preterLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]): string[] {
+  return neuves.flatMap((n) => {
+    const portee = c.traumas?.find((t) => t.traumaId === n.traumaId && t.location === n.location);
+    if (portee) return estPretee(c, portee.uid) ? [portee.uid] : [];
+    c.traumas = avecSequelles(c.traumas, [n]);
+    return [c.traumas[c.traumas.length - 1].uid];
+  });
+}
+
+/** Reprend à `c` les séquelles que prêtaient les effets `retires`, sauf celles qu'un effet restant prête encore ; vrai s'il en
+ *  reprend une. */
+export function reprendreLesSequellesPretees(c: Combatant, retires: readonly ActiveEffect[]): boolean {
+  const reprises = retires.flatMap((e) => e.sequellesPretees ?? []).filter((uid) => !estPretee(c, uid));
+  if (reprises.length) c.traumas = c.traumas?.filter((t) => !reprises.includes(t.uid));
+  return reprises.length > 0;
+}
+
 /** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.239 */
 const FICHE_PLAIE = 'amputation-plaie';
 
@@ -536,7 +558,7 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
 // CRB 038 l.210+276+292+298. Le débit suit la perte anatomique et survit à la
 // pose d’une prothèse. La consolidation peut être relancée sans redébiter la base.
 function pertesPermanentes(c: Combatant, log: Applique, cat: Catalogue): void {
-  const traumas = c.traumas?.filter((t) => t.crb) ?? [];
+  const traumas = c.traumas?.filter((t) => t.crb && !estPretee(c, t.uid)) ?? [];
   const pieds = new Set<HitLocation>();
   for (const t of traumas) {
     if (t.atteinte !== 'pied' || pieds.has(t.location)) continue;

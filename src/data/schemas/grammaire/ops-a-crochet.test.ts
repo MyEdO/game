@@ -7,8 +7,8 @@
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
- *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
- *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
+ *  - `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
+ *  - `summon`, `scheduleRespawn`, `interruptFocus` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
  *    soi (`resolveManeuver`) ;
  *  - `push` (`poussees`, #5698) : les mêmes, et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
@@ -71,7 +71,8 @@ const DIFFEREE = { op: 'delayed', afterMinutes: 10, ops: [JOUEE] };
 const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, durationRounds: 3 };
 const ZONE_DU_SORT = { op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [JOUEE] } } };
 const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
-const MARQUEURS = [{ op: 'interruptFocus' }, { op: 'breakBlade' }];
+const MARQUEUR = { op: 'breakBlade' };
+const INTERRUPTION = { op: 'interruptFocus' };
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
 const POUSSEE = { op: 'push', meters: 2 };
@@ -124,7 +125,7 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
+  ...[INVOCATION, RECONSTITUTION, INTERRUPTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -153,15 +154,15 @@ describe('#5676 — une op à crochet n’est exprimable que là où son exécut
     expect(TOUS.filter((c) => CONTENEURS[c](temoin(c)))).toEqual(ouverts);
   });
 
-  it.each(MARQUEURS)('$op : admise par aucun conteneur d’auteur', (marqueur) => {
-    expect(TOUS.filter((c) => CONTENEURS[c](marqueur))).toEqual([]);
+  it('`breakBlade` : admise par aucun conteneur d’auteur', () => {
+    expect(TOUS.filter((c) => CONTENEURS[c](MARQUEUR))).toEqual([]);
   });
 
   it('hors de son régime, le refus se dit à son `op`', () => {
     expect(fautes(flowSchema, effet([DIFFEREE]))).toContain('effet.ops.0.op « delayed » est une op différée : ce conteneur ne la joue pas.');
     expect(fautes(effectSchema, feuille([ZONE], 'groupe'))).toContain('ops.0.op « zone » est une zone : ce conteneur ne la joue pas.');
     expect(fautes(passifsDe(), [GRATUITE])).toContain('0.op « grantFreeAttack » est une attaque gratuite : ce conteneur ne la joue pas.');
-    expect(fautes(effectSchema, feuille([{ op: 'breakBlade' }], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
+    expect(fautes(effectSchema, feuille([MARQUEUR], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([POUSSEE]))).toContain('effet.ops.0.op « push » est une poussée : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([INVOCATION]))).toContain('effet.ops.0.op « summon » est une op du walker de combat : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([TELEPORTATION]))).toContain('0.flow.effet.ops.0.op « teleport » est une téléportation : ce conteneur ne la joue pas.');

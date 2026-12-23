@@ -759,6 +759,8 @@ export interface ActiveEffect {
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 08 l.236 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
+  /** Les séquelles (`Trauma.uid`) que l'effet prête à son porteur et reprend à sa fin. VDM 09 l.414 */
+  sequellesPretees?: readonly string[];
   /** L'effet ne sort pas de la rencontre : la fin du combat le retire (`carryOverState`). CRB 021 l.63 ; CRB 021 l.199 */
   finDeRencontre?: true;
   /** Caractéristique modifiée, le cas échéant. */

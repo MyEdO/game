@@ -1,12 +1,11 @@
 /**
  * Les Sorts dont la clause « pour chaque +N DR » donne une quantité, un palier ou un choix, joués par les verbes du jeu : la
  * fenêtre offre l'échelle ou l'option, le journal dit le nombre obtenu, le moteur choisit sans se tromper de cible.
- * LDB 47 l.17, l.192, l.471 ; LDB 42 l.13 ; VDM 09 l.414-416, l.473
+ * LDB 47 l.17, l.192, l.471 ; LDB 42 l.13 ; VDM 09 l.416, l.473
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
-import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { castCommitZone } from './combatFlow';
@@ -76,8 +75,8 @@ describe('Le journal dit la quantité obtenue', () => {
     expect(nombres('edifice-illumine', 'un nombre de Dégâts')).toEqual([6]);
   });
 
-  it('Comète de Cassandora : (Bonus d’Initiative) mètres par DR du Test de Perception, dit à chacun des deux occupants', () => {
-    expect(nombres('comete-de-cassandora', 'nombre de mètres')).toEqual([4, 4, 4, 4]);
+  it('Comète de Cassandora : (Bonus d’Initiative) mètres par DR du Test de Perception, dit une fois par lancer sur deux occupants', () => {
+    expect(nombres('comete-de-cassandora', 'nombre de mètres')).toEqual([4, 4]);
   });
 
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
@@ -133,13 +132,9 @@ describe('Une alternative se prend option par option', () => {
 });
 
 describe('Le choix du lanceur', () => {
-  it('Membre flétri : un bras, une jambe, ou une sépulture à protéger', () => {
-    const [bras, jambe, sepulture] = ['bras', 'jambe', 'sepulture'].map((effet) => lancer('membre-fletri', { effet }));
-    const passifs = ({ qui }: typeof bras) => (qui('c').activeEffects ?? []).flatMap((e) => (e.passive ?? []).map((o) => o.op));
-    expect([bras, jambe, sepulture].map(passifs)).toEqual([['maxWeaponHands'], ['moveScale', 'skillMod'], []]);
-    expect(effectiveMovement(jambe.qui('c'))).toBe(Math.floor(effectiveMovement(bras.qui('c')) / 2));
-    expect(bras.qui('c').activeEffects![0].duration.scale).toBe('clock');
-    expect(sepulture.dits.find((d) => d.texte.includes('jours'))?.nombre).toBe(3);
+  it('Membre flétri protège une sépulture : la malédiction dure (Bonus de Force Mentale) jours', () => {
+    const { qui, dits } = lancer('membre-fletri', { effet: 'sepulture' });
+    expect([dits.find((d) => d.texte.includes('jours'))?.nombre, qui('c').traumas ?? []]).toEqual([3, []]);
   });
 
   it('Lumière : presque une torche sans Test ; celle d’une lanterne sur un Test de Focalisation', () => {

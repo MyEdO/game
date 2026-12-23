@@ -172,7 +172,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'pas-leger', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'percevoir-l-echeveau', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'perte-de-memoire', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'perturber-la-magie', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'pieu-funeste', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'plume-de-plomb', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'poches-profondes', occurrence: 1 },
