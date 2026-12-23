@@ -10,9 +10,8 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { restoreFortune } from '../engine/fortune';
-import { regainDetermination } from '../engine/session';
 import { applyActiveEffect } from '../engine/effetsActifs';
-import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres, resilienceDe } from '../engine/talentEffects';
+import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres, resilienceDe, varierLaReserve } from '../engine/talentEffects';
 import { actorInfluenceView, fermetureDeLaResilience } from './rollFlowFactory';
 import type { Combatant, ConditionInstance } from '../engine/types';
 
@@ -82,12 +81,22 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
     expect(restoreFortune(h).heros.fortune).toBe(3);
   });
 
-  it('la Détermination regagnée par la Motivation se plafonne à la Fortune maximale', () => {
+  it('un Point de Résilience accordé pour toujours : la Résilience en 4e, le Destin en 5e (LDB 17 l.85 ; CRB 116 l.35)', () => {
+    const gagner = (h: Combatant) => {
+      const avant = [h.resilience ?? 0, h.fate ?? 0, resilienceDe(h)];
+      varierLaReserve(h, 'resilience', 1);
+      return [h.resilience ?? 0, h.fate ?? 0, resilienceDe(h)].map((n, i) => n - avant[i]);
+    };
+    expect([gagner(heros()), gagner(en5e(heros()))]).toEqual([[1, 0, 1], [0, 1, 1]]);
+  });
+
+  it('la Détermination qu’un effet rend se plafonne à la Fortune maximale', () => {
     const h = en5e(heros());
     h.fortune = 1;
-    expect(regainDetermination(h, 1)).toBe(2);
-    h.fortune = 3;
-    expect(regainDetermination(h, 1)).toBe(3);
+    varierLaReserve(h, 'determination', 1);
+    expect(h.fortune).toBe(2);
+    varierLaReserve(h, 'determination', 5);
+    expect(h.fortune).toBe(3);
     expect(resolveMax(h)).toBe(fortuneMax(h));
   });
 

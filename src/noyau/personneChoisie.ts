@@ -15,13 +15,15 @@ import { campOf, relationBetween, type Camp } from '../engine/relations';
 import { distanceEntre, type GridPt } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
 import { isOutOfAction } from '../engine/conditions';
+import { groupesDe } from '../engine/groups';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
 import type { EtatDeJeu } from './etat';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Scene, SceneEntity } from './monde/scene';
-import { combattantEnVue, entiteConnue, nomDejaVu, nomObserve, personneDejaVue, type EntreesDeLaConnaissance } from './visionDuGroupe';
+import { combattantEnVue, enEmbuscade, entiteConnue, nomDejaVu, nomObserve, personneDejaVue, type EntreesDeLaConnaissance } from './visionDuGroupe';
 
 /** Une personne désignable : son id de combattant (`Combatant.id`, celui d'une entité de scène hors combat),
  *  son nom, son camp et sa case. */
@@ -91,6 +93,20 @@ export function choixDesPersonnesConnues(s: EtatDesPersonnes, cible: Combatant) 
     defaultChoice: options[personnes.indexOf(defaut)].key,
     personnesEnOption: { sceneId: s.scene?.id ?? null, ids: personnes.map((p) => p.id) },
   };
+}
+
+/** Les Groupes de chaque autre personne présente auprès de `porteur` : au combat, les combattants en état ; sinon les
+ *  membres vivants du groupe et, hors d'un interlude et d'un voyage, les personnages de la scène, embusqués exceptés.
+ *  ADE II 04 l.168 */
+export function groupesDesPresents(s: EtatDesPersonnes & Pick<EtatDeJeu, 'interlude' | 'travelPlan'>, porteur: Combatant): string[][] {
+  const cat = catalogueDu(s);
+  const auCombat = s.battle && inBattleId(s.battle, porteur.id) ? s.battle.combatants.filter((c) => !isOutOfAction(c, cat)) : undefined;
+  const presents = auCombat ?? [
+    ...s.party.filter((c) => !c.dead),
+    ...(s.interlude || s.travelPlan ? [] : s.scene?.entities ?? []).flatMap((e) =>
+      (e.kind === 'personnage' && !enEmbuscade(e) ? ficheDuPnjDeScene(s, e.id) ?? [] : [])),
+  ];
+  return presents.filter((c) => c.id !== porteur.id && !isInanimate(c)).map((c) => groupesDe(c, cat));
 }
 
 /** La cible et la personne sont-elles amies (VDM 10 l.327) ? Même camp (`relationBetween`). #3045 */

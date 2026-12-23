@@ -13,6 +13,8 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...champsDeRangeeDeVoyage,
   /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 07 l.284 */
   nonMaitrise: z.string().optional(),
+  /** La même, au pas. EDOC 07 l.284 */
+  nonMaitriseAuPas: z.string().optional(),
   /** La rangée subie à la place de celle-ci, plus vite que la marche. EDOC 07 l.276 */
   plusViteQueLaMarche: z.string().optional(),
   vehicleOps: executeesDe().optional(),
@@ -21,6 +23,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...metaDeRangeeDeVoyage,
   ...META_PROSE,
   nonMaitrise: { label: 'rangée subie sans reprise de contrôle', texte: { regime: 'technique' } },
+  nonMaitriseAuPas: { label: 'rangée subie sans reprise de contrôle, au pas', texte: { regime: 'technique' } },
   plusViteQueLaMarche: { label: 'rangée subie plus vite que la marche', texte: { regime: 'technique' } },
   vehicleOps: { label: 'opérations du véhicule' },
   occupantOps: { label: 'opérations des occupants' },
@@ -29,9 +32,9 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
 /** Le renvoi d'une rangée nomme une autre rangée de la table, qui n'en porte pas. */
 function chaqueRenvoiNommeUneRangee(v: unknown, ctx: z.RefinementCtx): void {
   const rangees = (v as { entries: z.output<typeof rangee>[] }).entries;
-  const finales = new Set(rangees.filter((r) => !r.nonMaitrise && !r.plusViteQueLaMarche).map((r) => r.id));
+  const finales = new Set(rangees.filter((r) => !r.nonMaitrise && !r.nonMaitriseAuPas && !r.plusViteQueLaMarche).map((r) => r.id));
   rangees.forEach((r, i) => {
-    for (const champ of ['nonMaitrise', 'plusViteQueLaMarche'] as const) {
+    for (const champ of ['nonMaitrise', 'nonMaitriseAuPas', 'plusViteQueLaMarche'] as const) {
       const vise = r[champ];
       if (vise !== undefined && !finales.has(vise)) ctx.addIssue({ code: 'custom', path: ['entries', i, champ], message: `« ${vise} » ne nomme aucune rangée finale de la table.` });
     }

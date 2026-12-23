@@ -170,7 +170,8 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
 }
 
 /** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
- *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; celui d'une identité d'emprunt, au Statut que la composition de
+ *  l'Activité y écrit (`flowDeLActivite`) ; tout autre nœud, tel quel. */
 function noeudDeLaPrise(n: Noeud): Noeud {
   for (const { o, cle } of descenteVers(n)) {
     if (cle === 'consumable') {
@@ -178,7 +179,10 @@ function noeudDeLaPrise(n: Noeud): Noeud {
       return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
     }
   }
-  return n;
+  if (!opsDesBranches(n.node).some((o) => o.op === 'identiteDEmprunt')) return n;
+  const node = structuredClone(n.node);
+  for (const o of opsDesBranches(node)) if (o.op === 'identiteDEmprunt') o.statut = { tier: 'or', standing: 1 };
+  return { ...n, node };
 }
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
@@ -246,6 +250,8 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
  *  neutralise les branches du nœud joué (témoin). */
 function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVides: boolean): Jouee {
   const { opsCtx, poses } = preparerPorte(n);
+  // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
+  if (n.node.test.crewTestType) return { jouee: false, poses };
   switch (porteDe(n)) {
     case 'maladie': {
       // L'ENTRETIEN réel de la nuit : l'étape `maladie-test-quotidien` reçoit l'issue imposée par un dé POSÉ. Le témoin

@@ -1,5 +1,5 @@
 /** Le convertisseur du document de l'Atelier des PNJ de la version 3, où un PNJ créé façon PJ garde les choix d'espèce et
- *  le Talent de carrière de son brouillon, en document brut de la version 4, où il garde ce brouillon entier et sa
+ *  le Talent de carrière de son brouillon, en document brut de la version 4, que `conversion-v4.ts` lit, où il garde ce brouillon entier et sa
  *  divinité : appelé par la lecture du document (`lireLeDocument`), qui juge le brouillon rebâti. Des choix illisibles, qui
  *  ne rebâtissent aucun brouillon, ou dont la graine tire d'autres Initiales que celles de la fiche, laissent le PNJ sans lui,
  *  et c'est dit (`brouillonPerdu`). La version 3 comptait les relances des Talents d'espèce tirés (`talentRerolls`) : la

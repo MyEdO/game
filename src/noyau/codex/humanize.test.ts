@@ -108,6 +108,18 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
+  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 04 l.160)', () => {
+    const cat = catalogueDeTest({ 'skills.json': [{ id: 'discretion', type: 'skills', label: 'Discrétion', characteristic: 'agilite', acces: 'base', source }] });
+    const dire = (op: object) => humanizeOp({ op: 'testMod', unite: 'cran', ...op } as GameOp, cat);
+    expect(dire({ amount: -1, skills: [{ id: 'discretion' }] })).toBe('subit 1 cran de Difficulté de plus aux Tests de Discrétion');
+    expect(dire({ amount: 2 })).toBe('gagne 2 crans de Difficulté de moins aux Tests');
+  });
+  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 04 l.168)', () => {
+    const cat = catalogueDeTest({ 'groups.json': [{ id: 'animaux', type: 'groups', label: 'Animaux' }] });
+    const dire = (seul: boolean) => humanizeOp({ op: 'weaponRollMod', phase: 'toutTest', drMod: -1, presence: { seul, hors: ['animaux'] } } as GameOp, cat);
+    expect(dire(true)).toBe('−1 DR à ses Tests faits avec l’objet quand il est seul (hors Animaux)');
+    expect(dire(false)).toBe("−1 DR à ses Tests faits avec l’objet quand d'autres personnes sont présentes (hors Animaux)");
+  });
   it('humanizeOp : État en libellé italique, jamais l’id', () => {
     const op: GameOp = { op: 'condition', id: { id: 'en-flammes' } };
     expect(humanizeOp(op, CAT)).toBe("gagne l'État *En flammes*");
@@ -262,6 +274,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     const op: GameOp = { op: 'skillDRBonus', skill: { id: 'calme' }, milieux: [FORET, PRAIRIE], bonus: 2 };
     expect(dit(op)).toBe('gagne +2 DR aux Tests de Calme (terrains : Forêt ou Prairie)');
     expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
+  });
+
+  it('testMod : le contexte du Test, ses Domaines, et le contexte excepté', () => {
+    const cat = catalogueDeTest({ 'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', desc: '', source }, { id: 'ombres', type: 'domains', label: 'Ombres', desc: '', source }] });
+    const portee = (champs: object) => humanizeOp({ op: 'testMod', amount: -1, unite: 'dr', ...champs } as GameOp, cat).replace(/^.*?aux Tests/, 'aux Tests');
+    expect(portee({ contexte: 'incantation', domains: ['feu', 'ombres'] })).toBe('aux Tests pour incanter un Sort (Feu ou Ombres)');
+    expect(portee({ contexte: 'incantation' })).toBe('aux Tests pour incanter un Sort');
+    expect(portee({ saufContexte: 'incantation' })).toBe('aux Tests, sauf pour incanter un Sort');
   });
 
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {

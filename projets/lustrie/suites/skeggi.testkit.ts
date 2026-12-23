@@ -71,3 +71,12 @@ export function leGroupeALaTour(): Ouverte {
     return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
   });
 }
+
+/** `leGroupeALaTour`, entré dans la scène de la tour. */
+export function leGroupeEnSceneALaTour(): Ouverte {
+  const x = leGroupeALaTour();
+  const s = x.partie.etat();
+  const { scene } = s.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!;
+  x.partie.entrer({ scene: s.campaignDoc!.scenes.find((c) => c.id === scene.id)! });
+  return x;
+}

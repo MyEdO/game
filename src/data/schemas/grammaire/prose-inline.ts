@@ -52,7 +52,7 @@ const DATE = '2026-09-05';
  */
 export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = {
   spells: { entrees: 23, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  trappings: { entrees: 63, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  trappings: { entrees: 33, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   talents: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   creatures: { entrees: 66, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   criticals: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`[].entries[]`) — refus au parse à la migration de la famille, Lot C' },

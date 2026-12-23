@@ -30,7 +30,8 @@
           }
         ]
       },
-      "nonMaitrise": "accident"
+      "nonMaitrise": "accident",
+      "nonMaitriseAuPas": "endommage"
     },
     {
       "min": 51,

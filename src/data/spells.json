@@ -1347,6 +1347,10 @@
               {
                 "op": "narrative",
                 "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+              },
+              {
+                "op": "piecesMaintenues",
+                "enc": 2
               }
             ]
           }
@@ -1357,7 +1361,8 @@
       "book": "livre-de-base",
       "page": 240
     },
-    "family": "mineure"
+    "family": "mineure",
+    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
   },
   {
     "id": "coup-de-vent",
@@ -7552,7 +7557,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -8770,6 +8774,7 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
           "rule": "magie-vdm-incantation"
         },
         "descRef": {
@@ -8791,6 +8796,12 @@
           "book": "vents-de-la-magie",
           "page": 122
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "contactALaMain": true
       }
     ]
   },
@@ -14402,7 +14413,6 @@
     },
     "family": "chaos",
     "opposed": {
-      "kind": "resist",
       "characteristic": "intelligence"
     }
   },
@@ -24223,7 +24233,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -26818,7 +26827,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -27995,7 +28003,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -32352,8 +32359,7 @@
     "subType": "Bête",
     "cn": 14,
     "range": {
-      "kind": "special",
-      "text": "Vous ou Contact"
+      "kind": "touch"
     },
     "target": {
       "kind": "special",
@@ -32417,7 +32423,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -37886,6 +37891,10 @@
               {
                 "op": "narrative",
                 "text": "Votre corps, vos cheveux et vos vêtements sont instantanément propres et présentables."
+              },
+              {
+                "op": "leverLEffetDurable",
+                "effet": "souille"
               }
             ]
           }

@@ -101,9 +101,8 @@ function mesurer(graine: number, site: Site) {
   } finally { o.partie.fermer(); }
 }
 
-if (import.meta.main) {
-  const premiere = Number(process.argv[2] ?? 1);
-  const nombre = Number(process.argv[3] ?? 16);
+/** Imprime le parcours de chaque site sous `nombre` graines à partir de `premiere`, une ligne JSON par partie. */
+export function equilibrer(premiere: number, nombre: number) {
   if (!Number.isSafeInteger(premiere) || !Number.isSafeInteger(nombre) || nombre < 1) throw new Error('Graine et nombre de parties entiers attendus');
   const cadence = preferenceDef('combat-cadence')!;
   const ancienne = cadence.get();

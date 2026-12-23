@@ -57,7 +57,7 @@ describe('Peur — les DEUX portes du RAW (Trait LDB 85 l.264-266 / Taille LDB 8
     const victime = at(mk('victime', 'heros', { size: 'grande', engagedWith: ['h'] }), 11, 10);
     const agresseur = at(mk('h', 'heros', { size: 'moyenne', engagedWith: ['victime'] }), 10, 10);
     expect(collectRoundEndPsych(getOf([agresseur, victime]), agresseur, 1))
-      .toEqual([{ kind: 'peur', sourceId: 'victime', sourceName: 'victime', indice: 1, prevDR: 0, sansPeur: false }]);
+      .toEqual([{ kind: 'peur', sourceId: 'victime', sourceName: 'victime', indice: 1, prevDR: 0, sansPeur: false, groupes: [] }]);
   });
 
   it('TAILLE : un allié FRÉNÉTIQUE ne vise que les ennemis — rien pour les siens', () => {
@@ -79,7 +79,7 @@ describe('Peur — les DEUX portes du RAW (Trait LDB 85 l.264-266 / Taille LDB 8
     const necro = at(mk('necro', 'heros'), 10, 10);
     const skel = at(mk('skel', 'heros', { causesPeur: 2 }), 11, 10);
     const get = getOf([necro, skel]);
-    expect(collectRoundEndPsych(get, necro, 1)).toEqual([{ kind: 'peur', sourceId: 'skel', sourceName: 'skel', indice: 2, prevDR: 0, sansPeur: false }]);
+    expect(collectRoundEndPsych(get, necro, 1)).toEqual([{ kind: 'peur', sourceId: 'skel', sourceName: 'skel', indice: 2, prevDR: 0, sansPeur: false, groupes: [] }]);
     expect(collectRoundEndPsych(get, skel, 1)).toEqual([]);
   });
 
@@ -87,7 +87,7 @@ describe('Peur — les DEUX portes du RAW (Trait LDB 85 l.264-266 / Taille LDB 8
     const hero = at(mk('h', 'heros', { size: 'moyenne' }), 10, 10);
     const spectre = at(mk('spectre', 'heros', { causesTerreur: 3 }), 11, 10);
     expect(collectRoundStartPsych(getOf([hero, spectre]), hero, 1))
-      .toEqual([{ kind: 'terreur', sourceId: 'spectre', sourceName: 'spectre', indice: 3, prevDR: 0, sansPeur: false }]);
+      .toEqual([{ kind: 'terreur', sourceId: 'spectre', sourceName: 'spectre', indice: 3, prevDR: 0, sansPeur: false, groupes: [] }]);
     const geant = at(mk('geant', 'heros', { size: 'enorme' }), 11, 10); // allié calme : aucune agression
     expect(collectRoundStartPsych(getOf([hero, geant]), hero, 1)).toEqual([]);
     expect(collectRoundEndPsych(getOf([hero, geant]), hero, 1)).toEqual([]);
@@ -97,6 +97,6 @@ describe('Peur — les DEUX portes du RAW (Trait LDB 85 l.264-266 / Taille LDB 8
     const hero = at(mk('h', 'heros', { size: 'moyenne' }), 10, 10);
     const ogre = at(mk('ogre', 'ennemi', { size: 'grande' }), 11, 10);
     expect(collectRoundEndPsych(getOf([hero, ogre]), hero, 1))
-      .toEqual([{ kind: 'peur', sourceId: 'ogre', sourceName: 'ogre', indice: 1, prevDR: 0, sansPeur: false }]);
+      .toEqual([{ kind: 'peur', sourceId: 'ogre', sourceName: 'ogre', indice: 1, prevDR: 0, sansPeur: false, groupes: [] }]);
   });
 });

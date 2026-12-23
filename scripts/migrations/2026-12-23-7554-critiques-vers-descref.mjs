@@ -19,8 +19,10 @@ const sansPoint = (row, fin) => ({ row, mots: [[fin, `${fin}.`]] });
 
 /** Les cases « Effets supplémentaires » d'une table : id de la rangée → sa clé de ligne au livre, la
  *  « Description », à défaut le « Résultat ». */
-const rangees = (document, ch, sec, lignes) => Object.fromEntries(Object.entries(lignes).map(([id, ligne]) =>
-  [`${document}.entries.${id}`, { ch, sec, secOcc: 1, col: 'Effets supplémentaires', ...(typeof ligne === 'string' ? { row: ligne } : ligne) }]));
+const rangees = (document, ch, sec, lignes) => Object.fromEntries(Object.entries(lignes).map(([id, ligne]) => {
+  const { row, mots } = typeof ligne === 'string' ? { row: ligne } : ligne;
+  return [`${document}.entries.${id}`, { ch, sec, secOcc: 1, row, col: 'Effets supplémentaires', mots }];
+}));
 
 export const ADRESSES = Object.freeze({
   'src/data/criticals.json': {

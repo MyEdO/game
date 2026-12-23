@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fourneau-de-cuisine"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brique",
+      "palette": "vet2",
+      "matiere": "prop--brique"
+    },
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "gres",
+      "palette": "vet1",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "ombre",
+      "palette": "cuir",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "braises",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "dbb6e13c5dbe842604db6835f7665bea14a2c7264e374dbdbdc7c8f51a67871f",
+    "octets": 457352
+  }
+}
