@@ -1061,7 +1061,20 @@
       }
     ],
     "resolver": "craftExtended",
-    "desc": "Plutôt que de courir les échoppes ou de passer commande auprès de quelqu'un pour faire le travail, vous pouvez confectionner votre propre équipement. *Artisanat* vous permet de créer de l'équipement du **Chapitre 11 : Guide de l'équipement** (ou toute autre chose que le MJ vous autorise à créer) si vous possédez les Compétences Métier appropriées. Pour cela, vous avez besoin des Outils de la profession, de matériaux de base, et d'un accès à un atelier adéquat. En général, les matières premières pour créer l'équipement de votre choix coûteront un quart du prix de l'équipement, et devront être achetées avant le début de l'Activité *Artisanat*.\n\nPour créer l'équipement, effectuez un Test **étendu de Métier**, dont la Difficulté est fixée par le MJ, généralement basé sur la Disponibilité de l'Équipement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artisanat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5589aa8cf1a1c84f"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -1138,7 +1151,20 @@
     },
     "difficulty": "difficile",
     "resolver": "learnTalent",
-    "desc": "C'est une chose d'acquérir une Compétence qui peut être facilement pratiquée, c'en est une autre d'apprendre quelque chose pour laquelle on n'a aucune aptitude. Cette Activité vous permet d'essayer d'apprendre un Talent en dehors de votre Carrière. Il n'y a aucune garantie que cette tentative réussisse, ce qui signifie qu'il y a de bonnes chances pour que vous échouiez dans l'apprentissage du Talent que vous espériez acquérir, dépensant en vain des PX et de l'argent.\n\nVous ne pouvez apprendre un Talent que si vous avez le tuteur approprié. Une fois que vous avez trouvé un tuteur, le prix pour apprendre le Talent est de 2D10 pistoles d'argent par 100PX que coûte l'achat du Talent. Tentez un Test **Difficile (-20)** en utilisant la Caractéristique ou la Compétence la plus pertinente pour le Talent, telle que déterminée par le MJ. Sur un succès, vous avez appris le Talent. Sinon, vous avez échoué cette fois-ci, mais pourrez essayer de nouveau avec une future Activité et gagnez un modificateur de +10 pour chaque tentative ratée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "apprentissage-particulier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "5d254608889bcf27"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -4975,7 +5001,20 @@
       "outsidePenalty": 1
     },
     "resolver": "dissensionScout",
-    "desc": "Si vous cherchez à créer des troubles sociaux, entreprenez l'Activité *Semer la dissension*. En discutant avec les citoyens locaux, en animant des réunions et en vous impliquant, vous pouvez orienter les conversations pour nourrir lentement la colère et le ressentiment envers un individu en particulier, un groupe ou une institution. Mais cela prend du temps, il faut donc deux Activités pour tenter de *Semer la dissension* (et cela sera aussi considéré comme une Activité *Revenus* si vous avez une Carrière d'Agitateur).\n\nPour entreprendre l'Activité, vous devez d'abord tenter un Test de **Ragot Accessible (+20)** pour comprendre qui sont les personnes influentes du coin.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "semer-la-dissension",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "8f034f1277303c05"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -5079,7 +5118,20 @@
     },
     "resolver": "dissensionEmeute",
     "maison": "Difficulté « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.242) — le RAW ne fixe aucune table, seulement deux exemples (Facile/Difficile) : `difficulty:'intermediaire'` est le repli maison, non cité par la source.",
-    "desc": "Sur un succès, tentez un Test de **Charme** dont la Difficulté est déterminée par la façon dont la cible peut être mal vue. Susciter la colère contre un noble oppresseur peut être un Test **Facile (+40)**, alors que soulever une foule pour protester contre les bonnes œuvres d'un hospice de Shallya peut être **Difficile (-20)**. Si vous échouez à l'un de ces Tests, l'Activité n'est pas un succès.\n\nSur un succès, vous trouverez plus facile de déchaîner le courroux des foules sur la cible de votre choix. Pendant votre prochaine aventure, vous pouvez tenter un Test de **Charme** pour rassembler une foule contre la même cible, dont la Difficulté sera déterminée par le MJ en fonction de la constitution de la foule.\n\nUn seul succès signifie que vous rassemblez suffisamment de citadins en colère pour accoster la cible, en criant des insultes, en demandant justice, en lançant des légumes et plus généralement en abordant le point central de leur colère. Un Succès Impressionnant ou Stupéfiant peut mener à des lynchages incontrôlables ou même à des tentatives d'incendies ! Un échec signifie que les gens n'ont pas l'envie de se révolter ; échouer de plusieurs DR peut signifier que la cible, ou ses sympathisants prennent connaissance de vos actions…\n\nUne fois que vous avez l'oreille d'une foule (entreprenant avec succès cette Activité), vous pouvez tenter de mobiliser la foule contre une cible différente pendant une aventure, bien que cela soit plus difficile, et que la Difficulté du Test de **Charme** soit plus élevée de deux niveaux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "semer-la-dissension",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "5f01c7debaa6c1f3"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "regle",

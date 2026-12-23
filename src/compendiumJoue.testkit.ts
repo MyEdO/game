@@ -86,7 +86,7 @@ import type { z } from 'zod';
  *  par son chemin et son message ; la session reste celle d'avant lui (`jouer`). */
 let pannes: string[] = [];
 
-/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
+/** La session `s` où le geste `geste` est joué, puis chaque chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
  *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `CORPUS.texte`) ; `s` elle-même si le geste, ou l'atelier qu'il
  *  laisse (`atelierDe`), lève, sa panne consignée (`pannes`). */
 function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompendium {
@@ -96,8 +96,10 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
     pannes.push(`${'chemin' in geste && geste.chemin ? geste.chemin.join('/') : geste.geste} : ${(e as Error).message}`);
     return s;
   }
-  const attendu = joue.source.chapitreEnAttente;
-  return attendu ? compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
+  for (let attendu = joue.source.chapitreEnAttente; attendu; attendu = joue.source.chapitreEnAttente) {
+    joue = compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) });
+  }
+  return joue;
 }
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */

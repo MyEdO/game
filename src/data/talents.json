@@ -1173,7 +1173,20 @@
         }
       ]
     },
-    "desc": "Vous êtes une sorte de touche-à-tout, capable de réparer presque n'importe quoi. Vous considérez toutes les Compétences Métier non magiques comme étant de Base lorsque vous réparez des objets cassés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bricoleur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "d6eb316f2df0a040"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2237,7 +2250,20 @@
         }
       ]
     },
-    "desc": "Vous êtes davantage en mesure de contrôler votre Frénésie en combat. Vous pouvez y mettre fin avec un Test de Calme réussi à la fin du Round.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "controle-de-la-frenesie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "aa6e65634fbd3d60"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2862,7 +2888,20 @@
         }
       ]
     },
-    "desc": "Vous êtes capable de déceler quand la magie réside dans un artefact. Vous pouvez tenter un Test d'Intuition pour n'importe quel artefact magique touché. Sur un succès, vous sentez que l'objet est magique ; de plus, chaque DR apprend également une règle spéciale spécifique concernant l'objet, s'il en possède. En principe, vous ne pouvez tenter ce Test qu'une seule fois par artefact touché.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "detection-d-artefact",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "4ce9cb804a18b267"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -3033,7 +3072,20 @@
         }
       ]
     },
-    "desc": "Vous comprenez instinctivement la langue Magick et êtes capable d'articuler rapidement les phrases les plus complexes sans erreur. Vous ne subissez pas d'Incantation Imparfaite si vous obtenez un double à un Test réussi de Langue (Magick).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "diction-instinctive",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b7638a30c4bbba71"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4133,7 +4185,20 @@
         }
       ]
     },
-    "desc": "Vous êtes habitué à faire valoir vos opinions et à les imposer. Si vous réussissez un Test de Charme pour débattre avec un adversaire, vous pouvez choisir soit d'utiliser le DR de votre lancer, soit le chiffre des unités obtenu sur votre dé. Donc, un lancer réussi de 24 peut être utilisé comme un DR de +4.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ergoteur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "2b105cae473688e7"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4410,7 +4475,20 @@
         }
       ]
     },
-    "desc": "Quand vous parlez pour défendre votre cause, votre situation ou votre religion, vos mots vibrent de passion et d'ardente ferveur. Vous pouvez doubler votre Sociabilité pour calculer le nombre de personnes que vous influencez avec votre Talent Orateur (voir page 142) quand vous défendez votre cause.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ferveur-ardente",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "276f5d84fdb8c5db"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4468,7 +4546,20 @@
       "raw": "Tout Test pour résister aux Puissances de la Ruine",
       "matches": []
     },
-    "desc": "Vous avez voué votre douleur au service de votre Dieu. Chaque jour, vous devez passer une demi-cloche (une demi-heure) à prier en continuant à vous infliger un nombre de Blessures égal à votre Niveau de Flagellant. Jusqu'à votre prochain repos, si vous possédez le Talent Frénésie, vous pouvez entrer en Frénésie immédiatement sans effectuer de Test.\n\nLe Talent Frénésie est ajouté à la liste des Talents de n'importe laquelle de vos Carrière. Si vous ne réussissez pas à vous flageller un jour donné, ou si vous permettez à votre chair meurtrie de guérir, vous ne pouvez dépenser aucune Résilience et aucune Détermination jusqu'à une nouvelle flagellation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flagellant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "6adc08405e6a6d25"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4592,7 +4683,20 @@
       "raw": "N'importe quel Test pour repérer les perturbateurs",
       "matches": []
     },
-    "desc": "Vous avez l'habitude de vous retrouver dans de mauvaises situations, et de préférence à vous en sortir. Vous pouvez tenter un Test d'Intuition pour repérer ceux qui cherchent à créer des problèmes ou à vous faire du mal, même si vous n'y avez normalement pas droit, à cause de Talents ou d'un Sort par exemple. Ce Test sera probablement opposé si les autres sont dissimulés, et le MJ peut préférer effectuer ce Test en votre nom pour que vous ne connaissiez pas le résultat en cas d'échec. Si les perturbateurs repérés engagent le combat, vous pouvez ignorer n'importe quel État Surpris qu'ils auraient en principe infligé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flairer-les-ennuis",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d736f9c0fcbbc753"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4654,7 +4758,20 @@
         }
       ]
     },
-    "desc": "Vous savez où frapper un adversaire pour le faire tomber rapidement. Vous ignorez la pénalité due à la désignation d'une Localisation pour frapper à la Tête quand vous utilisez une arme de Corps à corps avec l'Atout Assommante (voir page 297). De plus, vous considérez toutes les armes improvisées comme ayant l'Atout Assommante.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frappe-assommante",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "be2b2fb64ea11ecf"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4857,7 +4974,20 @@
         }
       ]
     },
-    "desc": "Vos réactions rapides vous ont permis de faire tomber de nombreux ennemis avant même qu'ils aient eu le temps de dégainer. Quand vous êtes Chargé, vous pouvez tenter un Test d'Initiative Intermédiaire (+0) pour gagner immédiatement une Attaque gratuite en dehors de la séquence de tours normale. Cette attaque est résolue avec n'importe quelle arme que vous tenez dans votre main principale. Vous pouvez effectuer autant de Frappes réactives pendant un Round que vous possédez de Niveaux dans ce Talent, mais pouvez seulement attaquer chaque individu Chargeant une seule fois.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frappe-reactive",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "17f06d1376bd4b82"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -5985,7 +6115,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un maître en politique et vous dénichez les conspirations partout où elles se cachent. Une fois par session, vous pouvez poser une question au MJ concernant une situation politique ou une organisation sociale complexe ; le MJ effectuera un Test d'Intelligence secret et vous fournira certaines observations sur la situation en se basant sur votre DR.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f05524a6173700a7"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -6076,7 +6219,20 @@
       "raw": "Recherche et Langue si la vitesse de lecture est importante Vous lisez les livres à une cadence effrénée.",
       "matches": []
     },
-    "desc": "Vous pouvez inverser un Test de Recherche raté si cela permet de le réussir. Si la vitesse à laquelle vous lisez est importante pendant un combat, un Test de Langue réussi vous permet de lire et de bien comprendre un nombre de pages par Round égal à votre DR plus votre niveau de Lecture rapide (minimum 1, même si vous avez raté le Test).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lecture-rapide",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "07c3076b390b96ca"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -6201,7 +6357,20 @@
         }
       ]
     },
-    "desc": "Vous pouvez comprendre ce que les gens disent en fixant simplement leurs lèvres ; vous n'avez pas besoin d'entendre ce qu'ils disent. Si vous disposez d'un point de vue dégagé sur le bas du visage du locuteur, vous pouvez tenter un Test de Perception pour comprendre ce qu'il dit.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lire-sur-les-levres",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dd34dfc1fa498a96"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7000,7 +7169,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un maître des jeux de dés, et tous ceux qui affirment que vous trichez ont clairement tort. Quand vous utilisez Pari ou Escamotage de façon réussie avec des dés, vous pouvez choisir soit d'utiliser le DR obtenu, soit le chiffre des unités du dé. Donc, un lancer réussi de 06 peut être utilisé comme un DR de +6. Si vous jouez à des jeux de dés réels pour représenter celui en jeu, lancez toujours un nombre de dés supplémentaires égal à votre niveau de Maîtrise des dés et choisissez les meilleurs résultats.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maitrise-des-des",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "73f96726a98877d5"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7552,7 +7734,20 @@
       "raw": "Charme et Ragot lors des fêtes, Résistance à l'alcool",
       "matches": []
     },
-    "desc": "Vous êtes un fêtard chevronné et vous savez comment vous amuser. Vous pouvez inverser le résultat de n'importe quel Test de Résistance à l'alcool raté si cela entraîne un succès.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "noctambule",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "98c64601f1fd7f86"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7818,7 +8013,20 @@
       "raw": "N'importe quel Test pour traquer ou capturer du gibier",
       "matches": []
     },
-    "desc": "Vous êtes un chasseur expérimenté et connaissez toutes les meilleures techniques pour trouver du gibier.\n\nQuand vous voyagez à travers des régions giboyeuses, vous êtes automatiquement capable de chasser suffisamment de gibier pour vous nourrir vous et un nombre de personnes égal à votre niveau d'Œil du chasseur, tant que vous avez le temps et l'équipement approprié. Vous pouvez fournir plus de nourriture encore en utilisant les règles normales de Recherche de nourriture (voir page 131).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il-du-chasseur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "d27c0f6aab6af029"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -10159,7 +10367,20 @@
       "raw": "N'importe quel Test pour détecter les Vents de Magie",
       "matches": []
     },
-    "desc": "Vous pouvez percevoir les Vents changeants de la Magie, qui soufflent depuis les Portes du Chaos jusqu'aux pôles du monde. Vous possédez à présent Seconde vue (voir page 233).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "seconde-vue",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f31cb8230e276554"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -11495,7 +11716,20 @@
         }
       ]
     },
-    "desc": "Vous êtes doué pour repérer et utiliser des pièges. Vous pouvez effectuer un Test de Perception pour en repérer automatiquement, sans avoir à prévenir le MJ de votre intention ; le MJ peut préférer effectuer ces Tests secrètement, à votre place.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trappeur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b52a4b5e87be405f"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -11935,7 +12169,20 @@
         }
       ]
     },
-    "desc": "Vous êtes doué pour jouer et gagner aux cartes, bien que vos méthodes puissent impliquer un peu de triche. Quand vous utilisez Pari ou Escamotage avec succès en jouant aux cartes, vous pouvez choisir, soit d'utiliser le DR obtenu, soit le chiffre des unités de votre dé. Donc, un succès de 28 peut être utilisé comme un DR de +8. Si vous jouez avec un jeu de cartes réel pour représenter ce qui se passe en jeu, vous pouvez recevoir un nombre supplémentaire de cartes par distribution égal à votre niveau de Tricheur, puis en défausser pour revenir à la taille de main appropriée avant chaque tour de jeu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tricheur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c0b53c734992c1f4"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -12110,7 +12357,20 @@
         }
       ]
     },
-    "desc": "Vous avez l'habitude d'analyser le champ de bataille pour prendre des décisions rapides, éclairées par les vagues changeantes du conflit. Vous pouvez effectuer un Test de Perception Intermédiaire (+0) pour ignorer la Surprise, modifié normalement par la situation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vigilance",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ad49a10c7270f50f"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -12437,7 +12697,20 @@
       "raw": "N'importe quel Test concernant les particularités locales",
       "matches": []
     },
-    "desc": "Vous êtes une âme curieuse qui a voyagé partout, et appris toutes sortes d'informations locales. Ajoutez Savoir (Région) à n'importe quelle Carrière que vous entamez. Si elle est déjà incluse dans la Carrière, vous pouvez acheter la Compétence deux fois – avec une Spécialisation différente chaque fois, telle qu'Altdorf, Vorbergland ou Ubersreik – pour 5 PX de moins par Augmentation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voyageur-aguerri",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7889b54110ab5dec"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
