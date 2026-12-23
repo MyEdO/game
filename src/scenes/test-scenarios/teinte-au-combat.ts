@@ -1,7 +1,7 @@
 import { arena } from '../../noyau/mapSpec';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { herosDeScenario } from './_heros';
@@ -22,9 +22,26 @@ import type { Scene } from '../../noyau/monde/scene';
 const HERO_START = { x: 3, y: 4 };
 export const TEINTE = 'aethyrique';
 
+const LAME_AETHYRIQUE: FicheDeHeros = {
+  speciesId: 'humains-reiklander',
+  parcours: { carrieres: { agitateur: 1 } },
+  id: 'lame-aethyrique',
+  label: 'Lame aethyrique',
+  initiales: { 'capacite-de-combat': 36, 'capacite-de-tir': 29, force: 29, endurance: 29, initiative: 40, agilite: 34, dexterite: 26, intelligence: 35, 'force-mentale': 29, sociabilite: 38 },
+  charAdvances: { 'capacite-de-tir': 2, intelligence: 2, sociabilite: 1 },
+  skills: [{ id: 'art', spec: 'ecriture', advances: 5 }, { id: 'charme', advances: 5 }, { id: 'marchandage', advances: 8 }, { id: 'metier', spec: 'imprimerie', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'savoir', spec: 'politique', advances: 5 }, { id: 'subornation', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 3 }, { id: 'calme', advances: 3 }],
+  talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'sens-de-l-orientation', times: 1 }, { id: 'tres-fort', times: 1 }, { id: 'affable', times: 1 }, { id: 'baratiner', times: 1 }],
+  trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'chapeau', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'dejeuner', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }, { id: 'marteau', qte: 1 }, { id: 'clou', qte: 1 }, { id: 'tract', spec: 'pile de prospectus', qte: 1 }],
+  spells: [],
+  fate: 4,
+  resilience: 2,
+  xp: 0,
+  motivation: 'Test',
+};
+
 /** La Lame aethyrique : l'épée teinte tenue, les brassards portés. */
 function lameAethyrique(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'agitateur', label: 'Lame aethyrique', motivation: 'Test', seed: 3456, id: 'lame-aethyrique' });
+  const h = heroDeFiche(LAME_AETHYRIQUE, idNeuf);
   const porte = (id: string) => {
     const it = itemFromTrappingById(id, idNeuf)!;
     it.equipped = true;

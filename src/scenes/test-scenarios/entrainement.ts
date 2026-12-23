@@ -11,7 +11,7 @@
  * vit, elle, dans le scénario Opéra.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { acquerirTalent } from '../../engine/careerSlots';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../../engine/items';
 import type { Combatant, ItemInstance } from '../../engine/types';
@@ -34,16 +34,26 @@ const MANNEQUIN: CustomStatblock = { type: 'statblock',
   traits: [],
 };
 
+const TIREUR: FicheDeHeros = {
+  speciesId: 'humains-reiklander',
+  parcours: { carrieres: { soldat: 1 } },
+  id: 'tr-tireur',
+  label: 'Tireur (entraînement)',
+  initiales: { 'capacite-de-combat': 31, 'capacite-de-tir': 37, force: 38, endurance: 29, initiative: 37, agilite: 28, dexterite: 28, intelligence: 30, 'force-mentale': 28, sociabilite: 32 },
+  charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+  skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 10 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'tambour', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'metier', spec: 'armurier', advances: 0 }, { id: 'ragot', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 3 }, { id: 'evaluation', advances: 3 }, { id: 'commandement', advances: 3 }],
+  talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'maitre-artisan', spec: 'armurier', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'dur-a-cuire', times: 1 }, { id: 'tireur-de-precision', times: 1 }],
+  trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+  spells: [],
+  fate: 4,
+  resilience: 2,
+  xp: 0,
+  motivation: 'Exercice',
+};
+
 /** Tireur humain : arbalète (Recharge 1 → modale de rechargement) + carreaux + LANTERNE portée (halo). */
 function tireur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
-  const h = createHero({ idNeuf,
-    speciesId: 'humains-reiklander',
-    careerId: 'soldat',
-    label: 'Tireur (entraînement)',
-    motivation: 'Exercice',
-    seed: 3101,
-    id: 'tr-tireur',
-  });
+  const h = heroDeFiche(TIREUR, idNeuf);
   const arb = itemFromTrappingById('arbalete', idNeuf, undefined, contexteDeNaissanceDObjet(h))!; // Recharge 1 + Empaleuse
   const carreaux = itemFromTrappingById('carreau', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   const lant = itemFromTrappingById('lanterne', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;

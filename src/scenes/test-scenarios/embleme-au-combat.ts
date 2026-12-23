@@ -1,7 +1,7 @@
 import { arena } from '../../noyau/mapSpec';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { herosDeScenario } from './_heros';
@@ -22,9 +22,26 @@ import type { Scene } from '../../noyau/monde/scene';
 const HERO_START = { x: 3, y: 4 };
 export const EMBLEME = 'taureau-rouge';
 
+const PORTE_ECU: FicheDeHeros = {
+  speciesId: 'humains-reiklander',
+  parcours: { carrieres: { soldat: 1 } },
+  id: 'porte-ecu',
+  label: 'Porte-écu',
+  initiales: { 'capacite-de-combat': 35, 'capacite-de-tir': 32, force: 32, endurance: 30, initiative: 34, agilite: 27, dexterite: 31, intelligence: 32, 'force-mentale': 31, sociabilite: 42 },
+  charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+  skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 8 }, { id: 'corps-a-corps', spec: 'base', advances: 10 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'fifre', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'divertissement', spec: 'chant', advances: 0 }, { id: 'metier', spec: 'brasseur', advances: 0 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'evaluation', advances: 5 }, { id: 'commandement', advances: 3 }, { id: 'projectiles', spec: 'arc', advances: 3 }],
+  talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'oreille-absolue', times: 1 }, { id: 'sens-aiguise', spec: 'odorat', times: 1 }, { id: 'maitre-artisan', spec: 'brasseur', times: 1 }, { id: 'tireur-de-precision', times: 1 }],
+  trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+  spells: [],
+  fate: 4,
+  resilience: 2,
+  xp: 0,
+  motivation: 'Test',
+};
+
 /** Le Porte-écu : épée et bouclier tenus, l'emblème de sa donnée. */
 function porteEcu(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Porte-écu', motivation: 'Test', seed: 3253, id: 'porte-ecu' });
+  const h = heroDeFiche(PORTE_ECU, idNeuf);
   const tenu = (id: string) => itemFromTrappingById(id, idNeuf)!;
   h.items = [tenu('arme-simple'), tenu('bouclier')];
   h.loadouts = undefined;

@@ -7,7 +7,7 @@
  * réparer/caréner/commerce). L'équipage = les PJ (MDG 14 l.39), chacun tenant son RÔLE.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
@@ -17,25 +17,92 @@ import type { Scene } from '../../noyau/monde/scene';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
+const FICHES = {
+  capitaine: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { soldat: 1 } },
+    id: 'mar-cap',
+    label: 'Capitaine Brenner',
+    initiales: { 'capacite-de-combat': 31, 'capacite-de-tir': 30, force: 28, endurance: 29, initiative: 32, agilite: 29, dexterite: 38, intelligence: 37, 'force-mentale': 38, sociabilite: 36 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+    skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 8 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'fifre', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 3 }, { id: 'savoir', spec: 'reikland', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'tireur-de-precision', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+    xp: 0,
+    motivation: 'Test',
+  },
+  timoniere: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { chasseur: 1 } },
+    id: 'mar-timo',
+    label: 'Timonière Hilda',
+    initiales: { 'capacite-de-combat': 37, 'capacite-de-tir': 33, force: 33, endurance: 31, initiative: 28, agilite: 40, dexterite: 29, intelligence: 28, 'force-mentale': 42, sociabilite: 37 },
+    charAdvances: { force: 2, endurance: 2, dexterite: 1 },
+    skills: [{ id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'piegeage', advances: 5 }, { id: 'projectiles', spec: 'fronde', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'betes-sauvages', advances: 5 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'metier', spec: 'chandelier', advances: 0 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 5 }, { id: 'marchandage', advances: 3 }, { id: 'calme', advances: 3 }, { id: 'soin-aux-animaux', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'maitre-artisan', spec: 'chandelier', times: 1 }, { id: 'costaud', times: 1 }, { id: 'bon-marcheur', spec: 'deserts', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'ration', qte: 1 }, { id: 'piege-a-animaux', spec: 'assortiment de différents', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'bottes', qte: 1 }, { id: 'cape', spec: 'épaisse', qte: 1 }, { id: 'fronde', qte: 1 }, { id: 'projectile-de-pierre', qte: 10 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+    xp: 0,
+    motivation: 'Test',
+  },
+  navigateur: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { erudit: 1 } },
+    id: 'mar-navi',
+    label: 'Navigateur Ansmann',
+    initiales: { 'capacite-de-combat': 27, 'capacite-de-tir': 33, force: 36, endurance: 28, initiative: 29, agilite: 29, dexterite: 37, intelligence: 35, 'force-mentale': 37, sociabilite: 28 },
+    charAdvances: { endurance: 2, intelligence: 2, 'force-mentale': 1 },
+    skills: [{ id: 'divertissement', spec: 'narration', advances: 5 }, { id: 'langue', spec: 'classique', advances: 5 }, { id: 'marchandage', advances: 5 }, { id: 'pari', advances: 5 }, { id: 'ragot', advances: 8 }, { id: 'recherche', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'savoir', spec: 'magie', advances: 5 }, { id: 'evaluation', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 3 }, { id: 'corps-a-corps', spec: 'base', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'lire-ecrire', times: 1 }, { id: 'resistance', spec: 'poisons-ingeres', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'noctambule', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }, { id: 'parchemin', qte: 3 }, { id: 'alcool', qte: 1 }, { id: 'livre', qte: 1 }, { id: 'lettre-de-recommandation', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+    xp: 0,
+    motivation: 'Test',
+  },
+  vigie: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { eclaireur: 1 } },
+    id: 'mar-vigie',
+    label: 'Vigie Perla',
+    initiales: { 'capacite-de-combat': 30, 'capacite-de-tir': 33, force: 29, endurance: 35, initiative: 43, agilite: 37, dexterite: 33, intelligence: 36, 'force-mentale': 28, sociabilite: 34 },
+    charAdvances: { endurance: 2, initiative: 2, agilite: 1 },
+    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 8 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'region', advances: 5 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 3 }, { id: 'commandement', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'attirant', times: 1 }, { id: 'reflexes-foudroyants', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'vivacite', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'ration', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'veste-de-cuir', qte: 1 }, { id: 'bottes', spec: 'robustes', qte: 1 }, { id: 'cape', qte: 1 }, { id: 'corde', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+    xp: 0,
+    motivation: 'Test',
+  },
+} satisfies Record<string, FicheDeHeros>;
+
 /** Quatre marins couvrant les RÔLES d'équipage essentiels des Tests de voyage (MDG 14) : Capitaine
  *  (Progression), Timonier/Mousse (Manœuvre/Affaler/Entretien), Navigateur (Orientation), Vigie
  *  (Perception au phare). `shipRole` ÉPINGLE le rôle de chacun pour un défaut d'équipage lisible. */
 function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const cap = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Capitaine Brenner', motivation: 'Test', seed: 4801, id: 'mar-cap' });
+  const cap = heroDeFiche(FICHES.capitaine, idNeuf);
   cap.shipRole = 'capitaine';
   renforcerCompetence(cap, 'commandement', 50, undefined, cat);
   renforcerCompetence(cap, 'voile', 40, 'cogue', cat);
   cap.items = [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!];
   cap.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const timo = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Timonière Hilda', motivation: 'Test', seed: 4802, id: 'mar-timo' });
+  const timo = heroDeFiche(FICHES.timoniere, idNeuf);
   timo.shipRole = 'timonier';
   renforcerCompetence(timo, 'voile', 55, 'cogue', cat);
   renforcerCompetence(timo, 'ramer', 45, undefined, cat);
   renforcerCompetence(timo, 'metier', 40, 'charpentier', cat); // entretien de la coque au soir
   timo.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
-  const navi = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Navigateur Ansmann', motivation: 'Test', seed: 4803, id: 'mar-navi' });
+  const navi = heroDeFiche(FICHES.navigateur, idNeuf);
   navi.shipRole = 'navigateur';
   renforcerCompetence(navi, 'orientation', 55, undefined, cat);
   renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 13 l.335)
@@ -46,7 +113,7 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   navi.spells = ['bienfait-de-bel-shanaar'];
   navi.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const vigie = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Vigie Perla', motivation: 'Test', seed: 4804, id: 'mar-vigie' });
+  const vigie = heroDeFiche(FICHES.vigie, idNeuf);
   vigie.shipRole = 'vigie';
   renforcerCompetence(vigie, 'perception', 55, undefined, cat);
   renforcerCompetence(vigie, 'voile', 35, 'cogue', cat);
