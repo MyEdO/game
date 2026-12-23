@@ -67,9 +67,12 @@ export const capacitesDeLArmureA = (c: Porteur, loc: HitLocation, cat: Catalogue
 /** Les objets que `c` tient ou porte en service (`isHeld`), hors les pièces d'armure. */
 const objetsTenus = (c: Porteur): ItemInstance[] => (c.items ?? []).filter((i) => isHeld(c, i) && !i.destroyed && i.kind !== 'armor');
 
-/** Le DR que `c` gagne à dissiper un Projectile magique : le meilleur des objets qu'il tient. ADE II 04 l.395 */
-export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): number =>
-  Math.max(0, ...objetsTenus(c).flatMap((i) => qualitesEnVigueur(c, i, cat).map((q) => q.caps?.drContreLesProjectilesMagiques ?? 0)));
+/** Le DR que `c` gagne à dissiper un Projectile magique : celui du meilleur des objets qu'il tient, et la Qualité qui le donne. ADE II 04 l.395 */
+export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): { objet: ItemInstance; qualite: string; dr: number } | undefined =>
+  objetsTenus(c)
+    .flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => (q.caps?.drContreLesProjectilesMagiques
+      ? [{ objet, qualite: q.id, dr: q.caps.drContreLesProjectilesMagiques }] : [])))
+    .sort((a, b) => b.dr - a.dr)[0];
 
 /** Les sauvegardes qu'offrent à `c` les objets qu'il porte contre un coup à `loc` : une pièce d'armure là où elle est
  *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 04 l.353, l.368, l.370, l.395 */
