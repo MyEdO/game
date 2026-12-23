@@ -31,6 +31,8 @@
 - [Implémente (refs code)](#implémente-refs-code)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
+- Embarcations de l'Empire (MSRC)
+- Améliorer un bateau fluvial (MSRC)
 - Navires — profil et Caractéristiques (MDG) : Caractéristiques de bateau (Coût, Équipage, Voiles/Avirons M (É), Man, Taille, E/BE, B/BB, Contenance), table de surcharge, Traits vs Améliorations
 - Construction navale (MDG) : 4 étapes (Taille → propulsion ±2 M / min 3 → coût-Manœuvre → coût-vitesse), tables standard et de coût
 - Traits de navire (MDG) : Peu maniable, Renforcé, Robuste, Solide (effets E/B/Contenance/DR + modif. coût)
@@ -646,9 +648,341 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 <!-- MDG-INTEGRATION -->
 
+## Embarcations de l'Empire (MSRC)
+
+### Règle
+
+#### Le bateau › Quelques bateaux
+
+| Bateau | Prix | Enc | Porte | Mouv. | Long. |
+|---|---|---|---|---|---|
+| Barque | 6 CO | 25 | 60 | 4 | 5 m |
+| Esquif de pêche | 45 CO | 35 | 120 | 6 | 10 m |
+| Barge moyenne | 225 CO | 100 | 300 | 8 | 15 m |
+| Grande barge | 445 CO | 180 | 500 | 6 | 25 m |
+| Bateau de patrouille | 655 CO | 420 | 80 | 9 | 20 m |
+
+(MSRC 07 l.172-178, MSRC 07 l.182)
+
+| Bateau | Avance à | E | B | Dispo. |
+|---|---|---|---|---|
+| Barque | rames | 35 | 10 | Limitée |
+| Esquif de pêche | rames, voile | 40 | 20 | Limitée |
+| Barge moyenne | rames, voile | 45 | 60 | Rare |
+| Grande barge | rames, voile | 45 | 90 | Rare |
+| Bateau de patrouille | rames, voile | 60 | 120 | Exotique |
+
+(MSRC 07 l.172-178)
+
+**Le bateau de patrouille** a 1 PA et un bélier, déjà comptés. (MSRC 07 l.180)
+
+### Preuves
+
+> « \*Les bateaux de patrouille sont renforcés par un placage en bronze qui leur offre 1 Point d'Armure. Ils sont également équipés d'un bélier. Les malus à la vitesse de mouvement et au Chargement sont déjà calculés dans le profil. » — `MSRC 07 l.180`
+
+> « \*\*Ici, Encombrement veut dire le poids et le volume du bateau. Le Chargement est le nombre de Points d'Encombrement que le bateau peut » — `MSRC 07 l.182`
+
+Table des embarcations : `MSRC 07 l.172-178`.
+
+---
+
+## Améliorer un bateau fluvial (MSRC)
+
+### Règle
+
+#### Améliorer › Coque
+
+**Le poids compte.** Chaque point d'Encombrement ajouté en retire un à ce que porte le bateau. (MSRC 12 l.5)
+
+| Pour 10 m de long | Prix | Enc |
+|---|---|---|
+| Blindage de bronze | 150 CO | +115 |
+| Blindage de fer | 200 CO | +100 |
+| Coque de course | 220 CO | −50 |
+| Lissage | 40 CO | 0 |
+
+(MSRC 12 l.11, MSRC 12 l.13, MSRC 12 l.23, MSRC 12 l.25, MSRC 12 l.42, MSRC 12 l.44)
+
+- **Blindage de bronze** : 1 PA. À gratter tous les trois mois, sinon −1 de Mouvement et −10 aux Tests de Navigation. (MSRC 12 l.17)
+- **Blindage de fer** : 2 PA. À gratter tous les mois, sinon le même malus, et il ne protège plus. (MSRC 12 l.19)
+- **Lissage** : +1 de Mouvement. Une semaine de chantier au moins. Réparer coûte moitié plus cher, sinon l'effet se perd. (MSRC 12 l.46, MSRC 12 l.48)
+- **Coque de course** : deux fois plus vite. Réparer coûte le double, et tout Test de réparation monte d'un cran. (MSRC 12 l.27, MSRC 12 l.37)
+
+**Avec une coque de course, Test de Navigation (−10) toutes les heures.** (MSRC 12 l.35)
+
+| Raté, à | Vitesse |
+|---|---|
+| 0 à −3 DR | normale |
+| −4 ou −5 DR | la moitié |
+| −6 DR ou moins | la moitié, jusqu'à une réparation à la moitié du prix de la coque |
+
+(MSRC 12 l.35)
+
+#### Améliorer › Direction, cabine et voiles
+
+| Prix, en CO | Barque | Esquif | Barge moy. | Gr. barge |
+|---|---|---|---|---|
+| Allégement | 20 | 50 | 150 | 250 |
+| Bélier | – | 15 | 30 | 60 |
+| Bouteur | 8 | 30 | 60 | 120 |
+| Clinfoc | 5 | 20 | 40 | 80 |
+| Gréement de course | 8 | 30 | 60 | 120 |
+| Murs blindés | 15 | 60 | 120 | 300 |
+| Plat-bord | 5 | 15 | 30 | 45 |
+| Ralentisseurs | 10 | 45 | 75 | 140 |
+| Safran | 5 | 25 | 50 | 120 |
+
+(MSRC 12 l.54, MSRC 12 l.62, MSRC 12 l.70, MSRC 12 l.80, MSRC 12 l.107, MSRC 12 l.115, MSRC 12 l.125, MSRC 12 l.133, MSRC 12 l.207)
+
+| Encombrement | Barque | Esquif | Barge moy. | Gr. barge |
+|---|---|---|---|---|
+| Allégement | −10 | −15 | −45 | −80 |
+| Bélier | – | 30 | 60 | 120 |
+| Bouteur | 5 | 35 | 55 | 95 |
+| Clinfoc | 5 | 25 | 45 | 70 |
+| Gréement de course | 5 | 15 | 25 | 50 |
+| Murs blindés | 15 | 40 | 80 | 160 |
+| Plat-bord | 5 | 20 | 35 | 60 |
+| Ralentisseurs | 15 | 40 | 50 | 110 |
+| Safran | 5 | 20 | 40 | 80 |
+
+(MSRC 12 l.56, MSRC 12 l.64, MSRC 12 l.72, MSRC 12 l.82, MSRC 12 l.109, MSRC 12 l.117, MSRC 12 l.127, MSRC 12 l.135, MSRC 12 l.209)
+
+**Un bateau de patrouille** compte comme une barge moyenne, sauf pour le bélier : il l'a déjà. (MSRC 12 l.54, MSRC 07 l.180)
+
+- **Allégement** : plus de cabine, et 75 % de cargaison en plus. Un bateau construit ainsi coûte 75 % du prix. (MSRC 12 l.119)
+- **Bélier** : 5 PA à la proue. Quand tu percutes, l'autre bateau prend tous les Dégâts. (MSRC 12 l.211)
+- **Bouteur** : +20 aux Tests de Navigation avec une personne à chaque gouvernail, −1 de Mouvement. (MSRC 12 l.66)
+- **Cabine de luxe**, 155 CO et 40 Enc : +10 aux Tests de Sociabilité à l'intérieur, si le MJ l'accepte. (MSRC 12 l.99, MSRC 12 l.101, MSRC 12 l.103)
+- **Clinfoc** : 5 % de mieux vent arrière, rien de côté, malus doublé par vent contraire. Il allonge le bateau de 10 %. (MSRC 12 l.129)
+- **Gréement de course**, clinfoc compris : 10 % de mieux vent arrière ou de côté, 5 % de moins de malus par vent contraire. −10 aux Tests de Navigation, et Dégâts doublés au gréement. (MSRC 12 l.137, MSRC 12 l.140)
+- **Murs blindés** : un abri complet, tir à (−30) contre qui est derrière. (MSRC 12 l.85)
+- **Plat-bord** : un abri moyen à qui s'accroupit, tir à (−20). (MSRC 12 l.111)
+- **Ralentisseurs** : 1 ou 2 de Mouvement en moins contre le courant, en plus dans son sens. (MSRC 12 l.74)
+- **Safran** : ajoute à chaque Test de Navigation un Test de Force. Réussi, ses DR s'additionnent. À −6 DR ou sur une Maladresse, tu passes par-dessus bord. (MSRC 12 l.58)
+- **Sabord**, 15 CO le petit, 85 CO le grand : tu tires à l'abri. L'ouvrir ou le fermer prend une Action. (MSRC 12 l.91, MSRC 12 l.95)
+
+#### Améliorer › Rames
+
+- **Dame de nage fermée**, 5 CO et 5 Enc pièce : la rame ne sort plus de son crochet. Sans elle, un Test de Ramer raté coûte une Action pour la remettre. (MSRC 12 l.146, MSRC 12 l.148, MSRC 12 l.150)
+- **Cuillère**, 5 CO pièce : pour aller plus vite, Test de Force. Réussi, le bateau gagne ton Bonus de Force en mètres ce Round. (MSRC 12 l.154, MSRC 12 l.158)
+
+#### Améliorer › Armes montées
+
+| Arme | Prix | Enc | Portée | Dégâts | Rech. |
+|---|---|---|---|---|---|
+| Baliste | 30 CO | 20 | 100 | +12 | 3 |
+| Petit canon | 40 CO | 30 | 50 | +10 | 4 |
+| Canon moyen | 100 CO | 50 | 75 | +14 | 6 |
+| Petite catapulte | 20 CO | 25 | 50 | +10 | 3 |
+| Catapulte moy. | 40 CO | 40 | 75 | +15 | 3 |
+| Fusil à salve | 10 CO | 5 | 50 | +9 | 7 |
+| Mortier | 50 CO | 50 | 30 | +20 | 4 |
+| Pierrier | 20 CO | 5 | 30 | +15 | 4 |
+
+(MSRC 12 l.223-232)
+
+| Arme | Atouts et Défauts |
+|---|---|
+| Baliste | Pointue, Empaleuse, Perforante |
+| Petit canon | Explosion 2, Dévastatrice, Dangereuse |
+| Canon moyen | Explosion 3, Dévastatrice, Dangereuse |
+| Catapultes | Dévastatrice, Percutante, Imprécise |
+| Fusil à salve | Explosion 2, Dangereuse |
+| Mortier | Explosion 5, Dévastatrice, Percutante, Dangereuse |
+| Pierrier | Explosion 2, Dangereuse |
+
+(MSRC 12 l.223-232)
+
+**La Compétence.** Projectiles (Ingénierie). Balistes et catapultes n'ont pas l'Atout À Poudre noire. (MSRC 12 l.234)
+
+- **Canon** : il ne pivote pas, il tire droit devant lui. (MSRC 12 l.185)
+- **Catapulte et mortier** : deux ou trois Actions pour les tourner, trois pour un mortier ou une catapulte moyenne. (MSRC 12 l.189, MSRC 12 l.195)
+- **Fusil à salve** : à chaque tir, Test de Résistance (+20), ou 1 Blessure par DR négatif. À −6 DR ou moins, une Blessure Critique au bras. (MSRC 12 l.219)
+- **Fourquine**, 1 CO : +10 au tir pour un fusil long. Une Action pour le reposer dessus après la recharge. (MSRC 12 l.199, MSRC 12 l.203)
+- **Arme cachée** : 10 % de plus en prix et en poids. (MSRC 12 l.164)
+
+#### Améliorer › Munitions de canon
+
+- **Boulet** : Percutante. (MSRC 12 l.178)
+- **Mitraille** : Explosion 5. (MSRC 12 l.180)
+- **Boulet chaîné** : aucun Atout, mais une Blessure Critique au gréement si tu réussis avec 4 DR ou plus. (MSRC 12 l.182)
+
+#### Améliorer › Vapeur et magie
+
+**Un moteur à vapeur**, 500 CO et 200 Enc : le Mouvement normal du bateau, quel que soit le vent. Test de Métier (Ingénieur) à la place de Navigation. Il prend la moitié de la place, avec une semaine de charbon ou deux jours de bois. (MSRC 12 l.249, MSRC 12 l.251, MSRC 12 l.253, MSRC 12 l.255)
+
+**Une panne** : sur un double ou à −6 DR quand le Test est raté, ou sur une Blessure Critique à la coque. (MSRC 12 l.255)
+
+Table : MSRC 12 l.260-265
+
+**Un enchantement**, rare, cher et passager : +3 de Mouvement, ou plus rien qui ralentisse le bateau, ou les deux. (MSRC 12 l.241)
+
+### Preuves
+
+> « Les bateaux standard qui figurent p. 32-33 représentent les embarcations types que vous pouvez rencontrer sur les voies fluviales de l'Empire. Cependant, toutes sortes de modifications peuvent être apportées à un bateau, si on en a les moyens. Ces modifications peuvent ajouter à l'Encombrement du véhicule : pour chaque Point d'Encombrement ajouté, le véhicule perd un point de Chargement. » — `MSRC 12 l.5`
+
+> « Une fine couche de bronze ou de fer ajoute respectivement 1 ou 2 Points d'Armure à la coque d'un bateau, mais augmente son poids et nécessite un entretien régulier, qui consiste à sortir complètement le bateau de l'eau pour gratter la coque. » — `MSRC 12 l.15`
+
+> « **Bronze :** 1 PA ; doit être gratté au moins une fois tous les trois mois pour éviter que l'oxydation ne fasse apparaître des irrégularités à la surface de la coque et qu'elle ne se recouvre d'algues, ce qui augmenterait la traînée et réduirait la maniabilité du bateau (-1 M, -10 aux Tests de **Navigation**). La valeur d'armure du blindage ne serait cependant pas affectée. » — `MSRC 12 l.17`
+
+> « **Fer :** 2 PA ; doit être gratté au moins une fois par mois pour éviter l'apparition de taches de rouille, ce qui augmenterait la traînée et réduirait la maniabilité du bateau (-1 M, -10 aux Tests de **Navigation**). Si ce processus d'entretien n'est pas respecté, alors le blindage rouille et perd toute sa valeur d'armure. » — `MSRC 12 l.19`
+
+> « Comme tout le monde le sait, les nobles les plus riches sont de fervents passionnés de concours et de paris. Dans le but de surpasser leurs pairs, certains propriétaires de bateaux nantis ont dépensé sans compter dans la recherche et l'artisanat afin de concevoir une coque de bateau parfaitement taillée pour la vitesse. Une coque de course est lisse comme le verre et possède une forme ingénieusement pensée pour réduire la traînée au strict minimum, ce qui permet au bateau de se déplacer avec une rapidité équivalente à deux fois sa vitesse de Mouvement normale. » — `MSRC 12 l.27`
+
+> « Cependant, un bateau doté d'une coque de course est difficile à manier, et nécessite de faire un Test de **Navigation Complexe (–10)** toutes les heures. Si le résultat est un Échec Minime (0 ou -1 DR) ou Normal (-2 ou -3 DR), la vitesse de Mouvement n'excède pas la vitesse normale du bateau ; si c'est un Échec Impressionnant (–4 ou -5 DR), la vitesse de Mouvement normale est réduite de moitié ; si c'est un Échec Stupéfiant (–6 DR), la coque est endommagée et le bateau ne peut plus aller plus vite que la moitié de sa vitesse de Mouvement normale jusqu'à ce qu'il soit réparé pour un prix égal à la moitié du coût de la coque (mentionné précédemment). » — `MSRC 12 l.35`
+
+> « Les réparations ordinaires effectuées sur une coque de course coûtent le double du prix mentionné p. 30, et nécessitent un savoir-faire avancé : tous les Tests nécessaires pour réparer le bateau sont un degré de difficulté au-dessus de la normale. » — `MSRC 12 l.37`
+
+> « Moins radical qu'une coque de course, ce procédé consiste à lisser la coque d'un bateau à l'aide de sable et de pierres abrasives, afin d'éliminer les irrégularités qui risqueraient d'augmenter la traînée. Un premier lissage nécessite au moins une semaine de travail dans un chantier naval et ajoute au bateau +1 M. » — `MSRC 12 l.46`
+
+> « Toute réparation effectuée sur une coque lissée coûte 50 % plus cher que pour une coque normale (voir p. 30) ; opter pour des réparations moins coûteuses, c'est perdre les avantages conférés par le lissage. » — `MSRC 12 l.48`
+
+> « Un safran permet de mieux diriger un bateau, mais nécessite la présence d'un barreur athlétique pour le manier en raison de la résistance accrue de l'eau. Tous les Tests de **Navigation** réalisés pour diriger le bateau doivent s'accompagner d'un Test de **Force** ; si le Personnage réussit le Test de **Force**, les DR de celui-ci peuvent être additionnés à ceux du Test de **Navigation**. Il n'y a pas de pénalité si le résultat de ce Test de **Force** supplémentaire est un Échec normal. Cependant, un Échec Stupéfiant ou une Maladresse résultera en un violent mouvement du gouvernail qui enverra le malheureux barreur par-dessus bord ! » — `MSRC 12 l.58`
+
+> « Pour une maniabilité maximale, un gouvernail auxiliaire appelé bouteur peut être ajouté à la proue du bateau. Cet ajout réduit la vitesse de Mouvement du bateau de –1, mais avec deux barreurs bien entraînés assignés à chaque gouvernail, tous les Tests de **Navigation** réalisés pour diriger le bateau reçoivent un bonus de +20. » — `MSRC 12 l.66`
+
+> « Cet appareil consiste en deux larges volets de bois qui peuvent être dépliés de chaque côté du bateau. Lorsque le bateau remonte une rivière, le déploiement des ralentisseurs augmente la traînée et réduit la vitesse de Mouvement de 1–2 points, selon qu'ils ont été partiellement ou complètement déployés. Lorsque le bateau navigue dans le sens du courant, ils permettent d'augmenter sa vitesse de Mouvement d'un nombre de points identiques. » — `MSRC 12 l.74`
+
+> « Les murs d'une cabine ou de toute autre superstructure sont blindés à l'aide de plaques de fer. Tout Personnage ou PNJ situé derrière un mur blindé bénéficie d'une couverture totale (**WFJDR**, p. 161) rendant les tirs de projectiles contre lui Très Difficile. » — `MSRC 12 l.85`
+
+> « Les sabords sont des ouvertures pratiquées dans le pavois (voir ci-après) ou dans les murs d'une superstructure et fermées par un volet, qui servent à tirer avec une arme à projectiles tout en restant à couvert. Les sabords larges permettent l'utilisation de canons, de balistes et autres armes lourdes manœuvrées par les membres de l'équipage, tandis que les petits sabords sont réservés aux armes à feu individuelles, aux arcs et aux arbalètes. Ouvrir ou fermer un sabord nécessite une action. » — `MSRC 12 l.95`
+
+> « Les nantis de l'Empire aiment voyager confortablement, et les cabines que l'on peut trouver sur le bateau d'un noble sont très différentes de celles d'un navire de commerce ou d'un navire à passagers. Pour le prix indiqué ci-dessus et à condition de disposer d'un espace équivalent à celui occupé par deux cabines ordinaires, vous pourrez naviguer sur les rivières de l'Empire confortablement et avec classe. À la discrétion du MJ, tous les Tests de **Sociabilité** réalisés par le propriétaire d'une cabine de luxe bénéficient d'un bonus de +10, à condition qu'ils soient réalisés à l'intérieur de la cabine en question. » — `MSRC 12 l.103`
+
+> « La coque est surélevée au-dessus du pont, environ à hauteur de taille pour un personnage humain. En plus d'empêcher les vagues hautes de noyer le pont du bateau, le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont (**WFJDR**, p. 161) et les tirs de projectiles contre lui sont rendus Difficiles. » — `MSRC 12 l.111`
+
+> « Un bateau peut être débarrassé de toutes ses cabines et superstructures afin de le rendre plus léger ou de maximiser l'espace de chargement. Réaliser ce procédé sur un bateau standard coûte le prix indiqué ci-dessus ; construire un bateau dénué de cabines ou superstructures coûte 75 % du prix d'un bateau normal. Le poids du bateau est réduit comme indiqué ci-dessus, et l'espace de chargement est augmenté de 75 % par rapport à la capacité normale. » — `MSRC 12 l.119`
+
+> « Un clinfoc est une voile supplémentaire située à la proue et qui nécessite un beaupré pour être ajoutée au bateau, augmentant sa longueur de 10 %. Gonflé par un vent arrière, le clinfoc accorde au bateau un bonus de vitesse de Mouvement de +5 % par rapport à la valeur indiquée dans le Tableau des vents (p. 28). Il est inutile en cas de vent de côté, et double le malus à la vitesse de Mouvement en cas de vent contraire. » — `MSRC 12 l.129`
+
+> « En plus d'avoir développé la coque de course (voir ci-avant), les propriétaires de bateaux nantis de l'Empire, ou plutôt, les talentueux constructeurs de bateaux à leur service, ont inventé un système de voiles et de gréements pensé spécifiquement pour la vitesse, au détriment d'une certaine solidité. Un gréement de course accorde un bonus de vitesse de Mouvement de +10 % par rapport à la valeur indiquée dans le Tableau des vents (p. 28), mais seulement en cas de vent arrière ou de vent de côté. En cas de vent contraire, le malus à la vitesse de Mouvement est réduit de -5 %. Le gréement de course inclut un clinfoc (voir ci-avant), et les avantages des deux ne sont pas cumulables. » — `MSRC 12 l.137`
+
+> « Cependant, cette rapidité a un prix. Ce gréement de course complexe nécessite un équipage expérimenté pour le manier, ce qui impose un malus de –10 à tous les Tests de **Navigation**, pour piloter le bateau. De plus, tous les coups infligés au gréement causent le double de Dégâts. » — `MSRC 12 l.140`
+
+> « Une dame de nage est une sorte de crochet qui sert à maintenir l'aviron en place sur un bateau à rames. La plupart sont soit sculptées directement dans le bois de la coque et ont une forme de C, soit des pièces en métal en forme de U qui pivotent pour accompagner le mouvement de l'aviron. Dans les deux cas, l'aviron peut sortir de la dame de nage si le rameur échoue à un Test de **Ramer**, et il faut dépenser une action pour le replacer correctement avant de continuer à ramer. Les dames de nage fermées empêchent ce genre d'incidents de se produire. L'aviron peut être glissé dans un trou pratiqué dans la coque, ou attaché à une dame de nage ordinaire grâce à des lanières de cuir, mais dans tous les cas, il ne risque plus de sortir. » — `MSRC 12 l.150`
+
+> « Les avirons standards sont dotés de pelles longues et fines, qui conviennent à la plupart des usages. Les cuillères, comme leur nom l'indique, possèdent une pelle plus courte, plus large et courbée, qui exerce donc plus de pression sur l'eau. Cependant, leur bon maniement requiert davantage de force. Avec une cuillère, un rameur peut avoir à faire un Test de **Force** si l'on souhaite que le bateau aille plus vite, et s'il réussit, il peut ajouter son Bonus de Force en mètres à la vitesse de Mouvement du bateau pour ce Round. » — `MSRC 12 l.158`
+
+> « Certains pirates, et autres équipages souhaitant paraître inoffensifs dissimulent les armes montées de leur bateau derrière des sabords et à l'intérieur de fausses caisses, ne les dévoilant que lorsqu'ils sont prêts à passer à l'action. Toutes les armes figurant dans cette section peuvent être cachées, mais leur prix et leurs points d'encombrement augmentent alors de 10 %. » — `MSRC 12 l.164`
+
+> « Le **boulet** est un boulet de canon standard, qui pulvérise sa cible avec une efficacité redoutable. Un canon chargé avec un boulet gagne l'Atout d'arme Percutante. C'est la munition idéale pour endommager ou couler un autre bateau, ou détruire un bâtiment. » — `MSRC 12 l.178`
+
+> « La **boîte à mitraille** est un sac rempli de balles de plomb qui transforme le canon en une sorte de fusil géant. Un canon chargé avec une boîte à mitraille gagne l'Atout d'arme Explosion 5. C'est une munition destinée à être utilisée contre un groupe d'ennemis, pour nettoyer le pont d'un bateau avant de l'aborder, par exemple. » — `MSRC 12 l.180`
+
+> « Le **boulet chaîné** est constitué de deux boulets reliés par une chaîne. Tiré par un canon, il fend l'air et lamine les cibles peu solides ou s'enroule violemment autour des plus résistantes. Un canon chargé avec un boulet chaîné ne gagne aucun Atout, mais inflige un Coup Critique automatique au gréement d'un bateau si le Test de **Projectiles** est réussi avec un Succès Impressionnant (+4 DR) ou mieux. Les boulets chaînés sont conçus pour détruire les gréements et voiles d'un bateau afin de l'immobiliser. » — `MSRC 12 l.182`
+
+> « Les canons peuvent être montés à la proue, à la poupe ou sur les côtés d'un bateau. Contrairement aux balistes, les canons ne peuvent pas pivoter et ne peuvent donc tirer que dans une seule direction, vers l'avant, l'arrière ou perpendiculairement au bateau selon leur placement. » — `MSRC 12 l.185`
+
+> « Les catapultes sont des armes à tir indirect qui projettent des rochers, des bombes ou des bombes incendiaires haut dans les airs, lesquelles retombent ensuite avec fracas sur la cible. Les catapultes sont faciles à construire, mais difficiles à manœuvrer, particulièrement quand il s'agit de toucher une cible mouvante. La visée est donc un processus laborieux qui requiert 2 ou 3 actions pour déplacer la catapulte, en fonction de sa taille. » — `MSRC 12 l.189`
+
+> « Et comme les catapultes moyennes, les mortiers requièrent 3 actions pour être déplacés ; il est donc assez compliqué de viser précisément quand on tire au mortier. » — `MSRC 12 l.195`
+
+> « **Coût :** 1 CO la pièce. » — `MSRC 12 l.199`
+
+> « Des baguettes terminées par une fourche, fixées au plat-bord d'un bateau afin de servir d'appui au canon d'un fusil long à Poudre noire, comme un tromblon, un fusil du Hochland, un pistolet à répétition ou une mitrailleuse. La visée est facilitée (+10 aux jets d'attaque), mais une action est nécessaire pour replacer l'arme sur la fourquine après avoir rechargé. » — `MSRC 12 l.203`
+
+> « Un bélier en métal peut être fixé à la proue du bateau ; ainsi si votre bateau en percute un autre, vous pouvez être certain que c'est l'autre bateau qui recevra tous les dégâts. Il accorde également 5 PA à la proue du bateau. La possession d'un bélier est considérée par la Patrouille fluviale et autres autorités comme la preuve accablante qu'un équipage a l'intention de foncer sur les autres bateaux pour les couler, et quiconque possède un bélier sur son bateau a donc tout intérêt à disposer également d'une lettre d'autorisation venant d'un noble local ou autre puissance, à moins de vouloir être pris pour un pirate. » — `MSRC 12 l.211`
+
+> « Un fusil à salve est assez semblable à un pistolet à répétition, mais contrairement à ce dernier, tous ses canons tirent en même temps. Il comporte généralement sept canons : un au milieu, et six autres disposés tout autour, formant un hexagone. Bien que mortel pour ceux qui se trouvent du mauvais côté de ses canons, le fusil à salve n'est pas sans danger pour l'utilisateur inexpérimenté. Chaque fois qu'il tire, l'utilisateur doit faire un Test de **Résistance Accessible (+20)**, et le violent recul de l'arme contre son épaule lui inflige 1 Blessure pour chaque DR négatif. S'il fait un Échec Stupéfiant, il se voit infliger un Coup Critique à l'épaule : utilisez le tableau des Blessures critiques au bras (**WFJDR**, p. 175-176), en ajustant au besoin quelques détails, pour illustrer la blessure subie à l'épaule. » — `MSRC 12 l.219`
+
+> « Ces armes relèvent de la spécialisation Ingénierie. **Note :** Les balistes et les catapultes ne possèdent pas l'Atout À Poudre noire. » — `MSRC 12 l.234`
+
+> « Certains sorciers peuvent enchanter un bateau en échange d'une certaine somme, de manière à ce qu'un vent gonfle continuellement ses voiles ou que l'eau se meuve sous la coque pour le faire avancer, ce qui augmente sa vitesse de Mouvement de 3 points et/ou l'immunise contre les effets du temps et autres facteurs pouvant altérer la vitesse de Mouvement d'un bateau. Ces enchantements sont généralement temporaires et incroyablement onéreux, et c'est à vous qu'il revient de décider si les Personnages peuvent y avoir accès à un moment donné de l'aventure. » — `MSRC 12 l.241`
+
+> « La Guilde des ingénieurs nains et l'École impériale d'ingénierie ont toutes deux développé des moteurs à vapeur, et un de ces modèles pourrait être adapté pour propulser un bateau. Cependant, un moteur à vapeur est énorme et très lourd, et prendrait une place considérable, qui aurait pu autrement être utilisée pour transporter des marchandises et/ou des passagers : le moteur occuperait environ la moitié de la capacité de Contenu du bateau. Cette valeur inclut le stockage du charbon nécessaire pour faire avancer le bateau pendant une semaine, ou du bois pour deux jours. » — `MSRC 12 l.253`
+
+> « Un bateau propulsé par un moteur à vapeur conserve sa vitesse de Mouvement standard tant qu'il est approvisionné en carburant, sans tenir compte de la direction du vent. Il nécessite d'être manœuvré par un ingénieur qualifié, qui réalisera des Tests de **Métier (Ingénieur)** plutôt que les habituels Tests de **Navigation**. Malgré tout, les moteurs à vapeur ne sont pas toujours fiables, et en dépit de leur taille et de leur grosse machinerie, leurs mécanismes sont assez fragiles. En cas d'échec au Test de **Métier (Ingénieur)**, si un double est obtenu au jet de dé ou si l'échec est Stupéfiant, ou en cas de Coup Critique à la coque du bateau, lancez 1d100 selon le tableau suivant : » — `MSRC 12 l.255`
+
+Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `l.70-72`, `l.80-82`, `l.91-93`, `l.99-101`, `l.107-109`, `l.115-117`, `l.125-127`, `l.133-135`, `l.146-148`, `l.154-156`, `l.207-209`, `l.249-251`. Armes montées : `MSRC 12 l.223-232`. Défaillance du moteur à vapeur : `MSRC 12 l.259-265`.
+
+---
+
 ## Navires — profil et Caractéristiques (MDG)
 
 **Source : MDG 12 l.5-81**
+
+### Règle
+
+#### Le navire › Lire sa fiche
+
+- **Équipage (Éq.)** : ceux qu'il porte sans problème. Une Petite créature compte pour la moitié d'une place, une Grande pour 3, une Énorme pour 9, une Monstrueuse pour 27. (MDG 12 l.21, MDG 12 l.25-33)
+- **Voiles et Avirons** : son Mouvement, puis l'équipage minimum entre parenthèses. (MDG 12 l.39, MDG 12 l.41, MDG 12 l.45)
+- **Man** : le bonus ou le malus à la Manœuvre. (MDG 12 l.50)
+- **Taille** : sa longueur en mètres. (MDG 12 l.54)
+- **Endurance (E)** : ses dizaines sont son Bonus d'Endurance, à retirer des Dégâts qu'il reçoit. (MDG 12 l.58)
+- **Blessures (B)** : les dizaines de ce qu'il lui reste sont son Bonus de Blessures, utile dans une collision. (MDG 12 l.62, MDG 12 l.64)
+- **Contenance (Cont.)** : l'Encombrement qu'il porte. Les sacs de l'équipage ne comptent pas. (MDG 12 l.68, MDG 12 l.77)
+
+#### Le navire › Trop chargé
+
+| Au-dessus de la Contenance | Effet |
+|---|---|
+| Un peu | −1 de Mouvement, −1 DR en Manœuvre |
+| De 20 % | −2 de Mouvement, −2 DR en Manœuvre |
+| De 40 % | −3 de Mouvement, −3 DR en Manœuvre |
+| De 50 % | Il ne prend pas la mer |
+
+(MDG 12 l.70-75)
+
+#### Le navire › Quelques navires
+
+| Navire | CO | Voiles | Avir. | Cont. |
+| --- | --- | --- | --- | --- |
+| Coracle | 2 | – | 3 (1) | 10 |
+| Chaloupe | 6 | – | 3 (1) | 60 |
+| Esquif | 45 | 3 (2) | 3 (2) | 120 |
+| Knarr | 60 | 4 (2) | 3 (4) | 150 |
+| Barge | 225 | 3 (3) | 3 (4) | 300 |
+| Langskip | 250 | 4 (4) | 6 (30) | 100 |
+| Cogue | 300 | 5 (8) | – | 300 |
+| Boutre d'Inja | 400 | 5 (8) | – | 300 |
+| Grande barge | 445 | 3 (3) | 3 (4) | 500 |
+| Chébec arabien | 500 | 7 (15) | 4 (30) | 400 |
+| Caraque | 550 | 5 (10) | – | 600 |
+| Caravelle tiléenne | 550 | 7 (12) | – | 650 |
+| Galère de guerre | 600 | 6 (16) | 4 (30) | 150 |
+| Bateau de patrouille | 655 | 4 (4) | 4 (12) | 80 |
+| Loup impérial | 1 200 | 7 (30) | 4 (40) | 500 |
+| Galion bretonnien | 2 500 | 8 (60) | – | 600 |
+| Croiseur | 3 500 | 8 (80) | – | 1 400 |
+| Bateau-trésor cathayen | 10 000 | 9 (200) | – | 4 000 |
+
+(MDG 12 l.83-103)
+
+| Navire | Éq. | Man | Taille | E | B |
+| --- | --- | --- | --- | --- | --- |
+| Coracle | 1 | – | 3 | 25 | 10 |
+| Chaloupe | 2 | +2 | 10 | 35 | 10 |
+| Esquif | 3 | +1 | 15 | 40 | 20 |
+| Knarr | 4 | −1 | 15 | 40 | 30 |
+| Barge | 4 | – | 20 | 45 | 60 |
+| Langskip | 32 | – | 25 | 50 | 60 |
+| Cogue | 15 | −1 | 25 | 45 | 50 |
+| Boutre d'Inja | 15 | – | 25 | 45 | 60 |
+| Grande barge | 4 | – | 30 | 45 | 90 |
+| Chébec arabien | 35 | – | 40 | 60 | 80 |
+| Caraque | 20 | – | 35 | 55 | 90 |
+| Caravelle tiléenne | 20 | – | 40 | 55 | 100 |
+| Galère de guerre | 35 | – | 35 | 65 | 100 |
+| Bateau de patrouille | 15 | – | 25 | 60 | 120 |
+| Loup impérial | 50 | – | 55 | 75 | 180 |
+| Galion bretonnien | 90 | – | 60 | 75 | 220 |
+| Croiseur | 90 | – | 60 | 75 | 275 |
+| Bateau-trésor cathayen | 220 | – | 130 | 50 | 400 |
+
+(MDG 12 l.83-103)
+
+**Leurs Traits.** (MDG 12 l.83-103)
+
+- **Bélier, Renforcé 2, Solide 2** : bateau de patrouille. (MDG 12 l.83-103)
+- **Bélier, Renforcé, Solide** : galère de guerre, Loup impérial. (MDG 12 l.83-103)
+- **Renforcé, Solide** : galion bretonnien, croiseur. (MDG 12 l.83-103)
+- **Solide** : chébec arabien. (MDG 12 l.83-103)
+- **Robuste** : caraque, caravelle tiléenne, cogue. (MDG 12 l.83-103)
+- **Peu maniable** : cogue, knarr. (MDG 12 l.83-103)
+
+### Preuves
 
 Comme les Personnages, les navires ont des **Caractéristiques** qui décrivent leurs capacités et peuvent porter des **Traits** leur donnant des aptitudes spéciales. Aucun bateau n'est strictement identique à un autre : son profil varie selon l'usure, la qualité de construction, l'aménagement et le style. Le profil canonique d'un navire suit le gabarit : *Nom · Coût · Équipage · Voiles M (É) · Avirons M (É) · Man · Taille · E · B · Contenance · Traits et Améliorations* (tables complètes au catalogue).
 
@@ -711,6 +1045,59 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 **Source : MDG 12 l.108-164**
 
+### Règle
+
+#### Construire › Choisir la Taille
+
+**Pars de ce tableau**, ou d'un des navires plus haut, puis change ce que tu veux. (MDG 12 l.116)
+
+| Taille | Prix | Voiles | Avir. | Cont. |
+| --- | --- | --- | --- | --- |
+| Minuscule | 10 CO | 3 (1) | 3 (1) | 50 |
+| Très Petite | 50 CO | 4 (2) | 4 (2) | 100 |
+| Petite | 200 CO | 5 (4) | 5 (12) | 200 |
+| Moyenne | 500 CO | 6 (8) | 5 (20) | 400 |
+| Grande | 1 000 CO | 7 (15) | 4 (30) | 1 000 |
+| Énorme | 2 500 CO | 8 (30) | – | 2 000 |
+| Monstrueuse | 5 000 CO | 9 (80) | – | 4 000 |
+
+(MDG 12 l.120-129)
+
+| Taille | Éq. | Longueur | E | B |
+| --- | --- | --- | --- | --- |
+| Minuscule | 1 | 1 à 10 m | 35 | 10 |
+| Très Petite | 2 | 11 à 15 m | 40 | 20 |
+| Petite | 5 | 16 à 20 m | 40 | 60 |
+| Moyenne | 20 | 21 à 35 m | 40 | 90 |
+| Grande | 30 | 36 à 50 m | 50 | 150 |
+| Énorme | 50 | 51 à 80 m | 50 | 250 |
+| Monstrueuse | 100 | plus de 80 m | 50 | 400 |
+
+(MDG 12 l.120-129)
+
+#### Construire › Voiles ou avirons
+
+**Choisis le moyen principal.** L'autre perd 2 de Mouvement, sans passer sous 3. (MDG 12 l.133)
+
+#### Construire › Changer le prix
+
+- **Manœuvre −2 DR** : 40 % moins cher. (MDG 12 l.141)
+- **Manœuvre −1 DR** : 20 % moins cher. (MDG 12 l.142)
+- **Manœuvre +1 DR** : 20 % plus cher. (MDG 12 l.143)
+
+| Vitesse | Mouv. | Cont. | Man | Prix |
+| --- | --- | --- | --- | --- |
+| Escargot | −3 | × 2 | −2 DR |  |
+| Très lent | −2 | +50 % | −1 DR |  |
+| Lent | −1 | +25 % |  |  |
+| Rapide | +1 | −25 % |  |  |
+| Très rapide | +2 | −50 % |  | +10 % |
+| Foudroyant | +3 | −75 % |  | +10 % |
+
+(MDG 12 l.149-164)
+
+### Preuves
+
 Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, ou que le MJ en crée un. On fixe successivement : Taille, mode de propulsion, manœuvrabilité, vitesse, puis Traits/Améliorations (`MDG 12 l.110`). Certains exemples de bateaux ne sont pas reproductibles à l'identique par ces règles — la diversité des constructeurs de la Mer des Griffes l'explique ; la table standard sert de guide approximatif (`MDG 12 l.118`).
 
 **Étape 1 – Taille** : choisir une Taille/un type donne des Caractéristiques de base (table *Caractéristiques de bateau standard*, au catalogue), à ajuster ensuite ; le prix indiqué vaut pour un navire de cette Taille sans modificateur ni élément additionnel (`MDG 12 l.116-129`).
@@ -749,6 +1136,17 @@ Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, 
 
 **Source : MDG 12 l.167-193**
 
+### Règle
+
+#### Construire › Traits, à la construction seulement
+
+- **Peu maniable, jusqu'à 3 fois** : −1 DR en Ramer et en Voile. 10 % moins cher. (MDG 12 l.169, MDG 12 l.173, MDG 12 l.175)
+- **Renforcé, jusqu'à 3 fois** : +10 d'Endurance. −10 % de Contenance, 10 % plus cher. (MDG 12 l.179, MDG 12 l.181)
+- **Robuste** : +2 DR pour affaler les voiles. 10 % plus cher. (MDG 12 l.185, MDG 12 l.187)
+- **Solide, jusqu'à 3 fois** : +30 % de Blessures. −10 % de Contenance, 20 % plus cher. (MDG 12 l.191, MDG 12 l.193)
+
+### Preuves
+
 Les **Traits** sont intégrés à la construction initiale et, contrairement aux Améliorations, ne peuvent être ni ajoutés ni modifiés une fois la charpente terminée (`MDG 12 l.169`).
 
 **Peu maniable (Indice)** — jusqu'à **3 niveaux** ; chaque niveau impose **–1 DR** sur tous les Tests de **Ramer** et de **Voile**, et **réduit le coût de base de 10 % par niveau** (`MDG 12 l.171-175`).
@@ -770,6 +1168,77 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 ## Améliorations de navire (MDG)
 
 **Source : MDG 12 l.195-364**
+
+### Règle
+
+#### Améliorer › Ce que chacune apporte
+
+**Quand tu veux.** Une amélioration s'ajoute ou se retire à tout moment. Un navire Minuscule ou Très Petit est trop petit pour la plupart. (MDG 12 l.81, MDG 12 l.203)
+
+- **Ancre** : ni vent ni courant n'emportent plus le navire. Pour la lever vite, Test étendu de Force, 15 DR environ, à (−10), ou (−20) au-delà de la Taille Moyenne. (MDG 12 l.211, MDG 12 l.213)
+- **Bélier** : 5 PA contre ce qui vient de l'avant. +5 au Bonus d'Endurance pour l'Indice de Collision, quand il frappe de la proue. (MDG 12 l.221)
+- **Blindage** : 1 PA à la coque en bronze, 2 en fer. Le fer rouille et ne sert plus dès le premier niveau de Salissures. Deux semaines de pose, un mois au-delà de la Taille Moyenne. (MDG 12 l.230, MDG 12 l.234, MDG 12 l.236)
+- **Cabine de luxe** : +10 aux Tests de Sociabilité à l'intérieur, si le MJ l'accepte. (MDG 12 l.244)
+- **Clinfoc** : le vent aide plus, voir plus bas. (MDG 12 l.252, MDG 12 l.254)
+- **Embarcation de bord** : un bateau Minuscule ou Très Petit, au prix et au poids de son modèle. (MDG 12 l.268, MDG 12 l.270, MDG 12 l.272)
+- **Figure de proue** : +1 au Moral si elle a au moins deux fois l'Atout Raffiné. (MDG 12 l.282)
+- **Lissage** : +1 de Mouvement. Une à deux semaines de chantier. Réparer coûte moitié plus cher, sinon l'effet se perd. (MDG 12 l.293, MDG 12 l.295)
+- **Nid-de-pie** : +1 DR en Perception, +2 DR à partir de la Taille Grande. (MDG 12 l.303)
+- **Propulsion à vapeur** : 4 de Mouvement, quel que soit le vent, avec Métier (Ingénieur) pour naviguer. (MDG 12 l.311)
+- **Ralentisseurs latéraux** : ouverts, −1 ou −2 de Mouvement. Dans un courant ou un tourbillon, il t'emporte d'autant plus vite. (MDG 12 l.284)
+- **Sabord** : un abri complet pour qui tire. L'ouvrir ou le fermer prend une Action. (MDG 12 l.362, MDG 12 l.364)
+
+#### Améliorer › Prix et poids
+
+| Amélioration | Prix | Enc |
+|---|---|---|
+| Ancre, jusqu'à la Taille Moyenne | 10 CO | 50 |
+| Ancre, au-delà | 20 CO | 75 |
+| Blindage en bronze, par 5 m | 250 CO, 500 CO au-delà de Moyenne | 175 |
+| Blindage en fer, par 5 m | 330 CO, 560 CO au-delà de Moyenne | 160 |
+| Cabine de luxe | 155 CO | 40 |
+| Figure de proue | 2 CO | 10 |
+| Lissage, par 5 m | 66 CO, 132 CO au-delà de Moyenne | 0 |
+| Nid-de-pie | 5 CO, 20 CO au-delà de Moyenne | 5 ou 20 |
+| Propulsion à vapeur | 500 CO | 200 |
+| Sabord | 15 CO, 85 CO au-delà de Moyenne | 0 |
+
+(MDG 12 l.207, MDG 12 l.209, MDG 12 l.225, MDG 12 l.228, MDG 12 l.240, MDG 12 l.242, MDG 12 l.276, MDG 12 l.278, MDG 12 l.289, MDG 12 l.291, MDG 12 l.299, MDG 12 l.301, MDG 12 l.307, MDG 12 l.309, MDG 12 l.358, MDG 12 l.360)
+
+| Taille du navire | Bélier | Clinfoc | Ralentisseurs |
+|---|---|---|---|
+| Minuscule | 15 CO, 30 Enc | 5 CO, 5 Enc | 10 CO, 15 Enc |
+| Très Petite | 15 CO, 30 Enc | 20 CO, 25 Enc | 45 CO, 40 Enc |
+| Petite | 30 CO, 60 Enc | 40 CO, 45 Enc | 75 CO, 50 Enc |
+| Moyenne | 30 CO, 60 Enc | 80 CO, 70 Enc | 140 CO, 110 Enc |
+| Grande | 60 CO, 120 Enc | 160 CO, 135 Enc | 200 CO, 150 Enc |
+| Énorme | 120 CO, 240 Enc | 320 CO, 240 Enc | 350 CO, 300 Enc |
+| Monstrueuse | 240 CO, 480 Enc | 600 CO, 430 Enc | 500 CO, 550 Enc |
+
+(MDG 12 l.217, MDG 12 l.219, MDG 12 l.248, MDG 12 l.250, MDG 12 l.317, MDG 12 l.319, MDG 12 l.354)
+
+#### Améliorer › Le vent avec un clinfoc
+
+| À la voile | Vent arrière | Vent de côté | Vent de face |
+|---|---|---|---|
+| Calme plat | Encalminé | Encalminé | Encalminé |
+| Légère brise | +10 % | – | −10 % |
+| Brise fraîche | +25 % | virer de bord : +25 % | −25 % |
+| Modéré | +25 % | virer de bord : +25 % | −50 % |
+| Violent | +50 % | affaler les voiles | affaler les voiles |
+| Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
+
+(MDG 12 l.256-264)
+
+**Il faut un beaupré**, qui allonge le navire de 10 %. (MDG 12 l.252)
+
+#### Améliorer › Panne de vapeur
+
+**Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.313)
+
+Table : table/steamBreakdowns
+
+### Preuves
 
 Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le **Compagnon de Mort sur le Reik**, mais MDG ne retient que celles pertinentes pour les navires et navires de guerre **maritimes** (`MDG 12 l.197-199`). Les bateaux Minuscules et Très Petits sont souvent trop courts pour la plupart de ces Améliorations (`MDG 12 l.203`). Coûts et Poids (Enc) au catalogue.
 
@@ -819,6 +1288,90 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 ## Pièces d'artillerie navale (MDG)
 
 **Source : MDG 12 l.367-472**
+
+### Règle
+
+#### Tirer › Pièces d'artillerie
+
+| Pièce | Portée | Dégâts | Équipe | Recharge |
+| --- | --- | --- | --- | --- |
+| Baliste | 100 m | +12 | 2 | 3 |
+| Petit canon | 50 m | +10 | 2 | 4 |
+| Canon moyen | 75 m | +14 | 3 | 6 |
+| Grand canon | 150 m | +16 | 4 | 8 |
+| Mortier | 100 m | – | 3 | 4 |
+| Pierrier | 30 m | +14 | – | 4 |
+
+(MDG 12 l.397-407)
+
+| Pièce | Prix | Enc | Disponibilité |
+| --- | --- | --- | --- |
+| Baliste | 30 CO | 20 | Limitée |
+| Petit canon | 40 CO | 30 | Limitée |
+| Canon moyen | 100 CO | 50 | Exotique |
+| Grand canon | 250 CO | 75 | Exotique |
+| Mortier | 50 CO | 50 | Exotique |
+| Pierrier | 20 CO | 5 | Rare |
+
+(MDG 12 l.397-407)
+
+- **La baliste** est Pointue. Les canons et le pierrier sont Dangereux. (MDG 12 l.401, MDG 12 l.403-405, MDG 12 l.407)
+
+**À chaque pièce ses munitions.** Un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète. (MDG 12 l.379)
+
+**La Compétence.** Projectiles (Arbalète) pour une baliste, (Ingénierie) ou (Poudre noire) pour le reste. Sans elle, une baliste se tire avec ta Capacité de Tir, mais perd ses Atouts. (MDG 12 l.373, MDG 12 l.375, MDG 12 l.377)
+
+#### Tirer › Munitions
+
+| Munition | Prix | Portée | Dégâts |
+| --- | --- | --- | --- |
+| Baliste, carreau | 4 pistoles | – | – |
+| Baliste, carreau nain norse | 8 pistoles | – | – |
+| Canon, boulet | 8 pistoles | – | – |
+| Canon, mitraille | 6 pistoles 6 sous | un quart | −5 |
+| Mortier, bombe | 3 CO | – | +12 |
+| Mortier, bombe incendiaire | 1 CO | la moitié | 1 + DR États En flammes |
+| Pierrier, balles | 2 pistoles 2 sous | – | +1 |
+| Pierrier, petites munitions | 2 pistoles 2 sous | – | – |
+
+(MDG 12 l.410-424, MDG 12 l.426)
+
+| Munition | Atouts et Défauts |
+| --- | --- |
+| Baliste, carreau | Empaleuse, Perforante |
+| Baliste, carreau nain norse | Brise-coque, Empaleuse, Perforante |
+| Canon, boulet | Explosion 2, Percutante |
+| Canon, mitraille | Tir de zone 5 |
+| Mortier, bombe | Dangereuse, Explosion 5, Percutante |
+| Mortier, bombe incendiaire | Dangereuse, Explosion 4 |
+| Pierrier, balles | Empaleuse, Perforante, Tir de zone 3 |
+| Pierrier, petites munitions | Tir de zone 6 |
+
+(MDG 12 l.410-424, MDG 12 l.426)
+
+**Tir de zone.** À bout portant, une seule cible, et son Indice s'ajoute aux Dégâts. Plus loin, il touche aussi autant de créatures voisines que son Indice, à cet Indice en mètres au plus l'une de l'autre. À portée extrême, retire l'Indice des Dégâts. (MDG 12 l.470-472)
+
+#### Tirer › L'équipe d'une pièce
+
+**Chacun doit avoir la Compétence.** Un seul fait le Test pour tirer. Un autre peut l'aider à recharger. (MDG 12 l.442, MDG 12 l.462)
+
+| S'il manque | L'arme |
+|---|---|
+| 1 personne | met deux fois plus de temps à recharger |
+| 2 personnes | devient aussi Imprécise |
+| 3 personnes | devient aussi Dangereuse |
+
+(MDG 12 l.446-456, MDG 12 l.458)
+
+**Un Défaut qu'elle a déjà.** −10 au tir à la place. (MDG 12 l.460)
+
+**Incident de tir.** Toute l'équipe le subit. (MDG 12 l.464)
+
+#### Tirer › Placer les canons
+
+**Trop de poids d'un seul côté.** Au-delà de 25 % de la Contenance, −1 au Mouvement, −1 en Manœuvre et −1 DR en Navigation. Au-delà de 50 %, −2 partout. Du lest de l'autre côté suffit à l'éviter. (MDG 12 l.432, MDG 12 l.433, MDG 12 l.435)
+
+### Preuves
 
 Même les petits marchands s'arment ; MDG liste les pièces les plus fréquentes sur les navires de l'Empire (liste plus complète dans **Aux Armes !**). Les pièces d'artillerie suivent les **règles des armes à main** : impossible de manier une arme de siège sans la compétence du **Groupe d'armes** approprié — les armes du Groupe **Poudre noire** exigent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.373-375`). Pour une **baliste**, n'importe quel Personnage peut tenter un Test de **Projectiles (Arbalète)** avec sa CT, mais l'arme **perd alors tous ses Atouts** tout en conservant ses Défauts (`MDG 12 l.377`). Les munitions sont spécifiques : un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète (`MDG 12 l.379`).
 

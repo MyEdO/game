@@ -29,6 +29,10 @@ test('les termes de la 5e passent en français, élisions et contractions compri
 
 test('une règle de supplément convertie en 5e compte en DR', () => {
   assert.equal(convertiEn5e('un malus de −20 au Test'), 'un malus de −2 DR au Test')
+  assert.equal(convertiEn5e('−10 en Perception, (+20), puis +20 au Test'), '−1 DR en Perception, (+2 DR), puis +2 DR au Test')
+  for (const compte of ['+10 Dégâts', "+10 d'Endurance", 'gagne +10 en Capacité de Combat', '+20 au lancer sur le Tableau']) assert.equal(convertiEn5e(compte), compte)
+  assert.equal(convertiEn5e('Vu.\n\n| Arme | Dégâts | Modificateur |\n|---|---|---|\n| Canon | +10 | +10 |'), 'Vu.\n\n| Arme | Dégâts | Modificateur |\n|---|---|---|\n| Canon | +10 | +1 DR |')
+  assert.equal(convertiEn5e('| Encombrement | Barque |\n|---|---|\n| Allégement | −10 |'), '| Encombrement | Barque |\n|---|---|\n| Allégement | −10 |')
 })
 
 test('une section citée au sommaire et absente de l’Atlas arrête la construction', () => {
@@ -106,7 +110,7 @@ test('chaque partie « Règle » de l’Atlas se lit, et le sommaire la cite', (
 })
 
 test('une cellule de jet donne sa fourchette, une cellule de texte aucune', () => {
-  assert.deepEqual(['11–20', '1d100 11-20', '96 et plus', '05 ou moins', '00', 'tête'].map((c) => { const j = jetDe(c); return j && [j.min, j.max] }), [[11, 20], [11, 20], [96, 9999], [-9999, 5], [100, 100], null])
+  assert.deepEqual(['11–20', '1d100 11-20', '96 et plus', '05 ou moins', '00', '≤0', 'tête'].map((c) => { const j = jetDe(c); return j && [j.min, j.max] }), [[11, 20], [11, 20], [96, 9999], [-9999, 5], [100, 100], [-9999, 0], null])
 })
 
 test("la 5e lit la règle réécrite et son livre, la 4e garde les siens", () => {

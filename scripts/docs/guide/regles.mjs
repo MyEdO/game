@@ -11,13 +11,13 @@ import { livreDuSigle, texteDuChapitre } from '../../raw/_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { pageDe, refsDe } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
-import { convertiEn5e, motsAnglais } from './traduction.mjs'
+import { convertiEn5e, motsAnglais, rangeesEn5e } from './traduction.mjs'
 
 const EDITIONS = ['4e', '5e']
 const REF = String.raw`\p{Lu}[\p{L}\d]*(?: \p{Lu}+)? \d+ l\.\d+(?:-\d+)?`
 const FIN = new RegExp(String.raw`^(?<texte>.*?)\s*\((?<refs>${REF}(?:, ${REF})*)\)(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'su')
 const TABLE_DU_LIVRE = new RegExp(String.raw`^Table : (?<ref>${REF})(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'u')
-const DU_COMPENDIUM = /^(?:Table : (?<fiche>[a-zA-Z]+\/[a-z0-9-]+)|Liste : (?<liste>[\p{L} ]+?))(?<balises>(?:\s*<!--[^>]*-->)*)$/u
+const DU_COMPENDIUM = /^(?:Table : (?<fiche>[a-zA-Z]+\/[a-zA-Z0-9-]+)|Liste : (?<liste>[\p{L} ]+?))(?<balises>(?:\s*<!--[^>]*-->)*)$/u
 const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|([45]e)) -->/g
 
 const coeurDe = (sigle) => livreDuSigle(sigle)?.coeur ?? null
@@ -60,9 +60,10 @@ function tableHtml(rangees, phrase) {
   const sansTitre = jetDe(rangees[0][0]) ? html : html.slice(1)
   const aTirer = sansTitre.length >= 10 && tableATirer(sansTitre, sansTitre === html ? [] : html[0])
   if (aTirer) return aTirer
+  const largeur = Math.max(...html.map((r) => r.length))
   return `<div class="tw"><table>${html.map(([jet, ...suite], i) => {
     const c = sansTitre !== html && !i ? 'th' : 'td'
-    return `<tr>${[phrase(jet), ...suite].map((x) => `<${c}>${x}</${c}>`).join('')}</tr>`
+    return `<tr>${[phrase(jet), ...suite, ...Array(largeur - 1 - suite.length).fill('')].map((x) => `<${c}>${x}</${c}>`).join('')}</tr>`
   }).join('')}</table></div>`
 }
 
@@ -105,12 +106,15 @@ function passageDePage(passage, ou, phrase) {
     return passage.fiche ? { t: passage.fiche, ...seule } : { v: passage.liste, ...seule }
   }
   const { editions, livre, pages } = provenance(passage, ou)
-  const html = (texte) => (passage.rangees ? tableHtml(passage.rangees.map((r) => r.map(texte)), phrase) : phrase(texte(passage.texte)))
-  const lu = { '4e': (t) => t, '5e': livre ? convertiEn5e : (t) => t }
+  const html = (edition) => {
+    const converti = edition === '5e' && livre
+    if (passage.rangees) return tableHtml(converti ? rangeesEn5e(passage.rangees) : passage.rangees, phrase)
+    return phrase(converti ? convertiEn5e(passage.texte) : passage.texte)
+  }
   return {
     ...(passage.id && { id: passage.id }), ...(livre && { l: livre }), ...(passage.remplace && { x: passage.remplace }), ...(passage.jets && { j: passage.jets }),
     g: passage.rangees ? 3 : GENRES[passage.genre],
-    h: Object.fromEntries(editions.map((e) => [Number.parseInt(e, 10), html(lu[e])])),
+    h: Object.fromEntries(editions.map((e) => [Number.parseInt(e, 10), html(e)])),
     p: pages,
   }
 }

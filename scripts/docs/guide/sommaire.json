@@ -378,6 +378,96 @@
           "4e/deplacement#véhicules",
           "4e/deplacement#dégâts-infligés-aux-véhicules-edoc"
         ]
+      },
+      {
+        "titre": "Naviguer sur un fleuve",
+        "sections": [
+          "4e/deplacement#ramer-et-tenir-la-voile",
+          "5e/deplacement#row-et-sail--ramer-et-tenir-la-voile",
+          "4e/deplacement#navigation-fluviale--tests-de-navigation-msrc",
+          "4e/deplacement#vent-sur-un-fleuve-msrc",
+          "4e/deplacement#dangers-et-accidents-du-fleuve-msrc",
+          "4e/deplacement#écluses-et-péages-msrc"
+        ]
+      },
+      {
+        "titre": "Bateaux fluviaux",
+        "sections": [
+          "4e/equipement#embarcations-de-lempire-msrc",
+          "4e/deplacement#dégâts-et-coups-critiques-dun-bateau-fluvial-msrc",
+          "4e/deplacement#réparer-des-bateaux-msrc",
+          "4e/equipement#améliorer-un-bateau-fluvial-msrc"
+        ]
+      },
+      {
+        "titre": "Commerce sur les fleuves",
+        "sections": [
+          "4e/economie#commerce-de-cargaison-msrc-compagnon-ch11"
+        ]
+      },
+      {
+        "titre": "Naviguer en mer",
+        "sections": [
+          "4e/deplacement#ramer-et-tenir-la-voile",
+          "5e/deplacement#row-et-sail--ramer-et-tenir-la-voile",
+          "4e/deplacement#navigation-maritime--tests-de-navigation-mdg",
+          "4e/deplacement#progression-dun-navire-mdg",
+          "4e/deplacement#forcer-le-rythme-et-épuisement-mdg",
+          "4e/deplacement#manœuvres-et-vitesses-maximum-mdg",
+          "4e/deplacement#salissures-de-coque-mdg",
+          "4e/deplacement#météo-de-la-mer-des-griffes-mdg",
+          "4e/deplacement#vents-mdg",
+          "4e/deplacement#orientation-et-phares-mdg",
+          "4e/deplacement#collisions-de-navires-mdg",
+          "4e/deplacement#périls-en-mer-mdg",
+          "4e/deplacement#détroits-et-tourbillons-mdg"
+        ]
+      },
+      {
+        "titre": "L'équipage d'un navire",
+        "sections": [
+          "4e/combat-naval#tests-déquipage--mécanisme-général",
+          "4e/combat-naval#tests-déquipage--les-types-et-leur-rôle-essentiel",
+          "4e/deplacement#moral-de-léquipage-mdg",
+          "4e/deplacement#maladies-et-provisions-en-mer-mdg",
+          "4e/deplacement#provisions-et-équipement-de-navigation-mdg"
+        ]
+      },
+      {
+        "titre": "Long voyage en mer",
+        "sections": [
+          "4e/deplacement#longs-voyages--résolution-et-vitesse-mdg",
+          "4e/deplacement#humeur-de-manann-et-événements-en-mer-mdg",
+          "4e/deplacement#activités-en-mer-mdg",
+          "4e/deplacement#entretien-du-navire-activité-en-mer-mdg"
+        ]
+      },
+      {
+        "titre": "Combat naval",
+        "sections": [
+          "4e/deplacement#course-poursuite-navale-mdg",
+          "4e/deplacement#collisions-de-navires-mdg",
+          "4e/combat-naval#tir-de-batterie-la-bordée",
+          "4e/equipement#pièces-dartillerie-navale-mdg",
+          "4e/combat-naval#infliger-des-dégâts-aux-navires",
+          "4e/combat-naval#critiques-de-navire-éclats-voie-deau-en-flammes",
+          "4e/deplacement#réparer-un-navire-mdg"
+        ]
+      },
+      {
+        "titre": "Navires et construction",
+        "sections": [
+          "4e/equipement#navires--profil-et-caractéristiques-mdg",
+          "4e/equipement#construction-navale-mdg",
+          "4e/equipement#traits-de-navire-mdg",
+          "4e/equipement#améliorations-de-navire-mdg"
+        ]
+      },
+      {
+        "titre": "Commerce maritime",
+        "sections": [
+          "4e/deplacement#commerce-maritime-mdg"
+        ]
       }
     ]
   },

@@ -107,11 +107,32 @@ const AVANTAGE = [
   [/\b(?:[Dd]es|[Ll]es) Avantages?\b/g, 'l’Élan'],
   [/(?<!\d ?\**|\bpar )\bAvantages?\b/g, 'Élan'],
 ]
-/** Une règle 4e lue en 5e : ±10 devient ±1 DR, sauf au jet d'une table ; l'Avantage devient l'Élan, sauf celui de groupe ou
- *  compté en points. CRB 116 l.3-36. PURE. */
-export const convertiEn5e = (md) => {
-  const difficulte = md.replace(/\(([+−–-])(\d)0\)/g, '($1$2 DR)').replace(/\(\+0\)/g, '(+0 DR)')
-  const dr = /1?d100/i.test(md) ? difficulte
-    : difficulte.replace(/(?<![\d%] ?)([+−–-])\s?(\d)0(?![\d%])(?! ?(?:DR|mètres|m\b|CO|%))/g, '$1$2 DR')
+const CARACTERISTIQUE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité|Mouvement)(?!\\p{L})"
+/** Ce qu'un ±10 change sans être la Difficulté d'un Test : une Caractéristique, des Dégâts, un compte, le jet d'une table. */
+const HORS_TEST = new RegExp(`^ ?(?:(?:à l'|à la|au|aux|en|de|d['’]) ?)?(?:${CARACTERISTIQUE}|Dégâts?|Blessures?|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|(?:lancer|jet)(?: sur l| :| de Blessure)|résultat)`, 'u')
+const MODIFICATEUR = /(?<![\d%] ?)([+−–-])\s?(\d)0(?![\d%])/g
+/** La colonne d'une table qui compte autre chose qu'un Test. */
+const COLONNE_HORS_TEST = /^\W*(?:Dégâts|NI\b|Humeur|Portée|Prix|Coût|Enc\b|Blessures)/
+
+/** @param {string} texte @param {boolean} [difficulteSeule] */
+const enDR = (texte, difficulteSeule) => {
+  const difficulte = texte.replace(/\(([+−–-])(\d)0\)/g, '($1$2 DR)').replace(/\(\+0\)/g, '(+0 DR)')
+  const dr = difficulteSeule ? difficulte
+    : difficulte.replace(MODIFICATEUR, (lu, signe, n, place) => (HORS_TEST.test(difficulte.slice(place + lu.length)) ? lu : `${signe}${n} DR`))
   return /groupe/i.test(dr) ? dr : AVANTAGE.reduce((t, [motif, par]) => t.replace(motif, par), dr)
+}
+/** La table entière compte un poids, dit par sa première colonne. */
+const TABLE_HORS_TEST = /^\W*Enc(?:ombrement)?\b/
+/** Les rangées d'une table 4e lues en 5e, colonne par colonne. PURE. @param {string[][]} rangees */
+export const rangeesEn5e = (rangees) => {
+  const entiere = TABLE_HORS_TEST.test(rangees[0].find((c) => c.trim()) ?? '')
+  return rangees.map((r) => r.map((c, i) => enDR(c, entiere || /1?d100/i.test(c) || COLONNE_HORS_TEST.test(rangees[0][i] ?? ''))))
+}
+/** Une règle 4e lue en 5e : la Difficulté d'un Test compte en DR, ±10 devient ±1 DR ; l'Avantage devient l'Élan, sauf celui de
+ *  groupe ou compté en points. CRB 116 l.3-36. PURE. */
+export const convertiEn5e = (md) => {
+  const tirage = /1?d100/i.test(md)
+  return md.split(/((?:^\|.*(?:\n|$))+)/m).map((bloc) => (bloc.startsWith('|') && !tirage
+    ? rangeesEn5e(bloc.split('\n').map((l) => l.split('|'))).map((r) => r.join('|')).join('\n')
+    : enDR(bloc, tirage))).join('')
 }

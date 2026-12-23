@@ -32,7 +32,12 @@
 - [Système par Étapes (EDOC — optionnel)](#système-par-étapes-edoc--optionnel)
 - [Poursuites](#poursuites)
 - [Calendrier Impérial (EDO) : mois, semaine, jours intercalés](#calendrier-impérial-edo)
+- [Ramer et tenir la voile](#ramer-et-tenir-la-voile)
 - [Navigation fluviale — Tests de Navigation (MSRC)](#navigation-fluviale--tests-de-navigation-msrc)
+- [Vent sur un fleuve (MSRC)](#vent-sur-un-fleuve-msrc)
+- [Dégâts et Coups Critiques d'un bateau fluvial (MSRC)](#dégâts-et-coups-critiques-dun-bateau-fluvial-msrc)
+- [Dangers et accidents du fleuve (MSRC)](#dangers-et-accidents-du-fleuve-msrc)
+- [Écluses et péages (MSRC)](#écluses-et-péages-msrc)
 - [Voir aussi](#voir-aussi)
 - [Implémente](#implémente)
 
@@ -999,8 +1004,8 @@ Table : effectTables/rencontres-dangereuses
 
 #### Voyager par Étapes › Arrivée
 
-- **−20 en Sociabilité** : tu arrives Exténué, et tu es d'Échelon Or. (EDOC 09 l.19)
-- **−10 en Sociabilité** : tu arrives Exténué, et tu es d'Échelon Argent. (EDOC 09 l.19)
+- **−20 aux Tests de Sociabilité** : tu arrives Exténué, et tu es d'Échelon Or. (EDOC 09 l.19)
+- **−10 aux Tests de Sociabilité** : tu arrives Exténué, et tu es d'Échelon Argent. (EDOC 09 l.19)
 - **Aucune pénalité** : tu es d'Échelon Bronze, ou tu t'es rendu présentable. (EDOC 09 l.19)
 
 **Maladies.** Celles attrapées en route se déclarent maintenant. (EDOC 09 l.21)
@@ -1401,9 +1406,43 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 
 ---
 
+## Ramer et tenir la voile
+
+### Règle
+
+#### Avancer › Ramer ou tenir la voile
+
+**Aucun Test** pour ramer sur une eau calme si tu as Ramer, ou pour naviguer par vent calme si tu as Voile et assez d'équipage. (LDB 09 l.442, LDB 09 l.569)
+
+**Test de Ramer ou de Voile** pour une course-poursuite, des rapides, des hauts-fonds ou du mauvais temps. (LDB 09 l.442, LDB 09 l.569)
+
+**Un nœud, ou ligoter quelqu'un.** Voile marche aussi. (LDB 09 l.569)
+
+### Preuves
+
+> « Il s'agir de votre adresse à manier une pagaie et à diriger un bateau sur l'eau. La Compétence Ramer est généralement utilisée lors des courses-poursuites, pour traverser des rapides, éviter désespérément des pieuvres des tourbières, ou pour des prouesses inhabituelles, ou dangereuses, similaires. Quiconque possède la Compétence est automatiquement considéré comme capable de filer habilement sur un étang ou une rivière calme sans Test. Ceux qui ne possèdent pas la Compétence peuvent devoir effectuer un Test, sauf pour les manœuvres de base. » — `LDB 09 l.442`
+
+> « C'est votre capacité à piloter et manœuvrer un voilier – y compris gérer les nœuds, le gouvernail, la mesure du vent, etc. En partant du principe que vous disposez d'un équipage suffisamment entraîné sur votre vaisseau, vous utilisez uniquement la Compétence Voile quand vous devez pousser votre vaisseau pour effectuer une course-poursuite, naviguer sur des hauts-fonds particulièrement dangereux, lutter contre de mauvaises conditions météo, ou lors de difficultés similaires. Naviguer simplement par vent calme ou guider un bateau dans le sens du courant ne nécessite pas de Test pour ceux qui possèdent Voile. La Compétence peut aussi être utilisée pour des activités liées à la voile, comme faire des nœuds ou les utiliser pour ligoter des personnes. » — `LDB 09 l.569`
+
+---
+
 ## Navigation fluviale — Tests de Navigation (MSRC)
 
 **Source :** MSRC 7 l.11-17
+
+### Règle
+
+#### Avancer › À la barre
+
+**Test de Navigation.** Voile sur un voilier, fait par la personne à la barre. Ramer sur une barque, fait par le meilleur rameur. (MSRC 07 l.11, MSRC 07 l.13)
+
+**Quand.** Seulement si quelque chose d'inhabituel l'exige. Avec les Étapes de voyage, un Test par Étape. (MSRC 07 l.15)
+
+**Savoir (Voies fluviales).** +1 DR, sur les fleuves, les rivières et les canaux. (MSRC 07 l.13)
+
+**Personne ne sait tenir la voile.** Chaque matin, Test d'Agilité (+0). Raté : 20 % moins vite ce jour-là, ou deux fois moins vite à −6 DR. (MSRC 07 l.17)
+
+### Preuves
 
 > « Sur un bateau à voile, le Test est réalisé par le Personnage à la barre ; sur une barque, c'est le rameur avec le plus de points de Compétence qui s'en occupe. Les Personnages qui disposent de la Compétence Savoir (Voies fluviales) peuvent bénéficier d'un bonus de +1 DR aux Tests de **Navigation**. Ce bonus ne s'applique que sur les fleuves, les rivières et les canaux. » — `MSRC 7 l.13`
 
@@ -1420,6 +1459,27 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 ## Navigation maritime — Tests de Navigation (MDG)
 
 **Source :** MDG 13 l.17-20, l.22-24
+
+### Règle
+
+#### Avancer › À la barre
+
+**Le personnage à la barre** fait les Tests de Navigation. C'est celui qui est le mieux placé pour diriger le navire. Les autres peuvent l'aider. (MDG 13 l.24)
+
+| Le navire avance | La Compétence du Test |
+|---|---|
+| À la voile | Voile. Sans elle, tu ne peux pas piloter en mer. |
+| À la rame | Ramer du meilleur rameur |
+| À la vapeur | Métier (Ingénieur) |
+| Tiré par une bête captive | Dressage |
+| Par une roue à aubes où l'on court | Commandement, ou Intimidation si les coureurs sont forcés |
+| Par la magie | Langue (Magick) |
+
+(MDG 13 l.15, MDG 13 l.18-19, MDG 13 l.30-36)
+
+**Savoir (Océans).** Ajoute à ton score le chiffre des dizaines de cette Compétence, en mer seulement. (MDG 13 l.20)
+
+### Preuves
 
 « Test de Navigation » est le terme générique pour les Tests de Compétence assurant qu'un navire progresse et manœuvre correctement. La Compétence dépend du mode de propulsion : **Voile** (Personnage à la barre) pour un voilier, **Ramer** (rameur au score le plus élevé, les autres en Soutien) pour un bateau à avirons. **Savoir (Océans)** donne un bonus sur les Tests de Navigation égal au **premier chiffre** du score (Savoir (Océans) 36 → +3) ; ce bonus ne s'applique que sur l'océan. Contrairement à la navigation fluviale, sans la Compétence **Voile** on ne peut piloter un voilier en mer, et des Tests sont obligatoires pour progresser.
 
@@ -1438,6 +1498,52 @@ Autres formes de propulsion : Propulsion à vapeur → **Métier (Ingénieur)** 
 ## Progression d'un navire (MDG)
 
 **Source :** MDG 13 l.41-81
+
+### Règle
+
+#### Avancer › Quand faire un Test de Navigation
+
+| Les conditions | Difficulté | Un Test par |
+|---|---|---|
+| Mer calme | +20 | période de travail |
+| Eaux agitées | +0 | période de travail |
+| Fort vent et grosses vagues | −10 | heure |
+| Le long d'une côte rocheuse | −10 | heure |
+| La même côte dans un épais brouillard | −20 | heure |
+| Des récifs en pleine tempête | −30 | Round |
+
+(MDG 13 l.85-92)
+
+**Une période de travail** dure 8 heures à la voile, 2 heures à la rame. (MDG 13 l.62)
+
+| DR du Test | Le navire avance de |
+|---|---|
+| 4 ou plus | son Mouvement + 2 |
+| 1 à 3 | son Mouvement + 1 |
+| −2 à 0 | son Mouvement |
+| −4 à −3 | son Mouvement − 1 |
+| −5 ou moins | la moitié de son Mouvement |
+
+(MDG 13 l.68-75)
+
+#### Avancer › Vitesse et distance
+
+| Mouvement | Par Round | En 1 heure | En 2 heures | En 8 heures |
+|---|---|---|---|---|
+| 1 | 2 m | 1,5 km | 3 km | 13 km |
+| 2 | 4 m | 2,5 km | 5 km | 19 km |
+| 3 | 6 m | 4 km | 8 km | 32 km |
+| 4 | 8 m | 5 km | 10 km | 38 km |
+| 5 | 10 m | 6,5 km | 13 km | 51 km |
+| 6 | 12 m | 7 km | 14 km | 58 km |
+| 7 | 14 m | 9 km | 18 km | 70 km |
+| 8 | 16 m | 10 km | 19 km | 77 km |
+| 9 | 18 m | 11 km | 22 km | 90 km |
+| 10 | 20 m | 12 km | 24 km | 96 km |
+
+(MDG 13 l.47-60)
+
+### Preuves
 
 Comme un personnage, un navire a un Attribut **Mouvement (M)** déterminant sa vitesse. Le Test de Navigation est comparé au tableau de Progression, l'effet modifiant le M utilisé pour le déplacement :
 
@@ -1464,6 +1570,23 @@ Le MJ fixe la fréquence et la difficulté des Tests selon les conditions : Mer 
 ## Forcer le rythme et épuisement (MDG)
 
 **Source :** MDG 13 l.95-111
+
+### Règle
+
+#### Avancer › Aller plus vite
+
+| Pour gagner | À la voile | À la rame |
+|---|---|---|
+| 1 de Mouvement | Test de Voile (−30) | Test de Ramer (−20) |
+| 2 de Mouvement | impossible | Test de Ramer (−30) |
+
+(MDG 13 l.99-105)
+
+**Durée.** Jusqu'à la prochaine période de travail, ou jusqu'au prochain Test de Navigation. Savoir (Océans) n'aide pas. (MDG 13 l.97, MDG 13 l.107)
+
+**Fatigue.** À la fin d'une période de travail, ceux qui ont manœuvré les voiles ou ramé font un Test de Résistance (+20), ou (−10) s'ils ont forcé le rythme. Raté : 1 État Exténué. (MDG 13 l.111)
+
+### Preuves
 
 Un équipage peut tenter d'augmenter sa vitesse via un **Test de Voile ou de Ramer** (ce n'est PAS un Test de Navigation, donc Savoir (Océans) n'aide pas) :
 - **+1 M** : Voile **Très Difficile (–30)** ou Ramer **Difficile (–20)**.
@@ -1496,6 +1619,30 @@ Le bonus dure jusqu'à la prochaine Période de travail (8 h voiles, 2 h avirons
 
 **Source :** MDG 13 l.113-142
 
+### Règle
+
+#### Avancer › Manœuvrer
+
+**Éviter un obstacle, pointer ses canons.** Le personnage à la barre fait un Test de Navigation avec la Manœuvre du navire, Man sur sa fiche, en bonus ou en malus. (MDG 13 l.115, MDG 13 l.119)
+
+#### Avancer › Aller trop vite pour la coque
+
+**Jusqu'à 4 de Mouvement en plus de celui du navire.** Aucun risque. (MDG 13 l.125)
+
+**Au-delà.** Le navire fait un Test de Résistance avec son Endurance. Raté : il subit des Dégâts, plus 1 par DR négatif. (MDG 13 l.125, MDG 13 l.142)
+
+| En plus | Difficulté | Un Test par | Dégâts |
+|---|---|---|---|
+| 5 | +20 | heure | 1 |
+| 6 | +0 | heure | 2 |
+| 7 | −10 | minute | 3 |
+| 8 | −20 | Round | 5 |
+| 9 ou plus | −30 | Round | 8 |
+
+(MDG 13 l.129-140)
+
+### Preuves
+
 **Test de Manœuvre** : chaque fois qu'une manœuvre est nécessaire (éviter un obstacle, pointer les canons), le Personnage à la barre effectue un Test de Navigation modifié par la **Caractéristique Man** du bateau. C'est un type de Test de Navigation (tous les modificateurs de Navigation s'y appliquent), mais les facteurs propres aux Manœuvres ne s'appliquent qu'à elles.
 
 **Vitesse maximum** : un navire peut aller jusqu'à **M+4** sans risque. Au-delà, **Test d'Endurance** sous peine de Dégâts (tableau *Ça va lâcher, capitaine !*) :
@@ -1520,6 +1667,26 @@ X = nombre de DR négatifs du Test de Résistance raté. `MDG 13 l.142`
 
 **Source :** MDG 13 l.144-159
 
+### Règle
+
+#### Avancer › Coque encrassée
+
+**Chaque semaine en mer sans entretien.** Test de Résistance du navire. Raté : 1 niveau de Salissures de plus. (MDG 13 l.148)
+
+| Niveau | Manœuvre | Mouvement | Nettoyage |
+|---|---|---|---|
+| 1 | −1 DR | – | 5 % de son prix |
+| 2 | −1 DR | −1 | 10 % |
+| 3 | −2 DR | −1 | 15 % |
+| 4 | −2 DR | −2 | 20 % |
+| 5 | −3 DR, et −1 DR à tout Test de Navigation | −2 | 25 % |
+
+(MDG 13 l.152-159)
+
+**Nettoyer.** Un petit navire se gratte à la main, échoué sur une plage, ou grâce à un sort bien trouvé. À partir de la Taille Moyenne, il faut une cale sèche. (MDG 13 l.150)
+
+### Preuves
+
 Sans entretien, un navire accumule algues, coquillages, tarets et xylophages. Pour chaque **semaine** en mer sans entretien, **Test de Résistance** pour le vaisseau ; chaque échec ajoute un niveau de Salissures :
 
 | Niveau | Effets | Réparation |
@@ -1541,6 +1708,71 @@ Les petits navires peuvent être nettoyés par Compétences/Sorts/Miracles ou en
 ## Météo de la Mer des Griffes (MDG)
 
 **Source :** MDG 13 l.162-243
+
+### Règle
+
+#### Le temps › Météo du jour
+
+**Lance 1d10 pour chaque colonne.** +2 au printemps et en automne, +4 en hiver. Sur une mer plus chaude, −2 à la température et à la vue. (MDG 13 l.164, MDG 13 l.166)
+
+| Jet | Pluie | Température |
+| --- | --- | --- |
+| 1 | – | caniculaire |
+| 2 | – | chaude |
+| 3–4 | – | douce |
+| 5–6 | – | douce |
+| 7–8 | légère | douce |
+| 9 | légère | froide |
+| 10 | forte | froide |
+| 11–12 | très forte | froide |
+| 13 | forte | glaciale |
+| 14 | – | glaciale |
+
+(MDG 13 l.170-181)
+
+| Jet | Vue | Vent |
+| --- | --- | --- |
+| 1 | claire | calme plat |
+| 2 | claire | légère brise |
+| 3–4 | claire | brise fraîche |
+| 5–6 | brume | modéré |
+| 7–8 | brume | violent |
+| 9 | brouillard | tempête |
+| 10 | purée de pois | modéré |
+| 11–12 | brume | brise fraîche |
+| 13 | brume | légère brise |
+| 14 | claire | calme plat |
+
+(MDG 13 l.170-181)
+
+#### Le temps › Pluie ou neige
+
+- **Légère** : −10 en Athlétisme, en Escalade et au tir à la poudre noire. (MDG 13 l.191-192)
+- **Forte** : −20 aux mêmes, et −10 en Commandement, Orientation, Perception, Ramer et Voile. (MDG 13 l.193-196)
+- **Très forte** : −30 aux premiers, −20 aux seconds, −10 à tout le reste. (MDG 13 l.197-200)
+
+#### Le temps › Chaleur et froid à bord
+
+| Température | Test de Résistance | Raté | Eau par jour |
+|---|---|---|---|
+| Caniculaire | (+0) toutes les 2 heures | la chaleur | 4 litres |
+| Chaude | (+20) toutes les 4 heures | la chaleur | 3 litres |
+| Froide | (+20) toutes les 4 heures | le froid | |
+| Glaciale | (+0) toutes les 2 heures | le froid | |
+
+(MDG 13 l.209, MDG 13 l.213, MDG 13 l.221, MDG 13 l.225)
+
+**Sans cette eau.** L'équipage souffre de la soif. Le froid, la chaleur et la soif sont dans « Voyager par la route ». (MDG 13 l.209, MDG 13 l.213)
+
+#### Le temps › Brume et brouillard
+
+**Au tir, en Orientation et en Perception à la vue**, si la cible est trop loin : (MDG 13 l.235-243)
+
+- **Brume** : −1 DR au-delà de 20 mètres. (MDG 13 l.235-237)
+- **Brouillard** : −2 DR au-delà de 10 mètres. (MDG 13 l.238-240)
+- **Purée de pois** : −3 DR au-delà de 5 mètres. (MDG 13 l.241-243)
+
+### Preuves
 
 Lancer 1d10 pour chaque aspect (Précipitations, Température, Visibilité, Vents) au tableau *Météo de la Mer des Griffes*. Scores de base = été ; **+2** en automne/printemps, **+4** en hiver. Mer plus chaude : –2 (min 1) sur Température et Visibilité.
 
@@ -1568,6 +1800,35 @@ Lancer 1d10 pour chaque aspect (Précipitations, Température, Visibilité, Vent
 
 **Source :** MDG 13 l.246-304
 
+### Règle
+
+#### Le temps › Le vent
+
+**D'où il vient.** 1d10 : 1 à 6, le vent dominant, d'ouest sur la Mer des Griffes ; 7, du nord ; 8, du sud ; 9, d'ouest ; 10, d'est. (MDG 13 l.252-260)
+
+**Quand il change.** À l'aube, à midi, au crépuscule et à minuit, lance 1d10. Sur 1, il monte ou baisse d'un cran, une chance sur deux. (MDG 13 l.272)
+
+| À la voile | Vent arrière | Vent de côté | Vent de face |
+|---|---|---|---|
+| Calme plat | Encalminé | Encalminé | Encalminé |
+| Légère brise | – | – | −10 % |
+| Brise fraîche | +10 % | virer de bord : +10 % | −25 % |
+| Modéré | +25 % | virer de bord : +25 % | −50 % |
+| Violent | +25 % | affaler les voiles | affaler les voiles |
+| Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
+
+(MDG 13 l.278-286)
+
+**Sans voile.** Rien jusqu'à la brise fraîche. Vent modéré : −10 % de face. Vent violent : +10 % vent arrière, −5 % de côté, −25 % de face. (MDG 13 l.274, MDG 13 l.282-285)
+
+**Ces pourcentages** changent le Mouvement ou la distance, avant tout autre modificateur. (MDG 13 l.274)
+
+- **Encalminé** : la voile ne sert plus. Le courant emporte le navire, le plus souvent à 1 de Mouvement. Une barque peut le remorquer, à 1 de Mouvement et −4 DR en Manœuvre. (MDG 13 l.298, MDG 13 l.300)
+- **Virer de bord** : Test de Navigation (+0). Raté : pas de bonus. (MDG 13 l.304)
+- **Affaler les voiles** : Test de Navigation (+0). Raté : une Blessure Critique au gréement. Ensuite, jette l'ancre, ou le vent pousse le navire au quart de sa vitesse. (MDG 13 l.292, MDG 13 l.294)
+
+### Preuves
+
 Le vent affecte surtout la voile. **Rose des vents** (1d10) : 1-6 dominant (ouest sur la Mer des Griffes), 7 nord, 8 sud, 9 ouest, 10 est. La direction du vent comparée à celle du bateau donne un Vent de face, arrière ou latéral (bâbord/tribord). `MDG 13 l.250-270`
 
 Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (1d10, un 1 = changement d'un cran). **Effet du vent** (% avant la barre = voiles, après = autres moyens) :
@@ -1593,6 +1854,44 @@ Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (
 
 **Source :** MDG 13 l.307-351
 
+### Règle
+
+#### Trouver sa route › Garder le cap
+
+**Test d'Orientation, un par jour** en général. (MDG 13 l.311)
+
+| DR du Test | Ce qui arrive |
+|---|---|
+| 4 ou plus | Tu sais où va le navire. Avec une carte, tu sais aussi où il est. |
+| 0 à 3 | Il va bien où tu crois. |
+| −2 à −1 | Petit écart. Rien la première fois, puis lance sur la table. |
+| −4 à −3 | Lance sur la table. |
+| −5 ou moins | Lance sur la table, avec +2. |
+
+(MDG 13 l.313-320)
+
+| 1d10 | Changement de cap |
+|---|---|
+| 1–3 | Tu ne sais plus où tu es sur la carte. |
+| 4–6 | Le trajet dure 10 % de plus. |
+| 7–9 | Le trajet dure 25 % de plus. |
+| 10–11 | Le navire a tourné de 90 degrés. |
+| 12 | Il a fait demi-tour. |
+
+(MDG 13 l.324-331)
+
+**De quel côté.** 1d10 : 1 à 5 à tribord, 6 à 10 à bâbord. (MDG 13 l.322)
+
+#### Trouver sa route › Phares et cloches
+
+**Voir le phare.** Test de Perception : (+40) jusqu'à 8 km, (+0) jusqu'à 16 km, (−20) jusqu'à 24 km. (MDG 13 l.337, MDG 13 l.339-345)
+
+**Phare en vue.** Ajoute à ton score d'Orientation le chiffre des dizaines de ton Savoir (Océans). S'il est près d'un danger, +20 en Perception pour voir ce danger. (MDG 13 l.335, MDG 13 l.347)
+
+**Une cloche.** Elle porte deux fois moins loin et donne +2 DR en Orientation. Le brouillard ne la gêne pas. (MDG 13 l.351)
+
+### Preuves
+
 Un **Test d'Orientation** par jour de voyage (règle de base). Tableau *Repères* :
 
 | DR | Effets |
@@ -1617,6 +1916,37 @@ Un **Test d'Orientation** par jour de voyage (règle de base). Tableau *Repères
 
 **Source :** MDG 13 l.354-420
 
+### Règle
+
+#### Se poursuivre › Distance entre les navires
+
+**Une Distance de 1** vaut 10 mètres. À 0, le poursuivant touche sa cible, ou la dépasse. (MDG 13 l.362, MDG 13 l.403)
+
+| La cible s'échappe à | Quand |
+|---|---|
+| 10 | Brouillard épais, dédale de rochers |
+| 30 | Faible lumière, fjords ou criques |
+| 50 | Brume légère, rochers et bancs de sable proches |
+| 70 | Haute mer un peu houleuse |
+| 100 | Haute mer calme, temps clair |
+
+(MDG 13 l.364-370)
+
+**Loin l'un de l'autre.** Un Test tous les 10 Rounds, dont le résultat compte dix fois. Un Test par Round dès que les navires peuvent se tirer dessus. (MDG 13 l.356, MDG 13 l.358)
+
+#### Se poursuivre › Un tour de poursuite
+
+**Chaque navire fait un Test de Navigation, par ordre d'Initiative.** Il avance de ses mètres par Round divisés par 10, au moins 1, puis : (MDG 13 l.376, MDG 13 l.381-382)
+
+- **4 DR ou plus** : 1 de plus. (MDG 13 l.380-383)
+- **0 à 3 DR** : rien ne change. (MDG 13 l.384-387)
+- **−1 à −3 DR** : 1 de moins. (MDG 13 l.388-392)
+- **−4 DR ou moins** : 2 de moins. (MDG 13 l.393-397)
+
+**Un navire lent.** −1 DR avec 3 de Mouvement, −2 DR avec 2, −3 DR avec 1. (MDG 13 l.399)
+
+### Preuves
+
 Adaptation des règles de Poursuite terrestres à plus grande échelle. Sauf interaction directe (canons, sorts), demander les Tests de Distance **tous les 10 Rounds** et **×10** le résultat ; revenir au Round normal dès que les équipages peuvent interagir. Chaque bateau = un individu ; on parle de **Cible** et de **Poursuivants**.
 
 **1 — Déterminer la Distance** : avance de la Cible ; 1 point = **10 mètres**. Distance d'échappement selon l'environnement : brouillard/labyrinthe rocheux 10 ; fjords/criques 30 ; brume + rochers 50 ; mer houleuse 70 ; mer d'huile/temps dégagé 100. `MDG 13 l.364-370`
@@ -1635,6 +1965,35 @@ Adaptation des règles de Poursuite terrestres à plus grande échelle. Sauf int
 
 **Source :** MDG 13 l.423-464
 
+### Règle
+
+#### Collisions › Voir un danger à temps
+
+**La vigie a trois chances**, à 100, 50 puis 10 mètres. Quand elle le voit, le personnage à la barre tente de l'éviter. (MDG 13 l.427, MDG 13 l.431-435)
+
+| À | Test de Perception | Test de Manœuvre |
+|---|---|---|
+| 100 mètres | −20 | +40 |
+| 50 mètres | +0 | +20 |
+| 10 mètres | +20 | −10 |
+
+(MDG 13 l.429-435)
+
+**Ensuite**, évité ou non, il faut un Test d'Orientation pour retrouver son cap. (MDG 13 l.438)
+
+#### Collisions › Dégâts d'une collision
+
+**Indice de Collision.** Bonus d'Endurance du navire + dizaines des Blessures qui lui restent. (MDG 13 l.444)
+
+**Dégâts.** Chacun subit l'Indice de l'autre + le Mouvement de celui qui percute, à la coque. De front, ajoute le Mouvement des deux. (MDG 13 l.446, MDG 13 l.462, MDG 13 l.464)
+
+- **Le navire touché s'éloigne** : retire son Mouvement aux Dégâts. (MDG 13 l.455)
+- **Touché à la poupe** : 2 PA. (MDG 13 l.456)
+- **Touché au milieu de la coque** : Dégâts doublés. (MDG 13 l.457)
+- **Chaque barreur** peut faire un Test de Manœuvre pour limiter le choc ou l'aggraver. Ses DR s'enlèvent ou s'ajoutent à l'Indice des deux navires. (MDG 13 l.458-461)
+
+### Preuves
+
 La vigie a **trois chances** de repérer une trajectoire de collision ; ensuite le Personnage à la barre fait un **Test de Manœuvre** pour l'éviter. *Gestion des périls* (selon distance) : 100 m → Perception Difficile (–20) / Manœuvre Facile (+40) ; 50 m → Intermédiaire (+0) / Accessible (+20) ; 10 m → Accessible (+20) / Complexe (–10). Après tout péril croisé, un **Test d'Orientation** est nécessaire. `MDG 13 l.429-438`
 
 **Indice de Collision** = Bonus d'Endurance du bateau + ses Blessures restantes (E 20, 15 Blessures → IC 3 : BE 2 + BB 1). En collision, chaque navire reçoit des Dégâts = **IC de l'autre + M du navire qui a causé la collision**. `MDG 13 l.442-446`
@@ -1650,6 +2009,25 @@ La vigie a **trois chances** de repérer une trajectoire de collision ; ensuite 
 ## Périls en mer (MDG)
 
 **Source :** MDG 13 l.467-499
+
+### Règle
+
+#### Dangers › Rochers, glace et débris
+
+| Danger | Mouvement | Indice de Collision | Risque |
+|---|---|---|---|
+| Iceberg | 1 | 25 | |
+| Débris | 1 | 3 | 20 % de s'y prendre |
+| Rocher | – | 47 | 20 % de s'échouer |
+| Bas-fond | – | 10 | 40 % de s'échouer |
+
+(MDG 13 l.479, MDG 13 l.485, MDG 13 l.497, MDG 13 l.499)
+
+**Pris dans des débris.** Jusqu'à la Taille Petite, −2 DR en Manœuvre et −1 de Mouvement. Taille Moyenne ou Grande, −1 DR en Manœuvre. Au-delà, rien. Pour s'en dégager, Test étendu de Force (+20), 10 DR en tout. (MDG 13 l.485, MDG 13 l.487-489, MDG 13 l.491)
+
+**Échoué.** Le navire ne bouge plus. Pour le dégager, Test de Force, avec un malus égal à l'Encombrement du navire et de sa cargaison. Tous ceux qui ont une corde peuvent tirer. (MDG 13 l.473)
+
+### Preuves
 
 **Échouer** :
 
@@ -1675,6 +2053,52 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 **Source :** MDG 13 l.501-564
 
+### Règle
+
+#### Dangers › Courants forts
+
+**À chaque Round, avant de bouger**, le navire est emporté du Mouvement du courant. (MDG 13 l.507)
+
+| Courant | Mouvement | Tests de Navigation |
+|---|---|---|
+| Faible | 4 | −1 DR |
+| Moyen | 8 | −2 DR |
+| Fort | 16 | −3 DR |
+
+(MDG 13 l.511)
+
+#### Dangers › Tourbillons
+
+| Tourbillon | Mouvement | Rayon | Jusqu'au centre |
+|---|---|---|---|
+| Rotation lente | 2 | 15 m | 25 |
+| Tourbillon | 4 | 30 m | 50 |
+| Puissant vortex | 6 | 45 m | 75 |
+| Maelstrom | 8 | 60 m | 100 |
+| Maelstrom primordial | 10 | 100 m | 150 |
+
+(MDG 13 l.530-537)
+
+1. **À chaque Round**, le navire avance vers le centre du Mouvement du tourbillon. (MDG 13 l.522)
+2. **Pour bouger malgré lui**, réussis un Test de Manœuvre. Hors du rayon, tu es sauvé. (MDG 13 l.522, MDG 13 l.524)
+3. **Au centre**, le navire subit les Dégâts d'une collision à chaque Round. (MDG 13 l.526)
+
+**Sortir du centre.** Test étendu de Manœuvre : (MDG 13 l.528)
+
+| Tourbillon | Test pour sortir | Indice de Collision | Manœuvre |
+|---|---|---|---|
+| Rotation lente | (+20), 10 DR | 4 | – |
+| Tourbillon | (+0), 20 DR | 8 | −1 DR |
+| Puissant vortex | (−10), 25 DR | 12 | −1 DR |
+| Maelstrom | (−20), 35 DR | 20 | −2 DR |
+| Maelstrom primordial | (−30), 45 DR | 50 | −2 DR |
+
+(MDG 13 l.530-537)
+
+**Un nageur** fait un Test de Natation (−10), ou il commence à se noyer. (MDG 13 l.522)
+
+### Preuves
+
 **Détroits** : zones de fort courant, dotées d'un M. Le navire est entraîné dans la direction du courant au M du Détroit avant de progresser. Tous les Tests de Navigation y subissent une pénalité : Détroit Faible (M4) –1 DR, Moyen (M8) –2 DR, Fort (M16) –3 DR. `MDG 13 l.501-511`
 
 **Tourbillons** : caractéristiques M / Zone (distance d'attraction en m, puis longueur de spirale en M) / Man (pénalité) / IC (au centre) / Évasion. Entré dans la Zone, le navire se déplace vers le centre au M du Tourbillon chaque Round ; le Personnage à la barre réussit un Test de Manœuvre pour continuer sa route. Un nageur dans la Zone : **Natation Complexe (–10)** ou commence à se noyer. Au centre, le bateau subit des Dégâts de collision (IC) chaque Round jusqu'à évasion. `MDG 13 l.516-528`
@@ -1697,6 +2121,28 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 **Source :** MDG 13 l.639-651
 
+### Règle
+
+#### Réparer › Pour de bon
+
+**Test de Métier (Constructeur de navires)**, ou (Charpentier) à −10. Chaque réussite prend 1d10 heures et rend 1d10 Blessures. Il faut les outils et les matériaux, et une cale sèche ou un quai pour la coque. (MDG 13 l.641, MDG 13 l.643)
+
+**Au port.** Un constructeur répare pour 1 CO par Blessure. (MDG 13 l.643)
+
+**Un constructeur norse** ne répare bien que les coracles, chaloupes, knarrs, langskips et leurs semblables. (MDG 13 l.645)
+
+#### Réparer › En mer, pour un temps
+
+**Même Test, de (−10) à (−30)** selon les conditions. Chaque réussite prend 1 heure et rend 1d10 Blessures. (MDG 13 l.649)
+
+**Ça peut céder.** Test d'Endurance du navire à chaque jour de voyage et à chaque Test de Manœuvre. Raté : 1d10 − 4 Dégâts. (MDG 13 l.651)
+
+#### Réparer › Une Blessure Critique
+
+**La table dit quel Test faire.** Sans presse, avec les outils et quelqu'un qui s'y connaît, pas de Test : compte autant d'heures que le résultat du d10. (MDG 13 l.692)
+
+### Preuves
+
 Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à **–10**), avec outils et matériaux (planches, poix, toile…). Les Dégâts à la **Coque** ne se réparent définitivement qu'en **cale sèche** ou à quai sec. Un constructeur naval de port répare pour **1 CO par Blessure** restaurée ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Norses (coques à clins) ne réparent correctement que coracles, chaloupes, knarrs, langskips et similaires. `MDG 13 l.641-645`
 
 **Réparations temporaires** : sans cale sèche, **Métier (Constructeur de navires/Charpentier)** de **Complexe (–10)** à **Très Difficile (–30)** ; succès = 1 heure, restaure **1d10 Blessures**. Mais le navire fait ensuite un **Test d'Endurance** par jour complet de voyage et à chaque Test de Manœuvre ; chaque échec inflige **1d10–4 Dégâts** (la réparation cède). `MDG 13 l.647-651`
@@ -1713,9 +2159,302 @@ Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Mé
 
 ---
 
+## Vent sur un fleuve (MSRC)
+
+### Règle
+
+#### Avancer › Le vent
+
+**Au départ, lance 1d10 pour la force et 1d10 pour la direction.** (MSRC 07 l.21)
+
+| Force, 1d10 | Arrière, 1–3 | De côté, 4–7 | Contraire, 8–10 |
+|---|---|---|---|
+| 1–2 Calme | dérive | dérive | dérive |
+| 3–4 Léger | +5 % | – | −5 % |
+| 5–6 Modéré | +10 % | louvoyer : +5 % | −10 % |
+| 7–8 Fort | +20 % | louvoyer : +10 % | −20 % |
+| 9–10 Très fort | +25 % | chavirer | −25 %, gréement |
+
+(MSRC 07 l.25-33)
+
+**Quand il change.** À l'aube, à midi, au crépuscule et à minuit, lance 1d10. Sur 1, il monte ou baisse d'un cran, une chance sur deux. (MSRC 07 l.21)
+
+- **De côté** : bâbord ou tribord, une chance sur deux. (MSRC 07 l.37)
+- **Dérive** : le courant t'emporte au quart de ta vitesse, et −10 en Navigation. (MSRC 07 l.38)
+- **Louvoyer** : Test de Navigation (+20). Raté : pas de bonus. (MSRC 07 l.39)
+- **Gréement** : Test de Navigation (+20). Raté : une Blessure Critique au gréement, et le bateau dérive au quart de sa vitesse, plus ou moins le vent, avec −20 en Navigation. (MSRC 07 l.41)
+
+#### Avancer › Chavirer
+
+1. **Test de Navigation (+20)** pour rentrer la voile à temps. (MSRC 07 l.40)
+2. **Raté** : la voile et le gréement tombent, le bateau se renverse et prend l'eau. (MSRC 07 l.40)
+3. **Le redresser** : un Test de Navigation (+20) par Round, −5 par Test déjà raté. (MSRC 07 l.40)
+4. **Sinon, il coule** en autant de Tours que son Bonus d'Endurance. (MSRC 07 l.40)
+
+### Preuves
+
+> « Le seul facteur météorologique qui impacte la vitesse de mouvement d'un bateau sur un fleuve ou une rivière est le vent. Lancez 2d10 en début de voyage, et consultez le Tableau des vents pour déterminer sa force et sa direction. Ensuite, lancez un nouveau d10 à l'aube, à midi, au crépuscule, et à minuit : sur un 1, la force du vent change d'une catégorie. Il a autant de chance de s'être affaibli ou renforcé. Un vent *Calme* ne peut que devenir *Léger*, et un vent *Très Fort* ne peut que devenir *Fort*. Vous pouvez avertir les Personnages d'un changement à venir, par exemple en décrivant les nuages qui s'accumulent ou se dispersent, ou en mentionnant que le feuillage des arbres commence à s'agiter. Cela leur permet de se préparer s'ils le souhaitent. Les vents évoluent graduellement, et les Personnages sont rarement pris de court par un changement dans la météo. » — `MSRC 07 l.21`
+
+> « 1. Les vents de côté ont autant de chance de venir de bâbord que de tribord. » — `MSRC 07 l.37`
+
+> « 2. Le bateau dérive en aval à 25 % de sa vitesse de mouvement normale ; les Tests de **Navigation** subissent un malus de –10. » — `MSRC 07 l.38`
+
+> « 3. Cette augmentation de la vitesse n'est possible qu'en faisant louvoyer le bateau ; pour cela, un Test de **Navigation Accessible (+20)** est nécessaire. » — `MSRC 07 l.39`
+
+> « 4. Un Test de **Navigation Accessible (+20)** doit être effectué pour retirer la voile avant que le bateau ne soit renversé. Si le Test échoue, la voile et le gréement tombent, le bateau se renverse et commence à prendre l'eau. Les Personnages peuvent faire un seul Test de **Navigation Accessible (+20)** par Round pour essayer de redresser le bateau ; chaque Test échoué ajoute un malus de -5 au Test suivant. S'il n'est pas redressé, le bateau coule en un nombre de tours égal à son Bonus d'Endurance. » — `MSRC 07 l.40`
+
+> « 5. Un Test de **Navigation Accessible (+20)** est nécessaire pour éviter que la voile et le gréement subissent des dégâts. Si le Test échoue, traitez le résultat comme un Coup Critique au gréement (voir plus bas). Le bateau dérive, hors de contrôle, à 25 % de sa vitesse normale, sans compter la force et la direction du vent qu'il faudra aussi ajouter. Les Tests de **Navigation** pour tenter de diriger le bateau subissent un malus de -20. » — `MSRC 07 l.41`
+
+Tableau des vents : `MSRC 07 l.25-33`.
+
+---
+
+## Dégâts et Coups Critiques d'un bateau fluvial (MSRC)
+
+### Règle
+
+#### Toucher un bateau › Où le coup porte
+
+**Inverse le jet d'attaque, ou lance 1d100.** Le Bonus d'Endurance du bateau réduit les Dégâts. (MSRC 07 l.46, MSRC 07 l.48)
+
+| 1d100 | Barque | Bateau à voile |
+|---|---|---|
+| 01–30 | Équipage | Équipage |
+| 31–50 | Équipage | Gréement |
+| 51–60 | Rames | Gouvernail |
+| 61–80 | Coque | Coque |
+| 81–00 | Coque | Superstructure |
+
+(MSRC 07 l.52-58)
+
+**Le MJ change l'endroit s'il n'a pas de sens.** Un coup de face ne touche pas le gouvernail. (MSRC 07 l.66)
+
+**Équipage.** Un membre exposé est touché. S'il n'y en a pas, le MJ choisit la coque ou la superstructure. Sur un bateau ouvert, la cargaison peut l'être aussi. (MSRC 07 l.70)
+
+#### Toucher un bateau › Blessures Critiques
+
+**Un double sur l'attaque**, ou n'importe quel coup quand le bateau est à 0 Blessure. L'effet dépend de l'endroit : (MSRC 07 l.74)
+
+- **Gréement** : tous ceux qui sont sur le pont font un Test d'Initiative, ou prennent +5 Dégâts et 1 État Empêtré. Le bateau dérive jusqu'à la réparation. (MSRC 07 l.78)
+- **Rames** : +5 Dégâts aux rameurs, et le bateau dérive. Le MJ peut n'en casser qu'une. (MSRC 07 l.82)
+- **Gouvernail** : +5 Dégâts à la personne à la barre. Tests de Navigation à (−30) jusqu'à la réparation. (MSRC 07 l.86)
+- **Coque** : elle est percée. (MSRC 07 l.90)
+- **Superstructure** : si la cale est touchée, tous ceux qui s'y trouvent font un Test d'Initiative, ou prennent +5 Dégâts. (MSRC 07 l.94)
+
+**Godiller avec une rame cassée.** Test de Métier (Construction de bateaux) ou (Charpentier) (−10), en quelques Rounds. Réussi : moitié de la vitesse, et Test de Navigation (+0) pour diriger. (MSRC 07 l.82)
+
+#### Toucher un bateau › Coque percée
+
+1. **Il coule** en autant de minutes que son Endurance. (MSRC 07 l.90, MSRC 07 l.103)
+2. **À chaque Tour** : 1 % de vitesse en moins, et −10 de plus en Navigation. Une cargaison qui craint l'eau perd 1d10 % de sa valeur. (MSRC 07 l.105)
+3. **Bouche le trou** par une réparation temporaire. (MSRC 07 l.103)
+4. **Écope**, avec des seaux : deux Tours par minute passée à prendre l'eau. (MSRC 07 l.103)
+
+#### Toucher un bateau › Échoué
+
+**Le bateau s'arrête net**, et sa coque prend 12 Dégâts. (MSRC 07 l.99)
+
+**Le remettre à l'eau.** Test de Force, avec un malus égal à l'Encombrement du bateau et de sa cargaison. Tous ceux qui ont une corde peuvent tirer, bêtes de trait comprises. (MSRC 07 l.99)
+
+#### Toucher un bateau › Bateau en feu
+
+**L'État En flammes** marche comme sur une personne, mais le Bonus d'Endurance du bateau ne le réduit pas. Son armure, si. (MSRC 07 l.148, MSRC 07 l.150)
+
+### Preuves
+
+> « Tout bateau peut subir des dégâts, comme n'importe quel Personnage. Il a un Bonus d'Endurance, qui modifient les dégâts qu'il reçoit, et des points de Blessure, qui indiquent combien il peut en perdre. » — `MSRC 07 l.46`
+
+> « Pour déterminer où le bateau a été touché, vous pouvez inverser le lancer obtenu sur le dé d'attaque comme dans des combats entre Personnages (**WFJDR**, p. 159), ou lancer 1d100, selon la situation. Consultez ensuite la colonne appropriée dans le Tableau de Localisation adapté pour les bateaux. » — `MSRC 07 l.48`
+
+> « Modifiez les résultats selon la provenance de l'attaque ; par exemple, un coup frontal n'endommagera pas le gouvernail. » — `MSRC 07 l.66`
+
+> « Dans le cas des coups à l'équipage, ce sont les membres de l'équipage exposés qui subissent les dégâts, comme dans un combat normal. Si aucun membre de l'équipage n'est exposé, le MJ choisit si le coup atteint la coque ou la superstructure. Un coup qui touche l'équipage sur un bateau ouvert (comme une barque) peut aussi atteindre la cargaison : les conséquences doivent être improvisées en fonction de la nature de l'attaque et celle de la marchandise. » — `MSRC 07 l.70`
+
+> « Quand un double est obtenu au jet de dés, le bateau subit un Coup Critique là où il a été touché. Une fois le bateau réduit à zéro Point de Blessure, chaque nouveau coup reçu est considéré comme Critique. Un Coup Critique au bateau peut entraîner les conséquences suivantes : » — `MSRC 07 l.74`
+
+> « La voile lâche et entraîne avec elle cordes et palans. Toute personne présente sur le pont doit faire un Test d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré*. Tant que le gréement n'est pas réparé, le bateau ne peut que se laisser dériver. » — `MSRC 07 l.78`
+
+> « Les rames volent en éclat, et les échardes infligent +5 Dégâts aux rameurs. Tant que les rames ne sont pas remplacées, le bateau ne peut que se laisser dériver. Ou alors, un coup critique aux rames n'en détruit qu'une seule, selon la direction de l'attaque. Quelques Rounds sont nécessaires pour y parvenir, mais avec un Test de **Métier (Construction de bateaux** ou **Charpentier) Complexe (–10)**, un Personnage peut utiliser la rame cassée comme une godille improvisée, et la placer à la poupe du bateau pour le diriger et le faire avancer à 50 % de sa vitesse normale. Diriger un bateau grâce à une godille nécessite un Test de **Navigation Intermédiaire (+0)**. » — `MSRC 07 l.82`
+
+> « Le gouvernail vole en éclat, et les échardes infligent +5 Dégâts au timonier. Tant qu'il n'est pas réparé, tous les Tests de **Navigation** pour diriger le bateau sont **Très Difficiles (–30)**. » — `MSRC 07 l.86`
+
+> « Il y a un trou dans le bateau, qui commence à prendre l'eau. Il coule en un nombre de minutes égal à son Endurance (voir *Il y a un trou*, plus bas). S'il y a des marchandises à bord, l'eau peut les endommager, voire les détruire. » — `MSRC 07 l.90`
+
+> « Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes. À part ça, le bateau n'est pas affecté. » — `MSRC 07 l.94`
+
+> « Dans certaines circonstances, il est possible qu'un bateau s'échoue ; les chances que cela arrive sont données quand un danger se présente. Quand un bateau s'échoue, il s'arrête soudainement et sa coque subit 12 Dégâts. Il doit être tiré afin d'être remis à l'eau. Pour un bateau chargé, cette tâche nécessite un Test de **Force** avec un malus égal au nombre total de Points d'Encombrement du bateau et de sa cargaison. N'importe quel Personnage ou animal de trait peut contribuer à la tâche, tant qu'il y a assez de cordes pour tout le monde (il est préférable que les Personnages qui aident ne soient pas déjà encombrés par des armures lourdes, des sacs à dos, etc.) » — `MSRC 07 l.99`
+
+> « Un bateau à la coque percée coule en un nombre de minutes égal à son Endurance, à moins que des réparations temporaires soient effectuées (voir plus bas). Une fois que c'est fait, le bateau peut être vidé de son eau (si les Personnages ont accès à des seaux). Pour savoir combien de Tours seront nécessaires, prenez le nombre de minutes durant lesquelles le bateau prenait l'eau et multipliez par deux ce nombre. Par exemple, s'il y a eu 3 minutes entre l'apparition du trou dans la coque et sa réparation, il faudra 6 Tours pour évacuer l'eau. » — `MSRC 07 l.103`
+
+> « Tant qu'aucune réparation, même sommaire, n'est effectuée, un bateau qui prend l'eau perd 1 % de sa vitesse et subit un malus cumulatif de -10 à tous les Tests de **Navigation** à chaque tour qui passe (il devient de plus en plus difficile à manœuvrer à mesure qu'il s'enfonce dans l'eau). Si la cargaison n'est pas étanche, elle perd d10 pourcentage de sa valeur jusqu'à ce qu'elle soit sauvée. » — `MSRC 07 l.105`
+
+> « Tout effet qui provoquerait l'État *En flammes* sur une cible normale provoque le même État sur un bateau. » — `MSRC 07 l.148`
+
+> « Cet État *En flammes* ne tient pas compte du Bonus d'Endurance du bateau, puisque le bois qui le compose ne fait qu'alimenter le feu. L'armure fonctionne normalement. » — `MSRC 07 l.150`
+
+Localisation des coups au bateau : `MSRC 07 l.52-58`.
+
+---
+
+## Dangers et accidents du fleuve (MSRC)
+
+### Règle
+
+#### Dangers › Débris et barrages
+
+**Des troncs à la dérive.** Test de Navigation. Raté : deux coups à la coque, à +10 Dégâts chacun. (MSRC 07 l.125)
+
+**Un barrage.** Endurance de 1d10 × 10, 2d10 Blessures. Foncer dedans : +10 Dégâts au barrage et à ta coque. (MSRC 07 l.128)
+
+**Le dégager à la main**, si l'eau n'est pas trop profonde : 3d10 objets, de 4d10 Enc chacun. (MSRC 07 l.128)
+
+#### Dangers › Rochers et eaux peu profondes
+
+**Tu passes sans Test** si tu as un nautonier, si tu connais le passage, si tu le vois à temps par un Test de Perception, ou si tu as la Compétence de Navigation du bateau. Sinon, Test d'Agilité (+0). (MSRC 07 l.136)
+
+| Tu touches | La coque prend | Et ensuite |
+|---|---|---|
+| Des rochers | +15 Dégâts | 50 % d'être percée, 20 % de s'échouer |
+| Le fond | +5 Dégâts | 40 % de s'échouer |
+
+(MSRC 07 l.140, MSRC 07 l.144)
+
+**Un nautonier** prend 6 pistoles pour un petit bateau, 3 CO pour un grand, et ne se trompe jamais. (MSRC 07 l.134, MSRC 07 l.136)
+
+#### Dangers › Accidents
+
+- **Le gouvernail lâche** : une Blessure Critique au gouvernail. (MSRC 07 l.158)
+- **Des cordes rompent** : une Blessure Critique au gréement. (MSRC 07 l.162)
+- **Le tangon balaie le pont** : Test d'Esquive (+0), ou 5 Dégâts. Touché, Test d'Athlétisme (+0), ou tu tombes à l'eau. (MSRC 07 l.166)
+
+#### Dangers › Naufrageurs
+
+**De fausses balises, la nuit surtout.** Elles mènent droit sur les rochers ou un banc de sable. (MSRC 14 l.15, MSRC 14 l.17)
+
+**Un faux nautonier.** Test opposé d'Intuition contre son Charme, son Savoir (Voies fluviales) ou son Divertissement (Comédie). Avec Savoir (Voies fluviales) à la place, si le MJ l'accepte, +5 par niveau terminé d'une Carrière de Riverain. (MSRC 14 l.23)
+
+- **Démasqué** : il s'enfuit. (MSRC 14 l.25)
+- **Sinon** : il te jette sur les rochers, saute à l'eau, et sa bande arrive. (MSRC 14 l.25)
+
+#### Dangers › Attaque de pirates
+
+1. **Combien** : deux par personnage fait pour le combat, un pour chacun des autres. (MSRC 14 l.159)
+2. **La moitié lance des grappins**, les autres tirent. (MSRC 14 l.159)
+3. **Vous avez 4 Rounds** pour couper toutes les cordes : Bonus d'Endurance de 3, 8 Blessures chacune. (MSRC 14 l.161)
+4. **Sinon, ils montent à bord.** (MSRC 14 l.165)
+
+**Leur chef fait un Test de Commandement** chaque fois qu'un des siens tombe, ou que la magie les frappe : (+20) avant l'abordage, (+0) ensuite. Raté : ils renoncent. (MSRC 14 l.163, MSRC 14 l.165)
+
+**Ils fuient** dès que plus de la moitié de ceux qui sont montés à bord sont morts. (MSRC 14 l.165)
+
+### Preuves
+
+> « De fortes pluies dans les montagnes où le fleuve prend sa source ont provoqué une coulée de débris en aval. Des arbres déracinés et d'autres objets lourds flottent le long du fleuve, et les Personnages doivent agir vite pour éviter les dégâts d'une collision : si le Test de **Navigation** échoue, le bateau subit deux coups à la coque et prend +10 Dégâts par coup. » — `MSRC 07 l.125`
+
+> « Là où le cours d'eau est étroit ou l'eau est peu profonde, les débris se sont peut-être agglomérés et forment un barrage qui doit être dégagé avant de continuer. Ces obstacles ont une Endurance de 1d10 × 10 et 2d10 de Blessures. Essayer de foncer dessus en utilisant le bateau comme un bélier inflige +10 Dégâts au barrage ainsi qu'à la coque du bateau. Pour dégager le barrage à la main (si la profondeur de l'eau le permet), il faut déblayer 3d10 objets. Chaque élément a 4d10 Points d'Encombrement. » — `MSRC 07 l.128`
+
+> « C'est à ces endroits qu'on trouve des nautoniers. Ils partagent souvent des nouvelles ou des rumeurs entendues sur d'autres bateaux, et sont capables d'amener n'importe quelle embarcation à bon bord en toute sécurité. Ce service coûte généralement 6/ pour un petit bateau et 3 CO pour un grand. Dans **Mort sur le Reik**, le bateau des Personnages est considéré comme grand. » — `MSRC 07 l.134`
+
+> « Les nautoniers amènent les bateaux qu'ils guident à bon port à tous les coups. Si le timonier du bateau connaît bien la portion du fleuve où se trouve le danger, ou qu'il le repère à temps grâce à un Test de **Perception**, l'obstacle est franchi sans difficulté. Le succès est automatique pour les Personnages avec la compétence Navigation (selon le type de bateau). Les autres doivent faire un Test d'**Agilité Intermédiaire (+0)**. Percuter des rochers ou le fond de l'eau entraîne les conséquences suivantes : » — `MSRC 07 l.136`
+
+> « Le bateau est touché à la coque, qui subit +15 Dégâts et a 50 % de chance d'être percée. Le bateau a 20 % de chance de s'échouer. » — `MSRC 07 l.140`
+
+> « Le bateau est touché à la coque, qui subit +5 Dégâts. Le bateau a 40 % de chance de s'échouer. » — `MSRC 07 l.144`
+
+> « La barre se brise, ou tombe à cause d'une vis rouillée, et le bateau se retrouve sans gouvernail. Considérez cela comme un Coup Critique infligé au gouvernail (p. 29). » — `MSRC 07 l.158`
+
+> « Certaines des cordes qui contrôlaient les voiles rompent, à cause d'une négligence ou d'un soudain vent violent. Le bateau perd de la vitesse, et les voiles risquent de tomber et d'entraîner le haut du mât et les palans dans leur chute. Considérez cela comme un Coup Critique infligé au gréement (p. 29). » — `MSRC 07 l.162`
+
+> « Un vent de côté soudain change la direction de la voile : le tangon pivote violemment à travers le pont. Les Personnages qui étaient sur son chemin doivent réussir un Test d'**Esquive Intermédiaire (+0)** afin de l'éviter, ou subir 5 Dégâts. Les Personnages percutés par le tangon doivent réussir un Test d'**Athlétisme Intermédiaire (+0)** pour ne pas être éjectés dans l'eau. » — `MSRC 07 l.166`
+
+> « Cette méthode n'est normalement utilisée que la nuit, bien que certains groupes soient connus pour utiliser une variante diurne, notamment en déplaçant les drapeaux installés pour signaler un danger au trafic fluvial. » — `MSRC 14 l.15`
+
+> « Les faux balisages des naufrageurs semblent indiquer une route sûre à travers une série de rochers ou de bancs de sable. En réalité, ils conduisent les bateaux droit sur eux, et une fois qu'un navire s'échoue (en subissant des dégâts comme décrit à la page 30), les naufrageurs sortent de l'ombre et s'emparent de la cargaison. » — `MSRC 14 l.17`
+
+> « Alors que le navire des Personnages s'apprête à aborder un tronçon périlleux de la rivière, un nautonier s'approche dans une petite barque à rames et propose de guider le bateau au tarif normal. Un Test d'**Intuition** réussi, opposé au Charme, au Savoir (Voies Fluviales), au Divertissement (Comédie) ou à toute autre Compétence appropriée du naufrageur révèle que quelque chose, une tournure de phrase ou un détail de l'uniforme, n'est pas tout à fait correct chez ce nautonier. À la discrétion du MJ, les Personnages possédant Savoir (Voies Fluviales) peuvent utiliser cette Compétence pour le Test opposé s'ils le souhaitent, et ils gagnent un bonus de +5 pour chaque niveau d'une Carrière Riverains qu'ils ont complété. » — `MSRC 14 l.23`
+
+> « S'il est défié, le faux nautonier tente de s'enfuir, laissant les Personnages se débrouiller seuls pour traverser la zone dangereuse. En revanche, si la supercherie n'est pas découverte, le naufrageur guide le bateau directement sur les rochers ou le banc de sable (causant des dommages comme décrit à la page 30), sautant par-dessus bord à la dernière minute. Les naufrageurs entoureront alors le bateau comme décrit ci-dessus. » — `MSRC 14 l.25`
+
+> « Les Personnages tombent sur un bateau apparemment abandonné (voir *Bateau à la dérive*, p. 60) qui dérive sur le fleuve. Alors que leur bateau s'approche, un équipage de pirates fait son apparition. Sur le bateau victime se trouveront deux pirates pour chaque Personnage axé sur le combat, et un pour chaque autre Personnage. La moitié des pirates lancent des grappins sur le bateau des Personnages, tandis que les autres tirent des flèches et des carreaux d'arbalète tandis que les deux bateaux se rapprochent. » — `MSRC 14 l.159`
+
+> « Il faut 4 Rounds pour que les embarcations soient réunies, et les Personnages s'échappent s'ils parviennent à couper toutes les lignes de grappin dans ce délai. Chaque corde dispose d'un BE de 3 et de 8 Blessures. Un Personnage qui tente de couper une ligne est exposé aux tirs des pirates. De plus, certains des grappins peuvent être coincés en haut de la voile ou du gréement du bateau ! » — `MSRC 14 l.161`
+
+> « Chaque fois qu'un de leurs membres est tué ou gravement blessé (réduit à zéro Point de Blessure) et chaque fois que la magie est utilisée contre eux, le chef des pirates doit effectuer un Test de **Commandement Accessible (+20)**, interrompant l'attaque si le Test est raté. » — `MSRC 14 l.163`
+
+> « Si les Personnages ne parviennent pas à repousser l'attaque ou à couper les lignes de grappin avant que les deux bateaux ne soient rapprochés, les pirates survivants tentent d'aborder et d'attaquer les Personnages. Pour continuer à se battre, le chef des pirates doit effectuer un Test de **Commandement Intermédiaire (+0)** chaque fois qu'un des leurs est tué ou gravement blessé et chaque fois que la magie est utilisée contre eux. Les pirates s'enfuient automatiquement si plus de la moitié de ceux qui sont montés à bord du bateau victime sont tués. » — `MSRC 14 l.165`
+
+---
+
+## Écluses et péages (MSRC)
+
+### Règle
+
+#### Écluses et péages › Payer
+
+**Un péage tous les 30 à 50 km**, plus souvent sur les terres de plusieurs petits seigneurs. De quelques pistoles à 1 CO pour une petite barge, jusqu'à 6 ou 7 CO pour un grand bateau. (MSRC 06 l.44, MSRC 06 l.48)
+
+**Un contrôle.** Contrebande confisquée, et 5 à 10 CO d'amende. Le MJ peut y ajouter une taxe de 1 % de la valeur de la cargaison. (MSRC 06 l.124)
+
+#### Écluses et péages › Entrer dans une écluse
+
+**Avec une Augmentation en Ramer ou en Voile**, selon le bateau, pas de Test. Sinon, Test d'Agilité (+20). (MSRC 06 l.71)
+
+| Raté, à | Ce qui arrive |
+|---|---|
+| 0 ou −1 DR | +5 Dégâts au bateau et à une porte, mais il entre. |
+| −2 ou −3 DR | +10 Dégâts au bateau et à une porte. Recule et recommence. |
+| −4 ou −5 DR | Dans la rive : +10 Dégâts à la coque, 20 % de s'échouer. |
+| −6 DR ou moins | Dans le barrage : +15 Dégâts, 30 % de s'échouer. Ou dans des rapides : +20 Dégâts, 40 % de s'échouer. |
+
+(MSRC 06 l.80-85)
+
+**Tu as raté l'entrée.** −10 à −30 aux Tests de Sociabilité avec l'éclusier et ceux que tu retardes, selon les dégâts. (MSRC 06 l.75)
+
+#### Écluses et péages › Casser une porte
+
+**Une porte** a un Bonus d'Endurance de 8 et 4d10 Blessures. Une Blessure Critique la détruit, et l'écluse ne sert plus. (MSRC 06 l.73)
+
+**Réparer.** Test de Métier (Charpentier) (−20). Chaque Test prend 1d10 heures. Réussi : 1d10 Blessures rendues, à 6 pistoles chacune. (MSRC 06 l.73)
+
+**La loi du fleuve.** Le coupable paie les réparations et au moins 1d10 CO d'amende, et reste détenu jusqu'à la fin des travaux. (MSRC 06 l.73)
+
+### Preuves
+
+> « La fréquence des péages varie d'un fleuve à l'autre, mais on en compte généralement un tous les 30 à 50 km. Si une portion de fleuve traverse les terres de plusieurs petits seigneurs, il y aura davantage de péages, tous les quelques kilomètres environ. Cependant, les autorités impériales voient cette pratique d'un mauvais œil, et une forme d'accord commun est généralement imposée. » — `MSRC 06 l.44`
+
+> « Le prix d'un passage peut varier d'une poignée de pistoles à une couronne pour une petite barge, et aller jusqu'à 6-7 CO pour les plus grands bateaux. Comme avec tous les péages, le prix varie également d'une région à l'autre, selon l'importance du trafic et la cupidité des autorités. Les péagers peuvent faire partie de la Patrouille fluviale (voir Chapitre 6), ou alors, ce sont des baillis employés par le seigneur local ou le conseil municipal. » — `MSRC 06 l.48`
+
+> « Les Personnages avec une Compétence augmentée de Navigation (Ramer ou Voile, selon le bateau) n'auront aucun mal à utiliser une écluse. Les autres doivent faire un Test d'**Agilité Accessible (+20)** dès qu'ils s'en approchent. Si le Test échoue, le bateau n'entre pas dans l'écluse, ce qui peut entraîner les conséquences suivantes : » — `MSRC 06 l.71`
+
+> « Les portes des écluses ont un Bonus d'Endurance de 8 plus 4d10 Points de Blessure (22 en moyenne). Gérez les dégâts infligés à la porte comme dans un combat normal. Des dégâts critiques détruisent l'une des deux portes, ce qui rend l'écluse inutilisable jusqu'à ce qu'elle soit réparée. Un Test de **Métier (Charpentier) Difficile (–20)** est nécessaire pour réparer la porte. Chaque Test prend 1d10 heures ; s'il est réussi, il restaure 1d10 Points de Blessure à une porte, au coût de 6/- par point regagné. Selon le code du fleuve, les coupables doivent payer pour les réparations (ainsi qu'une amende d'au moins 1d10 CO), et doivent être détenus jusqu'à la fin des travaux. » — `MSRC 06 l.73`
+
+> « Les Personnages qui n'arrivent pas à entrer dans une écluse avec leur bateau subissent un malus à tous les Tests de **Sociabilité** réalisés pour parler à l'éclusier ou aux voyageurs qu'ils retardent. Selon les dégâts infligés aux portes, ce malus va de –10 à –30. » — `MSRC 06 l.75`
+
+> « Dans tous les cas, les bateaux font la queue de part et d'autre de l'écluse, et les aventuriers doivent attendre leur tour pendant Les éventuels objets de contrebande sont immédiatement confisqués, et une amende de 5 à 10 CO doit être payée, selon l'importance de la marchandise. Si le MJ le désire, les Personnages peuvent être taxés sur leur cargaison restante, à raison de 1 % de la valeur de revente totale. C'est une bonne façon de gérer un groupe qui a accumulé trop d'argent, mais pour les aventuriers plus pauvres, faites preuve de clémence. » — `MSRC 06 l.124`
+
+Tableau des échecs : `MSRC 06 l.80-85`.
+
+---
+
 ## Réparer des bateaux (MSRC)
 
 **Source :** MSRC 7 l.107-117
+
+### Règle
+
+#### Réparer › Pour de bon
+
+**Test de Métier (Construction de bateaux)**, ou (Charpentier) à −10. Chaque réussite prend 1d10 heures et rend 1d10 Blessures. Il faut les outils et les matériaux, et sortir le bateau de l'eau pour la coque. (MSRC 07 l.109, MSRC 07 l.111)
+
+**Par un constructeur de bateaux**, à une écluse ou une auberge du fleuve : 1 CO par Blessure. (MSRC 07 l.111)
+
+#### Réparer › Pour un temps
+
+**Même Test, de (−10) à (−30)**, sans sortir le bateau de l'eau. Réussi : 20 minutes, et 1d10 Blessures rendues. (MSRC 07 l.115, MSRC 07 l.117)
+
+**Ça peut céder.** Test d'Endurance du bateau (+20) à chaque jour de voyage. Le MJ peut en demander un autre après de nouveaux Dégâts ou une manœuvre difficile. Raté : 1d10 − 4 Dégâts. (MSRC 07 l.117)
+
+### Preuves
 
 > « Des Dégâts subis par un bateau peuvent être réparés définitivement avec un Test de **Métier (Construction de bateaux)**. Il est possible de remplacer ce Test par un Test de **Métier (Charpentier)**, mais avec un malus de –10 à tous les lancers de dés. » — `MSRC 7 l.109`
 
@@ -1761,6 +2500,31 @@ Un Personnage tenant un rôle lance pour tous ceux du même rôle ; si les PJ ti
 
 **Source :** MDG 14 l.133-202
 
+### Règle
+
+#### L'équipage › Moral
+
+**Il commence à 75**, et se recalcule une fois par semaine. Inutile si presque tout l'équipage est joué, ou dévoué à une cause. (MDG 14 l.137, MDG 14 l.141, MDG 14 l.143)
+
+| Moral | Commandement du capitaine | Tests d'équipage | Désertent à terre |
+|---|---|---|---|
+| 101 ou plus | +2 DR | +1 DR | |
+| 76 à 100 | +1 DR | | |
+| 51 à 75 | | | 4 % |
+| 50 ou moins | −1 DR | −1 DR | 16 % |
+
+(MDG 14 l.184-202)
+
+#### L'équipage › Ce qui change le Moral
+
+- **+2d10** : une paie généreuse ; un capitaine compétent. (MDG 14 l.151-152)
+- **+1d10** : de quoi plaire à Manann ; un bon présage ; un officier pour 10 marins ou moins ; un capitaine vaillant ; mieux que des rations de base ; une paie régulière ; une permission à terre. (MDG 14 l.153-159)
+- **−1d10** : trop peu de bras ; pas de port depuis une semaine ; un mauvais présage ; une paie irrégulière ; des eaux inconnues ; un monstre marin en vue ; rien que des biscuits de mer. (MDG 14 l.160-166)
+- **−2d10** : un port sans permission à terre ; des eaux hostiles ; moins d'un officier pour 30 marins ; de quoi déplaire à Manann ; pas assez à manger ; la maladie à bord ; un capitaine lâche, irrespectueux ou incompétent ; une paie chiche. (MDG 14 l.167-176)
+- **−3d10** : pas de paie ; moins d'un officier pour 50 marins. (MDG 14 l.177-179)
+
+### Preuves
+
 Le **Moral** mesure la confiance de l'équipage envers son capitaine ; on peut l'ignorer si la majorité est très investie (ex. PJ ou dévotion fervente). Il débute en général à **75** et est **recalculé une fois par semaine**. `MDG 14 l.135-143`
 
 Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** ; faveur de Manann probable, ≥1 officier pour 10, capitaine vaillant, nourriture > rations, bon présage, paie régulière, relâche à terre → **+1d10** ; manque de bras, pas de port depuis une semaine, mauvais présage, paie irrégulière, eaux non cartographiées, monstre marin vu, biscuits seuls → **–1d10** ; pas de relâche après accostage, eaux hostiles, < 1 officier pour 30, déplaisir de Manann, sous-ration, maladie, capitaine lâche/irrespectueux/incompétent, paie chiche → **–2d10** ; pas de paie, < 1 officier pour 50 → **–3d10**. `MDG 14 l.149-179`
@@ -1783,6 +2547,32 @@ Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** 
 
 **Source :** MDG 14 l.204-283
 
+### Règle
+
+#### L'équipage › Maladies à bord
+
+**Quelqu'un tousse et éternue.** Tout le monde à bord est exposé à sa maladie. (MDG 14 l.208)
+
+**Un malade boit au tonneau.** Peste noire, flux sanglant, courante galopante ou vérole urticante : il fait un Test de Résistance (+0). Raté : quiconque y boit ensuite est exposé. La petite bière ne transmet rien. (MDG 14 l.209)
+
+#### L'équipage › Mal de mer
+
+**À ton premier voyage.** Test de Résistance (−10). Raté : malaise et nausée. Refais un Test (+0) après chaque jour en mer. Réussi, tu en es guéri pour toujours. (MDG 14 l.217, MDG 14 l.220, MDG 14 l.222)
+
+**Par vent violent ou plus.** Test de Résistance (+0). Raté : les mêmes symptômes. Refais le Test à chaque heure. (MDG 14 l.218, MDG 14 l.220)
+
+**Les elfes** n'ont jamais le mal de mer. (MDG 14 l.215)
+
+#### L'équipage › Scorbut
+
+**Chaque mois sans nourriture correcte.** Test de Résistance (+0), ou (+40) si tu manges souvent de la soupe de chou fermenté. Raté : tu as le scorbut. (MDG 14 l.230)
+
+**Tant que ça dure.** Blessé, intoxication alimentaire, malaise, nausée, et chaque jour 1 % de risque de perdre une dent. (MDG 14 l.234)
+
+**Guérir.** 1d10 jours de fruits et de légumes frais. (MDG 14 l.232)
+
+### Preuves
+
 **Maladies** : un symptôme toux/éternuements expose tout le bord ; un malade de peste noire, flux sanglant, courante galopante ou vérole urticante qui boit dans un tonneau d'eau fait un **Test de Résistance Intermédiaire (+0)** (échec = tonneau contagieux ; la petite bière y échappe). `MDG 14 l.206-209`
 
 **Mal de mer** : les elfes y sont immunisés. Sinon : **Résistance Complexe (–10)** au premier voyage, **Résistance Intermédiaire (+0)** par mauvais temps (Vent violent ou plus). Durée : Test **Intermédiaire (+0)** par jour (succès = guéri à vie de cette forme) ou par heure (cause temporaire). Symptômes : malaise, nausée. `MDG 14 l.211-222`
@@ -1801,6 +2591,47 @@ Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** 
 
 **Source :** MDG 14 l.273-302
 
+### Règle
+
+#### L'équipage › Provisions
+
+| À acheter | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| Tonneau d'eau douce, 145 litres | 8 pistoles 6 sous | 9 | Commune |
+| Tonneau de petite bière | 11 pistoles | 9 | Commune |
+| Biscuits de mer, 1 jour | 1 pistole | 0 | Commune |
+| Nourriture préservée, 1 jour | 2 pistoles | 0 | Commune |
+| Soupe de chou fermenté, 1 jour | 3 pistoles | 0 | Limitée |
+| Boussole | 10 pistoles | 0 | Limitée |
+| Peau de phoque | 1 CO 10 pistoles | 1 | Limitée |
+| Pièces détachées | 10 pistoles | 1 | Commune |
+
+(MDG 14 l.242, MDG 14 l.245-255)
+
+- **Eau** : 2 à 3 litres par personne et par jour. (MDG 14 l.242)
+- **Petite bière** : elle remplace l'eau. Un tonneau d'eau et un tonnelet de bière en font un tonneau. (MDG 14 l.259)
+- **Biscuits de mer** : ils évitent la famine, mais comptent comme une mauvaise nourriture. (MDG 14 l.263)
+- **Boussole** : +1 DR en Orientation. (MDG 14 l.275)
+- **Peau de phoque** : +1 DR contre le froid. Ses mitaines empêchent tout geste fin. (MDG 14 l.279)
+- **Pièces détachées** : dépensées par l'Activité *Entretien du navire*. (MDG 14 l.283)
+
+#### L'équipage › Engager un équipage
+
+| Qui | Par jour | Par semaine | Parts de prise |
+|---|---|---|---|
+| Mousse | 3 pistoles | 1 CO 4 pistoles | oui |
+| Marin | 9 pistoles | 3 CO 12 pistoles | oui |
+| Nautonier | 3 pistoles | 1 CO 4 pistoles | non |
+| Officier | 15 pistoles | 5 CO | non |
+| Mercenaire expérimenté | 9 pistoles | 3 CO 12 pistoles | oui |
+| Médecin de bord | 15 pistoles | 5 CO | non |
+
+(MDG 14 l.293-302)
+
+**Parts de prise.** Un butin pris à l'ennemi se partage : 50 % au propriétaire du navire, 10 % au capitaine, 40 % à l'équipage. Les officiers y renoncent souvent. (MDG 14 l.291)
+
+### Preuves
+
 **Boussole** : les Tests d'**Orientation** bénéficient de **+1 DR**. **Peau de phoque** : +1 DR sur les Tests de Résistance contre l'exposition au froid (mais mitaines = pas d'action de dextérité). **Pièces détachées de navire** : planches, poix, cordes, tissu ; consommées par l'Activité *Entretien du navire*. `MDG 14 l.273-283`
 
 **Mercenaires d'équipage** (coût quotidien / hebdomadaire) : Mousse 3/– (1 CO 4/–), Marin 9/– (3 CO 12/–), Nautonier 3/– (1 CO 4/–), Officier 15/– (5 CO), Mercenaire expérimenté 9/– (3 CO 12/–), Médecin de bord 15/– (5 CO). **Parts de prise** : 50 % propriétaire (ou entretien), 10 % capitaine, 40 % répartis entre l'équipage ; officiers et non-combattants y renoncent souvent. `MDG 14 l.285-302`
@@ -1809,11 +2640,79 @@ Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** 
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementprovisions-et-equipement-de-navigation-mdg)
 
+Salaires de l'équipage et parts de prise : `MDG 14 l.285-302`.
+
 ---
 
 ## Longs voyages : résolution et vitesse (MDG)
 
 **Source :** MDG 15 l.3-78
+
+### Règle
+
+#### Le voyage › Comment il se déroule
+
+1. **Durée** : divise la distance par la vitesse moyenne du navire. (MDG 15 l.13)
+2. **Tous les 1d10 jours en mer** : un événement de bord. (MDG 15 l.15)
+3. **À chaque port** : un événement de port, dans les 2d10 heures. (MDG 15 l.16)
+4. **À chaque semaine complète** : une Activité par personnage. (MDG 15 l.17, MDG 15 l.268)
+
+**Les jours en mer s'additionnent.** Une escale met le compte en pause, sans le remettre à zéro. (MDG 15 l.19)
+
+#### Le voyage › Vitesse moyenne
+
+| Mouvement | Par jour |
+|---|---|
+| 1 | 29 km |
+| 2 | 58 km |
+| 3 | 86 km |
+| 4 | 115 km |
+| 5 | 144 km |
+| 6 | 173 km |
+| 7 | 202 km |
+| 8 | 230 km |
+| 9 | 259 km |
+| 10 | 288 km |
+| 11 | 317 km |
+| 12 | 346 km |
+
+(MDG 15 l.57-70)
+
+- **Sans équipage pour voguer de nuit** : moitié moins. (MDG 15 l.76)
+- **Test d'équipage pour avancer** : environ 10 % de plus par DR, ou de moins par DR négatif. (MDG 15 l.78)
+- **Chargement, vent, calamités** : ils changent le Mouvement du navire. (MDG 15 l.55)
+
+#### Le voyage › Distances sur la Mer des Griffes
+
+| De | À | Distance |
+|---|---|---|
+| Marienburg | L'Anguille | 1 460 km |
+| Marienburg | Salzenmund | 1 600 km |
+| Marienburg | Erengrad | 1 920 km |
+| Marienburg | Kirkjugarður Langskipa | 1 070 km |
+| Marienburg | Skjold | 1 280 km |
+| Salzenmund | Erengrad | 880 km |
+| Salzenmund | L'Anguille | 2 080 km |
+| Salzenmund | Kirkjugarður Langskipa | 960 km |
+| Salzenmund | Skjold | 1 840 km |
+| Erengrad | L'Anguille | 2 000 km |
+| Erengrad | Kirkjugarður Langskipa | 1 310 km |
+| Erengrad | Skjold | 2 160 km |
+| L'Anguille | Kirkjugarður Langskipa | 1 440 km |
+| L'Anguille | Skjold | 690 km |
+| Kirkjugarður Langskipa | Skjold | 1 200 km |
+
+(MDG 15 l.40-47, MDG 15 l.74)
+
+#### Le voyage › Un voyage en un seul jet
+
+**Lance 1d10.** −1 par semaine en mer, + les dizaines de l'Humeur de Manann, + les DR d'un Test d'équipage de Rude épreuve. (MDG 15 l.25-28)
+
+Table : table/seaFastVoyage
+
+**Les blessés d'une Blessure Critique du navire** sont déjà comptés dans les pertes. (MDG 15 l.49, MDG 15 l.51)
+
+### Preuves
 
 Pour un voyage de plusieurs semaines : on calcule la vitesse moyenne (modifiée par les vents dominants) pour la distance/jour, on suit l'**Humeur de Manann**, un **événement de bord** tous les **1d10 jours** (les jours en mer ne sont pas forcément consécutifs), un **événement de port** dans les **2d10 heures** après accostage, et une **Activité à bord** par semaine complète. `MDG 15 l.11-19`
 
@@ -1830,6 +2729,62 @@ Pour un voyage de plusieurs semaines : on calcule la vitesse moyenne (modifiée 
 ## Humeur de Manann et événements en mer (MDG)
 
 **Source :** MDG 15 l.81-263
+
+### Règle
+
+#### Événements › Humeur de Manann
+
+**Un score par navire**, tenu chaque jour en mer. Chaque ligne ne compte qu'une fois, et les sacrifices ne s'ajoutent pas entre eux. (MDG 15 l.85)
+
+| Ce qui lui plaît | Humeur |
+|---|---|
+| Vaincre des fidèles de Stromfels | +3d10 |
+| Grand sacrifice : une vache, un canot, la moitié des provisions | +5 + 2d10 |
+| Quelqu'un à bord est né coiffé | +2d10 |
+| Sacrifice moyen : un lapin, un gros poisson, une gemme | +5 + 1d10 |
+| Prêtre de Manann à bord, sans Point de Péché | +5 + 1d10 |
+| Prier à chaque quart, en jouant la prière | +1d10 |
+| Mannslieb est pleine | +1d10 |
+| Un chat de bord heureux | +1d10 |
+| Petit sacrifice : une pièce, un petit poisson | +5 |
+| Prier à chaque quart | +5 |
+| Prêtre de Manann à bord, 1 à 3 Points de Péché | +5 |
+| Quelqu'un à bord est né en mer | +5 |
+
+(MDG 15 l.97-110)
+
+| Ce qui le fâche | Humeur |
+|---|---|
+| Voguer vers un ciel rouge | −5 |
+| Mannslieb décroît | −5 |
+| Un chapeau tombe à la mer | −5 |
+| Quelqu'un dit « se noyer » ou « au revoir » | −5 |
+| Partir un Festag | −1d10 |
+| Le navire a changé de nom | −1d10 |
+| Le chat est malade, maltraité ou tué | −1d10 |
+| Des bananes à bord | −1d10 |
+| Prêtre de Manann à bord, 6 Points de Péché ou plus | −10 |
+| Invoquer un autre dieu en mer | −5 − 1d10 |
+| Partir le treizième jour du mois | −2d10 |
+| Insulter la mer | −2d10 |
+| Tuer un albatros | −5 − 2d10 |
+| Invoquer Stromfels ou les Puissances de la Ruine | −5d10 |
+
+(MDG 15 l.111-124)
+
+#### Événements › Événements de bord
+
+**Tous les 1d10 jours en mer.** Ajoute l'Humeur de Manann au jet. (MDG 15 l.89)
+
+Table : table/seaBoardEvents
+
+#### Événements › Événements de port
+
+**Dès que le navire accoste.** +1 au jet si l'Humeur de Manann est positive, −1 si elle est négative. (MDG 15 l.129)
+
+Table : table/seaPortEvents
+
+### Preuves
 
 Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque modificateur une seule fois, sacrifices non cumulatifs) qui modifie les jets sur le **Tableau des événements de bord** (1d10 jours d'intervalle). `MDG 15 l.83-89` Règle maison : de plusieurs sacrifices, seul le meilleur effet obtenu compte (`groupe` et `maison` de `jauges.json`), `MDG 15 l.85` ne disant pas lequel.
 
@@ -1851,6 +2806,43 @@ Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque mod
 
 **Source :** MDG 15 l.266-306
 
+### Règle
+
+#### Activités en mer › Lesquelles
+
+**Une par semaine de 8 jours**, pour chaque personnage. Argent à gaspiller, Avec le pouvoir et Amélioration elfique ne s'appliquent pas. (MDG 15 l.268)
+
+**Celles d'entre deux aventures** qui restent possibles, avec le matériel et l'instructeur voulus : Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension, et les entraînements d'*Aux Armes !*. (MDG 15 l.270)
+
+**Semer la dissension** contre les officiers retire 2d10 au Moral. (MDG 15 l.272)
+
+#### Activités en mer › Commerce d'opportunité
+
+**Investis** jusqu'à 1 CO par point d'Encombrement libre à bord. Test étendu de Marchandage (−10), 10 DR en trois essais au plus. (MDG 15 l.276)
+
+| Résultat | Tu récupères |
+|---|---|
+| Échec de 6 DR | rien |
+| Échec | la moitié |
+| Succès | ta mise + 10 % |
+| Succès de 6 DR | ta mise + 20 % |
+
+(MDG 15 l.278-284)
+
+#### Activités en mer › Cartographie
+
+**Test de Métier (Cartographe) (−10), pour le trajet entre deux ports.** Réussi : la carte vaut 1 CO par DR, et donne +2 DR en Orientation entre ces ports. (MDG 15 l.290)
+
+**Cacher un trésor.** Fais aussi, sans la payer, l'Activité *Opérations bancaires : Planque*. Si quelqu'un d'autre prend la carte, la cachette est découverte sur 50 ou moins au lieu de 10. (MDG 15 l.292)
+
+#### Activités en mer › Entraîner l'équipage
+
+**Une Compétence utile à bord.** Test de Commandement (−20), puis Test de cette Compétence (−20). Réussis : l'équipage y gagne autant d'Augmentations que de DR en Commandement, jusqu'à ton propre nombre. (MDG 15 l.296)
+
+**Prix.** 2 pistoles par marin. Seuls les PNJ y gagnent. (MDG 15 l.296)
+
+### Preuves
+
 Pour chaque **semaine (8 jours)** en mer, chaque Personnage peut faire une Activité (hors *Argent à gaspiller*, *Avec le pouvoir*, *Amélioration elfique*). Activités autorisées : Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension, et les Activités d'entraînement d'*Aux Armes !*. *Semer la dissension* réussie contre les officiers → **–2d10 Moral**. `MDG 15 l.268-272`
 
 - **Commerce d'opportunité** : investir jusqu'à la valeur d'Enc disponible en CO ; **Test étendu Marchandage Complexe (–10)**, 10 DR, 3 tentatives ; Échec de 6 DR = tout perdu, Échec = ½, Succès = +10 %, Succès de 6 DR = +20 %. `MDG 15 l.274-286`
@@ -1871,6 +2863,20 @@ Pour chaque **semaine (8 jours)** en mer, chaque Personnage peut faire une Activ
 
 **Source :** MDG 15 l.302-306
 
+### Règle
+
+#### Activités en mer › Entretenir le navire
+
+**Test de Métier (Charpentier) ou (Constructeur de navires) (+0).** En mer −20, dans un port aux grands chantiers +20. Réussi : l'événement Usure est effacé. (MDG 15 l.304)
+
+**Des Blessures perdues.** 2 Enc de pièces détachées pour 5 Blessures. (MDG 15 l.306)
+
+**Une Blessure Critique.** Même Test, à (−20). Réussi : elle est réparée. (MDG 15 l.306)
+
+**Chaque réussite** coûte autant d'Enc de pièces détachées que la Taille du navire, plus du bois pour une Blessure Critique. (MDG 15 l.304, MDG 15 l.306)
+
+### Preuves
+
 **Preuve d’implémentation :** MDG 15 l.304
 
 Activité de réparation/usure, de préférence au port. En mer : **–20** supplémentaire ; vastes installations de chantier : **+20**. **Test de Métier (Charpentier *ou* Constructeur de navires) Intermédiaire (+0)** : succès = dépenser des pièces détachées de navire (Enc = Taille du navire) et retirer l'événement *Usure*. Réparer des Blessures : **2 Enc de pièces détachées pour 5 Blessures** restaurées. Réparer une **Blessure Critique** : **Métier Difficile (–20)** + pièces détachées et bois (Enc = Taille du navire). `MDG 15 l.304-306`
@@ -1884,6 +2890,102 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 ## Commerce maritime (MDG)
 
 **Source :** MDG 15 l.309-436
+
+### Règle
+
+#### Acheter › Une cargaison, pas à pas
+
+1. **Regarde ce que le port vend** : ses colonnes Production et Surplus. « Commerce » ajoute une cargaison au hasard. « Minimum vital » veut dire rien à vendre. (MDG 15 l.321)
+2. **Combien.** Ajoute la Taille du port, sa Richesse et son Surplus pour cette marchandise. Multiplie par 1d10 × 10 : c'est l'Encombrement disponible. Sur un 1 au dé, il n'y en a pas. (MDG 15 l.325, MDG 15 l.327)
+3. **Le prix.** Encombrement × prix de base. (MDG 15 l.335)
+4. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MDG 15 l.335)
+
+- **Une marchandise en Surplus** : +1 DR à ton Marchandage. (MDG 15 l.341)
+- **N'en prendre qu'une partie** : +1 DR au vendeur. (MDG 15 l.339)
+
+#### Acheter › Le marchand d'en face
+
+**Marchandage de 40 + 3d10.** Il a Négociateur si deux dés au moins donnent 10. (MDG 15 l.337)
+
+**À Marienburg et à Lothern** : 55 + 3d10, et Négociateur dès un seul 10. « Commerce » y donne trois cargaisons au hasard. Deux fois la même compte comme un Surplus de 1. (MDG 15 l.347, MDG 15 l.349)
+
+#### Vendre › Trouver un acheteur
+
+**Lance 1d100.** Tu trouves si tu fais au plus : (MDG 15 l.362)
+
+| Le port | Il faut faire au plus |
+|---|---|
+| ne produit pas ta marchandise | (Taille + Demande) × 10 |
+| vit de « commerce » | (Taille + Demande) × 10 + 30 |
+| la produit, et tu viens de plus de 160 km | Taille × 10, après un Test de Ragot (−10) |
+| en a un Surplus, ou la produit et tu viens de plus près | Taille × 5, après un Test de Ragot (−30) |
+
+(MDG 15 l.360-372)
+
+**Personne n'en veut.** Relance une fois en proposant la moitié, si le port ne produit pas ta marchandise ou vit de « commerce ». (MDG 15 l.360, MDG 15 l.362)
+
+#### Vendre › L'offre
+
+| Richesse + Taille + Demande | On t'offre |
+|---|---|
+| 1 | la moitié du prix de base |
+| 2 | 25 % de moins |
+| 3 | 10 % de moins |
+| 4 ou plus | le prix de base |
+
+(MDG 15 l.376, MDG 15 l.378-383)
+
+**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MDG 15 l.385)
+
+- **Le port n'en produit pas, ou vit de « commerce »** : +1 DR, et encore +1 DR s'il y a une Demande. (MDG 15 l.387, MDG 15 l.389)
+- **Il en produit, sans vivre de « commerce »** : −2 DR. (MDG 15 l.391, MDG 15 l.393)
+- **Il en a un Surplus** : −3 DR. (MDG 15 l.395, MDG 15 l.397)
+
+**S'en débarrasser.** Un quart du prix de base, sans chercher, là où il y a « commerce » ou une Demande. (MDG 15 l.399)
+
+#### Marchandises › Prix de base
+
+| CO pour 1 Enc | Print. | Été | Aut. | Hiver |
+|---|---|---|---|---|
+| Armes | 6 | 5 | 4 | 5 |
+| Bois | 1,5 | 0,75 | 1 | 1,5 |
+| Céréales | 2 | 1 | 0,5 | 1 |
+| Huile | 3 | 2 | 4 | 6 |
+| Laine | 0,5 | 0,75 | 1 | 1,5 |
+| Métaux | 4 | 4 | 4 | 4 |
+| Pièces de navire | 8 | 7 | 6 | 7 |
+| Poisson salé | 3 | 2 | 1 | 2 |
+| Produits de luxe | 25 | 25 | 25 | 25 |
+| Sel | 2 | 3 | 4 | 3 |
+| Vin | 3d10 | 3d10 | 3d10 | 3d10 |
+
+(MDG 15 l.422-434, MDG 15 l.436)
+
+**Le vin.** Note son prix en l'achetant. (MDG 15 l.436)
+
+#### Marchandises › Une cargaison au hasard
+
+| 1d100 | Print. | Été | Aut. | Hiver |
+|---|---|---|---|---|
+| Céréales | 01–05 | 01–09 | 01–18 | 01–09 |
+| Armes | 06–08 | 10–12 | 19–21 | 10–12 |
+| Produits de luxe | 09–13 | 13–16 | 22–25 | 13–16 |
+| Métaux | 14–19 | 17–22 | 26–30 | 17–25 |
+| Bois | 20–28 | 23–44 | 31–46 | 26–36 |
+| Vin | 29–33 | 45–56 | 47–60 | 37–56 |
+| Laine | 34–50 | 57–62 | 61–65 | 57–60 |
+| Sel | 51–60 | 63–75 | 66–72 | 61–64 |
+| Huile | 61–70 | 76–82 | 73–83 | 65–81 |
+| Poisson salé | 71–90 | 83–90 | 84–90 | 82–90 |
+| Pièces de navire | 91–00 | 91–00 | 91–00 | 91–00 |
+
+(MDG 15 l.404-418)
+
+#### Marchandises › Ce que vend et cherche chaque port
+
+Liste : Ports et marchandises
+
+### Preuves
 
 Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a une **Production**, un **Surplus** (toujours produit) et une **Demande** (toujours acheté).
 

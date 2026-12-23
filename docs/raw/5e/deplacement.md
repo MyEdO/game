@@ -26,6 +26,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Jumping Down — chute volontaire](#jumping-down--chute-volontaire)
 - [Climbing — la vitesse sur une échelle](#climbing--la-vitesse-sur-une-échelle)
 - [Swimming — nager](#swimming--nager)
+- [Row et Sail — ramer et tenir la voile](#row-et-sail--ramer-et-tenir-la-voile)
 - [Pursuits — les poursuites](#pursuits--les-poursuites)
 - [Camping — dormir dehors](#camping--dormir-dehors)
 - [Foraging — se nourrir en route](#foraging--se-nourrir-en-route)
@@ -370,6 +371,36 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 > « A single Advance in Swim is enough to tread water without making a Test — without it, you immediately begin Drowning (page 169) in deep water. You can swim at half your Movement Speed, and a Swim Test can increase the distance covered in the same way as Athletics can when Running (page 163), and generally is used in place of Athletics and Dodge when submerged in water. » — `CRB 032 l.47`
 
 > « Rescuing someone who is drowning requires a **Difficult (-1 SL) Swim** Test, so long as the victim passes a Cool Test. If they don't, your Swim Test is Opposed by their Strength, regardless of their wishes. » — `CRB 032 l.49`
+
+---
+
+## Row et Sail — ramer et tenir la voile
+
+### Règle
+
+#### Avancer › Ramer ou tenir la voile
+
+**Une barque.** Mouvement de 4. Jusqu'à moitié moins en remontant le courant ou trop chargée, jusqu'à moitié plus avec le courant. (CRB 032 l.69)
+
+**Ramer plus vite.** Test de Ramer (+0 DR) : 1 de Mouvement en plus, 2 sur un Succès Stupéfiant. Tu gagnes 1 État Exténué. (CRB 032 l.69)
+
+**Ramer sans Test** le reste du temps, sauf passage difficile ou obstacle. (CRB 032 l.69)
+
+**À la voile.** Une seule Augmentation en Voile suffit pour les tâches ordinaires. Test de Voile par gros temps, devant un obstacle imprévu, ou s'il manque du monde sur un grand navire. (CRB 032 l.73)
+
+**Barque contre voilier.** Avec un vent au moins modéré, le voilier gagne toute poursuite sans Test. (CRB 032 l.75)
+
+**Un nœud, ou ligoter quelqu'un.** Voile marche aussi. (CRB 032 l.77)
+
+### Preuves
+
+> « Fishing from the deck of a humble rowboat has saved more than one Reikland village from starvation. Rowboats are slow, reliable, and ubiquitous. They have an effective movement of 4, reduced by as much as half while heading upriver or while overladen with goods, and increased by a similar amount when travelling with a current. A **Challenging (+0 SL) Row** Test can increase the speed by 1, or 2 on an **Astounding Success (+5 SL)**, but leaves the rower *Fatigued*. Otherwise, Row Tests are only required to navigate difficult sections of a river or other obstacle. » — `CRB 032 l.69`
+
+> « Sailing ships ply the seas of the Old World, most engaged in trade or exploration. A few of the Empire's rivers are large enough to accommodate sailing vessels, including the mighty Reik and Talabec Rivers. A single Advance in the Sail Skill is enough to manage ordinary duties without a Test, while rough conditions, unexpected obstacles, or insufficient crew for a larger vessel require a Sail Test with a Difficulty determined by the circumstances. » — `CRB 032 l.73`
+
+> « The speed of sailing vessels depends largely on the wind, but in even moderate conditions they can easily outrun a simple rowboat, even if tacking into the wind, automatically winning any Pursuit. » — `CRB 032 l.75`
+
+> « Sail can also be used to tie various knots that can restrain others, come free with the right tug, and other inventive uses. » — `CRB 032 l.77`
 
 ---
 

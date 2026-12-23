@@ -289,6 +289,193 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 
 **Source : MSRC Compagnon 13 l.1-350** (Chapitre 11 — Règles du commerce)
 
+### Règle
+
+#### Acheter › Une cargaison, pas à pas
+
+1. **Y a-t-il quelque chose à vendre ?** Lance 1d100. Oui, si tu fais au plus (Taille + Richesse) × 10. (MSRC 13 l.26)
+2. **Quoi ?** Un des produits du lieu, au hasard. S'il n'en a pas, lance sur la table des cargaisons. (MSRC 13 l.32, MSRC 13 l.34)
+3. **Combien ?** Lance 1d100, arrondis à la dizaine du dessus, et multiplie par Taille + Richesse : c'est l'Encombrement disponible. (MSRC 13 l.38)
+4. **À quel prix ?** Encombrement ÷ 10 × prix de base. (MSRC 13 l.91)
+5. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MSRC 13 l.127)
+
+- **Un lieu de « Commerce »** : fais l'étape 1 deux fois, la seconde pour une cargaison au hasard. À l'étape 3, inverse le jet et garde le plus grand des deux. (MSRC 13 l.28, MSRC 13 l.34, MSRC 13 l.42)
+- **« Subsistance »** : il n'y a presque rien à vendre. (MSRC 13 l.24, MSRC 13 l.119)
+- **N'en prendre qu'une partie** : 10 % plus cher, et jamais moins de 10 Enc. (MSRC 13 l.131)
+
+**Le marchand** a 2d10 + 30 en Marchandage. (MSRC 13 l.129)
+
+#### Acheter › Taille et Richesse d'un lieu
+
+| Lieu | Habitants | Taille |
+|---|---|---|
+| Hameau | jusqu'à 200 | 1 |
+| Village | jusqu'à 1 500 | 2 |
+| Ville | jusqu'à 10 000 | 3 |
+| Grande ville | plus de 10 000 | 4 |
+
+(MSRC 13 l.46-50)
+
+**Richesse.** Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (MSRC 13 l.54-60)
+
+#### Vendre › Trouver un acheteur
+
+**Lance 1d100.** Oui, si tu fais au plus Taille × 10, ou Taille × 10 + 30 dans un lieu de « Commerce ». Raté : relance une fois en proposant la moitié. (MSRC 13 l.146)
+
+**Où ça ne marche pas :** (MSRC 13 l.139-143)
+
+- **Là où tu l'as achetée**, avant une semaine. (MSRC 13 l.143)
+- **Là où on en produit**, sauf un vin ou une eau-de-vie supérieurs : il y a toujours preneur pour 1d10 Enc. (MSRC 13 l.141)
+- **Dans un hameau**, sauf des vivres au printemps. Dans un village, le MJ peut accepter 1d10 Enc d'autre chose. (MSRC 13 l.139)
+
+#### Vendre › L'offre
+
+| Richesse du lieu | On t'offre |
+|---|---|
+| 1 | la moitié du prix de base |
+| 2 | 20 % de moins |
+| 3 | le prix de base |
+| 4 | 5 % de plus |
+| 5 | 10 % de plus |
+
+(MSRC 13 l.150-156)
+
+**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MSRC 13 l.158)
+
+**Du métal, là où on le travaille** : 10 % de plus. (MSRC 13 l.115)
+
+**S'en débarrasser.** La moitié du prix de base, sans chercher, dans un lieu de « Commerce ». (MSRC 13 l.160)
+
+#### Vendre › Suivre une rumeur
+
+1. **Dans une auberge**, Test de Ragot (−10). (MSRC 13 l.180)
+2. **Réussi** : le MJ choisit un lieu au hasard, puis lance sur la table. (MSRC 13 l.180)
+3. **Vends là-bas la bonne marchandise** : autant que tu veux, au double du prix de base. (MSRC 13 l.180)
+
+Table : MSRC 13 l.284-303
+
+#### Marchandises › Prix de base
+
+| CO pour 10 Enc | Print. | Été | Aut. | Hiver |
+|---|---|---|---|---|
+| Armement | 12 | 10 | 8 | 10 |
+| Bois | 3 | 1,5 | 2 | 3,5 |
+| Laine | 1 | 1,5 | 2 | 3 |
+| Métal | 8 | 8 | 8 | 8 |
+| Produits de luxe | 50 | 50 | 50 | 50 |
+| Vivres | 1 | 0,5 | 0,25 | 0,5 |
+
+(MSRC 13 l.84-89, MSRC 13 l.91)
+
+#### Marchandises › Vin et eau-de-vie
+
+| 1d10 | Qualité | CO pour 10 Enc |
+|---|---|---|
+| 1 | Médiocre | 0,5 |
+| 2–3 | Passable | 1 |
+| 4–5 | Moyen | 1,5 |
+| 6–7 | Bon | 3 |
+| 8–9 | Excellent | 6 |
+| 10 | Supérieur | 12 |
+
+(MSRC 13 l.97-104, MSRC 13 l.166)
+
+**Le MJ lance en secret.** Un marchand malhonnête annonce mieux que ce qu'il vend. Test d'Évaluation (+0) pour connaître la vraie qualité, ou (+20) avec 50 ou plus en Résistance à l'alcool. Raté : le MJ te trompe, d'autant plus que tu as raté. (MSRC 13 l.95)
+
+**Une région renommée**, comme Kemperbad : deux lignes plus bas dans la table. (MSRC 13 l.95)
+
+#### Marchandises › Une cargaison au hasard
+
+| 1d100 | Print. | Été | Aut. | Hiver |
+|---|---|---|---|---|
+| Vivres | 01–09 | 01–19 | 01–35 | 01–19 |
+| Armement | 10–15 | 20–23 | 36–40 | 20–23 |
+| Produits de luxe | 16–20 | 24–29 | 41–44 | 24–29 |
+| Métal | 21–30 | 30–39 | 45–60 | 30–44 |
+| Bois | 31–55 | 40–74 | 61–80 | 45–60 |
+| Vin, eau-de-vie | 56–75 | 75–85 | 81–95 | 61–95 |
+| Laine | 76–00 | 86–00 | 96–00 | 96–00 |
+
+(MSRC 13 l.73-78)
+
+#### Marchandises › Ce que vend chaque lieu du Reikland
+
+| Lieu | Taille | Rich. | Produits |
+|---|---|---|---|
+| Altdorf | 4 | 5 | Commerce |
+| Ardlich | 2 | 2 | Vivres, Laine |
+| Auerswald | 3 | 3 | Commerce, Métal |
+| Aussen | 1 | 1 | Subsistance |
+| Autler | 2 | 2 | Bois, Vivres |
+| Barfsheim | 1 | 1 | Subsistance |
+| Berghof | 1 | 2 | Vivres |
+| Blutroch | 2 | – | – |
+| Bögenhafen | 3 | 3 | Commerce, Vin, Bois |
+| Brandenburg | 1 | 3 | Vin, Eau-de-vie, Vivres |
+| Braunwurt | 1 | 1 | Produits de luxe (Textiles) |
+| Buchedorf | 2 | 2 | Vivres, Laine |
+| Bundesmarkt | 2 | 1 | Vivres |
+| Château Grauenburg | 2 | 4 | – |
+| Château Reikguard | 3 | 4 | – |
+| Diesdorf | 2 | 2 | Vivres |
+| Dorchen | 2 | 2 | Vivres |
+| Dresschler | 1 | 2 | Vivres, Laine |
+| Dunkelburg | 3 | 2 | Vivres, Laine |
+| Eilhart | 3 | 3 | Vivres, Vin |
+| Finsterbad | 2 | 3 | Vivres, Vin, Laine |
+| Flussberg | 1 | 2 | Vivres |
+| Frederheim | 2 | 1 | Vivres, Laine |
+| Furtild | 1 | 1 | Subsistance |
+| Geissbach | 1 | 2 | Vivres |
+| Geldrecht | 1 | 1 | Bois, Vivres |
+| Gemusenbad | 1 | 1 | Subsistance |
+| Gladisch | 1 | 1 | Laine |
+| Gluckshalt | 1 | 2 | Vivres |
+| Grossbad | 1 | 2 | Vivres |
+| Grubevon | 1 | 2 | Vivres |
+| Grünburg | 3 | 2 | Commerce |
+| Hahnbrandt | 2 | 3 | Armement, Métal |
+| Halheim | 1 | 1 | Subsistance |
+| Harke | 1 | 1 | Subsistance |
+| Hartsklein | 1 | 1 | Produits de luxe (Poterie) |
+| Heiligen | 1 | 2 | Vivres |
+| Herzhald | 2 | 2 | Bois |
+| Hochloff | 1 | 2 | Vivres |
+| Hornlach | 2 | 2 | Bois, Vivres |
+| Hugeldal | 2 | 3 | Métal |
+| Jungbach | 2 | 3 | Eau-de-vie, Vin |
+| Kaldach | 1 | 1 | Subsistance |
+| Kemperbad | 3 | 4 | Armement, Commerce, Métal, Vin, Eau-de-vie |
+| Kleindorf | 1 | 1 | Vivres |
+| Koch | 2 | 2 | Armement, Vivres, Métal |
+| Merretheim | 1 | 1 | Subsistance |
+| Messingen | 2 | 3 | Vivres, Armement, Métal |
+| Misthausen | 1 | 1 | Subsistance |
+| Naffdorf | 1 | 1 | Subsistance |
+| Ostwald | 1 | 3 | Eau-de-vie, Vin |
+| Pfeiffer | 1 | 1 | Subsistance |
+| Rechtlich | 1 | 1 | Subsistance |
+| Rottefach | 2 | 2 | Vivres, Vin |
+| Ruhfurt | 1 | 2 | Vivres |
+| Schattental | 1 | 2 | Vivres |
+| Schlafebild | 1 | 1 | Vivres, Vin |
+| Silberwurt | 2 | 2 | Vivres, Laine |
+| Sprinthof | 1 | 2 | Vivres, Produits de luxe (Fromage) |
+| Steche | 1 | 2 | Vivres, Laine |
+| Steindorf | 1 | 1 | Subsistance |
+| Stockhausen | 2 | 3 | Eau-de-vie, Vin, Laine |
+| Teufelfeuer | 1 | 1 | Subsistance |
+| Ubersreik | 3 | 4 | Armement, Commerce, Métal |
+| Walfen | 2 | 2 | Briques, Vivres |
+| Weissbruck | 2 | 2 | Commerce, Produits de luxe |
+| Wittgendorf | 2 | 1 | Subsistance |
+| Wörlitz | 2 | 2 | Vivres |
+| Wurfel | 1 | 2 | Vivres |
+
+(MSRC 13 l.185-216, MSRC 13 l.219-246, MSRC 13 l.251-258, MSRC 13 l.262-270)
+
+### Preuves
+
 Ces règles s'appliquent principalement dans le contexte du **voyage en barge sur le Reikland** (Mort sur le Reik). Elles sont une extension optionnelle du commerce LDB pour les **cargaisons en gros**, pas pour les achats d'équipement courant.
 
 > ⚠️ Les contrats de transport sont inaccessibles à l'aventurier classique (réservés aux marchands de talent, plaideurs, noblesse). L'or issu de ces échanges peut être exempté de la règle *Argent à gaspiller* (LDB 23 p.195) à la discrétion du MJ (MSRC 13 l.9) ; cette règle est la règle optionnelle `argent-a-gaspiller`, désactivée par défaut.

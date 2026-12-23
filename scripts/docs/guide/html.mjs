@@ -20,7 +20,7 @@ export function jetDe(cellule) {
   const m = /^(≤)?([−-]?\d+)(?:(?: à |\s*[-–]\s*)([−-]?\d+)|( ou moins)|(\+| et plus| ou plus))?$/.exec(plage)
   if (!m) return null
   const nombre = (t) => (/^0+$/.test(t) ? 100 : Number(t.replace('−', '-')))
-  return { de, plage, min: m[1] || m[4] ? -9999 : nombre(m[2]), max: m[5] ? 9999 : nombre(m[3] ?? m[2]) }
+  return { de, plage, min: m[1] || m[4] ? -9999 : nombre(m[2]), max: m[5] ? 9999 : m[1] ? Number(m[2].replace('−', '-')) : nombre(m[3] ?? m[2]) }
 }
 
 /** Une table dont chaque rangée commence par son jet, sous un champ qui n'en garde que la rangée du jet. Une cellule est déjà en HTML ; un titre de colonne ne sert qu'à partir de trois. */

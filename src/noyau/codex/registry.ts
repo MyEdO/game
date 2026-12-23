@@ -130,6 +130,7 @@ import { file as fichierDefautsDeCompilation } from '../../data/schemas/defs/def
 import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from '../../engine/flowCore';
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/schemas/catalogue/criticals';
 import { file as fichierCritiquesDeNavire } from '../../data/schemas/defs/ship-criticals';
+import { file as fichierCritiquesDeBateau } from '../../data/schemas/defs/river-criticals';
 import type { RuleValue } from '../../engine/policy';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod, PhenomenonScope } from '../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
@@ -957,13 +958,13 @@ function crewTargetLabel(cible: CibleDeLEquipage, cat: Catalogue): string {
   return cible.stations.map((id) => refLabelAuCatalogue('shipStations', { id }, undefined, cat)).join(' · ');
 }
 
-function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catalogue): CodexItem {
+function shipCritEntryItem(e: CritiqueDeNavire, source: EnveloppeDocument['source'], de: DeDeTable | null, cat: Catalogue): CodexItem {
   const ch = e.crewHit;
   const jet: FlowTest | undefined = ch?.test?.test;
   // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
   const difficulte = jet?.difficulty;
   const sujet = jet && (testSkillLabelAuCatalogue(jet, cat) ?? '');
-  return depuisEnveloppe(e, {
+  return depuisEnveloppe({ ...e, source }, {
     sub: de ? bandeAuDe(de, e.min, e.max) : undefined,
     desc: e.note,
     meta: facts(
@@ -988,11 +989,12 @@ function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catal
   }, cat);
 }
 
-function fichesDeCritiquesDeNavire(cle: Extract<CleCodex, `shipCriticals${string}`>, cat: Catalogue): CodexItem[] {
-  const tableau = cat[fichierCritiquesDeNavire];
+function fichesDeCritiquesDeNavire(cle: Extract<CleCodex, `${'ship' | 'river'}Criticals${string}`>, cat: Catalogue): CodexItem[] {
+  const enMer = cat[fichierCritiquesDeNavire];
+  const tableau = cle.startsWith('ship') ? enMer : cat[fichierCritiquesDeBateau];
   if (!tableau) return [];
-  const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => shipCritEntryItem(e, de, cat));
+  const de = tableau === enMer ? deDeLaTableTiree(enMer) : null;
+  return collectionDuCatalogue(cle, cat).map((e) => shipCritEntryItem(e, tableau.source, de, cat));
 }
 
 function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | undefined, cat: Catalogue): CodexItem {
@@ -2777,23 +2779,23 @@ const CODEX_SPECS = {
   },
   riverCriticalsGreement: {
     label: 'codex.fiche.critiquesFluviauxGreement', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsGreement', cat).map((e) => shipCritEntryItem(e, null, cat)),
+    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('riverCriticalsGreement', cat),
   },
   riverCriticalsAvirons: {
     label: 'codex.fiche.critiquesFluviauxRames', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsAvirons', cat).map((e) => shipCritEntryItem(e, null, cat)),
+    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('riverCriticalsAvirons', cat),
   },
   riverCriticalsGouvernail: {
     label: 'codex.fiche.critiquesFluviauxGouvernail', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsGouvernail', cat).map((e) => shipCritEntryItem(e, null, cat)),
+    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('riverCriticalsGouvernail', cat),
   },
   riverCriticalsCoque: {
     label: 'codex.fiche.critiquesFluviauxCoque', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsCoque', cat).map((e) => shipCritEntryItem(e, null, cat)),
+    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('riverCriticalsCoque', cat),
   },
   riverCriticalsSuperstructure: {
     label: 'codex.fiche.critiquesFluviauxSuperstructure', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsSuperstructure', cat).map((e) => shipCritEntryItem(e, null, cat)),
+    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('riverCriticalsSuperstructure', cat),
   },
   jauges: {
     label: 'codex.fiche.jauges', genre: 'codex.genre.jauges', group: 'effets',

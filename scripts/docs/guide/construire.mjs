@@ -119,7 +119,7 @@ export function pageDuGuide(squelette, { chapitres, familles, jour }) {
   sigles.delete('H')
   sigles.delete('')
   const noms = tableTotale([...sigles], (sigle) => livreDuSigle(sigle)?.label ?? sigle)
-  const donnees = JSON.stringify({ chapitres, familles, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0')
+  const donnees = JSON.stringify({ chapitres, familles, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b|(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0').replace(/(?<=[\s(])–(?=\d)/g, '−')
   return squelette.replace('__DONNEES__', () => donnees)
 }
 
