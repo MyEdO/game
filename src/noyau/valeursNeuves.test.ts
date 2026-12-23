@@ -59,6 +59,7 @@ const CAT = catalogueDeTest({
     indice: { label: 'Indice' }, source,
   }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
+  'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{
     id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
