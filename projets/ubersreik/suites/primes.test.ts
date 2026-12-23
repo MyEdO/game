@@ -151,6 +151,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       marcher(o, chasseurs, 'marktplatz');
       const { gameTime } = o.partie.etat();
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never)).toBeNull();
+      poserLesDes(LA_TRAQUE_REUSSIT);
       o.partie.envoyer({ type: 'prendreLOffre', args: [TRIBUNAL, 'trainer-au-tribunal', chasseurs] } as never);
       expect([o.partie.etat().gameTime, o.partie.etat().tourDeCampagne!.ordres[chasseurs as never]], 'le tour pris, l’horloge commune en place').toEqual([gameTime, { verbe: 'tenir', occupee: true }]);
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
