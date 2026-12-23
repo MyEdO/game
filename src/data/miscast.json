@@ -283,19 +283,21 @@
         "label": "Langue maladroite",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "langue"
             },
-            "mod": -10,
-            "rounds": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -10
           }
         ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "livre-de-base",
           "page": 234,
@@ -627,19 +629,21 @@
         "label": "Vue assombrie",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "focalisation"
             },
-            "mod": -20,
-            "hours": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -20
           }
         ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "livre-de-base",
           "page": 234,
@@ -947,19 +951,21 @@
         "label": "Langue maladroite",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "langue"
             },
-            "mod": -10,
-            "rounds": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -10
           }
         ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 24,
@@ -1418,19 +1424,21 @@
         "label": "Vue assombrie",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "focalisation"
             },
-            "mod": -20,
-            "hours": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -20
           }
         ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 25,
@@ -1599,6 +1607,1741 @@
     ]
   },
   {
+    "id": "miscast-mineure-crb",
+    "type": "miscast",
+    "label": "MINOR MISCAST TABLE",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 238,
+      "note": "CRB 070 l.165-184"
+    },
+    "gravite": "mineure",
+    "aLaPlaceDe": {
+      "id": "miscast-mineure"
+    },
+    "editionExclusive": true,
+    "entries": [
+      {
+        "id": "mineure-crb-cloyed-tongue",
+        "min": null,
+        "max": 5,
+        "label": "Cloyed Tongue",
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue"
+            },
+            "bonus": -1
+          }
+        ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "05 or less",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "46069f08cdb377b7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.165"
+        }
+      },
+      {
+        "id": "mineure-crb-witchsign",
+        "min": 6,
+        "max": 10,
+        "label": "Witchsign",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "06–10",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "522976c2e06f0efd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.166"
+        }
+      },
+      {
+        "id": "mineure-crb-driven-to-distraction",
+        "min": 11,
+        "max": 15,
+        "label": "Driven to Distraction",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "surpris"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "11–15",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "898bc7b49dbdf4b7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.167"
+        }
+      },
+      {
+        "id": "mineure-crb-intestinal-rebellion",
+        "min": 16,
+        "max": 20,
+        "label": "Intestinal Rebellion",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "besmirched"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "16–20",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "faca63bc501d37bd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.168"
+        }
+      },
+      {
+        "id": "mineure-crb-unfasten",
+        "min": 21,
+        "max": 25,
+        "label": "Unfasten",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "21–25",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "fdf00aca271b45bf"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.169"
+        }
+      },
+      {
+        "id": "mineure-crb-wayward-garb",
+        "min": 26,
+        "max": 30,
+        "label": "Wayward Garb",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empetre"
+            },
+            "value": 1,
+            "escapeStrength": {
+              "times": {
+                "of": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "factor": 5
+              }
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "26–30",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "1a28b715a05fe652"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.170"
+        }
+      },
+      {
+        "id": "mineure-crb-unholy-visions",
+        "min": 31,
+        "max": 35,
+        "label": "Unholy Visions",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "aveugle"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "31–35",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "b946e51428ad513b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.171"
+        }
+      },
+      {
+        "id": "mineure-crb-soured-milk",
+        "min": 36,
+        "max": 40,
+        "label": "Soured Milk",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "36–40",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "435a19de4741cac7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.172"
+        }
+      },
+      {
+        "id": "mineure-crb-freezing-breath",
+        "min": 41,
+        "max": 45,
+        "label": "Freezing Breath",
+        "duree": {
+          "durationMinutes": 1
+        },
+        "autour": {
+          "radiusMeters": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "charDRBonus",
+              "characteristic": "capacite-de-tir",
+              "bonus": -1,
+              "dansLAire": true
+            },
+            {
+              "op": "charDRBonus",
+              "characteristic": "agilite",
+              "bonus": -1,
+              "dansLAire": true
+            },
+            {
+              "op": "charDRBonus",
+              "characteristic": "dexterite",
+              "bonus": -1,
+              "dansLAire": true
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "41–45",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "47324c3d6b888868"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.173"
+        }
+      },
+      {
+        "id": "mineure-crb-rupture",
+        "min": 46,
+        "max": 50,
+        "label": "Rupture",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "f57f8c2b4f905974"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.174"
+        }
+      },
+      {
+        "id": "mineure-crb-curse-of-temperance",
+        "min": 51,
+        "max": 55,
+        "label": "Curse of Temperance",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "51–55",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "19469a056cb65bd2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.175"
+        }
+      },
+      {
+        "id": "mineure-crb-the-horror",
+        "min": 56,
+        "max": 60,
+        "label": "The Horror!",
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "brise"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "56–60",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "cbf8b391ebe5566a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.176"
+        }
+      },
+      {
+        "id": "mineure-crb-darkling-sight",
+        "min": 61,
+        "max": 65,
+        "label": "Darkling Sight",
+        "ops": [
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "seconde-vue"
+              }
+            ]
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "focalisation"
+            },
+            "bonus": -2
+          }
+        ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "61–65",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "32f1781beaba1240"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.177"
+        }
+      },
+      {
+        "id": "mineure-crb-ululating-scream",
+        "min": 66,
+        "max": 70,
+        "label": "Ululating Scream",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "8653a0c05954de03"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.178"
+        }
+      },
+      {
+        "id": "mineure-crb-regurgitation",
+        "min": 71,
+        "max": 75,
+        "label": "Regurgitation",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "besmirched"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "71–75",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "656aca3e1b86fd1f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.179"
+        }
+      },
+      {
+        "id": "mineure-crb-fell-whispers",
+        "min": 76,
+        "max": 80,
+        "label": "Fell Whispers",
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "corruption",
+              "amount": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "76–80",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "458d3964b99223f5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.180"
+        }
+      },
+      {
+        "id": "mineure-crb-curse-of-corruption",
+        "min": 81,
+        "max": 85,
+        "label": "Curse of Corruption",
+        "ops": [
+          {
+            "op": "corruption",
+            "amount": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "81–85",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "97a8b9bb5379b012"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.181"
+        }
+      },
+      {
+        "id": "mineure-crb-marked-by-magic",
+        "min": 86,
+        "max": 90,
+        "label": "Marked by Magic",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "86–90",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "bc2f265befb7d9e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.182"
+        }
+      },
+      {
+        "id": "mineure-crb-multiplying-misfortune",
+        "min": 91,
+        "max": 95,
+        "label": "Multiplying Misfortune",
+        "relance": {
+          "fois": 2,
+          "relancerDes": 91
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "91–95",
+              "col": "Effect",
+              "table": "minor miscast table#1",
+              "sum": "82ad04791f710278"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.183"
+        }
+      },
+      {
+        "id": "mineure-crb-cascading-chaos",
+        "min": 96,
+        "max": null,
+        "label": "Cascading Chaos",
+        "relance": {
+          "gravite": "majeure"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "96–00",
+              "col": "Effect",
+              "sum": "6f7f4ace77e3e10d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "CRB 070 l.184"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miscast-majeure-crb",
+    "type": "miscast",
+    "label": "MAJOR MISCAST TABLE",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 239,
+      "note": "CRB 070 l.190-209"
+    },
+    "gravite": "majeure",
+    "aLaPlaceDe": {
+      "id": "miscast-majeure"
+    },
+    "editionExclusive": true,
+    "entries": [
+      {
+        "id": "majeure-crb-gibbering",
+        "min": null,
+        "max": 5,
+        "label": "Gibbering",
+        "ops": [
+          {
+            "op": "castPenalty",
+            "skill": {
+              "id": "langue"
+            },
+            "blocked": true,
+            "rounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "05 or less",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "d8c9def434b0bad9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.190"
+        }
+      },
+      {
+        "id": "majeure-crb-hellish-stench",
+        "min": 6,
+        "max": 10,
+        "label": "Hellish Stench",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "perturbant"
+            },
+            "durationHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "06–10",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "f5a91078327d7a95"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.191"
+        }
+      },
+      {
+        "id": "majeure-crb-ragdoll",
+        "min": 11,
+        "max": 15,
+        "label": "Ragdoll",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "crb-projection-au-hasard"
+            }
+          },
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": false,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "11–15",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "1841afb9d2dae67e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.192"
+        }
+      },
+      {
+        "id": "majeure-crb-power-drain",
+        "min": 16,
+        "max": 20,
+        "label": "Power Drain",
+        "ops": [
+          {
+            "op": "suppressTalents",
+            "talentDuSort": true
+          }
+        ],
+        "duree": {
+          "durationMinutes": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "16–20",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "dd6abf6b56e3095e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.193"
+        }
+      },
+      {
+        "id": "majeure-crb-levitation",
+        "min": 21,
+        "max": 25,
+        "label": "Levitation",
+        "ops": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "duree": {
+          "durationMinutes": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "21–25",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "08f23893a0aef088"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.194"
+        }
+      },
+      {
+        "id": "majeure-crb-aethyric-shock",
+        "min": 26,
+        "max": 30,
+        "label": "Aethyric Shock",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "test": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "26–30",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "7535d65b0856a5ce"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.195"
+        }
+      },
+      {
+        "id": "majeure-crb-chaos-quake",
+        "min": 31,
+        "max": 35,
+        "label": "Chaos Quake",
+        "autour": {
+          "radiusMeters": {
+            "dice": {
+              "n": 1,
+              "sides": 100
+            }
+          },
+          "centreCompris": true
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "a-terre"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "31–35",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "f5d0a24ad310fddd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.196"
+        }
+      },
+      {
+        "id": "majeure-crb-hexeyes",
+        "min": 36,
+        "max": 40,
+        "label": "Hexeyes",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1,
+            "carried": true
+          },
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "perception-de-la-magie"
+              },
+              {
+                "id": "seconde-vue"
+              }
+            ]
+          }
+        ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "36–40",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "01761d68fe5545ab"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.197"
+        }
+      },
+      {
+        "id": "majeure-crb-limb-frozen",
+        "min": 41,
+        "max": 45,
+        "label": "Limb Frozen",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 4
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "main-bras-ampute"
+                    ],
+                    "partieDuBras": "bras",
+                    "loc": "brasG",
+                    "temporary": true
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "main-bras-ampute"
+                    ],
+                    "partieDuBras": "bras",
+                    "loc": "brasD",
+                    "temporary": true
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "membre-inferieur-ampute"
+                    ],
+                    "partieDeJambe": "jambe",
+                    "loc": "jambeG",
+                    "temporary": true
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "membre-inferieur-ampute"
+                    ],
+                    "partieDeJambe": "jambe",
+                    "loc": "jambeD",
+                    "temporary": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "41–45",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "2b3c366f7f46fe62"
+            }
+          ]
+        },
+        "maison": "Le livre tire le membre au hasard sans dé : 1d4, bras gauche, bras droit, jambe gauche, jambe droite (CRB 070 l.198).",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.198"
+        }
+      },
+      {
+        "id": "majeure-crb-death-walker",
+        "min": 46,
+        "max": 50,
+        "label": "Death Walker",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "c3d51140c1439f67"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.199"
+        }
+      },
+      {
+        "id": "majeure-crb-aethyric-repulsion",
+        "min": 51,
+        "max": 55,
+        "label": "Aethyric Repulsion",
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "bonus": -3
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "focalisation"
+            },
+            "bonus": -3
+          }
+        ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 2,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "51–55",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "c94581ab4c3697ae"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.200"
+        }
+      },
+      {
+        "id": "majeure-crb-magefire",
+        "min": 56,
+        "max": 60,
+        "label": "Magefire",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "56–60",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "9f0a86d9664c3eda"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.201"
+        }
+      },
+      {
+        "id": "majeure-crb-swarmed",
+        "min": 61,
+        "max": 65,
+        "label": "Swarmed",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "rat-geant"
+            },
+            "count": 1,
+            "addTraits": [
+              {
+                "id": "nuee"
+              }
+            ],
+            "allyOfCaster": false
+          }
+        ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "61–65",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "8ea772637c9060b4"
+            }
+          ]
+        },
+        "maison": "Le livre laisse la créature au choix du MJ : une nuée de Rats géants (CRB 070 l.202).",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.202"
+        }
+      },
+      {
+        "id": "majeure-crb-chaotic-foresight",
+        "min": 66,
+        "max": 70,
+        "label": "Chaotic Foresight",
+        "ops": [
+          {
+            "op": "gainResource",
+            "resource": "fortune",
+            "amount": 1
+          },
+          {
+            "op": "fortuneCorruptrice"
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "9ea5666c1629514b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.203"
+        }
+      },
+      {
+        "id": "majeure-crb-blight",
+        "min": 71,
+        "max": 75,
+        "label": "Blight",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "71–75",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "2c3833843c7e705d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.204"
+        }
+      },
+      {
+        "id": "majeure-crb-foul-enfeeblement",
+        "min": 76,
+        "max": 80,
+        "label": "Foul Enfeeblement",
+        "ops": [
+          {
+            "op": "corruption",
+            "amount": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "76–80",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "b78b7afe2eec57e1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.205"
+        }
+      },
+      {
+        "id": "majeure-crb-traitor-s-heart",
+        "min": 81,
+        "max": 85,
+        "label": "Traitor's Heart",
+        "ops": [
+          {
+            "op": "regainDeFortune",
+            "plafond": 0,
+            "jusqua": "intermedeOuTrahison"
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "81–85",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "fa2dbd715dc26716"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.206"
+        }
+      },
+      {
+        "id": "majeure-crb-ghostly-voices",
+        "min": 86,
+        "max": 90,
+        "label": "Ghostly Voices",
+        "autour": {
+          "radiusMeters": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "corruption",
+              "amount": 1
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "86–90",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "18f158d6cb8b33b5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.207"
+        }
+      },
+      {
+        "id": "majeure-crb-slipped-from-memory",
+        "min": 91,
+        "max": 95,
+        "label": "Slipped from Memory",
+        "ops": [
+          {
+            "op": "oublierLeSort"
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "91–95",
+              "col": "Effect",
+              "table": "major miscast table#1",
+              "sum": "3e6488d51cb20000"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.208"
+        }
+      },
+      {
+        "id": "majeure-crb-aethyric-feedback",
+        "min": 96,
+        "max": null,
+        "label": "Aethyric Feedback",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "autour": {
+          "radiusMeters": {
+            "bonusOf": "force-mentale"
+          },
+          "siPersonne": [
+            {
+              "op": "kill"
+            }
+          ]
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "multiple-arcane-lores",
+              "secOcc": 1,
+              "row": "96+",
+              "col": "Effect",
+              "sum": "4fc93bac91e7f125"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "CRB 070 l.209"
+        }
+      }
+    ]
+  },
+  {
     "id": "miscast-colere",
     "type": "miscast",
     "label": "Colère des dieux",
@@ -1669,26 +3412,28 @@
         "label": "Tenez compte de mes enseignements",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "priere"
             },
-            "mod": -10,
-            "rounds": {
-              "sum": [
-                {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
-                  }
-                },
-                {
-                  "sinPoints": true
-                }
-              ]
-            }
+            "mod": -10
           }
         ],
+        "duree": {
+          "durationRounds": {
+            "sum": [
+              {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              {
+                "sinPoints": true
+              }
+            ]
+          }
+        },
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -1706,9 +3451,126 @@
             "id": {
               "id": "a-terre"
             },
-            "value": 1
+            "value": 1,
+            "unlockBy": "priere"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "devotion-a-prouver",
+            "effects": [
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "priere"
+                    },
+                    "difficulty": "accessible",
+                    "gate": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "a-terre"
+                      },
+                      "op": ">",
+                      "value": 0
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "a-terre"
+                              },
+                              "value": 1,
+                              "verrouCompris": true
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "devotion-a-prouver"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "woundsCurrent"
+                          },
+                          "op": "<",
+                          "value": 1
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "a-terre"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              },
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "a-terre"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "devotion-a-prouver"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ],
+        "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (LDB 40 l.59).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -1766,6 +3628,7 @@
             }
           }
         ],
+        "maison": "Le livre laisse au MJ les Compétences associées à la divinité : celles de sa fiche (LDB 40 l.61).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -1990,6 +3853,7 @@
             }
           }
         ],
+        "maison": "Le livre laisse au MJ la Compétence associée à la divinité : une de sa fiche, au hasard (LDB 40 l.70).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -2048,9 +3912,123 @@
                   "sinPoints": true
                 }
               ]
-            }
+            },
+            "unlockBy": "priere"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "cecite-divine",
+            "effects": [
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "priere"
+                    },
+                    "difficulty": "intermediaire",
+                    "gate": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "aveugle"
+                      },
+                      "op": ">",
+                      "value": 0
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "aveugle"
+                              },
+                              "value": 1,
+                              "valuePerSL": {
+                                "every": 1,
+                                "amount": 1
+                              },
+                              "verrouCompris": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "aveugle"
+                          },
+                          "op": "==",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "cecite-divine"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              },
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "aveugle"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "cecite-divine"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ],
+        "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (LDB 40 l.72).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -2445,6 +4423,1134 @@
           "page": 218,
           "note": "Tableau de la Colère des dieux, LDB 40 l.89"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 218,
+          "note": "CRB 065 l.43-73"
+        },
+        "entries": [
+          {
+            "id": "colere-visions-sacrees",
+            "min": 1,
+            "max": 5,
+            "label": "Visions sacrées",
+            "test": {
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "accessible"
+              },
+              "onFail": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "01–05",
+                  "col": "Result",
+                  "sum": "b22c666be18bc8b6"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.43"
+            }
+          },
+          {
+            "id": "colere-pensez-a-vos-actes",
+            "min": 6,
+            "max": 10,
+            "label": "Pensez à vos actes",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "priere"
+                },
+                "maxZeroDR": true,
+                "weeks": 1
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.57"
+            }
+          },
+          {
+            "id": "colere-tenez-compte-de-mes-enseignements",
+            "min": 11,
+            "max": 15,
+            "label": "Tenez compte de mes enseignements",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "priere"
+                },
+                "bonus": -1
+              }
+            ],
+            "duree": {
+              "durationRounds": {
+                "sum": [
+                  {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  {
+                    "sinPoints": true
+                  }
+                ]
+              }
+            },
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "11–15",
+                  "col": "Result",
+                  "sum": "b3c9fcfd5d09e568"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.45"
+            }
+          },
+          {
+            "id": "colere-prouvez-votre-devotion",
+            "min": 16,
+            "max": 20,
+            "label": "Prouvez votre dévotion",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1,
+                "unlockBy": "priere"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effet": "devotion-a-prouver",
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "priere"
+                        },
+                        "difficulty": "accessible",
+                        "gate": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "a-terre"
+                          },
+                          "op": ">",
+                          "value": 0
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "a-terre"
+                              },
+                              "value": 1,
+                              "verrouCompris": true
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "devotion-a-prouver"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "a-terre"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "devotion-a-prouver"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "16–20",
+                  "col": "Result",
+                  "sum": "ae6b49ee600edef7"
+                }
+              ]
+            },
+            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.46).",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.46"
+            }
+          },
+          {
+            "id": "colere-vous-abusez-de-ma-patience",
+            "min": 21,
+            "max": 25,
+            "label": "Vous abusez de ma patience",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "priere"
+                },
+                "blocked": true,
+                "rounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.60"
+            }
+          },
+          {
+            "id": "colere-vous-ne-comprenez-pas-ma-volonte",
+            "min": 26,
+            "max": 30,
+            "label": "Vous ne comprenez pas ma volonté",
+            "ops": [
+              {
+                "op": "deitySkillMod",
+                "pick": "all",
+                "mod": -1,
+                "unite": "dr",
+                "durationHours": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "26–30",
+                  "col": "Result",
+                  "sum": "d6c8609a3755ea03"
+                }
+              ]
+            },
+            "maison": "Le livre laisse au MJ les Compétences associées à la divinité : celles de sa fiche (CRB 065 l.48).",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.48"
+            }
+          },
+          {
+            "id": "colere-je-trouve-inquietant-votre-manque-de-foi",
+            "min": 31,
+            "max": 35,
+            "label": "Je trouve inquiétant votre manque de foi",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "priere"
+                },
+                "blocked": true,
+                "rounds": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.62"
+            }
+          },
+          {
+            "id": "colere-partagez-ma-douleur",
+            "min": 36,
+            "max": 40,
+            "label": "Partagez ma douleur",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "sum": [
+                    1,
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ],
+            "test": {
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "accessible"
+              },
+              "onFail": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.63"
+            }
+          },
+          {
+            "id": "colere-votre-cause-est-indigne",
+            "min": 41,
+            "max": 45,
+            "label": "Votre cause est indigne",
+            "targetOps": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1
+              },
+              {
+                "op": "deityBan",
+                "durationDays": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.64"
+            }
+          },
+          {
+            "id": "colere-cessez-vos-babillages",
+            "min": 46,
+            "max": 50,
+            "label": "Cessez vos babillages",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "priere"
+                },
+                "blocked": true,
+                "rounds": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.65"
+            }
+          },
+          {
+            "id": "colere-ressentez-ma-colere",
+            "min": 51,
+            "max": 55,
+            "label": "Ressentez ma colère",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                },
+                "ignoreTB": false,
+                "ignoreAP": false
+              }
+            ],
+            "test": {
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire"
+              },
+              "onFail": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.68"
+            }
+          },
+          {
+            "id": "colere-je-ne-vous-aiderai-pas",
+            "min": 56,
+            "max": 60,
+            "label": "Je ne vous aiderai pas",
+            "ops": [
+              {
+                "op": "deitySkillMod",
+                "pick": "random",
+                "mod": -1,
+                "unite": "dr",
+                "durationDays": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "56–60",
+                  "col": "Result",
+                  "sum": "93649d1ec5e4bb2f"
+                }
+              ]
+            },
+            "maison": "Le livre laisse au MJ la Compétence associée à la divinité : une de sa fiche, au hasard (CRB 065 l.54).",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.54"
+            }
+          },
+          {
+            "id": "colere-blessures-divines",
+            "min": 61,
+            "max": 65,
+            "label": "Blessures divines",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "value": {
+                  "sum": [
+                    1,
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.71"
+            }
+          },
+          {
+            "id": "colere-frappe-de-cecite",
+            "min": 66,
+            "max": 70,
+            "label": "Frappé de cécité",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "aveugle"
+                },
+                "value": 3,
+                "unlockBy": "priere"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effet": "cecite-divine",
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "priere"
+                        },
+                        "difficulty": "intermediaire",
+                        "gate": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "aveugle"
+                          },
+                          "op": ">",
+                          "value": 0
+                        }
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "removeCondition",
+                                  "id": {
+                                    "id": "aveugle"
+                                  },
+                                  "value": 1,
+                                  "valuePerSL": {
+                                    "every": 1,
+                                    "amount": 1
+                                  },
+                                  "verrouCompris": true
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "condition": "aveugle"
+                              },
+                              "op": "==",
+                              "value": 0
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "cecite-divine"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "aveugle"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "cecite-divine"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "66–70",
+                  "col": "Result",
+                  "sum": "32f4743f8beaf63e"
+                }
+              ]
+            },
+            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.56).",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.56"
+            }
+          },
+          {
+            "id": "colere-qu-allez-vous-sacrifier",
+            "min": 71,
+            "max": 75,
+            "label": "Qu'allez-vous sacrifier ?",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ],
+            "test": {
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "complexe"
+              },
+              "onFail": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ]
+            },
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.73"
+            }
+          },
+          {
+            "id": "colere-vous-avez-peche-contre-moi",
+            "min": 76,
+            "max": 80,
+            "label": "Vous avez péché contre moi",
+            "ops": [
+              {
+                "op": "prayerForAction",
+                "durationRounds": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.74"
+            }
+          },
+          {
+            "id": "colere-purifier-la-chair",
+            "min": 81,
+            "max": 87,
+            "label": "Purifier la chair",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ],
+            "test": {
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "difficile"
+              },
+              "onFail": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1,
+                  "valuePerSL": {
+                    "every": 1,
+                    "amount": 1,
+                    "onFailure": true
+                  }
+                }
+              ]
+            },
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "81–87",
+                  "col": "Result",
+                  "sum": "593e3e63a7da4aae"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.59"
+            }
+          },
+          {
+            "id": "colere-interferences-demoniaques",
+            "min": 88,
+            "max": 88,
+            "label": "Interférences démoniaques",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.76"
+            }
+          },
+          {
+            "id": "colere-redoutez-ma-colere",
+            "min": 89,
+            "max": 95,
+            "label": "Redoutez ma colère",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "brise"
+                },
+                "value": {
+                  "sum": [
+                    1,
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.77"
+            }
+          },
+          {
+            "id": "colere-faites-penitence",
+            "min": 96,
+            "max": 100,
+            "label": "Faites pénitence",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.78"
+            }
+          },
+          {
+            "id": "colere-chatiment",
+            "min": 101,
+            "max": 105,
+            "label": "Châtiment",
+            "ops": [
+              {
+                "op": "reduceToZero"
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "inconscient"
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.79"
+            }
+          },
+          {
+            "id": "colere-ne-prononcez-pas-mon-nom-en-vain",
+            "min": 106,
+            "max": 110,
+            "label": "Ne prononcez pas mon nom en vain",
+            "ops": [
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "beni"
+                  },
+                  {
+                    "id": "invocation"
+                  }
+                ],
+                "durationDays": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.80"
+            }
+          },
+          {
+            "id": "colere-ne-vous-attachez-pas-aux-futilites",
+            "min": 111,
+            "max": 115,
+            "label": "Ne vous attachez pas aux futilités",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.81"
+            }
+          },
+          {
+            "id": "colere-vous-abusez-de-ma-misericorde",
+            "min": 116,
+            "max": 120,
+            "label": "Vous abusez de ma miséricorde",
+            "ops": [
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "beni"
+                  },
+                  {
+                    "id": "invocation"
+                  }
+                ],
+                "durationDays": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "sinPoints": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.82"
+            }
+          },
+          {
+            "id": "colere-contemplez-votre-cruaute",
+            "min": 121,
+            "max": 125,
+            "label": "Contemplez votre cruauté",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.83"
+            }
+          },
+          {
+            "id": "colere-tonnerre-et-foudre",
+            "min": 126,
+            "max": 130,
+            "label": "Tonnerre et foudre",
+            "ops": [
+              {
+                "op": "reduceToZero"
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ],
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.84"
+            }
+          },
+          {
+            "id": "colere-souffrez-comme-je-souffre",
+            "min": 131,
+            "max": 135,
+            "label": "Souffrez comme je souffre",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.85"
+            }
+          },
+          {
+            "id": "colere-excommunication",
+            "min": 136,
+            "max": 140,
+            "label": "Excommunication",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.86"
+            }
+          },
+          {
+            "id": "colere-prouvez-votre-valeur",
+            "min": 141,
+            "max": 145,
+            "label": "Prouvez votre valeur",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.87"
+            }
+          },
+          {
+            "id": "colere-je-te-chasse",
+            "min": 146,
+            "max": 150,
+            "label": "Je te chasse",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.88"
+            }
+          },
+          {
+            "id": "colere-appele-a-rendre-des-comptes",
+            "min": 151,
+            "max": null,
+            "label": "Appelé à rendre des comptes",
+            "source": {
+              "book": "livre-de-base",
+              "page": 218,
+              "note": "Tableau de la Colère des dieux, LDB 40 l.89"
+            }
+          }
+        ]
       }
     ]
   }

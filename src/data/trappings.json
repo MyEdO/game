@@ -8356,15 +8356,24 @@
     "qualities": [],
     "passive": [
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "langue"
+          }
+        ],
+        "contexte": "dechiffrage"
       },
       {
-        "op": "narrative",
-        "text": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible."
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "detailsPrecis"
       }
     ],
     "descRef": {
@@ -8416,11 +8425,21 @@
         },
         "passive": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "perception"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "contexte": "dechiffrage"
+          },
+          {
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "perception"
+              }
+            ],
+            "contexte": "detailsPrecis"
           }
         ]
       }
@@ -14098,6 +14117,14 @@
                   "diseases": [
                     "blessure-purulente"
                   ],
+                  "transmise": {
+                    "groupe": {
+                      "id": "mort-vivant"
+                    },
+                    "trait": {
+                      "id": "infecte"
+                    }
+                  },
                   "amount": 20
                 }
               ]
@@ -14106,6 +14133,39 @@
         },
         "consumableDuration": {
           "days": 1
+        }
+      },
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "paleur-cadaverique"
+                }
+              ]
+            }
+          }
+        },
+        "consumableDuration": {
+          "hours": {
+            "dice": {
+              "n": 1,
+              "sides": 10,
+              "plus": 2
+            }
+          }
         }
       }
     ],
@@ -14261,24 +14321,64 @@
             "who": "any"
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "reduceDiseaseDays",
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "reduceDiseaseDays",
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "disease": {
+                        "id": "verole-du-tanneur"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "dosesDuJour": {
+                      "id": "rouille-mouchetee"
+                    }
                   },
-                  "disease": {
-                    "id": "verole-du-tanneur"
+                  "op": ">=",
+                  "value": 2
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "grantSymptom",
+                        "symptom": {
+                          "id": "nausee"
+                        },
+                        "durationHours": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
-              ]
-            }
+              }
+            ]
           }
-        }
+        },
+        "dose": "comptee"
       }
     ],
     "milieux": [
@@ -15077,6 +15177,32 @@
       "ete",
       "automne"
     ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "convalescenceAbregee",
+              "lesions": [
+                "fracture",
+                "luxation"
+              ],
+              "jours": 1
+            }
+          ]
+        }
+      }
+    },
+    "dose": "jour",
     "preparation": "cataplasme",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -15091,7 +15217,8 @@
           "sum": "ea4463871b4ab928"
         }
       ]
-    }
+    },
+    "maison": "MSRC 04 l.116 : « deux fois moins de temps » ; lecture maison révisable : chaque dose quotidienne retire une journée au temps restant, sur la plus longue des lésions du patient, pour une seule dose par jour et par patient."
   },
   {
     "id": "aromage",
@@ -15128,7 +15255,110 @@
     "saisons": [
       "ete"
     ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "castPenalty",
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              },
+              "mod": -10,
+              "hours": {
+                "minimum": 0,
+                "of": {
+                  "sum": [
+                    10,
+                    {
+                      "times": {
+                        "of": {
+                          "bonusOf": "endurance"
+                        },
+                        "factor": -1
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "op": "testMod",
+              "amount": 10,
+              "menace": "magie"
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "minimum": 0,
+        "of": {
+          "sum": [
+            10,
+            {
+              "times": {
+                "of": {
+                  "bonusOf": "endurance"
+                },
+                "factor": -1
+              }
+            }
+          ]
+        }
+      }
+    },
     "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "castPenalty",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "mod": -10,
+                  "hours": 1
+                },
+                {
+                  "op": "testMod",
+                  "amount": 10,
+                  "menace": "magie"
+                }
+              ]
+            }
+          }
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
       "ch": "04",
@@ -15257,6 +15487,123 @@
       }
     },
     "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "dosesDuJour": {
+                      "id": "cervolent"
+                    }
+                  },
+                  "op": ">=",
+                  "value": 2
+                },
+                "alors": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "objet",
+                      "ref": {
+                        "id": "cervolent"
+                      }
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison",
+                      "label": "Cervolent"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "intelligence"
+                          },
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "force-mentale"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "consumableDuration": {
+          "hours": {
+            "dice": {
+              "n": 2,
+              "sides": 10,
+              "plus": 4
+            }
+          }
+        },
+        "dose": "comptee"
+      }
+    ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
       "ch": "04",
@@ -15270,7 +15617,8 @@
           "sum": "84cdd117c825400c"
         }
       ]
-    }
+    },
+    "maison": "MSRC 04 l.148 : le livre ne dit pas sur quelle durée se comptent les « deux doses » du cataplasme ; lecture maison révisable : la journée."
   },
   {
     "id": "feuille-d-araignee",
@@ -15433,6 +15781,61 @@
     "saisons": [
       "printemps"
     ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollThreshold",
+            "sides": 10,
+            "thresholds": [
+              {
+                "atLeast": {
+                  "dosesDuJour": {
+                    "id": "feuille-de-mage"
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "mod": 10
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onCastResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "feuille-de-mage"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "dose": "comptee",
     "preparation": "cru",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -15577,6 +15980,404 @@
           "b0": 1,
           "b1": 1,
           "sum": "7ff6b3a8c3376727"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sobriandre",
+    "type": "trappings",
+    "label": "Sobriandre",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 15,
+      "note": "MSRC 04 l.264"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "skillMod",
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "mod": 20
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 24
+    },
+    "preparation": "cru",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sobriandre",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "cabe9abb4a487048"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tarrabeth",
+    "type": "trappings",
+    "label": "Tarrabeth",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 16,
+      "note": "MSRC 04 l.275"
+    },
+    "milieux": [
+      "foret-mixte"
+    ],
+    "saisons": [
+      "ete"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "woundsCurrent"
+          },
+          "op": "<",
+          "value": {
+            "who": "target",
+            "field": "woundsMax"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "inconscient"
+                },
+                "durationHours": 24
+              },
+              {
+                "op": "guerisonDuJour",
+                "difficulte": "tresFacile"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "preparation": "cataplasme",
+    "preparations": [
+      {
+        "id": "onguent",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "augmentWeapon",
+                  "onHitEffects": [
+                    {
+                      "trigger": "onHit",
+                      "on": "victime",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "woundsDealt",
+                          "op": ">",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "test",
+                          "test": {
+                            "characteristic": "endurance",
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "intermediaire",
+                            "label": "Tarrabeth"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "MSRC 04 l.281 : le livre ne nomme pas la préparation étalée sur l’arme ; lecture maison révisable : le cataplasme, offert ici en onguent d’arme, qui enduit l’arme employée.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tarrabeth",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "2280285ed80c15fd"
+        }
+      ]
+    }
+  },
+  {
+    "id": "valeriane",
+    "type": "trappings",
+    "label": "Valériane",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 5,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 16,
+      "note": "MSRC 04 l.287"
+    },
+    "milieux": [
+      "foret-mixte"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "heal",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "dose": "jour",
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "valeriane",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dc31384ee74ffa71"
+        }
+      ]
+    }
+  },
+  {
+    "id": "varena",
+    "type": "trappings",
+    "label": "Varena",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 16,
+      "note": "MSRC 04 l.299"
+    },
+    "milieux": [
+      "colline"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "guerisonDuJour",
+            "repos": true
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1,
+                    "durationHours": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    },
+    "preparation": "cru",
+    "maison": "MSRC 04 l.303 : la récupération se compte à la journée ; lecture maison révisable : la dose vaut, le jour où elle est prise, une journée de repos, qui s’ajoute à celle que le Personnage prend vraiment.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "varena",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "83f02c1901fe597a"
         }
       ]
     }
@@ -25213,6 +26014,24 @@
     "rangement": {
       "id": "dos"
     },
+    "capabilities": {
+      "prolongeLeContact": true
+    },
+    "niMods": [
+      {
+        "delta": -1,
+        "min": 0,
+        "scope": {
+          "domaineAssocie": true
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 152,
+          "note": "VDM 12 l.48"
+        }
+      }
+    ],
+    "specsSource": "arcaneDomains",
     "variants": [
       {
         "when": {
@@ -25238,6 +26057,20 @@
           },
           {
             "id": "inoffensive"
+          }
+        ],
+        "niMods": [
+          {
+            "delta": -1,
+            "min": 0,
+            "scope": {
+              "domaineAssocie": true
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 315,
+              "note": "CRB 099 l.20"
+            }
           }
         ]
       }

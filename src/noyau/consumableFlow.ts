@@ -20,8 +20,10 @@ import {
   consumableUntilTime,
   bakeConsumableFlow,
   usageDe,
+  compterLaDose,
   prendreLaDose,
 } from '../engine/consumables';
+import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
 import { ficheDObjetPorte } from '../engine/items';
@@ -43,10 +45,12 @@ import type { Get, Set as SetFn } from './flowTypes';
  *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`). Un nœud
  *  `choix` (aucun consommable n'en porte) prend sa branche `non` — défaut conservateur, pas de décision
  *  silencieuse. Les branches d'un `test` ouvert sont reprises par `jetValider('test')`→`runFlow` : leurs
- *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
+ *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). Toute suite confiée garde le
+ *  buveur pour porteur (`PorteurDuFlow`) : ses `si` et ses Tests se jugent sur lui. */
 function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource, issue?: IssueDeTest): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
   const duTest = issue === undefined ? {} : { issue };
+  const porteur = { heroId: hero.id };
   executerFlow<Effect, void>(flow, {
     conditions: () => ({ ...drinkerCtx(get(), hero), ...duTest }),
     feuille: (node, reste) => {
@@ -60,7 +64,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.
       if (lines === MAIN_RENDUE) {
         const steps = reste().etapes;
-        if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label, ...duTest }]);
+        if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label, porteur, ...duTest }]);
         return fini;
       }
       set(touchActors(get()));
@@ -79,8 +83,8 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, undefined, issue)) {
-        jouerFlowEntier(runFlow(get, set, after, label, undefined, issue));
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, after, label, porteur, issue));
       }
       return fini;
     },
@@ -89,10 +93,12 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend sous sa préparation `preparation`, quand cet usage en porte une. LDB 72 l.22-30 */
+/** Consigne sur `hero` la dose de `item` qu'il prend sous sa préparation `preparation`, quand cet usage en porte une. LDB 72 l.22-30 ;
+ *  MSRC 04 l.148, l.171, l.241 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, preparation?: PreparationId): void {
   const dose = doseDe(s, item, preparation);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
+  else if (item.trappingId && usageDe(ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s))), preparation)?.dose === 'comptee') compterLaDose(hero, item.trappingId);
 }
 
 /** Exécute le Flow d'un consommable, sous sa préparation `preparation`, sur son buveur (durée résolue + bake, puis la voie du

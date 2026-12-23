@@ -121,8 +121,9 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
   });
 
   it('défenseur IA (un HÉROS active la zone sur des ENNEMIS) : reste SILENCIEUX (aucune cascade)', () => {
-    const { h1 } = setup();
+    const { h1, h2 } = setup();
     // Donne le Souffle au HÉROS et fais-le souffler : ses cibles sont des ENNEMIS → pas d'influence, silence.
+    h2.pos = { x: 0, y: 0 }; // hors du souffle, qui touche tout camp (LDB 85 l.318)
     h1.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h1, 2); h1.characteristics['capacite-de-tir'] = 85;
     const enemy = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && !c.dead)!;
     enemy.pos = { x: 5, y: 10 }; enemy.characteristics.agilite = 1; // dans le blast du héros, esquive faible

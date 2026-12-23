@@ -730,6 +730,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'characteristics.json · source',
     'factions.json · source',
     'milieux.json · source',
+    'terrains-d-election.json · source',
+    'miscast.json · source',
     'profils-de-voyage.json · source',
     'croissances.json · source',
     'contacts.json · source',

@@ -55,10 +55,10 @@ export const sourceDeLUsage = (item: ItemInstance, preparation: PreparationId | 
   item.trappingId ? { kind: 'objet', id: item.trappingId, ...(preparation ? { preparation } : {}) } : undefined;
 
 /** Clé (`cleDeDose`), période de la Dose de l'usage `preparation` de `item` et jour de jeu qui la date, lus de sa fiche
- *  courante (`usageDe`) ; `null` sans Dose. */
+ *  courante (`usageDe`) ; `null` sans Dose à période. */
 export function doseDe(s: EtatDeConsommation, item: ItemInstance, preparation: PreparationId | undefined): { cle: string; periode: PeriodeDeDose; jour: number } | null {
   const periode = usageDe(ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s))), preparation)?.dose;
-  return periode && item.trappingId ? { cle: cleDeDose({ ...item, trappingId: item.trappingId }, preparation), periode, jour: dayIndex(s.gameTime) } : null;
+  return periode && periode !== 'comptee' && item.trappingId ? { cle: cleDeDose({ ...item, trappingId: item.trappingId }, preparation), periode, jour: dayIndex(s.gameTime) } : null;
 }
 
 /** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la

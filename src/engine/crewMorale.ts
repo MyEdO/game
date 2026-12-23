@@ -300,17 +300,18 @@ export function crewRoleTestMods(
   return precipitationTestMods(crew.envPrecipitation, used, cat);
 }
 
-/** +DR de TALENT d'un membre sur SON jet de rôle RÉUSSI, en contexte TEST D'ÉQUIPAGE — règle UNIVERSELLE
- *  `talentTestSLBonus` (LDB 10 l.19) évaluée avec le contexte `crewTest` VRAI : Commandant émérite
- *  (MDG 09 l.50-54, `when {crewTest}`) s'applique « aux Tests d'équipage comme aux Tests de Commandement
- *  individuels » — ici la moitié Tests d'équipage. Compétence = celle que le rôle utilise (`crewRoleValue.used`).
+/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte du Test d'équipage. MDG 14 l.13 ; MDG 09 l.54 */
+export const jetDuRole = (crew: Combatant, used: RefDesignee) => ({ porteur: crew.id, teste: { skill: used }, contexte: 'equipage' }) as const satisfies JetDeTest;
+
+/** +DR de TALENT d'un membre sur SON jet de rôle RÉUSSI, au contexte du Test d'équipage — règle UNIVERSELLE
+ *  `talentTestSLBonus` (LDB 10 l.19 ; MDG 09 l.50-54). Compétence = celle que le rôle utilise (`crewRoleValue.used`).
  *  S'y AJOUTE le +DR d'effet/trait/objet par Compétence (`skillDRBonus` — Boussole : +1 DR Orientation,
  *  MDG 14 l.275 ; MÊME règle d'application « sur un jet réussi » que dans le combat, combat.ts). PUR. */
 export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
   const rv = crewRoleValue(crew, role, navigation, undefined, cat);
   const used = rv.used;
   if (!used || rv.refus) return 0;
-  return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest', cat)
+  return talentTestSLBonus(crew, { skill: used, contexte: 'equipage' }, undefined, cat)
     + skillDRBonus(crew, used, undefined, cat);
 }
 
@@ -341,7 +342,7 @@ export function resolveCrewTestByRoles(
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
     const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
     return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used } } }),
+      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: jetDuRole(a.crew, rv.used) }),
       modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
       essential: a.roleId === essentialRole,
       label: role.label,

@@ -8,6 +8,8 @@ import { ruleDef } from '../engine/policy';
 import { isTradeHubColumn, isTradeHubEntry, isEchangeable } from '../engine/cargo';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { categorieDeLaNiche } from './schemas/catalogue/libelles';
+import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
 import { exigeLInterlude } from './schemas/grammaire/mecanique';
 
 /**
@@ -147,6 +149,13 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {
     for (const def of lieuxServices) expect(def.icon, def.id).toBeTruthy();
+  });
+
+  it('SURINCANTATION — la catégorie Codex des lignes de chaque table vient de l’exposition', () => {
+    const tables = catalogueDuProcessus()['surincantation.json'];
+    expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('surincantation.json', suiteDesEntrees(t.id))]))).toEqual({
+      surincantation: 'surincantation', 'surincantation-crb': 'surincantationCrb',
+    });
   });
 
   it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {

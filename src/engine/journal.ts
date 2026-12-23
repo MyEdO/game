@@ -535,10 +535,10 @@ export type RaisonDuRefus =
       | 'pasAMainsNues' | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
-      | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
+      | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
-      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'accule' }
+      | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -548,7 +548,7 @@ export type RaisonDuRefus =
   | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }
   | { motif: 'ripostesPortees'; n: number; plafond: number }
   | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
-  | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceNotAShot'
+  | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceSansObjet' | 'stanceNotAShot'
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'equipeTropReduite' | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
@@ -589,10 +589,11 @@ export type RaisonDuRefus =
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
+  | { motif: 'projectileSansCible' | 'sansLigneDeVue' | 'sansObjetVise'; sort: { id: string } }
   | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
+  | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
@@ -662,8 +663,8 @@ export type RaisonDuRefus =
   | { motif: 'pasLaMain' | 'doitSeDesengager' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
       | 'meneurPasDebout'; qui: NomDeDonnee }
   | { motif: 'piedATerreRequis'; action: { id: string } }
-  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
-  | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' }
+  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' | 'franchirLeGouffre' }
+  | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' | 'saut' }
   | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
       | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' }
   | { motif: 'autreEtage'; etage: number }

@@ -1,15 +1,25 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 46 ; VDM 02 ; LDB 40. */
+/** LDB 46 ; VDM 02 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { refs } from '../grammaire/ref';
-import { plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { ref, refs } from '../grammaire/ref';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
+import { maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { conditionAuxKinds, graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
 import { cleDeTableDuDomaineSchema } from './domains';
-import { executeesDe, gameOpSchema, opsAuPecheSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import {
+  autourDuLanceurSchema,
+  dureeDeRangeeSchema,
+  executeesDe,
+  gameOpSchema,
+  opsAuPecheSchema,
+  portesSansDuree,
+  testFixeSchema,
+  porteurDeTestFixe,
+} from '../grammaire/mecanique';
 
 export const file = 'miscast.json';
 export const famille = 'entite';
@@ -29,7 +39,7 @@ const testImbriqueSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 });
 
 /** Rangée de table (`engine/miscast.ts`) — entrée de table d100 (`min`/`max` inclusifs). */
-export const rangee = nommerChamps(z.strictObject({
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   /** Identité STABLE (#422, exposition Codex), unique dans tout le document. */
   id: z.string(),
@@ -38,38 +48,54 @@ export const rangee = nommerChamps(z.strictObject({
   /** Ops appliqués aux CIBLES de l'incantation qui a déclenché le tirage. LDB 40 l.64. */
   targetOps: opsAuPecheSchema.optional(),
   test: testImbriqueSchema.optional(),
+  duree: dureeDeRangeeSchema.optional(),
+  autour: autourDuLanceurSchema.optional(),
   relance: relanceSchema.optional(),
   /** La table du Domaine que la rangée tire ; sans elle, sa `relance` se joue. VDM 02 l.238. */
   domainTable: cleDeTableDuDomaineSchema.optional(),
+  /** La raison de ce que la rangée fixe là où le livre laisse la main au MJ (AGENTS.md règle 7). */
+  maison: maisonSchema.optional(),
   source: sourceRefSchema.optional(),
-}).refine(({ domainTable, relance }) => !domainTable || relance, {
+}), { type: 'miscast', exigeProse: false, porteurs: ['descRef'] }).refine(({ domainTable, relance }) => !domainTable || relance, {
   path: ['relance'],
   message: 'Une rangée à table du Domaine porte la relance du lanceur dont la tradition n’en a pas.',
 }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
+  ...META_PROSE,
   ops: { label: 'opérations' },
   targetOps: { label: 'opérations sur les cibles' },
   test: { label: 'Test' },
+  duree: { label: 'durée des effets' },
+  autour: { label: 'autour du lanceur' },
   relance: { label: 'relance' },
   domainTable: { label: 'table du domaine' },
+  maison: { label: 'Arbitrage maison' },
   source: { label: 'source' },
 });
+
+/** Les rangées d'une table, ou celles qu'une variante republie. */
+type FormeDeTable = { entries?: z.output<typeof rangee>[] };
 
 const doc = document(
   'miscast',
   famille,
-  // La gravité qu'elle tire (`gravite`), et les tables qu'elle remplace (`remplace`), lues par `miscastTableId`.
+  // La gravité qu'elle tire (`gravite`), les tables qu'elle remplace (`remplace`) et la table d'une autre édition dont elle
+  // tient la place dans la sienne (`aLaPlaceDe`, `editionExclusive`, `entreeDeLEdition`), lues par `miscastTableId`.
   {
     gravite: graviteSchema.optional(),
     remplace: remplacementDeTableSchema(refs('tableDImparfaite', { min: 1 }), conditionAuxKinds(KINDS_DES_IMPARFAITES, (hors) =>
       `table d'Incantations Imparfaites : « ${hors.join(' », « ')} » n'est pas évaluable au tirage : le remplacement ne se ferait ` +
       `jamais, en silence. Kinds admis : ${[...KINDS_DES_IMPARFAITES].join(', ')}.`)).optional(),
+    aLaPlaceDe: ref('tableDImparfaite').optional(),
+    editionExclusive: z.literal(true).optional(),
   },
   {
     gravite: { label: 'Gravité', hint: 'La gravité dont elle est la table ; vide, elle ne se tire qu’en remplaçant une autre' },
     remplace: { label: 'Remplace', hint: 'Les tables qu’elle remplace, quand la condition est vraie au tirage' },
+    aLaPlaceDe: { label: 'À la place de', hint: 'La table d’une autre édition qu’elle remplace dans la sienne' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source tire cette table' },
   },
   {
     // La vue `imparfaiteRows` : les rangées de toutes les tables, une fiche chacune.
@@ -77,21 +103,35 @@ const doc = document(
     edit: { dataset: 'imparfaites' },
   },
   {
+    exiges: ['source'],
     rangee,
     deDeTirage: true,
-    // LDB 40 l.89.
-    affinerEntree: couvertureDeclareeDuDe<TableTiree & { gravite?: MiscastSeverity }>(file, (table) => table.gravite === 'colere' ? 'ouverte' : 'fermee', 'borne-haute'),
+    variantes: ['source', 'desc', 'descRef', 'entries'],
+    // La dernière bande est ouverte où un modificateur porte le jet au-delà du dé. LDB 40 l.89 ; CRB 070 l.63, l.184, l.209
+    affinerEntree: (entree) => couvertureDeclareeDuDe<TableTiree & { gravite?: MiscastSeverity; aLaPlaceDe?: { id: string } }>(
+      file, (table) => table.gravite === 'colere' || table.aLaPlaceDe ? 'ouverte' : 'fermee', 'borne-haute',
+    )(
+      // #1695
+      entree.superRefine((valeur, ctx) => {
+        const table = valeur as FormeDeTable & { variants?: FormeDeTable[] };
+        [table, ...(table.variants ?? [])].forEach((forme, f) => forme.entries?.forEach((r, i) => {
+          if (r.duree) return;
+          for (const message of portesSansDuree([r.ops, r.targetOps]))
+            ctx.addIssue({ code: 'custom', path: [...(f ? ['variants', f - 1] : []), 'entries', i], message });
+        }));
+      }),
+    ),
     // Une seule table normale par gravité, et des remplacements dont l'issue ne dépend pas de l'ordre du document : sans
     // cycle, et deux remplaçantes d'une même table se remplacent l'une l'autre.
     affinerDataset: (dataset) => dataset.superRefine((valeur, ctx) => {
-      const tables = valeur as readonly { id: string; gravite?: MiscastSeverity; remplace?: { tables: readonly string[] }; entries: readonly { id: string }[] }[];
+      const tables = valeur as readonly { id: string; gravite?: MiscastSeverity; remplace?: { tables: readonly string[] }; aLaPlaceDe?: { id: string }; entries: readonly { id: string }[] }[];
       const ids = tables.flatMap((t) => t.entries.map((r) => r.id));
       const remplace = (a: string, b: string) => tables.some((t) => t.id === a && t.remplace?.tables.includes(b));
       const atteint = (de: string, vers: string, vues: readonly string[] = []): boolean => remplace(vers, de)
         || tables.some((t) => !vues.includes(t.id) && remplace(t.id, de) && atteint(t.id, vers, [...vues, t.id]));
       for (const gravite of graviteSchema.options) {
-        const normales = tables.filter((t) => t.gravite === gravite && !t.remplace);
-        if (normales.length !== 1) ctx.addIssue({ code: 'custom', message: `${file} : la gravité « ${gravite} » a ${normales.length} table sans « remplace », il en faut une et une seule.` });
+        const normales = tables.filter((t) => t.gravite === gravite && !t.remplace && !t.aLaPlaceDe);
+        if (normales.length !== 1) ctx.addIssue({ code: 'custom', message: `${file} : la gravité « ${gravite} » a ${normales.length} table sans « remplace » ni « aLaPlaceDe », il en faut une et une seule.` });
       }
       // La fiche d'une rangée s'ouvre par son seul id : il est unique dans tout le document.
       for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) {
@@ -118,5 +158,7 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

@@ -1,5 +1,6 @@
 /** Déplacement sur grille : BFS pour cases atteignables et chemins. */
 import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare } from './scene';
+import { STEP_MAX_M } from './relief';
 import { hasAutoClimb, hasClimbFullSpeed } from '../../engine/traits/dispatch';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import type { Combatant } from '../../engine/types';
@@ -19,6 +20,7 @@ export interface Pt {
 }
 
 const pz = (p: Pt) => p.z ?? 0;
+const SANS_OBSTACLE: Set<string> = new Set();
 /** Construit une case en omettant `z` quand il vaut 0 : une case au sol s'écrit `{x,y}`, comme sa clé
  *  sans suffixe (`tileKey`). */
 export const pointDeCase = (x: number, y: number, z = 0): Pt => (z ? { x, y, z } : { x, y });
@@ -245,31 +247,38 @@ export function walkReachableFrom(scene: Scene, from: Pt, cat: Catalogue = catal
   return out;
 }
 
-/** Sauts (Saut, LDB 15 l.76) : atterrissages possibles en franchissant un GOUFFRE — des cases
- *  non-marchables au même étage, en ligne droite — jusqu'à `jump` cases de distance. Une case
- *  intermédiaire MARCHABLE interrompt (on s'y poserait au lieu de sauter par-dessus). Les sauts
- *  retournés sont DÉJÀ validés (atterrissage praticable et libre). `foot>1` ne saute pas ; `jump<2`
- *  = aucun saut (un pas d'1 case n'est jamais un saut). La portée libre (M/3 m) vs avec Test se
- *  décide à la couche déplacement — ici on ne fait que l'atteignabilité géométrique. */
+/** Un pas `dx,dy` de l'empreinte `foot` ancrée en `p` traverse-t-il un mur ? */
+const pasMure = (edges: Set<string>, p: Pt, dx: number, dy: number, foot: number): boolean =>
+  Array.from({ length: foot }, (_, o) => ({
+    x: p.x + (dx > 0 ? foot - 1 : dx < 0 ? 0 : o),
+    y: p.y + (dy > 0 ? foot - 1 : dy < 0 ? 0 : o),
+  })).some(({ x, y }) => walled(edges, x, y, x + dx, y + dy, pz(p)));
+
+/** Sauts : atterrissages possibles en franchissant un GOUFFRE — des cases où l'empreinte ne tient pas au même étage, en
+ *  ligne droite — jusqu'à `jump` cases de distance. Une case intermédiaire où elle tient interrompt (on s'y poserait au
+ *  lieu de sauter par-dessus), comme un mur en travers. Les sauts retournés sont DÉJÀ validés (atterrissage praticable et
+ *  libre, à la hauteur du décollage à un pas près, `STEP_MAX_M`) ; `jump<2` = aucun saut (un pas d'1 case n'est jamais un
+ *  saut). La portée sans Test et le Test se décident à `planJump` — ici on ne fait que l'atteignabilité géométrique.
+ *  LDB 15 l.76 ; CRB 032 l.39 */
 function jumpNeighbors(scene: Scene, p: Pt, jump: number, blocked: Set<string>, foot: number, edges: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): Pt[] {
-  if (jump < 2 || foot > 1) return [];
+  if (jump < 2) return [];
   const z = pz(p);
   const out: Pt[] = [];
   for (const [dx, dy] of CARDINALS) {
-    if (walled(edges, p.x, p.y, p.x + dx, p.y + dy, z)) continue; // un mur au décollage interdit le saut
-    for (let d = 2; d <= jump; d++) {
-      let overGap = true; // les cases 1..d-1 doivent toutes être un gouffre (non-marchables)
-      for (let k = 1; k < d; k++) if (isWalkable(scene, p.x + dx * k, p.y + dy * k, z, swim, cat)) { overGap = false; break; }
-      if (!overGap) break; // une case marchable interrompt : pas de saut plus loin dans cette direction
-      const lx = p.x + dx * d, ly = p.y + dy * d;
-      if (footFits(scene, lx, ly, z, foot, blocked, cat, swim)) out.push(z ? { x: lx, y: ly, z } : { x: lx, y: ly });
+    for (let d = 1; d <= jump; d++) {
+      const avant = { x: p.x + dx * (d - 1), y: p.y + dy * (d - 1), z };
+      if (pasMure(edges, avant, dx, dy, foot)) break;
+      const x = p.x + dx * d, y = p.y + dy * d;
+      if (!footFits(scene, x, y, z, foot, SANS_OBSTACLE, cat, swim)) continue;
+      if (d > 1 && footFits(scene, x, y, z, foot, blocked, cat, swim) && Math.abs(heightAt(scene, x, y, z) - heightAt(scene, p.x, p.y, z)) <= STEP_MAX_M) out.push(pointDeCase(x, y, z));
+      break;
     }
   }
   return out;
 }
 
 /** Les atterrissages de SAUT depuis `depart` (`jumpNeighbors`), sous les mêmes contraintes que `pathTo` : la garde
- *  d'un saut demandé hors du pathfinder (`marcheDuGroupe.sauter`). */
+ *  d'un saut demandé hors du pathfinder (`marcheDuGroupe.sauter`, `noyau/saut.ts`). */
 export function atterrissagesDeSaut(scene: Scene, depart: Pt, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   return jumpNeighbors(scene, depart, env.jump ?? 0, env.blocked, env.foot ?? 1, wallEdges(scene), cat, env.swim);
 }
@@ -279,7 +288,7 @@ export function atterrissagesDeSaut(scene: Scene, depart: Pt, env: MoveEnv, cat:
  * doivent être walkable (terrain/bâtiment) ET non bloquées. Pour `foot=1`, vérifie juste la tuile.
  * Permet à une grande créature de NE PAS se faufiler dans un couloir d'1 tuile (LDB 15 l.12).
  */
-function footFits(scene: Scene, x: number, y: number, z: number, foot: number, blocked: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): boolean {
+export function footFits(scene: Scene, x: number, y: number, z: number, foot: number, blocked: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): boolean {
   if (foot <= 1) return isWalkable(scene, x, y, z, swim, cat) && !blocked.has(key(x, y, z));
   for (let dy = 0; dy < foot; dy++)
     for (let dx = 0; dx < foot; dx++) {
@@ -299,7 +308,8 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
  *               le BFS, mais elles sont retirées des destinations) — portée seulement. Sert à passer à
  *               travers une créature plus petite sans finir sur sa case (LDB 85 l.373-374 vs « on ne
  *               finit jamais sur la case d'une autre créature »).
- * - `jump`    : portée de Saut LDB 15 (défaut 0) — `pathTo` seulement.
+ * - `jump`    : portée de Saut (défaut 0) — `pathTo` seulement. LDB 15 l.76 ; CRB 032 l.39
+ * - `sautPermis` : le saut `de` → `vers` se joue-t-il (`planJump` lui trouve une réception) — `pathTo` seulement.
  * - `swim`    : terrains d'ÉLECTION du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
  *               marine) qu'il TRAVERSE bien que `walkable:false` (RAW « pleine vitesse dans l'eau ») —
  *               toutes les fonctions de mouvement PROPRE (reachable/fly/pathTo) ; absent = terrain nu.
@@ -312,6 +322,7 @@ export interface MoveEnv {
   foot?: number;
   noStop?: Set<string>;
   jump?: number;
+  sautPermis?: (de: Pt, vers: Pt) => boolean;
   swim?: ReadonlySet<string>;
   traverse?: TraverseCapability;
 }
@@ -364,24 +375,37 @@ export interface DistancesDeMarche {
  *  à la fois (l'arête marchable est symétrique, `walkComponentsUncached` : la distance d'une case OÙ L'EMPREINTE TIENT aux
  *  buts est celle des buts à elle ; un départ où elle ne tient pas, que `reachable` pose à 0, n'est jamais atteint :
  *  sa distance est 1 + celle du plus proche de ses voisins de pas). Un but où l'empreinte ne tient pas, ou interdit à
- *  l'arrêt (`env.noStop`), n'en est pas un. Borné par la demande : le parcours n'avance que jusqu'à la case demandée, et une case hors de la composante des buts l'épuise.
+ *  l'arrêt (`env.noStop`), n'en est pas un ; `distance` : ce qui reste à faire de lui, 0 sans elle. Borné par la demande : le parcours n'avance que jusqu'à la case demandée, et une case hors de la composante des buts l'épuise.
  *  `env.noStop` : traversées, jamais rendues. PUR. */
-export function distancesDeMarcheVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
+export function distancesDeMarcheVers(scene: Scene, buts: readonly (Pt & { distance?: number })[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
   const { blocked, foot = 1, noStop, swim } = env;
   const dist = new Map<string, number>();
   const file: Pt[] = [];
-  for (const b of buts) {
-    const k = key(b.x, b.y, pz(b));
-    if (dist.has(k) || noStop?.has(k) || !footFits(scene, b.x, b.y, pz(b), foot, blocked, cat, swim)) continue;
-    dist.set(k, 0);
-    file.push(b);
-  }
+  const graines = buts.filter((b) => !noStop?.has(key(b.x, b.y, pz(b))) && footFits(scene, b.x, b.y, pz(b), foot, blocked, cat, swim))
+    .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+  let semees = 0;
+  /** Met en file les buts qui ne sont pas plus loin que `d`, avant que la vague n'aille au-delà. */
+  const semer = (d: number): void => {
+    for (; semees < graines.length && (graines[semees].distance ?? 0) <= d; semees++) {
+      const { x, y, z, distance = 0 } = graines[semees];
+      const k = key(x, y, z ?? 0);
+      if (dist.has(k)) continue;
+      dist.set(k, distance);
+      file.push({ x, y, z });
+    }
+  };
   let tete = 0;
   return {
     vers(k) {
-      while (!dist.has(k) && tete < file.length) {
+      while (!dist.has(k)) {
+        if (tete === file.length) {
+          if (semees === graines.length) break;
+          semer(graines[semees].distance ?? 0);
+          continue;
+        }
         const p = file[tete++];
         const d = dist.get(key(p.x, p.y, pz(p)))! + 1;
+        semer(d);
         for (const [nk, n] of pasDeMarche(scene, p, env, dist, cat)) {
           dist.set(nk, d);
           file.push(n);
@@ -501,7 +525,7 @@ export interface CheminsDepuis {
  *  d'un ennemi. Les sauts (`jumpNeighbors`) rejoignent des atterrissages déjà validés. (`env.noStop` ignoré : le but
  *  est validé en amont.) PUR. */
 export function cheminsDepuis(scene: Scene, depart: Pt, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
-  const { blocked, foot = 1, jump = 0, swim, traverse } = env;
+  const { blocked, foot = 1, jump = 0, sautPermis, swim, traverse } = env;
   const edges = wallEdges(scene);
   const debut = pointDeCase(depart.x, depart.y, pz(depart));
   const came = new Map<string, string | null>([[key(debut.x, debut.y, pz(debut)), null]]);
@@ -518,7 +542,7 @@ export function cheminsDepuis(scene: Scene, depart: Pt, env: MoveEnv, cat: Catal
     }
     for (const n of jumpNeighbors(scene, p, jump, blocked, foot, edges, cat, swim)) {
       const k = key(n.x, n.y, pz(n));
-      if (came.has(k)) continue;
+      if (came.has(k) || (sautPermis && !sautPermis(p, n))) continue;
       came.set(k, de);
       file.push(n);
     }

@@ -1168,6 +1168,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
     cureCriticalWound: [[{ op: 'cureCriticalWound' }, t('op.sansCritiqueAGuerir', { name: 'Cobaye' })]],
     reduceDiseaseDays: [
@@ -1192,6 +1193,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, t('op.sansEffetDurableALever', { name: 'Cobaye', effet: libelleDeValeur(effetDurableSchema, 'accuse-de-sorcellerie') })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
+    oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
+    suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [

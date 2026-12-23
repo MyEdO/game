@@ -5,7 +5,7 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { evaluateMissile, applyFullPower, overcastSL, castAfterCrit, defaultCritChoice, resolveCasting, type CastResult } from './magic';
+import { evaluateMissile, applyFullPower, castOvercastBudget, castAfterCrit, defaultCritChoice, resolveCasting, type CastResult } from './magic';
 import { sourceDeLaCapacite } from './combatFeatures/dispatch';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -61,44 +61,39 @@ describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
 });
 
 describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 20)', () => {
-  it('option OFF (LDB 46 l.31) : le Sort est lancé, le DR est INCHANGÉ', () => {
-    const res = applyFullPower(crit(false, 1), CATALOGUE);
-    expect(res.cast).toBe(true);
-    expect(res.sl).toBe(1);
+  const lanceur = mk(); // BI 4, BFM 4
+  const ARCANE = { family: 'arcane' };
+
+  it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 02 l.55`)', () => {
+    expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, niRequired: undefined });
   });
 
-  it('option OFF, Sort déjà lancé : le résultat est rendu À L’IDENTIQUE (aucun repêchage)', () => {
-    const base = crit(true, 5);
-    expect(applyFullPower(base, CATALOGUE)).toBe(base);
+  it('Sort déjà lancé : le résultat est rendu À L’IDENTIQUE (aucun repêchage)', () => {
+    const base = { ...crit(true, 5), niRequired: 4 };
+    expect(applyFullPower(base)).toBe(base);
   });
 
-  it('option ON : le chiffre des DIZAINES du lancer d’Incantation s’ajoute au DR', () => {
-    expect(applyFullPower(crit(false, 1), VDM_ACTIF)).toMatchObject({ cast: true, sl: 1 + 4 }); // jet 44 → 4
-    expect(applyFullPower({ ...crit(true, 2), roll: 99 }, VDM_ACTIF)).toMatchObject({ cast: true, sl: 2 + 9 });
-    expect(applyFullPower({ ...crit(true, 2), roll: 11 }, VDM_ACTIF)).toMatchObject({ cast: true, sl: 2 + 1 });
+  it('CÂBLAGE : les dizaines du dé grossissent le budget de Surincantation sous l’option, pas sous le LDB', () => {
+    const res = { ...crit(true, 5), niRequired: 4 }; // jet 44 → 4
+    expect(castOvercastBudget(ARCANE, res, 'puissance', lanceur, CATALOGUE)).toBe(0); // 1 DR au-dessus du NI, 2 par pas
+    expect(castOvercastBudget(ARCANE, res, 'puissance', lanceur, VDM_ACTIF)).toBe(5 + 4 - 4);
   });
 
-  it('CÂBLAGE : le DR de Surincantation grandit sous l’option, pas sous le LDB', () => {
+  it('sous le NI, les dizaines paient d’abord l’écart (`VDM 02 l.55`)', () => {
+    expect(castOvercastBudget(ARCANE, { ...crit(false, 1), niRequired: 4 }, 'puissance', lanceur, VDM_ACTIF)).toBe(1);
+    expect(castOvercastBudget(ARCANE, { ...crit(false, 0), roll: 11, niRequired: 4 }, 'puissance', lanceur, VDM_ACTIF)).toBe(0);
+  });
+
+  it('seule « Puissance totale » ajoute les dizaines, et un Test non critique jamais', () => {
     const res = crit(true, 3);
-    expect(overcastSL(res, 'puissance', CATALOGUE)).toBe(3);
-    expect(overcastSL(res, 'puissance', VDM_ACTIF)).toBe(3 + 4);
-  });
-
-  it('le DR ne bouge que pour l’effet « Puissance totale » — les deux autres n’y touchent pas', () => {
-    const res = crit(true, 3);
-    expect(overcastSL(res, 'critique', VDM_ACTIF)).toBe(3);
-    expect(overcastSL(res, 'ineluctable', VDM_ACTIF)).toBe(3);
-    expect(overcastSL({ ...res, isCritical: false }, 'puissance', VDM_ACTIF)).toBe(3); // pas de Critique
+    for (const choix of ['critique', 'ineluctable', undefined] as const) expect(castOvercastBudget(ARCANE, res, choix, lanceur, VDM_ACTIF), String(choix)).toBe(3);
+    expect(castOvercastBudget(ARCANE, { ...res, isCritical: false }, 'puissance', lanceur, VDM_ACTIF)).toBe(3);
   });
 
   it('la politique du lanceur conduit par le moteur : repêchage, sinon Blessure Critique d’un Sort à Dégâts, sinon Force inéluctable', () => {
     expect(defaultCritChoice({ cast: false }, false)).toBe('puissance');
     expect(defaultCritChoice({ cast: true }, true)).toBe('critique');
     expect(defaultCritChoice({ cast: true }, false)).toBe('ineluctable');
-  });
-
-  it('sans effet choisi, aucun n’est retenu : le DR de Surincantation reste celui du jet (LDB 46 l.28-32)', () => {
-    expect(overcastSL(crit(false, 0), undefined, VDM_ACTIF)).toBe(0);
   });
 
   it('« Puissance totale » lance le Sort dans les deux régimes (prédicat unique)', () => {

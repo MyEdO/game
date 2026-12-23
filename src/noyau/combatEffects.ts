@@ -66,7 +66,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
-import { isMagicMissile } from '../engine/magic';
+import { attaqueSaCible } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee } from '../engine/combatFeatures/dispatch';
 import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
@@ -89,6 +89,7 @@ import {
   refusPersonneNePeutTenter,
   refusNePeutTenter,
   type TestDesigne,
+  augmentationsDe,
 } from '../engine/skills';
 import {
   tirerLeCapricieux,
@@ -359,7 +360,7 @@ import {
   entreeDePiste,
 } from '../engine/journal';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { drDeReussiteDuTest } from './soldeDuJet';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1077,6 +1078,7 @@ export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
   return {
     gele: gelerOpsCtx(ctx),
     ...(ctx.caster ? { casterId: ctx.caster.id } : {}),
+    ...(ctx.victime ? { victimeId: ctx.victime.id } : {}),
     ...(ctx.onOpposingAdvantage ? { creditAdverse: true as const } : {}),
     ...(ctx.hull ? { hullId: ctx.hull.id } : {}),
     ...(ctx.crew ? { crewIds: ctx.crew.map((m) => m.id) } : {}),
@@ -1099,6 +1101,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   const hull = porte.hullId ? coqueParId(etat, porte.hullId) : undefined;
   if (porte.hullId && !hull) return null;
   const caster = porte.casterId ? actorIn(etat, porte.casterId) : undefined;
+  const victime = porte.victimeId ? actorIn(etat, porte.victimeId) : undefined;
   const crew = porte.crewIds?.map((id) => actorIn(etat, id)).filter((m): m is Combatant => !!m);
   return {
     ...porte.gele,
@@ -1118,6 +1121,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
+    ...(victime ? { victime } : {}),
     ...(crew?.length ? { crew } : {}),
   };
 }
@@ -2488,7 +2492,7 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
 
 /** Un Projectile magique hors combat n'a pas de cible à viser. PUR. */
 const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): RaisonDuRefus | null =>
-  (!s.battle && isMagicMissile(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
+  (!s.battle && attaqueSaCible(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
 
 /** Les soutiens possibles du meneur `a` : en bataille non terminée, son camp (`campOf`) ; après le report et hors
  *  combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`). LDB 12 l.187-196 ; PUR. */
@@ -2866,7 +2870,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const p = priantDeLaPetitePriere(env.get(), e);
       if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus), env.porteurId));
       const target = p.priant;
-      const priereAdv = target.skills.find((sk) => sk.id === 'priere')?.advances ?? 0;
+      const priereAdv = augmentationsDe(target, { id: 'priere' }, env.get().catalogue);
       const threshold = 1 + Math.max(0, priereAdv) * Number(regle('priere-petites-bonus-par-avance', env.get().catalogue));
       const roll = d100(battleRng());
       const reussi = petitePriereAnswered(roll, threshold);

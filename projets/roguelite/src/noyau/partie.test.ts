@@ -26,13 +26,13 @@ describe('le cœur de règles d’une partie neuve du roguelite', () => {
 describe('la composition du roguelite', () => {
   const { nains, halflings } = JEU_DU_ROGUELITE.composition.modifications.species;
 
-  it('joue sous ses règles optionnelles, dont l’incantation VDM ; un écart de règle compose un autre catalogue, qui garde ses modifications', () => {
+  it('joue sous ses règles optionnelles ; un écart de règle compose un autre catalogue, qui garde ses modifications', () => {
     const cat = composerLeJeu(JEU_DU_ROGUELITE.composition);
-    expect(cat.composition.regles).toMatchObject({ 'magie-vdm-incantation': true });
-    const ecart = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': false } });
+    expect(cat.composition.regles).toMatchObject({ 'armure-regles-rapides': true });
+    const ecart = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'armure-regles-rapides': false } });
     expect(ecart).not.toBe(cat);
     const banc = ouvrirLeBancDesRegles(ecart);
-    expect(banc.etat().catalogue.composition.regles).toMatchObject({ 'magie-vdm-incantation': false });
+    expect(banc.etat().catalogue.composition.regles).toMatchObject({ 'armure-regles-rapides': false });
     expect(entreeDe('species', 'nains', banc.etat().catalogue)?.label).toBe(nains.label);
     banc.fermer();
   });

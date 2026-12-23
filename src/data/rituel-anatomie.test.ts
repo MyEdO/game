@@ -68,10 +68,11 @@ describe('NI — la nature Rituel mord sur les modificateurs de la donnée commi
 
   it('le grimoire quadruple le NI d’un Rituel là où il double celui d’un Sort', async () => {
     const { castingNumberOf } = await import('../engine/magic');
-    const { GRIMOIRE_NI_MODS } = await import('../engine/grimoire');
+    const { politiqueDIncantation } = await import('../engine/politiqueDIncantation');
+    const auGrimoire = politiqueDIncantation('niDuGrimoire', catalogueDuProcessus());
     const r = spells.find((s) => s.id === 'creer-une-pierre-de-pouvoir')!;
-    expect(castingNumberOf(r, {}, GRIMOIRE_NI_MODS)).toBe(r.cn! * 4);
-    expect(castingNumberOf({ ...r, isRitual: false }, {}, GRIMOIRE_NI_MODS)).toBe(r.cn! * 2);
+    expect(castingNumberOf(r, {}, auGrimoire)).toBe(r.cn! * 4);
+    expect(castingNumberOf({ ...r, isRitual: false }, {}, auGrimoire)).toBe(r.cn! * 2);
   });
 });
 

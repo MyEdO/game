@@ -1051,85 +1051,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral",
-        "milieux": [
-          "regions-cotieres"
-        ]
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts",
-        "milieux": [
-          "desert"
-        ]
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages",
-        "milieux": [
-          "marais"
-        ]
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux",
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra",
-        "milieux": [
-          "toundra"
-        ]
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées",
-        "milieux": [
-          "foret",
-          "jungle"
-        ]
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        },
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false,
-        "milieux": [
-          "prairie"
-        ]
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133
@@ -13562,9 +13484,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },

@@ -528,9 +528,9 @@ describe('Magie — routage du test par branche', () => {
 describe('Magie — analyse des descriptions', () => {
   it('missileDamage lit les champs de données (Dégâts / ignore PA / ignore BE)', () => {
     const sp = (o: Partial<SpellLike>): SpellLike => ({ label: 'X', ecole: 'T', cn: 0, ...o });
-    expect(missileDamage(sp({ missile: true, damage: 8 }))).toEqual({ damage: 8, ignorePA: false, ignoreBE: false });
-    expect(missileDamage(sp({ missile: true, damage: 0, ignorePA: true }))).toEqual({ damage: 0, ignorePA: true, ignoreBE: false });
-    expect(missileDamage(sp({ missile: true, damage: 10, ignorePA: true, ignoreBE: true }))).toEqual({ damage: 10, ignorePA: true, ignoreBE: true });
+    expect(missileDamage(sp({ missile: true, damage: 8 }))).toEqual({ damage: 8, bypass: undefined, ignoreBE: false });
+    expect(missileDamage(sp({ missile: true, damage: 0, bypass: 'all' }))).toEqual({ damage: 0, bypass: 'all', ignoreBE: false });
+    expect(missileDamage(sp({ missile: true, damage: 10, bypass: 'all', ignoreBE: true }))).toEqual({ damage: 10, bypass: 'all', ignoreBE: true });
     expect(missileDamage(sp({ missile: false }))).toBeNull();
   });
   it('isMagicMissile détecte les Projectiles magiques', () => {
@@ -652,7 +652,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
       duration: { kind: 'instant' },
       missile: true,
       damage: 10,
-      ignorePA: true,
+      bypass: 'all',
       ignoreBE: true,
     };
     const res = resolveMagicMissile(c, target, spell, makeRNG(5), undefined, undefined, undefined, {});
@@ -743,9 +743,9 @@ describe('Magie — compétences Avancées (gating)', () => {
     const chanteur = caster({ intelligence: 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }]);
     const castT = { roll: 40, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     const gagne = counterspellOutcomeFrom(chanteur, { roll: 10, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, castT);
-    expect([gagne.dispelled, gagne.casterNetSL]).toEqual([true, -6]);
+    expect([gagne.dispelled, gagne.drDuSort]).toEqual([true, -6]);
     const perdu = counterspellOutcomeFrom(chanteur, { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false }, castT);
-    expect([perdu.dispelled, perdu.casterNetSL], '« le DR du Test opposé »').toEqual([false, 6]);
+    expect([perdu.dispelled, perdu.drDuSort], '« le DR du Test opposé »').toEqual([false, 6]);
   });
 
   it('Dissipation : seul un SORT se dissipe — pas une Prière (LDB 46 « Si un Sort vous cible »)', () => {

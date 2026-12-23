@@ -1,7 +1,15 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 85. */
 import { z } from 'zod';
-import { attackKindSchema, charKeySchema, enumNomme, sizeCategorySchema, stakeFormSchema, weaponDamageSpecSchema } from '../grammaire/valeurs';
+import {
+  attackKindSchema,
+  charKeySchema,
+  enumNomme,
+  hitLocationSchema,
+  sizeCategorySchema,
+  stakeFormSchema,
+  weaponDamageSpecSchema,
+} from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
 import { mecaniqueDe, type triggeredEffectSchema } from '../grammaire/mecanique';
@@ -27,7 +35,7 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'engage', 'coutDeplacement', 'delaiHeures', 'localisationDuCritique', 'trajet', 'rayonDeLaCible'] as const;
 
 const doc = document(
   'maneuvers',
@@ -39,13 +47,25 @@ const doc = document(
     modeDAvantage: enumNomme({ fixe: 'Coût fixe', variable: 'Au choix (+1 DR/Av)', tout: 'Tout l’Avantage' }).optional(),
     stat: enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' }).optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
-    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
+    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone, tout camp', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
-    blast: maneuverMeasure.optional(),
+    blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
     /** LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
+    /** CRB 115 l.374 */
+    engage: z.literal(true).optional(),
+    /** CRB 115 l.374 */
+    coutDeplacement: z.literal(true).optional(),
+    /** CRB 115 l.374 */
+    delaiHeures: z.number().int().positive().optional(),
+    /** CRB 115 l.118 */
+    localisationDuCritique: hitLocationSchema.optional(),
+    /** LDB 85 l.318 */
+    rayonDeLaCible: z.literal(true).optional(),
+    /** LDB 85 l.318 */
+    trajet: z.literal(true).optional(),
     magic: z.boolean().optional(),
     /** LDB 85 l.329 */
     fumee: z.boolean().optional(),
@@ -72,6 +92,12 @@ const doc = document(
     blast: { label: 'Zone d’effet' },
     entraine: { label: 'Entraîne', hint: 'La touche qui pose l’État Empêtré entraîne vers l’attaquant une proie de Taille inférieure, Engagée avec lui ou non' },
     cibleVivante: { label: 'Cibles vivantes', hint: 'Ne vise que des créatures vivantes : ni Mort-vivant, ni objet inanimé' },
+    engage: { label: 'Au début d’un tour Engagé', hint: 'Ne s’active que par une créature Engagée qui n’a pas bougé de son tour' },
+    coutDeplacement: { label: 'Coûte le Mouvement', hint: 'Consomme aussi le Mouvement du tour' },
+    delaiHeures: { label: 'Délai (heures)', hint: 'Heures de jeu avant qu’une même créature l’active de nouveau' },
+    localisationDuCritique: { label: 'Localisation du critique', hint: 'Localisation de toute Blessure critique que causent ses Dégâts' },
+    rayonDeLaCible: { label: 'Rayon de la cible', hint: 'Le bonus qui mesure la zone est celui de la cible visée, pas celui de l’attaquant' },
+    trajet: { label: 'Entre l’attaquant et la cible', hint: 'La zone touche aussi les créatures entre l’attaquant et la cible visée' },
     magic: { label: 'Magique' },
     fumee: { label: 'Fumée', hint: 'La zone se remplit de fumée qui bloque les Lignes de vue pendant Bonus d’Endurance Rounds' },
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },
@@ -89,6 +115,7 @@ const doc = document(
   {
     exiges: ['source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['trajet', 'rayonDeLaCible'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const e = v as { id: string; desc?: string; ciblage?: string; effects?: readonly { flow: Flow }[]; variants?: readonly { effects?: readonly { flow: Flow }[] }[] };

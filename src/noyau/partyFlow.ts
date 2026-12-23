@@ -110,8 +110,16 @@ import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { add, toMoney, Money, toBrass, type Status } from '../engine/money';
+import {
+  add,
+  toMoney,
+  Money,
+  PA_PER_SC,
+  toBrass,
+  type Status,
+} from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
 import { auDomaineDuLancement, eligibleTalent } from '../engine/grimoire';
@@ -125,6 +133,9 @@ import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
 import { ecrireActeur } from './monde/combatants';
+import { finDEffet, removeActiveEffects } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
+import { journaliser } from './combatLog';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
@@ -761,11 +772,15 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
-/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`).
- *  LDB 46 l.113 ; LDB 47 l.309 ; LDB 49 l.5 */
+/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
+ *  prix d'un Sort au NI 0 ; le NI en sous de cuivre pour la Sorcellerie. LDB 46 l.113 ; LDB 47 l.309 ; LDB 49 l.5 ; CRB 070 l.45 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const ni = sp.cn ?? 0;
-  return toMoney(isSorceryDomain(auDomaineDuLancement(hero, sp, cat), cat) ? { brass: ni } : { silver: ni });
+  if (isSorceryDomain(auDomaineDuLancement(hero, sp, cat), cat)) return toMoney({ brass: ni });
+  const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);
+  if (!ni) return toMoney({ brass: prixSansNi });
+  const pistoles = ni * partDuNi;
+  return toMoney({ silver: Math.floor(pistoles), brass: (pistoles % 1) * PA_PER_SC });
 }
 
 /** Le composant que la fiche offre pour chaque Sort CONNU du héros qui en prend un : son prix (`coutDuComposant`), le
@@ -773,7 +788,7 @@ function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Ca
 export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()) {
   return (hero.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && prendUnComposant(sp)
+    return sp && prendUnComposant(sp, cat)
       ? [{ id, prix: coutDuComposant(hero, sp, cat), geste: { verbe: 'acheterLaComposante', args: [hero.id, id] } satisfies GesteDuNoyau, refus: refusAchatDeComposant(hero, id, cat) }]
       : [];
   });
@@ -783,7 +798,7 @@ export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuP
 function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
   if (!sp) return { motif: 'sortAbsent', id: spellId };
-  if (!prendUnComposant(sp)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
+  if (!prendUnComposant(sp, cat)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
   if (!(hero.spells ?? []).includes(spellId)) return { motif: 'spellUnknown', qui: nomDe(hero), sort: { id: sp.id } };
   return null;
 }
@@ -1137,6 +1152,15 @@ export function terminerLaSeance(get: Get, set: Set): void {
   const consommes = [undefined, ...ids.map((id) => ({ heros: id }))].flatMap((porteur) =>
     ambitionsDuPorteur(get(), porteur).flatMap(({ soldees }) => soldees.map(({ id }) => ({ id, porteur }))));
   set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && consommes.some((c) => memeCleDObjectif(o, c)))) }));
+  // CRB 070 l.203
+  const leves: Applique = [];
+  set((s) => ecrireActeur(s, ids, (h) => {
+    if (!h.activeEffects?.some((e) => e.fortuneCorruptrice)) return h;
+    const heros = structuredClone(h);
+    leves.push(...removeActiveEffects(heros, (e) => !!e.fortuneCorruptrice, leves, get().catalogue).map((e) => finDEffet(heros, e)));
+    return heros;
+  }));
+  if (leves.length) journaliser(get, set, leves, 'information');
   get().restaurerLaFortune();
 }
 

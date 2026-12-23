@@ -8,15 +8,16 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
-import type { MiscastResult, MiscastSeverity } from './miscast';
+import { cadrerLeContrecoup, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
 import { applyOps } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
-  castingValue, castBlockedBy, prayerMaxZeroDR, evaluateCasting, castPenaltyMod,
-  incantationArcane,
+  castingValue, castBlockedBy, plafondDeDR, castPenaltyMod,
+  incantationArcane, focalisationValue, type CastInfo,
 } from './magic';
+import { testValue } from './skills';
 import { endOfRound, hasCondition, isMagicallyAsleep } from './conditions';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { TIME_COST } from './timeCost';
@@ -25,7 +26,6 @@ import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { FIN } from './journal.testkit';
 import { faitsDe } from './faits';
-import { drFixe, verdictFixe } from './tests.testkit';
 
 const cat = catalogueDuProcessus();
 
@@ -45,17 +45,17 @@ function hero(p: Partial<Combatant> = {}): Combatant {
 }
 
 describe('castPenalty — pénalités/blocages temporisés', () => {
-  it('Langue maladroite : −10 aux Tests de Langue pendant N Rounds, dissipé par endOfRound', () => {
+  it('« Couronne de flammes » : +10 aux Tests d’incantation et de Focalisation pendant N Rounds, dissipé par endOfRound', () => {
     const c = hero();
     const base = castingValue(c, incantationArcane(), cat);
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, mod: -10, rounds: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Langue maladroite' });
-    expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10);
-    expect(castPenaltyMod(c, 'priere', undefined, cat)).toBe(0); // ne touche pas la Prière
+    applyOps(c, [{ op: 'castPenalty', mod: 10, rounds: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Couronne de flammes' });
+    expect(castingValue(c, incantationArcane(), cat)).toBe(base + 10);
+    expect([castPenaltyMod(c, 'priere', undefined, cat), castPenaltyMod(c, 'focalisation', undefined, cat)]).toEqual([10, 10]);
     endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
-    expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
+    expect(castingValue(c, incantationArcane(), cat)).toBe(base + 10); // round 1 restant
     const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat).journal;
     expect(castingValue(c, incantationArcane(), cat)).toBe(base); // expiré
-    expect(log).toContainEqual(FIN(c, 'Langue maladroite'));
+    expect(log).toContainEqual(FIN(c, 'Couronne de flammes'));
   });
 
   it('blocage : « Vous abusez de ma patience » interdit les Tests de Prière', () => {
@@ -77,14 +77,7 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
   it('« Pensez à vos actes » : tout Test de Prière RÉUSSI plafonné à 0 DR', () => {
     const c = hero();
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
-    expect(prayerMaxZeroDR(c, cat)).toBe(true);
-    const prayer = { label: 'Bénédiction de Guérison', ecole: 'Béni', family: 'beni' as const, cn: null, desc: 'soin' };
-    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: verdictFixe(true), sl: drFixe(5), isDouble: false }, undefined, {}, undefined, cat);
-    expect(res.cast).toBe(true);
-    expect(res.sl).toBe(0); // plafonné
-    // Un SORT (Langue) n'est pas plafonné.
-    const sort = { label: 'X', ecole: 'Magie mineure', cn: 0, desc: 'x' };
-    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, undefined, {}, undefined, cat).sl).toBe(4);
+    expect([{ id: 'priere' }, { id: 'langue', spec: 'magick' }].map((skill) => plafondDeDR(c, skill, cat))).toEqual([0, undefined]);
   });
 });
 
@@ -179,29 +172,38 @@ describe('tables migrées — sweep d\'application', () => {
       const c = hero();
       applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
-      expect(inst.escapeStrength! % 5).toBe(0);
-      expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
-      expect(inst.escapeStrength).toBeLessThanOrEqual(50);
+      const force = inst.pionsLies![0].entrave!.escapeStrength!;
+      expect(force % 5).toBe(0);
+      expect(force).toBeGreaterThanOrEqual(5);
+      expect(force).toBeLessThanOrEqual(50);
     }
     expect(found).toBe(true);
   });
 
-  it('« Tenez compte de mes enseignements » porte la durée 1d10 + Péchés (formule plus)', () => {
-    // Force l'entrée 11-15 : on échantillonne jusqu'à la trouver.
-    let found = false;
-    for (let de = 1; de <= 100 && !found; de++) {
-      const r = tirerAuDe('colere', de, cat);
-      if (r.tirage.rangee.id !== 'colere-tenez-compte-de-mes-enseignements') continue;
-      found = true;
-      const c = hero();
-      applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-      const p = c.castPenalties![0];
-      expect(p.skill).toBe('priere');
-      expect(p.mod).toBe(-10);
-      expect(p.roundsLeft).toBeGreaterThanOrEqual(1);
-      expect(p.roundsLeft).toBeLessThanOrEqual(10);
+  /** La valeur du Test ordinaire de `skill`, et celle du même Test quand il lance ou focalise. */
+  const deuxVoies = (c: Combatant, skill: 'priere' | 'langue' | 'focalisation'): [number, number] => {
+    const test = skill === 'langue' ? incantationArcane() : { skill: { id: skill } };
+    return [testValue(c, { skill: test.skill }, undefined, cat), skill === 'focalisation' ? focalisationValue(c, { id: skill }, cat) : castingValue(c, test as CastInfo, cat)];
+  };
+
+  it.each([
+    { sev: 'colere', id: 'colere-tenez-compte-de-mes-enseignements', skill: 'priere', mod: -10, echelle: 'rounds', peche: 1, ref: 'LDB 40 l.58' },
+    { sev: 'mineure', id: 'mineure-langue-maladroite', skill: 'langue', mod: -10, echelle: 'rounds', peche: 0, ref: 'LDB 46 l.50' },
+    { sev: 'majeure', id: 'majeure-vue-assombrie', skill: 'focalisation', mod: -20, echelle: 'clock', peche: 0, ref: 'LDB 46 l.71' },
+  ] as const)('« $id » ($ref) : $mod à tout Test de la Compétence, lancement compris, le temps tiré', ({ sev, id, skill, mod, echelle, peche }) => {
+    const r = Array.from({ length: 100 }, (_, i) => tirerAuDe(sev, i + 1, cat, { peche })).find((x) => x.tirage.rangee.id === id)!;
+    const c = hero();
+    const avant = deuxVoies(c, skill);
+    applyOps(c, r.ops, cadrerLeContrecoup(r, c, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: 0 }).ctx);
+    expect(deuxVoies(c, skill)).toEqual(avant.map((v) => v + mod));
+    const autres = (['priere', 'langue', 'focalisation'] as const).filter((s) => s !== skill);
+    expect(autres.map((s) => deuxVoies(c, s))).toEqual(autres.map((s) => deuxVoies(hero(), s)));
+    const { duration } = c.activeEffects![0];
+    expect(duration.scale).toBe(echelle);
+    if (duration.scale === 'rounds') {
+      expect(duration.left).toBeGreaterThanOrEqual(1 + peche);
+      expect(duration.left).toBeLessThanOrEqual(10 + peche);
     }
-    expect(found).toBe(true);
   });
 
   it('« Je trouve inquiétant votre manque de foi » (LDB 40 l.62) : les Points de Péché ENTRENT dans la durée', () => {

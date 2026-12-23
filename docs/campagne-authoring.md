@@ -132,6 +132,8 @@ persistance — chaque combat spawn une coque fraîche.
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
   surcharge le dessin pour ses lieux et ses routes ; une carte sans dessin ne tient son terrain que de ses régions.
   Une route fluviale (`river`) ou de mer (`sea`), et les lieux où elle finit, portent en plus le milieu de cette `voie`.
+  `milieux` d'une scène, avec `provenanceDesMilieux`, remplace ce terrain pour qui s'y tient ; le sol d'une case y ajoute
+  les siens (`terrains.json`). Le terrain d'élection d'un Trait s'y lit (CRB 115 l.292).
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux

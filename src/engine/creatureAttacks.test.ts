@@ -34,8 +34,8 @@ const cat = catalogueDeTest({
     }] : [],
   })),
   'breath-types.json': [
-    { id: 'feu', type: 'breath-types', label: 'Feu', source, rendu, ignoreAP: true },
-    { id: 'poison', type: 'breath-types', label: 'Poison', source, rendu, ignoreAP: true, etat: idDeFixtureSousCatalogue('etat', 'empoisonne', undefined, vide) },
+    { id: 'feu', type: 'breath-types', label: 'Feu', source, rendu, bypass: 'all' },
+    { id: 'poison', type: 'breath-types', label: 'Poison', source, rendu, bypass: 'all', etat: idDeFixtureSousCatalogue('etat', 'empoisonne', undefined, vide) },
   ],
 });
 

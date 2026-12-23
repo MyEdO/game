@@ -986,7 +986,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 15 l.164 ; LDB 20 l.25)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 1, ratsGeants);
-    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur' }]);
+    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
     const bande = bandeDeLEquipage(banc);
     expect(bande?.meta).toEqual({ disease: 'fievre-du-rongeur' });
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);

@@ -5,7 +5,7 @@
  * OU soin, OU invocation alliée) produit `spellActionValue > 0` à un PLACEMENT pertinent. Si un tel sort
  * sort à 0, c'est un BUG (à corriger côté évaluateur/donnée), PAS à masquer — il est LISTÉ.
  *
- * Hors-périmètre VOLONTAIRE : les buffs purs (charMod/skillMod/octrois) dont la valeur est MARGINALE et
+ * Hors-périmètre VOLONTAIRE : le Sort Souffle, que l'IA vaut par sa manœuvre (`CastableSpell.souffle`), et les buffs purs (charMod/skillMod/octrois) dont la valeur est MARGINALE et
  * contextuelle (un buff non-combat peut légitimement valoir ~0 en combat) — couverts par ai-spell-value.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -15,6 +15,8 @@ import { collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
 import { spellActionValue, type SpellPlacement } from '../noyau/monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { spellOps } from '../engine/flowCore';
+import { itemFromTrappingById } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -38,6 +40,7 @@ const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
   id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3,
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
   traits: [{ id: 'armure', value: 2, matiere: 'leather' }],
+  items: [{ ...itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogue)!, equipped: true }],
   skills: [], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 
@@ -57,7 +60,7 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const tOps = spellOps(sp.effects, 'target');
       const cOps = spellOps(sp.effects, 'caster');
       const allOps = [...tOps, ...cOps];
-      const offensive = spellIsOffensive(sp, catalogue);
+      const offensive = !sp.breathAttack && spellIsOffensive(sp, catalogue);
       const hasHeal = allOps.some((o) => o.op === 'heal' || o.op === 'healCaster' || o.op === 'cureCriticalWound');
       const hasSummon = allOps.some((o) => o.op === 'summon' && (o as { allyOfCaster?: boolean }).allyOfCaster !== false);
       if (!offensive && !hasHeal && !hasSummon) continue; // hors périmètre (buff/utilitaire pur)

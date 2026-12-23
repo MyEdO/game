@@ -51,6 +51,7 @@ import {
   HORIZON_DE_BENEFICE,
   isNeutralized,
   spellActionValue,
+  type SuitesDeLaTouche,
   opValue,
   valeurNetteDeZone,
 } from './aiSpellValue';
@@ -65,6 +66,7 @@ import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, CON
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
+import type { SautDeLaScene } from './jumpMove';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
@@ -108,7 +110,16 @@ export interface CastableSpell {
   focusState: 'none' | 'ready' | PlanDeFocalisation;
   /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
   active: boolean;
+  /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.252 ; CRB 071 l.207 */
+  voisins?: (cible: Combatant) => readonly Combatant[];
+  /** La cible du prochain rebond (op `chain`). CRB 070 l.467 */
+  rebond?: SuitesDeLaTouche['rebond'];
+  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible. LDB 47 l.509 ; CRB 070 l.443 */
+  souffle?: (cible: Combatant) => number;
 }
+
+/** Les suites de la touche de `sp` sur `cible`, lues par `spellActionValue`. */
+const suitesDe = (sp: CastableSpell, cible: Combatant): SuitesDeLaTouche => ({ voisins: sp.voisins?.(cible), rebond: sp.rebond, souffle: sp.souffle?.(cible) });
 
 /** Focalisation espérée d'un sort (`buildAiInput`) : Rounds restants avant le NI 0 et fiabilité à NI 0. */
 export interface PlanDeFocalisation {
@@ -136,6 +147,7 @@ export type EnemyAction =
   | { kind: 'poussee'; targetId: string; to: Pt }
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
+  | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
@@ -178,6 +190,14 @@ export interface EnemyTurnInput {
   cibleDeFrenesie?: Combatant | null;
   /** Mouvement effectif en cases (dérivé de l'Encombrement par l'appelant). */
   movement: number;
+  /** Les mètres de Marche d'une case de ce Mouvement (`metresDeMarcheParCase`, `mount.ts`), l'échelle de ce que coûte un
+   *  franchissement. ABSENT = l'échelle de la scène. CRB 032 l.13 */
+  metresDeMarcheParCase?: number;
+  /** Les sauts de la scène que la réussite du Test couvre pour le corps qui se déplace (`sautsDeLaScene`), que sa route
+   *  emprunte ; ABSENT = aucun. LDB 15 l.76 ; CRB 032 l.39 */
+  sauts?: readonly SautDeLaScene[];
+  /** Le saut vers `arrivee`, de sa case, est-il ouvert au geste du joueur (`sautsOuverts`) ? ABSENT = non. */
+  sautOuvert?: (arrivee: Pt) => boolean;
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
    *  Fuite (`completeFlee`) ou d'un Désengagement. ABSENT = la portée se calcule au Mouvement. LDB 15 l.68 ; #6793 */
   zonePosee?: ReadonlyMap<string, number>;
@@ -431,18 +451,19 @@ function bestAreaCenter(
 }
 
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
- *  (`franchissementsDeLaScene`) : au plus un franchissement, compté du Mouvement qu'il coûte. */
-function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, cat?: Catalogue): DistancesDeMarche {
+ *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`) : au plus un franchissement, compté du Mouvement qu'il
+ *  coûte. */
+function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], cat?: Catalogue, echelle?: number): DistancesDeMarche {
   const marche = distancesDeMarcheVers(scene, buts, env, cat);
-  const relais = franchissementsDeLaScene(scene, cat).flatMap((f) => {
+  const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
     const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
-    return apres === undefined ? [] : [{ avant: distancesDeMarcheVers(scene, [f.de], env, cat), cout: f.mouvement + apres }];
+    return apres === undefined ? [] : [{ ...f.de, distance: f.mouvement + apres }];
   });
+  const parUnFranchissement = distancesDeMarcheVers(scene, relais, env, cat);
   return {
     vers(k) {
-      const longueurs = [marche.vers(k), ...relais.map(({ avant, cout }) => { const d = avant.vers(k); return d === undefined ? undefined : d + cout; })];
-      const connues = longueurs.filter((d): d is number => d !== undefined);
-      return connues.length ? Math.min(...connues) : undefined;
+      const [aPied, franchie] = [marche.vers(k), parUnFranchissement.vers(k)];
+      return aPied === undefined || franchie === undefined ? aPied ?? franchie : Math.min(aPied, franchie);
     },
   };
 }
@@ -538,15 +559,16 @@ export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant,
 }
 
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
- *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine. */
-export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }): number {
-  return finite(expectedDamage(attaquant, cible, arme, optionsDeLaFrappe(ctx, attaquant, cible, tir)), 0);
+ *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire. */
+export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, gratuite?: true): number {
+  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir), gratuite }), 0);
 }
 
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
  *  défaut), à l'arme de la décision (`weaponUid`, sinon la première de mêlée ou de tir) ; 0 pour une action sans
- *  frappe. */
-export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt): number {
+ *  frappe ; `gratuite` : portée par une attaque gratuite. */
+export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
   const attaquant = depuis ? { ...input.enemy, pos: depuis } : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
@@ -555,14 +577,14 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
   const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById };
   const tir = type === 'distance' ? { dist: footprintChebyshev(attaquant.pos, footprintN(attaquant), cible.pos, footprintN(cible)) } : undefined;
-  return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir);
+  return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, gratuite);
 }
 
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
  *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution) et la
  *  Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
 function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[]): boolean {
-  if (a.kind === 'deplacement' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
+  if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
   if (a.kind !== 'incantation' && a.kind !== 'incantationDeZone') return false;
   const sp = spells.find((s) => s.id === a.spell);
   return !!sp && castInfoIsPrayer(sp.data);
@@ -781,7 +803,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           }
       if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => chebyshev(tileFromKey(k), c))) : null;
       else {
-        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue);
+        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.sauts ?? [], input.catalogue, input.metresDeMarcheParCase);
         // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
         let depart = route.vers(hereKey);
         if (depart === undefined) for (const [k, d] of reach) {
@@ -1067,11 +1089,19 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     }
     // Le geste d'arête depuis sa case (`franchissementsDeLaScene`), dont l'arrivée rapproche la route, Mouvement couvert.
     const ici = mesure(hereKey);
-    for (const f of franchissementsDeLaScene(scene, input.catalogue)) {
+    for (const f of franchissementsDeLaScene(scene, input.catalogue, input.metresDeMarcheParCase)) {
       if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
       out.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(f.arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: f.arrivee });
+    }
+    // Le saut ouvert depuis sa case, dont l'arrivée rapproche la route plus que toute case où il marche.
+    const ouverts = movement > 0 ? (input.sauts ?? []).filter(({ de, arrivee }) => tileKey(de.x, de.y, de.z ?? 0) === hereKey && input.sautOuvert?.(arrivee)) : [];
+    const auMieux = ouverts.length ? Math.min(...[...reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
+    for (const { arrivee } of ouverts) {
+      const reste = mesure(tileKey(arrivee.x, arrivee.y, arrivee.z ?? 0));
+      if (reste === undefined || reste >= auMieux) continue;
+      out.push({ action: { kind: 'saut', arrivee, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: arrivee });
     }
     return out;
   };
@@ -1121,11 +1151,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const contactFallback = adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot);
         if (!contactFallback && refEnemy) {
           const { rounds, landProbNI0 } = sp.focusState;
-          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy }, { landProb: landProbNI0(sp.shape === 'single' ? refEnemy : null), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
-          const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
-          const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
-          candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });
-          committingPrep = true;
+          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy, ...suitesDe(sp, refEnemy) }, { landProb: landProbNI0(sp.shape === 'single' ? refEnemy : null), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+          if (full > 0) {
+            const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
+            const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
+            candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: Math.max(0, utility), targetId: '', coord: null });
+            committingPrep = true;
+          }
         }
       }
       if (sp.shape === 'self') {
@@ -1155,11 +1187,12 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
       } else if (spellIsOffensive(sp.data, input.catalogue)) {
         // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
-        // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée).
+        // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée) ; gardé par valeur > 0.
         for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && !priereFeraitPecher(enemy, sp.id, h.id))) {
           const contre = ctx(t);
           if (contre.landProb <= 0) continue;
-          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t }, contre);
+          const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, contre);
+          if (v <= 0) continue;
           candidates.push({ action: { kind: 'incantation', targetId: t.id, spell: sp.id }, kind: 'incantation', utility: attackUtility(t, { kind: 'spell', value: v }), targetId: t.id, coord: t.pos ?? null });
         }
       } else {
@@ -1265,7 +1298,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const ctx = { combattants, scene, resolveTrapping };
     const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(t) } : undefined);
     const seconde = ciblesSecondaire.length
-      ? Math.max(...ciblesSecondaire.map((t) => Weff.damageDealt * degatsDeLaFrappe(ctx, enemy, t, secondaire, tirDe(secondaire, t))))
+      ? Math.max(...ciblesSecondaire.map((t) => Weff.damageDealt * degatsDeLaFrappe(ctx, enemy, t, secondaire, tirDe(secondaire, t), true)))
       : null;
     const coutDefensif = dangerAt(pos) * 0.1;
     if (seconde != null) {

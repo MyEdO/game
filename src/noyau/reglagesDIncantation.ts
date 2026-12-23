@@ -8,7 +8,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf, surincantationFermee } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -80,7 +80,7 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   const cat = catalogueDu(s);
   const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, cat);
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return sort && lanceur ? optionsDuLancement(lanceur, sort, cat) : [];
+  return s.pendingCast && sort && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat) : [];
 }
 
 /** Les réglages de l'incantation qu'une offre ferme. */
@@ -104,7 +104,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const ops = spellEffectOps(effectiveSpellOf(pc, lanceur, cat)?.effects);
   const offert = {
     // LDB 46 l.26-32
-    effetCritique: () => !!jet && incantationCritique(jet, sort),
+    effetCritique: () => !!jet && incantationCritique(jet, sort, cat),
     // LDB 47
     formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,

@@ -50,7 +50,7 @@ describe('préséance `beats` (LDB 62 l.302/323)', () => {
   });
   it('Lente prend le dessus sur Rapide', () => {
     const both = w(['rapide', 'lente']);
-    expect(strikesLast([both], cat)).toBe(true);
+    expect(strikesLast({ weapons: [both] }, cat)).toBe(true);
     expect(canStrikeFirst([both], cat)).toBe(false);
   });
 });
@@ -68,8 +68,8 @@ describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 
     expect(vsDefenseDRAdjust(w(['lente']), cat)).toBe(1);
   });
   it('strikesLast sur l’arme active', () => {
-    expect(strikesLast([w(['lente'])], cat)).toBe(true);
-    expect(strikesLast([w([])], cat)).toBe(false);
+    expect(strikesLast({ weapons: [w(['lente'])] }, cat)).toBe(true);
+    expect(strikesLast({ weapons: [w([])] }, cat)).toBe(false);
   });
   it('finishMelee : le +1 DR fait basculer une ESQUIVE perdante en défense gagnante', () => {
     const a = fighter({ id: 'a' });

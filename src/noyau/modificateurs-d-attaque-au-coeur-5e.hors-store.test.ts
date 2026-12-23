@@ -90,7 +90,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     const m = attaque(tireur, mk('c', 25), ARC, { location: 'tete' });
     expect([drDe(m, 'viser'), drDe(m, 'viser-une-localisation')]).toEqual([1, -2]);
     const enMarche = mk('h', 5, { kind: 'heros' });
-    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], movementUsed: 2 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
+    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], order: ['h', 'c'], turn: 0, movementUsed: 2, movedPreAction: true }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(get, enMarche, mk('c', 25), ARC).env.find((l) => l.ref?.id === 'tir-en-mouvement')).toMatchObject({ dr: -1 });
   });
 
@@ -300,8 +300,8 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(deLaRegle(env(CAT_4E, cMelee, EPEE), 'cible-dissimulee')).toEqual([]);
   });
 
-  it('la source de l’obscurité fait le jet : 19 devient 91, et l’Advantage du groupe l’annule (CRB 024 l.50-54 ; CRB 036 l.199)', () => {
-    ouvrirLeBanc({ catalogue: CAT_5E });
+  it('la source de l’obscurité fait le jet : 19 devient 91, et l’Advantage du groupe l’annule (CRB 024 l.50-63 ; CRB 036 l.199)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 15);
     const autour = [[14, 5], [16, 5], [15, 4], [15, 6], [14, 4]].map(([x, y], i) => mk(`g${i}`, x, { pos: { x, y } }));
@@ -312,6 +312,10 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect([groupe.res.hit, groupe.res.attackerRoll, !!groupe.victim], 'une source pour une : 19 touche, au hasard dans le groupe').toEqual([true, 19, true]);
     expect(groupe.res.attackerDetail?.sources?.map((s) => s.cause).sort(), 'le détail de la touche déviée garde ses sources')
       .toEqual(['regles/cible-dissimulee/obscurite', 'regles/tirer-dans-le-tas/groupe']);
+    const inspire = { ...t, activeEffects: [{ label: 'DR', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id: 'projectiles' }, bonus: 1 }] }] } as Combatant;
+    banc.setState({ battle: null, party: [inspire] });
+    expect(tirer(etat(CAT_5E, [inspire, c, ...autour], NUIT, tenebres), inspire, c, 19, true).res.attackerDetail!.sl, 'la touche déviée garde le DR du tireur')
+      .toBe(groupe.res.attackerDetail!.sl + 1);
   });
 
   it('le tir dans la mêlée : toute cible Engagée au 5e, une cible Engagée avec un allié du tireur au 4e (CRB 036 l.203 ; LDB 14 l.116)', () => {

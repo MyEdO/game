@@ -57,10 +57,10 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de ? ctx?.[CHAMP_DU_DR[perSL.de]] : ctx?.issue) == null) return undefined;
+  if (perSL == null || !ctx || (perSL.de ? ctx[CHAMP_DU_DR[perSL.de]] : ctx.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx!, perSL));
+  return Math.max(1, base + slBonus(ctx, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon

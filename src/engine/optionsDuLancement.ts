@@ -8,6 +8,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
 import { evalCondition } from './flowCore';
 import { domaineDuLancement } from './grimoire';
+import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveTalents } from './talentEffects';
 import type { Combatant, EffectSource } from './types';
 
@@ -27,10 +28,12 @@ export interface GroupeDuLancement extends Omit<GroupeDeSurincantation, 'options
   options: OptionDuLancement[];
 }
 
-/** Les groupes d'options offerts à `lanceur` pour `sort`, ceux du Sort d'abord, puis par Talent. */
+/** Les groupes d'options offerts à `lanceur` pour `sort`, ceux du Sort d'abord, puis par Talent ; aucun quand sa famille ne se
+ *  surincante pas (`magieMineureSimple`, CRB 071 l.63). */
 export function optionsDuLancement(
-  lanceur: Combatant, sort: Pick<SpellData, 'id' | 'domainId' | 'surincantation'>, cat: Catalogue = catalogueDuProcessus(),
+  lanceur: Combatant, sort: Pick<SpellData, 'id' | 'family' | 'domainId' | 'surincantation'>, cat: Catalogue = catalogueDuProcessus(),
 ): GroupeDuLancement[] {
+  if (sort.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
   const domaine = domaineDuLancement(lanceur, sort, cat);
   const talents = [...new Set(effectiveTalents(lanceur, cat).filter((t) => (t.times ?? 1) >= 1).map((t) => t.talentId))];
   const porteurs = [

@@ -144,7 +144,9 @@ export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): numb
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
   const avant = hero[champ] ?? 0;
-  const total = Math.max(0, avant + delta);
+  // CRB 070 l.206
+  const borne = champ === 'fortune' ? Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
+  const total = Math.max(0, avant + Math.min(delta, borne));
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };

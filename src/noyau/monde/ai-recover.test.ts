@@ -43,14 +43,14 @@ describe('IA — auto-récupération d’État (LDB 16 l.66/l.84)', () => {
   });
 
   it('Empêtré (Mouvement nul) sans cible au contact : se libère plutôt que perdre son tour', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }] });
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
     const h = mk('h', 'heros', { x: 9, y: 9 }); // loin
     const action = chooseEnemyAction(input(e, [h], { movement: 0 })); // Empêtré → Mouvement 0
     expect(action).toEqual({ kind: 'liberation', state: 'empetre' });
   });
 
   it('Empêtré mais cible déjà au contact : attaque (Empêtré ne bloque pas l’Action)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }] });
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
     const h = mk('h', 'heros', { x: 5, y: 6 }); // adjacent
     const action = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(action.kind).toBe('melee');

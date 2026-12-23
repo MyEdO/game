@@ -47,7 +47,7 @@ export interface Fixture {
 }
 const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
 /** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionDuNavire` (MDG 13 l.18-19). */
-const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, navigation: propulsionDuNavire('cogue', undefined, 'maritime')!.competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
+const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionDuNavire('cogue', undefined, 'maritime')!.competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
 /** Jet à PLAT sur le pending. */
 const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
 /** Jet rangé sous `result`. */

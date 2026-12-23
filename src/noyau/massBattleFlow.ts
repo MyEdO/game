@@ -41,8 +41,9 @@ import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import { idDansLaSequence, libelleDuTeste, monoStep, ouvrirLEtape, participantsDuJet, rollStep } from './rollSeam';
 import { issueEntiere, oppositionDeLEtape } from './cascade';
+import { lecturesDuTestCombine } from './soldeDuJet';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
+import type { CascadeRoll, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
@@ -363,7 +364,7 @@ export const GENRES_D_ETAPE = [BATTLE_PREP_KIND, BATTLE_SCENE_KIND, BATTLE_HOLD_
  *  l.102, l.116-118, l.122 */
 function etapeDeBataille(
   get: Get, mb: MassBattleState, kind: (typeof GENRES_D_ETAPE)[number], def: ActivityDef, surLaCible: ModLine[], meta: CascadeStepMeta,
-  jeteur: { membres: readonly Combatant[] } | { actor: Combatant; test: TestDesigne; difficulty: Difficulty; second?: CascadeSecondRead },
+  jeteur: { membres: readonly Combatant[] } | { actor: Combatant; test: TestDesigne; difficulty: Difficulty } & Partial<ReturnType<typeof lecturesDuTestCombine>>,
 ): BuiltCascadeStep {
   const cat = get().catalogue;
   const tests = testsDeLActivite(def);
@@ -376,7 +377,8 @@ function etapeDeBataille(
       difficulty: (actor) => battleActivityDifficulty(def, mb, tests, meilleurTestDe(actor, tests, undefined, cat)?.test ?? tests[0]),
     }, cat)
     : monoStep({
-      ...base, actor: jeteur.actor, ligne: { test: jeteur.test, surLaCible }, difficulty: jeteur.difficulty, ...(jeteur.second ? { second: jeteur.second } : {}),
+      ...base, actor: jeteur.actor, ligne: { test: jeteur.test, surLaCible }, difficulty: jeteur.difficulty,
+      ...(jeteur.second ? { second: jeteur.second } : {}), ...(jeteur.bonusSlOnSuccess ? { bonusSlOnSuccess: jeteur.bonusSlOnSuccess } : {}),
     }, cat);
   return garanti(step, def.id, 'étape de la bataille');
 }
@@ -523,7 +525,8 @@ function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def
     const [t1, t2] = tests;
     if (!peutTenter(hero, t1, cat) || !peutTenter(hero, t2, cat)) return null;
     const ligne2 = rollStep({ actor: hero, test: t2, difficulty: difficulte(t2), surLaCible }, cat);
-    return etape({ actor: hero, test: t1, difficulty: difficulte(t1), second: { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) } });
+    const second = { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) };
+    return etape({ actor: hero, test: t1, difficulty: difficulte(t1), ...lecturesDuTestCombine(s, hero, t1, second) });
   }
   if (def.assisted) return etape({ membres: [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)] });
   // ADE II 08 l.75, l.102, l.106

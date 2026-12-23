@@ -26,7 +26,7 @@ import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import type { TableStepDef } from './cascade';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';

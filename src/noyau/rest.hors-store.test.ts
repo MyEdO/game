@@ -40,6 +40,8 @@ const hero = (p: Partial<Combatant>): Combatant =>
     ...p,
   }) as Combatant);
 
+const journee = (repos: boolean) => (repos ? { jour: 0, reposDepuis: 0 } : { jour: 0 });
+
 describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)', () => {
   it('retire TOUS les États Exténué (cadence « nuit complète »)', () => {
     const c = hero({ conditions: [{ id: 'extenue', value: 2 }] });
@@ -55,7 +57,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     { de: 95, repos: true, gain: 4 },
   ])('jet $de, journée de repos $repos : $gain Blessures rendues (LDB 18 l.296)', ({ de, repos, gain }) => {
     const c = hero({ wounds: blessuresDeBase(20, 4) });
-    restRecovery(c, deFixe(de), [repos]);
+    restRecovery(c, deFixe(de), [journee(repos)]);
     expect(c.wounds.current).toBe(4 + gain);
   });
 
@@ -89,7 +91,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
       }],
     });
 
-    applyRecoveryDay(c, null, [], catalogue, { journeeDeRepos: true });
+    applyRecoveryDay(c, null, [], catalogue, { journeesDeRepos: 1 });
 
     expect(c.wounds.current).toBe(8);
     expect(c.conditions).toMatchObject(etats);
@@ -98,7 +100,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('trois nuits, deux journées de repos : le Test chaque nuit, le BE de repos deux fois (LDB 18 l.296)', () => {
     const c = hero({ wounds: blessuresDeBase(100, 0) });
-    restRecovery(c, deFixe(30), [false, true, true]);
+    restRecovery(c, deFixe(30), [false, true, true].map(journee));
     expect(c.wounds.current).toBe(3 * 7 + 2 * 4);
   });
 
@@ -272,7 +274,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }], fate: 0 });
     c.wounds.current = 0;
     const bilan = { jets: [], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(c, deFixe(1), [false], bilan);
+    const journal = restRecovery(c, deFixe(1), [journee(false)], bilan);
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
     expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
     expect(bilan.constats.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);

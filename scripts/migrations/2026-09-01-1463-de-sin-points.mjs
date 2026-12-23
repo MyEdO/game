@@ -48,6 +48,8 @@ const ATTENDUS_DES = {
   'colere-qu-allez-vous-sacrifier › amount': 1,
   'colere-purifier-la-chair › amount': 2,
 };
+/** Un site dont la formule vit sous une autre clé de sa rangée (`duree.durationRounds`). */
+const DEPLACES = { 'colere-tenez-compte-de-mes-enseignements › rounds': 'colere-tenez-compte-de-mes-enseignements › durationRounds' };
 /** Les « 1 + (Points de Péché) » : montant de Blessures et VALEUR d'État (pions gagnés). */
 const ATTENDUS_UN = [
   'colere-partagez-ma-douleur › amount',
@@ -158,8 +160,9 @@ for (const document of doc) {
 
 const attendu = { ...ATTENDUS_DES, ...tableTotale(ATTENDUS_UN, () => 0) };
 for (const s of Object.keys(attendu).sort()) {
-  if (!(s in constat)) arrets.push(`${s} : site nommé absent du document`);
-  else if (constat[s] !== attendu[s]) arrets.push(`${s} : terme ${constat[s] ? `dé n=${constat[s]}` : '« 1 »'}, attendu ${attendu[s] ? `dé n=${attendu[s]}` : '« 1 »'}`);
+  const lu = constat[s] ?? constat[DEPLACES[s]];
+  if (lu === undefined) arrets.push(`${s} : site nommé absent du document`);
+  else if (lu !== attendu[s]) arrets.push(`${s} : terme ${lu ? `dé n=${lu}` : '« 1 »'}, attendu ${attendu[s] ? `dé n=${attendu[s]}` : '« 1 »'}`);
 }
 
 if (arrets.length) {

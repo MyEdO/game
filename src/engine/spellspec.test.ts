@@ -81,6 +81,6 @@ describe('spellSupport — seul ce qui PRODUIT un effet compte mécanique', () =
 
   it('la touche d’un Projectile et l’attaque du Souffle produisent un effet sans op', () => {
     expect(spellSupportOf(sansOp({ missile: true }))).toBe('mecanique');
-    expect(spellSupportOf(sansOp({ breathAttack: true }))).toBe('mecanique');
+    expect(spellSupportOf(sansOp({ breathAttack: { indice: 0 } }))).toBe('mecanique');
   });
 });

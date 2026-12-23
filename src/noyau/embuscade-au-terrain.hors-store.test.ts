@@ -15,7 +15,7 @@ import { setCadence } from '../engine/cadence';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combatFlow';
 import { runFlow } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { avecLaPosition } from './compagnies';

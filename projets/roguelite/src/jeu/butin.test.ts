@@ -120,7 +120,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE);
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 16);
     gagnerEnRoute(e, 40);
     const [perdu, ...autres] = idsDuGroupe;
     for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
@@ -133,7 +133,8 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     expect(idsDesHeros(survivants)).toEqual(autres);
     expect(sous(survivants)).toBe(depart);
     expect(bourses(restes())).toEqual(auHameau);
-  });
+    // Trois Destins de 99 se dépensent coup après coup (CRB 025 l.25) : 12,5 s seul, 2026-12-23.
+  }, 60_000);
 
   it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
     const cas = new Set<string>();

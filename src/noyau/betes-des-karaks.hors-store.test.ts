@@ -44,7 +44,7 @@ const frapper = (bete: Combatant, cle: string) => applyManeuverEffects(get, banc
 describe('Engloutisseur (LSS 53 l.23-37)', () => {
   it('sa Morsure empêtre, à sa Force ; une Morsure ordinaire non', () => {
     frapper(combat(nee('engloutisseur')), 'morsure');
-    expect(etat('h', 'empetre')).toMatchObject({ value: 1, escapeStrength: 55 });
+    expect(etat('h', 'empetre')).toMatchObject({ value: 1, pionsLies: [{ entrave: { sourceId: 'b', escapeStrength: 55 } }] });
     frapper(combat({ ...nee('engloutisseur'), traits: [{ id: 'morsure', value: 8 }] }), 'morsure');
     expect(etat('h', 'empetre')).toBeUndefined();
   });

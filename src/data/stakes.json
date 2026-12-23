@@ -2344,6 +2344,83 @@
     }
   },
   {
+    "id": "contact-du-sort-test",
+    "type": "stakes",
+    "label": "Toucher la cible d’un sort",
+    "cascade": "flux",
+    "template": "Test opposé Corps à corps (Bagarre) contre Corps à corps ou Esquive — réussi : le sort touche la cible ; raté : elle n’en subit rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.103-105"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Test opposé Corps à corps (Bagarre) ou Escamotage contre Corps à corps ou Esquive — réussi : le sort touche la cible ; raté : elle n’en subit rien.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.35"
+        }
+      }
+    ]
+  },
+  {
+    "id": "contact-du-sort-defense",
+    "type": "stakes",
+    "label": "Éviter le contact d’un sort",
+    "cascade": "flux",
+    "template": "Test opposé Corps à corps ou Esquive contre le Test de contact du lanceur — réussi : le sort ne touche pas ; raté : la cible en subit les effets.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.103-105"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.35"
+        }
+      }
+    ]
+  },
+  {
+    "id": "impact-differe-test",
+    "type": "stakes",
+    "label": "Guider l’impact d’un sort",
+    "cascade": "flux",
+    "template": "Réussi : le lanceur déplace l’impact, d’autant plus loin que son DR est haut ; raté : l’impact dévie au hasard, d’autant plus loin que son DR est bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "comete-de-cassandora",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 247,
+      "note": "LDB 48 l.147-149"
+    }
+  },
+  {
     "id": "distraire-test",
     "type": "stakes",
     "label": "Distraire",
@@ -3334,7 +3411,22 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.76 (Saut), l.80-84 (Chute)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Saut",
+        "template": "Réussite, au DR que demande la distance : le gouffre est franchi. Sinon, vous manquez le bord et tombez — {metres} m de chute, 3 Dégâts par mètre, réduits par le seul Bonus d’Endurance (PA ignorés) ; si les Blessures perdues le dépassent, un Test de Résistance raté vous met À Terre, avec un Coup critique à la jambe.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21, l.39 (Saut) ; CRB 037 l.45 (Chute)"
+        }
+      }
+    ]
   },
   {
     "id": "embuscade-reperer",
@@ -3396,6 +3488,37 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.144"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussite : votre concentration tient, la réserve de DR reste acquise. Échec : vous perdez 1d10 DR de votre réserve et vous subissez une Incantation Imparfaite Mineure, +10 au jet par DR perdu.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        }
+      }
+    ]
+  },
+  {
+    "id": "focalisation-gardee",
+    "type": "stakes",
+    "label": "Focalisation suspendue",
+    "cascade": "combat",
+    "template": "Réussite : vous gardez la réserve de DR de votre Focalisation. Échec : elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "garde-de-la-focalisation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
     }
   },
   {
