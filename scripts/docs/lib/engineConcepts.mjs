@@ -119,6 +119,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/massBattle.ts', 'Bataille de masse'],
   ['src/engine/menace.ts', 'Menace (psychologie)'],
   ['src/engine/milieux.ts', 'Milieux : inclusion d’un milieu dans un autre'],
+  ['src/engine/usagesDeSeance.ts', 'Usages par séance des Talents'],
   ['src/engine/miscast.ts', 'Incantation ratée (Fiasco)'],
   ['src/engine/money.ts', 'Argent, monnaie'],
   ['src/engine/bourse.ts', 'Argent, monnaie'],

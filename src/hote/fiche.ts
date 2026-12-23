@@ -65,6 +65,7 @@ import {
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type GesteAChoix,
+  objetsPrevusEnVue,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -510,6 +511,7 @@ const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/
  *  vue d'avancement d'un héros de la compagnie (`achats`). LDB 07 ; CRB 045 */
 function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
   const cat = catalogueDu(etat);
+  const prevus = achats && objetsPrevusEnVue(etat, f.id);
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   const pas = achats?.pas ?? modeleDe(f.reserves).pas;
   const entrees = (id: string, liste: readonly EntreeDeLaFiche[], icone: string): Puce[] =>
@@ -562,7 +564,9 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       ...talentsDeLaFiche(f, cat).map((p, i) => {
         const offre = achats?.talents.get(talents[i]);
         return {
-          ...ouvrir(p, () => voletDuTerme(p.id, f.talents[i], ICONE_DE_REGLE, cat, { gestes: [...apprendre(offre), ...designer(achats?.designations.talents.get(talents[i]))] })),
+          ...ouvrir(p, () => voletDuTerme(p.id, f.talents[i], ICONE_DE_REGLE, cat, {
+            gestes: [...apprendre(offre), ...designer(achats?.designations.talents.get(talents[i])), ...(prevus?.talent === f.talents[i].id ? [listeDObjet('poches', t('ecran.fiche.poches'), prevus.offre, cat)] : [])],
+          })),
           ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
         };
       }),

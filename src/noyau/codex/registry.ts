@@ -156,7 +156,8 @@ import {
 } from '../../engine/types';
 import type { PorteurDeRangee } from './porteur';
 import { SIZE_LABEL, SIZE_ORDER, effectiveSize, woundsForSize, type SizeCategory } from '../../engine/size';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonus, caracDeProfil, effectiveChar } from '../../engine/characteristics';
+import { effectiveMovement } from '../../engine/encumbrance';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { BASE_HUMAINE, baseDEspece } from '../../engine/character';
 import { skillBaseValue } from '../../engine/skills';
@@ -3387,10 +3388,9 @@ const ARMOUR_LOCS: readonly HitLocation[] = [tete, corps, brasG, brasD, jambeG, 
  *  d'un ennemi en combat sans recopier un panneau partiel. TOUTES les caracs (« – » si inexistante). La Cible
  *  d'individu d'un Trait psy est nommée par `nomDIndividu`. */
 export function combatantSections(c: Combatant, nomDIndividu: NomDIndividu | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexSection[] {
-  const ch = c.characteristics;
   const charRows: CodexRow[] = [
-    { t: 'kv', k: 'M', v: String(c.movement), kref: { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') } },
-    ...CHAR_KEYS.map((k) => ({ t: 'kv', k: charAbr(k, cat), v: ch[k] > 0 || c.kind === 'heros' ? String(effectiveChar(c, k, cat)) : '–', kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } } as CodexRow)),
+    { t: 'kv', k: 'M', v: String(effectiveMovement(c, cat)), kref: { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') } },
+    ...CHAR_KEYS.map((k) => ({ t: 'kv', k: charAbr(k, cat), v: caracDeProfil(c, k, cat) > 0 || c.kind === 'heros' ? String(effectiveChar(c, k, cat)) : '–', kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } } as CodexRow)),
     { t: 'kv', k: tr('codex.fiche.taille'), v: SIZE_LABEL[effectiveSize(c.size)] }, // Taille : pas une caractéristique → pas de lien Codex
   ];
   const skillRows: CodexRow[] = (c.skills ?? []).map((s) =>

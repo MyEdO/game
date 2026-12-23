@@ -49,6 +49,8 @@ import type { UniteDElan } from '../engine/elan';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
+  avecSource,
+  cibleDuTest,
   clampTarget,
   estJete,
   evaluateTest,
@@ -60,8 +62,10 @@ import {
   type OrigineDuJet,
   palierDuJet,
   seuilDeReussite,
+  seuilModule,
   type TestResult,
   bumpSL,
+  sommeDesDRComptes,
   cibleBrute,
   cibleMesuree,
   type CibleMesuree,
@@ -92,7 +96,7 @@ import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SupportDetail } from '../engine/skills';
-import { ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
+import { FLOWS, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
@@ -699,7 +703,9 @@ export type LigneDeJet = DonneesDeLigne & {
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete };
+type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+  /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
+  annonce?: { target: number; drComptes: number } };
 
 /** Test opposé tranché : l'index de la ligne gagnante (null pour une égalité) et le DR net du vainqueur. */
 export interface OppositionEnVue { gagnante: number | null; drNet: number }
@@ -801,7 +807,7 @@ export const libelleDeLAttaqueFigee = (pd: Pick<PendingDefense, 'suite' | 'weapo
 /** Le jet d'attaque figé tel qu'il se lit avant la réponse de la Défense. */
 export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkCompo'>, cat: Catalogue) {
   const modsDR = pd.atkCompo?.modsDR;
-  return { jet: bumpSL(pd.atk, sommeDesModificateursDR(modsDR), getTestPolicy(cat)), modsDR };
+  return { jet: bumpSL(pd.atk, sommeDesDRComptes(pd.atk, modsDR), getTestPolicy(cat)), modsDR };
 }
 
 /** La graphie du seuil d'un dé (#1508). */
@@ -856,12 +862,14 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   const aide = options.support?.avantage?.[0].cause;
   const sources = (r?.sources ?? options.sources)?.map((x) => (x.cause === aide ? { ...x, by: options.support!.ids.map((qui) => ({ id: qui })) } : x));
   const c = r?.target ?? annonce?.target ?? null;
-  const seuilDuDe = c === null ? null : seuilDeReussite({ target: c, drComptes: r?.drComptes ?? (modsDR ? sommeDesModificateursDR(modsDR) : annonce?.drComptes) }, getTestPolicy(cat), cat);
+  const drComptes = r?.drComptes ?? (modsDR ? sommeDesModificateursDR(modsDR) : annonce?.drComptes) ?? 0;
+  const seuilDuDe = c === null ? null : seuilDeReussite({ target: c, drComptes }, getTestPolicy(cat), cat);
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
   const dr = r ? r.sl ?? 0 : null;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : seuilDuDe,
+    ...(!r && c !== null ? { annonce: { target: c, drComptes } } : {}),
     jet: r && masque !== 'roll' ? {
       d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
       ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
@@ -1113,7 +1121,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingCorruption;
     if (!p) return null;
     const hero = porteurParId(s, p.heroId);
-    const gain = gainDeLExposition(p);
+    const gain = gainDeLExposition(p, cat);
     const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain, cat) : null;
     const libelle = refLabel('skills', p.test.skill, undefined, cat);
     const cible = cibleDuLecteur(s, p.heroId, (c) => ligneDuTestNomme(c, p.test, cat));
@@ -1327,9 +1335,9 @@ export function libelleDeLaLigne(m: Pick<ModLine, 'label' | 'by'>): string {
 /** LES JETS EN VUE de la fenêtre qui tient la main (`fenetreDuJeu`), dans l'ordre où elle les range, chacun avec au
  *  moins une ligne. Vide : aucune fenêtre, ou une fenêtre sans jet. */
 export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
-  return jetsLus(s).filter((j) => j.lignes.length).map((j) => ({
+  return jetsLus(s).filter((j) => j.lignes.length).map((lu) => ({ ...lu, lignes: lignesLevees(s, lu) })).map((j) => ({
     ...j,
-    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, ...l }, i): LigneDeJet => {
+    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, annonce: _annonce, ...l }, i): LigneDeJet => {
       const porteurHorsDeVue = l.qui !== null && !porteurEnVue(s, l.qui);
       const qui = porteurHorsDeVue ? null : l.qui;
       const quiUnique = qui && j.lignes.filter((r) => r.qui === qui).length === 1 ? qui : null;
@@ -1341,6 +1349,23 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
       };
     }),
   }));
+}
+
+/** Les lignes du jet `j`, celle que son porteur a choisi de jouer sans modificateur négatif montrée telle que son dé la
+ *  comptera (`leveeEnAttente`) : sa cible levée, sa source dite. CRB 021 l.652 */
+function lignesLevees(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVue): LigneLue[] {
+  const vues = new Set<string>();
+  return j.lignes.map((l) => {
+    if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || !l.annonce || vues.has(l.qui)) return l;
+    vues.add(l.qui);
+    const levee = FLOWS[j.flux].leveeEnAttente(() => s, l.id ?? l.qui);
+    if (levee?.porteur !== l.qui || !levee.source) return l;
+    const cat = catalogueDu(s);
+    const policy = getTestPolicy(cat);
+    const { target, drComptes } = l.annonce;
+    const cible = avecSource(cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes), levee.source);
+    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources: [...(l.sources ?? []), levee.source] };
+  });
 }
 
 function jetsLus(s: Jeu & Partial<CatalogueDeLaPartie>): JetLuEnVue[] {

@@ -650,7 +650,7 @@ describe('Magie mineure à la création (LDB 10 l.714) — BFM sorts inclus au T
   });
 
   /** Talent « +5 FM » (Imperturbable, LDB 10) au quota : verrouille la source UNIQUE des +5 de
-   *  talent (`baseWithTalents`, jamais une boucle manuelle re-implémentée dans `pettySpellQuota`).
+   *  talent (`caracDeProfil`, jamais une boucle manuelle re-implémentée dans `pettySpellQuota`).
    *  Humains (Tiléens) portent le choix « Imperturbable ou Affable » (Affable = Sociabilité, témoin
    *  neutre) ; BFM figé en `repartition` pour franchir la décade sans dépendre du tirage. */
   it('talent « +5 FM » (Imperturbable) : quota supérieur au témoin sans bonus de FM', () => {

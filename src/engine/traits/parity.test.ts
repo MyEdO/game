@@ -192,7 +192,7 @@ const DISPATCH = new Set<string>([
   // (hors Bête) NON modélisée (pas de concept de créature « vulnérable comme un démon/mort-vivant » —
   // rien d'inventé) : documentée sur la capability `spellDomainImmunity`.
   'manifestation-de-ghur',
-  'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial',
+  'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial', 'sinistre',
   'toile', 'vision-nocturne', 'vol',
   // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
   'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
