@@ -4,6 +4,7 @@
  * accordé tant que le porteur n'a ni bougé ni agi (`aBougeOuAgi`), un Trait accordé hors de son terrain
  * (`horsDeSonTerrain`). Les Traits du livre sont des fixtures de même forme, posées au catalogue du banc.
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -77,7 +78,7 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
   const vomir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
     const def = attaqueDeCle(troll.traits!, 'vomissement', CAT)!.def;
-    applyManeuverEffects(get, banc.setState, troll, def, relu('h'), 9, 2, makeRNG(3));
+    applyManeuverEffects(get, banc.setState, troll, def, relu('h'), 9, { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) }, makeRNG(3));
     return get().pendingCorruption;
   };
 

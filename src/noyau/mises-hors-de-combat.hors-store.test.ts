@@ -3,6 +3,7 @@
  * fois par bascule, `onKill` sur l'auteur debout et adversaire (`misHorsDeCombatPar`), qui note sa victime
  * (`misHorsDeCombat`), et `onDeath` au passage à la mort. LDB 85 l.17, l.98.
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
@@ -152,7 +153,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0, issue: issueDeMarge(0) }, () => () => [], battleRng());
     expectHorsDeCombatPar(E, H);
   });
 
@@ -187,7 +188,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('la manœuvre (`applyManeuverEffects`) : l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemi');
     const manoeuvre = { id: 'manoeuvre-de-test', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } } }] } as never;
-    applyManeuverEffects(g, banc.setState, H, manoeuvre, E, 0, 0, battleRng());
+    applyManeuverEffects(g, banc.setState, H, manoeuvre, E, 0, undefined, battleRng());
     expectHorsDeCombatPar(E, H);
   });
 

@@ -6,6 +6,7 @@
  * LDB 46 l.24, l.28-32, l.111, l.123-125, l.136, l.140 ; LDB 85 l.302 ; LDB 10 l.344, l.556 ; LDB 47 l.28-31, l.340, l.509 ;
  * LDB 40 l.36 ; LDB 14 l.219 ; LDB 43 l.139-145 ; LDB 12 l.160
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -235,7 +236,7 @@ describe('Sort résisté (LDB 12 l.160)', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const X = pion('e', 'ennemi', 1);
     combat([H, X]);
-    const t = lancer(H, X, SO, jet({ sl: 4, niRequired: 2 }), { opposedOutcome: { [X.id]: { resisted: true, margin: 0 } } });
+    const t = lancer(H, X, SO, jet({ sl: 4, niRequired: 2 }), { opposedOutcome: { [X.id]: issueDeMarge(0) } });
     expect(t).toEqual([INC(H, SO, { id: 'lance', dr: 4 }), SO_(X, { motif: 'sortResiste', sort: SO })]);
   });
 });

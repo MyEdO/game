@@ -433,6 +433,7 @@ import {
 } from '../engine/miscast';
 import {
   auDRRequis,
+  ECHEC_SANS_JET,
   rollTest,
   evaluateTest,
   isDoubleRoll,
@@ -634,7 +635,7 @@ import {
   type DemandeDeCasse,
 } from '../engine/oups';
 import { tableDIncidentDeTir } from '../data/schemas/catalogue/oups';
-import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import {
@@ -907,6 +908,7 @@ import {
   runCombatFlow,
   routeTriggeredTest,
   bandeTriggeredTest,
+  issueDeLEtape,
   rollFrozenOpposedAttacker,
   sujetDeLOpposition,
   frozenOpposedBatchStep,
@@ -2453,11 +2455,11 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
 }
 
 /** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
- *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `dr` = DR du Test gagné (→ `ctx.issue`) ;
+ *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `issue` = celle du Test gagné (→ `ctx.issue`) ;
  *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI
  *  `battle` NI `pending`, que son appelant pose. */
-export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Applique {
-  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, issue: issueDeMarge(dr), source: GRAPPLE_SOURCE, catalogue: cat });
+export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, issue: IssueDeTest, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, issue, source: GRAPPLE_SOURCE, catalogue: cat });
   if (mode !== 'degats') return faits;
   const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.163
   return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
@@ -4241,7 +4243,15 @@ function appliquerLaTouche(
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind, defense, weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: entree });
   const evKind: CombatEventKind = weapon.type === 'distance' ? 'tir' : 'attaque';
   const log = [ev(evKind, entree, attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
-  const incident = hasActiveFlag(attacker, 'maladresseIgnoree') ? null : incidentDuCoup(attacker, weapon, res, cat);
+  const attaquantIgnore = hasActiveFlag(attacker, 'maladresseIgnoree');
+  const incident = attaquantIgnore ? null : incidentDuCoup(attacker, weapon, res, cat);
+  // L'issue de chaque camp, à son jet et à son DR net ; une Maladresse que son porteur ignore (l'après-coup la consomme)
+  // n'est pas lue. LDB 12 l.164 ; LDB 14 l.15 ; CRB 024 l.81 ; CRB 036 l.96 ; CRB 047 l.21
+  const jetAttaquant = (attaquantIgnore ? undefined : res.attackerDetail) ?? ECHEC_SANS_JET;
+  const jetDuVise = (hasActiveFlag(target, 'maladresseIgnoree') ? undefined : res.defenderDetail) ?? ECHEC_SANS_JET;
+  const net = res.defenderDetail && !res.hit ? -res.netSL : res.netSL;
+  const issueDeLAttaquant = issueDeTest(jetAttaquant, { gagne: res.hit, net }, cat);
+  const issueDuVise = issueDeTest(jetDuVise, { gagne: !res.hit, net: -net }, cat);
   // LDB 14 l.142-151 ; #4330
   if (isThrownWeapon(weapon, cat) && attacker.pos && target.pos) {
     const chute: Applique = [];
@@ -4277,9 +4287,9 @@ function appliquerLaTouche(
   // dispatcher générique (noyau/triggeredEffects). `location` (Assommante Tête) et `woundsDealt` (Venin
   // sur PB) alimentent les Conditions Flow de gating. LDB 85 l.98, l.278 ; LDB 14 l.159
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, issue: issueDeLAttaquant, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issueDuVise, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
   if (res.hit) massBattleTrackHit(get, set, attacker, target);
@@ -4288,7 +4298,7 @@ function appliquerLaTouche(
   // les États « infligés par l'arme » sont propagés par le chemin GÉNÉRIQUE onHit (cf. `hitSecondary`).
   if (battle && res.hit && weapon.type === 'distance' && res.damage != null && attacker.pos && target.pos && !isOutOfAction(target, cat)) {
     const area = resolveWeaponArea(get, set, {
-      attacker, primaryTarget: target, weapon, damage: res.damage, location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
+      attacker, primaryTarget: target, weapon, damage: res.damage, location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), issue: issueDeLAttaquant,
     }, battleAreaTargets(get), battleRng());
     log.push(...evLines(area.lines, 'tir', attacker.id, target.id));
   }
@@ -4302,15 +4312,15 @@ function appliquerLaTouche(
   if (res.hit && res.defenderDetail?.substituteSkillId) log.push(...evLines(leverLaPeurDeLAction(get, target, res.defenderDetail.substituteSkillId), 'peur', target.id));
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
-  emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
+  emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, issue: issueDeLAttaquant, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
-  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
+  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issueDuVise, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // SEAM `onOwnTestFailed` (MSRC 16 — Crampes) : le PORTEUR qui ÉCHOUE son PROPRE Test réagit. Une passe
   // d'armes porte DEUX Tests du porteur : (a) l'ATTAQUANT rate son jet d'attaque CC/CT (`attackerDetail`) ;
   // (b) le DÉFENSEUR rate sa Parade/Esquive (`defenderDetail`, Test opposé). PAS la défense adverse d'un
   // non-porteur. Cadence-aware (`set` → héros : le FM de palier 2 en cascade, comme onGainCondition ; PNJ inline).
-  if (res.attackerDetail && !res.attackerDetail.success) log.push(...evLines(fireOwnTestFailed(get, attacker, { sl: res.attackerDetail.sl, set, rng: battleRng() }), 'etat', attacker.id));
-  if (res.defenderDetail && !res.defenderDetail.success) log.push(...evLines(fireOwnTestFailed(get, target, { sl: res.defenderDetail.sl, set, rng: battleRng() }), 'etat', target.id));
+  if (res.attackerDetail && !res.attackerDetail.success) log.push(...evLines(fireOwnTestFailed(get, attacker, { issue: issueDeTest(jetAttaquant, { gagne: false, net: res.attackerDetail.sl }, cat), set, rng: battleRng() }), 'etat', attacker.id));
+  if (res.defenderDetail && !res.defenderDetail.success) log.push(...evLines(fireOwnTestFailed(get, target, { issue: issueDeTest(jetDuVise, { gagne: false, net: res.defenderDetail.sl }, cat), set, rng: battleRng() }), 'etat', target.id));
   // Lignes différées par un hook profond déclenché depuis le premier drain → foldées dans le MÊME `log` réécrit,
   // avant que ce `set` ne le clobbere.
   log.push(...drainPendingLog(get, set));
@@ -7576,8 +7586,8 @@ function sourceDissipableDe(s: Jeu, spell: SortJoue, caster: Combatant, cat: Cat
 interface PasseDuLancer {
   /** DR du Test d'Incantation. */
   sl: number;
-  /** DR du Test courant quand il n'est pas celui d'Incantation : la marge d'un Test opposé. */
-  marge?: number;
+  /** L'issue du Test courant quand il n'est pas celui d'Incantation : celle de la cible qui s'y oppose. */
+  issue?: IssueDeTest;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps?: number;
   chosenTableRolls?: number;
@@ -7592,7 +7602,7 @@ interface PasseDuLancer {
  *  `isSpellActive`/`buildAiInput` (LDB 46 l.116-121). Les crochets de Corruption viennent de `applyLeafOps`. */
 function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
-    rng: battleRng(), idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: issueDeMarge(p.marge ?? p.sl), drDIncantation: p.sl,
+    rng: battleRng(), idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl), drDIncantation: p.sl,
     overcastDurationSteps: p.overcastDurationSteps, chosenTableRolls: p.chosenTableRolls,
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id,
@@ -7884,7 +7894,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   }
   const avantLeCoup = s.critWound ? instantaneAvantLeCoup(cible) : null; // LDB 17 l.32
   const lignes = runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
-    sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps,
+    sl: s.sl, ...(s.issue ? { issue: s.issue } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps,
     chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, conjureForm: s.conjureForm,
   }));
   // LDB 46 l.30 ; LDB 18 l.21
@@ -7956,7 +7966,7 @@ export function applyCast(
     overcastZoneSteps?: number;
     chosenTableRolls?: number;
     conjureForm?: ConjureForm;
-    opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
+    opposedOutcome?: Record<string, IssueDeTest>;
     pose?: Required<PoseDeZone>;
   },
 ) {
@@ -8143,13 +8153,13 @@ export function applyCast(
       const spec = spell;
       const duree = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds);
       for (const t of targets) {
-        // L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon les ops portent sur sa marge de DR.
+        // L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon les ops lisent son issue, à la marge du lanceur.
         const opp = extras?.opposedOutcome?.[t.id];
-        const atteinte = atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: opp?.resisted });
+        const atteinte = atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: opp?.reussi });
         logLines.push(...atteinte.lignes);
         if (!atteinte.atteint) continue;
         logLines.push(...appliquerLeSortSurCible(get, set, caster, t, {
-          casterId: caster.id, targetId: t.id, spell: structuredClone(spell), roll: res.roll, sl: slFor(t), ...(opp ? { marge: opp.margin } : {}),
+          casterId: caster.id, targetId: t.id, spell: structuredClone(spell), roll: res.roll, sl: slFor(t), ...(opp ? { issue: opp } : {}),
           duree, overcastDurationSteps, ...(chosenTableRolls != null ? { chosenTableRolls } : {}),
           ...(extras?.conjureForm ? { conjureForm: extras.conjureForm } : {}), ...(sourceSpell ? { sourceSpell } : {}),
           critWound: effetCritique === 'critique', // LDB 46 l.30
@@ -11825,7 +11835,7 @@ export const TABLES = {
         options: (Object.keys(reglesDEmpoignade(cat).win) as IssueDEmpoignade[]).map((key) => ({ key, label: tr(`valeur.${key}`) })),
         defaultChoice: 'degats',
         stakeRule: { category: 'regles', id: GRAPPLE_SOURCE.id },
-        meta: { source: GRAPPLE_SOURCE, adversaire: foe.id, dr: garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Empoignade').netSL, jetDeForce: step.result.roll },
+        meta: { source: GRAPPLE_SOURCE, adversaire: foe.id, issue: issueDeLEtape(step, step.result, cat), jetDeForce: step.result.roll },
       });
       return { applique: paye, ...(choix ? { insert: [choix] } : {}) };
     },
@@ -11835,7 +11845,7 @@ export const TABLES = {
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
       const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
-      const applique = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
+      const applique = resolveGrappleWin(actor, foe, mode, garanti(step.meta?.issue, step.id, 'issue du Test d’Empoignade'), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);

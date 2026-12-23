@@ -215,7 +215,8 @@ import {
   knowsCastingSkill,
 } from '../engine/magic';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
-import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { ligneSansJet, cibleMesuree, ECHEC_SANS_JET, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { issueDeLaCible, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
@@ -948,7 +949,8 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     if (pa.siege && pa.center) {
       const lines = lance.hit && lance.damage != null
         ? resolveWeaponArea(get, set,
-          { attacker, weapon, damage: lance.damage, location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
+          { attacker, weapon, damage: lance.damage, location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center,
+            issue: issueDeTest(lance.attackerDetail ?? ECHEC_SANS_JET, { gagne: lance.hit, net: lance.netSL }, get().catalogue) },
           battleAreaTargets(get), battleRng()).lines
         : [];
       set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lines, 'tir', attacker.id)) } });
@@ -3270,9 +3272,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const pco = get().pendingCastOpposition;
       const pc = get().pendingCast;
       if (!pco || !pc) return;
-      // Issue par cible (résisté + marge de DR) → portée par `pendingCast.opposedOutcome`, lue par applyCast.
-      const outcome: Record<string, { resisted: boolean; margin: number }> = {};
-      for (const part of pco.participants) if (part.result) outcome[part.id] = { resisted: part.result.resisted, margin: part.result.margin };
+      // Issue par cible → portée par `pendingCast.opposedOutcome`, lue par applyCast.
+      const outcome: Record<string, IssueDeTest> = {};
+      for (const { id, result } of pco.participants) if (result) outcome[id] = issueDeLaCible(result.oppose, { resiste: result.resisted, marge: result.margin }, get().catalogue);
       set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
       get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
     },

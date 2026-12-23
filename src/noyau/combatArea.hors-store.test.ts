@@ -1,3 +1,4 @@
+import { issueDeMarge } from '../engine/issueDeTest';
 import { catalogueDuDuel } from './elanDuDuel.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -65,7 +66,7 @@ function mountBattle(combatants: Combatant[], metresPerTile = 2) {
 }
 
 const mkHit = (attacker: Combatant, primaryTarget: Combatant, weapon: Weapon, damage: number, distanceTiles: number): AreaHit =>
-  ({ attacker, primaryTarget, weapon, damage, location: 'corps', distanceTiles });
+  ({ attacker, primaryTarget, weapon, damage, location: 'corps', distanceTiles, issue: issueDeMarge(0) });
 
 describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-98)', () => {
   it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {

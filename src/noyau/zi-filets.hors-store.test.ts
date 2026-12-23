@@ -1,3 +1,4 @@
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
@@ -60,7 +61,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 2, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, issue: issueDeMarge(2), rng: battleRng() } as never);
     const cond = empetreOf(tgt);
     expect(cond?.escapeThreshold).toBe(3);
     expect(cond?.escapeStrength).toBeUndefined();
@@ -77,7 +78,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3 }] });
     const get = mountBattle([atk, tgt]);
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, issue: issueDeMarge(1), rng: battleRng() } as never);
     expect(empetreOf(tgt)?.value).toBe(1); // inchangé (unlessCondition)
   });
 
@@ -85,7 +86,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, issue: issueDeMarge(1), rng: battleRng() } as never);
     expect(empetreOf(tgt)?.entangleOnFail).toBe(true);
   });
 });
@@ -96,7 +97,7 @@ describe('Filets BARBELÉS (Zoo Impérial p.29) — Dégâts ignorant l’armure
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
     const w = arme('Filet barbelé', 'distance', FILET_BARBELE);
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, issue: issueDeMarge(1), rng: battleRng() } as never);
     expect(empetreOf(tgt)?.struggleDamage).toBe(1);
   });
 });
@@ -107,7 +108,7 @@ describe('Déroutante (ADE II 4, atout d\'arme magique) — État Surpris à la 
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
     const w = arme('Lame déroutante', 'melee', DEROUTANTE);
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, issue: issueDeMarge(1), rng: battleRng() } as never);
     const live = get().battle!.combatants.find((c) => c.id === tgt.id)!;
     expect(live.conditions.some((x) => x.id === 'surpris')).toBe(true);
   });
@@ -119,7 +120,7 @@ describe('Non-régression — Immobilisante GÉNÉRIQUE (LDB 62 l.258, fouet/las
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
     const w = arme('Fouet', 'distance', IMMOBILISANTE);
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, issue: issueDeMarge(1), rng: battleRng() } as never);
     expect(empetreOf(tgt)?.escapeStrength).toBe(47);
     expect(empetreOf(tgt)?.escapeThreshold).toBeUndefined();
     expect(empetreOf(tgt)?.entangleOnFail).toBeUndefined(); // la LDB générique n'aggrave pas sur échec

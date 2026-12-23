@@ -103,7 +103,7 @@ export const TABLES = {
     /** SEAM `onOwnTestFailed` d'un Test RATÉ — verbe de CLÔTURE (#1508) : il APPLIQUE des ops (Crampes
      *  abdominales → Sonné/À Terre par paliers de DR, MSRC 16 l.152), donc il attend le dé comme le reste. */
     testRateDeLActeur: (get, set, c) => {
-      const fired = fireOwnTestFailed(get, c.actorId, { sl: c.sl, rng: battleRng(), set });
+      const fired = fireOwnTestFailed(get, c.actorId, { issue: c.issue, rng: battleRng(), set });
       journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get()));
     },
@@ -220,7 +220,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    (Résilience) exclue. RÉ-ENTRANCE : ce Test EST le sous-Test d'un `onOwnTestFailed` (FM de
         //    palier 2) → il ne RÉ-ÉMET PAS. Il suit l'échec même, avant ce qui suit le Test (MSRC 16 l.152).
         const clotures: Cloture[] = [];
-        if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
+        if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, issue });
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

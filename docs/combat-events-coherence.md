@@ -117,6 +117,11 @@ Triggers DÉFENSEURS (#6026, #6089) : `onHitTaken` (le visé est touché) et `on
 résolue, touché ou non) partent sur le visé, audience lui seul, l'attaquant en `victime` et les faits de son arme à plat
 (`faitsDeLArmeAdverse`), jamais l'arme elle-même.
 
+`TriggerCtx.issue` est l'issue du jet du PORTEUR de l'effet (`issueDeTest`) : verdict, DR net signé vu de lui, Maladresse de
+son propre dé. À `onHit` et `onAttackResolved`, le jet d'attaque ; à `onHitTaken` et `onAttacked`, la défense du visé, sans
+Maladresse quand il n'a rien jeté ; à `onOwnTestFailed`, le Test raté, à son propre DR. Une Maladresse que le porteur
+ignore (`maladresseIgnoree`) n'y est pas dite.
+
 Triggers CÂBLÉS par #316 (jadis orphelins) : `onAttackResolved` (fin de résolution d'attaque),
 `onCastResolved` (post-`runCastFlow`/`applyCast`), `onMiscast` (`applyMiscast`), `onCharged`
 (`subirLaCharge`, par `declarerLaCharge` — les Flows `grantFreeAttack` sont sautés par le bus, la Frappe réactive

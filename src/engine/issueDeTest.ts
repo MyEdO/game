@@ -21,10 +21,15 @@ export interface IssueDeTest {
 
 /** Comment lire un jet. Au DR exigé `requis` (0 sans exigence) ; de groupe, `rangees` dit les jets de chacun, où la
  *  Maladresse se lit (une seule suffit), vide pour un Test d'équipage, dont le total n'est pas un dé (valeurs maison,
- *  #6204). Opposé : `gagne` et le DR `net` signé, vus du jeteur, la Maladresse au verdict naturel du jet porté à son DR
- *  final (`bumpSL`). LDB 12 l.92-94, l.164 ; LDB 14 l.15 ; CRB 024 l.81 ; CRB 036 l.96 ; EDOC 08 l.227 ; MDG 14 l.13 */
+ *  #6204) ; combiné, `lectures` dit le dé contre chacune de ses valeurs, qu'une Maladresse rate toutes. Opposé :
+ *  `gagne` et le DR `net` signé, vus du jeteur, la Maladresse au verdict naturel du jet porté à son DR final (`bumpSL`).
+ *  LDB 12 l.92-94, l.127, l.164, l.206 ; LDB 14 l.15 ; CRB 024 l.81 ; CRB 036 l.96 ; EDOC 08 l.227 ; MDG 14 l.13 */
 type LectureDuTest =
-  | { readonly requis: number; readonly rangees?: readonly (JetPose | EchecSansJet | null | undefined)[] }
+  | {
+    readonly requis: number;
+    readonly rangees?: readonly (JetPose | EchecSansJet | null | undefined)[];
+    readonly lectures?: readonly { readonly roll: number; readonly success: boolean }[];
+  }
   | { readonly gagne: boolean; readonly net: number };
 
 // eslint-disable-next-line murs/marques -- #6204 : l'unique cast d'`IssueDeTest`, frappé par les deux fabriques de ce module.
@@ -33,14 +38,23 @@ const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean): IssueDeTest =>
 /** L'issue du Test que `jet` résout, lue par `lecture`. Un Test sans jet échoue, sans Maladresse. LDB 12 l.92-94, l.127 */
 export function issueDeTest(jet: JetPose | EchecSansJet, lecture: LectureDuTest, cat: Catalogue): IssueDeTest {
   if ('requis' in lecture) {
-    return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, (lecture.rangees ?? [jet]).some((r) => estJete(r) && isFumble(r.roll, r.success)));
+    const maladresse = lecture.lectures
+      ? lecture.lectures.every((l) => isFumble(l.roll, l.success))
+      : (lecture.rangees ?? [jet]).some((r) => estJete(r) && isFumble(r.roll, r.success));
+    return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, maladresse);
   }
   const { sl, success } = issueAgregee(lecture.net, lecture.gagne);
   return fabriquer(success, sl, estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat))));
 }
 
-/** L'issue d'un DR qui n'est pas celui d'un Test à branches (marge d'une touche, DR d'une Incantation) : aucune Maladresse à
- *  dire. */
+/** L'issue d'une cible qui oppose son `jet` au Test d'un lanceur : `resiste` et la Maladresse sont les siens, le DR est la
+ *  `marge` positive du lanceur, que lisent les ops du Sort. LDB 12 l.164 ; LDB 14 l.15 ; CRB 024 l.81 */
+export function issueDeLaCible(jet: JetPose, { resiste, marge }: { readonly resiste: boolean; readonly marge: number }, cat: Catalogue): IssueDeTest {
+  return issueDeTest(jet, { gagne: resiste, net: marge }, cat);
+}
+
+/** L'issue d'un DR qu'aucun dé ne porte (lancer garanti, durée calculée sur un DR, estimation de l'IA), ou du DR d'une
+ *  Incantation : aucune Maladresse à dire. */
 export function issueDeMarge(marge: number): IssueDeTest {
   const { sl, success } = issueAgregee(marge, marge >= 0);
   return fabriquer(success, sl, false);

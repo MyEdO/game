@@ -1,3 +1,4 @@
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -246,7 +247,7 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
-    const hit: AreaHit = { attacker: chef, primaryTarget: cible, weapon: w, damage: 12, location: 'corps', distanceTiles: 10 };
+    const hit: AreaHit = { attacker: chef, primaryTarget: cible, weapon: w, damage: 12, location: 'corps', distanceTiles: 10, issue: issueDeMarge(0) };
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
     const { lines } = resolveWeaponArea(get, set, hit, areaTargets(combatants, 2), desDuTest);

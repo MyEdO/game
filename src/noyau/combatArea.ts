@@ -28,6 +28,8 @@ import { porteeDeTir } from '../engine/items';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { rayonDuDisque } from '../engine/grid';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
+import { ECHEC_SANS_JET } from '../engine/tests';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
@@ -56,9 +58,8 @@ export interface AreaHit {
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
    *  (tir direct/bordée — STRICTEMENT inchangé). Présent : l'Explosion frappe tout le rayon autour de la case. */
   center?: Pt;
-  /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
-   *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
-  margin?: number;
+  /** L'issue du jet de tir, lue par les effets `onHit` des cibles de zone (`ctx.issue`). ADE II 8 l.243 */
+  issue: IssueDeTest;
 }
 
 /**
@@ -108,8 +109,8 @@ function hitSecondary(
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
   // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
   if (!isOutOfAction(victim, cat)) {
-    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
-    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue), rng } });
+    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, woundsDealt: wl, blessuresRecues: wl, issue: hit.issue, location: hit.location, attackType: hit.weapon.type, rng } });
+    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, issue: issueDeTest(ECHEC_SANS_JET, { gagne: false, net: -hit.issue.sl }, cat), location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue), rng } });
   }
   return lines;
 }

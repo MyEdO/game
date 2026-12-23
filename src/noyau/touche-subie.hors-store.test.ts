@@ -3,6 +3,7 @@
  * l'arme elle-même). La Condition `armeAdverse` lit la matière de l'arme adverse et le contact du corps. Une Mutation de
  * fixture à la forme de Peau ardente (EDOC 12 l.78) joue le Test du touchant par le chemin produit. LRCC 23 l.245
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -139,7 +140,7 @@ describe('#6026 — une manœuvre de mêlée qui touche est un contact du corps'
 
   it.each<['melee' | 'distance', boolean]>([['melee', true], ['distance', false]])('ciblage %s : effet du touché exercé = %s', (ciblage, attendu) => {
     const { H, E } = combatAvecPorteur({ kind: 'armeAdverse', is: 'corps' });
-    applyManeuverEffects(banc.getState, banc.setState, E, manoeuvre(ciblage), H, 0, 1, makeRNG(1));
+    applyManeuverEffects(banc.getState, banc.setState, E, manoeuvre(ciblage), H, 0, { attaquant: issueDeMarge(1), cible: issueDeMarge(-1) }, makeRNG(1));
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(attendu);
   });
 });
@@ -148,7 +149,7 @@ describe('#6026 — une cible secondaire d’une aire est touchée', () => {
   it('l’Explosion qui touche le porteur déclenche son effet, sur l’attaquant', () => {
     const { H, E } = combatAvecPorteur();
     const arme = epee({ label: 'Grenade de fixture', type: 'distance', qualities: [{ id: 'a-explosion', value: 4 }] } as Partial<Weapon>);
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, location: 'corps', distanceTiles: 3, center: H.pos }, areaTargets([E, H], 2), makeRNG(1));
+    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, location: 'corps', distanceTiles: 3, center: H.pos, issue: issueDeMarge(0) }, areaTargets([E, H], 2), makeRNG(1));
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(true);
   });
 });

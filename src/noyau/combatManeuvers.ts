@@ -37,7 +37,8 @@ import {
   armeDeMainPrincipale,
 } from '../engine/combat';
 import { isInanimate, peutLancerLeTest } from '../engine/structures';
-import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
+import { ECHEC_SANS_JET, rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
@@ -158,13 +159,13 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
 /**
  * Application des EFFETS d'une manœuvre à UNE cible qui a PERDU l'opposition (ou n'en avait pas) — la
  * conséquence de `hitOne`, extraite en fonction PARTAGÉE : les effets AUTHORÉS (`def.effects`, GameOp :
- * Dégâts `wounds` + États + pétrification) sont appliqués avec la marge (`margin` : DR net + Avantage
- * variable) et l'`indice`, puis le chiffre flottant de Dégâts + la mise à 0 PB + la conséquence post-touche
- * (entraînement de la Langue). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
+ * Dégâts `wounds` + États + pétrification) sont appliqués sous l'issue de l'attaquant (`issues.attaquant`,
+ * au DR net + Avantage variable) et l'`indice`, puis le chiffre flottant de Dégâts + la mise à 0 PB + la conséquence
+ * post-touche (entraînement de la Langue). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
  * par l'applier de cascade `defenseDeManoeuvre` (héros influençable). Renvoie les lignes de journal.
  */
 export function applyManeuverEffects(
-  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined, rng: RNG,
+  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, issues: ToucheDeManoeuvre['issues'], rng: RNG,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const lines: EntreeDuJournal[] = [];
@@ -172,10 +173,10 @@ export function applyManeuverEffects(
   const before = tgt.wounds.current;
   // ZI 03 l.75, l.77
   const effets = [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
-  lines.push(...applyTriggeredEffects(get, attacker, effets, 'onHit', { victim: tgt, margin, indice, rng, set, attackKind: def.kind }));
+  lines.push(...applyTriggeredEffects(get, attacker, effets, 'onHit', { victim: tgt, issue: issues?.attaquant, indice, rng, set, attackKind: def.kind }));
   const wl = before - tgt.wounds.current;
   // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
-  if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });
+  if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, issue: issues?.cible, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });
   if (wl > 0) floatDamage(tgt, wl);
   const consequences: Applique = [];
   if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, cat);
@@ -199,7 +200,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
     return [];
   }
   if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, undefined) }];
-  return applyManeuverEffects(get, set, attacker, touche.def, tgt, touche.indice, touche.margin, battleRng());
+  return applyManeuverEffects(get, set, attacker, touche.def, tgt, touche.indice, touche.issues, battleRng());
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -568,8 +569,8 @@ function indiceContre(attacker: Combatant, indice: number, projectile: Incantati
 }
 
 /** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`). */
-const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined): ToucheDeManoeuvre =>
-  ({ attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def), indice, ...(margin != null ? { margin } : {}) });
+const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, issues: ToucheDeManoeuvre['issues']): ToucheDeManoeuvre =>
+  ({ attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def), indice, ...(issues ? { issues } : {}) });
 
 /** Les défenseurs SURFACÉS d'une manœuvre — influençables, ils jouent leur défense en cascade
  *  (`defenseDeManoeuvre`) et rien ne leur est appliqué à la résolution. MÊME prédicat que TOUTES les autres
@@ -626,7 +627,7 @@ export function resolveManeuver(
    *  (identique à la voie cascade). */
   const hitOne = (tgt: Combatant): void => {
     const defense = defenderRoll(tgt, def.defense, cat);
-    let margin: number | undefined;
+    let issues: ToucheDeManoeuvre['issues'];
     if (defense) {
       const drow = defense.res;
       const opp = resolveOpposed(atk ?? drow, drow);
@@ -636,10 +637,11 @@ export function resolveManeuver(
         : { sorte: 'jet', camp, reussi: drow.success });
       if (!opp.attackerWins) { emitCoupDeManoeuvre(attacker, def, tgt, false); floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge')); return; }
       // Marge = DR net du vainqueur (+Avantage dépensé pour les manœuvres à Avantage VARIABLE, LDB 85 l.290).
-      margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
+      const net = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
+      issues = { attaquant: issueDeTest(atk ?? ECHEC_SANS_JET, { gagne: true, net }, cat), cible: issueDeTest(drow, { gagne: false, net: -net }, cat) };
     }
     emitCoupDeManoeuvre(attacker, def, tgt, true);
-    lines.push(...appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin)));
+    lines.push(...appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), issues)));
   };
 
   // SUR SOI (transformation, mue, auto-buff) : aucune cible adverse ni opposition — jamais de cascade.
@@ -1163,9 +1165,11 @@ export const TABLES = {
       }
       // L'attaquant l'emporte : l'opposition de l'étape (`oppositionDeLEtape`) donne la MARGE NETTE (RAW Regard :
       // +1 DR/Avantage variable), puis on applique les effets.
-      const margin = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre').netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
+      const opp = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre');
+      const net = opp.netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
+      const issues = { attaquant: issueDeTest(opp.attacker, { gagne: true, net }, get().catalogue), cible: issueDeTest(opp.defender, { gagne: false, net: -net }, get().catalogue) };
       emitCoupDeManoeuvre(attacker, def, hero, true);
-      const journal = appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin));
+      const journal = appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), issues));
       syncManeuver();
       return { applique: journal };
     },

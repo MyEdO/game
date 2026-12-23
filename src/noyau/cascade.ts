@@ -109,6 +109,7 @@ import {
   type TestResult,
   contexteDuJet,
 } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { battleRng } from './battleRng';
 import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
@@ -1434,13 +1435,13 @@ export function startCascade(
 }
 
 /** MSRC 16 l.152-158 */
-function echecsDeLEtape(step: CascadeStep): Cloture[] {
+function echecsDeLEtape(step: CascadeStep, cat: Catalogue): Cloture[] {
   if (step.meta?.noOwnTestFailed) return [];
   const interaction = stepInteraction(step);
   const echecs: Cloture[] = [];
   const noter = (actorId: string, result: CascadeStep['result']) => {
     if (!result || result.success || (estJete(result) && result.statuQuo)) return;
-    echecs.push({ verbe: 'testRateDeLActeur', actorId, sl: result.sl });
+    echecs.push({ verbe: 'testRateDeLActeur', actorId, issue: issueDeTest(result, { gagne: false, net: result.sl }, cat) });
   };
   if (interaction === 'batch') {
     for (const part of step.participants ?? []) {
@@ -1551,7 +1552,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // chute) serait faussée par ce que la suite a déjà changé. Un applier qui a poussé une étape qui attend
     // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011). Une suite que
     // l'applier a remise à un autre porteur (`suiteGardee`) n'est plus la sienne.
-    cloturer(get, set, differe, [...echecsDeLEtape(step), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
+    cloturer(get, set, differe, [...echecsDeLEtape(step, get().catalogue), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
   } finally {
     insereesParLApplier = fenetreInsertion?.inseres ?? [];
     retires = fenetreInsertion?.retires ?? [];

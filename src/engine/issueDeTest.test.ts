@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
-import { issueDeMarge, issueDeTest, type IssueDeTest } from './issueDeTest';
+import { issueDeLaCible, issueDeMarge, issueDeTest, type IssueDeTest } from './issueDeTest';
 import type { OpsCtx } from './ops';
 import { getTestPolicy } from './testPolicy';
 import { bumpSL, cibleBrute, ECHEC_SANS_JET, evaluateTest, jetPose } from './tests';
@@ -53,6 +53,19 @@ describe('issueDeTest', () => {
     expect(lue([65, 40], [10, 40])).toEqual({ reussi: false, sl: -2, maladresse: false });
     expect(lue([66, 40], [10, 40])).toEqual({ reussi: false, sl: -2, maladresse: true });
     expect(lue()).toEqual({ reussi: false, sl: -2, maladresse: false });
+  });
+
+  it('combiné : une Maladresse rate toutes les lectures du dé', () => {
+    const lue = (roll: number, ...cibles: number[]) => issueDeTest(jet(roll, Math.min(...cibles)), { requis: 0, lectures: cibles.map((c) => jet(roll, c)) }, cat);
+    expect(lue(55, 40, 60)).toEqual({ reussi: false, sl: -1, maladresse: false });
+    expect(lue(66, 40, 60)).toEqual({ reussi: false, sl: -2, maladresse: true });
+    expect(lue(65, 40, 60)).toMatchObject({ maladresse: false });
+  });
+
+  it('la cible d’un Sort opposé : son verdict et sa Maladresse, la marge du lanceur', () => {
+    expect(issueDeLaCible(jet(66, 40), { resiste: false, marge: 5 }, cat)).toEqual({ reussi: false, sl: 5, maladresse: true });
+    expect(issueDeLaCible(jet(65, 40), { resiste: false, marge: 5 }, cat)).toEqual({ reussi: false, sl: 5, maladresse: false });
+    expect(issueDeLaCible({ ...jet(66, 40), success: verdictFixe(true), forcee: true }, { resiste: true, marge: 0 }, cat)).toEqual({ reussi: true, sl: 0, maladresse: false });
   });
 
   it('la marge d’une touche garde son DR, sans Maladresse', () => {

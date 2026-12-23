@@ -955,8 +955,8 @@ export interface SortSurLaCible {
   roll: number;
   /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
   sl: number;
-  /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */
-  marge?: number;
+  /** Issue de l'opposition perdue par la cible (`opposedOutcome`). */
+  issue?: IssueDeTest;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps: number;
   chosenTableRolls?: number;
@@ -969,13 +969,15 @@ export interface SortSurLaCible {
 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
- *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
+ *  contre la cible, l'issue de chaque camp, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
   attackerId: string;
   targetId: string;
   def: ManoeuvreComposee;
   indice: number;
-  margin?: number;
+  /** L'issue du jet de l'attaquant et celle du jet de la cible, chacune lue par les effets de son camp ; absentes sans
+   *  opposition. */
+  issues?: { attaquant: IssueDeTest; cible: IssueDeTest };
   destin?: AttackResult['destin'];
 }
 
@@ -1289,10 +1291,10 @@ export interface PendingCast {
   /** Lancé DEPUIS le grimoire porté (sort non mémorisé de son Domaine, LDB 47 l.21) :
    *  le NI est DOUBLÉ à la résolution (et le livre s'expose aux dégâts/au vol — narratif). */
   grimoire?: boolean;
-  /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
-   *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
-   *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
-  opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
+  /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, son issue
+   *  (`issueDeLaCible`), réussie quand elle a RÉSISTÉ au Sort. Lu par `applyCast`, qui saute les ops d'une cible
+   *  résistante et passe l'issue des autres en `ctx.issue`. */
+  opposedOutcome?: Record<string, IssueDeTest>;
   /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
@@ -1550,7 +1552,7 @@ export type Cloture =
    *  `cleActionJouee`) : c'est l'ACTION qui s'épuise, pas le décor. */
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
   /** Seam `onOwnTestFailed` d'un Test RATÉ (MSRC 16 l.152) — il APPLIQUE des ops, il attend le dé. */
-  | { verbe: 'testRateDeLActeur'; actorId: string; sl: number }
+  | { verbe: 'testRateDeLActeur'; actorId: string; issue: IssueDeTest }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }

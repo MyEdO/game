@@ -40,7 +40,8 @@ import { d100, rollDice, type RNG } from '../engine/dice';
 import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import { idDansLaSequence, libelleDuTeste, monoStep, ouvrirLEtape, participantsDuJet, rollStep } from './rollSeam';
-import { issueEntiere, oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './cascade';
+import { issueDeLEtape } from './combat/triggeredTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -53,7 +54,6 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { issueDeTest } from '../engine/issueDeTest';
 import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
@@ -730,7 +730,7 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
   const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
-  const issue = issueDeTest(issueEntiere(step), { requis: 0 }, cat); // ADE II 08 l.75, l.102
+  const issue = issueDeLEtape(step, step.result, cat); // ADE II 08 l.75, l.102
   const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
   const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
@@ -747,8 +747,7 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
 function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
-  const r = issueEntiere(step);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issueDeTest(r, { requis: 0 }, cat), r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issueDeLEtape(step, step.result, cat), step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   set({ massBattle: applied.mb });
   return applied.lines;
 }

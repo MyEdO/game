@@ -6,6 +6,7 @@
  * store/spawn. Couvre : Indice + mitigation par drapeaux, seuil de marge (slThreshold), et la preuve
  * « ÉDITER les effects CHANGE la résolution » (recréable depuis le Codex).
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { applyTriggeredEffects } from './triggeredEffects';
@@ -36,7 +37,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 /** Applique les effects onHit de la manœuvre `id` (depuis la DONNÉE) à `victim`, avec Indice + marge —
  *  comme la résolution réelle (`resolveManeuver` → `applyTriggeredEffects(def.effects, …)`). */
 const fire = (id: string, victim: Combatant, indice: number, margin?: number) =>
-  applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, margin, rng: makeRNG(2) });
+  applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, issue: margin === undefined ? undefined : issueDeMarge(margin), rng: makeRNG(2) });
 
 describe('manœuvres = donnée éditable (GameOp)', () => {
   it('regard-petrifiant : marge ≥6 → Pétrifié + 0 PB ; marge ≥2 → Sonné (slThreshold, depuis la donnée)', () => {

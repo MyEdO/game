@@ -1,3 +1,5 @@
+import { issueDeTest } from '../engine/issueDeTest';
+import { ECHEC_SANS_JET } from '../engine/tests';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { findSpellById, spells, type SpellData } from '../data';
@@ -58,7 +60,7 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
     const { H, E } = setup();
     frozenCast(H, E);
     const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, opposedOutcome: { [E.id]: { resisted: false, margin: 6 } } } });
+    banc.setState({ pendingCast: { ...pc, opposedOutcome: { [E.id]: issueDeTest(ECHEC_SANS_JET, { gagne: false, net: 6 }, banc.getState().catalogue) } } });
     banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCastOpposition).toBeNull();
     expect(banc.getState().pendingCast).toBeNull();
