@@ -345,7 +345,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
   });
 
   it('la mutation « Langue pendante » pèse sur l’incantation, et l’aperçu nomme sa ligne', () => {
-    const pendante = findMutationById('langue-pendante')!;
+    const pendante = structuredClone(findMutationById('langue-pendante')!);
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });

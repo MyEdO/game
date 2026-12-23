@@ -995,7 +995,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "La lance d'Ambre : Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                  "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
                 }
               ]
             }
@@ -1448,10 +1448,6 @@
                   "id": {
                     "id": "a-terre"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20). Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative."
                 }
               ]
             }
@@ -1793,10 +1789,6 @@
                   "id": {
                     "id": "a-terre"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Grands feux d'U'Zhul : Quiconque situé dans la Zone d'Effet autour de cette cible subit +5 Dégâts qui ignorent les PA, et doit réussir un Test d'Esquive ou gagner également un État En flammes."
                 }
               ]
             }
@@ -1913,12 +1905,50 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "trigger": "onAttackResolved",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "maladresse"
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "talent",
+                                "ref": {
+                                  "id": "magie-des-arcanes",
+                                  "spec": "feu"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "L'Épée ardente de Rhuin : Si les porteurs ne possèdent pas le Talent Magie des Arcanes (Feu), et obtiennent une maladresse lors d'une attaque avec l'Épée ardente, ils gagnent +1 État En flammes."
                 }
               ]
             }
@@ -2777,7 +2807,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Creuset de Chamon : S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                  "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
                 }
               ]
             }
@@ -3058,10 +3088,6 @@
                   "id": {
                     "id": "brise"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vortex d'âmes : Contre des cibles possédant le Trait de créature Mort-vivant, Vortex d'âmes est un Projectile magique avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA."
                 }
               ]
             }

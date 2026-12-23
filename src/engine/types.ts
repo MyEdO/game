@@ -446,7 +446,9 @@ export interface WeaponEnchant {
   /** Atouts ajoutés en ids STABLES de qualité (`QualityRef.id` — « magique » → touche l'Éthéré ;
    *  « percutante »…). Repliés tels quels dans `Weapon.qualities` (eux-mêmes des ids) par `applyEnchants`. */
   addQualities?: string[];
-  /** Dégâts supplémentaires (Marteau ardent : +BSoc ; Épée ardente : +6) — déjà résolu. */
+  /** Dégâts de l'arme, Bonus de Force en plus, à la place des siens — déjà résolus. CRB 071 l.195 */
+  damage?: number;
+  /** Dégâts supplémentaires (Marteau ardent : +BSoc) — déjà résolu. */
   damageBonus?: number;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
@@ -1038,6 +1040,9 @@ export interface ActiveEffect {
   perilDExposition?: true;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
+  /** Frappe en dernier, ses adversaires se défendant à `drAdverse` DR de plus, tant qu'il porte l'État `tantQue` (op
+   *  `frappeEnDernier`). CRB 070 l.448 ; CRB 115 l.46 */
+  frappeEnDernier?: { tantQue: Id<'etat'>; drAdverse: number };
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
    *  javelots) entrant dans la zone de `radiusMeters` autour du porteur sont détruits. */
   arrowWard?: { radiusMeters: number };

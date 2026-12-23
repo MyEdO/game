@@ -42,16 +42,16 @@ const ENDORT = {
   alors: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' }, reussite: rien, echec: rien },
 };
 const TYPES = [
-  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, ignoreAP: true, effets: ENDORT, rendu },
+  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, bypass: 'all', effets: ENDORT, rendu },
   { id: 'corrosif-de-test', type: 'breath-types', label: 'Corrosif', source, endommageLEquipement: true, rendu },
-  { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, ignoreAP: true, etat: 'empoisonne', rendu },
+  { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, bypass: 'all', etat: 'empoisonne', rendu },
   { id: 'flot-de-test', type: 'breath-types', label: 'Flot', source, types: [{ id: 'corrosif-de-test' }, { id: 'poison-de-test' }], effets: INFECTION, rendu },
   { ...entreeDe('breathTypes', 'maleflamme', catalogueDuProcessus())!, id: 'maleflamme-de-test' },
 ];
 const sort = (id: string, breathType?: string) => ({
   id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, family: 'chaos', cn: 0, desc: '', source,
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
-  effects: rien, missile: true, breathAttack: true, ...(breathType ? { breathType: { id: breathType } } : {}),
+  effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
 const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */

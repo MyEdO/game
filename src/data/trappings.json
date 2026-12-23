@@ -23635,6 +23635,24 @@
     "rangement": {
       "id": "dos"
     },
+    "capabilities": {
+      "prolongeLeContact": true
+    },
+    "niMods": [
+      {
+        "delta": -1,
+        "min": 0,
+        "scope": {
+          "domaineAssocie": true
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 152,
+          "note": "VDM 12 l.48"
+        }
+      }
+    ],
+    "specsSource": "arcaneDomains",
     "variants": [
       {
         "when": {
@@ -23660,6 +23678,20 @@
           },
           {
             "id": "inoffensive"
+          }
+        ],
+        "niMods": [
+          {
+            "delta": -1,
+            "min": 0,
+            "scope": {
+              "domaineAssocie": true
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 315,
+              "note": "CRB 099 l.20"
+            }
           }
         ]
       }

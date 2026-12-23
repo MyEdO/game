@@ -65,6 +65,16 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
+  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duree`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
+    const portee = [{ op: 'condition', id: { id: 'aveugle' }, value: 1, carried: true }];
+    const [colere] = table(portee);
+    const [eprouvee, ...autres] = colere.entries;
+    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }];
+    expect(parserSousCatalogue(schema, avecDuree, catalogueDuProcessus()).success).toBe(true);
+    expect(refus([colere])).toContain('exige une durée');
+    expect(refus([{ ...colere, entries: [{ ...eprouvee, ops: undefined, targetOps: portee }, ...autres] }])).toContain('exige une durée');
+  });
+
   it('une op inconnue du vocabulaire canonique est REFUSÉE en la nommant', () => {
     expect(refus(table([{ op: 'opInconnue', amount: 1 }]))).toContain('opInconnue');
   });

@@ -257,7 +257,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };
     case 'teleport': return { op: 'teleport', meters: { bonusOf: 'force-mentale' } };
-    case 'chain': return { op: 'chain', maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } };
+    case 'gainFocus': return { op: 'gainFocus', amount: 1 };
+    case 'frappeEnDernier': return { op: 'frappeEnDernier', tantQue: { id: '' }, drAdverse: 1 };
+    case 'chain': return { op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } };
     case 'polymorph': return { op: 'polymorph', creature: { id: '' } };
     case 'transform': return { op: 'transform', tag: 'forme', ops: [] };
     case 'endTransform': return { op: 'endTransform', tag: 'forme' };

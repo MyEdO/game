@@ -235,6 +235,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sansApprenti: [{ sort: { id: 'drain' } }],
   projectileSansCible: [{ sort: { id: 'drain' } }],
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
+  sansObjetVise: [{ sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
   quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],

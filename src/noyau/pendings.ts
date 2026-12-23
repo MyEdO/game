@@ -21,6 +21,7 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
+import type { Condition } from '../engine/flowCore';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -780,6 +781,10 @@ export interface RebondDeChaine {
   maxBounces: number;
   hopTiles: number;
   initialRange: number | null;
+  /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.340 ; CRB 070 l.467 */
+  si: Condition;
+  /** Ce que chaque saut ajoute aux Dégâts du précédent. CRB 070 l.467 */
+  degatsParSaut?: number;
   res: CastResult & Partial<MissileResult>;
 }
 
@@ -1307,6 +1312,13 @@ export interface PendingCast {
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
    *  qui saute les ops d'une cible résistante et passe la marge en `ctx.sl`. */
   opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
+  /** Le Test de contact de chaque cible qui ne veut pas être touchée : touchée ou non, et le dé du lanceur, inversé pour la
+   *  Localisation. CRB 070 l.35 */
+  contacts?: Record<string, { touche: boolean; roll: number }>;
+  /** La Localisation que le lanceur choisit sur chaque cible (`SpellData.localisationAuChoix`). CRB 071 l.65 */
+  localisations?: Record<string, HitLocation>;
+  /** L'objet que le lanceur vise sur chaque cible (`SpellData.cibleObjet`), par sa clé (`ObjetVise.uid`). CRB 071 l.444 */
+  objetsVises?: Record<string, string>;
   /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
@@ -1679,7 +1691,9 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
  *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
 export type ChuteDispersee =
   | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
-  | { genre: 'armeDesarmee'; objet: ItemInstance };
+  | { genre: 'armeDesarmee'; objet: ItemInstance }
+  /** L'impact différé d'un Projectile magique : la zone qui l'attend (`BattleZone.id`). CRB 071 l.239 */
+  | { genre: 'impact'; zoneId: string };
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
@@ -1749,6 +1763,11 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La cible que touche l'étape d'un sort : son Test de contact, la Localisation ou l'objet que choisit le lanceur.
+   *  CRB 070 l.35 ; CRB 071 l.65, l.444 */
+  cibleDuSort?: string;
+  /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
+  zoneDImpact?: string;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
   jetDeCarriere?: number;
   /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */

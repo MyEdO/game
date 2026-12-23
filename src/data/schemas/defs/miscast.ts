@@ -13,6 +13,7 @@ import {
   executeesDe,
   gameOpSchema,
   opsAuPecheSchema,
+  portesSansDuree,
   testFixeSchema,
   porteurDeTestFixe,
 } from '../grammaire/mecanique';
@@ -77,6 +78,9 @@ const CATEGORIES = {
 /** Les tables à dernière bande ouverte. LDB 40 l.89 ; CRB 070 l.184, l.209 */
 const OUVERTES: readonly string[] = [CATEGORIES.colereDesDieux, CATEGORIES.imparfaiteMineureCrb, CATEGORIES.imparfaiteMajeureCrb];
 
+/** Les rangées d'une table, ou celles qu'une variante republie. */
+type FormeDeTable = { entries?: z.output<typeof rangee>[] };
+
 const doc = document(
   'miscast',
   famille,
@@ -93,7 +97,17 @@ const doc = document(
     rangee,
     deDeTirage: true,
     variantes: ['source', 'desc', 'descRef', 'entries'],
-    affinerEntree: couvertureDeclareeDuDe(file, (table) => OUVERTES.includes(table.id) ? 'ouverte' : 'fermee', 'borne-haute'),
+    affinerEntree: (entree) => couvertureDeclareeDuDe(file, (table) => OUVERTES.includes(table.id) ? 'ouverte' : 'fermee', 'borne-haute')(
+      // #1695
+      entree.superRefine((valeur, ctx) => {
+        const table = valeur as FormeDeTable & { variants?: FormeDeTable[] };
+        [table, ...(table.variants ?? [])].forEach((forme, f) => forme.entries?.forEach((r, i) => {
+          if (r.duree) return;
+          for (const message of portesSansDuree([r.ops, r.targetOps]))
+            ctx.addIssue({ code: 'custom', path: [...(f ? ['variants', f - 1] : []), 'entries', i], message });
+        }));
+      }),
+    ),
   },
 );
 

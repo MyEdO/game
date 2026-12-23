@@ -115,6 +115,7 @@ import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-
 import { isEchangeable } from '../../engine/cargo';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
+import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
 import { oupsDie, tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
@@ -1242,6 +1243,7 @@ function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | unde
     'nonDominantWinds' in scope && scope.nonDominantWinds ? tr('codex.fiche.ventSNonPredominantS') : undefined,
     'spellIds' in scope && scope.spellIds?.length ? scope.spellIds.map((id) => refLabelAuCatalogue('spells', { id }, undefined, cat)).join(', ') : undefined,
     'kinds' in scope && scope.kinds?.length ? scope.kinds.join('/') : undefined,
+    'domaineAssocie' in scope && scope.domaineAssocie ? tr('codex.fiche.domaineAssocie') : undefined,
   ];
   const text = parts.filter(Boolean).join(' · ');
   return text || undefined;
@@ -1326,6 +1328,35 @@ function ficheDeTableDeRefs(
       }),
     }),
   }, cat);
+}
+
+type SortDuCodex = EntreeDuDataset<'spells'>;
+/** Les PA qu'une touche de Projectile magique ignore, à la suite de ses Dégâts. */
+const mentionDesPAIgnores = (bypass: SortDuCodex['bypass']): string =>
+  bypass === 'all' ? tr('codex.fiche.ignorePa') : bypass === undefined ? '' : tr('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(bypass) });
+
+/** Ce qui règle la touche d'un Sort : qui son Projectile frappe, où, quand, et son Souffle. LDB 47 l.509 ; LDB 48 l.147-149,
+ *  l.582 ; CRB 070 l.441-453 ; CRB 071 l.65, l.87, l.127, l.207, l.237-239, l.444 */
+function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
+  const { missileContre, voisins, impactDiffere: impact, breathAttack: souffle } = s;
+  return [
+    fact(tr('codex.fiche.projectileContre'), missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
+    fact(tr('codex.fiche.autresCiblesDeLaZone'), voisins ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
+    fact(tr('codex.fiche.localisationFrappee'), s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
+    fact(tr('codex.fiche.objetVise'), s.cibleObjet ? valeurFR('spells.json', 'cibleObjet', s.cibleObjet) : null),
+    fact(tr('codex.fiche.contactDuSort'), s.mainExigee ? tr('codex.fiche.aLaMain') : null),
+    fact(tr('codex.fiche.impactDiffere'), impact ? tr('codex.fiche.impactDiffere.detail', {
+      rounds: impact.rounds,
+      tests: impact.tests.map((test) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) })).join(' / '),
+      choix: humanizeFormula(impact.metresParDR, cat),
+      hasard: typeof impact.metresParDRNegatif === 'object' && 'sides' in impact.metresParDRNegatif ? formatDice(impact.metresParDRNegatif) : humanizeFormula(impact.metresParDRNegatif, cat),
+    }) : null),
+    fact(tr('codex.fiche.degatsDuSouffle'), souffle ? humanizeFormula(souffle.indice, cat) : null),
+    ...(souffle?.types ?? []).map((l) => fact(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
+      l.degats === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.degats),
+      [...l.domaines.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),
+    ))),
+  ];
 }
 
 const CODEX_SPECS = {
@@ -1766,6 +1797,7 @@ const CODEX_SPECS = {
           chips(tr('codex.fiche.atoutsAuChoix'), auChoix.map((id) =>
             idRefRow('qualities', id, undefined, qualityRefLabel(t.qualities.find((q) => q.id === id)!, cat), cat))),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
+          t.niMods ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: t.niMods.map((m) => niModRow(m, cat)) } : null,
           prixParSujetSection(t, cat),
           passiveSection(t.passifDArme, undefined, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
@@ -1983,12 +2015,14 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
         fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
-        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${s.damage} + ` : '', v2: s.ignorePA ? tr('codex.fiche.ignorePa') : '', v3: `${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
+        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${s.damage} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
+        ...faitsDeLaTouche(s, cat),
       ),
       sections: sections(
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
+        spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),
     }, cat)),

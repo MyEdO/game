@@ -225,7 +225,8 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
       au5e(FIXTURES.option, (p) => {
         const avant = p.etat().party[0].fortune ?? 0;
         expect(p.etat().pendingCast!.result!.sl, 'témoin : le DR dépasse deux paliers').toBeGreaterThanOrEqual(4);
-        expect(allouer(p, 'option', verses)).toBe(verses);
+        p.envoyer({ type: 'jetRegler', args: ['incantation', REGLAGE_DE_L_AXE.option, verses] });
+        expect(p.etat().pendingCast!.overcast?.option ?? 0).toBe(verses);
         p.envoyer({ type: 'jetValider', args: ['incantation'] });
         gagnee = (p.etat().party[0].fortune ?? 0) - avant;
       });

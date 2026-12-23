@@ -14,7 +14,7 @@ import {
 import { overcastBudget, overcastSourceOf } from './overcast';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
+import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import type { TestResult } from './tests';
 import type { CastingNumberMod } from './castingNumber';
@@ -186,5 +186,25 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
+  });
+});
+
+describe('objet magique tenu : NI des Sorts du Domaine associé (VDM 12 l.48 ; CRB 099 l.7, l.20)', () => {
+  const vents = livreDe(catalogueDesVents(catalogueDuProcessus(), {}));
+  const BATON = { ...vents['trappings.json']!.find((t) => t.id === 'baton-enchante')!, id: 'baton-de-fixture', variants: undefined, niMods: [{ delta: -1, min: 0, scope: { domaineAssocie: true }, source: { book: 'vents-de-la-magie', page: 152 } }] };
+  const CAT = catalogueDeTest({ ...vents, 'trappings.json': [...vents['trappings.json']!, BATON as never] });
+  const porteur = (baton: object = {}, domaine: string = DOMAINE_A.id): Combatant => ({
+    ...wiz(), talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }], items: [{ uid: 'b', trappingId: 'baton-de-fixture', label: 'Bâton', equipped: true, ...baton }],
+  }) as never;
+  const ni = (c: Combatant, s: { id: string }): number => castingNumberOf(CAT['spells.json']!.find((x) => x.id === s.id)!, {}, [], c, CAT);
+  it('−1 au Domaine du porteur et à ses Sorts d’Arcane communs, rien aux autres', () => {
+    expect([ni(porteur(), SORT_A), ni(porteur(), SORT_COMMUN), ni(porteur(), SORT_B)]).toEqual([1, 1, 2]);
+  });
+  it('le Domaine de l’objet prime celui du porteur', () => {
+    const b = porteur({ spec: DOMAINE_B.id });
+    expect([ni(b, SORT_A), ni(porteur({ spec: DOMAINE_A.id }), SORT_A)]).toEqual([2, 1]);
+  });
+  it('rangé ou détruit, il ne sert pas', () => {
+    expect([ni(porteur({ equipped: false }), SORT_A), ni(porteur({ destroyed: true }), SORT_A)]).toEqual([2, 2]);
   });
 });

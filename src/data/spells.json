@@ -2111,7 +2111,7 @@
     },
     "family": "mineure",
     "missile": true,
-    "ignorePA": true,
+    "bypass": "all",
     "variants": [
       {
         "when": {
@@ -3862,11 +3862,26 @@
             "ops": [
               {
                 "op": "chain",
+                "si": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "field": "woundsCurrent"
+                  },
+                  "op": "<=",
+                  "value": 0
+                },
                 "maxBounces": {
                   "bonusOf": "force-mentale"
                 },
                 "hopMeters": {
                   "bonusOf": "force-mentale"
+                },
+                "dansLaPortee": true,
+                "ciblesParDR": {
+                  "every": 2,
+                  "amount": 1,
+                  "de": "option"
                 }
               }
             ]
@@ -3880,7 +3895,75 @@
     },
     "family": "arcane",
     "missile": true,
-    "damage": 4
+    "damage": 4,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chain-attack",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "cb3f11dc3ccec6ed"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 243,
+          "note": "CRB 070 l.463"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "chain",
+                    "si": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "blessuresRecues"
+                      },
+                      "op": ">",
+                      "value": {
+                        "who": "target",
+                        "characteristic": "endurance",
+                        "bonus": true
+                      }
+                    },
+                    "maxBounces": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "hopMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "degatsParSaut": -1,
+                    "ciblesParDR": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "aura-ordinaire",
@@ -5259,7 +5342,145 @@
     },
     "family": "arcane",
     "missile": true,
-    "breathAttack": true
+    "breathAttack": {
+      "indice": {
+        "bonusOf": "endurance"
+      },
+      "portee": {
+        "sum": [
+          20,
+          {
+            "bonusOf": "endurance"
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "breath",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 4,
+              "sum": "69b18b8d4a5aeeda"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 243,
+          "note": "CRB 070 l.439"
+        },
+        "range": {
+          "kind": "special",
+          "text": "Spécial"
+        },
+        "breathAttack": {
+          "indice": {
+            "bonusOf": "force-mentale"
+          },
+          "portee": {
+            "sum": [
+              20,
+              {
+                "bonusOf": "force-mentale"
+              }
+            ]
+          },
+          "rayon": {
+            "bonusOf": "initiative"
+          },
+          "fumee": {
+            "bonusOf": "force-mentale"
+          },
+          "types": [
+            {
+              "type": {
+                "id": "corrosif"
+              },
+              "degats": 4,
+              "domaines": [
+                "metal"
+              ]
+            },
+            {
+              "type": {
+                "id": "froid"
+              },
+              "degats": 2,
+              "domaines": [
+                "bete",
+                "lumiere",
+                "necromancie"
+              ]
+            },
+            {
+              "type": {
+                "id": "electrique"
+              },
+              "degats": 2,
+              "domaines": [
+                "cieux"
+              ]
+            },
+            {
+              "type": {
+                "id": "feu"
+              },
+              "degats": 5,
+              "domaines": [
+                "feu",
+                "demonologie",
+                "waaagh-mineure",
+                "waaagh-majeure"
+              ],
+              "dieux": [
+                "tzeentch"
+              ]
+            },
+            {
+              "type": {
+                "id": "poison"
+              },
+              "degats": 2,
+              "domaines": [
+                "mort",
+                "vie",
+                "sorcellerie",
+                "ruine",
+                "peste",
+                "ruse"
+              ],
+              "dieux": [
+                "nurgle",
+                "slaanesh"
+              ]
+            },
+            {
+              "type": {
+                "id": "fumee"
+              },
+              "domaines": [
+                "ombres"
+              ]
+            }
+          ]
+        },
+        "target": {
+          "kind": "special",
+          "text": "Spécial"
+        },
+        "missile": false
+      }
+    ]
   },
   {
     "id": "teleportation",
@@ -5969,7 +6190,7 @@
               },
               {
                 "op": "narrative",
-                "text": "La lance d'Ambre : Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
               }
             ]
           }
@@ -5986,11 +6207,74 @@
     "family": "arcane",
     "missile": true,
     "damage": 12,
+    "bypass": "nonMetal",
     "alsoIn": [
       {
         "book": "vents-de-la-magie",
         "page": 147,
         "quote": "Vous projetez en ligne droite une grande lance de pur *Ghur*."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "the-amber-spear",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "9a1b1b7dc5285870"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 246,
+          "note": "CRB 071 l.61"
+        },
+        "damage": 8,
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "hemorragique"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cn": 10,
+        "range": {
+          "kind": "distance",
+          "value": {
+            "charOf": "force"
+          },
+          "unit": "m"
+        },
+        "target": {
+          "kind": "count",
+          "n": 1,
+          "maximum": true
+        },
+        "bypass": "nonMetal",
+        "localisationAuChoix": true
       }
     ]
   },
@@ -6781,7 +7065,95 @@
     },
     "family": "arcane",
     "missile": true,
-    "damage": 10
+    "damage": 10,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "coruscating-arc",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8c43ad6ffeee4f2e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 249,
+          "note": "CRB 071 l.241"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "chain",
+                    "si": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "blessuresRecues"
+                      },
+                      "op": ">",
+                      "value": {
+                        "who": "target",
+                        "characteristic": "endurance",
+                        "bonus": true
+                      }
+                    },
+                    "maxBounces": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "hopMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "degatsParSaut": -1,
+                    "ciblesParDR": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cn": 12,
+        "target": {
+          "kind": "special",
+          "text": "Special"
+        }
+      }
+    ]
   },
   {
     "id": "bouclier-ceruleen",
@@ -6989,10 +7361,6 @@
                 "id": {
                   "id": "a-terre"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20). Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative."
               }
             ]
           }
@@ -7015,7 +7383,115 @@
     },
     "family": "arcane",
     "missile": true,
-    "damage": 12
+    "damage": 12,
+    "impactDiffere": {
+      "rounds": 1,
+      "tests": [
+        {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "accessible"
+        }
+      ],
+      "metresParDR": {
+        "bonusOf": "initiative"
+      },
+      "metresParDRNegatif": {
+        "bonusOf": "initiative"
+      },
+      "maison": "Lecture révisable : les mètres de chaque DR négatif se cumulent dans une seule direction au hasard ; un lanceur hors d'action à l'échéance ne guide rien, la comète tombe au point visé."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "comet-of-casandora",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "fb0e69e841da8673"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 249,
+          "note": "CRB 071 l.231"
+        },
+        "damage": 18,
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "meters": {
+            "times": {
+              "of": {
+                "bonusOf": "force-mentale"
+              },
+              "factor": 2
+            }
+          }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cn": 18,
+        "impactDiffere": {
+          "rounds": 1,
+          "tests": [
+            {
+              "characteristic": "capacite-de-tir",
+              "difficulty": "tresDifficile"
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "astronomie"
+              },
+              "difficulty": "accessible"
+            }
+          ],
+          "metresParDR": {
+            "bonusOf": "force-mentale"
+          },
+          "metresParDRNegatif": {
+            "n": 1,
+            "sides": 10
+          },
+          "maison": "Lecture révisable : les 1d10 yards de chaque DR négatif se cumulent dans une seule direction au hasard ; un lanceur hors d'action à l'échéance ne guide rien, la comète tombe au point visé."
+        }
+      }
+    ]
   },
   {
     "id": "ironie-du-destin",
@@ -8241,10 +8717,6 @@
                 "id": {
                   "id": "a-terre"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Grands feux d'U'Zhul : Quiconque situé dans la Zone d'Effet autour de cette cible subit +5 Dégâts qui ignorent les PA, et doit réussir un Test d'Esquive ou gagner également un État En flammes."
               }
             ]
           }
@@ -8294,7 +8766,40 @@
     "family": "arcane",
     "missile": true,
     "damage": 10,
-    "ignorePA": true,
+    "bypass": "all",
+    "voisins": {
+      "damage": 5,
+      "bypass": "all",
+      "effects": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire",
+          "menace": "magie"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "variants": [
       {
         "when": {
@@ -8304,6 +8809,97 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 136
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "great-fires-of-u-zhul",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 4,
+              "sum": "387df977fe0c8946"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 248,
+          "note": "CRB 071 l.197"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    },
+                    "value": 2
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "perRound": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "sum": [
+                            {
+                              "bonusOf": "force-mentale"
+                            },
+                            5
+                          ]
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": true
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cn": 12,
+        "bypass": "all",
+        "voisins": {
+          "damage": 5,
+          "bypass": "all"
         }
       }
     ]
@@ -8439,12 +9035,50 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "trigger": "onAttackResolved",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "maladresse"
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "talent",
+                              "ref": {
+                                "id": "magie-des-arcanes",
+                                "spec": "feu"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "L'Épée ardente de Rhuin : Si les porteurs ne possèdent pas le Talent Magie des Arcanes (Feu), et obtiennent une maladresse lors d'une attaque avec l'Épée ardente, ils gagnent +1 État En flammes."
               }
             ]
           }
@@ -8468,6 +9102,118 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 135
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flaming-sword-of-rhuin",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "74b5f53a7d376b7b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 248,
+          "note": "CRB 071 l.189"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "requiresWeapon": [
+                      "epee"
+                    ],
+                    "addQualities": [
+                      "magique",
+                      "percutante"
+                    ],
+                    "damage": 6,
+                    "onHitEffects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onAttackResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "all",
+                            "of": [
+                              {
+                                "kind": "maladresse"
+                              },
+                              {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "talent",
+                                  "ref": {
+                                    "id": "magie-des-arcanes",
+                                    "spec": "feu"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "en-flammes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -8717,7 +9463,7 @@
     "desc": "Vous croquez bruyamment quelques os tout en grommelant une malédiction visant un ennemi proche. Broyeur d'os est un Projectile magique avec des Dégâts de +4 qui ignore les Points d'Armure de votre cible, mais pas son Bonus d'Endurance. De plus, si votre attaque inflige une Blessure Critique, ajoutez +20 au lancer sur le Tableau des Blessures Critiques approprié, pour en déterminer la gravité. ",
     "missile": true,
     "damage": 4,
-    "ignorePA": true,
+    "bypass": "all",
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10112,7 +10858,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Creuset de Chamon : S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
               }
             ]
           }
@@ -10137,10 +10883,58 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 75
-        }
+        },
+        "cibleObjet": "metalNonMagiqueDUnePartie"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crucible-of-chamon",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "183da14fd09f5702"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 071 l.438"
+        },
+        "damage": 6,
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "While the object is destroyed, the metal retains its base value, and may be used by a smith as raw material."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "bypass": "all",
+        "cibleObjet": "metalNonMagiqueDUnePartie",
+        "ignoreBE": false
       }
     ],
-    "ignoreBE": true
+    "ignoreBE": true,
+    "cibleObjet": "metalNonMagique"
   },
   {
     "id": "ecaille-d-acier",
@@ -10752,7 +11546,7 @@
           "note": "CRB 071 l.499"
         },
         "damage": 9,
-        "ignorePA": true,
+        "bypass": "all",
         "effects": {
           "kind": "sequence",
           "etapes": [
@@ -10850,7 +11644,7 @@
     "family": "arcane",
     "missile": true,
     "damage": 6,
-    "ignorePA": true,
+    "bypass": "all",
     "ignoreBE": true,
     "variants": [
       {
@@ -10863,6 +11657,84 @@
           "book": "vents-de-la-magie",
           "page": 122
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "caress-of-laniph",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "505195b9e4128462"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 247,
+          "note": "CRB 071 l.81"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "attrMod",
+                    "attr": "wounds",
+                    "mod": {
+                      "times": {
+                        "of": {
+                          "parTranche": 2,
+                          "of": {
+                            "woundsDealt": true
+                          }
+                        },
+                        "factor": -1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainFocus",
+                    "amount": {
+                      "parTranche": 2,
+                      "of": {
+                        "woundsDealt": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cn": 6,
+        "target": {
+          "kind": "count",
+          "n": 1,
+          "maximum": true
+        },
+        "mainExigee": true
       }
     ]
   },
@@ -11393,7 +12265,7 @@
     "family": "arcane",
     "missile": true,
     "damage": 6,
-    "ignorePA": true,
+    "bypass": "all",
     "alsoIn": [
       {
         "book": "vents-de-la-magie",
@@ -11504,10 +12376,6 @@
                 "id": {
                   "id": "brise"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Vortex d'âmes : Contre des cibles possédant le Trait de créature Mort-vivant, Vortex d'âmes est un Projectile magique avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA."
               }
             ]
           }
@@ -11524,13 +12392,49 @@
     "family": "arcane",
     "missile": true,
     "damage": 10,
-    "ignorePA": true,
+    "bypass": "all",
     "ignoreBE": true,
     "alsoIn": [
       {
         "book": "vents-de-la-magie",
         "page": 125,
         "quote": "Les cibles à l'intérieur de la Zone d'Effet reçoivent +1 État *Brisé*."
+      }
+    ],
+    "missileContre": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "mort-vivant"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "soul-vortex",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "72f6500fe0dd6db8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 247,
+          "note": "CRB 071 l.121"
+        },
+        "damage": 8,
+        "cn": 10
       }
     ]
   },
@@ -15785,7 +16689,19 @@
     },
     "family": "chaos",
     "missile": true,
-    "breathAttack": true,
+    "breathAttack": {
+      "indice": {
+        "bonusOf": "endurance"
+      },
+      "portee": {
+        "sum": [
+          20,
+          {
+            "bonusOf": "endurance"
+          }
+        ]
+      }
+    },
     "breathType": {
       "id": "flot-de-corruption"
     },
@@ -15793,7 +16709,48 @@
       "every": 2,
       "amount": 2,
       "de": "option"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "074",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stream-of-corruption",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "d2952146942c8d69"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 259,
+          "note": "CRB 074 l.29"
+        },
+        "damagePerSL": null,
+        "breathAttack": {
+          "indice": {
+            "bonusOf": "endurance"
+          },
+          "portee": {
+            "sum": [
+              20,
+              {
+                "bonusOf": "endurance"
+              }
+            ]
+          },
+          "sansOpposition": true
+        }
+      }
+    ]
   },
   {
     "id": "consentement",
@@ -38712,7 +39669,7 @@
     },
     "missile": true,
     "damage": 4,
-    "ignorePA": true,
+    "bypass": "all",
     "ignoreBE": true,
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -40539,7 +41496,7 @@
     },
     "missile": true,
     "damage": 3,
-    "ignorePA": true,
+    "bypass": "all",
     "descRef": {
       "book": "pouvoir-derriere-le-trone-compagnon",
       "ch": "27",

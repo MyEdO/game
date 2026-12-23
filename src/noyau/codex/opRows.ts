@@ -52,8 +52,6 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
  */
 export type OpRowCtx = DrsDuCtx;
 
-/** Le DR du contexte que nomme `PerSL.de`. */
-
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */

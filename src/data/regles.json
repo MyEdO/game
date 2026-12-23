@@ -731,6 +731,21 @@
     ],
     "grimoireSurincante": true,
     "influenceCorruptrice": "unitesA8",
+    "testDeContact": {
+      "familles": [
+        "mineure",
+        "arcane",
+        "chaos"
+      ],
+      "voies": [
+        {
+          "skill": {
+            "id": "corps-a-corps",
+            "spec": "bagarre"
+          }
+        }
+      ]
+    },
     "variants": [
       {
         "when": {
@@ -796,7 +811,28 @@
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,
-        "influenceCorruptrice": "tableRelevee"
+        "influenceCorruptrice": "tableRelevee",
+        "testDeContact": {
+          "familles": [
+            "mineure",
+            "arcane",
+            "chaos",
+            "invocation"
+          ],
+          "voies": [
+            {
+              "skill": {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              }
+            },
+            {
+              "skill": {
+                "id": "escamotage"
+              }
+            }
+          ]
+        }
       }
     ]
   },

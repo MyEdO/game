@@ -707,6 +707,7 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
     inscriptible(c).conditions = c.conditions.filter((x) => x.id !== name);
+    if (c.activeEffects?.some((e) => e.frappeEnDernier?.tantQue === name)) c.activeEffects = c.activeEffects.filter((e) => e.frappeEnDernier?.tantQue !== name); // CRB 070 l.448
     sortirEtats(c, [name], avant, () => true, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés

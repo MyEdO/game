@@ -126,11 +126,13 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
     puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
     armureDuChaosExempte: false, drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: 'unitesA8',
+    testDeContact: { familles: ['mineure', 'arcane', 'chaos'], voies: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' } }] },
     niDuGrimoire: [{ ...AU_GRIMOIRE, multiply: 2, scope: { kinds: ['sort'] } }, { ...AU_GRIMOIRE, multiply: 4, scope: { kinds: ['rituel'] } }],
     variants: [
       { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, armureDuChaosExempte: true, influenceCorruptrice: 'testRate' },
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
-        malepierreEpuisable: true, armureDuChaosExempte: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee' },
+        malepierreEpuisable: true, armureDuChaosExempte: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee',
+        testDeContact: { familles: ['mineure', 'arcane', 'chaos', 'invocation'], voies: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' } }, { skill: { id: 'escamotage' } }] } },
     ] },
   { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
     variants: [

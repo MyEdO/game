@@ -81,7 +81,7 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
  * réglage `cast.surincantation*` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
- * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`. Un Sort lu au grimoire : `castOvercastAxes`.
+ * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79` ; `CRB 071 l.63`. Un Sort lu au grimoire : `castOvercastAxes`.
  */
 export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   if (spell.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
@@ -91,7 +91,7 @@ export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Cat
     range: spell.range?.kind === 'distance' || (spell.range?.kind === 'touch' && source === 'blessing'),
     zone: spell.target?.kind === 'area',
     duration: spell.duration?.kind === 'rounds' || spell.duration?.kind === 'clock',
-    targets: !vous && spell.target?.kind === 'count',
+    targets: !vous && spell.target?.kind === 'count' && !spell.target.maximum,
     damage: true,
     option: clausesDOption(spell, cat).length > 0,
   };

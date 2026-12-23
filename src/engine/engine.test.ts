@@ -540,9 +540,9 @@ describe('Magie — routage du test par branche', () => {
 describe('Magie — analyse des descriptions', () => {
   it('missileDamage lit les champs de données (Dégâts / ignore PA / ignore BE)', () => {
     const sp = (o: Partial<SpellLike>): SpellLike => ({ label: 'X', ecole: 'T', cn: 0, ...o });
-    expect(missileDamage(sp({ missile: true, damage: 8 }))).toEqual({ damage: 8, ignorePA: false, ignoreBE: false });
-    expect(missileDamage(sp({ missile: true, damage: 0, ignorePA: true }))).toEqual({ damage: 0, ignorePA: true, ignoreBE: false });
-    expect(missileDamage(sp({ missile: true, damage: 10, ignorePA: true, ignoreBE: true }))).toEqual({ damage: 10, ignorePA: true, ignoreBE: true });
+    expect(missileDamage(sp({ missile: true, damage: 8 }))).toEqual({ damage: 8, bypass: undefined, ignoreBE: false });
+    expect(missileDamage(sp({ missile: true, damage: 0, bypass: 'all' }))).toEqual({ damage: 0, bypass: 'all', ignoreBE: false });
+    expect(missileDamage(sp({ missile: true, damage: 10, bypass: 'all', ignoreBE: true }))).toEqual({ damage: 10, bypass: 'all', ignoreBE: true });
     expect(missileDamage(sp({ missile: false }))).toBeNull();
   });
   it('isMagicMissile détecte les Projectiles magiques', () => {
@@ -664,7 +664,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
       duration: { kind: 'instant' },
       missile: true,
       damage: 10,
-      ignorePA: true,
+      bypass: 'all',
       ignoreBE: true,
     };
     const res = resolveMagicMissile(c, target, spell, makeRNG(5));

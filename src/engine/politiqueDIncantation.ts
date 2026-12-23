@@ -15,6 +15,7 @@ const LECTURES = {
   drApresContreSort: ['incantation', (r) => r.drApresContreSort],
   niDuGrimoire: ['incantation', (r) => r.niDuGrimoire],
   grimoireSurincante: ['incantation', (r) => r.grimoireSurincante],
+  testDeContact: ['incantation', (r) => r.testDeContact],
   influenceCorruptrice: ['incantation', (r) => r.influenceCorruptrice],
   reserve: ['focalisation-etendue', (r) => r.reserve],
   etatInterrompt: ['interruption-de-focalisation', (r) => r.etatInterrompt],
@@ -34,4 +35,12 @@ export function politiqueDIncantation<K extends keyof typeof LECTURES>(champ: K,
   const [fiche, lire] = LECTURES[champ] as unknown as Lecture<K>;
   const regle = garanti(entreeDe('regles', fiche, cat), fiche, `règle d’incantation « ${champ} »`);
   return garanti(lire(regle), fiche, `réglage d’incantation « ${champ} »`) as NonNullable<Regle[K]>;
+}
+
+/** Le Test opposé par lequel `spell`, de Contact, touche un adversaire au combat ; `undefined` : il n'en demande pas.
+ *  LDB 46 l.103-105 ; CRB 067 l.11-13 ; CRB 070 l.35 */
+export function testDeContactDe(spell: Pick<EntreeDuDataset<'spells'>, 'family' | 'range'>, cat: Catalogue): NonNullable<Regle['testDeContact']> | undefined {
+  if (spell.range?.kind !== 'touch') return undefined;
+  const contact = politiqueDIncantation('testDeContact', cat);
+  return contact.familles.includes(spell.family) ? contact : undefined;
 }

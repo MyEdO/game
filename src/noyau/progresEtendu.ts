@@ -144,8 +144,6 @@ export function roundsDeFocalisationAttendus(
     issues.set(cle, issue);
   }
   // La chaîne des réserves atteintes : `versReserve[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
-  // Au `fond`, loin sous 0 (CRB 076 l.113), un Critique seul remonte : la durée y a sa valeur limite.
-  const fond = -30;
   const porteurs: Combatant[] = [lanceur];
   const rangs = new Map<number, number>();
   const versReserve: number[][] = [];
@@ -155,9 +153,8 @@ export function roundsDeFocalisationAttendus(
       const { total } = progresDeFocalisation(sort, res, porteurs[i], ni, cat);
       const dr = critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
-      const reserve = porteurs[i].focus?.dr === fond && !critique ? fond : Math.max(dr, fond);
-      const rang = rangs.get(reserve) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, dr: reserve } }) - 1;
-      rangs.set(reserve, rang);
+      const rang = rangs.get(dr) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, dr } }) - 1;
+      rangs.set(dr, rang);
       chances[rang] = (chances[rang] ?? 0) + poids;
     }
     versReserve.push(chances);
