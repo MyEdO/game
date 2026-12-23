@@ -503,7 +503,20 @@
     "class": {
       "id": "itinerants"
     },
-    "desc": "*Ulric est votre unique source d'inspiration : vous avez décidé de surmonter les difficultés de la vie par la pratique d'une forme d'extrême autonomie.*\n\nOn ne croise que peu de Flagellants dans le nord de l'Empire. Les zélotes qui suivent Sigmar ne s'y plaisent pas : personne ne les prend au sérieux, et ils ont du mal à trouver des compagnons de route. Le peu de Flagellants qui arpentent les routes des provinces du nord sont souvent raillés, et pas admirés comme ailleurs dans l'Empire.\n\nMais Ulric a ses propres zélotes. Ils ne portent pas d'uniforme et ne prêchent aucune parole, car ils sont discrets et individuels dans leur ferveur. Ils cherchent à incarner les vertus incarnées par leur dieu en se confrontant à la nature ; certains vont même jusqu'à vivre avec les loups en plein hiver. Dans les contrées sauvages du Nord, beaucoup perdent leur maison et leur famille suite à une attaque d'hommes-bêtes, de pirates norsques ou de gobelins de la forêt. Les survivants se réfugient souvent dans le credo ulricain, qui veut que le dieu veille sur ceux qui se protègent eux-mêmes. Ainsi, ils finissent par apprendre à vivre de ce que leur apporte la nature, à surmonter le froid hivernal et à faire face à leurs ennemis en combat individuel.\n\nNombre de Frères Loups ont une mauvaise impression des sigmarites ou des dirigeants du culte officiel d'Ulric, qu'ils voient comme des hypocrites vaniteux. Cependant, la plupart souhaitent simplement honorer leur dieu à travers une vie de défi et d'extrême austérité. Beaucoup meurent sous les griffes de prédateurs ou les crocs de l'hiver, mais ceux qui survivent sont des modèles d'un mode de vie rude et ingénieux.\n\nEn général, les Frères Loups mènent une vie solitaire, mais ils se rassemblent parfois en petits groupes. S'ils se regroupent de la sorte, c'est généralement parce qu'ils croient que le seul moyen de faire face aux ennemis d'Ulric, ou de suivre sa volonté, est de travailler de concert avec d'autres de ses fidèles pendant un moment.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humains-du-nordland",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 9,
+          "sum": "858d05722076b093"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 154
@@ -1211,7 +1224,20 @@
     "races": [
       "humain"
     ],
-    "desc": "*Vous menez une vie de chevalier, mais sans avoir d'obligations envers un ordre de chevalerie et sans bénéficier de la protection.*\n\nTous les chevaliers n'appartiennent pas nécessairement à un ordre. Certains sont adoubés par un noble de manière indépendante, d'autres se déclarent eux-mêmes chevaliers et d'autres encore quittent leur ordre (ou en sont expulsés…) pour suivre leur propre voie. Ces guerriers sont appelés des chevaliers « errants » et se battent pour l'argent, pour l'honneur ou pour leurs propres raisons. Certains sont des mercenaires endurcis ou même ne valent pas beaucoup mieux que des bandits. D'autres sont les champions des opprimés ou les héros de l'ombre altruistes du peuple.\n\nLes chevaliers errants sont des gens aussi divers que leurs origines. Ils portent leurs propres couleurs, qui peuvent être un blason de famille s'ils sont nobles ou un blason qu'ils ont créé eux-mêmes. Ils ont souvent des armes et une armure excentriques, choisies en fonction de leurs préférences personnelles ou en fonction de ce qu'ils ont pu obtenir et entretenir. Les gens se méfient souvent des chevaliers errants, car aucun ordre ne peut se porter garant de leur bonne conduite, mais s'ils se comportent en héros, ils peuvent devenir populaires. La progression en dehors d'un ordre n'est pas structurée : généralement, un chevalier errant s'attire de plus en plus de serviteurs et finit par mener sa propre troupe de chevaliers. C'est par exemple ce qui s'est produit pour les Veneurs de Voland, une bande de chevaliers notoirement turbulents qui se battent comme mercenaires en Tilée, dans les Principautés Frontalières et dans l'Empire.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incursion-forestiere",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "98b3317d0178c676"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 31
@@ -1251,7 +1277,20 @@
     "races": [
       "humain"
     ],
-    "desc": "*Vous incarnez la férocité et la force du dieu du combat, des loups et de l'hiver.*\n\nL'un des spectacles les plus évocateurs de la foi ulricaine est celui d'un chevalier en armure lourde à la chevelure et à la barbe hirsutes galopant héroïquement à la bataille en abattant un marteau de cavalerie. Les Chevaliers du Loup Blanc sont le plus grand ordre de templiers de l'Empire, chargés de protéger les sites sacrés d'Ulric partout où ils se trouvent.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chevalier-commandant-or-3",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "c955dff29bff266f"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 32
@@ -1542,7 +1581,20 @@
     "class": {
       "id": "cotiers"
     },
-    "desc": "*Vous travaillez à bord d'un bateau, à nettoyer les ponts et à ajuster la voilure.*\n\nLes humains du Vieux Monde ont dû apprendre la navigation par eux-mêmes, car les nains n'ont jamais été une grande civilisation maritime et les elfes n'avaient aucune envie d'encourager les hommes à explorer le vaste monde. Avant l'âge de Sigmar, la civilisation humaine s'aventurait rarement sur les vagues. Même les puissants Khemris construisaient peu de vaisseaux capables de voyager sur les océans.\n\nMais après avoir acquis les rudiments de l'art de prendre le vent et de s'orienter grâce au soleil et aux étoiles, les humains du Vieux Monde sont devenus des marins confiants et compétents. À présent, beaucoup de nations du continent s'enorgueillissent de leur excellente tradition de marine.\n\n*« Appelez-moi Marian. Je sais mieux que beaucoup de gens que l'océan est périlleux et que les tempêtes sont terribles, mais je n'ai jamais estimé que ces périls étaient une raison suffisante pour rester au port, surtout si ce port est celui de Brionne. »*\n\n– Marian Zelman, marin",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marin",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "b2bf9702d0eed867"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 68
@@ -1559,7 +1611,20 @@
     "grantGroups": [
       "naufrageurs"
     ],
-    "desc": "*Vous attirez les navires et les faites couler par le fond avant de récupérer leur précieuse cargaison.*\n\nDes bandes de Naufrageurs sévissent autour des côtes de toutes les nations du Vieux Monde. Ils vivent en récupérant le chargement des vaisseaux échoués. Certains Naufrageurs habitent près de bandes de littoral traîtresses et attendent patiemment que des bateaux se prennent dans les récifs, voire même restent dans la légalité en informant les autorités de leurs actions, mais en réclamant une part des biens sortis de l'eau. Mais ces gens ne sont pas des Naufrageurs classiques. Généralement, le Naufrageur est opportuniste et criminel, et ce nom est associé à ceux qui s'assurent activement d'avoir toujours des navires à faire couler et à piller.\n\n*« Il y a bien longtemps, un Sartosien féroce Voguait sur les mers dans sa galère atroce, Il cria : « À l'abordage, matelots ! Nous allons piller tous ces marchands ballots, Et nous emparer de trésors et de joyaux, Et son équipage de ruffians sauta à l'eau. »*\n\n– Chanson de marin de Main Rouge, premier couplet",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "naufrageur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 4,
+          "sum": "7e44055d6e8628f4"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 70
@@ -1701,7 +1766,20 @@
     "races": [
       "humain"
     ],
-    "desc": "*Vous possédez la capacité rare de comprendre des faits passés au contact d'une personne, d'un objet ou d'un endroit.*\n\nTrès peu d'humains possèdent la capacité de voir le passé en touchant un objet ou une personne en particulier ou ce qui s'est déroulé à un endroit précis. Ils sont encore moins nombreux à pouvoir utiliser cette capacité sans devenir fous. Les seuls à pouvoir le faire régulièrement sont appelés des Devins.\n\n*« Vous avez perdu votre bourse ? Allez voir Madame Zelda. Elle peut souvent dire où se trouvent les objets perdus. Mais, bien entendu, elle aime être payée pour ses services et puisque vous avez perdu votre bourse… »*\n\n– Alfric *« Demi-nez »*, négociant en informations\n\n*« La divination ? Ce n'est pas naturel, si ? C'est sûrement une forme de sorcellerie. »*\n\n– Idée reçue d'un bout à l'autre du Vieux Monde\n\n*« Le nouveau commis de Haagen est bon. Il a déconseillé plus d'une fois à son employeur de se lancer dans des affaires avec des escrocs. C'est comme s'il pouvait sentir une transaction malhonnête. »*\n\n– Entendu près du Nouveau Palais dans le Paleisbuurt",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-probleme-des-golems",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 18,
+          "sum": "e0f0467569a4b58a"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 40,
@@ -1766,7 +1844,20 @@
     "aLaPlaceDe": {
       "id": "sorcier"
     },
-    "desc": "Vous puisez dans la vitalité et le pouvoir de la nature pour façonner le monde naturel grâce à votre magie.\n\nLes Sorciers de Jade sont plus appréciés dans les villages de l'Empire que n'importe quel autre sorcier impérial. Chacun sait qu'ils peuvent contrôler les plantes et que les terres prospèrent en leur présence. Tout village qui accueille un druide s'attend à une récolte abondante l'année suivante.\n\n*« La spirale est le symbole de la vie. Elle représente un secret lové en chacun de nous : tout ce que nous pouvons être y est écrit, comme un code. Et il ne peut être trouvé que grâce à la compréhension de Ghyran. »*\n\n– Friedrich Miescher, Sorcier de Jade\n\n*« J'ai reçu l'une de ces Druidesses l'autre jour. Je ne suis pas bien sûr de ce qu'elle trafiquait, mais quand j'ai fait le lit le lendemain, il était plein de feuilles. »*\n\n– Arnold Fleiss, aubergiste",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "symbolisme-de-l-ordre-de-jade",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 8,
+          "sum": "d66cbe81fb069ea8"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 80,
@@ -1786,7 +1877,20 @@
     "aLaPlaceDe": {
       "id": "sorcier"
     },
-    "desc": "*Vous scrutez les cieux et ramenez le Vent d'Azyr pour courber les éléments selon votre volonté, voire manipuler le destin.*\n\nLes magisters qui canalisent *Azyr* sont des astromanciens, aussi connus sous le nom de sorciers Célestes ou, pour les incultes, *« sorciers bleus »*. Ils préfèrent mettre des calottes, des capes à col montant et des robes onéreuses dans des tons noir et bleu profond ornées de motifs en or et en argent pour représenter le ciel nocturne. Le symbole de leur ordre, la Comète de pouvoir, se trouve toujours quelque part sur eux. Nombre d'entre eux présentent au monde une apparence soignée et distante.\n\nChaque magister porte un bâton, généralement surmonté d'un télescope ornemental, d'un planétaire ou d'une sphère armillaire miniature. Ces objets sont parfois fonctionnels, mais ils servent principalement de symbole de l'art Astromancien.\n\n*« En temps normal, je ne ferais confiance à un sorcier que s'il pouvait nager avec une ancre autour du cou, mais avoir magister Aeolus à bord s'est avéré utile. Certes, il nous coûte une petite fortune et s'habille de manière un peu fantaisiste pour un civil, mais il sait comment s'adresser à ses supérieurs, peut prédire le mauvais temps et nous a sauvés avec sa foudre lorsque ces pillards skaelings nous ont attaqués. »*\n\n– Amiral Klaus von Nesselzelt de la Marine impériale",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "un-vent-celeste",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 7,
+          "sum": "8f090adc464ac371"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 92,
@@ -1806,7 +1910,20 @@
     "aLaPlaceDe": {
       "id": "sorcier"
     },
-    "desc": "*Vous êtes un membre de l'Ordre d'Améthyste, craint et respecté pour votre familiarité avec la mort.*\n\nLes sorciers du Collège d'Améthyste, contrairement à ceux du Collège Doré, mieux acceptés dans la société impériale, sont fuis et évités dès que possible. Quelque chose dans leur regard ferme, leur attitude sombre et silencieuse donne l'impression aux profanes d'être des cadavres reposant sur une table, toujours prêts… mais à quoi exactement ?\n\n*« Sur Sigmar j'te jure, Bart ! Ils ont retrouvé le cadavre d'un rupin dans la ruelle, sans savoir qui c'était et qui l'avait tué. La garde a ramené ce sorcier en robe violette du collège. Il est resté là planté à le regarder, sans un mot. Il a finalement secoué la tête et a tout raconté au sergent sur l'assassinat. Dans l'heure ils avaient compris qui l'avait fait et ils l'ont coincé. »*\n\n– un colporteur des rues d'Altdorf\n\n*« Connaître Shyish c'est connaître la continuité du temps, la transition constante du passé vers le présent et le futur, de la naissance, à la vie, à la mort et au-delà. Non, nous ne sommes pas des voyants ; cela, nous le laissons aux astromanciens et aux prêtres du Seigneur des Rêves. Nous sommes plutôt des philosophes et notre savoir est un fardeau. »*\n\n– un Magister de *Shyish* faisant la leçon à des apprentis",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "symbolisme-de-l-ordre-d-amethyste",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 7,
+          "sum": "690f397a96c768cb"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 116,
@@ -1826,7 +1943,20 @@
     "aLaPlaceDe": {
       "id": "sorcier"
     },
-    "desc": "*Vous vous nourrissez de votre passion brute et énergie émotionnelle pour offrir une puissance de feu magique sur le champ de bataille.*\n\nTout le monde le sait, les sorciers Flamboyants sont les plus combatifs des sorciers impériaux. Même si les autres collèges sont connus pour avoir leur propre forme d'agressivité et que, d'une manière ou d'une autre, ils servent tous l'armée, le Collège Flamboyant provoque un choc et de la stupeur sur les champs de bataille comme aucun autre. Cette réputation est peut-être biaisée et le résultat de récits simplistes émanant des soldats ordinaires ou des ennemis déconcertés, mais elle est en partie vraie. Les sorciers Flamboyants ont souvent une apparence guerrière et redoutable avec leurs bâtons en fer surmontés d'un brasier prêt à recevoir des flammes dévastatrices.\n\n*« Le pouvoir est la clef, la clef est le symbole, le symbole est une métaphore, la métaphore est une perspective, la perspective est le contrôle et le contrôle est le pouvoir… »*\n\n– Litanie du contrôle, Livre rouge d'*Aqshy*\n\n*« J'ai reçu l'un de ces pyromanciens l'année dernière. Ils ne sont pas tous comme ça… tout plein de feu et d'esbroufe. Il nous a cuisiné un joli canard grillé avec le pouvoir de son esprit. Il était délicieux. Évidemment, on a découvert le lendemain matin qu'il avait aussi brûlé notre grange. »*\n\n– Arnold Fleiss, aubergiste",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "quand-souffle-le-sirocco",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 7,
+          "sum": "4392ae624eeb996b"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 128,
@@ -1846,7 +1976,20 @@
     "aLaPlaceDe": {
       "id": "sorcier"
     },
-    "desc": "*Mû par votre affinité magique, vous êtes instinctivement attiré par les endroits sauvages et leurs grandes créatures.*\n\nLes sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sauvage, bien plus à l'aise dans la nature qu'en ville. Ils ont plus d'affinités avec les animaux qu'avec leurs semblables. Beaucoup d'entre eux errent dans les étendues inhospitalières de l'Empire, mais ils sont tout aussi nombreux à trouver un endroit qu'ils apprécient et s'y installer. Chaque village impérial connaît une histoire sur un monstre local, un géant ou une sorcière qui vit dans la forêt et que l'on craint, mais que l'on croise rarement. Dans la plupart des cas, il s'agit d'un sorcier d'Ambre.\n\n*« Le Collège d'Ambre est en dehors de la ville. »*\n\n– énigme chamanique\n\n*« J'ai reçu l'un de ces chamanes l'autre jour. Il a fini par dormir dans l'étable. J'allais le laisser partir sans payer, mais il m'a dit que c'était la meilleure chambre de l'auberge, alors je lui ai fait payer le prix d'une suite de luxe. »*\n\n– Arnold Fleiss, aubergiste",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traces-et-empreintes-de-l-ordre-d-ambre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 8,
+          "sum": "e6624254dae15dc5"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 140,
@@ -1886,7 +2029,20 @@
     "aLaPlaceDe": {
       "id": "sorcier"
     },
-    "desc": "*Mystérieux et trompeur, vous conciliez les compétences d'un sorcier avec celles d'un espion.*\n\nLa seule chose dont un sorcier Gris peut être certain en ce monde c'est que rien ne l'est et que tout n'est que pure illusion. Ils savent que les mensonges en cachent souvent d'autres et ils sont devenus tellement habitués à la fausseté et à la supercherie qu'ils ont du mal à voir la vérité telle qu'elle est.\n\nLes umbramanciens sont des personnes méfiantes qui ne se fient pas à ce qu'elles observent et cherchent constamment des doubles sens, des significations et des intentions cachées. En conséquence, ils sont prudents et taisent leurs propres croyances et desseins. Ils ont appris que la vérité a de la valeur et ce qui en a ne doit pas être offert gracieusement.\n\n*« La vérité est si précieuse qu'elle doit être recouverte par un tissu de mensonges. »*\n\n– magister Reiner Starke, patriarche de l'Ordre Gris",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "symbolisme-de-l-ordre-gris",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 7,
+          "sum": "ece02b590839cdec"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 104,
