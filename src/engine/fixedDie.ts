@@ -29,5 +29,5 @@ export function resetDesFixes(): void {
  *  rester une réussite, contrairement au dé choisi de la Résilience (`maxForcedRoll`). */
 export const FIXED_ROLL_MAX = 100;
 
-/** Ramène une saisie dans les faces du dé fixé, `max` la plus haute : celles du d100, ou celles des dés d'un tirage. */
-export const clampFixedRoll = (n: number, max = FIXED_ROLL_MAX): number => Math.min(Math.max(1, Math.floor(n)), max);
+/** Ramène une saisie dans la plage du dé fixé : les faces du d100, ou ce que sortent les dés d'un tirage. */
+export const clampFixedRoll = (n: number, { min, max } = { min: 1, max: FIXED_ROLL_MAX }): number => Math.min(Math.max(min, Math.floor(n)), max);

@@ -6,17 +6,14 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { risquesDeContagion } from './cascade.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import type { MapPlace, CouchageDAuberge, WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { appariementEnChambres, couchagesDeLaNuit, foodOptions, partsDuRepos, prixDuCouchage } from './restFlow';
 import { toBrass } from '../engine/money';
-import { seedBattleRng } from './battleRng';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
-import { stepPrecision } from './rollSeam';
-import { diseaseLabel } from '../data';
-import { t } from '../i18n';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
@@ -69,11 +66,8 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
       g().fenetreChoisir('repos', 'couchage', 'dehors', a.id);
       g().fenetreChoisir('repos', 'pitance', 'rien', a.id);
     }
-    seedBattleRng(4277);
     g().fenetreValider('repos');
-    const contagions = g().pendingCascade!.participants.filter((s) => s.kind === 'contagion').map((s) => [s.actorId, s.label]);
-    expect(contagions.map(([id]) => id)).toEqual([preneur.id, preneur.id]);
-    expect(contagions.map(([, l]) => l)).toEqual([stepPrecision(t('step.contagion'), diseaseLabel('courante-galopante')), stepPrecision(t('step.contagion'), diseaseLabel('verole-urticante'))]);
+    expect(risquesDeContagion(g)).toEqual([[preneur.id, 'courante-galopante'], [preneur.id, 'verole-urticante']]);
   });
 
   /** L'asile au risque certain : un preneur qui ne règle que `reglage`, les autres dehors et sans pitance ; les
@@ -88,19 +82,18 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
       g().fenetreChoisir('repos', 'couchage', 'dehors', a.id);
       g().fenetreChoisir('repos', 'pitance', 'rien', a.id);
     }
-    seedBattleRng(4277);
     g().fenetreValider('repos');
-    return g().pendingCascade!.participants.filter((s) => s.kind === 'contagion').map((s) => [s.actorId, s.label]);
+    return risquesDeContagion(g);
   }
 
   it('la salle commune sans repas n’expose qu’à la vérole urticante', () => {
     const contagions = contagionsDuPreneur({ couchage: 'commune', pitance: 'rien' });
-    expect(contagions).toEqual([[vivants()[0].id, stepPrecision(t('step.contagion'), diseaseLabel('verole-urticante'))]]);
+    expect(contagions).toEqual([[vivants()[0].id, 'verole-urticante']]);
   });
 
   it('le repas sans salle commune n’expose qu’à la courante galopante', () => {
     const contagions = contagionsDuPreneur({ couchage: 'dehors', pitance: 'repas' });
-    expect(contagions).toEqual([[vivants()[0].id, stepPrecision(t('step.contagion'), diseaseLabel('courante-galopante'))]]);
+    expect(contagions).toEqual([[vivants()[0].id, 'courante-galopante']]);
   });
 });
 
