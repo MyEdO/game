@@ -69,9 +69,10 @@ export function nightBandKey(step: CascadeStep): string {
 
 /** Une étape MONO peut-elle rejoindre une bande ? Test de nuit à JET porté par un acteur — un CHOIX
  *  (`exposition-delestage`) reste MONO (`stepReady` exige `result` sur les rangées d'une bande, et le
- *  choix se pose au niveau ÉTAPE : `setCascadeChoice`), et une étape déjà en bande passe telle quelle. */
+ *  choix se pose au niveau ÉTAPE : `setCascadeChoice`), un pourcentage pur (`evaluation:'seuil'`) n'est pas un Test, et
+ *  une étape déjà en bande passe telle quelle. */
 function bandable(step: CascadeStep): boolean {
-  return isNightTestKind(step.kind) && !step.participants && !step.options
+  return isNightTestKind(step.kind) && step.evaluation !== 'seuil' && !step.participants && !step.options
     && typeof step.actorId === 'string' && step.target != null;
 }
 

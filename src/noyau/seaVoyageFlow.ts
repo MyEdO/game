@@ -2735,7 +2735,6 @@ function subirLePeril(get: Get, set: Set, step: CascadeStep, id: typeof ECHOUE |
   const coque = coqueParId(get(), String(step.meta?.hullId));
   if (!step.result?.success || !coque || !get().travelPlan?.sea) return undefined;
   const perilId = String(step.meta?.perilId);
-  if (id === EMPETRE_NAVIRE) patchSea(get, set, { degagement: 0 });
   const applique = poserLePerilSurLaCoque(get, set, coque, id, garanti(findSeaHazard(perilId, get().catalogue), perilId, 'péril en mer'));
   noteSeaLine(get, set, applique);
   return { applique };
@@ -3470,7 +3469,11 @@ export const TABLES = {
       const evenementDePort = { id: String(step.meta?.evenementId), placeId: vessel.escale, relache: step.meta?.relache === true };
       set({ scheduledEffects: [...scheduledEffects.filter((e) => !e.evenementDePort), { executeAt: gameTime + step.de.result.total * 60, evenementDePort }] });
     },
-    [CHANCE_D_EMPETREMENT]: (get, set, step) => subirLePeril(get, set, step, EMPETRE_NAVIRE),
+    [CHANCE_D_EMPETREMENT]: (get, set, step) => {
+      const empetre = subirLePeril(get, set, step, EMPETRE_NAVIRE);
+      if (empetre) patchSea(get, set, { degagement: 0 });
+      return empetre;
+    },
     [CHANCE_D_ECHOUAGE]: (get, set, step) => subirLePeril(get, set, step, ECHOUE),
     /** Forcer le rythme (MDG 13 l.95-107) : pose `paceToday`, le +M du jour se lit ensuite par
      *  `effectiveSeaM`. Étape du TRONC de la cascade du jour (`buildForcePaceStep`, avant Progression) —
