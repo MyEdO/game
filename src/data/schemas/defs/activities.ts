@@ -7,7 +7,7 @@ import { nommerChamps } from '../grammaire/meta';
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `prix` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
- * l'affichage, `contexts`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
+ * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
  */
 import { z } from 'zod';
@@ -31,7 +31,7 @@ import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { walkConditionLeaves } from '../../../engine/flowCore';
-import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
 import type { ConditionCondCtx } from '../grammaire/campagne';
@@ -47,7 +47,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'service', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -154,6 +154,8 @@ const doc = document(
   famille,
   {
     contexts: z.array(activityContextSchema),
+    /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
+    service: ref('serviceDeLieu').optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
     tests: z.array(testFixeSchema).min(1).optional(),
     /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
@@ -254,6 +256,7 @@ const doc = document(
       label: 'Contextes d’offre',
       hint: 'Situations (interlude, voyage, mer, bataille…) où l’Activité est proposée',
     },
+    service: { label: 'Service où elle se mène', hint: 'Lieu de la ville où l’interlude montre l’Activité ; absent = aucun en particulier' },
     tests: { label: 'Tests au choix', hint: 'Le Test que tente l’acteur, au choix parmi ceux-ci, chacun avec sa Difficulté' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test dont la Compétence est libre ou dérivée du héros' },
     combined: {

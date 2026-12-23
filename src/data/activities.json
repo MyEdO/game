@@ -924,6 +924,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 199
@@ -1026,6 +1029,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "difficulty": "accessible",
     "resolver": "income",
     "outcomes": [
@@ -1076,6 +1082,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -1134,6 +1143,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -1156,10 +1168,13 @@
     "id": "learn",
     "type": "activities",
     "label": "Apprentissage particulier",
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -1207,10 +1222,13 @@
       "page": 201,
       "note": "CRB 048 l.222-226"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "learnTalent",
     "enGeole": {
       "faveur": "majeure"
@@ -1220,10 +1238,13 @@
     "id": "entrainement",
     "type": "activities",
     "label": "Entraînement",
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -1270,10 +1291,13 @@
       "page": 201,
       "note": "CRB 048 l.214-220"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "entrainement",
     "expert": "pourAvancee",
     "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée.",
@@ -1289,6 +1313,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 53
@@ -1356,6 +1383,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "hospice"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -1436,6 +1466,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1556,6 +1589,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1625,6 +1661,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1742,6 +1781,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -1870,6 +1912,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -2089,6 +2134,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2135,6 +2183,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2224,6 +2275,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2281,6 +2335,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2408,6 +2465,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2463,6 +2523,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2552,7 +2615,7 @@
     "id": "motivation",
     "type": "activities",
     "label": "Motivation",
-    "icon": "caracteristique/soc",
+    "icon": "objet/couronne",
     "contexts": [
       "bataille-round"
     ],
@@ -2621,7 +2684,7 @@
     "id": "pluie-de-fleches",
     "type": "activities",
     "label": "Pluie de flèches",
-    "icon": "action/roulade",
+    "icon": "action/tirer",
     "contexts": [
       "bataille-round"
     ],
@@ -2711,7 +2774,7 @@
     "id": "tenez-votre-position",
     "type": "activities",
     "label": "Tenez votre position",
-    "icon": "scenario/siege",
+    "icon": "objet/bouclier",
     "contexts": [
       "bataille-round"
     ],
@@ -3269,6 +3332,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -3337,6 +3403,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -3475,6 +3544,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -3561,6 +3633,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -3642,6 +3717,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "flow": {
       "kind": "effet",
       "effet": {
@@ -3686,10 +3764,13 @@
       "page": 196,
       "note": "CRB 048 l.43-45"
     },
-    "icon": "navigation/compendium",
+    "icon": "ressource/experience",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "passageDeNiveau"
   },
   {
@@ -3715,10 +3796,13 @@
       "page": 197,
       "note": "CRB 048 l.70-72"
     },
-    "icon": "navigation/compendium",
+    "icon": "outil-de-carte/personnage",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "changementDeCarriere",
     "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres.",
     "enGeole": {}
@@ -3750,6 +3834,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -3878,6 +3965,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -4037,10 +4127,13 @@
       "page": 199,
       "note": "LDB 23 l.178-184"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis",
     "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
@@ -4068,10 +4161,13 @@
       "page": 197,
       "note": "CRB 048 l.78-84"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis"
   },
@@ -4098,10 +4194,13 @@
       "page": 198,
       "note": "CRB 048 l.121-123"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/armure",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "flow": {
       "kind": "sequence",
       "etapes": []
@@ -4137,10 +4236,13 @@
       "page": 198,
       "note": "LDB 23 l.155-163"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -4198,10 +4300,13 @@
       "page": 199,
       "note": "CRB 048 l.159-172"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -4259,10 +4364,13 @@
       "page": 196,
       "note": "CRB 048 l.47-49"
     },
-    "icon": "navigation/compendium",
+    "icon": "action/commander",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "tests": [
       {
         "skill": {
@@ -4321,10 +4429,13 @@
       "page": 197,
       "note": "LDB 23 l.139-151"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur",
     "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
   },
@@ -4351,10 +4462,13 @@
       "page": 200,
       "note": "CRB 048 l.196-206"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur"
   },
   {
@@ -4384,6 +4498,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4447,6 +4564,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -4560,6 +4680,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4603,10 +4726,13 @@
     "id": "recherche-de-savoir",
     "type": "activities",
     "label": "Recherche de savoir",
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -4680,10 +4806,13 @@
       "page": 200,
       "note": "CRB 048 l.190-194"
     },
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4748,6 +4877,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -4822,6 +4954,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "reputation"
   },
   {
@@ -4832,6 +4967,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -4894,6 +5032,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -4935,6 +5076,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5003,6 +5147,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -5045,6 +5192,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5110,6 +5260,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 137
@@ -5187,6 +5340,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5251,6 +5407,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5314,6 +5473,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5489,6 +5651,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -5522,6 +5687,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5588,6 +5756,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -5737,6 +5908,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5810,6 +5984,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5935,6 +6112,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 49
@@ -6030,6 +6210,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 52
@@ -6126,6 +6309,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
@@ -6492,6 +6678,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6558,6 +6747,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 119,
@@ -7384,6 +7576,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7444,6 +7639,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7509,6 +7707,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7570,6 +7771,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7635,6 +7839,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7739,6 +7946,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "tests": [
       {
         "skill": {
@@ -7797,6 +8007,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -7946,6 +8159,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8152,6 +8368,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8306,6 +8525,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8460,6 +8682,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "090",
@@ -8521,6 +8746,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "when": {
       "kind": "contact",
       "sortes": [
@@ -9640,6 +9868,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 6,
@@ -9675,6 +9906,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 9,
@@ -9698,6 +9932,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "banque"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 8,
@@ -9727,6 +9964,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "058",
@@ -9786,6 +10026,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -10581,6 +10824,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -11970,6 +12216,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -13418,5 +13667,547 @@
     ],
     "stakeForm": "descripteur",
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
+  },
+  {
+    "id": "prospecter",
+    "type": "activities",
+    "label": "Prospecter",
+    "icon": "objet/marteau",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.37-66"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "how-large-a-strike",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6b29bde7f2059cf8"
+        }
+      ]
+    },
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "geologie"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-geologie"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "region"
+            },
+            "difficulty": "complexe",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-savoir-local"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-ragot"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "seconde-vue",
+            "portee": "compagnie"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-seconde-vue"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Le groupe consacre-t-il une Activité de plus à deux semaines de recherches ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 1
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "indice-temps"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-geologie"
+                },
+                "mod": 10,
+                "label": "Géologie"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-seconde-vue"
+                },
+                "mod": 10,
+                "label": "Seconde vue"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-savoir-local"
+                },
+                "mod": 10,
+                "label": "Savoir local"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-ragot"
+                },
+                "mod": 10,
+                "label": "Ragots"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "passage-de-gnistre"
+                  ],
+                  "min": 1
+                },
+                "mod": 20,
+                "label": "Passage de Gnistre"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-temps"
+                },
+                "mod": 10,
+                "label": "Deux semaines de plus"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-convoite"
+                  ],
+                  "min": 1
+                },
+                "mod": -10,
+                "label": "Prospecteurs aux alentours"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume"
+                  ],
+                  "min": 1
+                },
+                "mod": -20,
+                "label": "Terrain déjà prospecté"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume-par-les-nains"
+                  ],
+                  "min": 1
+                },
+                "mod": -40,
+                "label": "Terrain déjà prospecté par des Nains"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "batir",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "niveau": 4
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "batir",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "niveau": 3
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 2
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "athletisme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -2
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "hasItem",
+                          "objet": {
+                            "id": "pioche"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "payerEnObjets",
+                                "objet": {
+                                  "id": "pioche"
+                                },
+                                "count": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -4
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "fall",
+                                "hauteur": {
+                                  "metres": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "gisement"
+          ],
+          "min": 1
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
+    },
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "une mine s’ouvre, d’autant plus grande que le DR est haut."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien ; un outil brisé, une chute ou une mauvaise rencontre selon le DR."
+      }
+    ],
+    "stakeForm": "descripteur"
   }
 ]

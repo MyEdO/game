@@ -86,9 +86,13 @@ type DetailDeDonnee =
   /** Une Entreprise qui perd son dernier niveau, ou ses seuls avantages tant que sa dette court (`suspendu`). ADE3 09 l.11,
    *  l.79 */
   | { nature: 'niveauPerdu'; suspendu: boolean }
-  /** Une marque posée sur l'établissement d'un héros, à son compte quand elle en tient un, ou levée. DSLF 060 */
+  /** Une marque posée sur l'établissement d'un héros, à son compte quand elle en tient un, levée, ou réduite de `perdus`
+   *  unités à `reste`. DSLF 060 */
   | { nature: 'marquePosee'; marque: PlayerText; compte?: number }
-  | { nature: 'marqueLevee'; marque: PlayerText }
+  | { nature: 'marqueLevee'; marque: PlayerText; perdus?: number; reste?: number }
+  /** Les comptes d'un établissement réglés au tenant : ses gains, ses charges payées, impayées, la part de profit versée, en
+   *  sous de cuivre. Salzenmund 65 l.74-90 */
+  | { nature: 'exploitationReglee'; gains: number; charges: number; impaye: number; part: number }
   /** Le héros `nom` gardé au lieu `lieu` : `jours`, jusqu'au paiement de son `amende` (sous de cuivre), ou sans terme ; rendu à
    *  la liberté ; condamné ; acquitté ; mis hors la loi au lieu `lieu`. DSLF 085 l.11 ; DSLF 090 */
   | { nature: 'detention'; nom: PlayerText; geole: Geole; lieu: string; jours?: number; amende?: number }
@@ -395,7 +399,7 @@ export type RaisonDuRefus =
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansBienDePrix' }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
-      | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
+      | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'tenantAbsent' | 'sansPlace' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
       | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees'; qui: NomDeDonnee }
   | RefusPourLAuteur
@@ -535,7 +539,7 @@ export type RaisonDuRefus =
   | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
   | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceNotAShot'
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
-      | 'sansJeteur' | 'sansPartenaire' | 'ligneDeVueMasquee' }
+      | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'equipeTropReduite' | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
   | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }

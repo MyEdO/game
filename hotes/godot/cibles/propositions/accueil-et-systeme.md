@@ -3,7 +3,7 @@
 Compte rendu des huit écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : huit écrans de
 `sources/maquettes/`, sauf `nouvelle-partie` et `chapitre`, propres au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `accueil`,
-`nouvelle-partie` (`pretires`, `roster`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
+`nouvelle-partie` (`pretires`, `roster`, `coeur`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
 `options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) et `fin-de-seance` ; `maquettes/systeme.ts`
 porte l'instant et la séance qu'ils partagent. Les décors (la crête au couchant, la salle commune, l'auberge-relais,
 Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/` ; le grand
@@ -35,7 +35,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## nouvelle-partie
 - La salle d'une auberge-relais : le groupe attablé, une chaise libre, les voyageurs à recruter debout avec leur
   étiquette ; les campagnes en avis cloués, l'avis choisi déplié avec « Lancer » ; bandeau avec « Renvoyer » et
-  « Place libre ». L'écran se ferme par la croix.
+  « Place libre ». L'écran se ferme par la croix. L'écran est au kit (`hotes/kit/compagnie.ts`) ; la salle est son décor
+  (`sources/accueil-et-systeme/nouvelle-partie.js`).
 - Entrées : pré-tirés (`groupe.pretires` de `zonesDeLaPartie`, `src/hote/groupe.ts`, `src/data/pregens.json`), onglets Pré-tirés et Mes personnages,
   « Créer un personnage », « Importer un personnage… » (`groupe.import`), « Recruter », « Renvoyer », « Lancer » ;
   campagnes (`groupe.campagnes`, `projets/jeu-de-role/contenu.ts`) et campagne publiée (`src/hote/bibliotheque.ts`).
@@ -101,7 +102,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - État `ouverture` de l'écran `chapitre`, composé par le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) sur la fenêtre
   `ouverture` (`textesDuChapitre`, `src/hote/chapitre.ts`).
 - Carton plein écran : l'auberge-relais, les deux lunes, la diligence ; sur-titre, titre, tome, chapitre sur toile
-  rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4360-4372`) ; la compagnie au bandeau ;
+  rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, clé `ouverture`) ; la compagnie au bandeau ;
   « Commencer ».
 - À valider : la page source non mentionnée ; texte posé
   sur l'image plutôt que sur parchemin.
@@ -133,7 +134,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 
 ## fin-de-chapitre
 - État `fin` de l'écran `chapitre`, pendant de l'ouverture : Altdorf au petit matin, le titre de clôture sur toile rouge et son sous-titre
-  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4385-4387`), « Ce que la route retiendra » (les objectifs soldés et les
+  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, `sousTitre` de `clotures`), « Ce que la route retiendra » (les objectifs soldés et les
   PX du chapitre), « Lieux révélés », « Tombés en chemin » (`src/noyau/chapitreRecap.ts:34-68`, `chap.*`) ; dessous, la
   fin de séance que le récap ouvre : une colonne par héros et celle du groupe, les mêmes cases que `fin-de-seance` ;
   « Clore le chapitre » et « Plus tard ».

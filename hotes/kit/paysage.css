@@ -1,6 +1,6 @@
 /* Les paysages (`paysage.ts`) : les couleurs que nomment leurs couches (`src/data/schemas/paysages`), et le décor
    derrière un écran, rogné à la vue. MyEdO/game#5236, #6504, #7160 */
-:is(.route-voyage,.decor-d-ecran) {
+:is(.trajet .temps,.decor-d-ecran) {
   --ciel-aube-haut:#253041; --ciel-aube-horizon:#c8a07b; --ciel-aube-bas:#766877;
   --ciel-jour-haut:#334d63; --ciel-jour-horizon:#dec999; --ciel-jour-bas:#a39878;
   --ciel-soir-haut:#261d35; --ciel-soir-horizon:#b47051; --ciel-soir-bas:#744148;

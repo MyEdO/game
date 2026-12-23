@@ -88,7 +88,7 @@ import {
   refusNePeutTenter,
   type TestDesigne,
 } from '../engine/skills';
-import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
+import { statutAuTest, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import {
   cibleDe,
   cibleMesuree,
@@ -1638,7 +1638,7 @@ function preparerLeTestDeScene(
   const statut = statutDuTest(spec);
   // ADE3 17 l.33
   const ligneStatut = (acteur: Combatant) => {
-    const ligne = statut && ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
+    const ligne = statut && ligneDeStatut(statut.competence, statutAuTest(acteur, statut.competence, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
     return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
   };
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
@@ -1849,8 +1849,6 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur, maladresse)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
-  if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences, sous le
   // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris ; ses Tests aussi. Porté pour sa
   // compagnie (`pourSaCompagnie`), il se juge sur elle. MyEdO/game#7012 ; MyEdO/game#7105
@@ -1859,11 +1857,20 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
     return !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
   };
+  // Le DR et la Maladresse du Test dont ce Flow est la branche se lisent aux Conditions (`slThreshold`, `maladresse`).
+  const conditions = (): ConditionCtx => ({ ...ccDuFlow(), ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) });
+  // Un `si` de tête se branche avant de lier : seules se tirent les valeurs de la branche tenue.
+  let tenu = flow;
+  while (tenu.kind === 'si') tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
+  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
+  if (lie === MAIN_RENDUE) return MAIN_RENDUE;
+  /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
+  const saitTenter = (heros: Combatant, test: FlowTest, cc: ConditionCtx): boolean =>
+    voiesDuTestDeFlux(test, cc.monde?.trajet?.savoirs ?? []).some((v) => !v.skill || possesses(heros, v.skill, get().catalogue));
   /** Le groupe du Flow (`EffectEnv.targets`) : celui de la compagnie de son porteur. MyEdO/game#7105 */
   const groupeDuFlow = () => makeEffectEnv(get, set, sl, label, porteur).targets('groupe');
   return executerFlow<Effect, SignalDeSuite>(lie.flow, {
-    // Le DR et la Maladresse du Test dont ce Flow est la branche se lisent aux Conditions (`slThreshold`, `maladresse`).
-    conditions: () => ({ ...ccDuFlow(), ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) }),
+    conditions,
     avantDecision: vidange,
     feuille: (node, reste) => {
       // Les VOLONTAIRES décident avant la feuille : même patron que le `choix` ci-dessous.
@@ -1887,7 +1894,14 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         return ouvrir(() => ouvrirLeTestDEquipage(get, set, node, label, sl), after, { kind: 'sequence', etapes: [node.echec, after] });
       }
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
-      if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, ccDuFlow(), groupeDuFlow(), sl, porteur), after, after);
+      if (node.test.chacun) {
+        const groupe = groupeDuFlow();
+        const cc = ccDuFlow();
+        const capables = node.test.chacun === 'unSuffit' ? groupe.filter((h) => saitTenter(h, node.test, cc)) : groupe;
+        // LDB 09 l.30 ; CRB 020 l.17
+        if (groupe.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
+        return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, cc, capables, sl, porteur), after, after);
+      }
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
       const cc = ccDuFlow();
@@ -1897,7 +1911,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
       if (seul !== undefined && parmi && !parmi.includes(seul)) return after;
       // LDB 09 l.30 ; CRB 020 l.17
-      if (porteurEnJeu && !voiesDuTestDeFlux(node.test, cc.monde?.trajet?.savoirs ?? []).some((v) => !v.skill || possesses(porteurEnJeu, v.skill, get().catalogue))) return { kind: 'sequence', etapes: [node.echec, after] };
+      if (porteurEnJeu && !saitTenter(porteurEnJeu, node.test, cc)) return { kind: 'sequence', etapes: [node.echec, after] };
       const qui = { ...(seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {}), ...(porteur !== undefined ? { porteur } : {}) };
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
     },
@@ -3437,7 +3451,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
     // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
     refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
-    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, env.porteurId, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree, env.porteurId); },
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, e.niveau ?? 1, env.porteurId, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree, env.porteurId); },
   },
   recolter: {
     group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',

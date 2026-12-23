@@ -44182,6 +44182,18 @@
       }
      },
      {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
+     },
+     {
       "id": "poste-du-guet",
       "kind": {
        "id": "poste-du-guet"
@@ -44226,6 +44238,18 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
+      }
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-convoite",
+      "kind": {
+       "id": "gisement-convoite"
       }
      },
      {
@@ -45718,6 +45742,20 @@
     "scene": {
      "id": "plateau-village-ferme"
     },
+    "services": [
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-ecume-par-les-nains",
+      "kind": {
+       "id": "gisement-ecume-par-les-nains"
+      }
+     }
+    ],
     "presences": [
      "couronne-rouge"
     ],

@@ -35,6 +35,7 @@ import {
   estOpDeRangeeDeTable,
   resolveFormula,
   type DemandeDe,
+  type FormuleLiee,
   type GameOp,
   type NomDOpDuTrajet,
   type OpDeLEntreprise,
@@ -56,7 +57,7 @@ import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
 import { alterLeMarche } from './portFlow';
-import { demarquer, marquer } from './marques';
+import { demarquer, marquer, refusDeMarquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
@@ -64,7 +65,12 @@ import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, cloturer, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { slBonus, valeurSansTirage, type Referent } from '../engine/formule';
+import {
+  slBonus,
+  valeurSansTirage,
+  type Referent,
+  valeurLiee,
+} from '../engine/formule';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
@@ -238,7 +244,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
         : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
-          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
+          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
+            : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
@@ -317,19 +324,20 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */
 type OpDuBien = Exclude<Extract<OpDeLEntreprise, { sorte?: unknown }>, { op: 'adherer' | 'quotaAcquitte' }>;
 
-/** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée ou levée, son dernier niveau ou tous
+/** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée, levée ou réduite, son dernier niveau ou tous
  *  perdus, son rachat au double du dernier coût payé pour lui ; rend les entrées du journal qui le disent. DSLF 059 l.25 ;
  *  DSLF 060 */
-function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: RefDeLieu, sl: number | undefined): EntreeDuJournal[] {
+function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: RefDeLieu, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const hero = get().party.find((h) => h.id === heroId);
+  if (!hero) return [];
+  const valeurDe = (f: FormuleLiee) => Math.round(valeurLiee(f, hero, catalogueDu(get())));
   const etablissement = garanti(bien.etablissement, bien.lieu, 'établissement du héros');
   switch (o.op) {
-    case 'marquer': return marquer(get, set, bien, o, sl);
-    case 'demarquer': return demarquer(get, set, bien, o.marques);
+    case 'marquer': return marquer(get, set, bien, o, valeurDe, ctx.sl);
+    case 'demarquer': return lignesOuDe(get, set, o, ctx, demarquer(get, set, bien, o, valeurDe, ctx.des));
     case 'niveauPerdu': return o.tous ? detruireLesEtablissements(get, set, bien.lieu, [etablissement]) : dechoir(get, set, bien);
     case 'entrepriseRachetee': {
       const montant = 2 * dernierCout(get(), bien);
-      const hero = get().party.find((h) => h.id === heroId);
-      if (!hero) return [];
       const sorte = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement racheté').kind.id;
       creditBourse(get, set, heroId, fromBrass(montant));
       detruireLesEtablissements(get, set, bien.lieu, [etablissement]);
@@ -349,7 +357,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
   if (o.op === 'marquer' || o.op === 'demarquer' || ('sorte' in o && o.sorte)) {
     const bien = o.sorte && bienDuHeros(get(), heroId, o.sorte.id);
-    return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx.sl) : [];
+    return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx) : [];
   }
   const ref = entrepriseDuHeros(get(), heroId);
   const e = ref && entrepriseDe(get(), ref);

@@ -32,7 +32,6 @@ import { DESSINS_DES_MOTIFS } from '../../src/data/schemas/motifs';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
-import { dessinerLesZones } from './elements';
 import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { monterLaGestion } from './pageDeGestion';
 import { dessinsDeLaPage } from './page';
@@ -104,7 +103,7 @@ function pageDuLieu() {
 
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`) : la fiche ouverte au
  *  gabarit du kit, sa section `pressee` ouverte, et la création au gabarit `parcours` hors d'une fenêtre, l'élément qui se
- *  presse ouvert au clic, comme la page de gestion (`monterLaGestion`) ; les autres zones en panneaux (`dessinerLesZones`). */
+ *  presse ouvert au clic, comme la page de gestion (`monterLaGestion`) ; les autres zones en panneaux (`panneaux`). */
 function ecran(o: PartieDeLHote) {
   const racine = document.createElement('div');
   let panneau: PanneauDeLHote = null;
@@ -114,7 +113,7 @@ function ecran(o: PartieDeLHote) {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
     racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
       : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
-      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS, { pressee }) : dessinerLesZones(z, DESSINS);
+      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS, { pressee }) : monterLeGabarit('panneaux', { 'journal.lignes': [], ...z }, DESSINS);
   };
   racine.addEventListener('click', (ev) => {
     const cible = ev.target as HTMLElement;

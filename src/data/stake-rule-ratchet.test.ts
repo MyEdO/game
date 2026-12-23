@@ -35,6 +35,7 @@ import {
   domains,
   species,
   careers,
+  lieuxServices,
   stars,
 } from './index';
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
@@ -202,6 +203,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       structureCriticals: STRUCTURE_CRITICALS,
       colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
       effectTableRows: rangeesNommees().map((r) => r.rangee),
+      lieuxServices,
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

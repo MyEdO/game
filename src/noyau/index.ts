@@ -113,7 +113,7 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
+export { opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -717,7 +717,10 @@ export {
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin } from './soin';
+export {
+  fenetreDuSoin,
+  infirmerieEnVue,
+} from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {
@@ -738,10 +741,13 @@ export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeL
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation, gestesDeRachat } from './combatSlice';
-export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
+export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  conditionsDuNiveau,
+  libelleDeLaCondition,
+  designationsOffertes,
   divinitesDeLaCarriere,
   equipementManquant,
   equiperDuPlan,
@@ -769,6 +775,7 @@ export {
   type AchatAuNoyau,
   type CanalDAchat,
   type CibleDuPas,
+  type ConditionDuNiveau,
   type EtapeDuPlan,
   type Exigence,
   type OffreDAchat,
@@ -811,8 +818,8 @@ export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
-export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
-export { escaleEnVue } from './escaleEnVue';
+export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
+export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { seanceEnVue } from './seanceEnVue';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
@@ -826,7 +833,15 @@ export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voy
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
-export { interludeEnVue, libelleDuDepot, type InterludeEnVue } from './interludeEnVue';
+export {
+  forcesAPreparer,
+  interludeEnVue,
+  libelleDuDepot,
+  lieuDeLActivite,
+  banqueDInterlude,
+  type InterludeEnVue,
+  type LieuDInterlude,
+} from './interludeEnVue';
 export { RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
@@ -885,6 +900,7 @@ export {
 } from './creation/engagement';
 export { creationDuSiege, refusDOuvrirLaCreation } from './creation/creationEnCours';
 export {
+  composantsOfferts,
   gesteDAchatDuSort,
   partieEnCours,
   refusDEngager,

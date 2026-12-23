@@ -20,7 +20,7 @@ function mageRiche() {
 describe('composantsOfferts — l’offre de la fiche est le verdict du geste (LDB 46 l.107-113)', () => {
   it('offre exactement les Sorts connus que le refus ne refuse pas', () => {
     const hero = mageRiche();
-    const offerts = composantsOfferts(hero).map((sp) => sp.id);
+    const offerts = composantsOfferts(hero).filter((o) => o.refus === null).map((o) => o.id);
     expect(offerts).toEqual(CONNUS.filter((id) => refusAchatDeComposant(hero, id) === null));
     expect(offerts).toEqual(['mur-de-feu', 'allure-demoniaque']);
   });

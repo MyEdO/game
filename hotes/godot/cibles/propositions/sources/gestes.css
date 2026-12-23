@@ -27,7 +27,7 @@
 /* le cartouche de titre de l'écran, au coin haut-gauche */
 #titre{left:24px;top:20px}
 
-/* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde (`tableDApercu`) */
+/* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde (`Kit.tableDApercu`) */
 .apercu .defile.table{height:125px}
 /* la plaque des maquettes est un bloc ; seule dans sa place (`places`), elle en prend la largeur */
 button.plaque{display:block}

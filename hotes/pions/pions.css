@@ -141,11 +141,11 @@
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: anneau 1.4s ease-in-out infinite; }
 @keyframes anneau { 50% { fill: rgba(255,226,166,.6); } }
-.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
-.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.trajet.choisie line { stroke-width: 5; }
-.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
+g.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+g.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
+g.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
+g.trajet.choisie line { stroke-width: 5; }
+g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
 .carte-du-monde .rencontre { cursor: pointer; }
 .carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: rencontre 1.6s ease-in-out infinite; }
 .carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -179,6 +179,8 @@
 .fiche-de-la-carte .aucun { margin: 0; }
 .fiche-de-la-carte .gestes { justify-content: flex-start; }
 .fiche-de-la-carte .ligne-de-liste > svg { flex: none; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste { height: auto; min-height: 44px; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste > .n { white-space: normal; }
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
 
@@ -239,9 +241,10 @@
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 5px;
   max-width:100%; flex:1 1 auto;
 }
-.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; }
+/* des noms : jamais coupés dans un mot, à la ligne quand leur rangée ne les tient plus */
+.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; flex-wrap:wrap; }
 .barre-du-tour .reglage-du-jet .segments button {
-  white-space:normal; overflow-wrap:anywhere; min-width:0; letter-spacing:0; padding:3px 6px;
+  flex:1 1 80px; min-width:min-content; white-space:normal; letter-spacing:0; padding:3px 6px;
 }
 .barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
 .barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
