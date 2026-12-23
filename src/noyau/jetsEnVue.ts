@@ -548,7 +548,7 @@ export interface DetailDEquipage {
  * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
  */
 export interface DetailDeChute {
-  /** La table de hauteur de chute d'où vient la hauteur (`ship-criticals.json#tablesDeChute`), absente pour une hauteur
+  /** La table de hauteur de chute d'où vient la hauteur (`tables-de-coque.json › tablesDeChute`), absente pour une hauteur
    *  donnée en mètres. */
   table?: FaitDeChute['table'];
 }

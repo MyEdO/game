@@ -51,6 +51,9 @@ import {
   milieux,
   propulsions,
   voiesDeDeplacement,
+  localisationsDeCoque,
+  tablesDeCoque,
+  critiquesDeCoque,
   lisieres,
   profilsDeVoyage,
   plansDeCarriere,
@@ -206,9 +209,7 @@ const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
   | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
-  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
-  | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
-  | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
+  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage';
 
 function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): CollectionDuDataset[K] {
   const { fichier, chemin } = DATASET_DE_LA_CATEGORIE[cle];
@@ -228,7 +229,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, propulsions, voiesDeDeplacement, lisieres, profilsDeVoyage, croissances, jauges, contacts, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, croissances, jauges, contacts, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -279,18 +280,6 @@ const ARRAYS = {
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
-  // #157 (suite) : jeux de Critiques de coque — MDG 13 (navire) / MSRC 7 (fluvial) — nichés PAR
-  // Localisation dans LEUR fichier (même patron que `criticals.json` ci-dessus).
-  shipCriticalsCargaison: collectionVivanteDeVoyage('shipCriticalsCargaison'),
-  shipCriticalsGreement: collectionVivanteDeVoyage('shipCriticalsGreement'),
-  shipCriticalsCoque: collectionVivanteDeVoyage('shipCriticalsCoque'),
-  shipCriticalsAvirons: collectionVivanteDeVoyage('shipCriticalsAvirons'),
-  shipCriticalsEquipements: collectionVivanteDeVoyage('shipCriticalsEquipements'),
-  riverCriticalsGreement: collectionVivanteDeVoyage('riverCriticalsGreement'),
-  riverCriticalsAvirons: collectionVivanteDeVoyage('riverCriticalsAvirons'),
-  riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
-  riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
-  riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
   // Longs voyages en mer (MDG 15) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
   // frères NICHÉS dans `sea-events.json`.
   seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,

@@ -1,3 +1,5 @@
+import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
+import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
 import {
@@ -35,10 +37,7 @@ import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { makeRNG } from '../engine/dice';
-import {
-  appliquerCritiqueDeNavire, lireCritiqueDeNavire, shipCritEntryCodexCategory, shipLocationLabel, type CritiqueDeCoque, type CritiqueDuNavire,
-} from '../engine/shipCritical';
-import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, type ShipCritTable } from '../data/schemas/catalogue/shipCriticals';
+import { appliquerCritiqueDeNavire, type CritiqueDeCoque, type CritiqueDuNavire } from '../engine/shipCritical';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
@@ -239,7 +238,7 @@ describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.485 ; LD
 describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it('sa hauteur, et la table d’où elle vient', () => {
-    const table = garanti(jeuDesCritiquesMaritimes(catalogueDuProcessus()).tablesDeChute?.[0], 'chute', 'table de hauteur');
+    const table = garanti(findFallTable('tomberDuGreement', catalogueDuProcessus()), 'chute', 'table de hauteur');
     expect([
       redigerLEntree(entreeDeFait(heros(), { genre: 'chute', ...sur, valeur: 4 })),
       redigerLEntree(entreeDeFait(heros(), { genre: 'chute', ...sur, valeur: 6, table: { id: table.id } })),
@@ -636,23 +635,22 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
 });
 
 describe('le journal rédige un Critique de coque (#4574)', () => {
-  const maritime = jeuDesCritiquesMaritimes(catalogueDuProcessus());
-  const coqueMaritime = shipCritEntryCodexCategory(maritime, 'coque');
+  const RANGEES = 'rangeesDeCritiqueDeCoque';
   /** Un Critique de coque dont la rangée est un id que le Codex ne connaît pas : il se dit tel quel. */
   const critique = (sur: Partial<CritiqueDeCoque> = {}): EntreeDuJournal =>
-    ({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque', rangee: { category: coqueMaritime, id: 'rangee-de-test' }, ...sur } });
+    ({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque', rangee: { category: RANGEES, id: 'rangee-de-test' }, ...sur } });
   const coque = () => inanimateCombatant({ id: 'coque', refId: 'diligence', label: 'Coque', bodyShape: 'vehicule', hull: { e: 45, woundsB: 50 } });
   const lignes = (entrees: readonly EntreeDuJournal[]): (string | null)[] => entrees.map(redigerLEntree);
-  /** Les rangées du jeu maritime livré, chacune avec sa Localisation. */
-  const rangeesMaritimes = (Object.entries(maritime.tables) as [ShipCritKey, ShipCritTable][]).flatMap(([loc, table]) => table.map((rangee) => ({ loc, rangee })));
+  /** Les rangées de la table maritime livrée, chacune avec sa Localisation. */
+  const rangeesMaritimes = rangeesDeCritiqueDeCoque(catalogueDuProcessus()).flatMap(({ document, rangee }) => (document.tables.includes('navire') ? [{ loc: document.localisation.id, rangee }] : []));
 
   it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 13 l.664/696)', () => {
     expect(redigerLEntree(critique())).toBe('Critique navire (coque) : rangee-de-test.');
     expect(redigerLEntree(critique({ eclats: 4 }))).toBe('Critique navire (coque) : rangee-de-test — Éclats 4.');
-    expect(redigerLEntree(critique({ rangee: { category: coqueMaritime, id: 'rangee !' } }))).toBe('Critique navire (coque) : rangee !');
+    expect(redigerLEntree(critique({ rangee: { category: RANGEES, id: 'rangee !' } }))).toBe('Critique navire (coque) : rangee !');
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.loc !== 'coque' && !/[!?…]$/.test(r.rangee.label)), 'maritime', 'rangée hors coque sans ponctuation forte');
-    expect(redigerLEntree(critique({ localisation: loc, rangee: { category: shipCritEntryCodexCategory(maritime, loc), id: rangee.id } })))
-      .toBe(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label}.`);
+    expect(redigerLEntree(critique({ localisation: loc, rangee: { category: RANGEES, id: rangee.id } })))
+      .toBe(`Critique navire (${refLabel('localisationsDeCoque', { id: loc })}) : ${rangee.label}.`);
     expect(tonDeLEntree(critique())).toBe('neutre');
   });
 
@@ -660,21 +658,19 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.rangee.shrapnel), 'maritime', 'rangée à Éclats');
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
-      const tire = lireCritiqueDeNavire(loc, rangee.min);
-      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
+      const tire = critiqueLu('navire', loc, rangee.min ?? null);
+      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { shrapnelHit: [], ...(equipageEpargne ? { equipageEpargne } : {}) });
       expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures'), `${cas} : personne n’est touché`).toEqual([]);
       expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
-      expect(lignes(out.lines), cas).toContain(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
+      expect(lignes(out.lines), cas).toContain(`Critique navire (${refLabel('localisationsDeCoque', { id: loc })}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
     }
   });
 
-  it('une seule source : la rangée dite est celle du jeu de la coque au tirage', () => {
-    const fluvial = jeuDesCritiquesFluviales(catalogueDuProcessus());
-    const premiere = garanti(fluvial.tables.coque?.[0], fluvial.id, 'rangée de coque du jeu fluvial');
-    const tire = lireCritiqueDeNavire('coque', null, fluvial);
-    expect(tire.critique.rangee).toEqual({ category: shipCritEntryCodexCategory(fluvial, 'coque'), id: premiere.id });
-    expect(tire.critique.rangee.category).not.toBe(coqueMaritime);
-    expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${shipLocationLabel('coque')}) : ${premiere.label}`);
+  it('une seule source : la rangée dite est celle de la table de la coque au tirage', () => {
+    const tire = critiqueLu('navire-fluvial', 'coque', null);
+    const [premiere] = critiquesDe('navire-fluvial', 'coque').document.entries;
+    expect(tire.critique.rangee).toEqual({ category: RANGEES, id: premiere.id });
+    expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${refLabel('localisationsDeCoque', { id: 'coque' })}) : ${premiere.label}`);
   });
 
   it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 13 l.584 ; MSRC 07 l.70, l.94)', () => {
@@ -687,9 +683,9 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
     // @ts-expect-error le marin exposé ne porte aucune rangée : rien n'est résolu sur la coque (MDG 13 l.584)
-    const marinEtRangee: CritiqueDuNavire = { localisation: 'equipage', marin: fixtureText('Marin'), rangee: { category: coqueMaritime, id: 'rangee-de-test' } };
+    const marinEtRangee: CritiqueDuNavire = { localisation: 'equipage', marin: fixtureText('Marin'), rangee: { category: RANGEES, id: 'rangee-de-test' } };
     // @ts-expect-error un Critique de coque ne nomme aucun marin
-    const coqueEtMarin: CritiqueDuNavire = { localisation: 'coque', rangee: { category: coqueMaritime, id: 'rangee-de-test' }, marin: fixtureText('Marin') };
+    const coqueEtMarin: CritiqueDuNavire = { localisation: 'coque', rangee: { category: RANGEES, id: 'rangee-de-test' }, marin: fixtureText('Marin') };
     expect([marinEtRangee, coqueEtMarin]).toHaveLength(2);
     // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
     const rangee: CritiqueDuNavire = { localisation: 'coque', rangee: 'rangee-de-test' };
@@ -1224,7 +1220,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     critiqueEcartee: [
       [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
-      [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'sansTable' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],

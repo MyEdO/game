@@ -23,6 +23,7 @@ import {
   type EntreeDuDataset,
 } from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { rangeesDeCritiqueDeCoque, type CrewTarget, type ShipCritEntry } from '../../data/schemas/catalogue/shipCriticals';
 import { competencesLuesSous, poolDeSpecs, refLueSous, specCatalogOf } from '../../data/schemas/catalogue/ids';
 import { groupeDeRemedeDe, libelleDuGroupeDeRemedes, sujetDeLObjet } from '../../engine/remedesDuCommerce';
 import {
@@ -61,6 +62,8 @@ import { file as fichierConstructionNavale } from '../../data/schemas/defs/ship-
 import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schemas/defs/buildings';
 import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } from '../../data/schemas/defs/modeles-de-batiment';
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
+import { rigSchema } from '../../data/schemas/defs/vehicles';
+import { file as fichierTablesDeCoque } from '../../data/schemas/defs/tables-de-coque';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { z, ZodRecord } from 'zod';
@@ -125,7 +128,6 @@ import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDe
 import { file as fichierDefautsDeCompilation } from '../../data/schemas/defs/defauts-de-compilation';
 import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from '../../engine/flowCore';
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/schemas/catalogue/criticals';
-import { file as fichierCritiquesDeNavire } from '../../data/schemas/defs/ship-criticals';
 import type { RuleValue } from '../../engine/policy';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod, PhenomenonScope } from '../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
@@ -942,23 +944,26 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
   };
 }
 
-type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
-type CibleDeLEquipage = NonNullable<CritiqueDeNavire['crewHit']>['crewTarget'];
 
-function crewTargetLabel(cible: CibleDeLEquipage, cat: Catalogue): string {
+function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
   if ('poste' in cible) return tr('codex.crewTarget.poste', { familles: cible.poste.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
   if ('role' in cible) return refLabelAuCatalogue('crewRoles', cible.role, undefined, cat);
   return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 
-function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catalogue): CodexItem {
+/** La bande d'une rangée au dé de son tableau de Critiques ; aucune sans dé. */
+const bandeDuCritique = ({ die }: EntreeDuDataset<'critiquesDeCoque'>, { min, max }: ShipCritEntry): string | undefined =>
+  die && min !== undefined && max !== undefined ? bandeAuDe(deDeLaTableTiree({ die }), min, max) : undefined;
+
+function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: ShipCritEntry, cat: Catalogue): CodexItem {
   const ch = e.crewHit;
   const jet: FlowTest | undefined = ch?.test?.test;
   // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
   const difficulte = jet?.difficulty;
   const sujet = jet && (testSkillLabelAuCatalogue(jet, cat) ?? '');
-  return depuisEnveloppe(e, {
-    sub: de ? bandeAuDe(de, e.min, e.max) : undefined,
+  return depuisEnveloppe({ id: e.id, label: e.label, source: document.source, maison: document.maison }, {
+    group: document.label,
+    sub: bandeDuCritique(document, e),
     desc: e.note,
     meta: facts(
       typeof e.shrapnel === 'number' ? fact(tr('codex.fiche.eclatsIndice'), e.shrapnel) : null,
@@ -980,13 +985,6 @@ function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catal
       ch ? passiveSection(ch.test ? spellOps(ch.test.echec, 'target') : ch.ops, ch.test ? tr('codex.fiche.consequenceEchecDuTest') : tr('codex.fiche.consequenceCertaine'), cat) : null,
     ),
   }, cat);
-}
-
-function fichesDeCritiquesDeNavire(cle: Extract<CleCodex, `shipCriticals${string}`>, cat: Catalogue): CodexItem[] {
-  const tableau = cat[fichierCritiquesDeNavire];
-  if (!tableau) return [];
-  const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => shipCritEntryItem(e, de, cat));
 }
 
 function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | undefined, cat: Catalogue): CodexItem {
@@ -2126,9 +2124,58 @@ const CODEX_SPECS = {
     label: 'codex.fiche.voiesDeDeplacement', genre: 'codex.genre.voiesDeDeplacement', group: 'monde',
     // MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756
     build: (bibliotheque, cat) => collectionDuCatalogue('voiesDeDeplacement', cat).map((v) => depuisEnveloppe(v, {
-      meta: facts(fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure))),
+      meta: facts(
+        fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),
+        fact(tr('codex.genre.tablesDeCoque'), v.tableDeCoque && refLabelAuCatalogue('tablesDeCoque', v.tableDeCoque, undefined, cat)),
+      ),
       sections: sections(...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),
     }, cat)),
+  },
+  localisationsDeCoque: {
+    label: 'codex.fiche.localisationsDeCoque', genre: 'codex.genre.localisationsDeCoque', group: 'effets',
+    build: (bibliotheque, cat) => collectionDuCatalogue('localisationsDeCoque', cat).map((l) => depuisEnveloppe(l, {
+      sections: sections(...reverseSections('localisationsDeCoque', l.id, bibliotheque, cat)),
+    }, cat)),
+  },
+  tablesDeCoque: {
+    label: 'codex.fiche.tablesDeCoque', genre: 'codex.genre.tablesDeCoque', group: 'effets',
+    build: (bibliotheque, cat) => {
+      const lieu = (ref: { id: string }) => refLabelAuCatalogue('localisationsDeCoque', ref, undefined, cat);
+      return collectionDuCatalogue('tablesDeCoque', cat).map((table) => depuisEnveloppe(table, {
+        meta: facts(
+          fact(tr('codex.fiche.regleACritiqueZero'), valeurFR(fichierTablesDeCoque, 'critiqueAZero', table.critiqueAZero)),
+          fact(tr('codex.fiche.localisationParDefaut'), table.parDefaut && lieu(table.parDefaut)),
+        ),
+        sections: sections(
+          table.tirage && {
+            title: tr('codex.fiche.tirageDeLaLocalisation'), layout: 'list',
+            rows: table.tirage.selon === 'aucun'
+              ? table.tirage.entries.map((r) => ({ t: 'kv', k: fourchette(r.min, r.max, 100), v: lieu(r.localisation) } as CodexRow))
+              : table.tirage.entries.map((r) => ({ t: 'kv', k: fourchette(r.min, r.max, 100), v: rigSchema.options.map((rig) => `${libelleDeValeur(rigSchema, rig)} : ${lieu(r[rig])}`).join(' · ') } as CodexRow)),
+          },
+          passiveSection(table.shrapnelHit, tr('codex.fiche.eclatsIndice'), cat),
+          ...reverseSections('tablesDeCoque', table.id, bibliotheque, cat),
+        ),
+      }, cat));
+    },
+  },
+  critiquesDeCoque: {
+    label: 'codex.fiche.critiquesDeCoque', genre: 'codex.genre.critiquesDeCoque', group: 'effets',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('critiquesDeCoque', cat).map((d) => depuisEnveloppe(d, {
+      meta: facts(
+        fact(tr('codex.genre.localisationsDeCoque'), refLabelAuCatalogue('localisationsDeCoque', d.localisation, undefined, cat)),
+        fact(tr('codex.fiche.tablesDeCoque'), d.tables.map((id) => refLabelAuCatalogue('tablesDeCoque', { id }, undefined, cat)).join(' · ')),
+      ),
+      sections: sections({
+        title: tr('codex.fiche.rangeesDeCritiqueDeCoque'), layout: 'list',
+        rows: d.entries.map((r) => ({ t: 'ref', category: 'rangeesDeCritiqueDeCoque', id: r.id, label: r.label, show: r.label, badge: bandeDuCritique(d, r) } as CodexRow)),
+      }),
+    }, cat)),
+  },
+  rangeesDeCritiqueDeCoque: {
+    ordre: 'livre', label: 'codex.fiche.rangeesDeCritiqueDeCoque', genre: 'codex.genre.rangeesDeCritiqueDeCoque', group: 'effets',
+    // Vue en LECTURE des rangées ; édition = catégorie « Tableaux de Critiques de coque » (source unique).
+    build: (_bibliotheque, cat) => rangeesDeCritiqueDeCoque(cat).map(({ document, rangee }) => shipCritEntryItem(document, rangee, cat)),
   },
   factions: {
     label: 'codex.fiche.factions', genre: 'codex.genre.factions', group: 'monde',
@@ -2688,46 +2735,6 @@ const CODEX_SPECS = {
       const de = deDeTirageDe<typeof problemesDeVehicule>(tableau);
       return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
     },
-  },
-  shipCriticalsCargaison: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireCargaison', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsCargaison', cat),
-  },
-  shipCriticalsGreement: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireGreement', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsGreement', cat),
-  },
-  shipCriticalsCoque: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireCoque', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsCoque', cat),
-  },
-  shipCriticalsAvirons: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireAvirons', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsAvirons', cat),
-  },
-  shipCriticalsEquipements: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireEquipements', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsEquipements', cat),
-  },
-  riverCriticalsGreement: {
-    label: 'codex.fiche.critiquesFluviauxGreement', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsGreement', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsAvirons: {
-    label: 'codex.fiche.critiquesFluviauxRames', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsAvirons', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsGouvernail: {
-    label: 'codex.fiche.critiquesFluviauxGouvernail', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsGouvernail', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsCoque: {
-    label: 'codex.fiche.critiquesFluviauxCoque', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsCoque', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsSuperstructure: {
-    label: 'codex.fiche.critiquesFluviauxSuperstructure', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsSuperstructure', cat).map((e) => shipCritEntryItem(e, null, cat)),
   },
   jauges: {
     label: 'codex.fiche.jauges', genre: 'codex.genre.jauges', group: 'effets',

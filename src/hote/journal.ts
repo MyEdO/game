@@ -24,7 +24,6 @@ import {
   activiteDeMecenat,
   designeDe,
   DIFFICULTE_PAR_DEFAUT,
-  shipLocationLabel,
   SIZE_LABEL,
   libelleDeSequelle,
   traumaFicheById,
@@ -98,6 +97,7 @@ import {
   type SeaWeather,
   type WindDirection,
 } from '../noyau/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -908,10 +908,10 @@ function texteDuCritique(c: CritiqueDuCombattant): string {
  *  repli d'un coup à l'Équipage sans marin exposé (MSRC 07 l.70), sa Localisation, sa rangée, l'Indice d'Éclats qui
  *  s'applique, les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
 function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
-  if ('marin' in c) return t('shipCrit.crewExpose', { name: c.marin });
-  const phrase = t('shipCrit.line', { loc: shipLocationLabel(c.localisation), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
+  if (c.marin !== undefined) return t('shipCrit.crewExpose', { name: c.marin });
+  const phrase = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: c.localisation }), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
   return [
-    ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: shipLocationLabel(c.localisation) })] : []),
+    ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: refLabel('localisationsDeCoque', { id: c.localisation }) })] : []),
     ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
     ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('stations', { id }) })),
   ].join(' ');
@@ -1378,7 +1378,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
     case 'chute': return f.table
-      ? t('journal.chute.table', { name, m: f.valeur, table: findFallTable(f.table.id)?.label ?? f.table.id })
+      ? t('journal.chute.table', { name, m: f.valeur, table: findFallTable(f.table.id, catalogueDuProcessus())?.label ?? f.table.id })
       : t('journal.chute', { name, m: f.valeur });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);
     case 'aideMedicale': return t('tra.medicalAid', { name });

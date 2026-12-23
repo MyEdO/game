@@ -214,7 +214,6 @@ import {
   fireScheduledEffects,
 } from './combatEffects';
 import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
-import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
   expositionDue,
@@ -514,7 +513,7 @@ export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<Campai
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 
-const VOIE_D_EAU = 'voie-d-eau';
+export const VOIE_D_EAU = 'voie-d-eau';
 
 /** MDG 13 l.670-676, l.740-744 */
 function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catalogue): number {
@@ -2109,7 +2108,7 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 /** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
 function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
   if (!step.result || step.result.success) return;
-  return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation as ShipCritKey] }) };
+  return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation] }) };
 }
 
 /** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
@@ -2233,7 +2232,7 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): Applique 
     set({ vessel: { ...get().vessel!, upgrades: (get().vessel!.upgrades ?? []).filter((u) => entreeDe('navalTraits', u.id, get().catalogue)?.apporte?.propulsion.id !== enPanne) } });
   }
   const avant = comptePorteursDeSuite(get());
-  if (panne.hullCritical) applique.push(...ouvrirLesCritiques(get, set, { file: ['coque'] }));
+  if (panne.hullCritical) applique.push(...ouvrirLesCritiques(get, set, { file: ['parDefaut'] }));
   const signal = comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
   // MDG 12 l.326-328
   if (panne.failDamage && auMoteur) {

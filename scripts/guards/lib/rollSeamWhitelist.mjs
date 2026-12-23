@@ -203,7 +203,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/possessionsFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7588': ['possessionGrantsFromRefs'] } }],
   ['src/noyau/pursuitFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/restFlow.ts', { n: 5, kind: 'dette', porteurs: { '#1474': ['restRecovery'], '#6539': ['applyDiseaseEnd', 'differerLeTestDeFin', 'rng.int'], '#7587': ['applyOps'] } }],
-  ['src/noyau/riverVoyageFlow.ts', { n: 7, kind: 'dette', porteurs: { '#7080': ['appliquerCritiqueDeNavire', 'deMonde', 'resolveRiverImpact', 'rollBarrage', 'rollRiverWind', 'tickRiverWindDay', 'tirer'] } }],
+  ['src/noyau/riverVoyageFlow.ts', { n: 6, kind: 'dette', porteurs: { '#7080': ['deMonde', 'resolveRiverImpact', 'rollBarrage', 'rollRiverWind', 'tickRiverWindDay', 'tirer'] } }],
   ['src/noyau/seaVoyageFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#6539': ['applyContraction'], '#7080': ['deMonde', 'resolveFastVoyage', 'rollCourseChange', 'rollDaysToNextEvent', 'rollPortEvent', 'rollSeaWeather', 'rollWindDirection', 'tickWindForceDay', 'tirer'], '#7587': ['applyOps', 'resolveFormula'] } }],
   ['src/noyau/sequenceCore.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/monde/shipCollision.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],

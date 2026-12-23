@@ -99,7 +99,6 @@ import {
   idDIconeSchema,
   enumNomme,
   genreDExpositionSchema,
-  shipLocationSchema,
   exposureLevelSchema,
   formulaSchema,
   formuleNommee,
@@ -1528,7 +1527,7 @@ const DECLARATIONS_D_OPS = {
     },
   }),
   /** `shipCritical` — MDG 15 l.153 ; `equipageEpargne` : MDG 15 l.49-51 */
-  shipCritical: nommerChamps(z.strictObject({ op: z.literal('shipCritical'), location: z.union([shipLocationSchema, z.literal('aleatoire')]), count: formulaSchema, equipageEpargne: z.literal(true).optional() }), { op: { label: "opération"  }, location: { label: "localisation" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
+  shipCritical: nommerChamps(z.strictObject({ op: z.literal('shipCritical'), location: z.union([ref('localisationDeCoque'), z.literal('aleatoire')]), count: formulaSchema, equipageEpargne: z.literal(true).optional() }), { op: { label: "opération"  }, location: { label: "localisation" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
   /** `navireMod` — MDG 15 l.184-185, l.187-188, l.228, l.229 */
   navireMod: nommerChamps(z.strictObject({
     op: z.literal('navireMod'),
@@ -3656,6 +3655,8 @@ export const cibleDeRoleSchema = nommerChamps(z.strictObject({ role: ref('crewRo
  *  (`EffectOp.on`, `CibleDeVolontaires`). MDG 15 l.196 */
 export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaires: z.string().min(1) }), { volontaires: { label: "volontaires" , texte: { regime: "designation"} } });
 
+const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait à la coque et à son équipage', ticket: 7491 };
+
 /**
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
  * d'autre :
@@ -3668,8 +3669,10 @@ export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaire
  * (`Combatant.station` / `Combatant.shipRole`) — jamais une inférence par Compétence.
  */
 export const crewTargetSchema = z.union([
-  nommerChamps(z.strictObject({ poste: nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }) }), { poste: { label: "poste" } }),
-  nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),
+  structureDuDomaine(nommerChamps(z.strictObject({
+    poste: structureDuDomaine(nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }), DU_CRITIQUE_DE_COQUE),
+  }), { poste: { label: "poste" } }), DU_CRITIQUE_DE_COQUE),
+  structureDuDomaine(nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }), DU_CRITIQUE_DE_COQUE),
   cibleDeRoleSchema,
 ]);
 
@@ -4360,7 +4363,7 @@ function construire<R extends Regimes>(regimes: R) {
    * ops CERTAINES (`ops` — MSRC 07 l.82, où le livre n'appelle aucun jet). Les deux clefs sont
    * EXCLUSIVES.
    */
-  const shipCrewHit = marquerProduit(nommerChamps(z
+  const shipCrewHit = structureDuDomaine(marquerProduit(nommerChamps(z
     .strictObject({
       crewTarget: crewTargetSchema,
       test: noeudTest(flow, { difficulteRequise: true, echecSeulServi: 'plat' }).optional(),
@@ -4373,10 +4376,10 @@ function construire<R extends Regimes>(regimes: R) {
           message: 'un coup à l’équipage porte SOIT une épreuve (`test`) SOIT une conséquence certaine (`ops`) — jamais les deux, jamais aucune.',
         });
       }
-    }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
+    }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit'), DU_CRITIQUE_DE_COQUE);
 
   /** MDG 13 l.718 */
-  const reparationDeVoile = marquerProduit(nommerChamps(z.strictObject({
+  const reparationDeVoile = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
     testType: ref('crewTestType'),
     difficulty: difficultySchema,
     dr: z.number().int().positive(),
@@ -4386,12 +4389,13 @@ function construire<R extends Regimes>(regimes: R) {
     difficulty: { label: 'Difficulté' },
     dr: { label: 'DR requis' },
     facteur: { label: 'Part de la vitesse normale' },
-  }), 'construire', 'reparationDeVoile');
+  }), 'construire', 'reparationDeVoile'), DU_CRITIQUE_DE_COQUE);
 
-  /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — entrée d100 de Critique de coque, partagée par
-   *  `ship-criticals` (navale) et `river-criticals` (fluviale). */
-  const shipCritEntry = marquerProduit(nommerChamps(z.strictObject({
-    ...plageSchema.shape,
+  /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — une rangée de Critique de coque, à fourchette quand
+   *  sa table se tire. MDG 13 l.694-766 ; MSRC 07 l.72-94 */
+  const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+    min: plageSchema.shape.min.optional(),
+    max: plageSchema.shape.max.optional(),
     id: z.string(),
     label: z.string(),
     ops: executeesDe(gameOp).optional(),
@@ -4400,8 +4404,10 @@ function construire<R extends Regimes>(regimes: R) {
     shrapnel: z.number().optional(),
     hullCrits: tirageSchema.optional(),
     crewHit: shipCrewHit.optional(),
+    /** MSRC 07 l.94 */
+    sansAvarie: z.literal(true).optional(),
     note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/ship-criticals.ts:schema"}} } }), 'construire', 'shipCritEntry');
+  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

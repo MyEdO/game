@@ -19,6 +19,7 @@ const trait = (id: string, champs: Partial<Trait> = {}): Trait => ({ id, type: '
  *  pont, le sabord de son bordé (1, 0) et la case `m` que l'Amélioration `test-hune` relève à la hauteur de `n`. */
 const navire: Navire = {
   id: 'navire-de-test', type: 'vehicles', label: 'Navire de test', source, voies: [{ voie: { id: 'maritime' } }],
+  propulsions: [{ propulsion: { id: 'avirons' }, m: 1, crew: 1 }],
   ponts: [
     [
       ['+-+-+-+', '|c c c|', '+ + + +', '|cHt c|', '+-+-+-+'].join('\n'),

@@ -99,7 +99,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['scene.entities[].facing + props.places[].facing (Dir8)', dir8Schema, {
     N: 'Nord', NE: 'Nord-Est', E: 'Est', SE: 'Sud-Est', S: 'Sud', SO: 'Sud-Ouest', O: 'Ouest', NO: 'Nord-Ouest',
   }],
-  ['ship-construction.size + sea-perils.min|maxSize + ship-criticals.tailles[]', shipSizeSchema, {
+  ['ship-construction.size + sea-perils.min|maxSize + tables-de-coque.tailles[]', shipSizeSchema, {
     minuscule: 'Minuscule', 'tres-petite': 'Très petite', petite: 'Petite', moyenne: 'Moyenne',
     grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse',
   }],

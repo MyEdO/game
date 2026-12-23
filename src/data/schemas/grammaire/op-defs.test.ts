@@ -303,7 +303,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     const fantome = parserSousCatalogue(gameOpSchema, { ...op, hauteur: { table: { id: 'table-fantome-1468' } } }, catalogueDuProcessus());
     expect(fantome.error?.issues).toContainEqual(expect.objectContaining({
       path: ['hauteur', 'table', 'id'],
-      message: 'GameOp « fall » : « table-fantome-1468 » est absent du catalogue des tables de hauteur de chute (ship-criticals.json#tablesDeChute).',
+      message: 'GameOp « fall » : « table-fantome-1468 » est absent du catalogue des tables de hauteur de chute (tables-de-coque.json#[navire].tablesDeChute).',
     }));
   });
 

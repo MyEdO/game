@@ -153,6 +153,9 @@ import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as propulsionsDef from './schemas/defs/propulsions';
 import type * as voiesDeDeplacementDef from './schemas/defs/voies-de-deplacement';
+import type * as localisationsDeCoqueDef from './schemas/defs/localisations-de-coque';
+import type * as tablesDeCoqueDef from './schemas/defs/tables-de-coque';
+import type * as critiquesDeCoqueDef from './schemas/defs/critiques-de-coque';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -274,6 +277,9 @@ import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
 import propulsionsJson from './propulsions.json';
 import voiesDeDeplacementJson from './voies-de-deplacement.json';
+import localisationsDeCoqueJson from './localisations-de-coque.json';
+import tablesDeCoqueJson from './tables-de-coque.json';
+import critiquesDeCoqueJson from './critiques-de-coque.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
@@ -452,6 +458,8 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // La RANGÉE tirée d'une table de Critiques de coque : le foyer du coup à l'équipage (`crewHit.test`). MSRC 07 l.78
+  rangeesDeCritiqueDeCoque: (id) => critiquesDeCoque.some((d) => d.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
@@ -878,7 +886,7 @@ export const matieresDe = <D extends MaterialDomain>(domain: D): MatiereDe<D>[] 
  *  s'importer l'une l'autre. Lecture VIVANTE, comme `matieresDe`. */
 export const matieresCouvrantes = (): RoofMaterialDef[] => matieresDe('roof').filter((m) => m.couverture);
 
-/** Les tables de Localisation des coups (`localisation.json`) : personnage par forme de corps, navire, navire fluvial. */
+/** Les tables de Localisation des coups (`localisation.json`), par forme de corps. */
 export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisationJson);
 /** Lumière, visibilité et météo des regards Godot. */
 export const ambiance = datasetDe<typeof ambianceDef>(ambianceJson);
@@ -1124,6 +1132,12 @@ export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
 export const propulsions = datasetDe<typeof propulsionsDef>(propulsionsJson);
 /** Ce qui porte un trajet et une coque (`voies-de-deplacement.json`, #7491). */
 export const voiesDeDeplacement = datasetDe<typeof voiesDeDeplacementDef>(voiesDeDeplacementJson);
+/** Où porte un coup sur une coque (`localisations-de-coque.json`, #7491). */
+export const localisationsDeCoque = datasetDe<typeof localisationsDeCoqueDef>(localisationsDeCoqueJson);
+/** Les tables qui tirent la localisation d'un coup sur une coque (`tables-de-coque.json`, #7491). */
+export const tablesDeCoque = datasetDe<typeof tablesDeCoqueDef>(tablesDeCoqueJson);
+/** Les Critiques de chaque localisation de coque (`critiques-de-coque.json`, #7491). */
+export const critiquesDeCoque = datasetDe<typeof critiquesDeCoqueDef>(critiquesDeCoqueJson);
 /** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */

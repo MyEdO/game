@@ -101,7 +101,7 @@ const CAT = catalogueDeTest({
     windTickThreshold: 1, windTicksPerDay: 1,
     roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
     effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
-    affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+    affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
     encalmine: { currentM: 0, towM: 0, towManDR: 0 },
   },
   'sea-perils.json': {
@@ -126,12 +126,10 @@ const CAT = catalogueDeTest({
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
   },
-  'ship-criticals.json': {
-    id: 'critiques-de-l-atelier', type: 'ship-criticals', label: 'Critiques de l’atelier',
-    die: DE, shrapnelHit: [], replisSansExpose: { cible: 'coque' },
+  'tables-de-coque.json': [{
+    id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
-    tables: { avirons: [], cargaison: [], coque: [], equipements: [], greement: [] },
-  },
+  }],
   'tables.json': [{
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,

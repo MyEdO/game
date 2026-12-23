@@ -19,6 +19,7 @@
  * il doit apparaitre. Y'a pas de "classe spéciale" si je suis a l'initiative, que je le subit, face a
  * un adversaire ou face a ... une maladie ».
  */
+import { critiquesDe } from '../engine/shipCritical.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -37,7 +38,6 @@ import type { Combatant, EffectSource } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { findTalentById, spells } from '../data';
-import { SHIP_CRITICAL_TABLES } from '../data/shipCriticals';
 import { desDuTest } from '../engine/dice.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -311,7 +311,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     // `subi` ne transporte que ce qui se résout par ID. Une branche qui exige une COQUE (op `fall` d'un
     // Critique de navire) n'a pas sa place derrière la modale : sa porte est `bandeTriggeredTest`, qui
     // tient la coque au site. Reprise sans elle → fail-fast NOMMÉ, jamais une hauteur tirée dans le vide.
-    const node = SHIP_CRITICAL_TABLES.greement.map((r) => r.crewHit?.test).find((t) => t !== undefined && JSON.stringify(t).includes('"fall"'));
+    const node = critiquesDe('navire', 'greement').document.entries.map((r) => r.crewHit?.test).find((t) => t !== undefined && JSON.stringify(t).includes('"fall"'));
     if (node === undefined) throw new Error('aucun nœud de Critique de coque à branche `fall` — le scan a glissé');
     const sujet = decor();
     routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Critique de coque' });

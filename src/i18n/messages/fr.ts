@@ -3493,7 +3493,7 @@ export const fr = {
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',
   'cf.equipageEpargne': "{name} : le Critique vise l'Équipage, que ce voyage épargne.",
-  'cf.coqueSansCritique': '{name} est un véhicule, pas un navire : il ne subit pas de Blessure Critique.',
+  'cf.coqueSansCritique': '{name} n’a pas de table de Critiques : il ne subit pas de Blessure critique.',
   'cf.critiqueImpenetrable': "L'armure Impénétrable de {name} ({loc}) ignore la Blessure critique du coup impair.",
   'cf.titreDuCritiqueDevie': 'Blessure Critique déviée',
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',
@@ -4268,11 +4268,6 @@ export const fr = {
   'fleuve.sansBarreur': "Aucun batelier à la barre — le fleuve emporte l'embarcation à sa guise.",
   'fleuve.chavirageSansBarreur': 'Sans barreur, le bateau se renverse sous le vent violent et coule.',
   'fleuve.navigation': 'Navigation',
-  // LOCALISATIONS de bateau : `shipLoc.*` (§ V8c₄, `engine/shipCritical.ts`) — le moteur en porte les HUIT,
-  // la navigation fluviale s'y branche (ses cinq en sont un sous-ensemble)… À UNE PRÈS : la table fluviale nomme
-  // « Rames » (MSRC 7 l.56, colonne Barque) ce que la maritime nomme « Avirons » (MDG 13 l.575-582).
-  // La variante par LIVRE se PRÉSERVE : clé locale au fluvial, surcharge nominative de cette entrée.
-  'fleuve.localisationRames': 'rames',
   'fleuve.cumulDeRedressement': '−5 cumulatif (Round {n})',
   'fleuve.modificateurDeDerive': 'Dérive',
   'fleuve.modificateurHorsDeControle': 'Hors de contrôle',
@@ -4584,22 +4579,9 @@ export const fr = {
   'exp.heatstruck': '{name} suffoque de chaleur — −10 {caracs}.',
   'exp.overwhelmed': '{name} est accablé — −10 {caracs}.',
 
-  // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
-  // pour les six navales, MSRC 7 pour gouvernail/superstructure). FOYER UNIQUE des huit : la
-  // navigation fluviale s'y branche (`riverLocLabel`), sans table propre. Minuscule :
-  // ces libellés se lisent DANS la phrase (« Critique au gréement »), jamais en tête de colonne.
-  'shipLoc.equipage': 'équipage',
-  'shipLoc.avirons': 'avirons',
-  'shipLoc.greement': 'gréement',
-  'shipLoc.coque': 'coque',
-  'shipLoc.equipements': 'équipements',
-  'shipLoc.cargaison': 'cargaison',
-  'shipLoc.gouvernail': 'gouvernail',
-  'shipLoc.superstructure': 'superstructure',
-
   // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). La ligne d'un
-  // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa Localisation
-  // par `shipLocationLabel`.
+  // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa localisation
+  // (`localisations-de-coque.json`).
   'shipCrit.critiquesDeCoque': 'Critiques de Coque supplémentaires',
   'shipCrit.line': 'Critique navire ({loc}) : {label}',
   'shipCrit.eclats': '{phrase} — Éclats {n}',
@@ -6594,6 +6576,10 @@ export const fr = {
   'codex.genre.profilsDeVoyage': 'Profil de voyage',
   'codex.genre.propulsions': 'Propulsion',
   'codex.genre.voiesDeDeplacement': 'Voie de déplacement',
+  'codex.genre.localisationsDeCoque': 'Localisation de coque',
+  'codex.genre.tablesDeCoque': 'Table de coque',
+  'codex.genre.critiquesDeCoque': 'Tableau de Critiques de coque',
+  'codex.genre.rangeesDeCritiqueDeCoque': 'Critique de coque',
   'codex.genre.qualites': 'Qualité',
   'codex.genre.rangeesTirees': 'Rangée tirée',
   'codex.genre.reglesDeJeu': 'Règle de jeu',
@@ -7054,6 +7040,13 @@ export const fr = {
   'codex.fiche.profilsDeVoyage': 'Profils de voyage',
   'codex.fiche.propulsions': 'Propulsions',
   'codex.fiche.voiesDeDeplacement': 'Voies de déplacement',
+  'codex.fiche.localisationsDeCoque': 'Localisations de coque',
+  'codex.fiche.tablesDeCoque': 'Tables de coque',
+  'codex.fiche.critiquesDeCoque': 'Tableaux de Critiques de coque',
+  'codex.fiche.rangeesDeCritiqueDeCoque': 'Critiques de coque',
+  'codex.fiche.regleACritiqueZero': 'Critique à 0 Blessure',
+  'codex.fiche.localisationParDefaut': 'Localisation par défaut',
+  'codex.fiche.tirageDeLaLocalisation': 'Localisation du coup (1d100)',
   'codex.fiche.periodeDeTravail': 'Période de travail',
   'codex.fiche.procedure': 'Procédure',
   'codex.fiche.contacts': 'Contacts',
@@ -7199,18 +7192,6 @@ export const fr = {
   'codex.fiche.problemesDeVehicule': 'Problèmes de véhicule',
   'codex.fiche.effetSurLeVehicule': 'Effet sur le véhicule',
   'codex.fiche.effetSurLesOccupants': 'Effet sur les occupants',
-  'codex.fiche.critiquesDeNavireCargaison': 'Critiques de navire — Cargaison',
-  'codex.fiche.critiquesDeNavire': 'Critiques de navire',
-  'codex.fiche.critiquesDeNavireGreement': 'Critiques de navire — Gréement',
-  'codex.fiche.critiquesDeNavireCoque': 'Critiques de navire — Coque',
-  'codex.fiche.critiquesDeNavireAvirons': 'Critiques de navire — Avirons',
-  'codex.fiche.critiquesDeNavireEquipements': 'Critiques de navire — Équipements',
-  'codex.fiche.critiquesFluviauxGreement': 'Critiques fluviaux — Gréement',
-  'codex.fiche.critiquesFluviaux': 'Critiques fluviaux',
-  'codex.fiche.critiquesFluviauxRames': 'Critiques fluviaux — Rames',
-  'codex.fiche.critiquesFluviauxGouvernail': 'Critiques fluviaux — Gouvernail',
-  'codex.fiche.critiquesFluviauxCoque': 'Critiques fluviaux — Coque',
-  'codex.fiche.critiquesFluviauxSuperstructure': 'Critiques fluviaux — Superstructure',
   'codex.fiche.jauges': 'Jauges',
   'codex.fiche.jaugeBase': 'Base',
   'codex.fiche.jaugeUneFois': 'Chaque facteur une seule fois',

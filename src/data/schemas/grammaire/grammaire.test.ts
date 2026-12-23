@@ -813,6 +813,10 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'jauges.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
+    // coques (#7491)
+    'critiques-de-coque.json · source',
+    'localisations-de-coque.json · source',
+    'tables-de-coque.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

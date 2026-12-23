@@ -403,16 +403,16 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     seedBattleRng(8);
     const issue = appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } }));
     expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThan(30);
-    expect((issue?.insert ?? []).map((s) => s.kind)).toContain('fleuveReparationDeBreche');
+    expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['fleuveReparationDeBreche']);
     expect(testsDeReparation(issue?.insert ?? [])).toEqual([]);
   });
 
   it('le calfatage d’une coque percée se joue à la Difficulté de la règle maison, réparateur piloté ou non (MSRC 7 l.115)', () => {
     composerLesRegles({ 'fleuve-reparation-temporaire-reparation-difficulte': 'tresDifficile' });
-    const percer = () => { seedBattleRng(8); return appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } })); };
-    expect(percer()?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche')?.difficulty).toBe('tresDifficile');
+    const percer = () => { seedBattleRng(8); set({ pendingCascade: null }); appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } })); return get().pendingCascade?.participants.map((s) => [s.kind, s.difficulty]); };
+    expect(percer()).toEqual([['fleuveReparationDeBreche', 'tresDifficile']]);
     set({ party: [{ ...get().party[0], aiControlled: true }] });
-    expect(percer()?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche')?.difficulty).toBe('tresDifficile');
+    expect(percer()).toEqual([['fleuveReparationDeBreche', 'tresDifficile']]);
   });
 
   it('sur le navire de campagne, le marqueur vit au navire : une nouvelle descente joue encore le Test', () => {

@@ -135,7 +135,7 @@ Au moindre doute, **lire le \`.md\` et citer**
 - **${abbr('mort-sur-le-reik-compagnon')}** (Mort sur le Reik – Compagnon) = \`${dir('mort-sur-le-reik-compagnon')}\`
   — autorisé 2026-07-10 (#277). Périmètre constaté : **ch.5 « Navigation
   fluviale »** (tables de \`river-navigation.json\`/\`river-perils.json\`, critiques fluviaux
-  \`river-criticals.json\`), **ch.10 « Personnalisation »** (traits navals d'aménagement de
+  \`tables-de-coque.json\`/\`critiques-de-coque.json\`), **ch.10 « Personnalisation »** (traits navals d'aménagement de
   \`naval-traits.json\` : bouteur, murs blindés, coque de course, safran, plat-bord, allègement, gréement de
   course, fourquines), **ch.13 « Bestiaire fluvial »** (créatures), **ch.14 « Maladies transmises par
   l'eau »** (maladies/symptômes/états, \`water-exposure.json\`), véhicules fluviaux. Curation à la main.

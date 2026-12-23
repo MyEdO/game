@@ -1,82 +1,24 @@
-{
-  "id": "ship-criticals",
-  "type": "ship-criticals",
-  "label": "Blessures critiques sur un navire",
-  "die": {
-    "n": 1,
-    "sides": 10
-  },
-  "source": {
-    "book": "mer-des-griffes",
-    "page": 124
-  },
-  "shrapnelHit": [
-    {
-      "op": "wounds",
-      "amount": 9,
-      "ignoreTB": false,
-      "ignoreAP": false
-    }
-  ],
-  "replisSansExpose": {
-    "cible": "coque"
-  },
-  "tablesDeChute": [
-    {
-      "id": "tomberDuGreement",
-      "label": "Tomber du gréement",
-      "bandes": [
-        {
-          "tailles": [
-            "minuscule",
-            "tres-petite",
-            "petite"
-          ],
-          "hauteurs": {
-            "greement": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            },
-            "nid-de-pie": 12
-          }
-        },
-        {
-          "tailles": [
-            "moyenne",
-            "grande"
-          ],
-          "hauteurs": {
-            "greement": {
-              "dice": {
-                "n": 2,
-                "sides": 10
-              }
-            },
-            "nid-de-pie": 25
-          }
-        },
-        {
-          "tailles": [
-            "enorme",
-            "monstrueuse"
-          ],
-          "hauteurs": {
-            "greement": {
-              "dice": {
-                "n": 3,
-                "sides": 10
-              }
-            },
-            "nid-de-pie": 40
-          }
-        }
-      ]
-    }
-  ],
-  "tables": {
-    "cargaison": [
+[
+  {
+    "id": "navire-cargaison",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Cargaison",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.694-702"
+    },
+    "localisation": {
+      "id": "cargaison"
+    },
+    "tables": [
+      "navire"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
       {
         "min": 1,
         "max": 2,
@@ -139,8 +81,28 @@
         },
         "note": "Un incendie éclate dans la réserve de poudre noire et de munitions du navire. La Localisation Cargaison subit trois États En flammes et le bateau subit 1d10 Critiques sur la Coque. Si le vaisseau n'a pas besoin de dépôt de munitions et ne transporte pas de réserve de poudre noire, un énorme incendie éclate à la place. La Localisation Cargaison subit trois États En flammes."
       }
+    ]
+  },
+  {
+    "id": "navire-greement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Gréement",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.705-718"
+    },
+    "localisation": {
+      "id": "greement"
+    },
+    "tables": [
+      "navire"
     ],
-    "greement": [
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
       {
         "min": 1,
         "max": 1,
@@ -490,8 +452,28 @@
           }
         }
       }
+    ]
+  },
+  {
+    "id": "navire-coque",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Coque",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 119,
+      "note": "MDG 13 l.721-744"
+    },
+    "localisation": {
+      "id": "coque"
+    },
+    "tables": [
+      "navire"
     ],
-    "coque": [
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
       {
         "min": 1,
         "max": 1,
@@ -606,6 +588,22 @@
         "max": 6,
         "id": "quille-dechiquetee",
         "label": "Quille déchiquetée",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -1
+          }
+        ],
         "note": "La quille est trouée, ce qui rend le vaisseau globalement moins stable. Tous les Tests de Navigation subissent –1 DR jusqu'à ce qu'elle soit réparée. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de remettre en état la quille.",
         "crewHit": {
           "crewTarget": {
@@ -739,8 +737,28 @@
         "shrapnel": 2,
         "note": "Voie d'eau 4. Éclats 2. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 30 DR afin de reboucher le trou."
       }
+    ]
+  },
+  {
+    "id": "navire-avirons",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Avirons",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.747-756"
+    },
+    "localisation": {
+      "id": "avirons"
+    },
+    "tables": [
+      "navire"
     ],
-    "avirons": [
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
       {
         "min": 1,
         "max": 2,
@@ -912,8 +930,28 @@
           }
         }
       }
+    ]
+  },
+  {
+    "id": "navire-equipements",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Équipements",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.758-766"
+    },
+    "localisation": {
+      "id": "equipements"
+    },
+    "tables": [
+      "navire"
     ],
-    "equipements": [
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
       {
         "min": 1,
         "max": 2,
@@ -996,5 +1034,260 @@
         "note": "Qu'elle soit stockée sur le pont ou remorquée, l'Embarcation de bord est perdue. La prochaine fois que l'équipage doit descendre à terre, cela pourrait causer des problèmes. Réparation : impossible, l'objet doit être récupéré ou remplacé."
       }
     ]
+  },
+  {
+    "id": "navire-fluvial-greement",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Gréement",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.76-78"
+    },
+    "localisation": {
+      "id": "greement"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "greement-fluvial",
+        "label": "Gréement",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "derive"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empetre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "note": "La voile lâche et entraîne avec elle cordes et palans. Toute personne présente sur le pont doit faire un Test d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré*. Tant que le gréement n'est pas réparé, le bateau ne peut que se laisser dériver."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-avirons",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Rames",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.80-82"
+    },
+    "localisation": {
+      "id": "avirons"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "rames-fluvial",
+        "label": "Rames",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "derive"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "avirons"
+            ]
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 5,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "Les rames volent en éclat, et les échardes infligent +5 Dégâts aux rameurs. Tant que les rames ne sont pas remplacées, le bateau ne peut que se laisser dériver. Ou alors, un coup critique aux rames n'en détruit qu'une seule, selon la direction de l'attaque. Quelques Rounds sont nécessaires pour y parvenir, mais avec un Test de **Métier (Construction de bateaux** ou **Charpentier) Complexe (–10)**, un Personnage peut utiliser la rame cassée comme une godille improvisée, et la placer à la poupe du bateau pour le diriger et le faire avancer à 50 % de sa vitesse normale. Diriger un bateau grâce à une godille nécessite un Test de **Navigation Intermédiaire (+0)**."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-gouvernail",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Gouvernail",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.84-86"
+    },
+    "localisation": {
+      "id": "gouvernail"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "gouvernail-fluvial",
+        "label": "Gouvernail",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "gouvernail-brise"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "role": {
+              "id": "timonier"
+            }
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 5,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "Le gouvernail vole en éclat, et les échardes infligent +5 Dégâts au timonier. Tant qu'il n'est pas réparé, tous les Tests de **Navigation** pour diriger le bateau sont **Très Difficiles (–30)**."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-coque",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Coque",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.88-90"
+    },
+    "localisation": {
+      "id": "coque"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "coque-fluvial",
+        "label": "Coque",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "voie-d-eau"
+            },
+            "value": 1
+          }
+        ],
+        "note": "Il y a un trou dans le bateau, qui commence à prendre l'eau. Il coule en un nombre de minutes égal à son Endurance (voir *Il y a un trou*, plus bas). S'il y a des marchandises à bord, l'eau peut les endommager, voire les détruire."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-superstructure",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Superstructure",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.92-94"
+    },
+    "localisation": {
+      "id": "superstructure"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "superstructure-fluvial",
+        "label": "Superstructure",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "cale"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "sansAvarie": true,
+        "note": "Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes. À part ça, le bateau n'est pas affecté."
+      }
+    ]
   }
-}
+]

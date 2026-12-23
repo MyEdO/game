@@ -253,8 +253,8 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
 /** Dirty Fighting : la frappe à mains nues au corps qui inflige une Blessure renonce à ses Dégâts, et son après-coup
  *  inflige la Blessure critique du mode ; une cible sans tableau de Critiques de Personnage garde les Dégâts.
  *  CRB 021 l.191 */
-function coupBas({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target, catalogueDu(etat)) !== 'personnage') return null;
+function coupBas({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target) !== 'personnage') return null;
   return { issue: { id: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
 }
 

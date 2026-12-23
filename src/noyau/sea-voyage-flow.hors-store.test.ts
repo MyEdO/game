@@ -1300,7 +1300,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
         vents: meteo.vents.map((vent) => vent.id === 'legere-brise'
           ? { ...vent, source, effet: { ...vent.effet, arriere: { ...vent.effet.arriere, pctSail: a ? 0 : 40 } } }
           : vent),
-        affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: 'greement' },
+        affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: { id: 'greement' } },
       },
     });
     const catA = catalogueDuVent(true);
@@ -1308,7 +1308,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const meteoB = catB['sea-weather.json'];
     const catBEchec = catalogueDeTest({
       ...livreDe(catB),
-      'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: 'coque' } },
+      'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: { id: 'coque' } } },
     });
     const equipage = structuredClone(get().party);
     const navire = structuredClone(get().vessel!);
@@ -1349,7 +1349,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
           ...affaler, result: { roll: 80, target: 50, sl: drFixe(-3), success: verdictFixe(false) },
         }, undefined, contexte);
         jouerLaFile(get);
-        expect(get().vessel!.criticals).toEqual([expect.stringMatching(a ? /\/greement\/cordages-rompus$/ : /\/coque\/coque-abimee$/)]);
+        expect(get().vessel!.criticals).toEqual([a ? 'cordages-rompus' : 'coque-abimee']);
       } finally {
         de.mockRestore();
       }
@@ -6054,7 +6054,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       set({ party: get().party.map((h) => ({ ...h, station: 'greement' })) } as never);
       expect(get().travelPlan!.vehicle, 'prémisse : la coque du voyage').toBeDefined();
       setDesFixes(true);
-      ouvrirLesCritiques(get, set, { file: ['greement'] });
+      ouvrirLesCritiques(get, set, { file: [{ id: 'greement' }] });
       const slot = get().pendingCascade!;
       expect(slot.purpose, 'le jour tient toujours le slot').toBe('travelDay');
       expect(slot.participants.slice(jour.participants.length).map((x) => x.kind), 'le Critique est ajouté au jour').toEqual(['critiqueDeNavire']);
@@ -6237,7 +6237,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
       weather: { ...plan.sea!.weather, vent: tempete ? 'violente-tempete' : 'legere-brise' },
       ...(des ? { forcedEventId: 'bateau-endommage' } : {}),
     } } });
-    for (const critique of critiquesAvant) subirLesCritiques({ getState: get, setState: set }, { file: ['greement'], equipageEpargne: true }, { critique });
+    for (const critique of critiquesAvant) subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }], equipageEpargne: true }, { critique });
     setDesFixes(true);
     const poserLeCritique = poseDuCritiqueDeNavire(des ?? {});
     const genresDuCritique: string[] = [];
@@ -6354,7 +6354,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     expect(plan.log?.[0]?.lines.filter((ligne) => voileInstallee(ligne.entree))).toHaveLength(1);
 
     set({ pendingRest: null, travelRecap: null });
-    subirLesCritiques({ getState: get, setState: set }, { file: ['greement'], equipageEpargne: true }, { critique: 10 });
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }], equipageEpargne: true }, { critique: 10 });
     runSeaDay(get, set);
     draineEtapes(get, 80).forEach((etape) => expect(etape.kind).not.toBe('merEntretienCritique'));
     expect(get().travelPlan?.sea?.daysAtSea).toBe(2);

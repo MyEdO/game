@@ -122,7 +122,7 @@ describe.each(JEUX)('resolveCritique (%s) — invariants partagés par les deux 
    * décrivez le résultat de façon appropriée. ») — garde EXHAUSTIVE, la classe et pas les cas.
    */
   describe('critiqueTable — repli Tableau des Bras (LDB 76 l.21)', () => {
-    const shapes = tablesDeLocalisation.personnage.shapes;
+    const shapes = tablesDeLocalisation.shapes;
     const producedLocs = new Set<HitLocation>();
     for (const entries of Object.values(shapes)) for (const e of entries) producedLocs.add(e.loc);
 

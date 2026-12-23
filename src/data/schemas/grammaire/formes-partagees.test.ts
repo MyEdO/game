@@ -12,8 +12,8 @@ import { schemaForFile, validateDataset, validateDocument } from '../validate';
 import criticals from '../../criticals.json';
 import localisation from '../../localisation.json';
 import structureCriticals from '../../structure-criticals.json';
-import riverCriticals from '../../river-criticals.json';
-import shipCriticals from '../../ship-criticals.json';
+import critiquesDeCoque from '../../critiques-de-coque.json';
+import tablesDeCoque from '../../tables-de-coque.json';
 import mutationTables from '../../mutationTables.json';
 import obsessions from '../../obsessions.json';
 import miscast from '../../miscast.json';
@@ -251,8 +251,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['criticals.json', versDisque(criticals), [docCritique('criticals-crb-tete'), 'entries']],
     ['localisation.json', localisation],
     ['structure-criticals.json', structureCriticals],
-    ['river-criticals.json', riverCriticals],
-    ['ship-criticals.json', shipCriticals],
+    ['critiques-de-coque.json', versDisque(critiquesDeCoque)],
+    ['tables-de-coque.json', versDisque(tablesDeCoque)],
     // Descente EXPLICITE : `modifiers[].auto` porte aussi deux bornes (`{kind:'woundsLost', op:'between'}`),
     // mais ce sont des bornes de BLESSURES PERDUES dans une condition — pas une rangée de table de
     // tirage, donc hors composition. La table lue par `findTableEntry` est `diseases`.

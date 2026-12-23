@@ -1,8 +1,8 @@
 /** Schéma de `voies-de-deplacement.json` — ce qui porte un trajet et une coque : LDB 51 l.178-189 ; MSRC 07 l.11-17,
  *  l.48-94 ; MDG 13 l.9-24, l.568-582, l.656-756. */
-import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { decorDeVoieSchema } from '../grammaire/deplacement';
+import { ref } from '../grammaire/ref';
 import { enumNomme } from '../grammaire/valeurs';
 
 export const file = 'voies-de-deplacement.json';
@@ -16,16 +16,13 @@ const doc = document(
   famille,
   {
     procedure: procedureDeVoieSchema,
-    /** MDG 13 l.568-582 ; MSRC 07 l.48-58 */
-    locationTable: z.enum(['navire', 'navire-fluvial']).optional(),
-    /** MDG 13 l.656-756 ; MSRC 07 l.72-94 */
-    criticalTable: z.enum(['ship-criticals', 'river-criticals']).optional(),
+    /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
+    tableDeCoque: ref('tableDeCoque').optional(),
     decor: decorDeVoieSchema,
   },
   {
     procedure: { label: 'Procédure', hint: 'Le voyage que joue une route de cette voie' },
-    locationTable: { label: 'Table de Localisation', hint: 'Où porte un coup sur une coque de cette voie' },
-    criticalTable: { label: 'Table de Critiques', hint: 'Les Blessures critiques d’une coque de cette voie' },
+    tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur une coque de cette voie, et ses Blessures critiques' },
     decor: { label: 'Décor', hint: 'Le paysage d’un trajet sur cette voie' },
   },
   {

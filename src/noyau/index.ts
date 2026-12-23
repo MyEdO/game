@@ -108,7 +108,7 @@ export {
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/critical';
-export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
+export { type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
@@ -868,7 +868,7 @@ export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreA
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
-export { findFallTable } from '../data/shipCriticals';
+export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 export { formatDice } from '../engine/dice';
 export { facesDuDe, fourchette, type DeDeTable } from '../engine/tables';
 export { charAbr } from '../data/schemas/catalogue/libelles';

@@ -25,7 +25,9 @@ import {
   continueRiverDayAfterExposure,
   hasBatelier,
 } from './riverVoyageFlow';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, stacks } from '../engine/conditions';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
+import { devisDeChantier, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { findRiverPeril } from '../engine/riverNavigation';
 import { applierDe, runCascadeImmediate } from './cascade';
@@ -325,7 +327,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
       navBaseDifficulty: variante ? 'difficile' : 'intermediaire', tackDifficulty: variante ? 'complexe' : 'accessible',
       savoirVoiesFluvialesDR: variante ? 3 : 1,
       capsize: { removeSailDifficulty: variante ? 'difficile' : 'accessible', rightDifficulty: variante ? 'tresDifficile' : 'accessible',
-        rightCumulativePenalty: variante ? -15 : -5, source },
+        rightCumulativePenalty: variante ? -15 : -5, failCritLocation: { id: 'greement' }, source },
       horsDeControle: { navPenalty: variante ? -35 : -20, source },
     },
   });
@@ -1824,6 +1826,51 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     ]);
   });
 
+  describe('la mémoire des Critiques du navire de campagne (MSRC 07 l.72-117)', () => {
+    const embarquer = () => set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+    const subir = (localisation: string) => {
+      subirLesCritiques(banc, { coqueId: coque().id, file: [{ id: localisation }] });
+      set({ pendingCascade: null });
+    };
+    beforeEach(() => {
+      set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+      embarquer();
+    });
+
+    it('la brèche non colmatée fuit encore au voyage suivant ; colmatée, elle ne fuit plus et garde ses suites', () => {
+      subir('coque');
+      expect(get().vessel!.criticals).toEqual(['coque-fluvial']);
+      const fuite = () => stacks(voyageShip(get, 'fluvial')!.hull, 'voie-d-eau', get().catalogue);
+      expect(fuite()).toBe(1);
+      jouer('fleuveReparationDeBreche', reussi);
+      expect(get().vessel!.criticals).toEqual([]);
+      expect(fuite()).toBe(0);
+      set({ travelPlan: null });
+      embarquer();
+      expect(coque().critEntriesSuffered).toEqual([]);
+      expect(stacks(coque(), 'voie-d-eau', get().catalogue)).toBe(0);
+      expect(get().vessel!.reparationTemporaire).toBe(true);
+    });
+
+    it('la commande réparée oublie le Critique qui l’avait ôtée, et lui seul', () => {
+      subir('greement');
+      subir('coque');
+      expect(get().vessel!.criticals).toEqual(['greement-fluvial', 'coque-fluvial']);
+      jouer('fleuveReparationDeCommande', reussi);
+      expect(get().vessel!.criticals).toEqual(['coque-fluvial']);
+      expect(coque().critEntriesSuffered).toEqual(['coque-fluvial']);
+    });
+
+    it('la superstructure ne laisse pas d’avarie : rien au registre, aucune réparation à payer au port (MSRC 07 l.92-94)', () => {
+      subir('superstructure');
+      expect(coque().criticalWounds).toBe(1);
+      expect(get().vessel!.criticals ?? []).toEqual([]);
+      expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
+      subir('coque');
+      expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparation).not.toEqual({ motif: 'hullIntact' });
+    });
+  });
+
   it('échoué, renflouage raté : la journée ne progresse pas, son relevé le dit, et le renflouage se rouvre ; sa réussite lève « Échoué » (MSRC 7 l.99)', () => {
     poserSurLaCoqueDuTrajet(banc, 'echoue');
     runRiverDays(get, set);
@@ -1852,7 +1899,8 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     const issue = applierDe('fleuveDetectionDePeril')!(get, set, detect, undefined, { steps: [detect], index: 0 });
     expect(get().vessel!.cargo, 'l’eau gâte la laine, pas le vin en tonneau (MSRC 7 l.105)').toEqual([lots[0]]);
     expect(faitsDe(issue?.applique ?? []).filter((f) => f.genre === 'chargement')).toMatchObject([{ cible: 'navire-1', contenu: 'cargaison', valeur: -7, total: 5 }]);
-    const breche = issue?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche');
+    const breche = get().pendingCascade?.participants.find((s) => s.kind === 'fleuveReparationDeBreche');
+    set({ pendingCascade: null });
     expect(breche?.actorId).toBe(get().party[0].id);
     const [resolue] = runCascadeImmediate(get, set, [breche!]) ?? [];
     expect(resolue?.result, 'le calfatage est jeté d’office').toBeTruthy();

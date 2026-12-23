@@ -195,7 +195,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  L'ENTITÉ PORTEUSE voyage avec le nœud, comme chez tout producteur réel (`effectSourcesOf`,
  *  `runCastFlow`) : c'est d'elle que le nœud — et un second Test enfoui dans sa branche — dérive
  *  son enjeu. Porte `bande` : un coup à l'ÉQUIPAGE frappe qui TIENT un poste — la station se lit au
- *  CHEMIN du nœud (`.tables.<station>[…]`), jamais à une liste écrite ici ; sans elle, la table de
+ *  `crewTarget` de la rangée qui porte le nœud, jamais à une liste écrite ici ; sans elle, la table de
  *  hauteur n'a pas de colonne pour le porteur et l'op `fall` lève. La coque entre au décor. Porte
  *  `maladie` : le sujet contracte la maladie qui porte le nœud (`rendreMalade`).
  *
@@ -223,7 +223,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
     return { opsCtx, poses: [] };
   }
   if (porteDe(n) !== 'bande') return { opsCtx, poses: [] };
-  const station = /^\.tables\.([A-Za-z-]+)\[/.exec(n.chemin)?.[1];
+  const station = [...descenteVers(n)].map(({ o }) => (o as { crewTarget?: { stations?: string[] } }).crewTarget?.stations?.[0]).find((s) => s);
   set({
     party: [...get().party.map((c) => (c.id === 'h3' ? { ...c, station } : c)), coque()] as never,
   });

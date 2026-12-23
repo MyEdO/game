@@ -9,8 +9,8 @@ import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testk
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { vehicleCombatant } from '../engine/vehicle';
-import { rigDuNavire } from '../engine/shipBuild';
-import { cleDuCritiqueDeNavire, optsDeCritiqueDeCoque, lireCritiqueDeNavire } from '../engine/shipCritical';
+import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -50,8 +50,8 @@ const CAT = (() => {
       { id: CHAUDIERE, type: 'propulsions', label: 'Chaudière', source: SOURCE, competence: { id: 'metier', spec: 'ingenieur' }, colonne: 'avirons', localisations: ['coque'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
-      { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', locationTable: 'navire', criticalTable: 'ship-criticals', decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
-      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', locationTable: 'navire-fluvial', criticalTable: 'river-criticals', decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', tableDeCoque: { id: 'navire-fluvial' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
     ],
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],
@@ -82,7 +82,7 @@ const carte = {
 } as unknown as WorldMap;
 
 /** La clé d'un Critique de la Localisation `ou` au dé `jet`. */
-const critique = (ou: 'greement' | 'avirons', jet: number) => cleDuCritiqueDeNavire(lireCritiqueDeNavire(ou, jet));
+const critique = (ou: 'greement' | 'avirons', jet: number) => critiqueLu('navire', ou, jet).critique.rangee.id;
 const MAT_BRISE = critique('greement', 10);
 const BANCS_FRACASSES = critique('avirons', 10);
 
@@ -126,7 +126,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
   it('au combat, il lit la colonne et les Critiques de sa voie, et manœuvre à la Compétence de sa propulsion', () => {
     const coque = nacelle();
     expect(rigDuNavire(entreeDe('vehicles', NACELLE, CAT)!, CAT)).toBe('mixte');
-    expect(optsDeCritiqueDeCoque(coque, null, CAT)).toEqual({ locationTable: 'navire', criticalTable: 'ship-criticals' });
+    expect(tableDeLaCoque(coque, null, CAT)?.id).toBe('navire');
     expect(shipManeuverParams(coque, CANAL, CAT)).toMatchObject({ baseM: 7, competence: { id: 'escalade' }, propulsionBloquee: false });
   });
 
