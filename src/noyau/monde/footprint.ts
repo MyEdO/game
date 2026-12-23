@@ -192,7 +192,7 @@ const TOLERANCE_DU_CALCUL = 1e-6;
 /** Au déplacement libre : l'écart des centres, hauteur comprise, moins le débord de chaque corps. LDB 15 l.12 ; CRB 035 l.7 */
 function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue): number {
   const ecart = Math.hypot(distanceEntre(echelleDe(scene), a.pos, b.pos), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
-  return Math.max(0, ecart - debordDuCorps(scene, a, cat) - debordDuCorps(scene, b, cat) - TOLERANCE_DU_CALCUL);
+  return Math.max(0, ecart - (debordDuCorps(scene, a, cat) + debordDuCorps(scene, b, cat)) - TOLERANCE_DU_CALCUL);
 }
 
 /** La distance au sol de deux corps posés, hauteur ignorée, dans l'unité du plan : Chebyshev d'empreinte sur une grille.

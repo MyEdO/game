@@ -15,7 +15,8 @@ import { parseHex } from '../lib/couleurHex';
 import type { Regard } from './monde/aretes';
 import { fxDuLieu, voilesDuLieu } from './monde/meteo';
 import { meteoDuLieu } from './meteoDuLieu';
-import { heightAt, isIndoor, tileAt, type Scene } from './monde/scene';
+import { isIndoor, tileAt, type Scene } from './monde/scene';
+import { positionPosee } from './monde/spawn';
 import { terrainOpaque, terrainWalkable } from './monde/terrain';
 import { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 import { catalogEntry, MISSING_ID, MISSING_LABEL, MISSING_TONE } from './monde/volume/missing';
@@ -93,7 +94,7 @@ function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogu
     x: s.pos.x + (s.foyer?.x ?? 0),
     y: s.pos.y + (s.foyer?.y ?? 0),
     z,
-    hM: heightAt(scene, s.pos.x, s.pos.y, z) + (s.foyer?.h ?? FLAME_LIFT_M),
+    hM: (positionPosee(scene, { ...s.pos, z }, cat).h ?? 0) + (s.foyer?.h ?? FLAME_LIFT_M),
   }, s.radiusTiles);
 }
 

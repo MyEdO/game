@@ -340,12 +340,21 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       const poursuivre = (jusqua: number) => { while (autourDesDeparts.size < jusqua && !suite.next().done); };
       poursuivre(racines.length);
       let cout = Infinity, vues = 0;
-      for (const de of autourDesDeparts.values()) {
+      const essayer = (etapes: readonly Etape[]) => {
+        const essais = etapes.map((de) => ({ de, d: distance(de.n, n) })).filter(({ de, d }) => racines.includes(de) || d <= ARETE_M)
+          .sort((a, b) => a.de.cout + a.d - b.de.cout - b.d);
+        for (const { de, d } of essais) {
+          if (de.cout + d >= cout) return;
+          if (surPlace(de.n, n) || (candidate(de.n, n, d) && franchit(de.n, n))) cout = de.cout + d;
+        }
+      };
+      while (vues < autourDesDeparts.size) {
+        const neuves = [...autourDesDeparts.values()].slice(vues), derniere = neuves[neuves.length - 1];
+        essayer(neuves);
+        vues += neuves.length;
         // La recherche rend ses nœuds par détour croissant vers le cap : au-delà, aucun ne raccourcit.
-        if (++vues > racines.length && de.cout + distance(de.n, cap) - ecart >= cout) break;
-        const d = distance(de.n, n);
-        if (de.cout + d < cout && (racines.includes(de) || d <= ARETE_M) && (surPlace(de.n, n) || (candidate(de.n, n, d) && franchit(de.n, n)))) cout = de.cout + d;
-        if (vues === autourDesDeparts.size) poursuivre(vues + 1);
+        if (derniere.cout + distance(derniere.n, cap) - ecart >= cout) break;
+        poursuivre(vues + 1);
       }
       return cout < Infinity && cout <= budget ? cout : null;
     }

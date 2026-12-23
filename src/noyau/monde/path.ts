@@ -386,6 +386,10 @@ export class PorteeLibre extends Map<string, number> {
 export const porteeFiltree = (portee: ReadonlyMap<string, number>, garde: (k: string) => boolean): Map<string, number> =>
   portee instanceof PorteeLibre ? portee.filtree(garde) : new Map([...portee].filter(([k]) => garde(k)));
 
+/** Les atteintes et les routes d'un même `env`, que les énumérations d'une décision de l'IA redemandent. */
+const marchesRetenues = memoByRef((_scene: Scene) => memoParIdentite((_cat: Catalogue) =>
+  memoParIdentite((_env: MoveEnv) => ({ portees: new Map<string, PorteeLibre>(), routes: new Map<string, DistancesDeMarche>() }))));
+
 /** Les corps sur lesquels un mobile sous `env` ne s'arrête pas. */
 const corpsInterdits = ({ corps = [], corpsTraverses = [] }: MoveEnv): CorpsEnPlace[] => [...corps, ...corpsTraverses];
 /** Tous les corps que porte `env`. */
@@ -419,9 +423,9 @@ function porteeAPied(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: 
   };
   function* utiles(): Iterable<Pt> {
     yield start;
-    for (const { p, cout, de } of chemins.portee()) {
+    for (const { p, cout, de } of chemins.portee()) if (de) {
       yield p;
-      if (de) yield* auBout(p, { x: p.x - de.x, y: p.y - de.y }, limite - porteeEnCases(cout, echelleDe(scene)));
+      yield* auBout(p, { x: p.x - de.x, y: p.y - de.y }, limite - porteeEnCases(cout, echelleDe(scene)));
     }
     for (const d of RAYONNEMENT) for (let part = 1; part > 0.1; part /= 2) yield* auBout(start, d, limite * part);
     for (const c of corps) for (const { p } of abordsDuCorps(scene, c, rayonDuMobile(scene, env, cat), chemins, cat)) yield p;
@@ -439,7 +443,10 @@ function porteeAPied(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: 
  * cases occupées par `env.blocked`. Retourne une map clé→distance.
  */
 export function reachable(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
-  if (scene.deplacement === 'libre') return porteeAPied(scene, start, range, env, cat);
+  if (scene.deplacement === 'libre') {
+    const { portees } = marchesRetenues(scene)(cat)(env), cle = `${key(start.x, start.y, pz(start))}|${range}`;
+    return portees.get(cle) ?? portees.set(cle, porteeAPied(scene, start, range, env, cat)).get(cle)!;
+  }
   const dist = new Map<string, number>();
   const sz = pz(start);
   dist.set(key(start.x, start.y, sz), 0);
@@ -475,9 +482,11 @@ export interface DistancesDeMarche {
 
 /** `distancesDeMarcheVers` au déplacement libre : un trajet se fait dans les deux sens. */
 function distancesLibresVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue): DistancesDeMarche {
+  const { routes } = marchesRetenues(scene)(cat)(env), cle = buts.map((b) => key(b.x, b.y, pz(b))).join('|'), deja = routes.get(cle);
+  if (deja) return deja;
   const marche = marcheLibre(scene, env, cat), corps = corpsInterdits(env), connues = new Map<string, number | undefined>();
   const metres = marche.metresVers(buts.filter((b) => marche.tient(b, corps)), env.corps);
-  return {
+  const route: DistancesDeMarche = {
     vers(k) {
       if (!connues.has(k)) {
         const cout = metres(tileFromKey(k));
@@ -486,6 +495,8 @@ function distancesLibresVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalo
       return connues.get(k);
     },
   };
+  routes.set(cle, route);
+  return route;
 }
 
 /** Les places d'où un corps `mobile` prendrait `cible` à sa `portee` de mêlée, que l'appelant juge : toute case de chaque

@@ -15,7 +15,8 @@ export const scenario: TestScenario = {
   title: 'Rue du n° 48',
   tests:
     'Combat sans cases (#7456) dans une rue d’Ubersreik (format « ville », #7142) : un gobelin dans la rue, un autre au ' +
-    'rez du greffe et un brigand archer à l’étage. La porte du greffe est fermée : l’ouvrir, monter, déloger l’archer.',
+    'rez du greffe et un brigand archer à la fenêtre du deuxième étage. La porte du greffe est fermée : l’ouvrir, ' +
+    'monter, déloger l’archer.',
   partyNote: 'Soldat, Tueur et Chasseur, dans la rue.',
   heure: 924,
   construire: (idNeuf, cat) => {
@@ -28,7 +29,7 @@ export const scenario: TestScenario = {
         enemies: [
           { creature: { id: 'gobelin' }, pos: { x: 35, y: 41 }, facing: 'O' },
           { creature: { id: 'gobelin' }, pos: { x: 31.5, y: 37 }, facing: 'S' },
-          { creature: { id: 'brigand' }, pos: { x: 31, y: 37 }, z: 1, facing: 'E' },
+          { creature: { id: 'brigand' }, pos: { x: 30, y: 38.5 }, z: 2, facing: 'S' },
         ],
       }]),
     };

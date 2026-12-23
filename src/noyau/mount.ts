@@ -22,17 +22,17 @@ import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
-import { auContact, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
+import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
 import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
-import type { Pt } from './monde/path';
+import { approcheUtile, type Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
-import { casesDansLaPortee, distanceEntre } from '../engine/grid';
+import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
@@ -321,8 +321,14 @@ export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: numb
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41). Le
  *  reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
 export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle): number {
-  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle));
-  return Math.max(0, budget - (battle.movementUsed ?? 0));
+  return resteDuBudget(battle, Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle)), echelle);
+}
+
+/** Ce que le Mouvement déjà parcouru laisse de `budget`, nul quand il ne vaut plus un pas au-delà de l'en-deçà d'un arrêt
+ *  (`approcheUtile`, `EN_DECA_M`). */
+export function resteDuBudget(battle: Pick<BattleState, 'movementUsed'>, budget: number, echelle: Echelle): number {
+  const reste = budget - (battle.movementUsed ?? 0);
+  return approcheUtile(echelle, reste, porteeEnCases(EN_DECA_M, echelle)) ? Math.max(0, reste) : 0;
 }
 
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le

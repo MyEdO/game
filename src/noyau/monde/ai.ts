@@ -175,8 +175,8 @@ export interface EnemyTurnInput {
    *  (LDB 85 l.160-162). */
   env: MoveEnv;
   /** La case `to` est-elle retenue à ce déplacement ? Posé par l'appelant : la case que le geste du joueur a refusée à
-   *  une décision précédente du tour, ou qui rapproche d'une source de Peur après l'échec du Test (LDB 21 l.27).
-   *  ABSENT = aucune. */
+   *  une décision précédente du tour, qui n'approche pas de `cibleDeFrenesie`, ou qui rapproche d'une source de Peur
+   *  après l'échec du Test (LDB 21 l.27, l.33). ABSENT = aucune. */
   deplacementRetenu?: (to: Pt) => boolean;
   /** La cible que le geste d'attaque du joueur a refusée à une décision précédente du tour : ni mêlée ni tir sur elle.
    *  ABSENT = aucune. */
@@ -620,8 +620,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Les alliés posés et en action servent à la cohésion d'escouade.
   const squad = input.squad ?? [];
   // Vision réciproque : l'ennemi ne cible/poursuit que les héros qu'il PERÇOIT (LoS + lumière, comme le
-  // groupe), et l'adversaire avec qui il est Engagé, perçu ou non (LDB 14 l.79 ; CRB 024 l.31). `perceived` absent =
-  // aucun gate (comportement historique / tests purs).
+  // groupe), et l'adversaire avec qui il est Engagé, perçu ou non (LDB 14 l.79 ; CRB 024 l.31), et
+  // celui que la Frénésie lui impose en Ligne de Vue (LDB 21 l.33). `perceived` absent = aucun gate.
   const adversaires = adversairesDe(input);
   const combattants = combattantsDeLaDecision(input);
   // Géométrie de combat : la monture d'un cavalier porte portée, contact et empreinte. LDB 14 l.179
@@ -634,7 +634,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const p = pointVise(scene, enemy.pos!, h, los.clear);
     return input.perceived!.has(`${p.x},${p.y},${p.z ?? 0}`);
   };
-  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
+  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || h.id === input.cibleDeFrenesie?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (a: EnemyAction): EnemyAction => { if (AI_TRACE) _lastRanking = []; return a; };
   const meleeDeStructure = input.meleeDeStructure;

@@ -30,7 +30,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { musiqueDeLaSelection, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { marqueDeLEntite, type MarqueDEtat } from './marquesDesEtats';
-import { hauteurDe } from './monde/scene';
+import { positionPosee } from './monde/spawn';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { meteoSurLesBandes, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
 import { weatherCondition, type Weather } from '../engine/travelStages';
@@ -175,7 +175,7 @@ export type CaseDEffet = ChargeDeZone['centre'];
 type EffetEmis = Exclude<Effet, { de: string | null }> | (Extract<Effet, { de: string | null }> & { de: string });
 
 /** Une case du chemin d'un déplacement, et les mètres qui la séparent de la précédente : la distance de leurs sols
- *  (`hauteurDe`), 0 pour la première. */
+ *  (`positionPosee`), 0 pour la première. */
 export type CaseDuChemin = CaseDEffet & { metres: number };
 
 /** Le genre d'un flottant : celui d'un retour du bus (`EVT.ANIM_FLOAT`), ou l'issue d'un coup (`encaisse`, `defense` : paré
@@ -521,7 +521,7 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.evt === 'anim_move') {
       const { scene } = etat;
       const allure = e.payload.allure ?? null;
-      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => hauteurDe(scene, c), allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
+      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => positionPosee(scene, c, cat).h ?? 0, allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
     if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];

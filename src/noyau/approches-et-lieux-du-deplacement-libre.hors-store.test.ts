@@ -5,24 +5,31 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { boiteDe } from '../geometry/indexDeBoites';
 import { testScene } from '../scenes/test-fixture';
 import { scenario as rueDu48 } from '../scenes/test-scenarios/rue-du-48';
 import { ouvrirLeBanc } from './banc.testkit';
+import { buildAiInput, resolveMovement } from './combatFlow';
+import { effetsDeLAppel } from './effetsDeLAppel';
+import { sourcesPoseesDeLaScene } from './lumiereDeLaScene';
+import { chooseEnemyAction } from './monde/ai';
+import { movementRemaining } from './mount';
 import { capacitesDuPas } from './aretes';
 import { ebauchesDesCoins, grapheDesChemins, semerLesEbauches } from './monde/cheminsLibres';
 import { entreDansLaZone, moveEnv } from './monde/combatGeometry';
 import type { BattleState } from './etat';
 import { batiDeLaScene, espaceDeLaScene } from './monde/espaceDeLaScene';
 import { corpsSolideEn } from './monde/exploreNav';
-import { distanceDeContact } from './monde/footprint';
-import { approcheUtile, distancesDeMarcheVers, distancesDeTirVers, manhattan, placesAPortee, tileKey, type Pt } from './monde/path';
+import { distanceDeCombat, distanceDeContact } from './monde/footprint';
+import { approcheUtile, distancesDeMarcheVers, distancesDeTirVers, manhattan, placesAPortee, reachable, tileFromKey, tileKey, type Pt } from './monde/path';
 import { basculerLaPorteBatie, type Scene, type SceneEntity } from './monde/scene';
 import { seatIsOccupiable, seatSlotsOf } from './monde/seating';
 import { positionPosee } from './monde/spawn';
 import { toucheLeBati } from './monde/volume/partsDesCases';
+import { casesCouvrent, discTiles } from './monde/zones';
 
 const cat = catalogueDuProcessus();
 const M = 2;
@@ -65,6 +72,15 @@ describe('ce qui reste à fermer', () => {
       onde.coutVers(points[cap]);
       points.forEach((p, k) => expect(onde.coutVers(p)).toBeCloseTo(vrais[k], 6));
     }
+  });
+
+  it('se redemande sous le même environnement sans se confondre, et le départ n’y est qu’une fois', () => {
+    const env = envDe(mobile), portee = (de: Pt, range: number) => reachable(rue, de, range, env, cat);
+    expect(portee(RUE, 4)).toBe(portee(RUE, 4));
+    expect([portee(RUE, 1).has(cle(PLUS_LOIN)), portee(RUE, 5).has(cle(PLUS_LOIN)), portee({ x: 27, y: 41 }, 5).has(cle(PLUS_LOIN))]).toEqual([false, true, false]);
+    expect([PLUS_LOIN, { x: 32, y: 41 }].map((but) => distancesDeMarcheVers(rue, [but], env, cat).vers(cle(RUE))!)).toEqual([expect.closeTo(4.3, 6), expect.closeTo(2.3, 6)]);
+    const depart = { x: 34.274092462769254, y: 43.64374678968566 };
+    expect([...portee(depart, 2).keys()].filter((k) => manhattan(tileFromKey(k), depart, echelleDe(rue)) < 0.005)).toEqual([cle(depart)]);
   });
 
   it('contourne les corps, et n’est rien là où l’on ne va pas', () => {
@@ -158,4 +174,66 @@ it('un siège se prend de là où un homme tient, sans mur entre eux', () => {
   const etage = places({ x: 31.2, y: 37.2, z: 1 });
   expect(etage.some((p) => p.prise)).toBe(true);
   for (const { prise, debout } of etage) expect(!prise || debout).toBe(true);
+});
+
+it('deux corps se mesurent pareil de l’un à l’autre : contact, tir et zone', () => {
+  const de = makeRNG(48), tailles = ['petite', 'moyenne', 'grande', 'enorme'] as const, libre = echelleDe(rue);
+  /** Un corps sur le bâti ou dans la rue, à portée de tous les autres. */
+  const auHasard = (id: string) => corps(id, { x: de.int(270, 350) / 10, y: de.int(350, 430) / 10, z: de.int(0, 2) }, { size: tailles[de.int(0, 3)] });
+  const vus = { contact: 0, separes: 0, couverts: 0, hors: 0 };
+  for (let i = 0; i < 1000; i++) {
+    const a = auHasard('a'), b = auHasard('b'), contact = distanceDeContact(rue, a, b, cat), rayon = de.int(1, 40) / 10;
+    expect(distanceDeContact(rue, b, a, cat)).toBe(contact);
+    expect(distanceDeCombat(rue, b, a, cat)).toBe(distanceDeCombat(rue, a, b, cat));
+    const [deA, deB] = [[a, b], [b, a]].map(([centre, vise]) => casesCouvrent(discTiles(centre.pos!, rayon, centre.pos!.z, libre), vise.pos!, rue, cat));
+    expect(deB).toBe(deA);
+    vus[Number.isFinite(contact) ? 'contact' : 'separes']++;
+    vus[deA ? 'couverts' : 'hors']++;
+  }
+  expect(Math.min(...Object.values(vus))).toBeGreaterThan(20);
+});
+
+describe('le tour de l’IA', () => {
+  const armes = [{ label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as unknown as Combatant['weapons'];
+  const PRES = { x: 31.5, y: 41.5 }, DERRIERE = { x: 27.5, y: 42 };
+  function enCombat(frenetique: boolean, over: Record<string, unknown> = {}) {
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    const acteur = corps('acteur', RUE, { kind: 'heros', weapons: armes, psychState: frenetique ? [{ type: 'frenesie' }] : [] });
+    const adverses = [corps('pres', PRES, { kind: 'ennemi', weapons: armes }), corps('loin', PLUS_LOIN, { kind: 'ennemi', weapons: armes })];
+    banc.setState({ scene: rue, mode: 'battle', party: [acteur], partyPos: RUE, battle: {
+      combatants: [acteur, ...adverses], order: ['acteur', 'pres', 'loin'], baseOrder: ['acteur', 'pres', 'loin'], turn: 0, round: 1, reachable: new Map(), log: [], over: null, action: null, acted: false, movementUsed: 0, zones: [], ...over,
+    } as unknown as BattleState });
+    return { get: banc.getState, acteur: banc.getState().battle!.combatants[0] };
+  }
+
+  it('en Frénésie, vise l’ennemi que la porte du joueur impose, même dans le noir, et n’offre que les pas qu’elle accepte', () => {
+    const { get, acteur } = enCombat(true), input = buildAiInput(acteur, get);
+    expect(input.cibleDeFrenesie?.id).toBe('pres');
+    expect(chooseEnemyAction({ ...input, perceived: new Set([`${PLUS_LOIN.x},${PLUS_LOIN.y},0`]) })).toMatchObject({ kind: 'deplacement', thenTargetId: 'pres' });
+    const verdicts = [PRES, DERRIERE, { x: 30.5, y: 41 }, { x: 29.7, y: 43 }].map((p) => {
+      const porte = resolveMovement(get, p, { courseArmee: true });
+      return [input.deplacementRetenu!(p), porte.status === 'bloque' && porte.reason === 'frenesieEloigne'];
+    });
+    expect(verdicts.slice(1)).toEqual([[true, true], [false, false], [true, true]]);
+    expect(buildAiInput(enCombat(false).acteur, get).deplacementRetenu!(DERRIERE)).toBe(false);
+  });
+
+  it('garde du Mouvement un reste, jamais l’en-deçà d’un arrêt', () => {
+    const { get, acteur } = enCombat(false), libre = echelleDe(rue), plein = movementRemaining(get().battle!, acteur, libre);
+    const reste = (de: number, echelle = libre) => movementRemaining({ ...get().battle!, movementUsed: plein - de }, acteur, echelle);
+    expect([reste(0.005), reste(0.005 + 1e-14), reste(-1)]).toEqual([0, 0, 0]);
+    expect(reste(0.5)).toBeCloseTo(0.5, 9);
+  });
+});
+
+it('à l’étage, une lampe et un pas sont à la hauteur du plancher', () => {
+  const lampe = (z: number): Scene => ({ ...rue, entities: [{ id: 'lampe', kind: 'prop', decor: { id: 'chandelier' }, pos: { x: 31.2, y: 37.2 }, ...(z && { z }) } as SceneEntity] });
+  const [bas, haut] = [0, 1].map((z) => sourcesPoseesDeLaScene(lampe(z), cat)[0].hM);
+  const plancher = positionPosee(rue, { x: 31.2, y: 37.2, z: 1 }, cat).h!;
+  expect(plancher).toBeGreaterThan(2);
+  expect(haut - bas).toBeCloseTo(plancher, 6);
+  const banc = ouvrirLeBanc({ catalogue: cat }), marcheur = corps('marcheur', { x: 31, y: 37, z: 1 }, { kind: 'heros' });
+  banc.setState({ scene: rue, mode: 'battle', party: [marcheur], partyPos: RUE, battle: { combatants: [marcheur], order: ['marcheur'], turn: 0, round: 1, reachable: new Map(), log: [], over: null } as unknown as BattleState });
+  const [parcours] = effetsDeLAppel(banc.getState(), [{ type: 'emis', evt: 'anim_move', payload: { id: 'marcheur', path: [{ x: 31, y: 37 }, { x: 31, y: 37, z: 1 }] } }]);
+  expect(parcours).toMatchObject({ quoi: 'deplacement', cases: [{ metres: 0 }, { metres: plancher }] });
 });
