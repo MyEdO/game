@@ -945,11 +945,11 @@ describe("op:'sinMod' — Points de Péché ±, EXACTEMENT le fait de la variati
 });
 
 describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
-  it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau et la nature', () => {
-    const c = hero();
+  it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau de la source avant tout abri et la nature', () => {
+    const c = hero({ activeEffects: [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 1 }] });
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
+      onCorruptionExposure: (cible, { niveau }, nature) => { seen.push([cible, niveau, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
@@ -1085,6 +1085,11 @@ describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation ré
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -5 }])).toEqual([reserve(c, 'fortune', -2, 0)]);
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
     expect([c.fortune, c.fate]).toEqual([0, 1]);
+  });
+  it('la Détermination et la Résilience varient sur leur champ (VDM 02 l.505, l.612)', () => {
+    const c = hero({ resolve: 1, resilience: 2 });
+    applyOps(c, [{ op: 'gainResource', resource: 'determination', amount: -1 }, { op: 'gainResource', resource: 'perteDeResilience', amount: -1 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    expect([c.resolve, c.resilience]).toEqual([0, 1]);
   });
   it('un octroi temporaire porte sa durée, en Rounds ou à l’horloge, et pose l’effet qui le rendra', () => {
     const c = hero({ fortune: 0, fate: 1 });

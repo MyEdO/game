@@ -52,7 +52,7 @@ export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): nu
 }
 
 /** Traits psy que l'instance `t` contribue, chacun à la PROVENANCE de l'instance. */
-const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
+export const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
   (parsePsychTraits([t], cat).psychTraits ?? []).map((p) => (t.src ? { ...p, src: t.src } : p));
 
 /** Joue `geste` sur `c` dont chaque Trait porte son Indice propre, puis rejoue dans leur ordre de pose les effets

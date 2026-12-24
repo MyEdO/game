@@ -27,7 +27,7 @@ const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 
 const stamp = (loc: HitLocation, esc: CritEscalation) => {
   const traumas: Combatant['traumas'] = [];
-  stampCriticalEscalation(traumas!, esc, loc, C({}), seq([5]), []);
+  stampCriticalEscalation(traumas!, esc, loc, C({}), []);
   return traumas!;
 };
 

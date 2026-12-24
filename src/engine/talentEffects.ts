@@ -26,7 +26,7 @@
  * par l'espèce. Les autres talents (combat, social…) sont hors périmètre.
  */
 import type { z } from 'zod';
-import type { ActiveEffect, Combatant, CharKey, TalentInstance } from './types';
+import type { Combatant, CharKey, TalentInstance } from './types';
 import type { OpPassive } from './ops';
 import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
@@ -142,14 +142,16 @@ export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): numb
 
 /** Le champ d'effet actif qui compte les points que l'effet accorde le temps qu'il dure et qui ne sont pas encore
  *  dépensés, par réserve. LDB 48 l.165, l.175 ; HEPG 49 l.45 */
-export const POINTS_ACCORDES = { fortune: 'grantedFortune', fate: 'grantedFate', determination: 'grantedDetermination', resilience: 'grantedResilience' } as const satisfies Partial<Record<ReserveVariee, keyof ActiveEffect>>;
+export const POINTS_ACCORDES: Partial<Record<ReserveVariee, 'grantedFortune' | 'grantedFate' | 'grantedDetermination'>> = { fortune: 'grantedFortune', fate: 'grantedFate', determination: 'grantedDetermination' };
+/** Les réserves dont des points s'accordent pour un temps, et leur champ (`POINTS_ACCORDES`). */
+export const reservesAccordees = () => Object.entries(POINTS_ACCORDES) as [ReserveVariee, NonNullable<(typeof POINTS_ACCORDES)[ReserveVariee]>][];
 
 /** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent. */
 function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): void {
   let reste = n;
   hero.activeEffects = hero.activeEffects?.map((e) => {
     let suivant = e;
-    for (const [reserve, cle] of Object.entries(POINTS_ACCORDES) as [keyof typeof POINTS_ACCORDES, (typeof POINTS_ACCORDES)[keyof typeof POINTS_ACCORDES]][]) {
+    for (const [reserve, cle] of reservesAccordees()) {
       const pris = champVarie(hero, reserve) === champ ? Math.min(reste, suivant[cle] ?? 0) : 0;
       if (pris <= 0) continue;
       suivant = { ...suivant, [cle]: (suivant[cle] ?? 0) - pris };

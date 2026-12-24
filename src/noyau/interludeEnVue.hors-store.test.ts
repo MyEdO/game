@@ -68,7 +68,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('le dépôt : chaque genre fermé par son devis, le montant que la bourse couvre ; planqué, il rejoint les dépôts', () => {
     const { banc, id, vue, dernier } = forge();
-    const depot = vue().depot;
+    const depot = vue().depot!;
     expect(depot, 'la bourse de 10 CO, par pistole').toMatchObject({ refus: null, geste: { verbe: 'deposerALaBanque', args: [id] }, max: 2400, pas: 12 });
     expect(depot.genres.map((g) => [g.valeur, g.refus]), 'un artisan Bronze n’investit pas, le Mécénat ne se pratique pas ici').toEqual([
       ['investir', { motif: 'bankTierKo', qui: 'Forgeron' }], ['planque', null], ['mecenat', { motif: 'mecenatHorsLieu' }],
@@ -86,7 +86,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('l’investissement : son Indice et ce qu’il rend au retrait', () => {
     const { banc, id, vue } = forge('marchand');
-    expect(vue().depot.genres.map((g) => [g.valeur, g.refus]).slice(0, 2), 'un marchand Argent investit').toEqual([['investir', null], ['planque', null]]);
+    expect(vue().depot!.genres.map((g) => [g.valeur, g.refus]).slice(0, 2), 'un marchand Argent investit').toEqual([['investir', null], ['planque', null]]);
     banc.actions.deposerALaBanque(id, 'investir', 1200);
     draineCascade(banc.getState);
     const [depot] = banc.getState().bank;

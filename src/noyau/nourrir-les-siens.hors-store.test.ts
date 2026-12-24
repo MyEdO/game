@@ -337,6 +337,24 @@ describe('les deux Talents livrés, au catalogue livré', () => {
     expect(['bois', 'cimes', 'fleuve', 'large'].map((id) => nourrisAuSite(carte, [{ route: id }], groupe, { marcheForcee: false }, cat).size)).toEqual(attendus);
   });
 
+  it.each(['eau/lac', 'eau/riviere'] as const)('pecheur nourrit les siens au bord de l’eau que la carte dessine (%s, LDB 10 l.915)', (motif) => {
+    const points = [{ x: 10, y: 0 }, { x: 12, y: 0 }, { x: 12, y: 40 }];
+    const dessinee = { ...carte, decor: { poses: [], zones: motif === 'eau/lac' ? [{ id: 'eau', motif, contour: points, graine: 1 }] : [], traces: motif === 'eau/riviere' ? [{ id: 'eau', motif, points }] : [] } };
+    const nourris = (c: typeof carte, id: string) => nourrisAuSite(c, [{ lieu: lieuDeTest(id) }], [livre('pecheur', 'canne-a-peche'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
+    const seche = { ...dessinee, routes: carte.routes.filter((r) => !r.voie) };
+    expect([nourris(seche, 'etang'), nourris(seche, 'camp'), nourris({ ...seche, decor: undefined }, 'etang')]).toEqual([3, 0, 0]);
+  });
+
+  it('oeil-du-chasseur nourrit les siens en forêt au bord d’un lac : l’eau n’est pas une terre sans gibier (LDB 10 l.864)', () => {
+    const zone = (id: string, motif: 'eau/lac' | 'vegetation/feuillu', x: number) => ({ id, motif, graine: 1, contour: [{ x: 0, y: 0 }, { x, y: 0 }, { x, y: 90 }, { x: 0, y: 90 }] });
+    const boisee = (...zones: ReturnType<typeof zone>[]) => carteEcrite({
+      id: 'boisee', label: 'Boisée', places: ['camp', 'etang'].map((id, i) => ({ id, label: id, pos: { x: 10 * i, y: 0 }, scene: { id } })),
+      routes: [{ id: 'sente', a: { id: 'camp' }, b: { id: 'etang' }, km: 20, modes: ['pied'] }], decor: { poses: [], traces: [], zones },
+    });
+    const nourris = (c: typeof carte) => nourrisAuSite(c, [{ route: 'sente' }], [livre('oeil-du-chasseur', 'arc'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
+    expect([nourris(boisee(zone('bois', 'vegetation/feuillu', 50), zone('lac', 'eau/lac', 5))), nourris(boisee(zone('lac', 'eau/lac', 50)))]).toEqual([3, 0]);
+  });
+
   it.each([
     ['oeil-du-chasseur', { petitGibier: [2, 0, 0, 0], poisson: [0, 0, 0, 0], cerf: [2, 0, 0, 0] }],
     ['pecheur', { petitGibier: [2, 0, 2, 2], poisson: [2, 0, 2, 2], cerf: [0, 0, 0, 0] }],

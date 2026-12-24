@@ -112,7 +112,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     const lignes = banc.getState().journal.slice(avant).map((entree): LigneDuJournal => ({ de: 'journal', entree, heure: 0 }));
     expect(lignesDuJournal(banc.getState(), 0, lignes, 0).lignes.map((l) => [l.texte, l.detail])).toEqual([
       ['d10 à 5. (dé fixé)', null],
-      ['Critique navire (coque) : Fixture fixture-navire — Éclats 1. (dé fixé)', PROSE.navire],
+      ['Critique de véhicule (coque) : Fixture fixture-navire — Éclats 1. (dé fixé)', PROSE.navire],
     ]);
   });
 });

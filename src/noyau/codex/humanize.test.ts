@@ -145,7 +145,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
     const dit = humanizeOp(AMENDE, cat);
     expect(dit).toContain('perd');
     expect(dit).toContain('12');
-    expect(dit).toContain('sou(s) de cuivre');
+    expect(dit).toContain('sous de cuivre');
     expect(dit).toContain('règle « Mendier : amende des gardes locaux »');
     expect(dit, 'un id brut a fui à l’écran').not.toContain('mendier-amende-sous');
     expect(dit, 'le signe se DIT, il ne s’imprime pas').not.toContain('× -1');
@@ -156,7 +156,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
     expect(humanizeOp(AMENDE, cat)).toContain('30');
     const credit: GameOp = { op: 'money', montant: { brass: { rule: 'mendier-amende-sous' } } };
     expect(humanizeOp(credit, cat)).toBe(
-      'gagne 30 sou(s) de cuivre dans sa bourse (règle « Mendier : amende des gardes locaux »)',
+      'gagne 30 sous de cuivre dans sa bourse (règle « Mendier : amende des gardes locaux »)',
     );
   });
 
@@ -254,6 +254,23 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'charDRBonus', characteristic: 'agilite', bonus: 2 })).toBe('gagne +2 DR aux Tests d’Agilité');
     expect(dit({ op: 'statusMod', amount: -1, pourLaProchaineAventure: 'pendant' })).toBe('perd 1 Standing pour la prochaine aventure');
     expect(dit({ op: 'statusMod', amount: -1, durationDays: 30 })).toBe('perd 1 Standing pendant 30 jours');
+    expect(dit({ op: 'attrMod', attr: 'wounds', mod: -1 })).toBe('perd 1 Blessure (maximum)');
+    expect(dit({ op: 'attrMod', attr: 'wounds', mod: 2 })).toBe('gagne +2 Blessures (maximum)');
+    expect(dit({ op: 'attrMod', attr: 'fortune', mod: -1, pourLaProchaineAventure: 'pendant' })).toMatch(/^perd 1 Chance \(maximum\)/);
+    expect(dit({ op: 'attrMod', attr: 'wounds', mod: { times: { of: { bonusOf: 'endurance' }, factor: -1 } } })).toBe('perd le Bonus d’Endurance Blessures (maximum)');
+    expect(dit({ op: 'sbBonus', amount: -1 })).toBe('perd 1 au Bonus de Force');
+    expect(dit({ op: 'corruption', amount: -1 })).toBe('perd 1 point de Corruption');
+  });
+
+  it('un compte s’accorde au singulier, au pluriel et à la formule', () => {
+    expect([1, 2, -1, -2].map((amount) => dit({ op: 'gainResource', resource: 'fate', amount }))).toEqual([
+      'gagne 1 point de Destin', 'gagne 2 points de Destin', 'perd 1 point de Destin', 'perd 2 points de Destin',
+    ]);
+    expect(dit({ op: 'wounds', amount: 1, ignoreAP: false })).toBe('subit 1 Blessure');
+    expect(dit({ op: 'wounds', amount: { bonusOf: 'endurance' }, ignoreAP: false })).toBe('subit le Bonus d’Endurance Blessures');
+    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sc dans sa bourse');
+    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sc');
+    expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 
   // AA 08 l.236
@@ -294,8 +311,16 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   it('chaque op nomme ce qu’elle vise et dit son verbe', () => {
     expect(dit({ op: 'corruptionExposure', easeSteps: 2 })).toBe('est abrité : toute Influence corruptrice est réduite de 2 crans');
     expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit ses Talents Béni, Invocation suspendus pendant 3 jours');
-    expect(dit({ op: 'aura', portee: { bonusOf: 'force-mentale' }, affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
-      .toBe('projette sur les alliés une aura dont le rayon, en mètres, est le Bonus de Force Mentale : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 4 mètres à la ronde sur son maître : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 2, affects: 'allies', horsDesEtats: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 2 mètres à la ronde sur les alliés : gagne +10 aux Tests ; aucun effet tant que son porteur subit un État');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

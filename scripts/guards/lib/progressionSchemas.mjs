@@ -20,7 +20,8 @@
 // livre n'imprime ces noms, le titre de la section qu'adresse son `descRef` dans ce livre, ou de la première qui
 // l'englobe, qu'un seul schéma imprime (`titreDeLaProse`, le titre imprimé d'une Carrière d'un livre VO au label FR ;
 // HEPG glisse un sous-titre d'espèce entre le nom de la Carrière et sa prose). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
-// que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; deux tables
+// que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; une table dont le folio
+// titre plusieurs Carrières revient à la seule que nomme sa légende (VDM `13` l.565, l.597) ; deux tables
 // qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
 // n'est pas un support de jointure : un `source.page` faux apparierait deux Carrières entre elles (#1640).
 // Il est CONFRONTÉ : `folioEcarts` (folio déclaré par
@@ -29,7 +30,7 @@
 // `scripts/raw/reparer-schemas-de-progression.mjs --check`.
 //
 // RAPPORTÉ, JAMAIS TU : une table qu'aucune Carrière de la donnée ne réclame (`bandesHorsDonnee` : exemples
-// pédagogiques, familiers, Carrières d'un livre sans donnée de Carrière) ; une table que deux Carrières
+// pédagogiques, Carrières d'un livre sans donnée de Carrière) ; une table que deux Carrières
 // réclament (`ambigus`) ; une Carrière que deux tables réclament (`doublons`) ; une Carrière qu'aucune table
 // ne couvre, par livre (`nonCouvertes`).
 //
@@ -113,7 +114,7 @@ function titresDeTable(sections, section, table, block) {
   const titres = [...new Set(lus.filter((t) => typeof t === 'string' && t !== ''))]
   const precedent = section.blocks[section.blocks.indexOf(block) - 1]?.md.replace(/[|*#-]/g, ' ') ?? ''
   const nommees = [table.titre, section.title, precedent].filter((t) => t != null).map(carriereDeLegende).filter((t) => t != null)
-  return { titres, legendes: [...new Set(nommees)].filter((t) => !titres.includes(t)) }
+  return { titres, legendes: [...new Set(nommees)] }
 }
 
 /**
@@ -266,20 +267,17 @@ export function auditProgressionSchemas(sources = {}) {
   /** @type {Map<string, any>} */
   const careerDe = new Map()
   for (const s of schemas) {
-    const lieu = { book: s.book, page: s.page, fichier: s.fichier, ligne: s.ligne, titres: [...s.titres, ...s.legendes] }
+    const lieu = { book: s.book, page: s.page, fichier: s.fichier, ligne: s.ligne, titres: [...new Set([...s.titres, ...s.legendes])] }
     if (s.defaut != null) {
       horsForme.push({ ...lieu, defaut: s.defaut })
       continue
     }
-    /** @type {Map<string, { career: any, parTitre: boolean }>} */
-    const hits = new Map()
-    for (const [parTitre, noms] of /** @type {const} */ ([[true, s.titres], [false, s.legendes]])) {
-      for (const t of noms) {
-        for (const c of byBookTitle.get(`${s.book}::${normTitle(t)}`) ?? []) {
-          if (!hits.has(c.id)) hits.set(c.id, { career: c, parTitre })
-        }
-      }
-    }
+    /** Les Carrières que nomment `noms`. @param {string[]} noms @returns {any[]} */
+    const nommeesPar = (noms) => noms.flatMap((t) => byBookTitle.get(`${s.book}::${normTitle(t)}`) ?? [])
+    const parTitres = new Map(nommeesPar(s.titres).map((c) => [c.id, c]))
+    const parLegendes = new Map(nommeesPar(s.legendes).map((c) => [c.id, c]))
+    const toutes = new Map([...parTitres, ...parLegendes])
+    const hits = toutes.size > 1 && parLegendes.size === 1 ? parLegendes : toutes
     if (hits.size === 0) {
       bandesHorsDonnee.push(lieu)
       continue
@@ -288,7 +286,8 @@ export function auditProgressionSchemas(sources = {}) {
       ambigus.push({ ...lieu, candidats: [...hits.keys()] })
       continue
     }
-    const [{ career, parTitre }] = hits.values()
+    const [career] = hits.values()
+    const parTitre = parTitres.has(career.id)
     careerDe.set(career.id, career)
     reclamees.set(career.id, [...(reclamees.get(career.id) ?? []), { s, parTitre, lieu }])
   }

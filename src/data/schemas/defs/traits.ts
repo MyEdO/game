@@ -16,12 +16,13 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
 import { tetesMultiplesSchema } from '../grammaire/porteursDUnTrait';
+import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
-  auraSchema,
+  champsDAura,
   exigerLeRenduDuGeste,
   mecaniqueDe,
   motCleDAttaqueSchema,
@@ -39,6 +40,24 @@ export const famille = 'entite';
 /** Source du type des capacités et des clés de `suppressesCapabilities`. */
 export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBE: z.boolean().optional(),
+  /** ADE3 68 l.9, l.35 */
+  bonusWoundsBFM: z.boolean().optional(),
+  /** ADE3 70 l.47 */
+  corruptionPartagee: z.boolean().optional(),
+  /** ADE3 70 l.27, l.49 ; VDM 13 l.374 ; MyEdO/game#7465 */
+  lienAuMaitre: z.boolean().optional(),
+  /** ADE3 70 l.49 ; MyEdO/game#7465 */
+  lienDeVie: z.boolean().optional(),
+  /** VDM 13 l.514, l.518 */
+  etatsDeSourceMagique: refs('etat').optional(),
+  /** VDM 13 l.548-550 */
+  soinMagiqueSeul: z.boolean().optional(),
+  /** VDM 13 l.554 */
+  sansSubsistance: z.boolean().optional(),
+  /** VDM 13 l.501 */
+  encombrementDouble: z.boolean().optional(),
+  /** VDM 13 l.510 */
+  etatSansDegats: etatSansDegatsSchema.optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
   /** EDOC 13 l.522-524 */
   markMutations: nommerChamps(z.strictObject({
@@ -145,6 +164,15 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   tetesMultiples: tetesMultiplesSchema.optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
+  bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
+  lienAuMaitre: { label: 'Liée à son propriétaire', hint: 'La bête ne se cède pas, part avec son propriétaire et sert ses auras de compagnon ; à sa mort elle disparaît, sauf si sa vie est aussi liée à la sienne' },
+  lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
+  etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
+  soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
+  sansSubsistance: { label: 'Sans nourriture ni eau' },
+  encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
+  etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
+  corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },
   swarm: { label: 'Nuée' },
@@ -260,7 +288,9 @@ const doc = document(
     /** ADE3 70 l.7 */
     harmonie: harmonieSchema.optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
-    aura: auraSchema.optional(),
+    aura: champsDAura(passifsDe()).optional(),
+    /** ADE3 71 l.15 */
+    especes: refs('species').optional(),
     standard: z.boolean().optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
@@ -321,7 +351,8 @@ const doc = document(
       hint: 'Sac de flags fermé (vol, immunités, résistances structurelles…)',
     },
     suppressesCapabilities: { label: 'Capacités supprimées' },
-    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés/ennemis/tous' },
+    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
+    especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },

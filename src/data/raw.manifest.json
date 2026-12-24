@@ -68,6 +68,20 @@
     "ticket": "#1033"
   },
   {
+    "id": "4e/magie#sorts-de-contact-baton-enchante-ajout-vdm",
+    "type": "raw.manifest",
+    "label": "Sorts de Contact — bâton enchanté (ajout VDM)",
+    "ticket": "#6925",
+    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 12 l.50) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
+  },
+  {
+    "id": "4e/magie#rituels-liste-vdm",
+    "type": "raw.manifest",
+    "label": "Rituels — liste (VDM)",
+    "ticket": "#6925",
+    "bloque": "Seuls « Créer un familier » (VDM 02 l.497-533), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
+  },
+  {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
     "type": "raw.manifest",
     "label": "Tableau des Incidents de Tir d'Artillerie par Salve",
@@ -122,7 +136,7 @@
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Tir ciblé vers un emplacement du véhicule (Harnachement, Roues, Sièges/chargement, EDOC 07 l.334-347) : aucun producteur de visée d'emplacement sur une coque routière, l'effet de l'emplacement sur Critique n'est pas joué. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat. Le refus de la Blessure Critique est joué, et seuls les effets du Coup Critique (`coupCritique`) s'exercent"
+    "bloque": "Harnachement visé (EDOC 07 l.338) : la rangée du Critique se mémorise, son Problème Incontrôlable n'est pas joué, aucune coque routière ne bouge au combat. Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -316,23 +330,5 @@
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
-  },
-  {
-    "id": "4e/familiers#naissance-d-un-familier-cree",
-    "type": "raw.manifest",
-    "label": "Naissance d'un familier créé",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#comportement-et-communication",
-    "type": "raw.manifest",
-    "label": "Comportement et communication",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#corruption-et-mort-d-un-familier",
-    "type": "raw.manifest",
-    "label": "Corruption et mort d'un familier",
-    "ticket": "#7465"
   }
 ]

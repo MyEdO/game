@@ -52,13 +52,13 @@ describe('Critique de la même Barge au fleuve et en mer', () => {
     expect(tableDeLaCoque(vehicleCombatant(fiche)!)?.id).toBe('navire-fluvial');
   });
 
-  it('sans trajet actif, utilise la voie portée par la coque de voyage', () => {
+  it('sur un trajet, utilise la voie que porte la coque', () => {
     expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'maritime')!)?.id).toBe('navire');
   });
 
-  it('le trajet actif l’emporte sur la voie portée par la coque', () => {
-    expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'maritime')!, { vehicle: { voie: 'fluvial' } })?.id).toBe('navire-fluvial');
-    expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'fluvial')!, { vehicle: { voie: 'maritime' } })?.id).toBe('navire');
+  it('une voie dont la table ne se tire pas ne la donne qu’au véhicule qui la déclare', () => {
+    expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'terrestre')!)?.id).toBe('navire-fluvial');
+    expect(tableDeLaCoque(vehicleCombatant(findVehicleById('chariot-leger')!, undefined, 'terrestre')!)?.id).toBe('vehicule-a-quatre-roues');
   });
 });
 

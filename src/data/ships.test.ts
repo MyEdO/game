@@ -103,8 +103,8 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     : []);
   const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
-  it('la voie de mer et la voie fluviale citent leur table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94)', () => {
-    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', undefined], ['fluvial', 'navire-fluvial'], ['maritime', 'navire']]);
+  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200)', () => {
+    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire']]);
   });
 
   it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.584)', () => {
@@ -120,7 +120,7 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
   });
 
   it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70)', () => {
-    expect(tables.map((table) => [table.id, critiquesDeLaTable(table.id, table.parDefaut?.id ?? '', cat)?.document.id]))
+    expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
       .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque']]);
   });
 });

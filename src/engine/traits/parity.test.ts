@@ -104,6 +104,12 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (chasse (Effort de chasse))'],
   ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (tournoyer)'],
   ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (retour au poing)'],
+  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
@@ -129,15 +135,10 @@ const JOURNAL_MJ = new Map<string, string>([
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
   ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` et `incomingTestMod` portent un modificateur en %, pas en DR (#5966)'],
-  ['compagnon-duperie', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-divination', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-perception', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-resilience', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-discretion', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-transformation', 'ADE3 82 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['telepathie-animale', 'ADE3 82 — familier, pas de canal de communication mentale'],
-  ['messager-ade3', 'ADE3 82 — familier, pas de système de familier'],
-  ['partage-sensoriel', 'ADE3 82 — familier, pas de partage de perception entre entités'],
+  ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
+  ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
+  ['sans-odorat', 'VDM 02 l.529 — aucun Test du jeu ne demande l’odorat'],
+  ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe sur la carte : aucun lieu à percevoir de loin'],
   ['invisibilite', 'ADE3 82 — aucun op ne vise le Test de Perception d’un observateur, ni d’activation une fois par jour (#5966)'],
   ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
@@ -261,6 +262,18 @@ const DISPATCH = new Set<string>([
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
+  // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
+  // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
+  // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
+  'familier-lie',
+  // Familier créé (VDM 13 l.374, l.514-518, l.548-554) : capabilities `etatsDeSourceMagique` (`etatReserveALaMagie`,
+  // `engine/conditions.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops.ts` ;
+  // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/upkeep.ts`),
+  // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
+  'familier-cree',
+  // Traits offerts au Rituel « Créer un familier » (VDM 02 l.528, l.530) : `passive` `maxWeaponHands` à 0
+  // (`handAmputated`, `engine/trauma.ts`) ; `skillMod` et `castPenalty` sur Langue.
+  'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
   'machoires-distensibles',
 ]);

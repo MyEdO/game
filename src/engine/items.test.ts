@@ -304,7 +304,7 @@ describe('ensureDefaultLoadout', () => {
     expect(c.activeLoadoutId).toBe(lo.id);
   });
 
-  it('crée TOUJOURS deux sets : le 2nd porte la 1re arme à distance (sinon vide)', () => {
+  it('un porteur d’arme a deux sets : le 2nd porte la 1re arme à distance (sinon vide)', () => {
     const c = hero([
       w('e', 'Epee', { subType: 'Base', hands: 1 }),
       w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } }),
@@ -315,6 +315,12 @@ describe('ensureDefaultLoadout', () => {
     const soloMelee = hero([w('e', 'Epee', { subType: 'Base', hands: 1 })]);
     ensureDefaultLoadout(soloMelee, CAT);
     expect(soloMelee.loadouts!.map((l) => l.main)).toEqual(['e', undefined]);
+  });
+
+  it('sans aucune arme, un seul set, vide', () => {
+    const c = hero([]);
+    ensureDefaultLoadout(c, CAT);
+    expect([c.loadouts!.map((l) => loadoutLabel(l, c, CAT)), c.activeLoadoutId]).toEqual([['Mains nues'], c.loadouts![0].id]);
   });
 
   it('héros sans arme distance équipée : actif = Set I ; sans mêlée : actif = Set II', () => {

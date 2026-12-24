@@ -147,6 +147,21 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(lu('AUTRE').doublons).toEqual([{ career: 'arpenteur', tables: [`${FICHIER}:5`, `${FICHIER}:13`] }]);
   });
 
+  it('un folio qui titre deux Carrières : chaque table revient à celle que nomme sa légende, sinon AMBIGU (VDM 13 l.565, l.597)', () => {
+    const lu = (legende: string) => {
+      const lignes = [...bloc(76, 'ARPENTEUR'), ...bloc(76, 'GÉOMÈTRE', legende)];
+      const lieu = { book: LIVRE, page: 76 };
+      return auditProgressionSchemas({
+        schemas: schemasDuChapitre(parseChapitre(lignes.join('\n')), { book: LIVRE, fichier: FICHIER }),
+        careers: ['Arpenteur', 'Géomètre'].map((label) => ({ id: label, label, source: lieu })),
+        careerLevels: ['Arpenteur', 'Géomètre'].flatMap((id) => NIVEAUX.map((characteristics, i) => ({ career: { id }, level: i + 1, source: lieu, characteristics }))),
+      });
+    };
+    const nommees = lu('Schéma de progression du Géomètre');
+    expect([nommees.ambigus, nommees.doublons, nommees.violations, nommees.couvertes]).toEqual([[], [], [], 2]);
+    expect(lu('Évolution').ambigus.map((a) => [a.ligne, [...a.candidats].sort()])).toEqual([[13, ['Arpenteur', 'Géomètre']]]);
+  });
+
   it('le folio déclaré qui ment est un écart NOMMÉ (#1640)', () => {
     expect(auditDeFixture(bloc(76, 'ARPENTEUR'), { page: 75 }).folioEcarts).toEqual([
       { career: 'arpenteur', book: LIVRE, declare: 75, imprime: 76 },

@@ -34,15 +34,23 @@ import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { armeSousLaConsequence, effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { gabaritDObjet, profilDArmeDuGabarit } from '../../engine/items';
 import { missileDamage } from '../../engine/magic';
-import { formulaExpectation, applyOps, opSansObjet, type GameOp, type OpsCtx } from '../../engine/ops';
+import {
+  formulaExpectation,
+  opSansObjet,
+  type GameOp,
+  type OpsCtx,
+  appliquerLesOps,
+  demandesDeDes,
+} from '../../engine/ops';
 import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { RNG_FERME, totalDuDe, type DiceSpec } from '../../engine/dice';
 import {
   probabiliteDeReussite,
   cibleDuJetDeCombat,
   cibleDuTest,
-  reussiteForcee,
+  bumpSL,
+  evaluateTest,
   avecSource,
   type Cible,
 } from '../../engine/tests';
@@ -83,17 +91,14 @@ const AVG_DR = 1;
 const MED_DR = 2;
 /** Les DR que reçoit `applyOps`, celui de l'auteur compris (`OpsCtx.jetDeLAuteur`). */
 type DrsDesOps = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption' | 'jetDeLAuteur'>;
-const drsMedians = memoParIdentite((cat: Catalogue) => ({
-  issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR,
-  jetDeLAuteur: reussiteForcee(50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, getTestPolicy(cat)), MED_DR, undefined, undefined, cat),
-}) satisfies DrsDesOps);
+const drsMedians = memoParIdentite((cat: Catalogue) => {
+  const policy = getTestPolicy(cat);
+  const jet = evaluateTest(50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, policy), undefined, policy, cat);
+  return { issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR, jetDeLAuteur: bumpSL(jet, MED_DR - jet.sl, policy) } satisfies DrsDesOps;
+});
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 const FRIENDLY_FIRE_AVERSION = 2;
-/** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
- *  l'ordre des évaluations, ni des dés de la partie. */
-const GRAINE_DU_CLONE = 1;
-
 /** Garde NaN : une grandeur dérivée du moteur peut être NaN si les Caractéristiques d'un combattant de
  *  test sont absentes (`{} as never`). On retombe alors sur `fallback` (neutre) → scoring déterministe. */
 export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ? n : fallback);
@@ -166,8 +171,8 @@ export function isNeutralized(h: Combatant): boolean {
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
- *  alloués à l'échelle du Sort, `MED_DR` sans lui. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number;
+ *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; sourceSpellId?: string;
   /** Les combattants de la bataille, d'où une manœuvre tire ceux qu'elle fait frapper et ses adversaires Engagés. #7491 */
   combatants?: readonly Combatant[] }
 /** Les DR que lisent les échelles sous `ctx`. */
@@ -271,13 +276,21 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
   return best;
 }
 
-/** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe (RNG semé à neuf,
- *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
+/** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
+ *  face `naturel`, la moyenne par défaut. Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
- *  lisent ses échelles ; `rng` : ses dés. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDesOps = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
+ *  lisent ses échelles. */
+export function cloneSousLesOps(
+  c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDesOps = {},
+  naturel: (de: DiceSpec) => number = (de) => Math.round(de.n * (de.sides + 1) / 2),
+): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs });
+  const des = new Map<string, number>();
+  const ctx = { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs, des };
+  for (let demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }).filter((d) => !des.has(d.cle))) {
+    for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
+  }
+  appliquerLesOps(clone, [...ops], ctx);
   return clone;
 }
 
@@ -319,7 +332,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { ...drs, catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { ...drs, catalogue: cat, sourceSpellId: ctx.sourceSpellId })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
@@ -525,7 +538,7 @@ function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant 
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;

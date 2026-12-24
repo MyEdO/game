@@ -4,13 +4,13 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG, type RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest, rosterDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps } from '../engine/ops';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import type { ItemInstance } from '../engine/types';
 
 /** Ce qu'un héros reçoit d'un tirage de la table racine, et ce que le journal en dit. */
 function trouver(rng: RNG, idNeuf = idsDeTest): { objets: ItemInstance[]; journal: string } {
   const c = combattantDeTest({ id: 'trouveur', kind: 'heros', items: [] });
-  const lignes = applyOps(c, [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }], { auteurId: null, idNeuf, rng, now: 0 });
+  const lignes = opsAuxDes(c, [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }], { auteurId: null, idNeuf, now: 0 }, rng);
   return { objets: c.items ?? [], journal: JSON.stringify(lignes) };
 }
 const ids = (o: ItemInstance) => o.qualities.map((q) => q.id);

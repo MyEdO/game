@@ -26,7 +26,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { battleRng } from './battleRng';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { drainPendingLog } from './combatEffects';
+import { applyLeafOps, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
@@ -112,8 +112,8 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const visee = coqueDeLaFile(get, f);
   if (!visee) return [entreeDeConsequencePerdue({ libelle: t('step.critiqueNavire') }, 'navire')];
   const { coque, equipage } = visee;
-  const { travelPlan, catalogue: cat } = get();
-  const table = tableDeLaCoque(coque, travelPlan, cat);
+  const { catalogue: cat } = get();
+  const table = tableDeLaCoque(coque, cat);
   const sansTable = (): Applique => [
     entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'sansTable' }), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste)),
   ];
@@ -176,6 +176,14 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     pushStep(set, (index) => bandeTriggeredTest(
       get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, rng: ctx.rng, auteurId, label: crit.label, hull: coque },
     ), accueilDuMonde);
+  }
+  const { coup } = f.coup?.ctx ?? {};
+  for (const victime of crewHit?.ops.length ? crewHit.victims : []) {
+    const corps = garanti(equipage.find((c) => c.id === victime), victime, 'membre d’équipage touché');
+    const lignes = applyLeafOps(get, set, corps, { type: 'ops', on: 'target', ops: [...garanti(crewHit, victime, 'coup à l’équipage').ops] }, {
+      rng: ctx.rng, idNeuf: ctx.idNeuf, auteurId, ...(f.coqueId === undefined ? {} : { hull: coque }), ...(coup?.mode === 'melee' ? { degatsDuCoup: coup.res.damage } : {}),
+    });
+    if (lignes !== MAIN_RENDUE) applique.push(...lignes);
   }
   if (f.coup) {
     const auteur = f.auteurId === undefined ? undefined : actorIn(get(), f.auteurId);

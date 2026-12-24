@@ -51,15 +51,19 @@ import {
   substitutionJetee,
   localisationRelanceeDe,
 } from '../engine/combat';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
 import { isInanimate } from '../engine/structures';
+import { isVehicle } from '../engine/coque';
+import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
+import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
+import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { retraitsDits } from '../engine/weaponDamage';
-import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
@@ -81,6 +85,23 @@ const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
 /** Les 6 localisations dans l'ordre des fenêtres de coup : la liste du moteur, permutée. */
 export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, brasD, brasG, jambeD, jambeG];
 
+/** Un lieu qu'une attaque peut viser : la Localisation d'un corps, ou l'emplacement d'une coque. */
+type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
+
+/** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
+ *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire ; aucun sur un autre objet inanimé ni sur
+ *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 */
+export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
+  if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
+  if (!table) return [];
+  const vehicule = entreeDe('vehicles', cible.creatureId, cat);
+  const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
+  const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
+  return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) =>
+    tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage,
+  ).map(({ document }) => ({ emplacement: document.localisation.id }));
+}
 
 /** Une posture de tir, AFFICHÉE en lecture seule (son contrôle vit dans la console, spec HUD §1a G5) : armée sur ce
  *  coup, armée à la console mais sans objet sur ce coup, ou non armée. */
@@ -123,7 +144,7 @@ export interface FenetreDAttaque {
   deuxArmes: BasculeNommee | null;
   choixDArme: ChoixNomme | null;
   choixDAtout: ChoixNomme | null;
-  localisation: ChoixNomme<HitLocation> | null;
+  localisation: ChoixNomme | null;
   tirDansLeTas: PostureDeTir | null;
   tirImmobile: PostureDeTir | null;
   sansLaCorde: BasculeNommee | null;
@@ -221,7 +242,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const retenir = !res && heros && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.159
   const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
-  const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege }) : null;
+  const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
   // LDB 13 l.135
   const defenseAuTir = !res && tir
     ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
@@ -243,10 +264,12 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
-  const visee = localisationDuCoup(attaquant, arme, pa.location) ?? null;
-  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => {
-    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, l, apercu?.soldeAttendu, cat);
-    return { valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) };
+  const lieux = res ? [] : lieuxVisables(cible, cat);
+  const visee = pa.emplacement ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
+  const optionDuLieu = ({ location, emplacement }: LieuVisable): ChoixNomme['options'][number] => {
+    const lieu = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
+    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, location ?? emplacement, apercu?.soldeAttendu, cat);
+    return { valeur: location ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
   };
 
   return {
@@ -270,9 +293,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           libelle: !qualite ? t('attaque.sansAtoutPayant') : payant ? t('attaque.atoutPayant', { atout: qualityRefLabel(qualite, cat) }) : qualityRefLabel(qualite, cat),
         })))
       : null,
-    localisation: res || isInanimate(cible)
-      ? null
-      : choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
+    localisation: lieux.length
+      ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...lieux.map(optionDuLieu)])
+      : null,
     tirDansLeTas: !res && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {
           armee: !!pa.dansLeTas,
