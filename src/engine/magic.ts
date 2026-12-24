@@ -1058,7 +1058,7 @@ export function lignesDuTestDeMagie(
   const objet = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : undefined;
   return [
     ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
-    ...(tenue ? [{ label: dataLabel(itemLabel(tenue, cat)), dr: -1, famille: 'jet' as const, ...(tenue.trappingId ? { ref: { category: 'trappings', id: tenue.trappingId } } : {}) }] : []), // VDM 12 l.23
+    ...(tenue ? [{ label: dataLabel(itemLabel(tenue, cat)), dr: -1, famille: 'jet' as const, ref: { category: 'trappings', id: garanti(tenue.trappingId, tenue.label, 'objet lié à un Domaine') } }] : []), // VDM 12 l.23
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
     ...circonstances,
   ];
